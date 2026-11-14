@@ -45,7 +45,8 @@ test("trip board matches the load screen and reuses the map across navigation", 
 
   await page.click("#go-blank");
   await expect(page).toHaveURL(/\/blank$/);
-  await expect(page.locator("#map-shell-parking .mapboxgl-map")).toHaveCount(1);
+  // The parked map is detached from the document, not destroyed.
+  await expect(page.locator("canvas.mapboxgl-canvas")).toHaveCount(0);
 
   await page.click("#back-to-trips");
   await expect(page).toHaveURL(new RegExp(`/trips\\?trip=${tripId}`));
