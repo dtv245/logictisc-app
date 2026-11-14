@@ -18,6 +18,7 @@ import {
   CircleUser,
   ClipboardCheck,
   Clock,
+  Command,
   CreditCard,
   Ellipsis,
   FolderOpen,
@@ -38,6 +39,7 @@ import {
   Rocket,
   Route,
   ScrollText,
+  Search,
   Send,
   Settings,
   ShoppingBag,
@@ -132,3 +134,8 @@ export const MyPayslipsNavIcon = createIcon(ReceiptText);
 // Nhóm Quản trị & Tài liệu (Admin & Documents)
 export const EmployeesNavIcon = createIcon(UserCog);
 export const DocumentsNavIcon = createIcon(FolderOpen);
+
+// Tiện ích tìm kiếm & Lệnh nhanh (Command & Search)
+export const SearchNavIcon = createIcon(Search);
+export const CommandNavIcon = createIcon(Command);
+
