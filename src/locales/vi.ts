@@ -1548,6 +1548,23 @@ export const viMessages = {
     moreZone: "Chức năng phụ",
     moreItems: "Chức năng phụ ({{count}})",
     accountMenu: "Menu tài khoản",
+    commandPalette: {
+      title: "Tìm kiếm nhanh",
+      tooltip: "Tìm kiếm nhanh (Ctrl + K)",
+      placeholder: "Tìm kiếm màn hình, chức năng... (↑↓ để chọn, Enter để mở)",
+      empty: "Không tìm thấy chức năng phù hợp",
+      navigate: "Mở",
+      hintNavigate: "Di chuyển",
+      hintSelect: "Chọn",
+      hintClose: "Đóng",
+      results: "kết quả",
+      categories: {
+        tms: "Vận hành TMS",
+        fleet: "Đội xe & Tài xế",
+        finance: "Tài chính & Lương",
+        system: "Hệ thống & Tiện ích",
+      },
+    },
   },
   crud: {
     identifier: "ID",
@@ -2317,6 +2334,7 @@ export const viMessages = {
       filteredByTruck: "Đang lọc theo xe đã chọn.",
       clearTruckFilter: "Bỏ lọc xe",
       emptyForTruck: "Không có chuyến cho xe này, hoặc xe không tồn tại.",
+      openLoad: "Mở lô hàng",
       backToDispatch: "Về điều phối",
       invalidTrip: "Chuyến không tồn tại hoặc bạn không có quyền xem.",
       samePoint:
@@ -2379,6 +2397,7 @@ export const viMessages = {
       serviceStartedAt: "Bắt đầu phục vụ",
       serviceCompletedAt: "Hoàn thành phục vụ",
       departedAt: "Đã khởi hành",
+      openLoad: "Mở lô hàng",
       dwellTime: "Thời gian dừng",
     },
     driverAssignments: {

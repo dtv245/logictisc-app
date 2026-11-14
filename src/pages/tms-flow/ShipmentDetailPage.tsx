@@ -12,12 +12,15 @@ import { useNavigate, useParams } from "react-router-dom";
 import { LoadAiPanel } from "@/components/ai/LoadAiPanel";
 import { ApproveSuggestionModal } from "@/components/tms-flow/ApproveSuggestionModal";
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
+import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
 import { StatusTag } from "@/components/StatusTag";
 import { TmsFlowMap } from "@/components/tms-flow/TmsFlowMap";
 import { TmsTimeline } from "@/components/tms-flow/TmsTimeline";
 import { routes } from "@/constants/routes";
 import { useAiFeatures } from "@/hooks/ai/useAiFeatures";
 import { useTmsLoad, useTmsTimeline } from "@/hooks/tms-flow/useTmsQueries";
+import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
+import { useTripsForLoad } from "@/hooks/tms-flow/useTripsForLoad";
 import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";
 import { findApprovalForLoad } from "@/utils/tms-flow/approvals";
@@ -44,6 +47,10 @@ export function ShipmentDetailPage() {
   const isValidShipmentId = UUID_PATTERN.test(shipmentId ?? "");
   const apiShipmentId = isValidShipmentId ? shipmentId : undefined;
   const loadQuery = useTmsLoad(apiShipmentId);
+  const tms = useTmsContext({
+    shipmentId: isValidShipmentId ? shipmentId : null,
+  });
+  const linkedTrip = useTripsForLoad(apiShipmentId);
   const workspace = useTmsWorkspace();
   const timeline = useTmsTimeline(apiShipmentId);
   const aiFeatures = useAiFeatures();
@@ -100,7 +107,7 @@ export function ShipmentDetailPage() {
         <div className="tms-row">
           <Button
             icon={<ArrowLeft size={14} aria-hidden="true" />}
-            onClick={() => navigate(routes.tmsFlow.dispatch)}
+            onClick={() => navigate(tms.buildUrl("dispatch"))}
           >
             Quay lại điều phối
           </Button>
@@ -118,7 +125,7 @@ export function ShipmentDetailPage() {
           </p>
           <Button
             icon={<ArrowLeft size={14} aria-hidden="true" />}
-            onClick={() => navigate(routes.tmsFlow.dispatch)}
+            onClick={() => navigate(tms.buildUrl("dispatch"))}
           >
             Quay lại điều phối
           </Button>
@@ -135,11 +142,36 @@ export function ShipmentDetailPage() {
       <div className="tms-row">
         <Button
           icon={<ArrowLeft size={14} aria-hidden="true" />}
-          onClick={() => navigate(routes.tmsFlow.dispatch)}
+          onClick={() =>
+            navigate(tms.buildUrl("dispatch", { shipmentId: load.id }))
+          }
           type="text"
         >
           Điều phối
         </Button>
+        <TmsContextBar
+          active="shipmentDetail"
+          buildUrl={tms.buildUrl}
+          context={{
+            ...tms,
+            shipmentId: load.id,
+            truckId: load.assignedTruckId ?? null,
+            tripId: linkedTrip.trip?.id ?? null,
+          }}
+          shipmentLabel={load.number != null ? `#${load.number}` : null}
+          tripLabel={
+            linkedTrip.trip
+              ? (linkedTrip.trip.name ||
+                (linkedTrip.trip.number != null
+                  ? `#${linkedTrip.trip.number}`
+                  : null))
+              : null
+          }
+          testIdPrefix="shipment-context"
+          truckLabel={
+            assignedTruck?.licensePlate ?? assignedTruck?.number ?? null
+          }
+        />
         <div className="tms-hero__actions">
           {assignedTruck ? (
             <Button

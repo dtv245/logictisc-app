@@ -4,7 +4,7 @@
  */
 
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { TripStopExecution } from "@/types/trips/trips.types";
@@ -12,6 +12,7 @@ import type { TripStopExecution } from "@/types/trips/trips.types";
 const harness = vi.hoisted(() => ({
   noCoordinates: false,
   samePoints: false,
+  fetchedTripError: false,
   lastStopsUrl: "",
   mapProps: null as Record<string, unknown> | null,
   setCurrent: vi.fn(),
@@ -62,7 +63,11 @@ vi.mock("@/hooks/useDebouncedSearch", () => ({
 }));
 
 vi.mock("@refinedev/core", () => ({
-  useOne: () => ({ data: undefined, isLoading: false, isError: false }),
+  useOne: () => ({
+    data: undefined,
+    isLoading: false,
+    isError: harness.fetchedTripError,
+  }),
   useCustom: (args: { url: string }) => {
     harness.lastStopsUrl = args.url;
     const second = args.url.includes("/trips/t2/");
@@ -77,6 +82,7 @@ vi.mock("@refinedev/core", () => ({
       {
         id: "s1",
         tripId: second ? "t2" : "t1",
+        loadId: second ? "load-2" : "load-1",
         order: 1,
         type: "PICKUP",
         status: "PENDING",
@@ -139,10 +145,16 @@ vi.mock("@/components/trips/TripCreateModal", () => ({
 
 import { TripList } from "@/pages/trips/list";
 
-const renderPage = () =>
+const LocationProbe = () => {
+  const location = useLocation();
+  return <span data-testid="location">{location.pathname}</span>;
+};
+
+const renderPage = (entry = "/trips") =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[entry]}>
       <TripList />
+      <LocationProbe />
     </MemoryRouter>,
   );
 
@@ -150,6 +162,7 @@ describe("TripList board", () => {
   beforeEach(() => {
     harness.noCoordinates = false;
     harness.samePoints = false;
+    harness.fetchedTripError = false;
     harness.mapProps = null;
     vi.clearAllMocks();
   });
@@ -214,6 +227,27 @@ describe("TripList board", () => {
 
     expect(harness.mapProps?.routes).toEqual([]);
     expect(screen.getAllByText(/trùng nhau/i).length).toBeGreaterThan(0);
+  });
+
+  it("shows an empty state for a trip outside the current page that cannot be loaded", () => {
+    harness.fetchedTripError = true;
+    renderPage("/trips?trip=missing-trip");
+
+    expect(
+      screen.getByText("Chuyến không tồn tại hoặc bạn không có quyền xem."),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Về điều phối").length).toBeGreaterThan(0);
+  });
+
+  it("links the first load of the selected trip to its detail page", () => {
+    harness.noCoordinates = false;
+    renderPage();
+
+    fireEvent.click(screen.getByTestId("trips-open-load"));
+
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/tms/shipments/load-1",
+    );
   });
 
   it("paginates with the server total", () => {
