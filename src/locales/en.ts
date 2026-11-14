@@ -285,6 +285,8 @@ export const enMessages = {
       mapboxFallbackNotice: "Map cannot be displayed right now. The load information is still correct.",
       selectLoadPrompt: "Select a load on the left to view the route.",
       missingBothCoordinatesTitle: "No pickup/delivery coordinates for this load",
+      samePointTitle:
+        "Pickup and delivery share the same coordinates, so there is no route to draw.",
       checkLoadAddressHint: "Check the load's pickup and delivery addresses",
       missingPickupCoordinates: "Missing pickup coordinates (A)",
       missingDeliveryCoordinates: "Missing delivery coordinates (B)",
@@ -2303,6 +2305,8 @@ export const enMessages = {
       noSelection: "Select a trip in the list to view its route.",
       noCoordinates:
         "This trip does not have enough stop coordinates to draw a route.",
+      samePoint:
+        "Origin and destination share the same coordinates, so this trip has no route to draw.",
       stopsError: "Could not load this trip's stops.",
       routeLoading: "Calculating the driving route…",
       routeFallback:

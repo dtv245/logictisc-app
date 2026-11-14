@@ -71,7 +71,16 @@ export function useMapboxRoute(
     [origin, destination],
   );
 
-  const hasValidStops = Boolean(origin && destination && cacheKey);
+  // A load whose pickup and delivery coordinates are identical has no route to
+  // draw. Do not spend a Directions request on it (demo/E2E rows often share
+  // one coordinate), and surface the reason in the map status instead.
+  const samePoint = Boolean(
+    origin &&
+      destination &&
+      origin.lat === destination.lat &&
+      origin.lng === destination.lng,
+  );
+  const hasValidStops = Boolean(origin && destination && cacheKey && !samePoint);
   const missingCoordinateReason = !origin
     ? !destination
       ? "both"

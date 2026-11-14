@@ -5,12 +5,13 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { TripStopExecution } from "@/types/trips/trips.types";
 
 const harness = vi.hoisted(() => ({
   noCoordinates: false,
+  samePoints: false,
   lastStopsUrl: "",
   mapProps: null as Record<string, unknown> | null,
   setCurrent: vi.fn(),
@@ -66,9 +67,11 @@ vi.mock("@refinedev/core", () => ({
     const second = args.url.includes("/trips/t2/");
     const coords = harness.noCoordinates
       ? { lat: null, lng: null }
-      : second
-        ? { lat: 16, lng: 108 }
-        : { lat: 10.7, lng: 106.7 };
+      : harness.samePoints
+        ? { lat: 10.7, lng: 106.7 }
+        : second
+          ? { lat: 16, lng: 108 }
+          : { lat: 10.7, lng: 106.7 };
     const stops: TripStopExecution[] = [
       {
         id: "s1",
@@ -87,8 +90,20 @@ vi.mock("@refinedev/core", () => ({
         type: "DELIVERY",
         status: "PENDING",
         addressCity: second ? "Hải Phòng" : "Hà Nội",
-        latitude: harness.noCoordinates ? null : second ? 20.8 : 21,
-        longitude: harness.noCoordinates ? null : second ? 106.6 : 105.8,
+        latitude: harness.noCoordinates
+          ? null
+          : harness.samePoints
+            ? 10.7
+            : second
+              ? 20.8
+              : 21,
+        longitude: harness.noCoordinates
+          ? null
+          : harness.samePoints
+            ? 106.7
+            : second
+              ? 106.6
+              : 105.8,
       },
     ];
     return { data: { data: stops }, isLoading: false, isError: false };
@@ -131,6 +146,13 @@ const renderPage = () =>
   );
 
 describe("TripList board", () => {
+  beforeEach(() => {
+    harness.noCoordinates = false;
+    harness.samePoints = false;
+    harness.mapProps = null;
+    vi.clearAllMocks();
+  });
+
   it("renders the queue, map and route bar for the first trip", () => {
     harness.noCoordinates = false;
     renderPage();
@@ -183,6 +205,14 @@ describe("TripList board", () => {
     expect(screen.getByTestId("network-route-map")).toBeInTheDocument();
     expect(harness.mapProps?.markers).toEqual([]);
     expect(harness.mapProps?.routes).toEqual([]);
+  });
+
+  it("shows no route when origin and destination share one coordinate", () => {
+    harness.samePoints = true;
+    renderPage();
+
+    expect(harness.mapProps?.routes).toEqual([]);
+    expect(screen.getAllByText(/trùng nhau/i).length).toBeGreaterThan(0);
   });
 
   it("paginates with the server total", () => {

@@ -285,6 +285,8 @@ export const viMessages = {
       mapboxFallbackNotice: "Chưa hiển thị được bản đồ. Thông tin lô vẫn đúng.",
       selectLoadPrompt: "Chọn một lô ở bên trái để xem đường đi.",
       missingBothCoordinatesTitle: "Chưa có tọa độ điểm lấy/giao cho lô này",
+      samePointTitle:
+        "Điểm lấy hàng và điểm giao hàng trùng nhau nên không có đường đi để vẽ.",
       checkLoadAddressHint: "Kiểm tra địa chỉ lấy/giao hàng của lô",
       missingPickupCoordinates: "Thiếu tọa độ điểm lấy hàng (A)",
       missingDeliveryCoordinates: "Thiếu tọa độ điểm giao hàng (B)",
@@ -2303,6 +2305,8 @@ export const viMessages = {
       noSelection: "Chọn một chuyến trong danh sách để xem đường đi.",
       noCoordinates:
         "Chuyến này chưa có đủ tọa độ điểm dừng nên chưa vẽ được đường đi.",
+      samePoint:
+        "Điểm đi và điểm đến trùng nhau nên chuyến này không có đường đi để vẽ.",
       stopsError: "Không tải được điểm dừng của chuyến.",
       routeLoading: "Đang tính tuyến đường…",
       routeFallback:

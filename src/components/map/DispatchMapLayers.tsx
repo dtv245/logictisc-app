@@ -252,6 +252,13 @@ function DispatchMapState({
   const { t } = useTranslation();
   const stopInfo = useMemo(() => extractLoadStopInfo(load), [load]);
   const hasCoordinates = Boolean(stopInfo?.pickup.hasValidCoordinates && stopInfo.delivery.hasValidCoordinates);
+  // Demo/E2E rows can share one coordinate for A and B; there is no route to
+  // draw, and saying "route failed" would be misleading.
+  const samePoint = Boolean(
+    hasCoordinates &&
+      stopInfo?.pickup.lat === stopInfo?.delivery.lat &&
+      stopInfo?.pickup.lng === stopInfo?.delivery.lng,
+  );
   const hasAssignedTruck = Boolean(
     load?.assignedTruckId?.trim() || load?.assignedTruckNumber?.trim() || focusVehicleId || focusVehicleNumber,
   );
@@ -265,14 +272,23 @@ function DispatchMapState({
       numbersToMatch.includes(vehicle.licensePlate?.toLowerCase() ?? "");
     return Boolean(matches && isValidCoordinatePair(vehicle.currentLocationLatitude, vehicle.currentLocationLongitude));
   });
-  const routeFailed = hasCoordinates && !isRouteLoading && (isRouteError || isFallbackStraightLine);
-  const coordinateMessage = !hasCoordinates
-    ? !stopInfo?.pickup.hasValidCoordinates && !stopInfo?.delivery.hasValidCoordinates
-      ? t("tmsDispatch.map.missingBothCoordinatesTitle")
-      : !stopInfo?.pickup.hasValidCoordinates
-        ? t("tmsDispatch.map.missingPickupCoordinates")
-        : t("tmsDispatch.map.missingDeliveryCoordinates")
-    : null;
+  const routeFailed =
+    hasCoordinates &&
+    !samePoint &&
+    !isRouteLoading &&
+    (isRouteError || isFallbackStraightLine);
+  const coordinateMessage = samePoint
+    ? t("tmsDispatch.map.samePointTitle", {
+        defaultValue:
+          "Điểm lấy hàng và điểm giao hàng trùng nhau nên không có đường đi để vẽ.",
+      })
+    : !hasCoordinates
+      ? !stopInfo?.pickup.hasValidCoordinates && !stopInfo?.delivery.hasValidCoordinates
+        ? t("tmsDispatch.map.missingBothCoordinatesTitle")
+        : !stopInfo?.pickup.hasValidCoordinates
+          ? t("tmsDispatch.map.missingPickupCoordinates")
+          : t("tmsDispatch.map.missingDeliveryCoordinates")
+      : null;
   const messages = [
     load && coordinateMessage
       ? `${coordinateMessage}. ${t("tmsDispatch.map.checkLoadAddressHint")}.`
@@ -282,7 +298,7 @@ function DispatchMapState({
     load && hasAssignedTruck && !assignedLocation ? t("tmsDispatch.map.noAssignedVehicleLocation") : null,
     load && hasCoordinates && isRouteLoading ? t("tmsDispatch.map.routeLoading") : null,
   ].filter((message): message is string => Boolean(message));
-  const routeBadge = !routeFailed && !isRouteLoading
+  const routeBadge = !samePoint && !routeFailed && !isRouteLoading
     ? formatVietnameseRouteBadge(distanceMeters, durationSeconds)
     : null;
 

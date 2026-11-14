@@ -119,10 +119,18 @@ export function MapShell({
       } else {
         map = new mapboxgl.Map({
           accessToken: tokenValidation.token,
+          // Perf: no MSAA, no tile fade, no unnecessary world copies/cache.
+          // These do not change map content, only how quickly it paints.
+          antialias: false,
           center: DEFAULT_MAP_CENTER,
+          collectResourceTiming: false,
           container: mapContainer,
+          fadeDuration: 0,
+          maxTileCacheSize: 96,
           minZoom: DEFAULT_MAP_ZOOM,
           pitch: 45,
+          refreshExpiredTiles: false,
+          renderWorldCopies: false,
           style: styleUrl,
           zoom: DEFAULT_MAP_ZOOM,
         });
