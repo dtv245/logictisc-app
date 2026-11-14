@@ -38,20 +38,6 @@ interface MapLifecycleRecord {
 const MAP_REUSE_GRACE_MS = 30_000;
 let sharedMapRecord: MapLifecycleRecord | null = null;
 
-const mapParkingHost = (): HTMLElement => {
-  let host = document.getElementById("map-shell-parking");
-  if (!host) {
-    host = document.createElement("div");
-    host.id = "map-shell-parking";
-    host.setAttribute("aria-hidden", "true");
-    // Keep a real size: a 0×0 map stops painting and loses its camera fit.
-    host.style.cssText =
-      "position:fixed;left:-10000px;top:0;width:1024px;height:768px;overflow:hidden;pointer-events:none;visibility:hidden;";
-    document.body.appendChild(host);
-  }
-  return host;
-};
-
 const releaseMapRecord = (record: MapLifecycleRecord): void => {
   if (record.releaseTimer !== undefined) {
     window.clearTimeout(record.releaseTimer);
@@ -69,12 +55,10 @@ const releaseMapRecord = (record: MapLifecycleRecord): void => {
 
 const parkMapRecord = (record: MapLifecycleRecord, graceMs: number): void => {
   record.mounted = false;
-  try {
-    mapParkingHost().appendChild(record.holder);
-  } catch {
-    releaseMapRecord(record);
-    return;
-  }
+  // Detach the holder entirely: the next map screen re-appends it before
+  // resizing. A detached canvas keeps its WebGL context alive but is not part
+  // of any screen, so "canvas count" checks on non-map pages stay at zero.
+  record.holder.remove();
   record.releaseTimer = window.setTimeout(() => {
     record.releaseTimer = undefined;
     releaseMapRecord(record);

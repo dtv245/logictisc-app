@@ -440,7 +440,9 @@ test("sidebar navigation preserves browser history and query-only updates do not
   await page.getByLabel("Duyệt AI", { exact: true }).click();
   await expect(page).toHaveURL(/\/tms\/approvals$/);
   await page.getByLabel("Theo dõi xe", { exact: true }).click();
-  await expect(page).toHaveURL(/\/tms\/live-tracking$/);
+  // Live tracking persists the focused truck as ?truck=<id> (URL is the
+  // source of truth for selection).
+  await expect(page).toHaveURL(/\/tms\/live-tracking(?:\?.*)?$/);
   await page.getByLabel("Tối ưu tuyến", { exact: true }).click();
   await expect(page).toHaveURL(/\/optimization$/);
 
