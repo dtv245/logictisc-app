@@ -1,35 +1,43 @@
 /**
  * Bảng điều phối chuyến xe.
  *
- * Cùng bố cục với màn điều phối đơn hàng: danh sách bên trái, bản đồ tuyến ở
- * giữa (MapShell + DispatchMapLayers), thanh thông tin đường đi ở dưới. Tuyến
- * được dựng từ tọa độ thật của các điểm dừng (`GET /api/trips/{id}/stops`);
- * chuyến thiếu tọa độ sẽ hiển thị lý do thay vì vẽ một tuyến giả.
+ * Cùng trải nghiệm với màn đơn hàng: danh sách bên trái, bản đồ tuyến ở giữa,
+ * thanh thông tin đường đi ở dưới. Bản đồ dùng `NetworkRouteMap` (Leaflet +
+ * OpenStreetMap) — cùng engine với màn chi tiết đơn hàng, không phụ thuộc
+ * Mapbox token. Tuyến lấy từ OSRM qua `useRouteEstimate`; không có geometry
+ * thì chỉ nối thẳng A–B và ghi rõ đó là đường tham khảo.
  */
 
-import { Alert, Button, Input, Pagination, Skeleton, Spin } from "antd";
+import { Alert, Button, Input, Pagination, Skeleton, Spin, Typography } from "antd";
 import { RefreshCw, Search } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCustom } from "@refinedev/core";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import { DispatchMapLayers } from "@/components/map/DispatchMapLayers";
-import { MapShell } from "@/components/map/MapShell";
+import { NetworkRouteMap } from "@/components/dashboard/NetworkRouteMap";
 import { TripCreateModal } from "@/components/trips/TripCreateModal";
 import { routes } from "@/constants/routes";
 import { TRIP_EXECUTION_ENDPOINTS } from "@/features/trips/api/tripExecution.api";
 import { TripQueueCard } from "@/features/trips/components/TripQueueCard";
-import { TripRouteBar } from "@/features/trips/components/TripRouteBar";
+import {
+  TripRouteBar,
+  type TripRouteSummary,
+} from "@/features/trips/components/TripRouteBar";
 import { buildTripRouteSource } from "@/features/trips/utils/tripRoute";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
-import { useMapboxRoute } from "@/hooks/tms-flow/useMapboxRoute";
+import { useRouteEstimate } from "@/hooks/useRouteEstimate";
 import type { ApiError } from "@/types/api.types";
+import type {
+  NetworkMapMarker,
+  NetworkRouteLine,
+} from "@/types/dashboard/network-map.types";
 import type { Trip } from "@/types/trips/trip.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 
 import "@/styles/tms-flow.scss";
+import "./TripBoard.scss";
 
 export const TripList = () => {
   const { t } = useTranslation();
@@ -94,11 +102,67 @@ export const TripList = () => {
     [stopsResponse],
   );
   const routeSource = useMemo(() => buildTripRouteSource(stops), [stops]);
-  const route = useMapboxRoute(
+
+  // Cùng nguồn tuyến với màn chi tiết đơn hàng (OSRM), không cần Mapbox token.
+  const estimate = useRouteEstimate(
     routeSource?.origin ?? null,
     routeSource?.destination ?? null,
-    { enabled: Boolean(routeSource) },
+    { includeGeometry: true },
   );
+  const routeCoordinates = estimate.estimate?.coordinates;
+  const hasGeometry = Boolean(
+    routeCoordinates && routeCoordinates.length >= 2,
+  );
+
+  const routeLines: NetworkRouteLine[] = useMemo(() => {
+    if (!routeSource) return [];
+    const coordinates: [number, number][] = hasGeometry
+      ? [...(routeCoordinates as [number, number][])]
+      : [
+          [routeSource.origin.longitude, routeSource.origin.latitude],
+          [routeSource.destination.longitude, routeSource.destination.latitude],
+        ];
+    return [
+      {
+        id: `trip-${selectedTripId}`,
+        coordinates,
+        isHighlighted: true,
+        // Đường nối thẳng khi chưa có geometry phải khác kiểu với tuyến OSRM.
+        isProposed: !hasGeometry,
+      },
+    ];
+  }, [hasGeometry, routeCoordinates, routeSource, selectedTripId]);
+
+  const markers: NetworkMapMarker[] = useMemo(
+    () =>
+      routeSource
+        ? [
+            {
+              id: "origin",
+              latitude: routeSource.origin.latitude,
+              longitude: routeSource.origin.longitude,
+              label: routeSource.origin.label,
+              kind: "origin" as const,
+            },
+            {
+              id: "destination",
+              latitude: routeSource.destination.latitude,
+              longitude: routeSource.destination.longitude,
+              label: routeSource.destination.label,
+              kind: "destination" as const,
+            },
+          ]
+        : [],
+    [routeSource],
+  );
+
+  const routeSummary: TripRouteSummary = {
+    distanceMiles: estimate.estimate?.distanceMiles ?? null,
+    durationMinutes: estimate.estimate?.durationMinutes ?? null,
+    isLoading: estimate.isLoading,
+    isError: estimate.isError,
+    isReferenceLine: Boolean(routeSource) && !hasGeometry,
+  };
 
   const listLoading = tableQueryResult.isLoading;
   const listFetching = tableQueryResult.isFetching;
@@ -107,147 +171,145 @@ export const TripList = () => {
   const retry = () => void tableQueryResult.refetch();
   const openDetail = () => {
     if (!selectedTrip?.id) return;
-    navigate(routes.resources.trips.show.replace(":id", String(selectedTrip.id)));
+    navigate(
+      routes.resources.trips.show.replace(":id", String(selectedTrip.id)),
+    );
   };
 
-  const mapFallback = routeSource ? (
-    <div className="map-shell__fallback-route" data-testid="trips-map-text-route">
-      <strong>
-        ▲ A: {routeSource.origin.label} → ◆ B: {routeSource.destination.label}
-      </strong>
-      <p>
-        {t("trips.board.stopCount", { defaultValue: "Số điểm dừng" })}:{" "}
-        {routeSource.stopCount}
-      </p>
-    </div>
-  ) : null;
+  const mapPlaceholder = stopsLoading ? (
+    <Spin />
+  ) : (
+    <Typography.Text type="secondary">
+      {stopsError
+        ? t("trips.board.stopsError", {
+            defaultValue: "Không tải được điểm dừng của chuyến.",
+          })
+        : t("trips.board.noCoordinates", {
+            defaultValue:
+              "Chuyến này chưa có đủ tọa độ điểm dừng nên chưa vẽ được đường đi.",
+          })}
+    </Typography.Text>
+  );
 
   return (
-    <div className="tms-page tms-map-page" data-testid="trips-map-page">
-      <MapShell
-        bottom={
-          <TripRouteBar
-            onOpen={openDetail}
-            route={route}
-            source={routeSource}
-            stopsError={stopsError}
-            stopsLoading={stopsLoading}
-            trip={selectedTrip}
+    <div className="tms-page trip-board" data-testid="trips-board">
+      <div className="trip-board__header">
+        <TripCreateModal
+          onCreated={() => void tableQueryResult.refetch()}
+          trigger={(show) => (
+            <Button onClick={show} type="primary">
+              {t("trips.board.create", { defaultValue: "Tạo chuyến xe" })}
+            </Button>
+          )}
+        />
+        <span className="tms-muted">
+          {t("trips.board.total", {
+            count: total,
+            defaultValue: "{{count}} chuyến",
+          })}
+        </span>
+      </div>
+
+      <div className="trip-board__grid">
+        <aside
+          aria-label={t("trips.board.queueTitle", {
+            defaultValue: "Danh sách chuyến",
+          })}
+          className="trip-board__queue"
+        >
+          <Input
+            allowClear
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder={t("trips.board.searchPlaceholder", {
+              defaultValue: "Tìm theo số chuyến hoặc tên chuyến…",
+            })}
+            prefix={<Search aria-hidden="true" size={14} />}
+            value={searchInput}
           />
-        }
-        bottomTitle={t("trips.board.selectedTrip", {
-          defaultValue: "Chuyến đang chọn",
-        })}
-        fallbackContent={mapFallback}
-        left={
-          <div className="map-shell__flow-content">
-            <Input
-              allowClear
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder={t("trips.board.searchPlaceholder", {
-                defaultValue: "Tìm theo số chuyến hoặc tên chuyến…",
+
+          {listError ? (
+            <Alert
+              action={
+                <Button
+                  icon={<RefreshCw aria-hidden="true" size={14} />}
+                  onClick={retry}
+                  size="small"
+                >
+                  {t("actions.retry", { defaultValue: "Thử lại" })}
+                </Button>
+              }
+              description={tableQueryResult.error?.message}
+              message={t("trips.board.loadError", {
+                defaultValue: "Không tải được danh sách chuyến xe.",
               })}
-              prefix={<Search aria-hidden="true" size={14} />}
-              value={searchInput}
+              showIcon
+              type="error"
             />
+          ) : listLoading ? (
+            <Skeleton active paragraph={{ rows: 6 }} />
+          ) : trips.length === 0 ? (
+            <p className="tms-empty" data-testid="trips-queue-empty">
+              {t("trips.board.empty", {
+                defaultValue: "Chưa có chuyến xe nào khớp bộ lọc.",
+              })}
+            </p>
+          ) : (
+            <div className="tms-queue" data-testid="trips-queue">
+              {trips.map((trip) => (
+                <TripQueueCard
+                  key={trip.id}
+                  onSelect={setSelectedId}
+                  selected={selectedTrip?.id === trip.id}
+                  trip={trip}
+                />
+              ))}
+            </div>
+          )}
 
-            {listError ? (
-              <Alert
-                action={
-                  <Button
-                    icon={<RefreshCw aria-hidden="true" size={14} />}
-                    onClick={retry}
-                    size="small"
-                  >
-                    {t("actions.retry", { defaultValue: "Thử lại" })}
-                  </Button>
+          {listFetching && !listLoading ? <Spin size="small" /> : null}
+
+          {total > 0 ? (
+            <Pagination
+              current={current}
+              onChange={(page, nextPageSize) => {
+                if (nextPageSize !== pageSize) {
+                  setPageSize(nextPageSize);
+                  setCurrent(1);
+                  return;
                 }
-                description={tableQueryResult.error?.message}
-                message={t("trips.board.loadError", {
-                  defaultValue: "Không tải được danh sách chuyến xe.",
-                })}
-                showIcon
-                type="error"
-              />
-            ) : listLoading ? (
-              <Skeleton active paragraph={{ rows: 6 }} />
-            ) : trips.length === 0 ? (
-              <p className="tms-empty" data-testid="trips-queue-empty">
-                {t("trips.board.empty", {
-                  defaultValue: "Chưa có chuyến xe nào khớp bộ lọc.",
-                })}
-              </p>
-            ) : (
-              <div className="tms-queue" data-testid="trips-queue">
-                {trips.map((trip) => (
-                  <TripQueueCard
-                    key={trip.id}
-                    onSelect={setSelectedId}
-                    selected={selectedTrip?.id === trip.id}
-                    trip={trip}
-                  />
-                ))}
+                setCurrent(page);
+              }}
+              pageSize={pageSize}
+              pageSizeOptions={[10, 20, 50]}
+              showSizeChanger
+              size="small"
+              total={total}
+            />
+          ) : null}
+        </aside>
+
+        <section className="trip-board__map-column">
+          <div className="trip-board__map" data-testid="trip-board-map">
+            <NetworkRouteMap markers={markers} routes={routeLines} vehicles={[]} />
+            {!routeSource ? (
+              <div className="trip-board__map-notice" role="status">
+                {mapPlaceholder}
               </div>
-            )}
-
-            {listFetching && !listLoading ? <Spin size="small" /> : null}
-
-            {total > 0 ? (
-              <Pagination
-                current={current}
-                onChange={(page, nextPageSize) => {
-                  if (nextPageSize !== pageSize) {
-                    setPageSize(nextPageSize);
-                    setCurrent(1);
-                    return;
-                  }
-                  setCurrent(page);
-                }}
-                pageSize={pageSize}
-                pageSizeOptions={[10, 20, 50]}
-                showSizeChanger
-                size="small"
-                total={total}
-              />
             ) : null}
           </div>
-        }
-        leftTitle={t("trips.board.queueTitle", {
-          defaultValue: "Danh sách chuyến",
-        })}
-        testId="trips-map"
-        top={
-          <div className="tms-page__lead">
-            <div className="tms-row">
-              <TripCreateModal
-                onCreated={() => void tableQueryResult.refetch()}
-                trigger={(show) => (
-                  <Button onClick={show} type="primary">
-                    {t("trips.board.create", { defaultValue: "Tạo chuyến xe" })}
-                  </Button>
-                )}
-              />
-              <span className="tms-muted">
-                {t("trips.board.total", {
-                  count: total,
-                  defaultValue: "{{count}} chuyến",
-                })}
-              </span>
-            </div>
+
+          <div className="trip-board__route-bar">
+            <TripRouteBar
+              onOpen={openDetail}
+              route={routeSummary}
+              source={routeSource}
+              stopsError={stopsError}
+              stopsLoading={stopsLoading}
+              trip={selectedTrip}
+            />
           </div>
-        }
-      >
-        <DispatchMapLayers
-          distanceMeters={route.distanceMeters}
-          durationSeconds={route.durationSeconds}
-          isFallbackStraightLine={route.isFallbackStraightLine}
-          isRouteError={route.isError}
-          isRouteLoading={route.isLoading}
-          load={routeSource?.load ?? null}
-          routeCoordinates={route.routeCoordinates}
-          vehicles={[]}
-        />
-      </MapShell>
+        </section>
+      </div>
     </div>
   );
 };

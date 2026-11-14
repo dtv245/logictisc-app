@@ -163,7 +163,14 @@ export function NetworkRouteMap({ vehicles, routes, markers = emptyMarkers, high
       ? highlightedBounds
       : bounds;
     boundsRef.current = focusBounds;
-    if (focusBounds.isValid()) map.fitBounds(focusBounds, { padding: [28, 28], maxZoom: 13, animate: false });
+    if (focusBounds.isValid()) {
+      map.fitBounds(focusBounds, { padding: [28, 28], maxZoom: 13, animate: false });
+    } else {
+      // No points at all: Leaflet has no center until a view is set, which
+      // renders a blank canvas. A neutral country-level view keeps the map
+      // visible while the caller explains that the route is unavailable.
+      map.setView([16.0471, 108.2062], 5);
+    }
   }, [engine, error, vehicles, routes, markers, highlightedVehicleId, showProposed]);
 
   const retry = (): void => {
