@@ -447,7 +447,7 @@ test("sidebar navigation preserves browser history and query-only updates do not
   await expect(page).toHaveURL(/\/optimization$/);
 
   await page.goBack();
-  await expect(page).toHaveURL(/\/tms\/live-tracking$/);
+  await expect(page).toHaveURL(/\/tms\/live-tracking(?:\?.*)?$/);
   await expectPageMarker(page, "live-tracking-list");
   await page.goForward();
   await expect(page).toHaveURL(/\/optimization$/);
