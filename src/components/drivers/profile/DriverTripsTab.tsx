@@ -13,17 +13,19 @@
 
 import { Alert, Empty, Space, Table, Tag, Typography } from "antd";
 import { useList } from "@refinedev/core";
+import { useQuery } from "@tanstack/react-query";
 import type { ColumnsType } from "antd/es/table";
-import { useMemo } from "react";
 import { Link } from "react-router-dom";
 
+import { findTruckForDriver } from "@/api/tms-flow/tmsFlow.api";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
 import { routes } from "@/constants/routes";
 import { formatDateTime } from "@/formatters/dateTime";
+import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import type { ApiError } from "@/types/api.types";
 import type { Trip } from "@/types/trips/trip.types";
-import type { Truck } from "@/types/trucks/truck.types";
+import type { TruckResponse } from "@/types/trucks/truck.dto";
 import { formatDistance } from "@/utils/distance";
 
 export interface DriverTripsTabProps {
@@ -31,20 +33,20 @@ export interface DriverTripsTabProps {
 }
 
 export function DriverTripsTab({ driverId }: DriverTripsTabProps) {
-  const trucksQuery = useList<Truck, ApiError>({
-    resource: "trucks",
-    pagination: { current: 1, pageSize: 100 },
-    queryOptions: { enabled: Boolean(driverId), staleTime: 60_000 },
+  const { tenant } = useCurrentTenant();
+
+  // The trucks collection has no driver filter, so resolve the assignment by
+  // scanning pages (bounded, early-exit) instead of fetching exactly 100 rows
+  // and silently missing a driver outside the first page.
+  const trucksQuery = useQuery<TruckResponse | null, Error>({
+    queryKey: ["driver-assigned-truck", tenant?.tenantKey, driverId],
+    queryFn: () => findTruckForDriver(driverId),
+    enabled: Boolean(driverId),
+    staleTime: 60_000,
+    retry: false,
   });
 
-  const assignedTruck = useMemo(() => {
-    const trucks = trucksQuery.data?.data ?? [];
-    return (
-      trucks.find((truck) => truck.mainDriverId === driverId) ??
-      trucks.find((truck) => truck.secondaryDriverId === driverId) ??
-      null
-    );
-  }, [driverId, trucksQuery.data?.data]);
+  const assignedTruck = trucksQuery.data ?? null;
 
   const tripsQuery = useList<Trip, ApiError>({
     resource: "trips",

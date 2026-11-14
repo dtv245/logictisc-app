@@ -215,6 +215,45 @@ export const fetchAllLoads = (): Promise<TmsLoadCollection> =>
 export const fetchAllTrucks = (): Promise<TmsTruckCollection> =>
   collectAllPages<TruckResponse>(tmsEndpoints.trucks, TMS_MAX_TRUCK_PAGES);
 
+/**
+ * Safety cap (pages of 100) when resolving which truck a driver is assigned to.
+ *
+ * `GET /api/trucks` has no driver filter (search matches number/VIN/plate only),
+ * so the driver profile has to scan pages until it finds the driver. The scan
+ * stops early; 20 pages covers 2.000 trucks, far above the current fleet.
+ */
+export const DRIVER_TRUCK_SCAN_PAGE_LIMIT = 20;
+
+/**
+ * Find the truck whose main or secondary driver is `driverId`.
+ *
+ * Returns `null` when the driver is not assigned to any truck (or when the
+ * fleet exceeds the scan cap). Errors from the API are rethrown as TmsApiError
+ * so the caller can distinguish "no truck" from "request failed".
+ */
+export const findTruckForDriver = async (
+  driverId: string,
+): Promise<TruckResponse | null> => {
+  for (let page = 1; page <= DRIVER_TRUCK_SCAN_PAGE_LIMIT; page += 1) {
+    const result = await getPage<TruckResponse>(tmsEndpoints.trucks, {
+      page,
+      pageSize: 100,
+    });
+    const found = result.items.find(
+      (truck) =>
+        truck.mainDriverId === driverId || truck.secondaryDriverId === driverId,
+    );
+    if (found) return found;
+    if (
+      result.items.length < 100 ||
+      (result.totalPages > 0 && page >= result.totalPages)
+    ) {
+      return null;
+    }
+  }
+  return null;
+};
+
 export const fetchLoad = async (loadId: string): Promise<LoadResponse> => {
   try {
     const response = await axios.get(tmsEndpoints.load(loadId), {
