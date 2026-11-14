@@ -73,7 +73,7 @@ describe("MapShell", () => {
 
   it("renders map layers only after load and removes the map on unmount", async () => {
     const view = render(
-      <MapShell leftTitle="Danh sách">
+      <MapShell leftTitle="Danh sách" mapReuseGraceMs={0}>
         <span>Map layer</span>
       </MapShell>,
     );
@@ -95,14 +95,15 @@ describe("MapShell", () => {
     expect(await screen.findByText("Map layer")).toBeInTheDocument();
 
     view.unmount();
-    await act(async () => { await Promise.resolve(); });
+    // The map is parked first, then released after the grace period.
+    await act(async () => { await new Promise((resolve) => window.setTimeout(resolve, 0)); });
     expect(state.maps[0].remove).toHaveBeenCalledOnce();
   });
 
   it("reuses its map during StrictMode effect replay and removes it after real unmount", async () => {
     const view = render(
       <StrictMode>
-        <MapShell>
+        <MapShell mapReuseGraceMs={0}>
           <span>Loaded layer</span>
         </MapShell>
       </StrictMode>,
@@ -112,7 +113,35 @@ describe("MapShell", () => {
     expect(state.maps[0].remove).not.toHaveBeenCalled();
 
     view.unmount();
-    await act(async () => { await Promise.resolve(); });
+    await act(async () => { await new Promise((resolve) => window.setTimeout(resolve, 0)); });
+    expect(state.maps[0].remove).toHaveBeenCalledOnce();
+  });
+
+  it("reuses the same map instance when another map screen mounts inside the grace period", async () => {
+    const first = render(
+      <MapShell mapReuseGraceMs={5_000}>
+        <span>Shared layer</span>
+      </MapShell>,
+    );
+    state.maps[0].handlers.get("load")?.();
+    await screen.findByText("Shared layer");
+
+    first.unmount();
+    expect(state.maps[0].remove).not.toHaveBeenCalled();
+
+    const second = render(
+      <MapShell mapReuseGraceMs={0}>
+        <span>Reused layer</span>
+      </MapShell>,
+    );
+
+    // No second Mapbox instance / WebGL context was created.
+    expect(state.maps).toHaveLength(1);
+    expect(await screen.findByText("Reused layer")).toBeInTheDocument();
+
+    // Release the shared record so later tests start from a clean map cache.
+    second.unmount();
+    await act(async () => { await new Promise((resolve) => window.setTimeout(resolve, 0)); });
     expect(state.maps[0].remove).toHaveBeenCalledOnce();
   });
 
