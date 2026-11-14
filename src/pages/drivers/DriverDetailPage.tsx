@@ -12,6 +12,7 @@ import { DriverLicenseTab } from "@/components/drivers/profile/DriverLicenseTab"
 import { DriverHosTab } from "@/components/drivers/profile/DriverHosTab";
 import { DriverTripsTab } from "@/components/drivers/profile/DriverTripsTab";
 import { DriverSafetyTab } from "@/components/drivers/profile/DriverSafetyTab";
+import "@/features/loads/components/redesign/ShipmentDetail.scss";
 import { routes } from "@/constants/routes";
 import { ApiHttpError } from "@/utils/httpError";
 import { daysUntil, getExpiryTagColor } from "@/utils/drivers/driverDetailFormatters";
@@ -58,7 +59,7 @@ export function DriverDetailPage() {
     { key: "overview", label: "Tổng quan", children: <DriverOverviewTab driverId={id} driver={driver.data} summary={summary.data} canEdit={canEdit} isAdmin={isAdmin} canViewPayroll={canViewPayroll} /> },
     { key: "licenses", label: "Bằng lái & giấy tờ", children: <DriverLicenseTab driverId={id} canEdit={canEdit} isAdmin={isAdmin} /> },
     { key: "hos", label: "Giờ làm việc (HOS)", children: <DriverHosTab driverId={id} canEdit={canEdit} isAdmin={isAdmin} /> },
-    { key: "trips", label: "Chuyến đi", children: <DriverTripsTab /> },
+    { key: "trips", label: "Chuyến đi", children: <DriverTripsTab driverId={id} /> },
     { key: "safety", label: "An toàn", children: <DriverSafetyTab driverId={id} canEdit={canEdit} isAdmin={isAdmin} /> },
     ...(canViewPayroll ? [{
       key: "payroll", label: "Lương", children: <Space direction="vertical" style={{ width: "100%" }}>
@@ -86,7 +87,13 @@ export function DriverDetailPage() {
         />
       ) : null}
       <Card bodyStyle={{ paddingTop: 8 }}>
-        <Tabs activeKey={activeTab} onChange={setActiveTab} destroyOnHidden items={tabItems} />
+        <Tabs
+          activeKey={activeTab}
+          className="shipment-tabs-modern"
+          destroyOnHidden
+          items={tabItems}
+          onChange={setActiveTab}
+        />
       </Card>
     </Space>
   );
