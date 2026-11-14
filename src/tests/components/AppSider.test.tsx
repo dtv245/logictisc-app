@@ -3,7 +3,10 @@
  */
 
 import { AppSider } from "@/components/AppSider";
-import { NAV_ZONES } from "@/components/appNavigation";
+import {
+  NAV_RAIL_SECTIONS,
+  NAV_ZONES,
+} from "@/components/appNavigation";
 import { canJwtRolesAccess } from "@/providers/permissions/roleMatrix";
 import { JWT_ROLES, type JwtRole } from "@/types/roles/roles.types";
 import { foundationResourcePageRoutes } from "@/pages/resourceRegistry";
@@ -34,6 +37,11 @@ vi.mock("@hooks/useSwitchTenant", () => ({
   useSwitchTenant: () => ({ switchTenant: vi.fn(), isLoading: false }),
 }));
 
+const mockLiveBadges = vi.fn(() => ({}));
+vi.mock("@/hooks/useNavLiveBadges", () => ({
+  useNavLiveBadges: () => mockLiveBadges(),
+}));
+
 vi.mock("@features/notifications/components/NotificationHeaderIcon", () => ({
   NotificationHeaderIcon: () => <button aria-label="Thông báo" />,
 }));
@@ -57,6 +65,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   mockCanFn.mockImplementation(async () => ({ can: true }));
+  mockLiveBadges.mockReturnValue({});
 });
 
 const renderSider = (initialRoute = "/tms", collapsed = false) => {
@@ -89,12 +98,21 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
       expect(screen.getByLabelText("Theo dõi xe")).toBeInTheDocument();
       expect(screen.getByLabelText("Tối ưu tuyến")).toBeInTheDocument();
       expect(screen.getByLabelText("Đơn hàng (Loads)")).toBeInTheDocument();
-      expect(screen.getByLabelText("Bến bãi (Terminals)")).toBeInTheDocument();
-      expect(screen.getByLabelText("Khách hàng")).toBeInTheDocument();
+      expect(screen.getByLabelText("Chuyến xe")).toBeInTheDocument();
+      expect(screen.getByLabelText("Xe tải")).toBeInTheDocument();
       expect(screen.getByLabelText("Hóa đơn & Thu chi")).toBeInTheDocument();
       expect(screen.getByLabelText("Lương & Quyết toán")).toBeInTheDocument();
-      expect(screen.getByLabelText("Tài xế")).toBeInTheDocument();
-      expect(screen.getByLabelText("Hồ sơ & tài liệu")).toBeInTheDocument();
+      expect(screen.getByLabelText("Khác")).toBeInTheDocument();
+    });
+
+    // Các màn phụ nằm trong flyout "Khác" để rail không còn nút +N.
+    fireEvent.click(screen.getByLabelText("Khác"));
+    await waitFor(() => {
+      // Popup items expose their label as text, not aria-label.
+      expect(screen.getByText("Bến bãi (Terminals)")).toBeInTheDocument();
+      expect(screen.getByText("Khách hàng")).toBeInTheDocument();
+      expect(screen.getByText("Tài xế")).toBeInTheDocument();
+      expect(screen.getByText("Hồ sơ & tài liệu")).toBeInTheDocument();
     });
   });
 
@@ -204,9 +222,14 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
     expect(await screen.findByText("Đăng xuất")).toBeInTheDocument();
   });
 
-  it("hiển thị mục Bến bãi khi route đã được đăng ký", async () => {
-    renderSider("/terminals");
-    expect(await screen.findByLabelText("Bến bãi (Terminals)")).toBeInTheDocument();
+  it("highlight nhóm Khác và hiển thị Bến bãi khi route đã được đăng ký", async () => {
+    const { container } = renderSider("/terminals");
+    const trigger = await screen.findByLabelText("Khác");
+    expect(trigger).toHaveAttribute("aria-current", "page");
+
+    fireEvent.click(trigger);
+    expect(await screen.findByText("Bến bãi (Terminals)")).toBeInTheDocument();
+    expect(container.querySelector('[data-menu-id$="zone:other"]')).toBeInTheDocument();
   });
 
   it("không còn bất kỳ phần tử app-sider__group nào và chỉ có 1 Menu cho các khu vực chính", async () => {
@@ -297,62 +320,89 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
       return { can: true };
     });
     renderSider();
-    expect(await screen.findByLabelText("Khách hàng")).toBeInTheDocument();
-    expect(screen.getByLabelText("Tài xế")).toBeInTheDocument();
-    expect(screen.queryByLabelText("Hồ sơ & tài liệu")).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByLabelText("Khác"));
+    expect(await screen.findByText("Khách hàng")).toBeInTheDocument();
+    expect(screen.getByText("Tài xế")).toBeInTheDocument();
+    expect(screen.queryByText("Hồ sơ & tài liệu")).not.toBeInTheDocument();
   });
 
-  it("xếp chức năng chính phía trên, chức năng phụ phía dưới và gom các mục tràn kèm số lượng + clone icon khi chiều cao rail giới hạn", async () => {
-    // Năm màn TMS nằm liền nhau ở đầu sidebar, theo thứ tự điều hướng yêu cầu.
-    const primaryKeys = NAV_ZONES.slice(0, 9).map((z) => z.key);
-    const secondaryKeys = NAV_ZONES.slice(9).map((z) => z.key);
-    expect(primaryKeys).toEqual([
+  it("chia rail thành các khu vực nghiệp vụ và không còn nút gom +N", async () => {
+    expect(NAV_RAIL_SECTIONS.map((section) => section.key)).toEqual([
+      "tms",
+      "operations",
+      "finance",
+      "payroll",
+      "other",
+    ]);
+    expect(NAV_RAIL_SECTIONS[0].entries.map((entry) => entry.key)).toEqual([
       "app:tms-dashboard",
       "app:tms-dispatch",
       "app:tms-approvals",
       "app:tms-live-tracking",
       "app:optimization",
+    ]);
+    expect(NAV_RAIL_SECTIONS[1].entries.map((entry) => entry.key)).toEqual([
       "res:loads",
       "res:trips",
       "res:trucks",
-      "res:drivers",
     ]);
-    expect(secondaryKeys).toEqual([
-      "res:customers",
+    expect(NAV_RAIL_SECTIONS[2].entries.map((entry) => entry.key)).toEqual([
       "zone:finance",
+    ]);
+    expect(NAV_RAIL_SECTIONS[3].entries.map((entry) => entry.key)).toEqual([
       "zone:payroll",
-      "res:terminals",
-      "app:driver-expiring",
-      "app:my-driver-profile",
-      "res:documents",
+    ]);
+    expect(NAV_RAIL_SECTIONS[4].entries.map((entry) => entry.key)).toEqual([
+      "zone:other",
     ]);
 
-    // Giả lập chiều cao thực tế của thanh sider (700px) và đang ở route phụ /documents
-    const clientHeightSpy = vi
-      .spyOn(HTMLElement.prototype, "clientHeight", "get")
-      .mockImplementation(function (this: HTMLElement) {
-        if (this.classList?.contains("app-sider__content")) {
-          return 700;
-        }
-        return 0;
-      });
+    const { container } = renderSider("/documents");
+    await waitFor(() => {
+      expect(screen.getByLabelText("Tổng quan")).toBeInTheDocument();
+    });
 
-    try {
-      const { container } = renderSider("/documents");
-      await waitFor(() => {
-        expect(screen.getByTestId("app-sider-overflow-count")).toBeInTheDocument();
-      });
-
-      const badge = screen.getByTestId("app-sider-overflow-count");
-      expect(badge.textContent).toMatch(/^\+\d+$/);
-
-      // Vì /documents nằm trong nhóm chức năng phụ bị ẩn, nút overflow được đánh dấu aria-current="page"
-      const overflowWrapper = container.querySelector(
-        ".app-sider__icon-wrapper--overflow",
-      );
-      expect(overflowWrapper).toHaveAttribute("aria-current", "page");
-    } finally {
-      clientHeightSpy.mockRestore();
+    // Tiêu đề khu vực hiển thị trên rail thu gọn.
+    for (const label of ["TMS", "Vận hành", "Tài chính", "Lương", "Khác"]) {
+      expect(
+        [...container.querySelectorAll(".ant-menu-item-group-title")].some(
+          (node) => node.textContent === label,
+        ),
+        label,
+      ).toBe(true);
     }
+
+    // Không còn bộ gom chức năng phụ.
+    expect(screen.queryByTestId("app-sider-overflow-count")).not.toBeInTheDocument();
+    expect(container.querySelector(".app-sider__icon-wrapper--overflow")).not.toBeInTheDocument();
+
+    // /documents nằm trong nhóm Khác -> trigger nhóm mang aria-current.
+    expect(screen.getByLabelText("Khác")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("hiển thị Live Badge khi mục có dữ liệu liveBadges", async () => {
+    mockLiveBadges.mockReturnValue({
+      "app:tms-approvals": { count: 3, status: "warning" },
+    });
+
+    renderSider("/tms");
+
+    await waitFor(() => {
+      const badge = screen.getByTestId("live-badge-app:tms-approvals");
+      expect(badge).toBeInTheDocument();
+      expect(badge.textContent).toBe("3");
+    });
+  });
+
+  it("mở Command Palette khi click nút tìm kiếm nhanh trên rail", async () => {
+    renderSider("/tms");
+
+    const searchBtn = screen.getByLabelText("Tìm kiếm nhanh");
+    expect(searchBtn).toBeInTheDocument();
+
+    fireEvent.click(searchBtn);
+
+    await waitFor(() => {
+      expect(screen.getByRole("listbox")).toBeInTheDocument();
+    });
   });
 });

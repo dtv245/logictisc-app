@@ -1491,6 +1491,13 @@ export const viMessages = {
       payroll: "Lương & Quyết toán",
       admin: "Quản trị",
     },
+    railSections: {
+      tms: "TMS",
+      operations: "Vận hành",
+      finance: "Tài chính",
+      payroll: "Lương",
+      other: "Khác",
+    },
     sections: {
       monitor: "Theo dõi",
       "smart-tools": "Công cụ thông minh",

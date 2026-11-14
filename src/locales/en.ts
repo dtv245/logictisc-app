@@ -1488,6 +1488,13 @@ export const enMessages = {
       payroll: "Payroll & Settlements",
       admin: "Administration",
     },
+    railSections: {
+      tms: "TMS",
+      operations: "Operations",
+      finance: "Finance",
+      payroll: "Payroll",
+      other: "More",
+    },
     sections: {
       monitor: "Monitor",
       "smart-tools": "Smart tools",

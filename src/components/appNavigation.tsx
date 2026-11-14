@@ -74,7 +74,9 @@ export const visibleAppNavItems = (
   APP_NAV_ITEMS.filter((item) => !item.permission || allowedKeys.has(item.key));
 
 export {
+  NAV_RAIL_SECTIONS,
   NAV_ZONES,
+  type NavRailSection,
   type NavZone,
   type NavZoneItem,
 } from "./AppSider";

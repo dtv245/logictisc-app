@@ -143,6 +143,57 @@ html[data-theme="dark"] {
     display: none;
   }
 
+  // 1.1 Nút tìm kiếm nhanh Command Palette (Ctrl + K)
+  .app-sider__search-action {
+    flex-shrink: 0;
+    width: 100%;
+    padding: 0 $sider-rail-padding-x;
+    margin-bottom: $sider-item-gap;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+
+    .app-sider__search-btn.ant-btn {
+      width: $sider-hit-size;
+      height: $sider-hit-size;
+      min-width: $sider-hit-size;
+      padding: 0;
+      margin: 0;
+      margin-inline: auto;
+      border-radius: $sider-item-radius;
+      border: 0;
+      background: transparent;
+      color: var(--sider-icon-fg);
+      box-shadow: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition:
+        background-color $sider-transition-duration $sider-transition-easing,
+        color $sider-transition-duration $sider-transition-easing;
+
+      svg {
+        width: $sider-icon-size;
+        height: $sider-icon-size;
+        flex-shrink: 0;
+        display: block;
+        color: currentColor;
+      }
+
+      &:hover {
+        background: var(--sider-hover-bg);
+        color: var(--sider-hover-fg);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--sider-focus-ring) !important;
+        outline-offset: 2px !important;
+      }
+    }
+  }
+
   // 2. Vùng cuộn độc lập cho các mục điều hướng, rộng 64px (padding ngang 10px)
   // để vạch chỉ báo active ở mép trái và viền focus-visible không bao giờ bị cắt.
   .app-sider__navigation {
@@ -229,7 +280,47 @@ html[data-theme="dark"] {
       background: transparent;
     }
 
-    > .ant-menu-submenu {
+    // Khu vực nghiệp vụ (TMS / Vận hành / Tài chính / Lương / Khác).
+    // Ant render group thành <li><div title><ul>. Rail 64px cần tiêu đề
+    // nhỏ, căn giữa và danh sách con vẫn giữ đúng nhịp 44px.
+    .ant-menu-item-group {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .ant-menu-item-group-title {
+      // Dùng trọn bề rộng rail (64px) thay vì bề rộng menu 44px để nhãn
+      // "VẬN HÀNH" / "TÀI CHÍNH" không bị cắt thành "VẬN HÀ...".
+      width: calc(100% + 16px);
+      height: auto;
+      padding: 8px 0 2px;
+      margin: 0 -8px;
+      color: var(--sider-muted-fg, #94a3b8);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      text-align: center;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      user-select: none;
+    }
+
+    .ant-menu-item-group-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: $sider-item-gap;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    > .ant-menu-submenu,
+    .ant-menu-item-group-list > .ant-menu-submenu {
       width: $sider-hit-size;
       margin: 0;
       padding: 0;
@@ -239,7 +330,9 @@ html[data-theme="dark"] {
     }
 
     > .ant-menu-item,
-    > .ant-menu-submenu > .ant-menu-submenu-title {
+    > .ant-menu-submenu > .ant-menu-submenu-title,
+    .ant-menu-item-group-list > .ant-menu-item,
+    .ant-menu-item-group-list > .ant-menu-submenu > .ant-menu-submenu-title {
       width: $sider-hit-size;
       height: $sider-hit-size;
       min-height: $sider-hit-size;
@@ -274,7 +367,8 @@ html[data-theme="dark"] {
     }
 
     // Khu vực đang mở menu nổi (khác hover, nhẹ hơn active)
-    > .ant-menu-submenu.ant-menu-submenu-open > .ant-menu-submenu-title {
+    > .ant-menu-submenu.ant-menu-submenu-open > .ant-menu-submenu-title,
+    .ant-menu-item-group-list > .ant-menu-submenu.ant-menu-submenu-open > .ant-menu-submenu-title {
       background: var(--sider-open-bg);
       color: var(--sider-open-fg);
     }
@@ -284,7 +378,11 @@ html[data-theme="dark"] {
     > .ant-menu-item.ant-menu-item-selected,
     > .ant-menu-item:has([aria-current="page"]),
     > .ant-menu-submenu.ant-menu-submenu-selected > .ant-menu-submenu-title,
-    > .ant-menu-submenu > .ant-menu-submenu-title:has([aria-current="page"]) {
+    > .ant-menu-submenu > .ant-menu-submenu-title:has([aria-current="page"]),
+    .ant-menu-item-group-list > .ant-menu-item.ant-menu-item-selected,
+    .ant-menu-item-group-list > .ant-menu-item:has([aria-current="page"]),
+    .ant-menu-item-group-list > .ant-menu-submenu.ant-menu-submenu-selected > .ant-menu-submenu-title,
+    .ant-menu-item-group-list > .ant-menu-submenu > .ant-menu-submenu-title:has([aria-current="page"]) {
       background: var(--sider-active-bg);
       color: var(--sider-active-fg);
       box-shadow: none;
@@ -354,6 +452,39 @@ html[data-theme="dark"] {
       align-items: center;
       justify-content: center;
       pointer-events: none;
+    }
+
+    // Live Badge số liệu nghiệp vụ theo thời gian thực (đơn chờ duyệt, tài xế hết hạn...)
+    .app-sider__live-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 3.5px;
+      border-radius: 9999px;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 15px;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px var(--sider-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+
+      &--warning {
+        background: #fa8c16;
+      }
+
+      &--error {
+        background: #f5222d;
+      }
+
+      &--info {
+        background: #4f46e5;
+      }
     }
 
     .ant-menu-item-icon svg,
@@ -644,6 +775,40 @@ html[data-theme="dark"] {
     .ant-menu-title-content {
       margin: 0;
       line-height: 1.35;
+      flex: 1 1 auto;
+    }
+
+    .app-sider-popup__label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 8px;
+    }
+
+    .app-sider__live-badge--inline {
+      position: static;
+      box-shadow: none;
+      font-size: 10px;
+      height: 16px;
+      min-width: 16px;
+      line-height: 16px;
+      padding: 0 4px;
+      border-radius: 9999px;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+
+      &.app-sider__live-badge--warning {
+        background: #fa8c16;
+      }
+      &.app-sider__live-badge--error {
+        background: #f5222d;
+      }
+      &.app-sider__live-badge--info {
+        background: #4f46e5;
+      }
     }
 
     &:hover {
@@ -737,6 +902,17 @@ html[data-theme="dark"] {
     display: inline;
   }
 
+  .app-sider__search-action {
+    justify-content: flex-start;
+    padding-inline: var(--spacing-md);
+
+    // Rail centers the button with margin auto; the drawer aligns it with the
+    // menu labels.
+    .app-sider__search-btn.ant-btn {
+      margin-inline: 0;
+    }
+  }
+
   .app-sider__navigation {
     flex: 1 1 auto;
     align-items: stretch;
@@ -753,7 +929,12 @@ html[data-theme="dark"] {
   }
 
   .app-sider__menu.ant-menu > .ant-menu-item,
-  .app-sider__menu.ant-menu > .ant-menu-submenu > .ant-menu-submenu-title {
+  .app-sider__menu.ant-menu > .ant-menu-submenu > .ant-menu-submenu-title,
+  .app-sider__menu.ant-menu .ant-menu-item-group-list > .ant-menu-item,
+  .app-sider__menu.ant-menu
+    .ant-menu-item-group-list
+    > .ant-menu-submenu
+    > .ant-menu-submenu-title {
     width: 100%;
     height: 44px;
     min-height: 44px;
@@ -763,25 +944,50 @@ html[data-theme="dark"] {
     justify-content: flex-start;
   }
 
-  .app-sider__menu .ant-menu-item-icon,
-  .app-sider__menu .app-sider__icon-wrapper {
+  // Section headers are full-size in the drawer (the 8px rail labels above
+  // would be unreadable here).
+  .app-sider__menu.ant-menu .ant-menu-item-group-title {
+    width: auto;
+    margin: 8px 0 2px;
+    padding: 0 var(--spacing-md);
+    color: var(--color-text-tertiary, #94a3b8);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-align: left;
+  }
+
+  .app-sider__menu.ant-menu .ant-menu-item-group-list {
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .app-sider__menu.ant-menu .ant-menu-item-icon,
+  .app-sider__menu.ant-menu .app-sider__icon-wrapper {
     width: 20px;
     height: 20px;
     min-width: 20px;
     flex: 0 0 20px;
   }
 
-  .app-sider__menu .ant-menu-title-content {
+  .app-sider__menu.ant-menu .ant-menu-title-content {
+    // Rail hides labels visually to keep the 44px hit target; the drawer must
+    // restore them, otherwise it looks like a second collapsed rail.
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    opacity: 1;
+    pointer-events: auto;
     margin-inline-start: var(--spacing-sm);
     text-align: left;
   }
 
-  .app-sider__menu .ant-menu-submenu-arrow {
+  .app-sider__menu.ant-menu .ant-menu-submenu-arrow {
     display: block;
   }
 
-  .app-sider__menu .ant-menu-item,
-  .app-sider__menu .ant-menu-submenu-title {
+  .app-sider__menu.ant-menu .ant-menu-item,
+  .app-sider__menu.ant-menu .ant-menu-submenu-title {
     color: var(--sider-icon-fg);
     transition:
       background-color $sider-transition-duration $sider-transition-easing,
@@ -793,7 +999,7 @@ html[data-theme="dark"] {
     }
   }
 
-  .app-sider__menu .ant-menu-item-selected {
+  .app-sider__menu.ant-menu .ant-menu-item-selected {
     background: var(--sider-active-bg);
     color: var(--sider-active-fg);
     font-weight: 600;

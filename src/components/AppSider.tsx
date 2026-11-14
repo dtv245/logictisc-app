@@ -41,8 +41,6 @@ import {
 } from "antd";
 import type { TFunction } from "i18next";
 import {
-  cloneElement,
-  isValidElement,
   useCallback,
   useEffect,
   useMemo,
@@ -56,6 +54,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useLogoutUser } from "@/hooks/useLogoutUser";
+import { useNavLiveBadges, type NavBadgesMap } from "@/hooks/useNavLiveBadges";
 import { useSwitchTenant } from "@/hooks/useSwitchTenant";
 import { NotificationHeaderIcon } from "@features/notifications/components/NotificationHeaderIcon";
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/features/payroll/api/payroll.api";
@@ -63,6 +62,7 @@ import type { AccessResource } from "@/types/roles/roles.types";
 import { routes } from "@constants/routes";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
 import { AppTitle } from "./AppTitle";
+import { CommandPalette } from "./CommandPalette/CommandPalette";
 import {
   CustomersNavIcon,
   DocumentsNavIcon,
@@ -86,6 +86,7 @@ import {
   PayrollReconciliationNavIcon,
   PayrollZoneIcon,
   ProfitabilityNavIcon,
+  SearchNavIcon,
   SettingsNavIcon,
   SettlementsNavIcon,
   SwitchTenantNavIcon,
@@ -119,7 +120,7 @@ export type NavZoneItem = {
 };
 
 /** Khu vực có menu nổi chứa các màn hình con. */
-type NavZoneGroup = {
+export type NavZoneGroup = {
   key: string;
   labelKey: string;
   icon: ReactNode;
@@ -130,12 +131,8 @@ type NavZoneGroup = {
 export type NavZone = NavZoneGroup | NavZoneItem;
 
 const TOOLTIP_ENTER_DELAY = 0.15;
-const OVERFLOW_ZONE_KEY = "zone:overflow-more";
-/** Số lượng chức năng chính ưu tiên hiển thị trực tiếp ở phía trên rail. */
-const PRIMARY_RAIL_COUNT = 9;
 
-export const NAV_ZONES: readonly NavZone[] = [
-  // ── 1. Điều hướng TMS chính ────────────────────────────────────────
+const TMS_RAIL_ITEMS: readonly NavZoneItem[] = [
   {
     icon: <OperationsDashboardIcon />,
     key: "app:tms-dashboard",
@@ -172,8 +169,9 @@ export const NAV_ZONES: readonly NavZone[] = [
     route: routes.optimization,
     permission: { resource: "optimization", action: "OPTIMIZATION_VIEW" },
   },
+];
 
-  // ── 2. Chức năng chính khác ────────────────────────────────────────
+const OPERATIONS_RAIL_ITEMS: readonly NavZoneItem[] = [
   {
     icon: <LoadsNavIcon />,
     key: "res:loads",
@@ -198,160 +196,210 @@ export const NAV_ZONES: readonly NavZone[] = [
     resource: "trucks",
     sectionKey: "vehicles",
   },
-  {
-    icon: <DriversNavIcon />,
-    key: "res:drivers",
-    labelKey: "navigation.items.drivers",
-    route: routes.resources.drivers.list,
-    resource: "drivers",
-  },
-  {
-    icon: <CustomersNavIcon />,
-    key: "res:customers",
-    labelKey: "navigation.items.customers",
-    route: routes.resources.customers.list,
-    resource: "customers",
-  },
-  {
-    key: "zone:finance",
-    labelKey: "navigation.zones.finance",
-    icon: <FinanceZoneIcon />,
-    items: [
-      {
-        icon: <InvoicesNavIcon size={18} />,
-        key: "res:invoices",
-        labelKey: "navigation.items.invoices",
-        route: routes.resources.invoices.list,
-        resource: "invoices",
-        sectionKey: "cashflow",
-      },
-      {
-        icon: <PaymentsNavIcon size={18} />,
-        key: "res:payments",
-        labelKey: "navigation.items.payments",
-        route: routes.resources.payments.list,
-        resource: "payments",
-        sectionKey: "cashflow",
-      },
-      {
-        icon: <ExecutiveNavIcon size={18} />,
-        key: "app:executive",
-        labelKey: "navigation.items.dashboard",
-        route: routes.executiveReport,
-        permission: { resource: "reports", action: "EXECUTIVE_VIEW" },
-        sectionKey: "reports",
-      },
-      {
-        icon: <ProfitabilityNavIcon size={18} />,
-        key: "app:profitability",
-        labelKey: "navigation.items.profitability",
-        route: routes.profitability,
-        permission: { resource: "profitability", action: "PROFITABILITY_VIEW" },
-        sectionKey: "reports",
-      },
-      {
-        icon: <FleetReportNavIcon size={18} />,
-        key: "app:fleet-report",
-        labelKey: "navigation.items.fleet-report",
-        route: routes.fleetReport,
-        permission: { resource: "fleet-reports", action: "FLEET_REPORT_VIEW" },
-        sectionKey: "reports",
-      },
-    ],
-  },
-  {
-    key: "zone:payroll",
-    labelKey: "navigation.zones.payroll",
-    icon: <PayrollZoneIcon />,
-    items: [
-      {
-        icon: <SettlementsNavIcon size={18} />,
-        key: "app:settlements",
-        labelKey: "navigation.items.settlements",
-        route: routes.resources.settlements.list,
-        permission: { resource: "settlements", action: "SETTLEMENT_VIEW" },
-        sectionKey: "settlement",
-      },
-      {
-        icon: <PayPoliciesNavIcon size={18} />,
-        key: "app:pay-policies",
-        labelKey: "navigation.items.pay-policies",
-        route: routes.resources.settlements.policies,
-        permission: { resource: "driver-pay-policies", action: "POLICY_VIEW" },
-        sectionKey: "settlement",
-      },
-      {
-        icon: <PayrollNavIcon size={18} />,
-        key: "app:payroll",
-        labelKey: "navigation.items.payroll",
-        route: routes.payroll,
-        permission: { resource: "payroll", action: "PAYROLL_VIEW" },
-        sectionKey: "payroll-run",
-      },
-      ...(PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED
-        ? ([
-            {
-              icon: <PayrollReconciliationNavIcon size={18} />,
-              key: "app:payroll-reconciliation",
-              labelKey: "navigation.items.payroll-reconciliation",
-              route: routes.payrollReconciliation,
-              permission: { resource: "payroll", action: "PAYROLL_VIEW" },
-              sectionKey: "payroll-run",
-            },
-          ] satisfies readonly NavZoneItem[])
-        : []),
-      {
-        icon: <MyPayslipsNavIcon size={18} />,
-        key: "app:my-payslips",
-        labelKey: "navigation.items.my-payslips",
-        route: routes.myPayslips,
-        permission: { resource: "payslips", action: "PAYSLIP_VIEW" },
-        sectionKey: "mine",
-      },
-    ],
-  },
+];
 
-  // ── 3. Chức năng phụ (tự gom vào menu mở rộng khi rail dài) ────────
+const FINANCE_RAIL_ZONE: NavZoneGroup = {
+  key: "zone:finance",
+  labelKey: "navigation.zones.finance",
+  icon: <FinanceZoneIcon />,
+  items: [
+    {
+      icon: <InvoicesNavIcon size={18} />,
+      key: "res:invoices",
+      labelKey: "navigation.items.invoices",
+      route: routes.resources.invoices.list,
+      resource: "invoices",
+      sectionKey: "cashflow",
+    },
+    {
+      icon: <PaymentsNavIcon size={18} />,
+      key: "res:payments",
+      labelKey: "navigation.items.payments",
+      route: routes.resources.payments.list,
+      resource: "payments",
+      sectionKey: "cashflow",
+    },
+    {
+      icon: <ExecutiveNavIcon size={18} />,
+      key: "app:executive",
+      labelKey: "navigation.items.dashboard",
+      route: routes.executiveReport,
+      permission: { resource: "reports", action: "EXECUTIVE_VIEW" },
+      sectionKey: "reports",
+    },
+    {
+      icon: <ProfitabilityNavIcon size={18} />,
+      key: "app:profitability",
+      labelKey: "navigation.items.profitability",
+      route: routes.profitability,
+      permission: { resource: "profitability", action: "PROFITABILITY_VIEW" },
+      sectionKey: "reports",
+    },
+    {
+      icon: <FleetReportNavIcon size={18} />,
+      key: "app:fleet-report",
+      labelKey: "navigation.items.fleet-report",
+      route: routes.fleetReport,
+      permission: { resource: "fleet-reports", action: "FLEET_REPORT_VIEW" },
+      sectionKey: "reports",
+    },
+  ],
+};
+
+const PAYROLL_RAIL_ZONE: NavZoneGroup = {
+  key: "zone:payroll",
+  labelKey: "navigation.zones.payroll",
+  icon: <PayrollZoneIcon />,
+  items: [
+    {
+      icon: <SettlementsNavIcon size={18} />,
+      key: "app:settlements",
+      labelKey: "navigation.items.settlements",
+      route: routes.resources.settlements.list,
+      permission: { resource: "settlements", action: "SETTLEMENT_VIEW" },
+      sectionKey: "settlement",
+    },
+    {
+      icon: <PayPoliciesNavIcon size={18} />,
+      key: "app:pay-policies",
+      labelKey: "navigation.items.pay-policies",
+      route: routes.resources.settlements.policies,
+      permission: { resource: "driver-pay-policies", action: "POLICY_VIEW" },
+      sectionKey: "settlement",
+    },
+    {
+      icon: <PayrollNavIcon size={18} />,
+      key: "app:payroll",
+      labelKey: "navigation.items.payroll",
+      route: routes.payroll,
+      permission: { resource: "payroll", action: "PAYROLL_VIEW" },
+      sectionKey: "payroll-run",
+    },
+    ...(PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED
+      ? ([
+          {
+            icon: <PayrollReconciliationNavIcon size={18} />,
+            key: "app:payroll-reconciliation",
+            labelKey: "navigation.items.payroll-reconciliation",
+            route: routes.payrollReconciliation,
+            permission: { resource: "payroll", action: "PAYROLL_VIEW" },
+            sectionKey: "payroll-run",
+          },
+        ] satisfies readonly NavZoneItem[])
+      : []),
+    {
+      icon: <MyPayslipsNavIcon size={18} />,
+      key: "app:my-payslips",
+      labelKey: "navigation.items.my-payslips",
+      route: routes.myPayslips,
+      permission: { resource: "payslips", action: "PAYSLIP_VIEW" },
+      sectionKey: "mine",
+    },
+  ],
+};
+
+/**
+ * Everything that is not a daily TMS/operations destination. Kept as one
+ * flyout so the rail stays short without a "+N" bucket; permissions still
+ * filter the individual children.
+ */
+const OTHER_RAIL_ZONE: NavZoneGroup = {
+  key: "zone:other",
+  labelKey: "navigation.railSections.other",
+  icon: <MoreNavIcon />,
+  items: [
+    {
+      icon: <CustomersNavIcon size={18} />,
+      key: "res:customers",
+      labelKey: "navigation.items.customers",
+      route: routes.resources.customers.list,
+      resource: "customers",
+    },
+    {
+      icon: <DriversNavIcon size={18} />,
+      key: "res:drivers",
+      labelKey: "navigation.items.drivers",
+      route: routes.resources.drivers.list,
+      resource: "drivers",
+    },
+    {
+      icon: <TerminalsNavIcon size={18} />,
+      key: "res:terminals",
+      labelKey: "navigation.items.terminals",
+      route: routes.resources.terminals.list,
+      resource: "terminals",
+      sectionKey: "cargo",
+    },
+    {
+      icon: <DriverExpiringNavIcon size={18} />,
+      key: "app:driver-expiring",
+      labelKey: "navigation.items.driver-expiring",
+      route: driverProfileRoutes.expiring,
+      permission: { resource: "drivers", action: "list" },
+    },
+    {
+      icon: <MyDriverProfileNavIcon size={18} />,
+      key: "app:my-driver-profile",
+      labelKey: "navigation.items.my-driver-profile",
+      route: driverProfileRoutes.myProfile,
+      permission: { resource: "drivers", action: "DRIVER_PROFILE_SELF_VIEW" },
+    },
+    {
+      icon: <DocumentsNavIcon size={18} />,
+      key: "res:documents",
+      labelKey: "navigation.items.documents",
+      route: routes.resources.documents.list,
+      resource: "documents",
+    },
+  ],
+};
+
+export type NavRailSection = {
+  key: string;
+  labelKey: string;
+  entries: readonly NavZone[];
+};
+
+/** Rail zones grouped by business area; each section renders its own header. */
+export const NAV_RAIL_SECTIONS: readonly NavRailSection[] = [
   {
-    icon: <TerminalsNavIcon />,
-    key: "res:terminals",
-    labelKey: "navigation.items.terminals",
-    route: routes.resources.terminals.list,
-    resource: "terminals",
-    sectionKey: "cargo",
+    key: "tms",
+    labelKey: "navigation.railSections.tms",
+    entries: TMS_RAIL_ITEMS,
   },
   {
-    icon: <DriverExpiringNavIcon />,
-    key: "app:driver-expiring",
-    labelKey: "navigation.items.driver-expiring",
-    route: driverProfileRoutes.expiring,
-    permission: { resource: "drivers", action: "list" },
+    key: "operations",
+    labelKey: "navigation.railSections.operations",
+    entries: OPERATIONS_RAIL_ITEMS,
   },
   {
-    icon: <MyDriverProfileNavIcon />,
-    key: "app:my-driver-profile",
-    labelKey: "navigation.items.my-driver-profile",
-    route: driverProfileRoutes.myProfile,
-    permission: { resource: "drivers", action: "DRIVER_PROFILE_SELF_VIEW" },
+    key: "finance",
+    labelKey: "navigation.railSections.finance",
+    entries: [FINANCE_RAIL_ZONE],
   },
   {
-    icon: <DocumentsNavIcon />,
-    key: "res:documents",
-    labelKey: "navigation.items.documents",
-    route: routes.resources.documents.list,
-    resource: "documents",
+    key: "payroll",
+    labelKey: "navigation.railSections.payroll",
+    entries: [PAYROLL_RAIL_ZONE],
+  },
+  {
+    key: "other",
+    labelKey: "navigation.railSections.other",
+    entries: [OTHER_RAIL_ZONE],
   },
 ];
+
+/**
+ * Flat view kept for the command palette and existing consumers. Order follows
+ * the rail sections.
+ */
+export const NAV_ZONES: readonly NavZone[] = NAV_RAIL_SECTIONS.flatMap(
+  (section) => section.entries,
+);
 
 /** Phân biệt khu vực có menu con với mục lẻ (bấm là sang trang luôn). */
 const isZoneGroup = (entry: NavZone): entry is NavZoneGroup =>
   "items" in entry;
-
-/** Clone icon React element với kích thước mong muốn (20px trên rail hoặc 18px trong popup). */
-const cloneNavIcon = (icon: ReactNode, size: number): ReactNode =>
-  isValidElement<{ size?: number }>(icon)
-    ? cloneElement(icon, { size })
-    : icon;
 
 /**
  * Dựng danh sách màn hình trong menu nổi của một khu vực.
@@ -362,16 +410,33 @@ const buildZoneChildren = (
   t: TFunction,
   navigate: (route: string) => void,
   closeMenu: () => void,
+  liveBadges?: NavBadgesMap,
 ): MenuItems => {
-  const toLeaf = (item: NavZoneItem) => ({
-    key: item.key,
-    icon: item.icon,
-    label: t(item.labelKey),
-    onClick: () => {
-      closeMenu();
-      navigate(item.route);
-    },
-  });
+  const toLeaf = (item: NavZoneItem) => {
+    const badge = liveBadges?.[item.key];
+    return {
+      key: item.key,
+      icon: item.icon,
+      label: (
+        <span className="app-sider-popup__label-row">
+          <span>{t(item.labelKey)}</span>
+          {badge && badge.count !== undefined && badge.count > 0 && (
+            <span
+              className={`app-sider__live-badge app-sider__live-badge--inline app-sider__live-badge--${
+                badge.status || "warning"
+              }`}
+            >
+              {badge.count > 99 ? "99+" : badge.count}
+            </span>
+          )}
+        </span>
+      ),
+      onClick: () => {
+        closeMenu();
+        navigate(item.route);
+      },
+    };
+  };
 
   const sectionCount = new Set(
     zone.items
@@ -415,30 +480,6 @@ const buildZoneChildren = (
   return children;
 };
 
-/**
- * Dựng danh sách các chức năng phụ bị ẩn trong menu nổi mở rộng (`zone:overflow-more`),
- * clone icon của từng mục về kích thước chuẩn 18px của menu nổi.
- */
-const buildOverflowChildren = (
-  entries: readonly NavZone[],
-  t: TFunction,
-  navigate: (route: string) => void,
-  closeMenu: () => void,
-): MenuItems => {
-  const items = entries.flatMap((entry) =>
-    isZoneGroup(entry) ? entry.items : [entry],
-  );
-  return items.map((item) => ({
-    key: item.key,
-    icon: cloneNavIcon(item.icon, 18),
-    label: t(item.labelKey),
-    onClick: () => {
-      closeMenu();
-      navigate(item.route);
-    },
-  }));
-};
-
 type ActiveMatch = { entryKey: string; item: NavZoneItem; matchLength: number };
 
 type ScrollMaskState = "none" | "top" | "bottom" | "both";
@@ -469,13 +510,32 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
     new Set(),
   );
 
+  // Trạng thái mở Command Palette (Ctrl + K)
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const openCommandPalette = useCallback(() => setIsCommandPaletteOpen(true), []);
+  const closeCommandPalette = useCallback(() => setIsCommandPaletteOpen(false), []);
+
+  // Lắng nghe tổ hợp phím Ctrl + K / Cmd + K toàn cục
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: globalThis.KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, []);
+
+  // Live Badges (chỉ số thời gian thực)
+  const liveBadges = useNavLiveBadges({ allowedKeys });
+
   // Quản lý trạng thái mở submenu để tự động ẩn tooltip khi menu nổi đang hiển thị
   const [openKeys, setOpenKeys] = useState<string[]>([]);
   const submenuTriggerRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const navScrollRef = useRef<HTMLElement | null>(null);
   const [scrollMask, setScrollMask] = useState<ScrollMaskState>("none");
-  const [maxRailSlots, setMaxRailSlots] = useState<number>(Infinity);
 
   // Gom mọi chức năng (trong khu vực và mục lẻ) để kiểm tra quyền một lượt
   const allNavItems = useMemo(
@@ -539,21 +599,29 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
     };
   }, [can, allNavItems, currentUser.data]);
 
-  // Lọc theo quyền: khu vực hết chức năng thì ẩn luôn, mục lẻ không có quyền thì ẩn
-  const visibleEntries = useMemo(() => {
-    const result: NavZone[] = [];
-    for (const entry of NAV_ZONES) {
-      if (isZoneGroup(entry)) {
-        const items = entry.items.filter((item) => allowedKeys.has(item.key));
-        if (items.length > 0) {
-          result.push({ ...entry, items });
-        }
-      } else if (allowedKeys.has(entry.key)) {
-        result.push(entry);
-      }
-    }
-    return result;
-  }, [allowedKeys]);
+  // Lọc theo quyền: khu vực hết chức năng thì ẩn luôn, mục lẻ không có
+  // quyền thì ẩn. Sections keep their business-area headers on the rail.
+  const visibleSections = useMemo(
+    () =>
+      NAV_RAIL_SECTIONS.map((section) => ({
+        ...section,
+        entries: section.entries.flatMap<NavZone>((entry) => {
+          if (isZoneGroup(entry)) {
+            const items = entry.items.filter((item) =>
+              allowedKeys.has(item.key),
+            );
+            return items.length > 0 ? [{ ...entry, items }] : [];
+          }
+          return allowedKeys.has(entry.key) ? [entry] : [];
+        }),
+      })).filter((section) => section.entries.length > 0),
+    [allowedKeys],
+  );
+
+  const visibleEntries = useMemo(
+    () => visibleSections.flatMap((section) => section.entries),
+    [visibleSections],
+  );
 
   // Xác định mục đang active (route dài nhất khớp pathname) và mục cha chứa nó
   const activeMatch = useMemo(() => {
@@ -581,28 +649,8 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
 
   const activeEntryKey = activeMatch?.entryKey;
 
-  // Cập nhật số lượng ô hiển thị tối đa trên rail và mask gradient cuộn
+  // Cập nhật mask gradient cuộn
   const updateScrollMask = useCallback(() => {
-    const contentEl = contentRef.current;
-    if (contentEl) {
-      const contentHeight = contentEl.clientHeight;
-      if (contentHeight <= 0) {
-        // Trong môi trường test JSDOM không đo layout thực tế -> hiển thị đầy đủ trên rail
-        setMaxRailSlots((prev) => (prev === Infinity ? prev : Infinity));
-      } else {
-        // Trừ chiều cao cố định của padding dọc (24px), logo (48px), chuông (48px), footer (60px)
-        const fixedChromeHeight = 24 + 48 + 48 + 60;
-        const availableHeight = Math.max(0, contentHeight - fixedChromeHeight);
-        const fitSlots = Math.floor((availableHeight + 4) / 48);
-        // Ưu tiên 9 chức năng chính + 1 nút gom chức năng phụ (+N) khi danh sách dài hơn
-        const nextMaxSlots = Math.max(
-          2,
-          Math.min(fitSlots, PRIMARY_RAIL_COUNT + 1),
-        );
-        setMaxRailSlots((prev) => (prev === nextMaxSlots ? prev : nextMaxSlots));
-      }
-    }
-
     const navEl = navScrollRef.current;
     if (!navEl) return;
     const canScrollUp = navEl.scrollTop > 2;
@@ -639,29 +687,10 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
       window.removeEventListener("resize", updateScrollMask);
       resizeObserver?.disconnect();
     };
-  }, [updateScrollMask, visibleEntries.length]);
+  }, [updateScrollMask, visibleSections.length]);
 
-  // Tách danh sách hiển thị trực tiếp trên rail (chức năng chính) và phần tràn (chức năng phụ)
-  const { directEntries, overflowEntries } = useMemo(() => {
-    if (isMobile || visibleEntries.length <= maxRailSlots) {
-      return { directEntries: visibleEntries, overflowEntries: [] as NavZone[] };
-    }
-    const splitIndex = Math.max(1, maxRailSlots - 1);
-    return {
-      directEntries: visibleEntries.slice(0, splitIndex),
-      overflowEntries: visibleEntries.slice(splitIndex),
-    };
-  }, [visibleEntries, maxRailSlots, isMobile]);
-
-  // Số lượng chức năng bị ẩn bên trong nút mở rộng
-  const hiddenItemCount = useMemo(
-    () =>
-      overflowEntries.reduce(
-        (sum, entry) => sum + (isZoneGroup(entry) ? entry.items.length : 1),
-        0,
-      ),
-    [overflowEntries],
-  );
+  // ContentRef is only used for the resize observer above.
+  void contentRef;
 
   // Khi đổi route hoặc danh sách mục hiển thị thay đổi, tự động cuộn mục active vào tầm nhìn
   useEffect(() => {
@@ -677,16 +706,15 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
       targetItem.scrollIntoView({ block: "nearest" });
     }
     updateScrollMask();
-  }, [pathname, activeEntryKey, visibleEntries.length, maxRailSlots, updateScrollMask]);
+  }, [pathname, activeEntryKey, visibleEntries.length, updateScrollMask]);
 
-  // Dựng menu items: dùng MỘT nguồn sự thật duy nhất từ `selectedKeys` của Menu
-  // (sinh ra `.ant-menu-item-selected` và `.ant-menu-submenu-selected`), kết hợp
-  // `aria-current="page"` cho mục active. Khi các chức năng phụ vượt quá chiều cao rail,
-  // tự động gom vào nút mở rộng (`zone:overflow-more`) kèm số lượng icon bị ẩn và clone icon.
+  // Dựng menu items: mỗi khu vực nghiệp vụ là một group có tiêu đề riêng.
+  // `selectedKeys` vẫn là nguồn sự thật duy nhất cho trạng thái active.
   const menuItems: MenuItems = useMemo(() => {
-    const items: MenuItems = directEntries.map((entry) => {
+    const buildEntry = (entry: NavZone) => {
       const isActive = activeEntryKey === entry.key;
       const title = t(entry.labelKey);
+      const badge = liveBadges[entry.key];
 
       if (!isZoneGroup(entry)) {
         return {
@@ -696,7 +724,7 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
             <Tooltip
               placement="right"
               mouseEnterDelay={TOOLTIP_ENTER_DELAY}
-              title={title}
+              title={badge?.tooltip ? `${title} (${badge.tooltip})` : title}
             >
               <span
                 className="app-sider__icon-wrapper"
@@ -704,6 +732,14 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
                 {...(isActive ? { "aria-current": "page" } : {})}
               >
                 {entry.icon}
+                {badge && badge.count !== undefined && badge.count > 0 && (
+                  <span
+                    className={`app-sider__live-badge app-sider__live-badge--${badge.status || "warning"}`}
+                    data-testid={`live-badge-${entry.key}`}
+                  >
+                    {badge.count > 99 ? "99+" : badge.count}
+                  </span>
+                )}
               </span>
             </Tooltip>
           ),
@@ -717,6 +753,10 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
       }
 
       const isSubmenuOpen = openKeys.includes(entry.key);
+      const groupBadgeCount = entry.items.reduce(
+        (acc, cur) => acc + (liveBadges[cur.key]?.count ?? 0),
+        0,
+      );
 
       return {
         key: entry.key,
@@ -734,75 +774,39 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
               {...(isActive ? { "aria-current": "page" } : {})}
             >
               {entry.icon}
+              {groupBadgeCount > 0 && (
+                <span
+                  className="app-sider__live-badge app-sider__live-badge--warning"
+                  data-testid={`live-badge-${entry.key}`}
+                >
+                  {groupBadgeCount > 99 ? "99+" : groupBadgeCount}
+                </span>
+              )}
             </span>
           </Tooltip>
         ),
         label: title,
-        children: buildZoneChildren(entry, t, navigate, closeMobileSider),
-      };
-    });
-
-    if (overflowEntries.length > 0) {
-      const isOverflowActive = overflowEntries.some(
-        (entry) => entry.key === activeEntryKey,
-      );
-      const isOverflowOpen = openKeys.includes(OVERFLOW_ZONE_KEY);
-      const overflowTitle = t("navigation.moreItems", {
-        count: hiddenItemCount,
-      });
-      // Nếu trang hiện tại nằm trong nhóm bị ẩn -> clone icon của chức năng đó lên nút đại diện
-      const overflowTriggerIcon =
-        isOverflowActive && activeMatch
-          ? cloneNavIcon(activeMatch.item.icon, 20)
-          : <MoreNavIcon />;
-
-      items.push({
-        key: OVERFLOW_ZONE_KEY,
-        popupClassName: "app-sider-popup",
-        icon: (
-          <Tooltip
-            placement="right"
-            mouseEnterDelay={TOOLTIP_ENTER_DELAY}
-            title={overflowTitle}
-            open={isOverflowOpen ? false : undefined}
-          >
-            <span
-              className="app-sider__icon-wrapper app-sider__icon-wrapper--overflow"
-              aria-label={overflowTitle}
-              {...(isOverflowActive ? { "aria-current": "page" } : {})}
-            >
-              {overflowTriggerIcon}
-              <span
-                className="app-sider__overflow-badge"
-                data-testid="app-sider-overflow-count"
-                aria-hidden="true"
-              >
-                +{hiddenItemCount}
-              </span>
-            </span>
-          </Tooltip>
-        ),
-        label: overflowTitle,
-        children: buildOverflowChildren(
-          overflowEntries,
+        children: buildZoneChildren(
+          entry,
           t,
           navigate,
-          () => {
-            setOpenKeys([]);
-            closeMobileSider();
-          },
+          closeMobileSider,
+          liveBadges,
         ),
-      });
-    }
+      };
+    };
 
-    return items;
+    return visibleSections.map((section) => ({
+      key: `section:${section.key}`,
+      type: "group" as const,
+      label: t(section.labelKey),
+      children: section.entries.map(buildEntry),
+    }));
   }, [
-    directEntries,
-    overflowEntries,
-    hiddenItemCount,
+    visibleSections,
     activeEntryKey,
-    activeMatch,
     openKeys,
+    liveBadges,
     t,
     navigate,
     closeMobileSider,
@@ -829,6 +833,24 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
             <AppTitle collapsed={!mobile} />
           )}
         </div>
+      </div>
+
+      {/* 1.1 Nút tìm kiếm nhanh (Ctrl + K) */}
+      <div className="app-sider__search-action">
+        <Tooltip
+          placement="right"
+          mouseEnterDelay={TOOLTIP_ENTER_DELAY}
+          title={t("navigation.commandPalette.tooltip", "Tìm kiếm nhanh (Ctrl + K)")}
+        >
+          <Button
+            type="text"
+            className="app-sider__search-btn"
+            aria-label={t("navigation.commandPalette.title", "Tìm kiếm nhanh")}
+            onClick={openCommandPalette}
+          >
+            <SearchNavIcon size={19} />
+          </Button>
+        </Tooltip>
       </div>
 
       {/* 2. Cột icon điều hướng liên tục (khu vực + mục lẻ), cuộn độc lập ẩn scrollbar */}
@@ -943,6 +965,12 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
           {renderContent(true)}
         </Drawer>
       )}
+      <CommandPalette
+        open={isCommandPaletteOpen}
+        onClose={closeCommandPalette}
+        allowedKeys={allowedKeys}
+        liveBadges={liveBadges}
+      />
     </>
   );
 };
