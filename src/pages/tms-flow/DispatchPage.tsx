@@ -27,7 +27,7 @@ import { FlowPanel } from "@/components/tms-flow/FlowPanel";
 import { LoadCreateModal } from "@/components/loads/LoadCreateModal";
 import { ShipmentCard } from "@/components/tms-flow/ShipmentCard";
 import { StatusTag } from "@/components/StatusTag";
-import { TmsContextNav } from "@/components/tms-flow/TmsContextNav";
+import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
 import { TmsTimeline } from "@/components/tms-flow/TmsTimeline";
 import { routes } from "@/constants/routes";
 import { useTmsTimeline } from "@/hooks/tms-flow/useTmsQueries";
@@ -530,6 +530,36 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
           </span>
         ) : null}
       </div>
+            <TmsContextBar
+              active={approvalsOnly ? "approvals" : "dispatch"}
+              buildUrl={tms.buildUrl}
+              context={{
+                ...tms,
+                shipmentId: selectedLoad?.id ?? null,
+                truckId: selectedLoad?.assignedTruckId ?? null,
+                decisionId: selectedDecision?.suggestion.decisionId,
+              }}
+              hasApproval={
+                approvalsOnly
+                  ? Boolean(selectedDecision)
+                  : focusApprovals.length > 0
+              }
+              shipmentLabel={
+                selectedLoad?.number != null
+                  ? `#${selectedLoad.number}`
+                  : null
+              }
+              testIdPrefix="dispatch-context"
+              truckLabel={
+                approvalsOnly
+                  ? (selectedDecision?.suggestion.truckNumber ??
+                    selectedDecision?.truck?.number ??
+                    null)
+                  : (selectedTruck?.licensePlate ??
+                    selectedTruck?.number ??
+                    null)
+              }
+            />
           </>
         )}
         leftTitle={approvalsOnly ? t("tmsDispatch.approval.queueTitle") : t("tmsDispatch.queue.title")}
@@ -1029,19 +1059,6 @@ approvalsOnly ? (
                       ),
                     }]}
                   />
-                  <TmsContextNav
-                    buildUrl={tms.buildUrl}
-                    context={{
-                      ...tms,
-                      shipmentId: selectedDecision.load?.id ?? null,
-                      truckId:
-                        selectedDecision.suggestion.truckId ??
-                        selectedDecision.truck?.id ??
-                        null,
-                      decisionId: selectedDecision.suggestion.decisionId,
-                    }}
-                    hasApproval
-                  />
                   <div className="tms-row">
                     <Button
                       onClick={() => setReviewed(selectedDecision)}
@@ -1171,15 +1188,6 @@ approvalsOnly ? (
                     </dd>
                   </div>
                 </dl>
-                <TmsContextNav
-                  buildUrl={tms.buildUrl}
-                  context={{
-                    ...tms,
-                    shipmentId: selected.id,
-                    truckId: selected.assignedTruckId ?? null,
-                  }}
-                  hasApproval={focusApprovals.length > 0}
-                />
                 </>
               ) : selection.status === "loading" ? (
                 <Skeleton active paragraph={{ rows: 5 }} />

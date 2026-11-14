@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { TripShow } from "@/pages/trips/show";
 
@@ -19,7 +20,11 @@ vi.mock("@/features/trips/components/TripMileageSummary", () => ({ TripMileageSu
 
 describe("thông tin hoàn tất chuyến", () => {
   it("dùng header và tabs cùng ngôn ngữ thiết kế với màn đơn hàng", () => {
-    render(<TripShow />);
+    render(
+      <MemoryRouter initialEntries={["/trips/show/1"]}>
+        <TripShow />
+      </MemoryRouter>,
+    );
 
     expect(screen.getByTestId("trip-detail-header")).toBeInTheDocument();
     expect(
@@ -34,7 +39,11 @@ describe("thông tin hoàn tất chuyến", () => {
   });
 
   it("cảnh báo khi chuyến chưa hoàn tất đã có thời điểm hoàn tất", () => {
-    render(<TripShow />);
+    render(
+      <MemoryRouter initialEntries={["/trips/show/1"]}>
+        <TripShow />
+      </MemoryRouter>,
+    );
     // Cảnh báo phải thấy ngay, không nằm sau tab Chi tiết.
     expect(screen.getByText(/Dữ liệu không nhất quán/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: /chi tiết đầy đủ|full details/i }));

@@ -8,7 +8,7 @@ import { MapShell } from "@/components/map/MapShell";
 import { useMap } from "@/components/map/MapContext";
 import { isMapStyleReady } from "@/components/map/mapStyleSafety";
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
-import { TmsContextNav } from "@/components/tms-flow/TmsContextNav";
+import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
 import { StatusTag } from "@/components/StatusTag";
 import { routes } from "@/constants/routes";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
@@ -346,6 +346,24 @@ export function LiveTrackingPage() {
                 <MapPin size={16} aria-hidden="true" /> Chưa có vị trí xe nào
               </span>
             ) : null}
+            <TmsContextBar
+              active="liveTracking"
+              buildUrl={tms.buildUrl}
+              context={{
+                ...tms,
+                shipmentId: selectedLoad?.id ?? null,
+                truckId: selectedTruck?.id ?? null,
+              }}
+              shipmentLabel={
+                selectedLoad?.number != null
+                  ? `#${selectedLoad.number}`
+                  : null
+              }
+              testIdPrefix="live-context"
+              truckLabel={
+                selectedTruck?.licensePlate ?? selectedTruck?.number ?? null
+              }
+            />
           </div>
         )}
         left={(
@@ -462,14 +480,6 @@ export function LiveTrackingPage() {
                 </div>
                 <div><dt>Biển số</dt><dd>{selectedTruck.licensePlate ?? "Chưa có dữ liệu"}</dd></div>
               </dl>
-              <TmsContextNav
-                buildUrl={tms.buildUrl}
-                context={{
-                  ...tms,
-                  shipmentId: selectedLoad?.id ?? null,
-                  truckId: selectedTruck.id,
-                }}
-              />
               {selectedLoad ? (
                 <div className="tms-live-detail__load">
                   <div className="tms-row">

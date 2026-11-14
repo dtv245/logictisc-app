@@ -53,3 +53,12 @@
     border-radius: 14px;
   }
 }
+
+// The bar shares MapShell's top overlay with the page lead (create/refresh
+// buttons). Let that row wrap instead of overflowing the viewport; the map
+// panels start below the top overlay, so the bar never covers them.
+.map-shell__top-content:has(> .tms-context-bar) {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  width: 100%;
+}

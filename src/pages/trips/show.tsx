@@ -7,10 +7,12 @@ import { useTranslation } from "react-i18next";
 import { formatDateTime } from "@/formatters/dateTime";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
+import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
 import { TripDriverAssignments } from "@/features/trips/components/TripDriverAssignments";
 import { TripDetailHeader } from "@/features/trips/components/redesign/TripDetailHeader";
 import { TripOverviewPanel } from "@/features/trips/components/redesign/TripOverviewPanel";
 import { TripStopsTimeline } from "@/features/trips/components/TripStopsTimeline";
+import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import type { ApiError } from "@/types/api.types";
 import type { Trip } from "@/types/trips/trip.types";
 import "@/features/loads/components/redesign/ShipmentDetail.scss";
@@ -18,6 +20,7 @@ import "@/features/loads/components/redesign/ShipmentDetail.scss";
 export const TripShow = () => {
   const { t } = useTranslation();
   const { queryResult } = useShow<Trip, ApiError>({ resource: "trips" });
+  const tms = useTmsContext();
   const [activeTab, setActiveTab] = useState<string>("overview");
 
   const trip = queryResult.data?.data;
@@ -146,6 +149,22 @@ export const TripShow = () => {
   return (
     <div className="shipment-detail-show-wrapper">
       <TripDetailHeader trip={trip} />
+
+      <div className="tms-row" style={{ marginBottom: 16 }}>
+        <TmsContextBar
+          active="tripShow"
+          buildUrl={tms.buildUrl}
+          context={{
+            ...tms,
+            shipmentId: tms.shipmentId ?? undefined,
+            truckId: trip.truckId ?? null,
+            tripId: tripId || null,
+          }}
+          testIdPrefix="trip-show-context"
+          tripLabel={trip.name || (trip.number != null ? `#${trip.number}` : null)}
+          truckLabel={trip.truckNumber ?? null}
+        />
+      </div>
 
       {completedAtInconsistent ? (
         <Alert

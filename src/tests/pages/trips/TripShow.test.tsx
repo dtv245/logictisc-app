@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TripShow } from "@/pages/trips/show";
 
@@ -60,6 +61,13 @@ vi.mock("@/features/trips/components/TripDriverAssignments", () => ({
   ),
 }));
 
+const renderPage = () =>
+  render(
+    <MemoryRouter initialEntries={["/trips/show/trip-789"]}>
+      <TripShow />
+    </MemoryRouter>,
+  );
+
 describe("TripShow Page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -87,7 +95,7 @@ describe("TripShow Page", () => {
   });
 
   it("renders the shipment-style trip header and mileage summary", () => {
-    render(<TripShow />);
+    renderPage();
 
     expect(screen.getByTestId("trip-detail-header")).toHaveTextContent(
       "Coast Express #4001",
@@ -97,7 +105,7 @@ describe("TripShow Page", () => {
   });
 
   it("opens the overview tab by default and switches to Stops and Driver tabs", () => {
-    render(<TripShow />);
+    renderPage();
 
     // Cùng màn đơn hàng: tab Tổng quan mở trước.
     expect(screen.getByTestId("trip-overview-panel")).toBeInTheDocument();
@@ -118,7 +126,7 @@ describe("TripShow Page", () => {
     mockQueryResult.error = { message: "Server connection failed" };
     delete mockQueryResult.data;
 
-    render(<TripShow />);
+    renderPage();
 
     expect(screen.getByText("Server connection failed")).toBeInTheDocument();
     const retryBtn = screen.getByRole("button", { name: /Thử lại|Retry/i });
