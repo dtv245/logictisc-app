@@ -19,13 +19,86 @@ const EMPTY_PADDING = { top: 16, right: 16, bottom: 16, left: 16 };
 
 interface MapLifecycleRecord {
   map: mapboxgl.Map;
-  cleanupRevision: number;
-  removed: boolean;
+  /** Module-owned child of `.map-shell__map`; it can move between pages. */
+  holder: HTMLDivElement;
+  styleKey: string;
+  mounted: boolean;
+  releaseTimer?: number;
 }
 
-// React StrictMode replays effects in development. Reuse the same Map instance
-// across that synchronous replay instead of destroying and recreating its GL context.
-const mapsByContainer = new WeakMap<HTMLDivElement, MapLifecycleRecord>();
+/**
+ * A single Mapbox instance is kept alive for a short grace period when a map
+ * screen unmounts. Dispatch, live tracking and the trip board are one click
+ * apart and all use MapShell; reusing the map avoids a new WebGL context, a
+ * style re-download and the blank-map flash on every navigation.
+ *
+ * The holder is a module-owned element so React can remove the page's
+ * `.map-shell__map` node without destroying the map inside it.
+ */
+const MAP_REUSE_GRACE_MS = 30_000;
+let sharedMapRecord: MapLifecycleRecord | null = null;
+
+const mapParkingHost = (): HTMLElement => {
+  let host = document.getElementById("map-shell-parking");
+  if (!host) {
+    host = document.createElement("div");
+    host.id = "map-shell-parking";
+    host.setAttribute("aria-hidden", "true");
+    // Keep a real size: a 0×0 map stops painting and loses its camera fit.
+    host.style.cssText =
+      "position:fixed;left:-10000px;top:0;width:1024px;height:768px;overflow:hidden;pointer-events:none;visibility:hidden;";
+    document.body.appendChild(host);
+  }
+  return host;
+};
+
+const releaseMapRecord = (record: MapLifecycleRecord): void => {
+  if (record.releaseTimer !== undefined) {
+    window.clearTimeout(record.releaseTimer);
+    record.releaseTimer = undefined;
+  }
+  try {
+    releaseMapboxContext(record.map);
+    record.map.remove();
+  } catch {
+    // The context may already be lost; still detach the DOM node.
+  }
+  record.holder.remove();
+  if (sharedMapRecord === record) sharedMapRecord = null;
+};
+
+const parkMapRecord = (record: MapLifecycleRecord, graceMs: number): void => {
+  record.mounted = false;
+  try {
+    mapParkingHost().appendChild(record.holder);
+  } catch {
+    releaseMapRecord(record);
+    return;
+  }
+  record.releaseTimer = window.setTimeout(() => {
+    record.releaseTimer = undefined;
+    releaseMapRecord(record);
+  }, Math.max(0, graceMs));
+};
+
+const takeParkedMapRecord = (
+  styleKey: string,
+): MapLifecycleRecord | null => {
+  const record = sharedMapRecord;
+  if (!record) return null;
+  if (record.styleKey !== styleKey) {
+    releaseMapRecord(record);
+    return null;
+  }
+  // Another live map screen is using it; do not steal it.
+  if (record.mounted && record.holder.isConnected) return null;
+  if (record.releaseTimer !== undefined) {
+    window.clearTimeout(record.releaseTimer);
+    record.releaseTimer = undefined;
+  }
+  record.mounted = true;
+  return record;
+};
 
 export interface MapShellProps {
   testId?: string;
@@ -37,6 +110,8 @@ export interface MapShellProps {
   leftTitle?: string;
   rightTitle?: string;
   bottomTitle?: string;
+  /** Test/embedding hook: how long a detached map may be reused. */
+  mapReuseGraceMs?: number;
   children?: ReactNode;
 }
 
@@ -52,6 +127,7 @@ export function MapShell({
   leftTitle,
   rightTitle,
   bottomTitle,
+  mapReuseGraceMs = MAP_REUSE_GRACE_MS,
   children,
 }: MapShellProps) {
   const { t } = useTranslation();
@@ -111,14 +187,24 @@ export function MapShell({
     let reusedMap = false;
     let canvas: HTMLCanvasElement;
     let webglReleaseTimer: number | undefined;
+    const styleKey = `${styleUrl}::${tokenValidation.token}`;
     try {
-      const existingRecord = mapsByContainer.get(mapContainer);
-      if (existingRecord && !existingRecord.removed) {
+      const parked = takeParkedMapRecord(styleKey);
+      if (parked) {
         reusedMap = true;
-        mapRecord = existingRecord;
-        mapRecord.cleanupRevision += 1;
-        map = mapRecord.map;
+        mapRecord = parked;
+        map = parked.map;
+        mapContainer.appendChild(mapRecord.holder);
+        try {
+          map.resize();
+        } catch {
+          // The map may still be restoring its WebGL context.
+        }
       } else {
+        const holder = document.createElement("div");
+        holder.className = "map-shell__canvas-holder";
+        holder.style.cssText = "position:relative;width:100%;height:100%;";
+        mapContainer.appendChild(holder);
         map = new mapboxgl.Map({
           accessToken: tokenValidation.token,
           // Perf: no MSAA, no tile fade, no unnecessary world copies/cache.
@@ -126,7 +212,7 @@ export function MapShell({
           antialias: false,
           center: DEFAULT_MAP_CENTER,
           collectResourceTiming: false,
-          container: mapContainer,
+          container: holder,
           fadeDuration: 0,
           maxTileCacheSize: 96,
           minZoom: DEFAULT_MAP_ZOOM,
@@ -136,8 +222,8 @@ export function MapShell({
           style: styleUrl,
           zoom: DEFAULT_MAP_ZOOM,
         });
-        mapRecord = { map, cleanupRevision: 0, removed: false };
-        mapsByContainer.set(mapContainer, mapRecord);
+        mapRecord = { map, holder, styleKey, mounted: true };
+        sharedMapRecord = mapRecord;
         map.addControl(new mapboxgl.NavigationControl(), "bottom-right");
       }
       mapRef.current = map;
@@ -188,10 +274,7 @@ export function MapShell({
         } catch {
           // Already removed or lost.
         }
-        mapRecord.removed = true;
-        if (mapsByContainer.get(mapContainer) === mapRecord) {
-          mapsByContainer.delete(mapContainer);
-        }
+        releaseMapRecord(mapRecord);
       }, 8_000);
     };
     const handleWebglContextRestored = () => {
@@ -234,24 +317,18 @@ export function MapShell({
       map.off("error", handleError);
       canvas.removeEventListener("webglcontextlost", handleWebglContextLost);
       canvas.removeEventListener("webglcontextrestored", handleWebglContextRestored);
-      const cleanupRevision = ++mapRecord.cleanupRevision;
-      queueMicrotask(() => {
-        if (mapRecord.removed || mapRecord.cleanupRevision !== cleanupRevision) return;
-        try {
-          releaseMapboxContext(map);
-          map.remove();
-        } catch {
-          // The WebGL context may already be lost; still release the React/map references.
-        }
-        mapRecord.removed = true;
-        if (mapsByContainer.get(mapContainer) === mapRecord) {
-          mapsByContainer.delete(mapContainer);
-        }
-      });
+      // Keep the map alive for a few seconds so the next TMS map screen can
+      // adopt it. A non-shared map — or one whose WebGL context was lost — is
+      // released immediately so a broken map is never handed to the next page.
+      if (sharedMapRecord === mapRecord && !webglLostRef.current) {
+        parkMapRecord(mapRecord, mapReuseGraceMs);
+      } else {
+        releaseMapRecord(mapRecord);
+      }
       if (mapRef.current === map) mapRef.current = null;
       loadedRef.current = false;
     };
-  }, [styleUrl, tokenValidation.reason, tokenValidation.token, tokenValidation.valid, webglSupported]);
+  }, [mapReuseGraceMs, styleUrl, tokenValidation.reason, tokenValidation.token, tokenValidation.valid, webglSupported]);
 
   useEffect(() => {
     const map = loadedMap;
