@@ -29,7 +29,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { NetworkRouteMap } from "@/components/dashboard/NetworkRouteMap";
-import { TmsContextNav } from "@/components/tms-flow/TmsContextNav";
+import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
 import { TripCreateModal } from "@/components/trips/TripCreateModal";
 import { routes } from "@/constants/routes";
 import { TRIP_EXECUTION_ENDPOINTS } from "@/features/trips/api/tripExecution.api";
@@ -309,7 +309,7 @@ export const TripList = () => {
   );
 
   const nav = (
-    <TmsContextNav
+    <TmsContextBar
       active="trips"
       buildUrl={tms.buildUrl}
       context={{
@@ -318,7 +318,12 @@ export const TripList = () => {
         truckId: selectedTrip?.truckId ?? truckParam ?? null,
         tripId: selectedTripId || null,
       }}
-      testIdPrefix="trips-nav"
+      testIdPrefix="trips-context"
+      tripLabel={
+        selectedTrip?.name ??
+        (selectedTrip?.number != null ? `#${selectedTrip.number}` : null)
+      }
+      truckLabel={selectedTrip?.truckNumber ?? null}
     />
   );
 
@@ -334,6 +339,21 @@ export const TripList = () => {
           )}
         />
         <div className="tms-row">
+          {firstLoadId ? (
+            <Button
+              data-testid="trips-open-load"
+              onClick={() =>
+                navigate(
+                  tms.buildUrl("shipmentDetail", {
+                    shipmentId: firstLoadId,
+                    truckId: selectedTrip?.truckId ?? truckParam ?? null,
+                  }),
+                )
+              }
+            >
+              {t("trips.board.openLoad", { defaultValue: "Mở lô hàng" })}
+            </Button>
+          ) : null}
           <span className="tms-muted">
             {t("trips.board.total", {
               count: total,

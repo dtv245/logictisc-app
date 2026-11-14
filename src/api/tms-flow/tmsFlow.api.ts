@@ -34,6 +34,7 @@ export const tmsEndpoints = {
   load: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}`,
   loadTimeline: (loadId: string) =>
     `/api/loads/${encodeURIComponent(loadId)}/timeline`,
+  trips: "/api/trips",
   trucks: "/api/trucks",
   truck: (truckId: string) => `/api/trucks/${encodeURIComponent(truckId)}`,
   driver: (driverId: string) => `/api/drivers/${encodeURIComponent(driverId)}`,

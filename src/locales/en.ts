@@ -1545,6 +1545,23 @@ export const enMessages = {
     moreZone: "More functions",
     moreItems: "More functions ({{count}})",
     accountMenu: "Account menu",
+    commandPalette: {
+      title: "Quick Search",
+      tooltip: "Quick Search (Ctrl + K)",
+      placeholder: "Search pages, actions... (↑↓ to select, Enter to open)",
+      empty: "No matching results found",
+      navigate: "Open",
+      hintNavigate: "Navigate",
+      hintSelect: "Select",
+      hintClose: "Close",
+      results: "results",
+      categories: {
+        tms: "TMS Operations",
+        fleet: "Fleet & Drivers",
+        finance: "Finance & Payroll",
+        system: "System & Utilities",
+      },
+    },
   },
   crud: {
     identifier: "ID",
@@ -2317,6 +2334,7 @@ export const enMessages = {
       filteredByTruck: "Filtered by the selected truck.",
       clearTruckFilter: "Clear truck filter",
       emptyForTruck: "No trips for this truck, or the truck does not exist.",
+      openLoad: "Open load",
       backToDispatch: "Back to dispatch",
       invalidTrip: "This trip does not exist or you cannot view it.",
       samePoint:
@@ -2379,6 +2397,7 @@ export const enMessages = {
       serviceStartedAt: "Service Started",
       serviceCompletedAt: "Service Completed",
       departedAt: "Departed",
+      openLoad: "Open load",
       dwellTime: "Dwell Time",
     },
     driverAssignments: {

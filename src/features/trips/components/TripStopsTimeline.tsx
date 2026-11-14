@@ -1,7 +1,9 @@
 import { Alert, Button, Card, Empty, Space, Spin, Tag, Timeline, Typography } from "antd";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 import { formatDateTime } from "@/formatters/dateTime";
+import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 import { TripStopActions } from "./TripStopActions";
 import { useTripStopActions } from "../hooks/useTripStopActions";
@@ -39,6 +41,8 @@ const getStopTypeTag = (type?: string) => {
 
 export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const tms = useTmsContext({ tripId });
   const {
     stops,
     isLoading,
@@ -126,6 +130,24 @@ export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
                   📍 {locationStr}
                 </Typography.Text>
               )}
+              {stop.loadId ? (
+                <Button
+                  data-testid={`stop-load-link-${stop.id}`}
+                  onClick={() =>
+                    navigate(
+                      tms.buildUrl("shipmentDetail", {
+                        shipmentId: stop.loadId,
+                      }),
+                    )
+                  }
+                  size="small"
+                  type="link"
+                >
+                  {t("trips.stops.openLoad", {
+                    defaultValue: "Mở lô hàng",
+                  })}
+                </Button>
+              ) : null}
             </Space>
 
             <TripStopActions
