@@ -1,6 +1,6 @@
 import { Show, TextField } from "@refinedev/antd";
 import { useShow } from "@refinedev/core";
-import { Alert, Button, Card, Descriptions, Space, Tabs, Tag, Typography } from "antd";
+import { Alert, Button, Card, Descriptions, Space, Tabs, Tag } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -8,15 +8,17 @@ import { formatDateTime } from "@/formatters/dateTime";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
 import { TripDriverAssignments } from "@/features/trips/components/TripDriverAssignments";
-import { TripMileageSummary } from "@/features/trips/components/TripMileageSummary";
+import { TripDetailHeader } from "@/features/trips/components/redesign/TripDetailHeader";
+import { TripOverviewPanel } from "@/features/trips/components/redesign/TripOverviewPanel";
 import { TripStopsTimeline } from "@/features/trips/components/TripStopsTimeline";
 import type { ApiError } from "@/types/api.types";
 import type { Trip } from "@/types/trips/trip.types";
+import "@/features/loads/components/redesign/ShipmentDetail.scss";
 
 export const TripShow = () => {
   const { t } = useTranslation();
   const { queryResult } = useShow<Trip, ApiError>({ resource: "trips" });
-  const [activeTab, setActiveTab] = useState<string>("stops");
+  const [activeTab, setActiveTab] = useState<string>("overview");
 
   const trip = queryResult.data?.data;
   const tripId = trip?.id ? String(trip.id) : "";
@@ -51,6 +53,12 @@ export const TripShow = () => {
   }
 
   const tabItems = [
+    {
+      key: "overview",
+      label: t("trips.detail.overview", { defaultValue: "Tổng quan" }),
+      children:
+        activeTab === "overview" ? <TripOverviewPanel trip={trip} /> : null,
+    },
     {
       key: "stops",
       label: t("trips.execution.stopsTimeline", "Stops & Timeline"),
@@ -136,26 +144,8 @@ export const TripShow = () => {
   ];
 
   return (
-    <Show
-      isLoading={queryResult.isLoading}
-      title={
-        <Space align="center" wrap>
-          <Typography.Title level={4} style={{ margin: 0 }}>
-            {trip.name || t("resources.trips", "Trip")} #{trip.number}
-          </Typography.Title>
-          <StatusTag label={trip.status} tone={statusTone(trip.status)} />
-          {trip.truckNumber && (
-            <Tag color="cyan" aria-label={`Xe: ${trip.truckNumber}`}>
-              <span aria-hidden="true">🚛</span> {trip.truckNumber}
-            </Tag>
-          )}
-        </Space>
-      }
-      data-testid="trip-show-page"
-    >
-      <TripMileageSummary
-        legacyTotalDistance={trip.totalDistance}
-      />
+    <div className="shipment-detail-show-wrapper">
+      <TripDetailHeader trip={trip} />
 
       {completedAtInconsistent ? (
         <Alert
@@ -166,12 +156,22 @@ export const TripShow = () => {
         />
       ) : null}
 
-      <Tabs
-        activeKey={activeTab}
-        onChange={setActiveTab}
-        items={tabItems}
-        data-testid="trip-execution-tabs"
-      />
-    </Show>
+      <Show
+        breadcrumb={null}
+        goBack={null}
+        headerButtons={null}
+        isLoading={queryResult.isLoading}
+        title={null}
+        data-testid="trip-show-page"
+      >
+        <Tabs
+          activeKey={activeTab}
+          className="shipment-tabs-modern"
+          onChange={setActiveTab}
+          items={tabItems}
+          data-testid="trip-execution-tabs"
+        />
+      </Show>
+    </div>
   );
 };

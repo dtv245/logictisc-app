@@ -86,26 +86,31 @@ describe("TripShow Page", () => {
     };
   });
 
-  it("renders trip header info and mileage summary", () => {
+  it("renders the shipment-style trip header and mileage summary", () => {
     render(<TripShow />);
 
-    expect(screen.getByTestId("show-header")).toHaveTextContent("Coast Express #4001");
-    expect(screen.getByTestId("show-header")).toHaveTextContent("TRK-99");
+    expect(screen.getByTestId("trip-detail-header")).toHaveTextContent(
+      "Coast Express #4001",
+    );
+    expect(screen.getByTestId("trip-detail-header")).toHaveTextContent("TRK-99");
     expect(screen.getByTestId("trip-mileage-summary")).toBeInTheDocument();
   });
 
-  it("renders default Stops Timeline tab and switches to Driver Assignments tab", () => {
+  it("opens the overview tab by default and switches to Stops and Driver tabs", () => {
     render(<TripShow />);
 
-    // Default tab is stops
-    expect(screen.getByTestId("mock-stops-timeline")).toHaveTextContent("trip-789");
+    // Cùng màn đơn hàng: tab Tổng quan mở trước.
+    expect(screen.getByTestId("trip-overview-panel")).toBeInTheDocument();
+    expect(screen.queryByTestId("mock-stops-timeline")).not.toBeInTheDocument();
     expect(screen.queryByTestId("mock-driver-assignments")).not.toBeInTheDocument();
 
-    // Click Driver Assignments tab
-    const driverTab = screen.getByRole("tab", { name: "Phân công tài xế" });
-    fireEvent.click(driverTab);
+    fireEvent.click(screen.getByRole("tab", { name: "Lộ trình & Điểm dừng" }));
+    expect(screen.getByTestId("mock-stops-timeline")).toHaveTextContent("trip-789");
 
-    expect(screen.getByTestId("mock-driver-assignments")).toHaveTextContent("trip-789");
+    fireEvent.click(screen.getByRole("tab", { name: "Phân công tài xế" }));
+    expect(screen.getByTestId("mock-driver-assignments")).toHaveTextContent(
+      "trip-789",
+    );
   });
 
   it("renders error alert with retry button when query fails", () => {
