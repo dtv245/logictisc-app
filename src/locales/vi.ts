@@ -1472,6 +1472,15 @@ export const viMessages = {
     products: "Sản phẩm",
     roles: "Vai trò & Quyền hạn",
   },
+  tmsNavigation: {
+    label: "Điều hướng nghiệp vụ",
+    currentScreen: "Bạn đang ở màn này.",
+    disabledNoTruck: "Lô/chuyến chưa được gán xe.",
+    disabledNoTrip: "Chưa xác định được xe hoặc chuyến.",
+    shipmentChip: "Lô {{label}}",
+    truckChip: "Xe {{label}}",
+    tripChip: "Chuyến {{label}}",
+  },
   navigation: {
     zones: {
       operations: "Điều hành",

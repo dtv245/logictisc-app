@@ -1469,6 +1469,15 @@ export const enMessages = {
     products: "Products",
     roles: "Roles",
   },
+  tmsNavigation: {
+    label: "Operations navigation",
+    currentScreen: "You are already on this screen.",
+    disabledNoTruck: "This load/trip has no assigned truck.",
+    disabledNoTrip: "No truck or trip is selected yet.",
+    shipmentChip: "Load {{label}}",
+    truckChip: "Truck {{label}}",
+    tripChip: "Trip {{label}}",
+  },
   navigation: {
     zones: {
       operations: "Operations",
