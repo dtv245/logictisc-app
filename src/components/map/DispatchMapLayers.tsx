@@ -22,12 +22,20 @@ import {
 import { VehicleLayer } from "./VehicleLayer";
 import type { VehicleLayerItem } from "./vehicleLayer.types";
 
-const ROUTE_SOURCE_ID = "dispatch-route";
-const STOPS_SOURCE_ID = "dispatch-stops";
-const ROUTE_LAYER_ID = "dispatch-route-line";
-const STOPS_LAYER_ID = "dispatch-stop-pins";
-const PICKUP_IMAGE_ID = "dispatch-stop-pickup";
-const DELIVERY_IMAGE_ID = "dispatch-stop-delivery";
+/**
+ * Different screens can share one Mapbox instance (see MapShell), so each
+ * caller gets its own layer ids. Dispatch keeps the historical "dispatch"
+ * prefix; the trip board uses "trip" and cannot remove dispatch layers when
+ * the two screens swap.
+ */
+const layerIds = (prefix: string) => ({
+  routeSource: `${prefix}-route`,
+  stopsSource: `${prefix}-stops`,
+  routeLayer: `${prefix}-route-line`,
+  stopsLayer: `${prefix}-stop-pins`,
+  pickupImage: `${prefix}-stop-pickup`,
+  deliveryImage: `${prefix}-stop-delivery`,
+});
 
 interface DispatchMapLayersProps {
   load?: DispatchLoadStopSource | null;
@@ -41,6 +49,8 @@ interface DispatchMapLayersProps {
   distanceMeters?: number | null;
   durationSeconds?: number | null;
   onVehicleSelect?: (id: string) => void;
+  /** Layer-id prefix so screens sharing the map never remove each other. */
+  layerPrefix?: string;
 }
 
 interface PointCollection {
@@ -121,24 +131,25 @@ function buildRouteCollection(coordinates: readonly MapboxLngLat[]): LineCollect
   };
 }
 
-function addDispatchLayers(map: MapboxMap, load?: DispatchLoadStopSource | null, coordinates: readonly MapboxLngLat[] = [], isFallback = false) {
-  if (!map.hasImage(PICKUP_IMAGE_ID)) map.addImage(PICKUP_IMAGE_ID, createStopPin("A"), { pixelRatio: 2 });
-  if (!map.hasImage(DELIVERY_IMAGE_ID)) map.addImage(DELIVERY_IMAGE_ID, createStopPin("B"), { pixelRatio: 2 });
+function addDispatchLayers(map: MapboxMap, prefix: string, load?: DispatchLoadStopSource | null, coordinates: readonly MapboxLngLat[] = [], isFallback = false) {
+  const ids = layerIds(prefix);
+  if (!map.hasImage(ids.pickupImage)) map.addImage(ids.pickupImage, createStopPin("A"), { pixelRatio: 2 });
+  if (!map.hasImage(ids.deliveryImage)) map.addImage(ids.deliveryImage, createStopPin("B"), { pixelRatio: 2 });
 
-  if (!map.getSource(ROUTE_SOURCE_ID)) {
-    map.addSource(ROUTE_SOURCE_ID, { type: "geojson", data: buildRouteCollection(coordinates) as never });
+  if (!map.getSource(ids.routeSource)) {
+    map.addSource(ids.routeSource, { type: "geojson", data: buildRouteCollection(coordinates) as never });
   }
-  if (!map.getSource(STOPS_SOURCE_ID)) {
-    map.addSource(STOPS_SOURCE_ID, { type: "geojson", data: buildStopCollection(load) as never });
+  if (!map.getSource(ids.stopsSource)) {
+    map.addSource(ids.stopsSource, { type: "geojson", data: buildStopCollection(load) as never });
   }
 
   const standardStyle = map.getStyle().name?.toLowerCase().includes("standard") ?? false;
   const slot = standardStyle ? { slot: "top" as const } : {};
-  if (!map.getLayer(ROUTE_LAYER_ID)) {
+  if (!map.getLayer(ids.routeLayer)) {
     map.addLayer({
-      id: ROUTE_LAYER_ID,
+      id: ids.routeLayer,
       type: "line",
-      source: ROUTE_SOURCE_ID,
+      source: ids.routeSource,
       ...slot,
       layout: {
         "line-cap": "round",
@@ -152,14 +163,14 @@ function addDispatchLayers(map: MapboxMap, load?: DispatchLoadStopSource | null,
       },
     });
   }
-  if (!map.getLayer(STOPS_LAYER_ID)) {
+  if (!map.getLayer(ids.stopsLayer)) {
     map.addLayer({
-      id: STOPS_LAYER_ID,
+      id: ids.stopsLayer,
       type: "symbol",
-      source: STOPS_SOURCE_ID,
+      source: ids.stopsSource,
       ...slot,
       layout: {
-        "icon-image": ["match", ["get", "badge"], "A", PICKUP_IMAGE_ID, DELIVERY_IMAGE_ID],
+        "icon-image": ["match", ["get", "badge"], "A", ids.pickupImage, ids.deliveryImage],
         "icon-anchor": "bottom",
         "icon-allow-overlap": true,
         "icon-size": 0.72,
@@ -167,8 +178,8 @@ function addDispatchLayers(map: MapboxMap, load?: DispatchLoadStopSource | null,
     });
   }
 
-  (map.getSource(ROUTE_SOURCE_ID) as GeoJSONSource).setData(buildRouteCollection(coordinates) as never);
-  (map.getSource(STOPS_SOURCE_ID) as GeoJSONSource).setData(buildStopCollection(load) as never);
+  (map.getSource(ids.routeSource) as GeoJSONSource).setData(buildRouteCollection(coordinates) as never);
+  (map.getSource(ids.stopsSource) as GeoJSONSource).setData(buildStopCollection(load) as never);
 }
 
 function createVehicleItems(vehicles: readonly DispatchMapVehicleInput[]): VehicleLayerItem[] {
@@ -183,11 +194,16 @@ function createVehicleItems(vehicles: readonly DispatchMapVehicleInput[]): Vehic
 }
 
 function useDispatchMapSources({
+  layerPrefix = "dispatch",
   load,
   routeCoordinates,
   isFallbackStraightLine,
-}: Pick<DispatchMapLayersProps, "load" | "routeCoordinates" | "isFallbackStraightLine">) {
+}: Pick<
+  DispatchMapLayersProps,
+  "layerPrefix" | "load" | "routeCoordinates" | "isFallbackStraightLine"
+>) {
   const map = useMap();
+  const ids = useMemo(() => layerIds(layerPrefix), [layerPrefix]);
   const latestRef = useRef({ load, routeCoordinates, isFallbackStraightLine });
 
   useEffect(() => {
@@ -201,7 +217,7 @@ function useDispatchMapSources({
       try {
         if (!isMapStyleReady(map)) return;
         const latest = latestRef.current;
-        addDispatchLayers(map, latest.load, latest.routeCoordinates, latest.isFallbackStraightLine);
+        addDispatchLayers(map, layerPrefix, latest.load, latest.routeCoordinates, latest.isFallbackStraightLine);
       } catch {
         console.warn("[DispatchMapLayers] Load route layers could not be added to the current map style.");
       }
@@ -215,26 +231,26 @@ function useDispatchMapSources({
       } catch {
         // The map may already be disposing after a WebGL context loss.
       }
-      [STOPS_LAYER_ID, ROUTE_LAYER_ID].forEach((id) => safelyRemoveLayer(map, id));
-      [STOPS_SOURCE_ID, ROUTE_SOURCE_ID].forEach((id) => safelyRemoveSource(map, id));
-      [PICKUP_IMAGE_ID, DELIVERY_IMAGE_ID].forEach((id) => safelyRemoveImage(map, id));
+      [ids.stopsLayer, ids.routeLayer].forEach((id) => safelyRemoveLayer(map, id));
+      [ids.stopsSource, ids.routeSource].forEach((id) => safelyRemoveSource(map, id));
+      [ids.pickupImage, ids.deliveryImage].forEach((id) => safelyRemoveImage(map, id));
     };
-  }, [map]);
+  }, [ids, layerPrefix, map]);
 
   useEffect(() => {
     if (!isMapStyleReady(map)) return;
     try {
-      const routeSource = safelyGetSource<GeoJSONSource>(map, ROUTE_SOURCE_ID);
-      const stopsSource = safelyGetSource<GeoJSONSource>(map, STOPS_SOURCE_ID);
+      const routeSource = safelyGetSource<GeoJSONSource>(map, ids.routeSource);
+      const stopsSource = safelyGetSource<GeoJSONSource>(map, ids.stopsSource);
       routeSource?.setData(buildRouteCollection(routeCoordinates) as never);
       stopsSource?.setData(buildStopCollection(load) as never);
-      if (map.getLayer(ROUTE_LAYER_ID)) {
-        map.setPaintProperty(ROUTE_LAYER_ID, "line-dasharray", isFallbackStraightLine ? [2, 1.5] : [1, 0]);
+      if (map.getLayer(ids.routeLayer)) {
+        map.setPaintProperty(ids.routeLayer, "line-dasharray", isFallbackStraightLine ? [2, 1.5] : [1, 0]);
       }
     } catch {
       // Updates are retried by the next style.load event after restoration.
     }
-  }, [isFallbackStraightLine, load, map, routeCoordinates]);
+  }, [ids, isFallbackStraightLine, load, map, routeCoordinates]);
 }
 
 function DispatchMapState({

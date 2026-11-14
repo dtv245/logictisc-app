@@ -4,6 +4,7 @@
  */
 
 import { fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -132,10 +133,33 @@ vi.mock("@/hooks/useRouteEstimate", () => ({
   }),
 }));
 
-vi.mock("@/components/dashboard/NetworkRouteMap", () => ({
-  NetworkRouteMap: (props: Record<string, unknown>) => {
+vi.mock("@/components/map/MapShell", () => ({
+  MapShell: ({
+    bottom,
+    children,
+    left,
+    testId,
+    top,
+  }: {
+    bottom?: ReactNode;
+    children?: ReactNode;
+    left?: ReactNode;
+    testId?: string;
+    top?: ReactNode;
+  }) => (
+    <div data-testid={testId ?? "map-shell"}>
+      <div data-testid="map-shell-top">{top}</div>
+      <div data-testid="map-shell-left">{left}</div>
+      <div data-testid="map-shell-bottom">{bottom}</div>
+      <div data-testid="map-shell-layers">{children}</div>
+    </div>
+  ),
+}));
+
+vi.mock("@/components/map/DispatchMapLayers", () => ({
+  DispatchMapLayers: (props: Record<string, unknown>) => {
     harness.mapProps = props;
-    return <div data-testid="network-route-map" />;
+    return <div data-testid="dispatch-map-layers" />;
   },
 }));
 
@@ -174,27 +198,27 @@ describe("TripList board", () => {
     expect(screen.getByTestId("trips-board")).toBeInTheDocument();
     expect(screen.getByTestId("trip-queue-item-t1")).toBeInTheDocument();
     expect(screen.getByTestId("trip-queue-item-t2")).toBeInTheDocument();
-    expect(screen.getByTestId("network-route-map")).toBeInTheDocument();
+    expect(screen.getByTestId("dispatch-map-layers")).toBeInTheDocument();
     expect(screen.getByTestId("trip-route-bar")).toHaveTextContent(
       "Hồ Chí Minh",
     );
     expect(screen.getByTestId("trip-route-bar")).toHaveTextContent("Hà Nội");
     expect(harness.lastStopsUrl).toContain("/api/trips/t1/stops");
-    expect(harness.mapProps?.markers).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ kind: "origin", label: "Hồ Chí Minh" }),
-        expect.objectContaining({ kind: "destination", label: "Hà Nội" }),
-      ]),
-    );
-    expect(harness.mapProps?.routes).toEqual([
+    expect(harness.mapProps?.load).toEqual(
       expect.objectContaining({
-        coordinates: [
-          [106, 10],
-          [107, 11],
-        ],
-        isProposed: false,
+        originCity: "Hồ Chí Minh",
+        destinationCity: "Hà Nội",
+        originLatitude: 10.7,
+        originLongitude: 106.7,
+        destinationLatitude: 21,
+        destinationLongitude: 105.8,
       }),
+    );
+    expect(harness.mapProps?.routeCoordinates).toEqual([
+      [106, 10],
+      [107, 11],
     ]);
+    expect(harness.mapProps?.isFallbackStraightLine).toBe(false);
   });
 
   it("loads the selected trip's stops and updates the route bar", () => {
@@ -215,17 +239,17 @@ describe("TripList board", () => {
     expect(
       screen.getAllByText(/chưa có đủ tọa độ điểm dừng/i).length,
     ).toBeGreaterThan(0);
-    // Bản đồ vẫn hiển thị (khung nền), chỉ không có marker/tuyến.
-    expect(screen.getByTestId("network-route-map")).toBeInTheDocument();
-    expect(harness.mapProps?.markers).toEqual([]);
-    expect(harness.mapProps?.routes).toEqual([]);
+    // Bản đồ vẫn hiển thị (khung nền), chỉ không có tọa độ để vẽ.
+    expect(screen.getByTestId("dispatch-map-layers")).toBeInTheDocument();
+    expect(harness.mapProps?.load).toBeNull();
+    expect(harness.mapProps?.routeCoordinates).toEqual([]);
   });
 
   it("shows no route when origin and destination share one coordinate", () => {
     harness.samePoints = true;
     renderPage();
 
-    expect(harness.mapProps?.routes).toEqual([]);
+    expect(harness.mapProps?.routeCoordinates).toEqual([]);
     expect(screen.getAllByText(/trùng nhau/i).length).toBeGreaterThan(0);
   });
 
