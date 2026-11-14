@@ -1,6 +1,7 @@
 /** Verifies `/api/me` mapping and principal/tenant boundary enforcement. */
 
 import type { LogisticsApiClient } from "@/types/apiClient.types";
+import { ApiHttpError } from "@/utils/httpError";
 import { AuthSessionExpiredError } from "@providers/auth/sessionManager";
 import { describe, expect, it, vi } from "vitest";
 
@@ -22,6 +23,23 @@ const createClient = (data: unknown): LogisticsApiClient =>
   }) as unknown as LogisticsApiClient;
 
 describe("createCurrentUserLoader", () => {
+  it("clears a stale session when `/api/me` rejects its employee claim", async () => {
+    const clearSession = vi.fn().mockResolvedValue(undefined);
+    const onSessionExpired = vi.fn();
+    const apiClient = createClient(null);
+    vi.mocked(apiClient.instance.get).mockRejectedValue(new ApiHttpError({
+      statusCode: 401,
+      code: "IDENTITY_EMPLOYEE_NOT_FOUND",
+      message: "Authenticated employee no longer exists",
+      requestId: "stale-employee-request",
+    }));
+    const load = createCurrentUserLoader({ apiClient, clearSession, onSessionExpired });
+
+    await expect(load(identity)).rejects.toBeInstanceOf(AuthSessionExpiredError);
+    expect(clearSession).toHaveBeenCalledOnce();
+    expect(onSessionExpired).toHaveBeenCalledOnce();
+  });
+
   it("loads `/api/me` and maps the validated tenant identity", async () => {
     const apiClient = createClient({
       subject: "user-1",

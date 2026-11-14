@@ -14,7 +14,9 @@ describe("NotificationHeaderIcon & Audio Sound", () => {
     expect(() => playNotificationSound()).not.toThrow();
   });
 
-  it("plays notification sound using AudioContext when available", () => {
+  it("waits for a user gesture before creating AudioContext and playing later sounds", () => {
+    const createContext = vi.fn();
+    const resumeMock = vi.fn(async () => undefined);
     const startMock = vi.fn();
     const stopMock = vi.fn();
     const connectMock = vi.fn();
@@ -22,9 +24,11 @@ describe("NotificationHeaderIcon & Audio Sound", () => {
     const exponentialRampToValueAtTimeMock = vi.fn();
 
     class FakeAudioContext {
-      state = "running";
+      state = "suspended";
       currentTime = 0;
       destination = {};
+      constructor() { createContext(); }
+      resume() { this.state = "running"; return resumeMock(); }
       createOscillator() {
         return {
           type: "sine",
@@ -46,6 +50,15 @@ describe("NotificationHeaderIcon & Audio Sound", () => {
     }
 
     vi.stubGlobal("AudioContext", FakeAudioContext);
+
+    playNotificationSound();
+
+    expect(createContext).not.toHaveBeenCalled();
+    expect(startMock).not.toHaveBeenCalled();
+
+    window.dispatchEvent(new Event("pointerdown"));
+    expect(createContext).toHaveBeenCalledOnce();
+    expect(resumeMock).toHaveBeenCalledOnce();
 
     playNotificationSound();
 

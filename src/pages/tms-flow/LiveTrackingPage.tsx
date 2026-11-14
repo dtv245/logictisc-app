@@ -294,9 +294,9 @@ export function LiveTrackingPage() {
               Làm mới vị trí
             </Button>
             {workspace.trucks.isLoading ? (
-              <span className="tms-refresh-state" role="status" aria-live="polite">
+              <div className="tms-refresh-state" role="status" aria-live="polite">
                 <Spin size="small" aria-hidden="true" /> Đang tải vị trí xe…
-              </span>
+              </div>
             ) : (
               <span className="tms-refresh-state">
                 {locatedTrucks.length} xe · vị trí theo tọa độ đã ghi nhận
@@ -365,9 +365,9 @@ export function LiveTrackingPage() {
           </div>
           <div className="tms-live-tracking__vehicles">
             {workspace.trucks.isLoading ? (
-              <p className="tms-empty" role="status" aria-live="polite">
+              <div className="tms-empty" role="status" aria-live="polite">
                 <Spin size="small" aria-hidden="true" /> Đang tải vị trí xe…
-              </p>
+              </div>
             ) : null}
             {filteredVehicles.map(({ truck, load }) => (
               <LiveVehicleItem

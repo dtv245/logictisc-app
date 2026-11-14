@@ -82,6 +82,20 @@ describe("bootstrapState", () => {
     });
   });
 
+  it("accepts the backend readiness database value after a successful DB probe", () => {
+    const health = { ...enabledHealth, database: "UP" };
+    expect(resolveHealthProbeState(config, {
+      health,
+      kind: "healthy",
+      requestId: "request-db-up",
+    })).toEqual({
+      config,
+      health,
+      kind: "ready",
+      requestId: "request-db-up",
+    });
+  });
+
   it("blocks readiness when the backend reports database disabled", () => {
     const health = {
       ...enabledHealth,
