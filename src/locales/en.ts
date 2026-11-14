@@ -2315,6 +2315,7 @@ export const enMessages = {
     },
     board: {
       queueTitle: "Trips",
+      routeTitle: "Trip route",
       selectedTrip: "Selected trip",
       searchPlaceholder: "Search by trip number or name…",
       empty: "No trips match the current filter.",
