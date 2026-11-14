@@ -2315,6 +2315,7 @@ export const viMessages = {
     },
     board: {
       queueTitle: "Danh sách chuyến",
+      routeTitle: "Đường đi của chuyến",
       selectedTrip: "Chuyến đang chọn",
       searchPlaceholder: "Tìm theo số chuyến hoặc tên chuyến…",
       empty: "Chưa có chuyến xe nào khớp bộ lọc.",
