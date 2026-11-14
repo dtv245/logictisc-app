@@ -241,7 +241,7 @@ export const createApiClient = (
         }
       }
 
-      if (!replayToken) {
+      if (!replayToken || replayToken === failedToken) {
         throw normalizeHttpError(error);
       }
 

@@ -11,22 +11,38 @@
 /**
  * Phát một chuỗi hai nốt ngắn (E5 rồi A5) báo hiệu có thông báo mới.
  *
- * Không bao giờ ném lỗi: trình duyệt chặn `AudioContext` khi người dùng chưa
- * tương tác với trang, và môi trường test có thể không có Web Audio API. Trong
- * cả hai trường hợp, việc không phát được âm thanh không được làm hỏng UI.
+ * Trình duyệt chỉ cho khởi tạo hoặc tiếp tục AudioContext sau tương tác. Giữ
+ * một context cho trang và bỏ qua âm thanh đến trước cử chỉ đầu tiên.
  */
-export const playNotificationSound = (): void => {
+let audioContext: AudioContext | null = null;
+
+const unlockAudio = (): void => {
   try {
     const AudioContextClass =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext })
         .webkitAudioContext;
     if (!AudioContextClass) return;
-
-    const ctx = new AudioContextClass();
-    if (ctx.state === "suspended") {
-      void ctx.resume();
+    if (!audioContext) {
+      audioContext = new AudioContextClass();
     }
+    if (audioContext.state === "suspended") {
+      void audioContext.resume().catch(() => undefined);
+    }
+  } catch {
+    // Audio is optional when the browser has no usable output device.
+  }
+};
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", unlockAudio, { passive: true });
+  window.addEventListener("keydown", unlockAudio);
+}
+
+export const playNotificationSound = (): void => {
+  try {
+    const ctx = audioContext;
+    if (!ctx || ctx.state !== "running") return;
 
     const now = ctx.currentTime;
 
@@ -54,6 +70,6 @@ export const playNotificationSound = (): void => {
     osc2.start(now + 0.1);
     osc2.stop(now + 0.35);
   } catch {
-    // Bỏ qua lỗi nếu môi trường không hỗ trợ audio hoặc chưa tương tác người dùng
+    // A notification must never break the UI if audio output fails.
   }
 };

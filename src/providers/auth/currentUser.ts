@@ -4,6 +4,7 @@
  */
 
 import type { LogisticsApiClient } from "../../types/apiClient.types";
+import { ApiHttpError } from "../../utils/httpError";
 import { AuthSessionExpiredError } from "./sessionManager";
 import type { AuthIdentity } from "../../types/authSession.types";
 import { normalizeJwtRoles } from "../permissions/jwtRoles";
@@ -20,6 +21,7 @@ interface CurrentUserResponse {
 export interface CreateCurrentUserLoaderOptions {
   apiClient: LogisticsApiClient;
   clearSession: () => Promise<void>;
+  onSessionExpired?: () => void;
 }
 
 const isCurrentUserResponse = (
@@ -60,9 +62,17 @@ const sameRoles = (
 export const createCurrentUserLoader = ({
   apiClient,
   clearSession,
+  onSessionExpired,
 }: CreateCurrentUserLoaderOptions) =>
   async (identity: AuthIdentity): Promise<CurrentUser> => {
-    const response = await apiClient.instance.get<unknown>("/api/me");
+    const response = await apiClient.instance.get<unknown>("/api/me").catch(async (error: unknown) => {
+      if (error instanceof ApiHttpError && error.statusCode === 401) {
+        await clearSession();
+        onSessionExpired?.();
+        throw new AuthSessionExpiredError();
+      }
+      throw error;
+    });
     if (!isCurrentUserResponse(response.data)) {
       await clearSession();
       throw new AuthSessionExpiredError();

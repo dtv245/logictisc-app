@@ -269,6 +269,40 @@ describe("createApiClient", () => {
     ).toBe(4);
   });
 
+  it("does not replay a rejected request with the same token", async () => {
+    let requestCount = 0;
+    const refreshAccessToken = vi.fn(async () => "stale-lark-token");
+    const client = createApiClient({
+      runtimeConfig,
+      tokenProvider: {
+        getAccessToken: () => "stale-lark-token",
+        refreshAccessToken,
+      },
+      adapter: createAdapter((config) => {
+        requestCount += 1;
+        return rejectResponse(config, 401, {
+          success: false,
+          code: "IDENTITY_EMPLOYEE_NOT_FOUND",
+          message: "Authenticated employee no longer exists",
+          data: null,
+          errors: [],
+          meta: {
+            timestamp: "2026-11-14T00:00:00Z",
+            path: "/api/me",
+            requestId: "stale-employee-request",
+          },
+        });
+      }),
+    });
+
+    await expect(client.instance.get("/api/me")).rejects.toMatchObject({
+      statusCode: 401,
+      code: "IDENTITY_EMPLOYEE_NOT_FOUND",
+    });
+    expect(refreshAccessToken).toHaveBeenCalledOnce();
+    expect(requestCount).toBe(1);
+  });
+
   it("does not refresh a 403 response", async () => {
     const refreshAccessToken = vi.fn(async () => "fresh-token");
     const client = createApiClient({

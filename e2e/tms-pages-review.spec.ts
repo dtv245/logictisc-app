@@ -312,12 +312,16 @@ async function installTmsFixture(page: Page): Promise<string[]> {
 }
 
 async function expectPageMarker(page: Page, marker: string): Promise<void> {
+  if (marker === "tms-dashboard") {
+    await expect(page.locator(".tms-dashboard-page")).toBeVisible();
+    return;
+  }
   if (marker === "optimization-run-card") {
     const element = page.locator(`.${marker}`);
     await expect(element).toBeVisible();
     return;
   }
-  if (["tms-dashboard", "dispatch-queue", "approvals-list", "live-tracking-list"].includes(marker)) {
+  if (["dispatch-queue", "approvals-list", "live-tracking-list"].includes(marker)) {
     const element = page.locator(`[data-testid="${marker}"]`);
     await expect(element).toBeVisible();
     return;
@@ -375,6 +379,43 @@ test("TMS deep links render after refresh and have no unauthenticated API failur
   expect(unexpectedApiRequests).toEqual([]);
   expect(authenticationMessages).toEqual([]);
   expect(pageErrors).toEqual([]);
+});
+
+test("keeps one active map canvas and valid loading markup across TMS navigation", async ({ page }) => {
+  await installTmsFixture(page);
+  const invalidNestingWarnings: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("validateDOMNesting")) invalidNestingWarnings.push(message.text());
+  });
+
+  await page.goto("/tms");
+  await expectPageMarker(page, "tms-dashboard");
+  await expect(page.locator("canvas.mapboxgl-canvas")).toHaveCount(0);
+  for (const [label, path, canvases] of [
+    ["Điều phối", "/tms/dispatch", 1],
+    ["Theo dõi xe", "/tms/live-tracking", 1],
+    ["Điều phối", "/tms/dispatch", 1],
+    ["Tổng quan", "/tms", 0],
+  ] as const) {
+    await page.getByLabel(label, { exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${path.replaceAll("/", "\\/")}(?:\\?.*)?$`));
+    await expect(page.locator("canvas.mapboxgl-canvas")).toHaveCount(canvases);
+  }
+  expect(invalidNestingWarnings).toEqual([]);
+});
+
+test("load creation opens a connected form without an Ant Design warning", async ({ page }) => {
+  await installTmsFixture(page);
+  const formWarnings: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("Instance created by `useForm` is not connected")) {
+      formWarnings.push(message.text());
+    }
+  });
+  await page.goto("/tms/dispatch");
+  await page.getByRole("button", { name: "Tạo lô hàng" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(formWarnings).toEqual([]);
 });
 
 test("sidebar navigation preserves browser history and query-only updates do not remount the page shell", async ({ page }) => {

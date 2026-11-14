@@ -105,8 +105,8 @@ export function resolveHealthProbeState(
     case "healthy": {
       const database = result.health.database.trim().toLowerCase();
 
-      // API UP chưa đủ để mở route nghiệp vụ: database phải được backend xác
-      // nhận rõ là enabled. Giá trị lạ được xử lý fail-closed như unhealthy.
+      // Chỉ mở route nghiệp vụ khi backend xác nhận DB sẵn sàng. Chấp nhận
+      // cả "UP" và "enabled" từ các bản readiness đang được triển khai.
       if (database === "disabled") {
         return {
           config,
@@ -116,7 +116,7 @@ export function resolveHealthProbeState(
         };
       }
 
-      if (database !== "enabled") {
+      if (database !== "enabled" && database !== "up") {
         return {
           config,
           health: result.health,

@@ -190,6 +190,10 @@ export function RuntimeApplication({
       clearSession: async () => {
         await sessions.clearSession();
       },
+      onSessionExpired: () => {
+        const returnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+        window.location.replace(`/login?returnTo=${encodeURIComponent(returnTo)}`);
+      },
     });
     const authProvider = createAuthProvider({
       sessions,
