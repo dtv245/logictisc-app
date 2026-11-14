@@ -13,7 +13,6 @@ import {
 
 import { useMap } from "./MapContext";
 import {
-  isMapStyleReady,
   safelyGetSource,
   safelyRemoveImage,
   safelyRemoveLayer,
@@ -215,7 +214,11 @@ function useDispatchMapSources({
     const install = () => {
       if (disposed) return;
       try {
-        if (!isMapStyleReady(map)) return;
+        // `isStyleLoaded()` is transiently false while tiles/sprites load, and
+        // `style.load` may already have fired before this component mounted.
+        // The style object is enough to add sources/layers; failures retry on
+        // the next load/style.load event.
+        if (!map.getStyle()) return;
         const latest = latestRef.current;
         addDispatchLayers(map, layerPrefix, latest.load, latest.routeCoordinates, latest.isFallbackStraightLine);
       } catch {
@@ -223,11 +226,13 @@ function useDispatchMapSources({
       }
     };
     map.on("style.load", install);
-    if (map.isStyleLoaded()) install();
+    map.on("load", install);
+    install();
     return () => {
       disposed = true;
       try {
         map.off("style.load", install);
+        map.off("load", install);
       } catch {
         // The map may already be disposing after a WebGL context loss.
       }
@@ -238,7 +243,6 @@ function useDispatchMapSources({
   }, [ids, layerPrefix, map]);
 
   useEffect(() => {
-    if (!isMapStyleReady(map)) return;
     try {
       const routeSource = safelyGetSource<GeoJSONSource>(map, ids.routeSource);
       const stopsSource = safelyGetSource<GeoJSONSource>(map, ids.stopsSource);
@@ -319,7 +323,7 @@ function DispatchMapState({
     : null;
 
   return (
-    <>
+    <div className="map-shell__hud">
       {messages.length > 0 ? (
         <div className="map-shell__dispatch-status" data-testid="dispatch-map-status-banner" role="status">
           <strong><span aria-hidden="true">ⓘ</span> {messages[0]}</strong>
@@ -339,7 +343,7 @@ function DispatchMapState({
           <span className="map-shell__legend-route">{t("tmsDispatch.map.disclaimer")}</span>
         ) : null}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -370,22 +374,30 @@ export function DispatchMapLayers(props: DispatchMapLayersProps) {
     if (assignedVehicle) points.push([assignedVehicle.lng, assignedVehicle.lat]);
     if (points.length === 0) return undefined;
 
-    const frame = window.requestAnimationFrame(() => {
-      try {
-        if (!isMapStyleReady(map)) return;
-        if (points.length === 1) {
-          map.flyTo({ center: points[0], zoom: 11, duration: 600, padding: map.getPadding() });
-          return;
+    // Wait one extra frame: MapShell applies overlay padding in its own effect
+    // after the children, and an easeTo started there would otherwise cancel
+    // the fit animation at the default zoom.
+    let frame = window.requestAnimationFrame(() => {
+      frame = window.requestAnimationFrame(() => {
+        try {
+          // Markers are anchored at the bottom and extend upwards, so keep an
+          // extra 36px of headroom under the floating top bar.
+          const basePadding = map.getPadding();
+          const padding = { ...basePadding, top: basePadding.top + 36 };
+          if (points.length === 1) {
+            map.flyTo({ center: points[0], zoom: 11, duration: 600, padding });
+            return;
+          }
+          const lngs = points.map(([lng]) => lng);
+          const lats = points.map(([, lat]) => lat);
+          map.fitBounds(
+            [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]],
+            { padding, maxZoom: 11, duration: 650 },
+          );
+        } catch {
+          // A selection update may race with WebGL context loss.
         }
-        const lngs = points.map(([lng]) => lng);
-        const lats = points.map(([, lat]) => lat);
-        map.fitBounds(
-          [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]],
-          { padding: map.getPadding(), maxZoom: 11, duration: 650 },
-        );
-      } catch {
-        // A selection update may race with WebGL context loss.
-      }
+      });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [

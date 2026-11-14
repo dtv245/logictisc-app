@@ -204,8 +204,50 @@
   backdrop-filter: blur(14px) saturate(145%);
 }
 
+/* Status + legend stack as one column below the measured top overlay. */
+.map-shell__hud {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--map-shell-top-height, 44px) + 38px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(640px, calc(100% - 32px));
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.map-shell__hud > .map-shell__dispatch-status,
+.map-shell__hud > .map-shell__legend {
+  position: static;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* Accessible text equivalent of the route badge; the bottom route panel
+   already shows the same numbers, so it must not add visual noise. */
+.map-shell__hud > [data-testid="dispatch-map-text-summary"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.map-shell__hud > .map-shell__dispatch-status {
+  width: min(460px, 100%);
+}
+
+.map-shell__hud > .map-shell__legend {
+  width: auto;
+  max-width: 100%;
+}
+
 .map-shell__dispatch-status {
-  top: 82px;
+  top: calc(var(--map-shell-top-height, 44px) + 38px);
   left: 50%;
   display: flex;
   flex-direction: column;
@@ -232,7 +274,7 @@
 }
 
 .map-shell__legend {
-  top: 138px;
+  top: calc(var(--map-shell-top-height, 44px) + 94px);
   left: 50%;
   display: flex;
   flex-wrap: wrap;
@@ -292,10 +334,6 @@
     max-height: 30vh;
   }
 
-  .map-shell__dispatch-status {
-    top: 72px;
-  }
-
   .map-shell__route-summary {
     right: 50%;
     bottom: 12px;
@@ -328,7 +366,6 @@
   }
 
   .map-shell__legend {
-    top: 128px;
     right: auto;
     bottom: auto;
     left: 50%;
@@ -345,7 +382,4 @@
     transform: translateX(50%);
   }
 
-  .map-shell__dispatch-status {
-    top: 64px;
-  }
 }
