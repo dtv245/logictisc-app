@@ -2314,6 +2314,11 @@ export const enMessages = {
       noSelection: "Select a trip in the list to view its route.",
       noCoordinates:
         "This trip does not have enough stop coordinates to draw a route.",
+      filteredByTruck: "Filtered by the selected truck.",
+      clearTruckFilter: "Clear truck filter",
+      emptyForTruck: "No trips for this truck, or the truck does not exist.",
+      backToDispatch: "Back to dispatch",
+      invalidTrip: "This trip does not exist or you cannot view it.",
       samePoint:
         "Origin and destination share the same coordinates, so this trip has no route to draw.",
       stopsError: "Could not load this trip's stops.",

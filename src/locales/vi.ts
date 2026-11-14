@@ -2314,6 +2314,11 @@ export const viMessages = {
       noSelection: "Chọn một chuyến trong danh sách để xem đường đi.",
       noCoordinates:
         "Chuyến này chưa có đủ tọa độ điểm dừng nên chưa vẽ được đường đi.",
+      filteredByTruck: "Đang lọc theo xe đã chọn.",
+      clearTruckFilter: "Bỏ lọc xe",
+      emptyForTruck: "Không có chuyến cho xe này, hoặc xe không tồn tại.",
+      backToDispatch: "Về điều phối",
+      invalidTrip: "Chuyến không tồn tại hoặc bạn không có quyền xem.",
       samePoint:
         "Điểm đi và điểm đến trùng nhau nên chuyến này không có đường đi để vẽ.",
       stopsError: "Không tải được điểm dừng của chuyến.",
