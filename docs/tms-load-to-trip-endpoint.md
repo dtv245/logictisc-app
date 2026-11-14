@@ -8,7 +8,7 @@ new **read-only** filter. No new route, no new payload shape.
 | Parameter | Values | Notes |
 | --- | --- | --- |
 | `loadId` | UUID, optional | Returns only trips that have at least one `trip_stops` row referencing the load. Omit it to keep the previous behaviour (all trips). |
-| `page`, `pageSize`, `orderBy`, `descending` | unchanged | `orderBy=dispatchedAt&descending=true` is the recommended call. |
+| `page`, `pageSize`, `orderBy`, `descending` | unchanged | `orderBy` only accepts the fields in `QuerySortPolicy` (`id`, `number`, `name`, `status`, `totalDistance` for trips); the frontend sorts by `dispatchedAt` client-side over the first page. |
 
 The filter is a JPQL `EXISTS` subquery over `TripStop`:
 
