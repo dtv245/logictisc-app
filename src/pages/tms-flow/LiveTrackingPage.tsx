@@ -1,15 +1,17 @@
 import { Alert, Button, Input, Spin } from "antd";
 import { ArrowRight, MapPin, Search, Truck as TruckIcon } from "lucide-react";
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { DispatchMapLayers } from "@/components/map/DispatchMapLayers";
 import { MapShell } from "@/components/map/MapShell";
 import { useMap } from "@/components/map/MapContext";
 import { isMapStyleReady } from "@/components/map/mapStyleSafety";
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
+import { TmsContextNav } from "@/components/tms-flow/TmsContextNav";
 import { StatusTag } from "@/components/StatusTag";
 import { routes } from "@/constants/routes";
+import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
@@ -157,11 +159,23 @@ const LiveTrackingMapContent = memo(function LiveTrackingMapContent({
 
 export function LiveTrackingPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tms = useTmsContext();
   const workspace = useTmsWorkspace();
   const [filter, setFilter] = useState<TrackingFilter>("all");
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
-  const [selectedTruckId, setSelectedTruckId] = useState<string>();
+
+  // The URL is the source of truth for the focused truck.
+  const selectedTruckId = searchParams.get("truck") ?? undefined;
+  const setSelectedTruckId = useCallback(
+    (id: string) => {
+      const next = new URLSearchParams(searchParams);
+      next.set("truck", id);
+      setSearchParams(next, { replace: true });
+    },
+    [searchParams, setSearchParams],
+  );
 
   const locatedTrucks = useMemo(
     () => (workspace.trucks.data?.items ?? []).filter(
@@ -202,15 +216,37 @@ export function LiveTrackingPage() {
     });
   }, [trucksWithLoads, filter, deferredQuery]);
 
-  const selected = useMemo(
-    () =>
-      filteredVehicles.find(({ truck }) => truck.id === selectedTruckId) ??
-      trucksWithLoads.find(({ truck }) => truck.id === selectedTruckId) ??
-      filteredVehicles[0],
-    [filteredVehicles, trucksWithLoads, selectedTruckId],
-  );
+  const selected = useMemo(() => {
+    if (selectedTruckId) {
+      return trucksWithLoads.find(
+        ({ truck }) => truck.id === selectedTruckId,
+      );
+    }
+    return filteredVehicles[0];
+  }, [filteredVehicles, trucksWithLoads, selectedTruckId]);
   const selectedTruck = selected?.truck;
   const selectedLoad = selected?.load;
+  const trucksReady =
+    !workspace.trucks.isLoading && Boolean(workspace.trucks.data);
+  const invalidTruck =
+    Boolean(selectedTruckId) && trucksReady && !selectedTruck;
+
+  // With no explicit selection, persist the first visible truck so refresh and
+  // Back keep the same focus. This is a router write, not React state.
+  useEffect(() => {
+    if (selectedTruckId || workspace.trucks.isLoading) return;
+    const firstTruckId = filteredVehicles[0]?.truck.id;
+    if (!firstTruckId) return;
+    const next = new URLSearchParams(searchParams);
+    next.set("truck", firstTruckId);
+    setSearchParams(next, { replace: true });
+  }, [
+    filteredVehicles,
+    searchParams,
+    selectedTruckId,
+    setSearchParams,
+    workspace.trucks.isLoading,
+  ]);
 
   const routeOrigin = useMemo(
     () =>
@@ -251,9 +287,12 @@ export function LiveTrackingPage() {
     [locatedTrucks],
   );
 
-  const handleSelectTruck = useCallback((id: string) => {
-    setSelectedTruckId(id);
-  }, []);
+  const handleSelectTruck = useCallback(
+    (id: string) => {
+      setSelectedTruckId(id);
+    },
+    [setSelectedTruckId],
+  );
 
   const handleMapVehicleSelect = useCallback(
     (id: string) => {
@@ -263,7 +302,7 @@ export function LiveTrackingPage() {
       }
       setSelectedTruckId(id);
     },
-    [filteredVehicles],
+    [filteredVehicles, setSelectedTruckId],
   );
 
   const counts = useMemo(() => {
@@ -391,7 +430,18 @@ export function LiveTrackingPage() {
         )}
         right={(
           <FlowPanel title="Chi tiết xe đang chọn" testId="live-tracking-details">
-          {selectedTruck ? (
+          {invalidTruck ? (
+            <div className="tms-stack">
+              <Alert
+                message="Xe không tồn tại hoặc bạn không có quyền xem."
+                showIcon
+                type="warning"
+              />
+              <Button onClick={() => navigate(tms.buildUrl("dispatch"))}>
+                Về điều phối
+              </Button>
+            </div>
+          ) : selectedTruck ? (
             <div className="tms-stack">
               <div className="tms-live-detail__heading">
                 <span className="tms-live-vehicle__icon"><TruckIcon size={19} aria-hidden="true" /></span>
@@ -412,6 +462,14 @@ export function LiveTrackingPage() {
                 </div>
                 <div><dt>Biển số</dt><dd>{selectedTruck.licensePlate ?? "Chưa có dữ liệu"}</dd></div>
               </dl>
+              <TmsContextNav
+                buildUrl={tms.buildUrl}
+                context={{
+                  ...tms,
+                  shipmentId: selectedLoad?.id ?? null,
+                  truckId: selectedTruck.id,
+                }}
+              />
               {selectedLoad ? (
                 <div className="tms-live-detail__load">
                   <div className="tms-row">
