@@ -16,7 +16,7 @@ import {
   type UIEvent,
   type WheelEvent,
 } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { ApproveSuggestionModal } from "@/components/tms-flow/ApproveSuggestionModal";
@@ -27,6 +27,7 @@ import { FlowPanel } from "@/components/tms-flow/FlowPanel";
 import { LoadCreateModal } from "@/components/loads/LoadCreateModal";
 import { ShipmentCard } from "@/components/tms-flow/ShipmentCard";
 import { StatusTag } from "@/components/StatusTag";
+import { TmsContextNav } from "@/components/tms-flow/TmsContextNav";
 import { TmsTimeline } from "@/components/tms-flow/TmsTimeline";
 import { routes } from "@/constants/routes";
 import { useTmsTimeline } from "@/hooks/tms-flow/useTmsQueries";
@@ -34,6 +35,7 @@ import {
   selectMostUrgentDispatchShipment,
   useDispatchSelection,
 } from "@/hooks/tms-flow/useDispatchSelection";
+import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 import { useMapboxRoute } from "@/hooks/tms-flow/useMapboxRoute";
 import type {
@@ -44,6 +46,7 @@ import type {
 } from "@/types/tms-flow/tmsFlow.types";
 import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapbox";
 import { extractLoadStopInfo } from "@/utils/tms-flow/mapbox";
+import { saveDispatchSearch } from "@/utils/tms-flow/navigation";
 import {
   describeTmsError,
   formatTmsDateTime,
@@ -161,9 +164,19 @@ export interface DispatchPageProps {
 
 export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const tms = useTmsContext();
   const workspace = useTmsWorkspace();
+
+  // Persist the dispatch queue (filter/q/shipment) so every "back to dispatch"
+  // action can restore it. This writes storage only; it does not touch state.
+  useEffect(() => {
+    if (!approvalsOnly && location.pathname === routes.tmsFlow.dispatch) {
+      saveDispatchSearch(location.search);
+    }
+  }, [approvalsOnly, location.pathname, location.search]);
   const [reviewed, setReviewed] = useState<TmsApproval | null>(null);
   const [selectedDecisionIds, setSelectedDecisionIds] = useState<Set<string>>(
     () => new Set(),
@@ -182,7 +195,8 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
   const deferredQuery = useDeferredValue(query);
   const shipmentParam = searchParams.get("shipment");
   const decisionParam = searchParams.get("decision");
-  const loadParam = searchParams.get("load");
+  // `load` is a read-only alias for the standard `shipment` parameter.
+  const loadParam = searchParams.get("load") ?? shipmentParam;
 
   const {
     approvals,
@@ -329,6 +343,13 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
   }, [approvals, decisionParam, loadParam]);
 
   const selectedDecision = approvalsOnly ? selectedApproval : undefined;
+  const backToDispatch = useCallback(() => {
+    navigate(
+      tms.buildUrl("dispatch", {
+        shipmentId: selectedDecision?.load?.id,
+      }),
+    );
+  }, [navigate, selectedDecision?.load?.id, tms]);
   const selectedApprovals = useMemo(
     () => approvals.filter((approval) => selectedDecisionIds.has(approval.suggestion.decisionId)),
     [approvals, selectedDecisionIds],
@@ -494,7 +515,7 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
             )}
           />
           {approvalsOnly ? (
-            <Button onClick={() => navigate(routes.tmsFlow.dispatch)}>Quay lại điều phối</Button>
+            <Button onClick={backToDispatch}>Quay lại điều phối</Button>
           ) : null}
         </div>
         {workspace.updatedAt ? (
@@ -1008,6 +1029,19 @@ approvalsOnly ? (
                       ),
                     }]}
                   />
+                  <TmsContextNav
+                    buildUrl={tms.buildUrl}
+                    context={{
+                      ...tms,
+                      shipmentId: selectedDecision.load?.id ?? null,
+                      truckId:
+                        selectedDecision.suggestion.truckId ??
+                        selectedDecision.truck?.id ??
+                        null,
+                      decisionId: selectedDecision.suggestion.decisionId,
+                    }}
+                    hasApproval
+                  />
                   <div className="tms-row">
                     <Button
                       onClick={() => setReviewed(selectedDecision)}
@@ -1040,6 +1074,7 @@ approvalsOnly ? (
               title={t("tmsDispatch.loadFields.selectedLoad")}
             >
               {selected ? (
+                <>
                 <dl className="tms-detail-list">
                   <div>
                     <dt>Lô hàng</dt>
@@ -1136,6 +1171,16 @@ approvalsOnly ? (
                     </dd>
                   </div>
                 </dl>
+                <TmsContextNav
+                  buildUrl={tms.buildUrl}
+                  context={{
+                    ...tms,
+                    shipmentId: selected.id,
+                    truckId: selected.assignedTruckId ?? null,
+                  }}
+                  hasApproval={focusApprovals.length > 0}
+                />
+                </>
               ) : selection.status === "loading" ? (
                 <Skeleton active paragraph={{ rows: 5 }} />
               ) : (
