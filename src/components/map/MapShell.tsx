@@ -361,6 +361,13 @@ export function MapShell({
           bottom: bottomHeight + EMPTY_PADDING.bottom,
           left: leftWidth + EMPTY_PADDING.left,
         };
+        // Overlays rendered by map-layer children (status banner, legend) live
+        // outside this component; publish the measured top height so they can
+        // sit below a wrapped context bar on narrow screens.
+        container.style.setProperty(
+          "--map-shell-top-height",
+          `${Math.round(topHeight)}px`,
+        );
         const key = `${padding.top}:${padding.right}:${padding.bottom}:${padding.left}`;
         if (key !== lastPaddingRef.current) {
           lastPaddingRef.current = key;
