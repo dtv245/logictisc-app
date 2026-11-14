@@ -430,6 +430,13 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
         dragRotate: false,
         cooperativeGestures: true,
         attributionControl: true,
+        // Same paint-oriented options as MapShell: content is unchanged.
+        antialias: false,
+        collectResourceTiming: false,
+        fadeDuration: 0,
+        maxTileCacheSize: 96,
+        refreshExpiredTiles: false,
+        renderWorldCopies: false,
       });
 
       mapRef.current = map;

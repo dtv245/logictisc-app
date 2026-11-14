@@ -23,6 +23,11 @@ export interface TripRouteSource {
   destination: TripRoutePoint;
   /** Tổng số điểm dừng backend trả về, kể cả điểm không có tọa độ. */
   stopCount: number;
+  /**
+   * Điểm đầu và điểm cuối trùng tọa độ (dữ liệu demo thường như vậy).
+   * Không có đường đi để vẽ, và cũng không gọi OSRM.
+   */
+  samePoint: boolean;
 }
 
 const stopLabel = (stop: TripStopExecution): string =>
@@ -47,6 +52,8 @@ export const buildTripRouteSource = (
   const last = located[located.length - 1];
   const originLabel = stopLabel(first);
   const destinationLabel = stopLabel(last);
+  const samePoint =
+    first.latitude === last.latitude && first.longitude === last.longitude;
 
   return {
     load: {
@@ -71,5 +78,6 @@ export const buildTripRouteSource = (
       label: destinationLabel,
     },
     stopCount: ordered.length,
+    samePoint,
   };
 };

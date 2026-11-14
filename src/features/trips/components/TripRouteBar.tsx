@@ -107,6 +107,15 @@ export const TripRouteBar = ({
           showIcon
           type="info"
         />
+      ) : source.samePoint ? (
+        <Alert
+          message={t("trips.board.samePoint", {
+            defaultValue:
+              "Điểm đi và điểm đến trùng nhau nên chuyến này không có đường đi để vẽ.",
+          })}
+          showIcon
+          type="info"
+        />
       ) : (
         <>
           <dl className="tms-detail-list">

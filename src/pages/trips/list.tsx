@@ -115,7 +115,7 @@ export const TripList = () => {
   );
 
   const routeLines: NetworkRouteLine[] = useMemo(() => {
-    if (!routeSource) return [];
+    if (!routeSource || routeSource.samePoint) return [];
     const coordinates: [number, number][] = hasGeometry
       ? [...(routeCoordinates as [number, number][])]
       : [
@@ -161,7 +161,8 @@ export const TripList = () => {
     durationMinutes: estimate.estimate?.durationMinutes ?? null,
     isLoading: estimate.isLoading,
     isError: estimate.isError,
-    isReferenceLine: Boolean(routeSource) && !hasGeometry,
+    isReferenceLine:
+      Boolean(routeSource) && !routeSource?.samePoint && !hasGeometry,
   };
 
   const listLoading = tableQueryResult.isLoading;
@@ -294,6 +295,15 @@ export const TripList = () => {
             {!routeSource ? (
               <div className="trip-board__map-notice" role="status">
                 {mapPlaceholder}
+              </div>
+            ) : routeSource.samePoint ? (
+              <div className="trip-board__map-notice" role="status">
+                <Typography.Text type="secondary">
+                  {t("trips.board.samePoint", {
+                    defaultValue:
+                      "Điểm đi và điểm đến trùng nhau nên chuyến này không có đường đi để vẽ.",
+                  })}
+                </Typography.Text>
               </div>
             ) : null}
           </div>

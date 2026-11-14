@@ -68,6 +68,21 @@ describe("buildTripRouteSource", () => {
     expect(source?.destination.label).toBe("DELIVERY");
   });
 
+  it("flags identical endpoints so the UI does not promise a route", () => {
+    const source = buildTripRouteSource([
+      stop(1, { latitude: 10, longitude: 106, addressCity: "Cùng một điểm" }),
+      stop(2, {
+        latitude: 10,
+        longitude: 106,
+        addressCity: "Cùng một điểm",
+        type: "DELIVERY",
+      }),
+    ]);
+
+    expect(source?.samePoint).toBe(true);
+    expect(source?.stopCount).toBe(2);
+  });
+
   it("returns null when fewer than two stops have coordinates", () => {
     expect(buildTripRouteSource([])).toBeNull();
     expect(buildTripRouteSource([stop(1)])).toBeNull();
