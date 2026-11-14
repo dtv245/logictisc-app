@@ -43,8 +43,8 @@ export const useTripsForLoad = (
         loadId,
         page: 1,
         pageSize: 20,
-        orderBy: "dispatchedAt",
-        descending: true,
+        // `dispatchedAt` is not an allowed server sort field; the selection
+        // rule sorts the (bounded) result set client-side instead.
       },
     },
     queryOptions: {
