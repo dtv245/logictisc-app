@@ -1,6 +1,10 @@
 /**
  * Tab "Chuyến đi" của tài xế dùng quan hệ đã xác minh:
  * trucks.main_driver_id → GET /api/trips?truckId=...
+ *
+ * Việc tìm xe được tách thành `findTruckForDriver` (quét có giới hạn) vì
+ * /api/trucks không có filter theo tài xế; test ở đây kiểm tra cách tab dùng
+ * kết quả đó, không lặp lại logic quét.
  */
 
 import { render, screen } from "@testing-library/react";
@@ -16,6 +20,31 @@ const harness = vi.hoisted(() => ({
   }>,
 }));
 
+vi.mock("@tanstack/react-query", () => ({
+  useQuery: () => ({
+    data: harness.hasTruck
+      ? {
+          id: "truck-1",
+          number: "TRK-101",
+          licensePlate: "51C-123.45",
+          mainDriverId: "driver-1",
+          secondaryDriverId: null,
+          status: "available",
+          type: "tractor",
+          vehicleCapacity: 30000,
+          isHazmatPlacarded: false,
+        }
+      : null,
+    isLoading: false,
+    isError: false,
+    error: null,
+  }),
+}));
+
+vi.mock("@/hooks/useCurrentTenant", () => ({
+  useCurrentTenant: () => ({ tenant: { tenantKey: "demo" } }),
+}));
+
 vi.mock("@refinedev/core", () => ({
   useList: (args: {
     resource: string;
@@ -27,30 +56,6 @@ vi.mock("@refinedev/core", () => ({
       filters: args.filters,
       enabled: args.queryOptions?.enabled,
     });
-    if (args.resource === "trucks") {
-      return {
-        data: {
-          data: harness.hasTruck
-            ? [
-                {
-                  id: "truck-1",
-                  number: "TRK-101",
-                  licensePlate: "51C-123.45",
-                  mainDriverId: "driver-1",
-                  secondaryDriverId: null,
-                  status: "available",
-                  type: "tractor",
-                  vehicleCapacity: 30000,
-                  isHazmatPlacarded: false,
-                },
-              ]
-            : [],
-        },
-        isLoading: false,
-        isError: false,
-        error: null,
-      };
-    }
     return {
       data: {
         data: [
