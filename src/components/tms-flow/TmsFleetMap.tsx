@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
 import { TmsFlowMap } from "@/components/tms-flow/TmsFlowMap";
+import type { NetworkVehiclePoint } from "@/types/dashboard/network-map.types";
 import type { TmsTruckCollection, TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
 import { selectDashboardAttentionTrucks } from "@/utils/tms-flow/fleet";
@@ -51,6 +52,20 @@ export function TmsFleetMap({ collection, isLoading, error, riskLoads }: TmsFlee
   const locatedTrucks = trucks.filter((truck) =>
     isValidCoordinatePair(truck.currentLocationLatitude, truck.currentLocationLongitude),
   );
+  // Dashboard dùng Leaflet (không WebGL): tránh tạo thêm một Mapbox context
+  // mỗi lần mở /tms rồi chuyển sang /tms/dispatch. Firefox giới hạn ~16
+  // context; đi lại nhiều lần làm context bị mất hàng loạt.
+  const mapVehicles = useMemo<NetworkVehiclePoint[]>(
+    () =>
+      locatedTrucks.map((truck) => ({
+        id: truck.id,
+        plate: truckPlate(truck),
+        latitude: truck.currentLocationLatitude as number,
+        longitude: truck.currentLocationLongitude as number,
+        status: truck.status === "in_use" ? "moving" : "idle",
+      })),
+    [locatedTrucks],
+  );
   const hasMapPoints = locatedTrucks.length > 0;
   const countScope = collection?.truncated
     ? t("tmsDashboard.fleetCountScope", { loaded: trucks.length, total: collection.totalItems })
@@ -85,14 +100,12 @@ export function TmsFleetMap({ collection, isLoading, error, riskLoads }: TmsFlee
         />
       ) : null}
       <TmsFlowMap
-        dispatchMode
-        overviewMode
-        dispatchVehicles={locatedTrucks}
         highlightedVehicleId={focusedVehicleId}
         markers={[]}
         subtitle={statusSummary + (countScope ? ` · ${countScope}` : "")}
         testId="dashboard-map"
         title={t("tmsDashboard.mapTitle")}
+        vehicles={mapVehicles}
       />
 
       <FlowPanel

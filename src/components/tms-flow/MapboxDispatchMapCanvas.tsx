@@ -7,6 +7,7 @@ import type {
   DispatchMapVehicleStatus,
   MapboxLngLat,
 } from "@/types/tms-flow/mapbox.types";
+import { releaseMapboxContext } from "@/utils/mapboxContext";
 import {
   VEHICLE_CLUSTER_THRESHOLD,
   computeDispatchMapBounds,
@@ -486,6 +487,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
         }
         vehicleMarkers.clear();
         styleReadyRef.current = false;
+        releaseMapboxContext(map);
         map.remove();
         mapRef.current = null;
       };

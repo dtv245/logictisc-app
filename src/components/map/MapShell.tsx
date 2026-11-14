@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { releaseMapboxContext } from "@/utils/mapboxContext";
 import { validateMapboxPublicToken } from "@/utils/tms-flow/mapbox";
 
 import { MapContext } from "./MapContext";
@@ -109,6 +110,7 @@ export function MapShell({
     let mapRecord: MapLifecycleRecord;
     let reusedMap = false;
     let canvas: HTMLCanvasElement;
+    let webglReleaseTimer: number | undefined;
     try {
       const existingRecord = mapsByContainer.get(mapContainer);
       if (existingRecord && !existingRecord.removed) {
@@ -172,9 +174,32 @@ export function MapShell({
       loadedRef.current = false;
       setLoadedMap(null);
       setMapError(translateRef.current("tmsDashboard.mapUnavailable"));
+
+      // If the context does not come back, release it and stop Mapbox from
+      // retrying forever (Firefox can otherwise log context loss each frame and
+      // keep the stale context counted against the browser limit).
+      if (webglReleaseTimer !== undefined) window.clearTimeout(webglReleaseTimer);
+      webglReleaseTimer = window.setTimeout(() => {
+        if (disposed || !webglLostRef.current) return;
+        console.warn("[MapShell] WebGL context did not recover; releasing the map.");
+        releaseMapboxContext(map);
+        try {
+          map.remove();
+        } catch {
+          // Already removed or lost.
+        }
+        mapRecord.removed = true;
+        if (mapsByContainer.get(mapContainer) === mapRecord) {
+          mapsByContainer.delete(mapContainer);
+        }
+      }, 8_000);
     };
     const handleWebglContextRestored = () => {
       if (disposed) return;
+      if (webglReleaseTimer !== undefined) {
+        window.clearTimeout(webglReleaseTimer);
+        webglReleaseTimer = undefined;
+      }
       webglLostRef.current = false;
       try {
         map.resize();
@@ -203,6 +228,7 @@ export function MapShell({
 
     return () => {
       disposed = true;
+      if (webglReleaseTimer !== undefined) window.clearTimeout(webglReleaseTimer);
       map.off("load", handleLoad);
       map.off("style.load", handleStyleLoad);
       map.off("error", handleError);
@@ -212,6 +238,7 @@ export function MapShell({
       queueMicrotask(() => {
         if (mapRecord.removed || mapRecord.cleanupRevision !== cleanupRevision) return;
         try {
+          releaseMapboxContext(map);
           map.remove();
         } catch {
           // The WebGL context may already be lost; still release the React/map references.
