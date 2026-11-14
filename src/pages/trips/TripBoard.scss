@@ -1,0 +1,88 @@
+/**
+ * Bố cục bảng điều phối chuyến: danh sách bên trái, bản đồ + thanh đường đi
+ * bên phải. Cùng nhịp với màn điều phối đơn hàng nhưng dùng bản đồ Leaflet
+ * (không cần Mapbox token).
+ */
+
+.trip-board {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+
+    @media (max-width: 1100px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__queue {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--color-border, #e2e8f0);
+    border-radius: 16px;
+    background: var(--color-bg-container, #ffffff);
+    max-height: min(72vh, 760px);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+
+  &__map-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  &__map {
+    position: relative;
+    height: min(64vh, 640px);
+    min-height: 420px;
+    overflow: hidden;
+    border: 1px solid var(--color-border, #e2e8f0);
+    border-radius: 16px;
+    background: var(--color-bg-subtle, #f8fafc);
+
+    @media (max-width: 1100px) {
+      height: 380px;
+      min-height: 380px;
+    }
+  }
+
+  &__map-notice {
+    position: absolute;
+    z-index: 800;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border, #e2e8f0);
+    border-radius: var(--radius-md, 8px);
+    background: color-mix(in srgb, var(--color-bg-container, #ffffff) 94%, transparent);
+    box-shadow: var(--shadow-sm, 0 1px 2px rgb(15 23 42 / 12%));
+    text-align: center;
+    pointer-events: none;
+  }
+
+  &__route-bar {
+    padding: 14px;
+    border: 1px solid var(--color-border, #e2e8f0);
+    border-radius: 16px;
+    background: var(--color-bg-container, #ffffff);
+  }
+}

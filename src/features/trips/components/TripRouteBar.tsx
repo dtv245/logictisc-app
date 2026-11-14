@@ -12,17 +12,26 @@ import { useTranslation } from "react-i18next";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
 import type { Trip } from "@/types/trips/trip.types";
-import type { MapboxRouteState } from "@/types/tms-flow/mapbox.types";
 import { formatDistance } from "@/utils/distance";
 
 import type { TripRouteSource } from "../utils/tripRoute";
+
+/** Tóm tắt tuyến từ OSRM (cùng nguồn với màn chi tiết đơn hàng). */
+export interface TripRouteSummary {
+  distanceMiles: number | null;
+  durationMinutes: number | null;
+  isLoading: boolean;
+  isError: boolean;
+  /** true khi chưa có geometry và bản đồ chỉ nối thẳng A–B để tham khảo. */
+  isReferenceLine: boolean;
+}
 
 export interface TripRouteBarProps {
   trip: Trip | null;
   source: TripRouteSource | null;
   stopsLoading: boolean;
   stopsError: boolean;
-  route: MapboxRouteState;
+  route: TripRouteSummary;
   onOpen: () => void;
 }
 
@@ -51,15 +60,17 @@ export const TripRouteBar = ({
   const tripDistance = Number.isFinite(Number(trip.totalDistance))
     ? formatDistance(Number(trip.totalDistance), "mi", { locale: "vi-VN" })
     : null;
-  const routeDistance = route.estimate
-    ? formatDistance(route.estimate.distanceMiles, "mi", { locale: "vi-VN" })
-    : tripDistance;
-  const duration = route.estimate
-    ? t("trips.board.minutes", {
-        defaultValue: "{{count}} phút",
-        count: route.estimate.durationMinutes,
-      })
-    : "—";
+  const routeDistance =
+    route.distanceMiles !== null
+      ? formatDistance(route.distanceMiles, "mi", { locale: "vi-VN" })
+      : tripDistance;
+  const duration =
+    route.durationMinutes !== null
+      ? t("trips.board.minutes", {
+          defaultValue: "{{count}} phút",
+          count: route.durationMinutes,
+        })
+      : "—";
 
   return (
     <div className="tms-stack" data-testid="trip-route-bar">
@@ -136,7 +147,7 @@ export const TripRouteBar = ({
               })}
             </Typography.Text>
           ) : null}
-          {route.isFallbackStraightLine ? (
+          {route.isReferenceLine ? (
             <Typography.Text type="secondary">
               {t("trips.board.routeFallback", {
                 defaultValue:
