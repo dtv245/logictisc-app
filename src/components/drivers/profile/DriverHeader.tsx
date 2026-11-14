@@ -54,7 +54,7 @@ export function DriverHeader({ driver, onEdit, joinedDateLabel = "—" }: Driver
               <Tag color="blue">{driver.roleName || "Tài xế"}</Tag>
             </Space>
             <Typography.Text type="secondary" style={{ display: "block", marginTop: 4 }}>
-              Làm việc {tenure(driver.joinedDate)} · Vào làm {joinedDateLabel} · Mã: {driver.id}
+              Làm việc {tenure(driver.joinedDate)} · Vào làm {joinedDateLabel}
             </Typography.Text>
             <Space wrap size={[16, 8]} style={{ marginTop: 10 }}>
               {driver.email ? <Typography.Link href={`mailto:${driver.email}`}><MailOutlined /> {driver.email}</Typography.Link> : <Typography.Text type="secondary">Email: —</Typography.Text>}

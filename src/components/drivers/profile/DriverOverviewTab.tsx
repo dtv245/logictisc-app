@@ -41,10 +41,14 @@ export function DriverOverviewTab({ driverId, driver, summary, canEdit, isAdmin,
       </Col>
       {summary ? (
         <>
-          <Col xs={12} md={6}><Card><Statistic title="Tổng chuyến" value="—" /></Card></Col>
-          <Col xs={12} md={6}><Card><Statistic title="Tổng dặm" value="—" /></Card></Col>
-          <Col xs={12} md={6}><Card><Statistic title="Vi phạm HOS" value="—" /></Card></Col>
+          <Col xs={12} md={6}><Card><Statistic title="Hồ sơ cá nhân" value={summary.counts.personalProfiles} /></Card></Col>
+          <Col xs={12} md={6}><Card><Statistic title="Bằng lái" value={summary.counts.licenses} /></Card></Col>
+          <Col xs={12} md={6}><Card><Statistic title="Khám sức khoẻ" value={summary.counts.healthChecks} /></Card></Col>
+          <Col xs={12} md={6}><Card><Statistic title="Chứng chỉ" value={summary.counts.certifications} /></Card></Col>
+          <Col xs={12} md={6}><Card><Statistic title="Hợp đồng" value={summary.counts.contracts} /></Card></Col>
+          <Col xs={12} md={6}><Card><Statistic title="Vi phạm" value={summary.counts.violations} /></Card></Col>
           <Col xs={12} md={6}><Card><Statistic title="Sự cố" value={summary.counts.accidents} /></Card></Col>
+          <Col xs={12} md={6}><Card><Statistic title="Tài liệu" value={summary.counts.documents} /></Card></Col>
         </>
       ) : (
         <Col xs={24}><Alert type="info" showIcon message="Chưa có số liệu tổng hợp từ máy chủ." /></Col>
