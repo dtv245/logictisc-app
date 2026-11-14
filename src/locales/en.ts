@@ -2274,6 +2274,17 @@ export const enMessages = {
   },
 
   trips: {
+    detail: {
+      overview: "Overview",
+      info: "Trip information",
+      timeline: "Milestones",
+      status: "Status",
+      totalDistance: "Total distance",
+      unassignedTruck: "Unassigned truck",
+      back: "Back",
+      assignedTruck: "Assigned truck: {{truck}}",
+      distancePill: "Total distance: {{distance}}",
+    },
     fields: {
       number: "Trip No.",
       name: "Name",

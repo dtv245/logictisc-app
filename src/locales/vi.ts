@@ -2274,6 +2274,17 @@ export const viMessages = {
   },
 
   trips: {
+    detail: {
+      overview: "Tổng quan",
+      info: "Thông tin chuyến",
+      timeline: "Mốc thời gian",
+      status: "Trạng thái",
+      totalDistance: "Tổng quãng đường",
+      unassignedTruck: "Chưa gán xe",
+      back: "Quay lại",
+      assignedTruck: "Xe phụ trách: {{truck}}",
+      distancePill: "Tổng quãng đường: {{distance}}",
+    },
     fields: {
       number: "Số chuyến",
       name: "Tên chuyến",

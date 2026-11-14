@@ -45,6 +45,15 @@ const LarkCallbackPage = lazy(() =>
 const ProfitabilityPage = lazy(() =>
   import("@pages/profitability/ProfitabilityPage").then((module) => ({ default: module.ProfitabilityPage })),
 );
+const OptimizationPage = lazy(() =>
+  import("@pages/optimization/OptimizationPage").then((module) => ({ default: module.OptimizationPage })),
+);
+const OptimizationRunShowPage = lazy(() =>
+  import("@pages/optimization/OptimizationRunShow").then((module) => ({ default: module.OptimizationRunShow })),
+);
+const FleetReportPage = lazy(() =>
+  import("@pages/fleet/FleetReportPage").then((module) => ({ default: module.FleetReportPage })),
+);
 const ExecutiveOverviewPage = lazy(() =>
   import("@pages/executive/ExecutiveOverviewPage").then((module) => ({ default: module.ExecutiveOverviewPage })),
 );
@@ -221,6 +230,30 @@ export const AppRouter = ({
                 <ProfitabilityPage />
               </ResourceAccessBoundary>
             } />
+            <Route
+              path={routes.optimization}
+              element={
+                <ResourceAccessBoundary action="OPTIMIZATION_VIEW" resource="optimization">
+                  <OptimizationPage />
+                </ResourceAccessBoundary>
+              }
+            />
+            <Route
+              path={routes.optimizationRun}
+              element={
+                <ResourceAccessBoundary action="OPTIMIZATION_VIEW" resource="optimization">
+                  <OptimizationRunShowPage />
+                </ResourceAccessBoundary>
+              }
+            />
+            <Route
+              path={routes.fleetReport}
+              element={
+                <ResourceAccessBoundary action="FLEET_REPORT_VIEW" resource="fleet-reports">
+                  <FleetReportPage />
+                </ResourceAccessBoundary>
+              }
+            />
             <Route
               path={routes.resources.settlements.list}
               element={
