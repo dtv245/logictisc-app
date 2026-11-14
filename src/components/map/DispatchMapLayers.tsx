@@ -383,7 +383,12 @@ export function DispatchMapLayers(props: DispatchMapLayersProps) {
           // Markers are anchored at the bottom and extend upwards, so keep an
           // extra 36px of headroom under the floating top bar.
           const basePadding = map.getPadding();
-          const padding = { ...basePadding, top: basePadding.top + 36 };
+          const padding = {
+            top: (basePadding.top ?? 0) + 36,
+            bottom: basePadding.bottom ?? 0,
+            left: basePadding.left ?? 0,
+            right: basePadding.right ?? 0,
+          };
           if (points.length === 1) {
             map.flyTo({ center: points[0], zoom: 11, duration: 600, padding });
             return;
