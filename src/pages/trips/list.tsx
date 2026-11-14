@@ -6,16 +6,30 @@
  * OpenStreetMap) — cùng engine với màn chi tiết đơn hàng, không phụ thuộc
  * Mapbox token. Tuyến lấy từ OSRM qua `useRouteEstimate`; không có geometry
  * thì chỉ nối thẳng A–B và ghi rõ đó là đường tham khảo.
+ *
+ * URL là nguồn sự thật cho selection:
+ *   `?trip=` chuyến đang xem, `?truck=` lọc board, `?pageSize=&current=` phân trang.
+ * Refine không tự ghi URL ở đây (`syncWithLocation: false`) để ba param trên
+ * không bị rewrite mất khi filter/pagination đổi.
  */
 
-import { Alert, Button, Input, Pagination, Skeleton, Spin, Typography } from "antd";
+import {
+  Alert,
+  Button,
+  Input,
+  Pagination,
+  Skeleton,
+  Spin,
+  Typography,
+} from "antd";
 import { RefreshCw, Search } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useCustom } from "@refinedev/core";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCustom, useOne, type CrudFilter } from "@refinedev/core";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { NetworkRouteMap } from "@/components/dashboard/NetworkRouteMap";
+import { TmsContextNav } from "@/components/tms-flow/TmsContextNav";
 import { TripCreateModal } from "@/components/trips/TripCreateModal";
 import { routes } from "@/constants/routes";
 import { TRIP_EXECUTION_ENDPOINTS } from "@/features/trips/api/tripExecution.api";
@@ -28,6 +42,7 @@ import { buildTripRouteSource } from "@/features/trips/utils/tripRoute";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";
+import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import type { ApiError } from "@/types/api.types";
 import type {
   NetworkMapMarker,
@@ -35,16 +50,41 @@ import type {
 } from "@/types/dashboard/network-map.types";
 import type { Trip } from "@/types/trips/trip.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";
+import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
 
 import "@/styles/tms-flow.scss";
 import "./TripBoard.scss";
 
+const DEFAULT_PAGE_SIZE = 10;
+
 export const TripList = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tms = useTmsContext();
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebouncedSearch(searchInput);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const pageFromUrl = normalizePage(
+    Number(searchParams.get("current") ?? 1),
+  );
+  const pageSizeFromUrl = normalizePageSize(
+    Number(searchParams.get("pageSize") ?? DEFAULT_PAGE_SIZE),
+  );
+  const truckParam = searchParams.get("truck");
+  const tripParam = searchParams.get("trip");
+
+  const writeContext = useCallback(
+    (updates: Record<string, string | null>, replace = true) => {
+      const next = new URLSearchParams(searchParams);
+      Object.entries(updates).forEach(([key, value]) => {
+        if (value) next.set(key, value);
+        else next.delete(key);
+      });
+      setSearchParams(next, { replace });
+    },
+    [searchParams, setSearchParams],
+  );
 
   const {
     tableProps,
@@ -56,34 +96,107 @@ export const TripList = () => {
     setFilters,
   } = usePaginatedTable<Trip, ApiError>({
     resource: "trips",
-    pagination: { current: 1, pageSize: 10 },
+    pagination: { current: pageFromUrl, pageSize: pageSizeFromUrl },
+    // Trip/truck selection lives in the same URL as pagination; Refine must not
+    // overwrite the search string when filters or page change.
+    syncWithLocation: false,
   });
 
-  // Apply the debounced query server-side. The ref prevents a mount render from
-  // re-clearing filters on every render if Refine returns new setter identities.
-  const appliedSearchRef = useRef<string | null>(null);
+  // Keep Refine's internal page in step with the URL (Back/forward navigation).
   useEffect(() => {
-    const value = debouncedSearch.trim();
-    if (appliedSearchRef.current === value) return;
-    appliedSearchRef.current = value;
-    setFilters(
-      value ? [{ field: "search", operator: "contains", value }] : [],
-      "replace",
-    );
+    if (current !== undefined && current !== pageFromUrl) {
+      setCurrent(pageFromUrl);
+    }
+  }, [current, pageFromUrl, setCurrent]);
+
+  useEffect(() => {
+    if (pageSize !== undefined && pageSize !== pageSizeFromUrl) {
+      setPageSize(pageSizeFromUrl);
+    }
+  }, [pageSize, pageSizeFromUrl, setPageSize]);
+
+  // Server-side search + truck scope. The ref prevents the mount render from
+  // re-applying the same filters after every setter identity change.
+  const appliedFilterKeyRef = useRef<string | null>(null);
+  const firstFilterRunRef = useRef(true);
+  useEffect(() => {
+    const search = debouncedSearch.trim();
+    const key = `${search}|${truckParam ?? ""}`;
+    if (appliedFilterKeyRef.current === key) return;
+    appliedFilterKeyRef.current = key;
+
+    const filters: CrudFilter[] = [];
+    if (search) {
+      filters.push({ field: "search", operator: "contains", value: search });
+    }
+    if (truckParam) {
+      filters.push({ field: "truckId", operator: "eq", value: truckParam });
+    }
+    setFilters(filters, "replace");
+
+    // The first run only applies the deep-linked filters. Every later change
+    // restarts at page 1 so the user never lands on an empty page.
+    if (firstFilterRunRef.current) {
+      firstFilterRunRef.current = false;
+      return;
+    }
     setCurrent(1);
-  }, [debouncedSearch, setCurrent, setFilters]);
+    if (pageFromUrl !== 1) writeContext({ current: "1" });
+  }, [
+    debouncedSearch,
+    pageFromUrl,
+    setCurrent,
+    setFilters,
+    truckParam,
+    writeContext,
+  ]);
 
   const trips = useMemo(
     () => (tableProps.dataSource ?? []) as Trip[],
     [tableProps.dataSource],
   );
   const total = tableQueryResult.data?.total ?? trips.length;
-  const selectedTrip = useMemo(
-    () =>
-      trips.find((trip) => String(trip.id) === selectedId) ?? trips[0] ?? null,
-    [selectedId, trips],
+  const tripOnPage = useMemo(
+    () => trips.find((trip) => String(trip.id) === tripParam),
+    [tripParam, trips],
   );
+
+  // A deep link may point to a trip outside the current page. Fetch it by id so
+  // the map and route bar can still show it instead of silently selecting row 1.
+  const {
+    data: fetchedTripResponse,
+    isLoading: fetchedTripLoading,
+    isError: fetchedTripError,
+  } = useOne<Trip, ApiError>({
+    resource: "trips",
+    id: tripParam ?? "",
+    queryOptions: {
+      enabled: Boolean(tripParam) && !tripOnPage,
+      retry: false,
+    },
+  });
+  const fetchedTrip = fetchedTripResponse?.data;
+
+  const selectedTrip =
+    tripOnPage ?? (tripParam ? (fetchedTrip ?? null) : (trips[0] ?? null));
   const selectedTripId = selectedTrip?.id ? String(selectedTrip.id) : "";
+  const invalidTrip =
+    Boolean(tripParam) &&
+    !tripOnPage &&
+    !fetchedTripLoading &&
+    (fetchedTripError || !fetchedTrip);
+
+  // No explicit trip in the URL: make the first visible trip explicit so refresh
+  // and Back keep the same focus. This is a router write, not React state.
+  useEffect(() => {
+    if (tripParam || trips.length === 0) return;
+    writeContext({ trip: String(trips[0].id) });
+  }, [tripParam, trips, writeContext]);
+
+  const selectTrip = useCallback(
+    (id: string) => writeContext({ trip: id }),
+    [writeContext],
+  );
 
   const {
     data: stopsResponse,
@@ -102,6 +215,8 @@ export const TripList = () => {
     [stopsResponse],
   );
   const routeSource = useMemo(() => buildTripRouteSource(stops), [stops]);
+  const firstLoadId =
+    stops.find((stop) => stop.loadId)?.loadId ?? null;
 
   // Cùng nguồn tuyến với màn chi tiết đơn hàng (OSRM), không cần Mapbox token.
   const estimate = useRouteEstimate(
@@ -176,6 +291,7 @@ export const TripList = () => {
       routes.resources.trips.show.replace(":id", String(selectedTrip.id)),
     );
   };
+  const backToDispatch = () => navigate(tms.buildUrl("dispatch"));
 
   const mapPlaceholder = stopsLoading ? (
     <Spin />
@@ -192,6 +308,20 @@ export const TripList = () => {
     </Typography.Text>
   );
 
+  const nav = (
+    <TmsContextNav
+      active="trips"
+      buildUrl={tms.buildUrl}
+      context={{
+        ...tms,
+        shipmentId: firstLoadId,
+        truckId: selectedTrip?.truckId ?? truckParam ?? null,
+        tripId: selectedTripId || null,
+      }}
+      testIdPrefix="trips-nav"
+    />
+  );
+
   return (
     <div className="tms-page trip-board" data-testid="trips-board">
       <div className="trip-board__header">
@@ -203,12 +333,15 @@ export const TripList = () => {
             </Button>
           )}
         />
-        <span className="tms-muted">
-          {t("trips.board.total", {
-            count: total,
-            defaultValue: "{{count}} chuyến",
-          })}
-        </span>
+        <div className="tms-row">
+          <span className="tms-muted">
+            {t("trips.board.total", {
+              count: total,
+              defaultValue: "{{count}} chuyến",
+            })}
+          </span>
+          {nav}
+        </div>
       </div>
 
       <div className="trip-board__grid">
@@ -227,6 +360,24 @@ export const TripList = () => {
             prefix={<Search aria-hidden="true" size={14} />}
             value={searchInput}
           />
+
+          {truckParam ? (
+            <div className="tms-row" data-testid="trips-truck-filter">
+              <Typography.Text type="secondary">
+                {t("trips.board.filteredByTruck", {
+                  defaultValue: "Đang lọc theo xe đã chọn.",
+                })}
+              </Typography.Text>
+              <Button
+                onClick={() => writeContext({ truck: null, trip: null })}
+                size="small"
+              >
+                {t("trips.board.clearTruckFilter", {
+                  defaultValue: "Bỏ lọc xe",
+                })}
+              </Button>
+            </div>
+          ) : null}
 
           {listError ? (
             <Alert
@@ -249,17 +400,29 @@ export const TripList = () => {
           ) : listLoading ? (
             <Skeleton active paragraph={{ rows: 6 }} />
           ) : trips.length === 0 ? (
-            <p className="tms-empty" data-testid="trips-queue-empty">
-              {t("trips.board.empty", {
-                defaultValue: "Chưa có chuyến xe nào khớp bộ lọc.",
-              })}
-            </p>
+            <div data-testid="trips-queue-empty">
+              <p className="tms-empty">
+                {truckParam
+                  ? t("trips.board.emptyForTruck", {
+                      defaultValue:
+                        "Không có chuyến cho xe này, hoặc xe không tồn tại.",
+                    })
+                  : t("trips.board.empty", {
+                      defaultValue: "Chưa có chuyến xe nào khớp bộ lọc.",
+                    })}
+              </p>
+              <Button onClick={backToDispatch} size="small">
+                {t("trips.board.backToDispatch", {
+                  defaultValue: "Về điều phối",
+                })}
+              </Button>
+            </div>
           ) : (
             <div className="tms-queue" data-testid="trips-queue">
               {trips.map((trip) => (
                 <TripQueueCard
                   key={trip.id}
-                  onSelect={setSelectedId}
+                  onSelect={selectTrip}
                   selected={selectedTrip?.id === trip.id}
                   trip={trip}
                 />
@@ -271,16 +434,21 @@ export const TripList = () => {
 
           {total > 0 ? (
             <Pagination
-              current={current}
+              current={pageFromUrl}
               onChange={(page, nextPageSize) => {
-                if (nextPageSize !== pageSize) {
+                if (nextPageSize !== pageSizeFromUrl) {
+                  writeContext({
+                    pageSize: String(nextPageSize),
+                    current: "1",
+                  });
                   setPageSize(nextPageSize);
                   setCurrent(1);
                   return;
                 }
+                writeContext({ current: String(page) });
                 setCurrent(page);
               }}
-              pageSize={pageSize}
+              pageSize={pageSizeFromUrl}
               pageSizeOptions={[10, 20, 50]}
               showSizeChanger
               size="small"
@@ -292,7 +460,21 @@ export const TripList = () => {
         <section className="trip-board__map-column">
           <div className="trip-board__map" data-testid="trip-board-map">
             <NetworkRouteMap markers={markers} routes={routeLines} vehicles={[]} />
-            {!routeSource ? (
+            {invalidTrip ? (
+              <div className="trip-board__map-notice" role="status">
+                <Typography.Text type="secondary">
+                  {t("trips.board.invalidTrip", {
+                    defaultValue:
+                      "Chuyến không tồn tại hoặc bạn không có quyền xem.",
+                  })}
+                </Typography.Text>
+                <Button onClick={backToDispatch} size="small">
+                  {t("trips.board.backToDispatch", {
+                    defaultValue: "Về điều phối",
+                  })}
+                </Button>
+              </div>
+            ) : !routeSource ? (
               <div className="trip-board__map-notice" role="status">
                 {mapPlaceholder}
               </div>

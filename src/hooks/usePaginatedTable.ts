@@ -33,6 +33,12 @@ export type UsePaginatedTableOptions<
     pageSize?: number;
   };
   queryOptions?: RefineTableOptions<TData, TError, TSearchVariables>["queryOptions"];
+  /**
+   * Defaults to true for the CRUD lists. Pages that own extra URL params
+   * (trip/truck selection) pass false and manage the URL themselves, otherwise
+   * Refine would rewrite the search string and drop those params.
+   */
+  syncWithLocation?: boolean;
 };
 
 /**
@@ -52,6 +58,7 @@ export function usePaginatedTable<
     queryOptions,
     resource,
     sorters,
+    syncWithLocation,
     ...rest
   } = options;
   const queryClient = useQueryClient();
@@ -73,7 +80,7 @@ export function usePaginatedTable<
       keepPreviousData: true,
       staleTime: queryOptions?.staleTime ?? 30_000,
     },
-    syncWithLocation: true,
+    syncWithLocation: syncWithLocation ?? true,
   });
 
   const { current, filters, pageSize, sorters: activeSorters, tableQueryResult } = table;

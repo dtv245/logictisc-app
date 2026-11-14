@@ -62,6 +62,7 @@ vi.mock("@/hooks/useDebouncedSearch", () => ({
 }));
 
 vi.mock("@refinedev/core", () => ({
+  useOne: () => ({ data: undefined, isLoading: false, isError: false }),
   useCustom: (args: { url: string }) => {
     harness.lastStopsUrl = args.url;
     const second = args.url.includes("/trips/t2/");
