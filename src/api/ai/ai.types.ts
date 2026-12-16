@@ -69,6 +69,7 @@ export type DecisionStatus =
 export interface AiDispatchCandidate {
   id: string;
   decisionId?: string;
+  loadId?: string;
   rank?: number | null;
   truckId: string;
   truckNumber: string;

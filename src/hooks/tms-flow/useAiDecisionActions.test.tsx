@@ -39,7 +39,7 @@ const suggestion = (overrides: Partial<TmsAiSuggestion> = {}): TmsAiSuggestion =
   score: 91,
   confidence: "HIGH",
   reasoning: "Phù hợp với tuyến giao.",
-  status: "PENDING",
+  status: "Suggested",
   metrics: { deadheadMiles: 12, hosRemainingHours: 8 },
   ...overrides,
 });
@@ -90,6 +90,37 @@ describe("useAiDecisionActions approve preflight", () => {
       decisionId: current.decisionId,
       notes: "Đã kiểm tra",
     });
+  });
+
+  it("approves a matching Suggested decision returned by the dispatch API", async () => {
+    const current = suggestion({ status: "Suggested" });
+    mocks.fetchPendingSuggestions.mockResolvedValue([current]);
+    const { result } = renderHook(() => useAiDecisionActions());
+
+    await act(async () => {
+      await result.current.approveIfCurrent({
+        decisionId: current.decisionId,
+        suggestion: current,
+      });
+    });
+
+    expect(approvalMutation.mutateAsync).toHaveBeenCalledWith({
+      decisionId: current.decisionId,
+      notes: undefined,
+    });
+  });
+
+  it("refuses a decision outside the backend Suggested state", async () => {
+    const current = suggestion({ status: "Approved" });
+    mocks.fetchPendingSuggestions.mockResolvedValue([current]);
+    const { result } = renderHook(() => useAiDecisionActions());
+
+    await expect(result.current.approveIfCurrent({
+      decisionId: current.decisionId,
+      suggestion: current,
+    })).rejects.toBeInstanceOf(PendingSuggestionChangedError);
+
+    expect(approvalMutation.mutateAsync).not.toHaveBeenCalled();
   });
 
   it("refreshes tenant-scoped pending data and refuses a changed truck", async () => {

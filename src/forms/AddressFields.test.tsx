@@ -19,4 +19,75 @@ describe("địa chỉ bắt buộc", () => {
     fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
     await waitFor(() => expect(onFinish).not.toHaveBeenCalled());
   });
+
+  it("cho phép gửi form khi chỉ nhập địa chỉ mà không nhập tọa độ GPS", async () => {
+    const onFinish = vi.fn();
+    render(
+      <Form onFinish={onFinish}>
+        <AddressFields
+          prefix="originAddress"
+          coordinatePrefix="originLocation"
+          includeCoordinates={true}
+        />
+        <Button htmlType="submit">Lưu</Button>
+      </Form>,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Ví dụ: 123 Main Street"), {
+      target: { value: "25 Nguyễn Văn Linh" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Ví dụ: Dallas"), {
+      target: { value: "Hồ Chí Minh" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Ví dụ: TX"), {
+      target: { value: "Hồ Chí Minh" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Ví dụ: 75001"), {
+      target: { value: "700000" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Ví dụ: USA"), {
+      target: { value: "Việt Nam" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+    await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
+  });
+
+  it("tự lọc chéo giữa Quốc gia, Bang/Tỉnh, Thành phố, Mã bưu chính và điền tọa độ GPS", async () => {
+    let formApi: ReturnType<typeof Form.useForm>[0] | null = null;
+    function CascadingHarness() {
+      const [form] = Form.useForm();
+      formApi = form;
+      return (
+        <Form form={form}>
+          <AddressFields
+            prefix="originAddress"
+            coordinatePrefix="originLocation"
+            includeCoordinates={true}
+          />
+        </Form>
+      );
+    }
+
+    render(<CascadingHarness />);
+
+    const countryInput = screen.getByPlaceholderText("Ví dụ: USA");
+    fireEvent.mouseDown(countryInput);
+    fireEvent.change(countryInput, { target: { value: "Việt Nam" } });
+    const vnOptions = await screen.findAllByText(/Việt Nam \(VN\)/);
+    fireEvent.click(vnOptions[vnOptions.length - 1]);
+
+    const stateInput = screen.getByPlaceholderText("Ví dụ: TX");
+    fireEvent.mouseDown(stateInput);
+    fireEvent.change(stateInput, { target: { value: "Hồ Chí Minh" } });
+    const hcmOptions = await screen.findAllByText("Hồ Chí Minh");
+    fireEvent.click(hcmOptions[hcmOptions.length - 1]);
+
+    await waitFor(() => {
+      expect(formApi!.getFieldValue("originAddressState")).toBe("Hồ Chí Minh");
+      expect(formApi!.getFieldValue("originAddressZipCode")).toBe("700000");
+      expect(formApi!.getFieldValue("originLocationLatitude")).toBeTypeOf("number");
+      expect(formApi!.getFieldValue("originLocationLongitude")).toBeTypeOf("number");
+    });
+  });
 });

@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   useInfiniteTmsRiskLoads: vi.fn(),
   useInfiniteTmsUnassignedLoads: vi.fn(),
   useLoadAiStatuses: vi.fn(),
+  useTmsLoad: vi.fn(),
   usePendingSuggestions: vi.fn(),
   useTmsTrucks: vi.fn(),
 }));
@@ -47,6 +48,32 @@ const snapshot = (id: string, countIsLowerBound = false): TmsLoadsPageSnapshot =
 const query = (pages?: TmsLoadsPageSnapshot[]) => ({ data: pages ? { pages } : undefined });
 
 describe("useTmsWorkspace count confidence", () => {
+  it("links a deep-linked load beyond the first 100 overview ids to its pending suggestion", () => {
+    const firstHundred = Array.from({ length: 100 }, (_, index) => snapshot(`load-${index}`));
+    const focused = snapshot("focused-load").shipments[0];
+    mocks.useInfiniteTmsLoads.mockReturnValue({ ...query(firstHundred), error: null, isLoading: false });
+    mocks.useInfiniteTmsRiskLoads.mockReturnValue({ ...query([]), error: null });
+    mocks.useInfiniteTmsUnassignedLoads.mockReturnValue({ ...query([]), error: null });
+    mocks.useTmsLoad.mockReturnValue({ data: focused });
+    mocks.useLoadAiStatuses.mockReturnValue({
+      data: [{ loadId: "focused-load", latestDecisionId: "decision-1", dispatchStatus: "SUGGESTED" }],
+      error: null,
+    });
+    mocks.usePendingSuggestions.mockReturnValue({
+      data: [{ decisionId: "decision-1", truckId: "truck-1", driverId: "driver-1", reasoning: "Phù hợp", status: "Suggested" }],
+      error: null,
+    });
+    mocks.useTmsTrucks.mockReturnValue({ data: { items: [] }, error: null });
+
+    const { result } = renderHook(() => useTmsWorkspace({ focusedLoadId: "focused-load" }));
+
+    expect(mocks.useTmsLoad).toHaveBeenCalledWith("focused-load");
+    expect(mocks.useLoadAiStatuses.mock.calls[0]?.[0]).toContain("focused-load");
+    expect(mocks.useLoadAiStatuses.mock.calls[0]?.[0]).toHaveLength(100);
+    expect(result.current.approvalIds.has("focused-load")).toBe(true);
+    expect(result.current.approvals[0]?.load?.id).toBe("focused-load");
+  });
+
   it("marks fallback-derived counts as lower bounds when source loads were capped", () => {
     mocks.useInfiniteTmsLoads.mockReturnValue({ ...query([snapshot("load-main")]), error: null, isLoading: false });
     mocks.useInfiniteTmsRiskLoads.mockReturnValue({ ...query([snapshot("load-risk", true)]), error: null });

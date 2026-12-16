@@ -1,19 +1,72 @@
-import { Alert, Card, Space } from "antd";
+import { Alert } from "antd";
+
 import { DriverProfileSection } from "@/components/drivers/profile/DriverProfileSection";
 import { driverProfileSections } from "@/components/drivers/profile/driverProfileSections";
+import styles from "@/pages/drivers/DriverDetailPage.module.css";
+
+const SECTION_META: Record<string, { title: string; subtitle: string }> = {
+  licenses: {
+    title: "Bằng lái xe",
+    subtitle: "Hạng bằng, nơi cấp, ngày hết hạn và điểm giấy phép",
+  },
+  "health-checks": {
+    title: "Giấy khám sức khỏe",
+    subtitle: "Kết luận khám định kỳ và hạn hiệu lực y tế",
+  },
+  certifications: {
+    title: "Chứng chỉ nghề nghiệp",
+    subtitle: "Chứng chỉ vận tải, an toàn và hàng hóa đặc biệt",
+  },
+};
 
 const sections = ["licenses", "health-checks", "certifications"]
   .map((key) => driverProfileSections.find((section) => section.key === key))
   .filter((section): section is NonNullable<typeof section> => Boolean(section));
 
-export function DriverLicenseTab({ driverId, canEdit, isAdmin }: { driverId: string; canEdit: boolean; isAdmin: boolean }) {
+export function DriverLicenseTab({
+  driverId,
+  canEdit,
+  isAdmin,
+}: {
+  driverId: string;
+  canEdit: boolean;
+  isAdmin: boolean;
+}) {
   return (
-    <Space direction="vertical" size="middle" style={{ width: "100%" }}>
-      <Alert type="info" showIcon message="Số bằng lái được ẩn theo quyền truy cập dữ liệu nhạy cảm." />
-      {sections.map((section) => <Card key={section.key} title={section.key === "licenses" ? "Bằng lái" : section.key === "health-checks" ? "Giấy khám sức khỏe" : "Chứng chỉ"}>
-        <DriverProfileSection definition={section} driverId={driverId} canEdit={canEdit} isAdmin={isAdmin} />
-      </Card>)}
-      <Alert type="warning" showIcon message="Liên kết tải tài liệu sẽ hiển thị khi API tài liệu theo hồ sơ tài xế được cung cấp." />
-    </Space>
+    <div className={styles.tabStack}>
+      <Alert
+        message="Số bằng lái được ẩn bớt theo chính sách bảo mật dữ liệu nhạy cảm. Quản trị viên có thể xem chi tiết trong từng bản ghi."
+        showIcon
+        type="info"
+      />
+      {sections.map((section) => {
+        const meta = SECTION_META[section.key];
+        return (
+          <section className={styles.sectionCard} key={section.key}>
+            <div className={styles.sectionHeader}>
+              <div>
+                <h2 className={styles.sectionTitle}>{meta?.title ?? section.key}</h2>
+                {meta?.subtitle ? (
+                  <p className={styles.sectionSubtitle}>{meta.subtitle}</p>
+                ) : null}
+              </div>
+            </div>
+            <div className={styles.sectionBody}>
+              <DriverProfileSection
+                canEdit={canEdit}
+                definition={section}
+                driverId={driverId}
+                isAdmin={isAdmin}
+              />
+            </div>
+          </section>
+        );
+      })}
+      <Alert
+        message="Liên kết tải trực tiếp tài liệu đính kèm sẽ hiển thị khi API tài liệu theo hồ sơ tài xế được bổ sung."
+        showIcon
+        type="warning"
+      />
+    </div>
   );
 }

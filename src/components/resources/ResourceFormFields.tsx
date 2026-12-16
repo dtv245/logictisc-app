@@ -14,6 +14,7 @@ import {
   Form,
   Input,
   InputNumber,
+  type InputNumberProps,
   Row,
   Select,
   Space,
@@ -40,6 +41,21 @@ import {
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
+
+/**
+ * Bọc `InputNumber` trong `Space.Compact` kèm đơn vị nhưng vẫn chuyển tiếp
+ * trực tiếp props của `Form.Item` (`value`, `onChange`, `onBlur`, `id`…) xuống `InputNumber`.
+ */
+const UnitInputNumber = ({
+  unit,
+  style,
+  ...props
+}: InputNumberProps & { unit: string }) => (
+  <Space.Compact style={{ width: "100%" }}>
+    <InputNumber {...props} style={{ width: "100%", ...style }} />
+    <span className="ant-input-group-addon">{unit}</span>
+  </Space.Compact>
+);
 
 export interface ResourceFormFieldsProps {
   /**
@@ -318,7 +334,16 @@ const FieldRenderer = ({ field, listNamePrefix, dirtyFields }: FieldRendererProp
   } else if (field.control === "boolean" || componentType === "checkbox") {
     control = <Checkbox disabled={isReadOnly} />;
   } else if (field.control === "number" || componentType === "number") {
-    const inputNumberNode = (
+    control = field.unit ? (
+      <UnitInputNumber
+        disabled={isReadOnly}
+        max={max}
+        min={field.min}
+        placeholder={placeholder}
+        stringMode={field.stringMode}
+        unit={field.unit}
+      />
+    ) : (
       <InputNumber
         disabled={isReadOnly}
         max={max}
@@ -327,14 +352,6 @@ const FieldRenderer = ({ field, listNamePrefix, dirtyFields }: FieldRendererProp
         stringMode={field.stringMode}
         style={{ width: "100%" }}
       />
-    );
-    control = field.unit ? (
-      <Space.Compact style={{ width: "100%" }}>
-        {inputNumberNode}
-        <span className="ant-input-group-addon">{field.unit}</span>
-      </Space.Compact>
-    ) : (
-      inputNumberNode
     );
   } else if (field.control === "select" || componentType === "select") {
     control = (

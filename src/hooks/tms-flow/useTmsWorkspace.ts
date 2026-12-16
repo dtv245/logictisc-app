@@ -20,11 +20,16 @@ import {
   useInfiniteTmsUnassignedLoads,
   useLoadAiStatuses,
   usePendingSuggestions,
+  useTmsLoad,
   useTmsTrucks,
   type TmsLoadsPageSnapshot,
 } from "@/hooks/tms-flow/useTmsQueries";
 
 const EMPTY_SHIPMENTS: TmsShipmentView[] = [];
+
+interface TmsWorkspaceOptions extends TmsQueryOptions {
+  focusedLoadId?: string | null;
+}
 
 const flattenPageSnapshots = (
   pages: readonly TmsLoadsPageSnapshot[] | undefined,
@@ -67,7 +72,7 @@ const flattenPageSnapshots = (
   };
 };
 
-export function useTmsWorkspace(options: TmsQueryOptions = {}) {
+export function useTmsWorkspace(options: TmsWorkspaceOptions = {}) {
   const loads = useInfiniteTmsLoads(options);
   const trucks = useTmsTrucks(options);
   const pending = usePendingSuggestions(options);
@@ -114,6 +119,15 @@ export function useTmsWorkspace(options: TmsQueryOptions = {}) {
     });
   }, [rawShipments, riskShipments]);
 
+  const focusedLoadQueryId = options.focusedLoadId && ![
+    ...shipments,
+    ...(riskShipments ?? EMPTY_SHIPMENTS),
+    ...(unassignedShipments ?? EMPTY_SHIPMENTS),
+  ].some((shipment) => shipment.id === options.focusedLoadId)
+    ? options.focusedLoadId
+    : undefined;
+  const focusedLoad = useTmsLoad(focusedLoadQueryId);
+
   const allKnownShipments = useMemo(() => {
     const merged = new Map<string, TmsShipmentView>();
     for (const shipment of shipments) merged.set(shipment.id, shipment);
@@ -123,13 +137,28 @@ export function useTmsWorkspace(options: TmsQueryOptions = {}) {
     for (const shipment of unassignedShipments ?? EMPTY_SHIPMENTS) {
       if (!merged.has(shipment.id)) merged.set(shipment.id, shipment);
     }
+    if (focusedLoadQueryId && focusedLoad.data?.id === focusedLoadQueryId) {
+      merged.set(focusedLoadQueryId, focusedLoad.data);
+    }
     return [...merged.values()];
-  }, [shipments, riskShipments, unassignedShipments]);
+  }, [shipments, riskShipments, unassignedShipments, focusedLoadQueryId, focusedLoad.data]);
 
-  const overviewIds = useMemo(
-    () => loadIdsForOverview(allKnownShipments),
-    [allKnownShipments],
-  );
+  const overviewIds = useMemo(() => {
+    const rawIds = loadIdsForOverview(allKnownShipments);
+    const focused = allKnownShipments.find((shipment) => shipment.id === options.focusedLoadId);
+    const pendingLoadIds = (pending.data ?? [])
+      .map((item) => item.loadId)
+      .filter((id): id is string => Boolean(id));
+
+    const ordered: string[] = [];
+    if (focused && focused.status !== "delivered" && focused.status !== "cancelled") {
+      ordered.push(focused.id);
+    }
+    ordered.push(...pendingLoadIds);
+    ordered.push(...rawIds);
+
+    return [...new Set(ordered)].slice(0, 100);
+  }, [allKnownShipments, options.focusedLoadId, pending.data]);
   const statuses = useLoadAiStatuses(overviewIds, options);
 
   const approvals = useMemo(

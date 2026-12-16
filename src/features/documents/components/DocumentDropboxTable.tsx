@@ -9,10 +9,12 @@ import {
   Typography,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import {
+  CloudDownloadOutlined,
   DeleteOutlined,
   EyeOutlined,
+  InfoCircleOutlined,
   LinkOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -21,6 +23,7 @@ import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
 import { formatDateTime } from "@/formatters/dateTime";
 import { documentTypeLabelKey, formatFileSize, getFileVisual } from "./documentUtils";
+import { downloadDocumentFile } from "../utils/documentDownload";
 
 const { Text } = Typography;
 
@@ -30,6 +33,8 @@ export interface DocumentDropboxTableProps {
   deletingDocumentId?: string | null;
   onPreview: (doc: Document) => void;
   onDelete: (doc: Document) => void;
+  onViewDocument?: (doc: Document) => void;
+  onDownload?: (doc: Document) => void;
 }
 
 export const DocumentDropboxTable: React.FC<DocumentDropboxTableProps> = ({
@@ -38,8 +43,26 @@ export const DocumentDropboxTable: React.FC<DocumentDropboxTableProps> = ({
   deletingDocumentId = null,
   onPreview,
   onDelete,
+  onViewDocument,
+  onDownload,
 }) => {
   const { t, i18n } = useTranslation();
+
+  const handleDownload = useCallback((doc: Document) => {
+    if (onDownload) {
+      onDownload(doc);
+    } else {
+      void downloadDocumentFile(doc);
+    }
+  }, [onDownload]);
+
+  const handleView = useCallback((doc: Document) => {
+    if (onViewDocument) {
+      onViewDocument(doc);
+    } else {
+      onPreview(doc);
+    }
+  }, [onPreview, onViewDocument]);
 
   const columns: ColumnsType<Document> = useMemo(() => [
     {
@@ -70,7 +93,7 @@ export const DocumentDropboxTable: React.FC<DocumentDropboxTableProps> = ({
               <Tooltip title={fileName} placement="topLeft">
                 <Button
                   type="link"
-                  onClick={() => onPreview(record)}
+                  onClick={() => handleView(record)}
                   style={{
                     display: "block",
                     maxWidth: "100%",
@@ -180,11 +203,29 @@ export const DocumentDropboxTable: React.FC<DocumentDropboxTableProps> = ({
       align: "right",
       render: (_: unknown, record: Document) => (
         <Space size={4}>
+          <Tooltip title="Xem trực tiếp trên web">
+            <Button
+              type="text"
+              size="small"
+              icon={<EyeOutlined style={{ color: "#0284c7" }} />}
+              onClick={() => handleView(record)}
+              aria-label="Xem trực tiếp trên web"
+            />
+          </Tooltip>
+          <Tooltip title={t("documents.dropbox.download", { defaultValue: "Tải xuống tài liệu" })}>
+            <Button
+              type="text"
+              size="small"
+              icon={<CloudDownloadOutlined style={{ color: "#16a34a" }} />}
+              onClick={() => handleDownload(record)}
+              aria-label={t("documents.dropbox.download")}
+            />
+          </Tooltip>
           <Tooltip title={t("documents.dropbox.viewDetails")}>
             <Button
               type="text"
               size="small"
-              icon={<EyeOutlined />}
+              icon={<InfoCircleOutlined />}
               onClick={() => onPreview(record)}
               aria-label={t("documents.dropbox.viewDetails")}
             />
@@ -213,7 +254,7 @@ export const DocumentDropboxTable: React.FC<DocumentDropboxTableProps> = ({
         </Space>
       ),
     },
-  ], [deletingDocumentId, i18n.language, onDelete, onPreview, t]);
+  ], [deletingDocumentId, handleDownload, handleView, i18n.language, onDelete, onPreview, t]);
 
   return (
     <Table<Document>

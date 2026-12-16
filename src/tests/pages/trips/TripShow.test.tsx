@@ -36,6 +36,7 @@ const mockQueryResult: {
 };
 
 vi.mock("@refinedev/core", () => ({
+  useCan: () => ({ data: { can: true } }),
   useShow: () => ({ queryResult: mockQueryResult }),
 }));
 

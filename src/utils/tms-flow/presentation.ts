@@ -6,7 +6,7 @@ import type {
   TmsOperationalStatus,
   TmsRiskLevel,
 } from "@/types/tms-flow/tmsFlow.types";
-import { formatDistance } from "@/utils/distance";
+import { type DistanceUnit, formatDistance } from "@/utils/distance";
 
 type PresentationTone = "success" | "processing" | "warning" | "error" | "neutral";
 
@@ -61,8 +61,26 @@ export const formatTmsDate = (value?: string | null, fallback = "—"): string =
   return date ? dateFormat.format(date) : fallback;
 };
 
-export const formatTmsDistance = (distance?: number | null): string =>
-  formatDistance(distance, "mi", { locale: "vi-VN" });
+export const formatTmsTimeAndDate = (value?: string | null, fallback = "—"): string => {
+  const date = safeDate(value);
+  if (!date) return fallback;
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+  return `${hours}:${minutes} · ${day}/${month}/${year}`;
+};
+
+export const formatTmsDistance = (
+  distance?: number | null,
+  unit: DistanceUnit = "km",
+): string =>
+  formatDistance(distance, "mi", {
+    displayUnit: unit,
+    locale: "vi-VN",
+    maximumFractionDigits: 1,
+  });
 
 export const formatTmsMoney = (
   amount?: number | null,

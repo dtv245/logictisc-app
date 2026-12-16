@@ -1,9 +1,11 @@
-import { Alert, Button, Checkbox, Collapse, Input, Skeleton, Spin, Tooltip } from "antd";
+import { Alert, Button, Checkbox, Collapse, Input, Spin, Tooltip } from "antd";
 import {
   ExternalLink,
+  MapPin,
   RefreshCw,
   Search,
   Sparkles,
+  Truck,
 } from "lucide-react";
 import {
   memo,
@@ -20,7 +22,9 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { ApproveSuggestionModal } from "@/components/tms-flow/ApproveSuggestionModal";
+import { DispatchSuggestionEmpty } from "@/components/tms-flow/DispatchSuggestionEmpty";
 import { DispatchMapLayers } from "@/components/map/DispatchMapLayers";
+import { DispatchSelectedLoadCard } from "@/components/tms-flow/DispatchSelectedLoadCard";
 import { MapShell } from "@/components/map/MapShell";
 import { ApproveSelectedSuggestionsModal } from "@/components/tms-flow/ApproveSelectedSuggestionsModal";
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
@@ -47,15 +51,7 @@ import type {
 import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapbox";
 import { extractLoadStopInfo } from "@/utils/tms-flow/mapbox";
 import { saveDispatchSearch } from "@/utils/tms-flow/navigation";
-import {
-  describeTmsError,
-  formatTmsDateTime,
-  formatTmsDistance,
-  formatTmsMoney,
-  formatTmsRiskReason,
-  operationalStatusMeta,
-  riskMeta,
-} from "@/utils/tms-flow/presentation";
+import { describeTmsError } from "@/utils/tms-flow/presentation";
 import {
   assessSuggestionConfidence,
   assessSuggestionScore,
@@ -76,9 +72,8 @@ const FILTERS: Array<{
   { value: "all", labelKey: "all", countKey: "all" },
   { value: "at-risk", labelKey: "atRisk", countKey: "atRisk" },
   { value: "unassigned", labelKey: "unassigned", countKey: "unassigned" },
-  { value: "approvals", labelKey: "approvals", countKey: "approvals" },
-  { value: "overdue", labelKey: "overdue" },
   { value: "ai-pending", labelKey: "aiPending", countKey: "approvals" },
+  { value: "overdue", labelKey: "overdue" },
   { value: "in-transit", labelKey: "inTransit" },
 ];
 
@@ -168,7 +163,8 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const tms = useTmsContext();
-  const workspace = useTmsWorkspace();
+  const shipmentParam = searchParams.get("shipment");
+  const workspace = useTmsWorkspace({ focusedLoadId: shipmentParam });
 
   // Persist the dispatch queue (filter/q/shipment) so every "back to dispatch"
   // action can restore it. This writes storage only; it does not touch state.
@@ -193,7 +189,6 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
   );
   const query = searchParams.get("q") ?? "";
   const deferredQuery = useDeferredValue(query);
-  const shipmentParam = searchParams.get("shipment");
   const decisionParam = searchParams.get("decision");
   // `load` is a read-only alias for the standard `shipment` parameter.
   const loadParam = searchParams.get("load") ?? shipmentParam;
@@ -244,8 +239,11 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
     if (filter === "unassigned" && unassignedShipments !== undefined) {
       return unassignedShipments.filter((shipment) => matchesTmsQuery(shipment, deferredQuery));
     }
-    if (filter === "ai-pending") {
+    if (filter === "approvals" || filter === "ai-pending") {
       return selectTmsQueue(workspace.allKnownShipments ?? shipments, filter, deferredQuery, approvalIds);
+    }
+    if (filter === "in-transit" && workspace.allKnownShipments !== undefined) {
+      return selectTmsQueue(workspace.allKnownShipments, filter, deferredQuery, approvalIds);
     }
     return selectTmsQueue(shipments, filter, deferredQuery, approvalIds);
   }, [
@@ -272,6 +270,9 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
     approvalLoadIds: approvalIds,
   });
   const selected = selection.status === "selected" ? selection.shipment : undefined;
+  const focusedShipment = selected ?? workspace.allKnownShipments?.find(
+    (shipment) => shipment.id === shipmentParam,
+  );
 
   const activeLoadsQuery =
     (filter === "at-risk" || filter === "overdue") && riskLoads
@@ -365,8 +366,15 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
     { enabled: Boolean(selectedLoad) },
   );
   const focusApprovals = useMemo(
-    () => (selected ? approvals.filter((item) => item.load?.id === selected.id) : []),
-    [approvals, selected],
+    () =>
+      focusedShipment
+        ? approvals.filter(
+            (item) =>
+              item.load?.id === focusedShipment.id ||
+              item.suggestion.loadId === focusedShipment.id,
+          )
+        : [],
+    [approvals, focusedShipment],
   );
   const selectedTruck = workspace.trucks.data?.items.find(
     (truck) => truck.id === selectedLoad?.assignedTruckId,
@@ -788,39 +796,48 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
                       }}
                     />
                     <button
-                      className={`tms-decision-row${isSelected ? " is-selected" : ""}`}
+                      className={`tms-decision-row tms-decision-row--approval${isSelected ? " is-selected" : ""}`}
                       data-testid={`decision-row-${approval.suggestion.decisionId}`}
                       onClick={() => updateParam("decision", approval.suggestion.decisionId)}
                       type="button"
                     >
-                    <span className="tms-decision-row__main">
-                      <Tooltip
-                        title={
-                          approval.load
-                            ? `#${approval.load.number} · ${approval.load.originCity} → ${approval.load.destinationCity}`
-                            : `Đề xuất ${approval.suggestion.decisionId.slice(0, 8)}`
-                        }
-                      >
-                        <strong className="table-cell-ellipsis">
-                          {approval.load
-                            ? `#${approval.load.number} · ${approval.load.originCity} → ${approval.load.destinationCity}`
-                            : `Đề xuất ${approval.suggestion.decisionId.slice(0, 8)}`}
-                        </strong>
-                      </Tooltip>
-                      <Tooltip
-                        title={`${approval.suggestion.truckNumber ?? approval.suggestion.truckId}${approval.suggestion.driverName ? ` · ${approval.suggestion.driverName}` : ""}`}
-                      >
-                        <small className="tms-muted table-cell-ellipsis">
-                          {approval.suggestion.truckNumber ?? approval.suggestion.truckId}
-                          {approval.suggestion.driverName
-                            ? ` · ${approval.suggestion.driverName}`
-                            : ""}
-                        </small>
-                      </Tooltip>
-                    </span>
-                    <span className="tms-decision-row__meta">
-                      <SuggestionAssessmentTags suggestion={approval.suggestion} />
-                    </span>
+                      <div className="tms-decision-row__header">
+                        <Tooltip
+                          title={
+                            approval.load
+                              ? `#${approval.load.number} · ${approval.load.name}`
+                              : `Đề xuất ${approval.suggestion.decisionId.slice(0, 8)}`
+                          }
+                        >
+                          <strong className="table-cell-ellipsis">
+                            {approval.load
+                              ? `#${approval.load.number} · ${approval.load.name}`
+                              : `Đề xuất ${approval.suggestion.decisionId.slice(0, 8)}`}
+                          </strong>
+                        </Tooltip>
+                      </div>
+                      {approval.load ? (
+                        <div className="tms-decision-row__lane table-cell-ellipsis">
+                          <MapPin size={12} aria-hidden="true" />
+                          <span>{approval.load.originCity} → {approval.load.destinationCity}</span>
+                        </div>
+                      ) : null}
+                      <div className="tms-decision-row__sub table-cell-ellipsis">
+                        <Truck size={12} aria-hidden="true" />
+                        <Tooltip
+                          title={`${approval.suggestion.truckNumber ?? approval.suggestion.truckId}${approval.suggestion.driverName ? ` · ${approval.suggestion.driverName}` : ""}`}
+                        >
+                          <span className="table-cell-ellipsis">
+                            {approval.suggestion.truckNumber ?? approval.suggestion.truckId}
+                            {approval.suggestion.driverName
+                              ? ` · ${approval.suggestion.driverName}`
+                              : ""}
+                          </span>
+                        </Tooltip>
+                      </div>
+                      <div className="tms-decision-row__tags">
+                        <SuggestionAssessmentTags suggestion={approval.suggestion} />
+                      </div>
                     </button>
                   </div>
                 );
@@ -900,27 +917,112 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
         </FlowPanel>
           </div>
         )}
-        rightTitle={approvalsOnly ? t("tmsDispatch.timeline.title") : t("tmsDispatch.assistant.title")}
+        rightTitle={approvalsOnly ? t("tmsDispatch.approval.detailTitle") : t("tmsDispatch.assistant.title")}
         right={(
 <div className="tms-stack tms-dispatch__agent">
           {approvalsOnly ? (
-            <FlowPanel title={t("tmsDispatch.timeline.title")}>
-              {renderTimeline(8)}
+            <FlowPanel
+              action={
+                selectedDecision?.load ? (
+                  <Button
+                    icon={<ExternalLink size={14} aria-hidden="true" />}
+                    onClick={() =>
+                      navigate(`/tms/shipments/${selectedDecision.load?.id ?? ""}`)
+                    }
+                  >
+                    Mở lô hàng
+                  </Button>
+                ) : null
+              }
+              subtitle={
+                selectedDecision?.load
+                  ? `Load #${selectedDecision.load.number}`
+                  : undefined
+              }
+              title={t("tmsDispatch.approval.detailTitle")}
+            >
+              {selectedDecision ? (
+                <div className="tms-stack">
+                  <div className="tms-agent-card">
+                    <span className="tms-agent-card__kicker">
+                      <Sparkles size={14} aria-hidden="true" /> {t("tmsDispatch.assistant.recommendation")}
+                    </span>
+                    <Tooltip
+                      title={
+                        selectedDecision.suggestion.truckNumber ??
+                        selectedDecision.truck?.number ??
+                        selectedDecision.suggestion.truckId
+                      }
+                    >
+                      <h3 className="tms-agent-card__title table-cell-ellipsis">
+                        {selectedDecision.suggestion.truckNumber ??
+                          selectedDecision.truck?.number ??
+                          selectedDecision.suggestion.truckId}
+                        {selectedDecision.suggestion.driverName
+                          ? ` · ${selectedDecision.suggestion.driverName}`
+                          : ""}
+                      </h3>
+                    </Tooltip>
+                    <SuggestionAssessmentTags suggestion={selectedDecision.suggestion} />
+                    <ul className="tms-approval-reason tms-agent-card__body">
+                      {summarizeSuggestionReasoning(selectedDecision.suggestion.reasoning).map((sentence, index) => (
+                        <li key={`${index}-${sentence}`}>{sentence}</li>
+                      ))}
+                    </ul>
+                    <Collapse
+                      items={[{
+                        key: "technical",
+                        label: t("tmsDispatch.assessment.technicalDetails"),
+                        children: (
+                          <dl className="tms-technical-details">
+                            <div><dt>{t("tmsDispatch.approval.fields.rank")}</dt><dd>{selectedDecision.suggestion.rank ?? t("tmsDispatch.assessment.notAvailable")}</dd></div>
+                            <div><dt>{t("tmsDispatch.approval.fields.rawScore")}</dt><dd>{selectedDecision.suggestion.score ?? t("tmsDispatch.assessment.notAvailable")}</dd></div>
+                            <div><dt>{t("tmsDispatch.approval.fields.rawConfidence")}</dt><dd>{selectedDecision.suggestion.confidence ?? t("tmsDispatch.assessment.notAvailable")}</dd></div>
+                            <div><dt>{t("tmsDispatch.approval.fields.metrics")}</dt><dd><pre>{JSON.stringify(selectedDecision.suggestion.metrics ?? {}, null, 2)}</pre></dd></div>
+                            <div className="tms-technical-details__note">{t("tmsDispatch.assessment.thresholdNote")}</div>
+                          </dl>
+                        ),
+                      }]}
+                    />
+                    <div className="tms-agent-card__actions">
+                      <Button
+                        block
+                        onClick={() => setReviewed(selectedDecision)}
+                        type="primary"
+                      >
+                        Xem và quyết định
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <p className="tms-empty">
+                  {decisionParam || loadParam
+                    ? "Đề xuất được yêu cầu không còn trong hàng đợi chờ duyệt."
+                    : "Chọn một đề xuất đang chờ duyệt."}
+                </p>
+              )}
             </FlowPanel>
           ) : (
             <FlowPanel
-              subtitle={selected ? `Load #${selected.number}` : undefined}
+              subtitle={focusedShipment ? `Load #${focusedShipment.number}` : undefined}
               title={t("tmsDispatch.assistant.title")}
             >
               {focusApprovals.length === 0 ? (
                 <div className="tms-stack">
-                  <p className="tms-empty">{t("tmsDispatch.assistant.empty")}</p>
-                  <Button
-                    icon={<Sparkles size={14} aria-hidden="true" />}
-                    onClick={() => navigate(routes.tmsFlow.root)}
-                  >
-                    {t("tmsDispatch.assistant.openOverview")}
-                  </Button>
+                  {focusedShipment ? (
+                    <DispatchSuggestionEmpty loadId={focusedShipment.id} />
+                  ) : (
+                    <>
+                      <p className="tms-empty">{t("tmsDispatch.assistant.empty")}</p>
+                      <Button
+                        icon={<Sparkles size={14} aria-hidden="true" />}
+                        onClick={() => navigate(routes.tmsFlow.root)}
+                      >
+                        {t("tmsDispatch.assistant.openOverview")}
+                      </Button>
+                    </>
+                  )}
                 </div>
               ) : (
                 <div className="tms-stack">
@@ -947,7 +1049,7 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
                       </ul>
                       <div className="tms-agent-card__actions">
                         <Button
-                          onClick={() => setReviewed(approval)}
+                          onClick={() => setReviewed(approval.load ? approval : { ...approval, load: focusedShipment })}
                           type="primary"
                         >
                           Xem và quyết định
@@ -960,242 +1062,22 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
             </FlowPanel>
           )}
 
-          {!approvalsOnly ? (
-            <FlowPanel title={t("tmsDispatch.timeline.title")}>
-              {renderTimeline(3, true)}
-            </FlowPanel>
-          ) : null}
+          <FlowPanel title={t("tmsDispatch.timeline.title")}>
+            {renderTimeline(approvalsOnly ? 4 : 3, true)}
+          </FlowPanel>
 
 </div>
         )}
-        bottomTitle={approvalsOnly ? t("tmsDispatch.approval.detailTitle") : t("tmsDispatch.loadFields.selectedLoad")}
+        bottomTitle={t("tmsDispatch.loadFields.selectedLoad")}
         bottom={(
-approvalsOnly ? (
-            <FlowPanel
-              action={
-                selectedDecision?.load ? (
-                  <Button
-                    icon={<ExternalLink size={14} aria-hidden="true" />}
-                    onClick={() =>
-                      navigate(`/tms/shipments/${selectedDecision.load?.id ?? ""}`)
-                    }
-                  >
-                    Mở lô hàng
-                  </Button>
-                ) : null
-              }
-              title={t("tmsDispatch.approval.detailTitle")}
-            >
-              {selectedDecision ? (
-                <div className="tms-stack">
-                  <SuggestionAssessmentTags suggestion={selectedDecision.suggestion} />
-                  <dl className="tms-detail-list">
-                    <div>
-                      <dt>Xe</dt>
-                      <Tooltip
-                        title={
-                          selectedDecision.suggestion.truckNumber ??
-                          selectedDecision.truck?.number ??
-                          selectedDecision.suggestion.truckId
-                        }
-                      >
-                        <dd className="table-cell-ellipsis">
-                          {selectedDecision.suggestion.truckNumber ??
-                            selectedDecision.truck?.number ??
-                            selectedDecision.suggestion.truckId}
-                        </dd>
-                      </Tooltip>
-                    </div>
-                    <div>
-                      <dt>Tài xế</dt>
-                      <Tooltip
-                        title={
-                          selectedDecision.suggestion.driverName ??
-                          selectedDecision.suggestion.driverId
-                        }
-                      >
-                        <dd className="table-cell-ellipsis">
-                          {selectedDecision.suggestion.driverName ??
-                            selectedDecision.suggestion.driverId}
-                        </dd>
-                      </Tooltip>
-                    </div>
-                    {selectedDecision.load ? (
-                      <div>
-                        <dt>Khách hàng</dt>
-                        <Tooltip title={selectedDecision.load.customerName}>
-                          <dd className="table-cell-ellipsis">{selectedDecision.load.customerName}</dd>
-                        </Tooltip>
-                      </div>
-                    ) : null}
-                    {selectedDecision.load ? (
-                      <div>
-                        <dt>Giờ giao yêu cầu</dt>
-                        <dd>
-                          {formatTmsDateTime(
-                            selectedDecision.load.requestedDeliveryDate,
-                          )}
-                        </dd>
-                      </div>
-                    ) : null}
-                  </dl>
-                  <ul className="tms-approval-reason">
-                    {summarizeSuggestionReasoning(selectedDecision.suggestion.reasoning).map((sentence, index) => (
-                      <li key={`${index}-${sentence}`}>{sentence}</li>
-                    ))}
-                  </ul>
-                  <Collapse
-                    items={[{
-                      key: "technical",
-                      label: t("tmsDispatch.assessment.technicalDetails"),
-                      children: (
-                        <dl className="tms-technical-details">
-                          <div><dt>{t("tmsDispatch.approval.fields.rank")}</dt><dd>{selectedDecision.suggestion.rank ?? t("tmsDispatch.assessment.notAvailable")}</dd></div>
-                          <div><dt>{t("tmsDispatch.approval.fields.rawScore")}</dt><dd>{selectedDecision.suggestion.score ?? t("tmsDispatch.assessment.notAvailable")}</dd></div>
-                          <div><dt>{t("tmsDispatch.approval.fields.rawConfidence")}</dt><dd>{selectedDecision.suggestion.confidence ?? t("tmsDispatch.assessment.notAvailable")}</dd></div>
-                          <div><dt>{t("tmsDispatch.approval.fields.metrics")}</dt><dd><pre>{JSON.stringify(selectedDecision.suggestion.metrics ?? {}, null, 2)}</pre></dd></div>
-                          <div className="tms-technical-details__note">{t("tmsDispatch.assessment.thresholdNote")}</div>
-                        </dl>
-                      ),
-                    }]}
-                  />
-                  <div className="tms-row">
-                    <Button
-                      onClick={() => setReviewed(selectedDecision)}
-                      type="primary"
-                    >
-                      Xem và quyết định
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <p className="tms-empty">
-                  {decisionParam || loadParam
-                    ? "Đề xuất được yêu cầu không còn trong hàng đợi chờ duyệt."
-                    : "Chọn một đề xuất đang chờ duyệt."}
-                </p>
-              )}
-            </FlowPanel>
-          ) : (
-            <FlowPanel
-              action={
-                selected ? (
-                  <Button
-                    icon={<ExternalLink size={14} aria-hidden="true" />}
-                    onClick={() => navigate(`/tms/shipments/${selected.id}`)}
-                  >
-                    Mở lô hàng
-                  </Button>
-                ) : null
-              }
-              title={t("tmsDispatch.loadFields.selectedLoad")}
-            >
-              {selected ? (
-                <>
-                <dl className="tms-detail-list">
-                  <div>
-                    <dt>Lô hàng</dt>
-                    <Tooltip title={`#${selected.number} · ${selected.name}`}>
-                      <dd className="table-cell-ellipsis">
-                        #{selected.number} · {selected.name}
-                      </dd>
-                    </Tooltip>
-                  </div>
-                  <div>
-                    <dt>Khách hàng</dt>
-                    <Tooltip title={selected.customerName}>
-                      <dd className="table-cell-ellipsis">{selected.customerName}</dd>
-                    </Tooltip>
-                  </div>
-                  <div>
-                    <dt>Tuyến</dt>
-                    <Tooltip title={`${selected.originCity} → ${selected.destinationCity}`}>
-                      <dd className="table-cell-ellipsis">
-                        {selected.originCity} → {selected.destinationCity}
-                      </dd>
-                    </Tooltip>
-                  </div>
-                  <div>
-                    <dt>Giờ lấy hàng yêu cầu</dt>
-                    <dd>{formatTmsDateTime(selected.requestedPickupDate)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("tmsDispatch.loadFields.deliveryTime")}</dt>
-                    <dd>{formatTmsDateTime(selected.requestedDeliveryDate)}</dd>
-                  </div>
-                  <div>
-                    <dt>Trạng thái</dt>
-                    <dd>
-                      <StatusTag
-                        label={operationalStatusMeta[selected.status].label}
-                        tone={operationalStatusMeta[selected.status].tone}
-                      />
-                      {selected.risk !== "none" ? (
-                        <StatusTag
-                          label={riskMeta[selected.risk].label}
-                          tone={riskMeta[selected.risk].tone}
-                        />
-                      ) : null}
-                    </dd>
-                  </div>
-                  {selected.riskReasons && selected.riskReasons.length > 0 ? (
-                    <div data-testid="selected-load-risk-reasons">
-                      <dt>Lý do rủi ro</dt>
-                      <Tooltip
-                        title={selected.riskReasons.map(formatTmsRiskReason).join(" · ")}
-                      >
-                        <dd className="table-cell-ellipsis">
-                          {selected.riskReasons.map(formatTmsRiskReason).join(" · ")}
-                        </dd>
-                      </Tooltip>
-                    </div>
-                  ) : null}
-                  <div>
-                    <dt>Xe</dt>
-                    <Tooltip
-                      title={
-                        selected.assignedTruckNumber ??
-                        selectedTruck?.number ??
-                        t("tmsDispatch.queue.noTruck")
-                      }
-                    >
-                      <dd className="table-cell-ellipsis">
-                        {selected.assignedTruckNumber ??
-                          selectedTruck?.number ??
-                          t("tmsDispatch.queue.noTruck")}
-                      </dd>
-                    </Tooltip>
-                  </div>
-                  <div>
-                    <dt>Tài xế</dt>
-                    <Tooltip title={selectedTruck?.mainDriverName ?? t("tmsDispatch.queue.noDriver")}>
-                      <dd className="table-cell-ellipsis">
-                        {selectedTruck?.mainDriverName ?? t("tmsDispatch.queue.noDriver")}
-                      </dd>
-                    </Tooltip>
-                  </div>
-                  <div>
-                    <dt>Quãng đường</dt>
-                    <dd>{formatTmsDistance(selected.distance)}</dd>
-                  </div>
-                  <div>
-                    <dt>Cước vận chuyển</dt>
-                    <dd>
-                      {formatTmsMoney(
-                        selected.deliveryCostAmount,
-                        selected.deliveryCostCurrency,
-                      )}
-                    </dd>
-                  </div>
-                </dl>
-                </>
-              ) : selection.status === "loading" ? (
-                <Skeleton active paragraph={{ rows: 5 }} />
-              ) : (
-                <p className="tms-empty">Chọn một lô hàng trong hàng đợi.</p>
-              )}
-            </FlowPanel>
-          )
+          <DispatchSelectedLoadCard
+            approvalsOnly={approvalsOnly}
+            loading={selection.status === "loading"}
+            onOpenShipment={(shipmentId) => navigate(`/tms/shipments/${shipmentId}`)}
+            selectedDecision={selectedDecision}
+            selectedLoad={selectedLoad}
+            selectedTruck={selectedTruck}
+          />
         )}
       >
         <DispatchMapLayers

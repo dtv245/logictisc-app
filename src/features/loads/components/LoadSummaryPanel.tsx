@@ -3,6 +3,7 @@ import dayjs from "dayjs";
 import { useEffect, useMemo } from "react";
 
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";
+import { formatEstimatedDistance, METERS_PER_MILE } from "@/utils/loadPricing";
 import { estimateDeliveryAt, formatDurationMinutes } from "@/utils/loadSchedule";
 import { isUsableCoordinate } from "@/utils/routeEstimate";
 import "@/styles/load-summary.scss";
@@ -73,6 +74,7 @@ export function LoadSummaryPanel({ form }: LoadSummaryPanelProps) {
     ? estimateDeliveryAt(pickupDate as Date | string | number | null | undefined, estimate.durationMinutes)
     : null;
   const shownDistance = Number(distance) > 0 ? Number(distance) : estimate?.distanceMiles;
+  const shownDistanceMeters = shownDistance ? Math.round(shownDistance * METERS_PER_MILE) : null;
 
   const rows: Array<{ label: string; value: string }> = [
     {
@@ -85,7 +87,9 @@ export function LoadSummaryPanel({ form }: LoadSummaryPanelProps) {
     },
     {
       label: "Khoảng cách",
-      value: shownDistance ? `${shownDistance} mi${estimate ? " (OSRM)" : ""}` : "—",
+      value: shownDistanceMeters
+        ? `${formatEstimatedDistance(shownDistanceMeters)}${estimate ? " (OSRM)" : ""}`
+        : "—",
     },
     {
       label: "Thời gian chạy",

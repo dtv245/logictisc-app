@@ -31,7 +31,7 @@ describe("Trip detail layout parity with the load detail", () => {
     expect(
       screen.getByRole("heading", { name: "Tuyến Bắc Nam #38" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("active")).toBeInTheDocument();
+    expect(screen.getByText("Đang vận chuyển")).toBeInTheDocument();
     expect(
       screen.getByLabelText("Xe phụ trách: TRK-101"),
     ).toBeInTheDocument();
@@ -60,8 +60,8 @@ describe("Trip detail layout parity with the load detail", () => {
     expect(screen.getByTestId("trip-milestones-card")).toBeInTheDocument();
     expect(screen.getByTestId("trip-mileage-summary")).toBeInTheDocument();
 
-    expect(screen.getByText("Thông tin chuyến")).toBeInTheDocument();
-    expect(screen.getByText("Mốc thời gian")).toBeInTheDocument();
+    expect(screen.getByText("Thông tin chuyến xe")).toBeInTheDocument();
+    expect(screen.getByText("Mốc thời gian hành trình")).toBeInTheDocument();
     expect(screen.getByText("Tuyến Bắc Nam #38")).toBeInTheDocument();
     expect(screen.getAllByText(/TRK-101/).length).toBeGreaterThan(0);
   });

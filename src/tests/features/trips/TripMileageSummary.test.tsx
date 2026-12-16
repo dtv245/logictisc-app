@@ -34,16 +34,16 @@ describe("TripMileageSummary", () => {
     const loaded = screen.getByTestId("mileage-loaded");
     const empty = screen.getByTestId("mileage-empty");
 
-    expect(planned).toHaveTextContent("Không khả dụng");
+    expect(planned).toHaveTextContent("Chưa có dữ liệu");
     expect(planned).not.toHaveTextContent("0 mi");
 
-    expect(actual).toHaveTextContent("Không khả dụng");
+    expect(actual).toHaveTextContent("Chưa có dữ liệu");
     expect(actual).not.toHaveTextContent("0 mi");
 
-    expect(loaded).toHaveTextContent("Không khả dụng");
+    expect(loaded).toHaveTextContent("Chưa có dữ liệu");
     expect(loaded).not.toHaveTextContent("0 mi");
 
-    expect(empty).toHaveTextContent("Không khả dụng");
+    expect(empty).toHaveTextContent("Chưa có dữ liệu");
     expect(empty).not.toHaveTextContent("0 mi");
   });
 
@@ -56,7 +56,7 @@ describe("TripMileageSummary", () => {
     );
 
     // Actual distance is unavailable
-    expect(screen.getByTestId("mileage-actual")).toHaveTextContent("Không khả dụng");
+    expect(screen.getByTestId("mileage-actual")).toHaveTextContent("Chưa có dữ liệu");
 
     // Legacy distance is rendered separately
     expect(screen.getByText(/450 mi/)).toBeInTheDocument();

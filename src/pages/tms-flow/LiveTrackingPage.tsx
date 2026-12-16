@@ -1,12 +1,12 @@
 import { Alert, Button, Input, Spin } from "antd";
-import { ArrowRight, MapPin, Search, Truck as TruckIcon } from "lucide-react";
+import { ArrowRight, Crosshair, MapPin, Navigation as NavIcon, Search, Truck as TruckIcon } from "lucide-react";
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { DispatchMapLayers } from "@/components/map/DispatchMapLayers";
+import { LegendPin, LegendRouteLine, LegendTruck } from "@/components/map/MapLegendIcons";
 import { MapShell } from "@/components/map/MapShell";
 import { useMap } from "@/components/map/MapContext";
-import { isMapStyleReady } from "@/components/map/mapStyleSafety";
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
 import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
 import { StatusTag } from "@/components/StatusTag";
@@ -113,6 +113,7 @@ interface LiveTrackingMapContentProps {
   routeError: boolean;
   selectedTruck?: TruckResponse;
   onVehicleSelect: (id: string) => void;
+  autoFitVehicle?: boolean;
 }
 
 const LiveTrackingMapContent = memo(function LiveTrackingMapContent({
@@ -123,29 +124,48 @@ const LiveTrackingMapContent = memo(function LiveTrackingMapContent({
   routeError,
   selectedTruck,
   onVehicleSelect,
+  autoFitVehicle = true,
 }: LiveTrackingMapContentProps) {
   const map = useMap();
 
   useEffect(() => {
-    if (load || !selectedTruck || selectedTruck.currentLocationLatitude == null || selectedTruck.currentLocationLongitude == null) {
+    if (
+      !autoFitVehicle ||
+      !selectedTruck ||
+      selectedTruck.currentLocationLatitude == null ||
+      selectedTruck.currentLocationLongitude == null
+    ) {
       return undefined;
     }
     try {
-      if (!isMapStyleReady(map)) return undefined;
+      if (!map.getStyle()) return undefined;
+      const basePadding = map.getPadding();
       map.flyTo({
         center: [selectedTruck.currentLocationLongitude, selectedTruck.currentLocationLatitude],
-        zoom: 12,
-        duration: 450,
-        padding: map.getPadding(),
+        zoom: 13.5,
+        duration: 500,
+        padding: {
+          top: (basePadding.top ?? 0) + 40,
+          bottom: basePadding.bottom ?? 0,
+          left: basePadding.left ?? 0,
+          right: basePadding.right ?? 0,
+        },
       });
     } catch {
       // Selection can change while the WebGL context is restoring.
     }
     return undefined;
-  }, [load, map, selectedTruck, selectedTruck?.currentLocationLatitude, selectedTruck?.currentLocationLongitude, selectedTruck?.id]);
+  }, [
+    autoFitVehicle,
+    map,
+    selectedTruck,
+    selectedTruck?.currentLocationLatitude,
+    selectedTruck?.currentLocationLongitude,
+  ]);
 
   return (
     <DispatchMapLayers
+      autoFitVehicle={autoFitVehicle}
       focusVehicleId={selectedTruck?.id}
       isRouteError={routeError}
       isRouteLoading={routeLoading}
@@ -164,6 +184,7 @@ export function LiveTrackingPage() {
   const workspace = useTmsWorkspace();
   const [filter, setFilter] = useState<TrackingFilter>("all");
   const [query, setQuery] = useState("");
+  const [viewMode, setViewMode] = useState<"truck" | "route">("truck");
   const deferredQuery = useDeferredValue(query);
 
   // The URL is the source of truth for the focused truck.
@@ -248,13 +269,22 @@ export function LiveTrackingPage() {
     workspace.trucks.isLoading,
   ]);
 
-  const routeOrigin = useMemo(
-    () =>
-      selectedLoad?.originLatitude != null && selectedLoad.originLongitude != null
-        ? { latitude: selectedLoad.originLatitude, longitude: selectedLoad.originLongitude }
-        : null,
-    [selectedLoad],
-  );
+  const isEnRoute = selectedLoad?.status === "in_transit";
+  const routeOrigin = useMemo(() => {
+    if (
+      isEnRoute &&
+      selectedTruck?.currentLocationLatitude != null &&
+      selectedTruck.currentLocationLongitude != null
+    ) {
+      return {
+        latitude: selectedTruck.currentLocationLatitude,
+        longitude: selectedTruck.currentLocationLongitude,
+      };
+    }
+    return selectedLoad?.originLatitude != null && selectedLoad.originLongitude != null
+      ? { latitude: selectedLoad.originLatitude, longitude: selectedLoad.originLongitude }
+      : null;
+  }, [isEnRoute, selectedLoad, selectedTruck]);
   const routeDestination = useMemo(
     () =>
       selectedLoad?.destinationLatitude != null && selectedLoad.destinationLongitude != null
@@ -264,6 +294,28 @@ export function LiveTrackingPage() {
   );
   const routeOptions = useMemo(() => ({ includeGeometry: true }), []);
   const routeQuery = useRouteEstimate(routeOrigin, routeDestination, routeOptions);
+
+  const distanceRemainingKm = useMemo(() => {
+    if (
+      selectedTruck?.currentLocationLatitude == null ||
+      selectedTruck.currentLocationLongitude == null ||
+      selectedLoad?.destinationLatitude == null ||
+      selectedLoad.destinationLongitude == null
+    ) {
+      return null;
+    }
+    const R = 6371;
+    const dLat = ((selectedLoad.destinationLatitude - selectedTruck.currentLocationLatitude) * Math.PI) / 180;
+    const dLon = ((selectedLoad.destinationLongitude - selectedTruck.currentLocationLongitude) * Math.PI) / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos((selectedTruck.currentLocationLatitude * Math.PI) / 180) *
+        Math.cos((selectedLoad.destinationLatitude * Math.PI) / 180) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return Math.round(R * c);
+  }, [selectedLoad, selectedTruck]);
 
   const routeLines = useMemo(
     () => toShipmentRouteLine(selectedLoad, routeQuery.estimate?.coordinates),
@@ -290,6 +342,7 @@ export function LiveTrackingPage() {
   const handleSelectTruck = useCallback(
     (id: string) => {
       setSelectedTruckId(id);
+      setViewMode("truck");
     },
     [setSelectedTruckId],
   );
@@ -301,6 +354,7 @@ export function LiveTrackingPage() {
         setQuery("");
       }
       setSelectedTruckId(id);
+      setViewMode("truck");
     },
     [filteredVehicles, setSelectedTruckId],
   );
@@ -491,6 +545,34 @@ export function LiveTrackingPage() {
                     <span>{selectedLoad.originCity}</span><ArrowRight size={14} aria-hidden="true" /><span>{selectedLoad.destinationCity}</span>
                   </div>
                   <p>Giờ giao yêu cầu: {formatTmsDateTime(selectedLoad.requestedDeliveryDate)}</p>
+                  {isEnRoute ? (
+                    <div style={{ margin: "8px 0", padding: "8px 12px", background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 6 }}>
+                      <div style={{ fontWeight: 600, color: "#166534", fontSize: 13 }}>
+                        🚛 Đang vận chuyển tới: {selectedLoad.destinationCity || selectedLoad.destinationAddress}
+                      </div>
+                      <div style={{ fontSize: 12, color: "#15803d", marginTop: 2 }}>
+                        {distanceRemainingKm != null ? `Cách điểm giao hàng ~${distanceRemainingKm.toLocaleString("vi-VN")} km` : "Đang trên lộ trình giao hàng"}
+                      </div>
+                    </div>
+                  ) : null}
+                  <div className="tms-row" style={{ marginTop: 8, marginBottom: 8, gap: 8 }}>
+                    <Button
+                      type={viewMode === "truck" ? "primary" : "default"}
+                      size="small"
+                      icon={<Crosshair size={13} aria-hidden="true" />}
+                      onClick={() => setViewMode("truck")}
+                    >
+                      Vị trí xe
+                    </Button>
+                    <Button
+                      type={viewMode === "route" ? "primary" : "default"}
+                      size="small"
+                      icon={<NavIcon size={13} aria-hidden="true" />}
+                      onClick={() => setViewMode("route")}
+                    >
+                      Toàn tuyến
+                    </Button>
+                  </div>
                   <Button block onClick={() => navigate(routes.tmsFlow.shipment.replace(":shipmentId", selectedLoad.id))}>
                     Mở chi tiết lô hàng
                   </Button>
@@ -517,6 +599,7 @@ export function LiveTrackingPage() {
         )}
       >
         <LiveTrackingMapContent
+          autoFitVehicle={viewMode === "truck"}
           load={selectedLoad}
           onVehicleSelect={handleMapVehicleSelect}
           routeCoordinates={activeRouteCoordinates}
@@ -526,9 +609,32 @@ export function LiveTrackingPage() {
           vehicles={mapVehicles}
         />
         <div className="map-shell__legend" aria-label="Chú giải bản đồ">
-          <span><b>▲ A:</b> Điểm lấy hàng</span>
-          <span><b>◆ B:</b> Điểm giao hàng</span>
-          <span><b>▰</b> Xe có vị trí được hệ thống ghi nhận</span>
+          <span className="map-legend__item">
+            <LegendPin label="A" type="origin" />
+            <span><b>A:</b> Điểm lấy hàng</span>
+          </span>
+          <span className="map-legend__item">
+            <LegendPin label="B" type="destination" />
+            <span><b>B:</b> Điểm giao hàng</span>
+          </span>
+          <span className="map-legend__item">
+            <LegendTruck variant="selected" />
+            <span><b>Xe theo dõi</b></span>
+          </span>
+          <span className="map-legend__item">
+            <LegendTruck variant="moving" />
+            <span>Đang chạy</span>
+          </span>
+          <span className="map-legend__item">
+            <LegendTruck variant="idle" />
+            <span>Dừng / Chờ</span>
+          </span>
+          {routeLines.length > 0 ? (
+            <span className="map-legend__item">
+              <LegendRouteLine />
+              <span>Lộ trình</span>
+            </span>
+          ) : null}
           {routeLines.length > 0 ? (
             <span className="map-shell__legend-route">Đường đi tham khảo, không phải đường xe đã chạy</span>
           ) : null}

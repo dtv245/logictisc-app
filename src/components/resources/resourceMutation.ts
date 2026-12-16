@@ -1,4 +1,5 @@
 /** Whitelists full PUT request DTOs and keeps concurrency tied to the form's read snapshot. */
+import type { ResourceMutationContract } from "@/types/dataProvider.types";
 import { resourceMutationContracts } from "@/types/handoff.generated";
 import { ApiHttpError } from "@/utils/httpError";
 import { selectMutationFields } from "@/utils/mutationFields";
@@ -6,7 +7,7 @@ import { selectMutationFields } from "@/utils/mutationFields";
 /**
  * Các field bổ sung sau khi catalog handoff đã bị đóng băng (additive, optional).
  * Catalog generated không được sửa tay; danh sách này chỉ mở rộng allowlist
- * để field mới của backend đi qua được buildResourceMutation.
+ * để field mới của backend đi qua được cả buildResourceMutation lẫn dataProvider.
  */
 const MUTATION_FIELD_EXTENSIONS: Record<
   string,
@@ -25,6 +26,19 @@ const MUTATION_FIELD_EXTENSIONS: Record<
     updateFields: ["paymentTermsDays", "defaultCurrency"],
   },
 };
+
+export function extendResourceMutationContract(
+  resource: string,
+  contract: ResourceMutationContract,
+): ResourceMutationContract {
+  const extension = MUTATION_FIELD_EXTENSIONS[resource];
+  if (!extension) return contract;
+  return {
+    ...contract,
+    createFields: [...contract.createFields, ...extension.createFields],
+    updateFields: [...contract.updateFields, ...extension.updateFields],
+  };
+}
 
 export function buildResourceMutation(
   resource: string,

@@ -1,9 +1,10 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { Skeleton, theme } from "antd";
+import { Skeleton } from "antd";
 import { MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
 import { NetworkRouteMap } from "@/components/dashboard/NetworkRouteMap";
+import { LegendPin, LegendRouteLine, LegendTruck } from "@/components/map/MapLegendIcons";
 import type {
   NetworkMapMarker,
   NetworkRouteLine,
@@ -65,10 +66,11 @@ export interface TmsFlowMapProps {
   mapboxToken?: string | null;
 }
 
-function statusSymbol(status: DispatchMapVehicleStatus): string {
-  if (status === "signal_lost") return "▲";
-  if (status === "available") return "✓";
-  return "■";
+function vehicleStatusDotColor(status: DispatchMapVehicleStatus): string {
+  if (status === "signal_lost" || status === "maintenance") return "#d97706";
+  if (status === "available") return "#15803d";
+  if (status === "in_use") return "#1a73e8";
+  return "#64748b";
 }
 
 function hasAssignedTruckReference(load?: DispatchLoadStopSource | null): boolean {
@@ -98,7 +100,6 @@ export function TmsFlowMap({
   mapboxToken,
 }: TmsFlowMapProps) {
   const { t } = useTranslation();
-  const { token: antdToken } = theme.useToken();
   const [mapRuntimeUnavailableReason, setMapRuntimeUnavailableReason] = useState<string | null>(null);
 
   const rawEnvToken =
@@ -401,7 +402,7 @@ export function TmsFlowMap({
                 overviewMode={overviewMode}
                 focusedVehicleId={highlightedVehicleId}
                 isDarkTheme={isDarkTheme}
-                primaryColor={antdToken.colorPrimary || "#1d4ed8"}
+                primaryColor="#1a73e8"
                 selectedLoadId={selectedLoad?.id != null ? String(selectedLoad.id) : null}
                 pickup={stopInfo?.pickup ?? null}
                 delivery={stopInfo?.delivery ?? null}
@@ -461,14 +462,18 @@ export function TmsFlowMap({
                   data-testid="tms-map-text-route"
                   style={{ fontSize: 16, textAlign: "center" }}
                 >
-                  <strong>
-                    ▲ {stopInfo.pickup.label} <span aria-hidden="true">→</span> ◆ {stopInfo.delivery.label}
+                  <strong style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+                    <LegendPin label="A" type="origin" size={18} />{" "}
+                    <span>{stopInfo.pickup.label}</span>{" "}
+                    <span aria-hidden="true">→</span>{" "}
+                    <LegendPin label="B" type="destination" size={18} />{" "}
+                    <span>{stopInfo.delivery.label}</span>
                   </strong>
-                  <p>
-                    <b>A · {t("tmsDispatch.map.origin")}:</b> {stopInfo.pickup.address}
+                  <p style={{ margin: "6px 0 2px" }}>
+                    <b>Điểm lấy hàng (A):</b> {stopInfo.pickup.address}
                   </p>
-                  <p>
-                    <b>B · {t("tmsDispatch.map.destination")}:</b> {stopInfo.delivery.address}
+                  <p style={{ margin: "2px 0 0" }}>
+                    <b>Điểm giao hàng (B):</b> {stopInfo.delivery.address}
                   </p>
                 </div>
               ) : laneHeadingText ? (
@@ -494,89 +499,94 @@ export function TmsFlowMap({
           </p>
         ) : null}
 
-        {/* Khối tóm tắt dạng chữ ngay dưới bản đồ (hữu ích khi bản đồ lỗi và cho bàn phím/trợ năng) */}
+        {/* Khối tóm tắt tuyến đường rõ ràng ngay dưới bản đồ */}
         {selectedLoad && stopInfo ? (
           <div
             className="tms-map__text-summary"
             data-testid="dispatch-map-text-summary"
             aria-label={t("tmsDispatch.map.textSummaryTitle")}
-            style={{
-              marginTop: 10,
-              padding: "10px 12px",
-              borderRadius: 8,
-              border: "1px solid #e2e8f0",
-              background: "#f8fafc",
-              fontSize: 14,
-              lineHeight: 1.5,
-              color: "#0f172a",
-            }}
           >
             {canRenderMapbox && laneHeadingText ? (
               <div
                 className="tms-map__text-route"
                 data-testid="tms-map-text-route"
-                style={{ fontWeight: 700, marginBottom: 4 }}
               >
-                <span>▲ A: {stopInfo.pickup.label}</span>
-                {" → "}
-                <span>◆ B: {stopInfo.delivery.label}</span>
+                <span className="tms-map__route-point">
+                  <LegendPin label="A" type="origin" size={18} />{" "}
+                  <span>{stopInfo.pickup.label}</span>
+                </span>{" "}
+                <span className="tms-map__route-arrow" aria-hidden="true">→</span>{" "}
+                <span className="tms-map__route-point">
+                  <LegendPin label="B" type="destination" size={18} />{" "}
+                  <span>{stopInfo.delivery.label}</span>
+                </span>
               </div>
             ) : null}
+
             {canRenderMapbox ? (
-              <div style={{ color: "#334155", fontSize: 13 }}>
-                <span>
-                  <strong>A ({t("tmsDispatch.map.origin")}):</strong> {stopInfo.pickup.address}
-                </span>
-                {" · "}
-                <span>
-                  <strong>B ({t("tmsDispatch.map.destination")}):</strong> {stopInfo.delivery.address}
-                </span>
+              <div className="tms-map__address-grid">
+                <div className="tms-map__address-item">
+                  <span className="tms-map__address-label">{t("tmsDispatch.map.origin")} (A)</span>
+                  <span className="tms-map__address-value">{stopInfo.pickup.address}</span>
+                </div>
+                <div className="tms-map__address-item">
+                  <span className="tms-map__address-label">{t("tmsDispatch.map.destination")} (B)</span>
+                  <span className="tms-map__address-value">{stopInfo.delivery.address}</span>
+                </div>
               </div>
             ) : null}
-            <div style={{ marginTop: 4, display: "flex", flexWrap: "wrap", gap: "6px 16px" }}>
-              <span>
-                <strong>{t("tmsDispatch.map.distanceDurationLabel")}:</strong>{" "}
-                {routeBadgeText ?? "—"}
-              </span>
-              <span>
-                <strong>{t("tmsDispatch.map.assignedVehicleLabel")}:</strong>{" "}
-                {assignedVehicle
-                  ? <>{statusSymbol(assignedVehicle.displayStatus)} {assignedTruckValue}</>
-                  : assignedTruckValue}
-              </span>
+
+            <div className="tms-map__meta-bar">
+              <div className="tms-map__meta-item">
+                <span className="tms-map__meta-label">{t("tmsDispatch.map.distanceDurationLabel")}:</span>{" "}
+                <strong className="tms-map__meta-value">{routeBadgeText ?? "—"}</strong>
+              </div>
+              <div className="tms-map__meta-item">
+                <span className="tms-map__meta-label">{t("tmsDispatch.map.assignedVehicleLabel")}:</span>{" "}
+                <strong className="tms-map__meta-value">
+                  {assignedVehicle ? (
+                    <span className="tms-map__vehicle-pill">
+                      <span
+                        aria-hidden="true"
+                        className="tms-map__status-dot"
+                        style={{ backgroundColor: vehicleStatusDotColor(assignedVehicle.displayStatus) }}
+                      />
+                      <span>{assignedTruckValue}</span>
+                    </span>
+                  ) : (
+                    assignedTruckValue
+                  )}
+                </strong>
+              </div>
             </div>
           </div>
         ) : null}
 
-        {/* Chú giải cố định dễ nhìn, chữ >= 14px, độ tương phản >= 4.5:1 */}
+        {/* Thanh chú thích bản đồ đồng bộ màu sắc & ký hiệu với ghim thực tế */}
         <div
-          className="tms-map__legend"
+          className="tms-map__legend-card"
           data-testid="dispatch-map-legend"
           aria-label={t("tmsDispatch.map.legend")}
-          style={{
-            marginTop: 10,
-            padding: "8px 12px",
-            borderRadius: 8,
-            background: "#f1f5f9",
-            color: "#0f172a",
-            fontSize: 14,
-            lineHeight: 1.5,
-            display: "flex",
-            flexDirection: "column",
-            gap: 4,
-          }}
         >
-          <div>
-            <span style={{ fontWeight: 600 }}>▲ A:</span> {t("tmsDispatch.map.origin")} ·{" "}
-            <span style={{ fontWeight: 600 }}>◆ B:</span> {t("tmsDispatch.map.destination")} ·{" "}
-            <span>{t("tmsDispatch.map.legendVehicleLocation")}</span>
+          <div className="tms-map__legend-items">
+            <span className="tms-map__legend-item">
+              <LegendPin label="A" type="origin" size={16} />
+              <span>{t("tmsDispatch.map.origin")}</span>
+            </span>
+            <span className="tms-map__legend-item">
+              <LegendPin label="B" type="destination" size={16} />
+              <span>{t("tmsDispatch.map.destination")}</span>
+            </span>
+            <span className="tms-map__legend-item">
+              <LegendTruck variant="selected" size={18} />
+              <span>{t("tmsDispatch.map.legendVehicleLocation")}</span>
+            </span>
+            <span className="tms-map__legend-item">
+              <LegendRouteLine color="#1a73e8" />
+              <span>Tuyến đường</span>
+            </span>
           </div>
-          <p
-            className="tms-map__disclaimer"
-            style={{ margin: 0, fontSize: 14, color: "#334155", fontWeight: 500 }}
-          >
-            {t("tmsDispatch.map.disclaimer")}
-          </p>
+          <p className="tms-map__disclaimer">{t("tmsDispatch.map.disclaimer")}</p>
         </div>
       </div>
     </FlowPanel>

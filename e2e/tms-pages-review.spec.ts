@@ -228,6 +228,10 @@ async function installTmsFixture(page: Page): Promise<string[]> {
         "GET /api/ai/dispatch/pending",
         "POST /api/ai/loads/overview",
         "GET /api/ai/features",
+        ...loads.flatMap((load) => [
+          `GET /api/loads/${load.id}`,
+          `GET /api/ai/loads/${load.id}/status`,
+        ]),
       ]);
       if (!allowedApi.has(apiKey) && !/^GET \/api\/loads\/[^/]+\/timeline$/.test(apiKey)) {
         unexpectedApiRequests.push(apiKey);
@@ -235,6 +239,23 @@ async function installTmsFixture(page: Page): Promise<string[]> {
 
       if (url.pathname === "/api/loads" && request.method() === "GET") {
         await fulfillJson(route, { data: { items: loads, totalItems: loads.length, totalPages: 1, currentPage: 1, pageSize: 100 } });
+        return;
+      }
+      const requestedLoad = loads.find((load) => url.pathname === `/api/loads/${load.id}`);
+      if (requestedLoad && request.method() === "GET") {
+        await fulfillJson(route, { data: requestedLoad });
+        return;
+      }
+      const statusLoad = loads.find((load) => url.pathname === `/api/ai/loads/${load.id}/status`);
+      if (statusLoad && request.method() === "GET") {
+        await fulfillJson(route, { data: {
+          loadId: statusLoad.id,
+          gapStatus: "clear",
+          blockingGapsCount: 0,
+          dispatchStatus: statusLoad.id === loadId ? "SUGGESTED" : "UNASSIGNED",
+          latestSessionId: null,
+          capabilities: { canApprove: true, canReject: true, canRerun: false, canViewRuns: true },
+        } });
         return;
       }
       if (url.pathname === "/api/loads/dispatch-board/risk" && request.method() === "GET") {

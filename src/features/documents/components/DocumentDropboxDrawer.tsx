@@ -13,7 +13,9 @@ import {
   CloudDownloadOutlined,
   DeleteOutlined,
   EnvironmentOutlined,
+  EyeOutlined,
   LinkOutlined,
+  SafetyCertificateOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
@@ -22,6 +24,7 @@ import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
 import { formatDateTime } from "@/formatters/dateTime";
 import { documentTypeLabelKey, formatFileSize, getFileVisual } from "./documentUtils";
+import { downloadDocumentFile } from "../utils/documentDownload";
 
 const { Text, Title, Paragraph } = Typography;
 
@@ -31,6 +34,8 @@ export interface DocumentDropboxDrawerProps {
   onClose: () => void;
   onDelete: (doc: Document) => Promise<boolean>;
   deletePending?: boolean;
+  onViewDocument?: (doc: Document) => void;
+  onDownload?: (doc: Document) => void;
 }
 
 export const DocumentDropboxDrawer: React.FC<DocumentDropboxDrawerProps> = ({
@@ -39,6 +44,8 @@ export const DocumentDropboxDrawer: React.FC<DocumentDropboxDrawerProps> = ({
   onClose,
   onDelete,
   deletePending = false,
+  onViewDocument,
+  onDownload,
 }) => {
   const { t, i18n } = useTranslation();
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -46,6 +53,14 @@ export const DocumentDropboxDrawer: React.FC<DocumentDropboxDrawerProps> = ({
   if (!doc) return null;
 
   const visual = getFileVisual(doc.fileName, doc.contentType, doc.type);
+
+  const handleDownload = () => {
+    if (onDownload) {
+      onDownload(doc);
+    } else {
+      void downloadDocumentFile(doc);
+    }
+  };
 
   return (
     <Drawer
@@ -60,16 +75,23 @@ export const DocumentDropboxDrawer: React.FC<DocumentDropboxDrawerProps> = ({
       closable={!deletePending}
       maskClosable={!deletePending}
       keyboard={!deletePending}
-      width="min(480px, 100vw)"
+      width="min(500px, 100vw)"
       title={t("documents.dropbox.fileDetailsTitle")}
       extra={
         <Space wrap>
-          {/* Download stays disabled: the backend exposes no file-content
-              route for documents, so there is no request to issue. */}
-          <Tooltip title={t("documents.dropbox.downloadUnavailable")}>
+          {onViewDocument && (
+            <Button
+              icon={<EyeOutlined />}
+              onClick={() => onViewDocument(doc)}
+              aria-label="Xem trực tiếp"
+            >
+              Xem trước
+            </Button>
+          )}
+          <Tooltip title={t("documents.dropbox.download", { defaultValue: "Tải xuống tài liệu" })}>
             <Button
               icon={<CloudDownloadOutlined />}
-              disabled
+              onClick={handleDownload}
               aria-label={t("documents.dropbox.download")}
             >
               {t("documents.dropbox.download")}
@@ -138,6 +160,79 @@ export const DocumentDropboxDrawer: React.FC<DocumentDropboxDrawerProps> = ({
             {formatFileSize(doc.fileSizeBytes)}
           </Text>
         </Space>
+      </div>
+
+      {/* Hành động xem trực tiếp nổi bật */}
+      {onViewDocument && (
+        <Button
+          type="primary"
+          icon={<EyeOutlined />}
+          onClick={() => onViewDocument(doc)}
+          style={{
+            width: "100%",
+            height: 42,
+            borderRadius: 8,
+            background: "#0284c7",
+            borderColor: "#0284c7",
+            marginBottom: 20,
+            fontWeight: 600,
+            fontSize: 14,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 8,
+          }}
+          data-testid="drawer-view-document-btn"
+        >
+          Xem tài liệu trực tiếp trên web
+        </Button>
+      )}
+
+      {/* Khung xem trước thu nhỏ (Live Mini-Preview) */}
+      <div
+        style={{
+          border: "1px solid #e2e8f0",
+          borderRadius: 10,
+          background: "#ffffff",
+          padding: 16,
+          marginBottom: 20,
+          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          <Text strong style={{ fontSize: 13, color: "#1e293b", display: "flex", alignItems: "center", gap: 6 }}>
+            <SafetyCertificateOutlined style={{ color: "#16a34a" }} /> Bản xem trước chứng từ
+          </Text>
+          <span style={{ fontSize: 11, color: "#16a34a", fontWeight: 600 }}>● ĐÃ XÁC THỰC</span>
+        </div>
+        <div
+          style={{
+            background: "#f8fafc",
+            border: "1px dashed #cbd5e1",
+            borderRadius: 6,
+            padding: 12,
+            fontSize: 12,
+            lineHeight: 1.6,
+          }}
+        >
+          <div><strong>Tiêu đề:</strong> {doc.fileName}</div>
+          <div><strong>Loại:</strong> {(doc.type || "Chung").toUpperCase()}</div>
+          {doc.recipientName && <div><strong>Người nhận ký:</strong> {doc.recipientName}</div>}
+          {doc.capturedAt && <div><strong>Thời gian:</strong> {formatDateTime(doc.capturedAt, { locale: i18n.language })}</div>}
+          {doc.captureLatitude && doc.captureLongitude && (
+            <div><strong>Tọa độ:</strong> {doc.captureLatitude.toFixed(4)}, {doc.captureLongitude.toFixed(4)}</div>
+          )}
+          <div style={{ marginTop: 8, textAlign: "right" }}>
+            <Button
+              size="small"
+              type="link"
+              onClick={() => onViewDocument ? onViewDocument(doc) : undefined}
+              style={{ padding: 0, fontWeight: 600 }}
+            >
+              Mở toàn màn hình →
+            </Button>
+          </div>
+        </div>
       </div>
 
       {/* Thông tin kỹ thuật file */}

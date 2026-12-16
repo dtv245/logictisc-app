@@ -50,6 +50,7 @@ import { DriverDirectoryPage } from "./drivers/DriverDirectoryPage";
 import { DriverExpiringPage } from "./drivers/DriverExpiringPage";
 import { DriverPayrollProfilePage, DriverSelfProfilePage } from "./drivers/DriverProfilePage";
 import { DriverDetailPage } from "./drivers/DriverDetailPage";
+import { DriverAttendancePage } from "./drivers/DriverAttendancePage";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
 import {
   HosEldCreate,
@@ -145,7 +146,7 @@ interface CrudPageComponents {
 }
 
 export interface ResourcePageRoute {
-  action: "create" | "edit" | "list" | "show" | "DRIVER_PROFILE_SELF_VIEW" | "DRIVER_PAYROLL_PROFILE_VIEW";
+  action: "create" | "edit" | "list" | "show" | "DRIVER_PROFILE_SELF_VIEW" | "DRIVER_PAYROLL_PROFILE_VIEW" | "ATTENDANCE_VIEW";
   component: ComponentType;
   path: string;
   resource: string;
@@ -218,6 +219,7 @@ export const appResourcePageRoutes: ResourcePageRoute[] = [
   }),
   { action: "show", component: DriverDetailPage, path: "/drivers/:id", resource: "drivers" },
   { action: "list", component: DriverExpiringPage, path: driverProfileRoutes.expiring, resource: "drivers" },
+  { action: "ATTENDANCE_VIEW", component: DriverAttendancePage, path: driverProfileRoutes.attendance, resource: "drivers" },
   { action: "DRIVER_PAYROLL_PROFILE_VIEW", component: DriverPayrollProfilePage, path: driverProfileRoutes.payrollProfile, resource: "drivers" },
   { action: "DRIVER_PROFILE_SELF_VIEW", component: DriverSelfProfilePage, path: driverProfileRoutes.myProfile, resource: "drivers" },
   ...createResourcePageRoutes(routes.resources.customers, {

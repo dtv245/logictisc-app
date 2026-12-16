@@ -45,6 +45,8 @@ export interface TripStopExecution {
   serviceCompletedAt?: ISODateTime | null;
   departedAt?: ISODateTime | null;
   dwellMinutes?: number | null;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
   addressCity?: string | null;
   addressState?: string | null;
   latitude?: number | null;

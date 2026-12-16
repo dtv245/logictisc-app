@@ -50,6 +50,11 @@ vi.mock("@/components/loads/LoadCreateModal", () => ({
   LoadCreateModal: ({ trigger }: { trigger: (show: () => void) => React.ReactNode }) =>
     trigger(() => {}),
 }));
+vi.mock("@/components/tms-flow/DispatchSuggestionEmpty", () => ({
+  DispatchSuggestionEmpty: ({ loadId }: { loadId: string }) => (
+    <button data-testid={`generate-suggestion-${loadId}`}>Tạo gợi ý chọn xe</button>
+  ),
+}));
 
 const makeShipment = (index: number): TmsShipmentView => ({
   id: `load-${index}`,
@@ -426,6 +431,72 @@ describe("DispatchPage infinite load queue", () => {
     expect(screen.getByTestId("dispatch-filter-ai-pending")).toHaveClass("is-active");
   });
 
+  it("shows a deep-linked approval when its load is outside the loaded queue page", () => {
+    const pendingLoad = makeShipment(34);
+    vi.mocked(useTmsWorkspace).mockReturnValue({
+      approvals: [{
+        load: pendingLoad,
+        suggestion: {
+          decisionId: "decision-34",
+          truckId: "truck-34",
+          truckNumber: "TRK-34",
+          driverId: "driver-34",
+          reasoning: "Phù hợp tuyến giao.",
+          status: "Suggested",
+        },
+      }],
+      approvalIds: new Set([pendingLoad.id]),
+      allKnownShipments: [pendingLoad],
+      approvalsError: null,
+      collection: { items: [], totalItems: 100, truncated: false },
+      error: null,
+      isLoading: false,
+      loads: { fetchNextPage: fetchNextPageSpy, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn() },
+      pending: { data: [], refetch: vi.fn() },
+      shipments: [],
+      statuses: { data: [], refetch: vi.fn() },
+      trucks: { data: { items: [] }, refetch: vi.fn() },
+      trucksError: null,
+    } as unknown as ReturnType<typeof useTmsWorkspace>);
+
+    render(
+      <MemoryRouter initialEntries={[`/tms/dispatch?filter=approvals&shipment=${pendingLoad.id}`]}>
+        <DispatchPage />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId(`shipment-card-${pendingLoad.id}`)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Xem và quyết định" })).toBeInTheDocument();
+  });
+
+  it("offers to generate a suggestion for a linked load with no pending decision", () => {
+    const focusedLoad = makeShipment(35);
+    vi.mocked(useTmsWorkspace).mockReturnValue({
+      approvals: [],
+      approvalIds: new Set<string>(),
+      allKnownShipments: [focusedLoad],
+      approvalsError: null,
+      collection: { items: [], totalItems: 100, truncated: false },
+      error: null,
+      isLoading: false,
+      loads: { fetchNextPage: fetchNextPageSpy, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn() },
+      pending: { data: [], refetch: vi.fn() },
+      shipments: [],
+      statuses: { data: [], refetch: vi.fn() },
+      trucks: { data: { items: [] }, refetch: vi.fn() },
+      trucksError: null,
+    } as unknown as ReturnType<typeof useTmsWorkspace>);
+
+    render(
+      <MemoryRouter initialEntries={[`/tms/dispatch?filter=approvals&shipment=${focusedLoad.id}`]}>
+        <DispatchPage />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("button", { name: "Tạo gợi ý chọn xe" })).toBeInTheDocument();
+    expect(screen.getByTestId(`generate-suggestion-${focusedLoad.id}`)).toBeInTheDocument();
+  });
+
   it("ignores an invalid filter value and shows the full queue notice", () => {
     const load = makeShipment(33);
     vi.mocked(useTmsWorkspace).mockReturnValue({
@@ -452,5 +523,60 @@ describe("DispatchPage infinite load queue", () => {
 
     expect(screen.getByTestId("dispatch-invalid-filter")).toHaveTextContent("Bộ lọc không hợp lệ");
     expect(screen.getByTestId("shipment-card-load-33")).toBeInTheDocument();
+  });
+
+  it("renders approvalsOnly workspace with decision details in the right panel and load details in bottom panel", () => {
+    const approvalLoad = makeShipment(42);
+    vi.mocked(useTmsWorkspace).mockReturnValue({
+      approvals: [
+        {
+          load: approvalLoad,
+          suggestion: {
+            decisionId: "42a23a01-652a-4cf5-9438-012ace743f1a",
+            truckId: "truck-42",
+            truckNumber: "29C-99999",
+            driverId: "driver-42",
+            driverName: "Nguyễn Văn Test",
+            score: 0.95,
+            confidence: "HIGH",
+            reasoning: "Xe gần điểm lấy hàng, tài xế đúng cung đường.",
+            status: "Suggested",
+          },
+        },
+      ],
+      approvalIds: new Set([approvalLoad.id]),
+      allKnownShipments: [approvalLoad],
+      approvalsError: null,
+      collection: { items: [approvalLoad.raw], totalItems: 1, truncated: false },
+      error: null,
+      isLoading: false,
+      loads: { fetchNextPage: fetchNextPageSpy, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn() },
+      pending: { data: [], refetch: vi.fn() },
+      shipments: [approvalLoad],
+      statuses: { data: [], refetch: vi.fn() },
+      trucks: { data: { items: [] }, refetch: vi.fn() },
+      trucksError: null,
+    } as unknown as ReturnType<typeof useTmsWorkspace>);
+
+    render(
+      <MemoryRouter initialEntries={["/tms/approvals?decision=42a23a01-652a-4cf5-9438-012ace743f1a"]}>
+        <DispatchPage approvalsOnly />
+      </MemoryRouter>,
+    );
+
+    // Left queue item
+    const decisionRow = screen.getByTestId("decision-row-42a23a01-652a-4cf5-9438-012ace743f1a");
+    expect(decisionRow).toBeInTheDocument();
+    expect(decisionRow).toHaveClass("tms-decision-row--approval");
+    expect(decisionRow).toHaveTextContent("29C-99999");
+    expect(decisionRow).toHaveTextContent("Nguyễn Văn Test");
+
+    // Right panel decision detail
+    expect(screen.getByRole("button", { name: "Xem và quyết định" })).toBeInTheDocument();
+    expect(screen.getByText("Xe gần điểm lấy hàng, tài xế đúng cung đường.")).toBeInTheDocument();
+
+    // Bottom panel load detail
+    expect(screen.getAllByText(`#${approvalLoad.number} · ${approvalLoad.name}`).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText(approvalLoad.customerName)).toBeInTheDocument();
   });
 });

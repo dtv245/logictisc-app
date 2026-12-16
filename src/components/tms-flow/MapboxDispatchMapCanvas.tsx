@@ -10,6 +10,7 @@ import type {
 import { releaseMapboxContext } from "@/utils/mapboxContext";
 import {
   VEHICLE_CLUSTER_THRESHOLD,
+  anchorRouteToStops,
   computeDispatchMapBounds,
   formatVehicleUpdatedTimeLabel,
   getRouteMidpointLngLat,
@@ -206,7 +207,7 @@ function customizeMapboxStyleLayers(map: mapboxgl.Map, primaryColor: string): vo
         "line-join": "round",
       },
       paint: {
-        "line-color": primaryColor,
+        "line-color": primaryColor || "#1a73e8",
         "line-width": 5,
         "line-opacity": 0.96,
       },
@@ -308,7 +309,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
   overviewMode = false,
   focusedVehicleId,
   isDarkTheme = false,
-  primaryColor = "#1d4ed8",
+  primaryColor = "#1a73e8",
   selectedLoadId,
   pickup,
   delivery,
@@ -522,12 +523,16 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       return;
     }
 
+    const anchoredRoute = isFallbackStraightLine
+      ? routeCoordinates
+      : anchorRouteToStops(routeCoordinates, pickup, delivery);
+
     const routeSource = map.getSource(ROUTE_SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
     if (routeSource && typeof routeSource.setData === "function") {
-      routeSource.setData(buildRouteFeatureCollection(routeCoordinates, isFallbackStraightLine));
+      routeSource.setData(buildRouteFeatureCollection(anchoredRoute, isFallbackStraightLine));
     }
 
-    // Update A / B stop markers
+    // Update A / B stop markers (ghim giọt nước chuẩn Google Maps + chấm tâm chính xác tại [lng, lat])
     for (const marker of stopMarkersRef.current) {
       marker.remove();
     }
@@ -545,42 +550,51 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       const el = document.createElement("button");
       el.type = "button";
       const isPickup = stop.kind === "pickup";
+      const pinColor = isPickup ? "#188038" : "#ea4335";
       el.className = `tms-mapbox-stop-marker tms-mapbox-stop-marker--${stop.kind}`;
       el.setAttribute(
         "aria-label",
         `${stop.badge}: ${isPickup ? pickupTitle : deliveryTitle} - ${stop.address}`,
       );
       el.style.cssText = [
-        "display:inline-flex",
+        "position:relative",
+        "display:flex",
+        "flex-direction:column",
         "align-items:center",
-        "gap:4px",
-        "padding:4px 10px",
-        "border-radius:999px",
-        `background:${isPickup ? "#0f766e" : "#b45309"}`,
-        "color:#ffffff",
-        "border:2px solid #ffffff",
-        "box-shadow:0 2px 8px rgba(15,23,42,0.28)",
-        "font-size:13px",
-        "font-weight:700",
-        "line-height:1.2",
+        "padding:0",
+        "margin:0",
+        "border:none",
+        "background:transparent",
         "cursor:pointer",
+        "width:36px",
+        "height:46px",
+        "z-index:4",
       ].join(";");
 
-      const iconSymbol = isPickup ? "▲" : "◆";
-      el.innerHTML = `<span aria-hidden="true">${iconSymbol}</span><span>${escapeHtml(stop.badge)}</span>`;
+      // Mũi ghim chạm chính xác tâm chấm tròn 10px ở đáy (offset [0, 5] khóa tâm chấm tròn tại [lng, lat])
+      el.innerHTML = `
+        <svg width="34" height="42" viewBox="0 0 34 42" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 2px 4px rgba(15,23,42,0.35));" aria-hidden="true">
+          <path d="M17 1.5C8.44 1.5 1.5 8.44 1.5 17C1.5 27.9 14.55 38.65 16.28 40.02C16.7 40.35 17.3 40.35 17.72 40.02C19.45 38.65 32.5 27.9 32.5 17C32.5 8.44 25.56 1.5 17 1.5Z" fill="${pinColor}" stroke="#ffffff" stroke-width="2.5"/>
+          <text x="17" y="21.5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800" font-family="system-ui, -apple-system, sans-serif">${escapeHtml(stop.badge)}</text>
+        </svg>
+        <span aria-hidden="true" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:#ffffff;border:2.5px solid ${pinColor};box-shadow:0 1px 3px rgba(15,23,42,0.35);"></span>
+      `;
 
       const popupHtml = `
         <div style="font-size:13px;line-height:1.45;color:#0f172a;max-width:240px;">
-          <div style="font-weight:700;margin-bottom:2px;">
+          <div style="font-weight:700;margin-bottom:2px;color:${pinColor};">
             ${escapeHtml(stop.badge)} · ${escapeHtml(isPickup ? pickupTitle : deliveryTitle)}
           </div>
           <div style="font-weight:600;color:#1e293b;">${escapeHtml(stop.label)}</div>
           <div style="color:#475569;margin-top:2px;">${escapeHtml(stop.address)}</div>
+          <div style="color:#64748b;margin-top:4px;font-size:11px;font-family:monospace;">
+            ${(stop.lat as number).toFixed(6)}, ${(stop.lng as number).toFixed(6)}
+          </div>
         </div>
       `;
 
-      const popup = new mapboxgl.Popup({ offset: 16, closeButton: true }).setHTML(popupHtml);
-      const marker = new mapboxgl.Marker({ element: el, anchor: "center" })
+      const popup = new mapboxgl.Popup({ offset: [0, -38], closeButton: true }).setHTML(popupHtml);
+      const marker = new mapboxgl.Marker({ element: el, anchor: "bottom", offset: [0, 5] })
         .setLngLat([stop.lng as number, stop.lat as number])
         .setPopup(popup)
         .addTo(map);
@@ -665,8 +679,6 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       }
     }
 
-    const reduced = prefersReducedMotion();
-
     for (const vehicle of domMarkerVehicles) {
       const colors = statusColors(vehicle.displayStatus);
       const statusText = statusTextMap[vehicle.displayStatus];
@@ -716,56 +728,53 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       );
       el.title = `${vehicle.licensePlate} · ${symbol} ${statusText}`;
 
-      const rotationTransform =
+      // KHÔNG gắn `transition: transform` lên root element của mapboxgl.Marker
+      // vì Mapbox dùng transform để neo marker khi pan/zoom (gắn transition sẽ làm marker bị trôi lệch tọa độ).
+      const dotColor = vehicle.isAssignedToSelectedLoad ? "#1a73e8" : colors.border;
+      const rotationStyle =
         typeof vehicle.heading === "number" ? `transform:rotate(${Math.round(vehicle.heading)}deg);` : "";
 
       if (vehicle.isAssignedToSelectedLoad) {
         el.style.cssText = [
-          "display:inline-flex",
+          "position:relative",
+          "display:flex",
           "align-items:center",
-          "gap:6px",
-          "padding:5px 10px",
-          "border-radius:999px",
-          `background:${colors.bg}`,
-          `color:${colors.text}`,
-          `border:3px solid ${colors.border}`,
-          "box-shadow:0 4px 12px rgba(15,23,42,0.30)",
-          "font-size:13px",
-          "font-weight:700",
+          "justify-content:center",
+          "width:22px",
+          "height:22px",
+          "padding:0",
+          "margin:0",
+          "border:none",
+          "background:transparent",
           "cursor:pointer",
-          "z-index:5",
-          reduced ? "" : "transition:transform 0.6s linear",
-        ]
-          .filter(Boolean)
-          .join(";");
+          "z-index:6",
+        ].join(";");
 
         el.innerHTML = `
-          <span aria-hidden="true" style="display:inline-block;${rotationTransform}">🚚</span>
-          <span>${escapeHtml(vehicle.licensePlate)}</span>
-          <span aria-hidden="true" style="font-size:11px;">${symbol}</span>
+          <span aria-hidden="true" style="position:absolute;inset:-9px;border-radius:50%;background:rgba(26,115,232,0.20);border:1.5px solid rgba(26,115,232,0.45);pointer-events:none;"></span>
+          <span aria-hidden="true" style="position:relative;width:16px;height:16px;border-radius:50%;background:${dotColor};border:3px solid #ffffff;box-shadow:0 2px 6px rgba(15,23,42,0.4);display:inline-flex;align-items:center;justify-content:center;${rotationStyle}"></span>
+          <span style="position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#0f172a;color:#ffffff;border:2px solid #ffffff;box-shadow:0 3px 10px rgba(15,23,42,0.35);font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none;">
+            <span aria-hidden="true">🚛</span>
+            <span>${escapeHtml(vehicle.licensePlate)}</span>
+          </span>
         `;
       } else {
         el.style.cssText = [
           "display:inline-flex",
           "align-items:center",
           "justify-content:center",
-          "width:30px",
-          "height:30px",
-          "border-radius:999px",
-          `background:${colors.bg}`,
-          `color:${colors.text}`,
-          `border:2px solid ${colors.border}`,
-          "box-shadow:0 2px 6px rgba(15,23,42,0.20)",
-          "font-size:13px",
-          "font-weight:600",
+          "width:16px",
+          "height:16px",
+          "padding:0",
+          "border-radius:50%",
+          `background:${dotColor}`,
+          "border:2.5px solid #ffffff",
+          "box-shadow:0 2px 6px rgba(15,23,42,0.30)",
           "cursor:pointer",
-          "opacity:0.88",
-          reduced ? "" : "transition:transform 0.6s linear",
-        ]
-          .filter(Boolean)
-          .join(";");
+          "opacity:0.92",
+        ].join(";");
 
-        el.innerHTML = `<span aria-hidden="true" style="display:inline-block;${rotationTransform}">🚛</span>`;
+        el.innerHTML = "";
       }
 
       const popup = new mapboxgl.Popup({ offset: 14, closeButton: true }).setHTML(popupHtml);

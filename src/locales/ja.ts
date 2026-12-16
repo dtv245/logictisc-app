@@ -805,6 +805,7 @@ export const jaMessages = {
       searchTitle: "LogisticsXを検索",
       searchHelp: "貨物ID（例: LD-）、ナンバープレートで検索するか、Enterキーを押してください。",
       createLoad: "貨物を作成",
+      printReport: "ダッシュボードのレポートを印刷またはPDFで保存",
       notifications: "通知",
       help: "ヘルプ",
       panels: { state: { empty: "データがありません", error: "データを一時的に利用できません", errorDescription: "時間をおいて再試行してください。", retry: "再試行", unavailable: "ソースデータを利用できません", unavailableDescription: "システムデータが利用可能になると、この機能が表示されます。" },

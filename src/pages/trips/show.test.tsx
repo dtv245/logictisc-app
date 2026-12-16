@@ -4,7 +4,10 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { TripShow } from "@/pages/trips/show";
 
-vi.mock("@refinedev/core", () => ({ useShow: () => ({ queryResult: { data: { data: { id: "1", number: 38, name: "Chuyến", status: "PLANNED", completedAt: "2026-11-01T00:00:00Z" } } } }) }));
+vi.mock("@refinedev/core", () => ({
+  useCan: () => ({ data: { can: true } }),
+  useShow: () => ({ queryResult: { data: { data: { id: "1", number: 38, name: "Chuyến", status: "PLANNED", completedAt: "2026-11-01T00:00:00Z" } } } }),
+}));
 vi.mock("@refinedev/antd", () => ({
   Show: ({
     children,

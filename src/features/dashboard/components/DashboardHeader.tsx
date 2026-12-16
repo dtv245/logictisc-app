@@ -4,6 +4,7 @@ import {
   Bell,
   HelpCircle,
   Plus,
+  Printer,
   Search,
   Sparkles,
 } from "lucide-react";
@@ -150,6 +151,17 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = memo(({
             >
               {t("dashboard.opsView.createLoad")}
             </Button>
+          </Tooltip>
+
+          <Tooltip title={t("dashboard.opsView.printReport", "In / Lưu PDF Báo cáo Dashboard")}>
+            <Button
+              aria-label="In báo cáo"
+              className="ops-icon-btn"
+              icon={<Printer size={16} />}
+              onClick={() => {
+                window.print();
+              }}
+            />
           </Tooltip>
 
           <Tooltip title={t("dashboard.opsView.notifications")}>

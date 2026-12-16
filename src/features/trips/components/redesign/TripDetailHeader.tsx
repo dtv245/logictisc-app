@@ -1,13 +1,17 @@
 /**
- * Header cho màn chi tiết chuyến xe.
- *
- * Dùng đúng bộ class `shipment-header` của màn chi tiết đơn hàng để hai màn
- * có cùng nhịp thị giác: nút quay lại, breadcrumb, tiêu đề + trạng thái, và
- * các pill thông tin nhanh bên phải. Không có dữ liệu nào được suy diễn thêm:
- * chỉ hiển thị các trường thật của Trip.
+ * Header cho màn hình chi tiết chuyến xe.
+ * - Hiển thị nút quay lại, breadcrumb gọn, mã chuyến monospace, tiêu đề không lặp số,
+ *   nhãn trạng thái tiếng Việt kèm chú thích, và pill thông tin nhanh dùng icon vector.
  */
 
-import { ArrowLeftOutlined } from "@ant-design/icons";
+import {
+  ArrowLeftOutlined,
+  CarOutlined,
+  CompassOutlined,
+  EditOutlined,
+  ReloadOutlined,
+} from "@ant-design/icons";
+import { Button, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { StatusTag } from "@/components/StatusTag";
@@ -16,27 +20,62 @@ import { routes } from "@constants/routes";
 import type { Trip } from "@/types/trips/trip.types";
 import { formatDistance } from "@/utils/distance";
 
+import {
+  formatTripTitle,
+  getTripStatusHint,
+  getTripStatusLabel,
+} from "../../utils/tripDisplay";
+import styles from "./TripShowPage.module.css";
+
 export interface TripDetailHeaderProps {
   trip: Trip;
+  canEdit?: boolean;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
+  onNavigate?: (path: string) => void;
 }
 
-export const TripDetailHeader = ({ trip }: TripDetailHeaderProps) => {
-  const { t } = useTranslation();
+export const TripDetailHeader = ({
+  trip,
+  canEdit = false,
+  onRefresh,
+  isRefreshing = false,
+  onNavigate,
+}: TripDetailHeaderProps) => {
+  const { t, i18n } = useTranslation();
 
-  const numberLabel = trip.number !== undefined && trip.number !== null ? `#${trip.number}` : "";
-  const fallbackTitle = t("resources.trips", { defaultValue: "Chuyến xe" });
-  const title = trip.name?.trim()
-    ? `${trip.name.trim()} ${numberLabel}`.trim()
-    : `${fallbackTitle} ${numberLabel}`.trim();
+  const locale = i18n.language?.startsWith("en") ? "en-US" : "vi-VN";
+  const numberLabel =
+    trip.number !== undefined && trip.number !== null ? `#${trip.number}` : "";
+  const fallbackResource = t("resources.trips", { defaultValue: "Chuyến đi" });
+  const title = formatTripTitle(trip, fallbackResource);
 
   const truckLabel =
     trip.truckNumber?.trim() ||
     trip.truckId?.trim() ||
     t("trips.detail.unassignedTruck", { defaultValue: "Chưa gán xe" });
 
-  const distance = Number.isFinite(Number(trip.totalDistance))
-    ? formatDistance(Number(trip.totalDistance), "mi", { locale: "vi-VN" })
-    : null;
+  const distanceValue =
+    trip.actualDistanceMiles ?? trip.totalDistance ?? trip.plannedDistanceMiles;
+  const distance =
+    distanceValue !== null &&
+    distanceValue !== undefined &&
+    Number.isFinite(Number(distanceValue))
+      ? formatDistance(Number(distanceValue), "mi", { locale })
+      : null;
+
+  const statusLabel = getTripStatusLabel(trip.status, t);
+  const statusHint = getTripStatusHint(trip.status, t);
+
+  const goTo = (path: string) => {
+    if (onNavigate) {
+      onNavigate(path);
+      return;
+    }
+    if (typeof window !== "undefined") {
+      window.location.assign(path);
+    }
+  };
 
   const handleBack = () => {
     if (typeof window === "undefined") return;
@@ -44,57 +83,140 @@ export const TripDetailHeader = ({ trip }: TripDetailHeaderProps) => {
       window.history.back();
       return;
     }
-    window.location.assign(routes.resources.trips.list);
+    goTo(routes.resources.trips.list);
   };
 
   return (
-    <div className="shipment-header" data-testid="trip-detail-header">
-      <div className="shipment-header__left">
-        <button
-          type="button"
-          className="shipment-header__back-btn"
-          onClick={handleBack}
-          aria-label={t("trips.detail.back", { defaultValue: "Quay lại" })}
-          data-testid="trip-back-btn"
-        >
-          <ArrowLeftOutlined />
-        </button>
-
-        <div>
-          <div className="shipment-header__breadcrumb">
-            {fallbackTitle} / {truckLabel}
-            {numberLabel ? ` / ${numberLabel}` : ""}
-          </div>
-          <div className="shipment-header__title-row">
-            <h1 className="shipment-header__title">{title}</h1>
-            <StatusTag label={trip.status} tone={statusTone(trip.status)} />
-          </div>
-        </div>
-      </div>
-
-      <div className="shipment-header__right">
-        <div
-          className="shipment-header__pill-btn"
-          aria-label={t("trips.detail.assignedTruck", {
-            defaultValue: "Xe phụ trách: {{truck}}",
-            truck: truckLabel,
-          })}
-        >
-          <span aria-hidden="true">🚛</span> {truckLabel}
-        </div>
-
-        {distance ? (
-          <div
-            className="shipment-header__pill-btn"
-            aria-label={t("trips.detail.distancePill", {
-              defaultValue: "Tổng quãng đường: {{distance}}",
-              distance,
-            })}
+    <header className={styles.headerCard} data-testid="trip-detail-header">
+      <div className={styles.headerTopRow}>
+        <div className={styles.headerLeft}>
+          <button
+            type="button"
+            className={styles.backBtn}
+            onClick={handleBack}
+            aria-label={t("trips.detail.back", { defaultValue: "Quay lại" })}
+            data-testid="trip-back-btn"
           >
-            <span aria-hidden="true">🛣️</span> {distance}
+            <ArrowLeftOutlined />
+          </button>
+
+          <div className={styles.headerTitleBlock}>
+            <nav className={styles.breadcrumbRow} aria-label="Breadcrumb">
+              <span>{fallbackResource}</span>
+              {numberLabel ? (
+                <>
+                  <span className={styles.breadcrumbSep} aria-hidden="true">
+                    /
+                  </span>
+                  <span>{numberLabel}</span>
+                </>
+              ) : null}
+              <span className={styles.breadcrumbSep} aria-hidden="true">
+                /
+              </span>
+              <span>{truckLabel}</span>
+            </nav>
+
+            <div className={styles.titleRow}>
+              {numberLabel ? (
+                <span className={styles.codeBadge}>{numberLabel}</span>
+              ) : null}
+              <h1 className={styles.title}>{title}</h1>
+              <Tooltip title={statusHint || undefined}>
+                <span>
+                  <StatusTag
+                    label={statusLabel}
+                    tone={statusTone(trip.status)}
+                  />
+                </span>
+              </Tooltip>
+            </div>
           </div>
-        ) : null}
+        </div>
+
+        <div className={styles.headerRight}>
+          {trip.truckId ? (
+            <Tooltip
+              title={t("trips.detail.viewTruck", {
+                defaultValue: "Xem chi tiết xe",
+              })}
+            >
+              <button
+                type="button"
+                className={`${styles.infoPill} ${styles.infoPillClickable}`}
+                onClick={() =>
+                  goTo(
+                    routes.resources.trucks.show.replace(
+                      ":id",
+                      encodeURIComponent(trip.truckId!),
+                    ),
+                  )
+                }
+                aria-label={t("trips.detail.assignedTruck", {
+                  defaultValue: "Xe phụ trách: {{truck}}",
+                  truck: truckLabel,
+                })}
+              >
+                <CarOutlined className={styles.infoPillIcon} aria-hidden="true" />
+                <span>{truckLabel}</span>
+              </button>
+            </Tooltip>
+          ) : (
+            <div
+              className={styles.infoPill}
+              aria-label={t("trips.detail.assignedTruck", {
+                defaultValue: "Xe phụ trách: {{truck}}",
+                truck: truckLabel,
+              })}
+            >
+              <CarOutlined className={styles.infoPillIcon} aria-hidden="true" />
+              <span>{truckLabel}</span>
+            </div>
+          )}
+
+          {distance ? (
+            <div
+              className={styles.infoPill}
+              aria-label={t("trips.detail.distancePill", {
+                defaultValue: "Tổng quãng đường: {{distance}}",
+                distance,
+              })}
+            >
+              <CompassOutlined
+                className={styles.infoPillIcon}
+                aria-hidden="true"
+              />
+              <span>{distance}</span>
+            </div>
+          ) : null}
+
+          {onRefresh ? (
+            <Button
+              icon={<ReloadOutlined spin={isRefreshing} />}
+              onClick={onRefresh}
+            >
+              {t("trips.detail.refresh", { defaultValue: "Làm mới" })}
+            </Button>
+          ) : null}
+
+          {canEdit && trip.id ? (
+            <Button
+              type="primary"
+              icon={<EditOutlined />}
+              onClick={() =>
+                goTo(
+                  routes.resources.trips.edit.replace(
+                    ":id",
+                    encodeURIComponent(trip.id),
+                  ),
+                )
+              }
+            >
+              {t("trips.detail.edit", { defaultValue: "Chỉnh sửa" })}
+            </Button>
+          ) : null}
+        </div>
       </div>
-    </div>
+    </header>
   );
 };

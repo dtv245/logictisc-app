@@ -1,10 +1,10 @@
 import { useModalForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { useWarnAboutChange } from "@refinedev/core";
-import dayjs from "dayjs";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { prepareCreateLoadValues } from "@/api/loads/geocode.api";
 import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { LoadForm } from "@/features/loads/components/LoadForm";
@@ -31,6 +31,8 @@ export const LoadCreateModal = ({ trigger, onCreated }: LoadCreateModalProps) =>
   const { t } = useTranslation();
   const resourceLabel = t("resources.loads", { defaultValue: "Đơn hàng" });
   const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(null);
+  const [isPreparing, setIsPreparing] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   const { form, modalProps, formProps, show, formLoading, close } = useModalForm<
     LoadView & BaseRecord,
@@ -86,12 +88,14 @@ export const LoadCreateModal = ({ trigger, onCreated }: LoadCreateModalProps) =>
 
   const formId = "create-loads-form";
 
+  const isBusy = formLoading || isPreparing;
+
   return (
     <>
       {trigger(handleShow)}
       <ResourceModalFrame
         cancelText={t("actions.cancel", "Hủy")}
-        confirmLoading={formLoading}
+        confirmLoading={isBusy}
         destroyOnHidden
         forceRender
         formId={formId}
@@ -99,7 +103,7 @@ export const LoadCreateModal = ({ trigger, onCreated }: LoadCreateModalProps) =>
         okText={t("actions.create", "Tạo đơn hàng")}
         onCancel={discardConfirm.onCancel}
         onOk={() => {
-          if (formLoading) return;
+          if (isBusy || isSubmittingRef.current) return;
           form.submit();
         }}
         open={modalProps.open}
@@ -116,31 +120,11 @@ export const LoadCreateModal = ({ trigger, onCreated }: LoadCreateModalProps) =>
           formId={formId}
           isModal={true}
           onFinish={async (values) => {
+            if (isSubmittingRef.current) return;
+            isSubmittingRef.current = true;
+            setIsPreparing(true);
             try {
-              const sanitized: Record<string, unknown> = {
-                isInProximity: false,
-                deliveryCostCurrency: "USD",
-                isHazmat: false,
-                status: "draft",
-                type: "STANDARD",
-                source: "MANUAL",
-                deliveryCostAmount: 0,
-                originAddressCountry: "USA",
-                destinationAddressCountry: "USA",
-                ...values,
-              };
-
-              if (dayjs.isDayjs(sanitized.requestedPickupDate)) {
-                sanitized.requestedPickupDate = sanitized.requestedPickupDate.toISOString();
-              }
-              if (dayjs.isDayjs(sanitized.requestedDeliveryDate)) {
-                sanitized.requestedDeliveryDate = sanitized.requestedDeliveryDate.toISOString();
-              }
-              if (!sanitized.isHazmat) {
-                delete sanitized.hazmatClass;
-                delete sanitized.unNumber;
-              }
-
+              const sanitized = await prepareCreateLoadValues(values);
               const payload: CreateLoadRequest = buildResourceMutation(
                 "loads",
                 sanitized,
@@ -148,6 +132,9 @@ export const LoadCreateModal = ({ trigger, onCreated }: LoadCreateModalProps) =>
               await formProps.onFinish?.(payload as unknown as Record<string, unknown>);
             } catch {
               // Đã được xử lý bởi onMutationError và errorNotification của Refine
+            } finally {
+              isSubmittingRef.current = false;
+              setIsPreparing(false);
             }
           }}
         />

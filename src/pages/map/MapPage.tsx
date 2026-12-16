@@ -4,6 +4,7 @@ import { AddressSearch } from "@/features/map/components/AddressSearch";
 import { MapView } from "@/features/map/components/MapView";
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";
 import { useTmsLoads } from "@/hooks/tms-flow/useTmsQueries";
+import type { DeliveryPoint } from "@/types/map/map.types";
 import type { GeoCoordinate } from "@/utils/routeEstimate";
 
 export function MapPage() {
@@ -25,6 +26,39 @@ export function MapPage() {
     ? { latitude: selectedLoad.destinationLatitude, longitude: selectedLoad.destinationLongitude }
     : undefined;
   const route = useRouteEstimate(origin, destination, { includeGeometry: true });
+
+  const points: DeliveryPoint[] = useMemo(() => {
+    const result: DeliveryPoint[] = [];
+    if (selectedLoad) {
+      if (selectedLoad.originLongitude != null && selectedLoad.originLatitude != null) {
+        result.push({
+          id: `${selectedLoad.id}-origin`,
+          orderCode: `#${selectedLoad.number} (A)`,
+          customerName: selectedLoad.customerName,
+          address: selectedLoad.originAddress || selectedLoad.originCity || "Điểm lấy hàng",
+          coordinates: [selectedLoad.originLongitude, selectedLoad.originLatitude],
+          status: "pending",
+          weightKg: 100,
+          vehicleType: "truck_1t",
+          createdAt: selectedLoad.requestedPickupDate ?? new Date().toISOString(),
+        });
+      }
+      if (selectedLoad.destinationLongitude != null && selectedLoad.destinationLatitude != null) {
+        result.push({
+          id: `${selectedLoad.id}-destination`,
+          orderCode: `#${selectedLoad.number} (B)`,
+          customerName: selectedLoad.customerName,
+          address: selectedLoad.destinationAddress || selectedLoad.destinationCity || "Điểm giao hàng",
+          coordinates: [selectedLoad.destinationLongitude, selectedLoad.destinationLatitude],
+          status: selectedLoad.status === "in_transit" ? "in_transit" : "pending",
+          weightKg: 100,
+          vehicleType: "truck_1t",
+          createdAt: selectedLoad.requestedDeliveryDate ?? new Date().toISOString(),
+        });
+      }
+    }
+    return result;
+  }, [selectedLoad]);
 
   return (
     <div style={{ height: "calc(100vh - 64px)", display: "flex", flexDirection: "column", gap: 10 }}>
@@ -59,7 +93,7 @@ export function MapPage() {
       )}
       <div style={{ flex: 1, position: "relative", minHeight: 400 }}>
         <MapView
-          points={[]}
+          points={points}
           zones={[]}
           routes={[]}
           highlightedRouteCoordinates={route.estimate?.coordinates}
