@@ -221,7 +221,7 @@ describe("TmsFlowMap route states", () => {
         "Chưa hiển thị được bản đồ. Thông tin lô vẫn đúng.",
       );
       expect(screen.getByTestId("tms-map-text-route")).toHaveTextContent(
-        "▲ TP. Hồ Chí Minh → ◆ Biên Hòa",
+        "A TP. Hồ Chí Minh → B Biên Hòa",
       );
       expect(warnSpy).toHaveBeenCalledWith("[TmsFlowMap] Mapbox public token is missing.");
       expect(screen.getByTestId("dispatch-map-fallback-status-banner")).toHaveTextContent(
@@ -481,9 +481,11 @@ describe("TmsFlowMap route states", () => {
       );
 
       const legend = screen.getByTestId("dispatch-map-legend");
-      expect(legend).toHaveTextContent(
-        "▲ A: Điểm lấy hàng · ◆ B: Điểm giao hàng · Xe: vị trí xe hệ thống ghi nhận",
-      );
+      expect(legend).toHaveTextContent("A");
+      expect(legend).toHaveTextContent("Điểm lấy hàng");
+      expect(legend).toHaveTextContent("B");
+      expect(legend).toHaveTextContent("Điểm giao hàng");
+      expect(legend).toHaveTextContent("Xe: vị trí xe hệ thống ghi nhận");
       expect(legend.querySelectorAll(":scope > div")).toHaveLength(1);
       expect(legend).toHaveTextContent("Đường đi tham khảo, không phải đường xe đã chạy");
     });

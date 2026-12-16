@@ -1,43 +1,31 @@
-import { Alert, Button, Card, Empty, Space, Spin, Tag, Timeline, Typography } from "antd";
+import {
+  ClockCircleOutlined,
+  EnvironmentOutlined,
+  ExportOutlined,
+  NodeIndexOutlined,
+} from "@ant-design/icons";
+import { Alert, Button, Empty, Space, Spin, Tag, Timeline, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
+import { StatusTag } from "@/components/StatusTag";
 import { formatDateTime } from "@/formatters/dateTime";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import type { TripStopExecution } from "@/types/trips/trips.types";
-import { TripStopActions } from "./TripStopActions";
+
 import { useTripStopActions } from "../hooks/useTripStopActions";
+import {
+  formatDurationMinutes,
+  formatStopAddress,
+  getStopStatusMeta,
+  getStopTypeMeta,
+} from "../utils/tripDisplay";
+import styles from "./redesign/TripShowPage.module.css";
+import { TripStopActions } from "./TripStopActions";
 
 export interface TripStopsTimelineProps {
   tripId: string;
 }
-
-const getStopStatusColor = (status?: string): string => {
-  switch ((status || "").toUpperCase()) {
-    case "DEPARTED":
-      return "green";
-    case "SERVICE_COMPLETED":
-    case "SERVICE_STARTED":
-      return "blue";
-    case "ARRIVED":
-      return "orange";
-    case "EN_ROUTE":
-      return "cyan";
-    default:
-      return "gray";
-  }
-};
-
-const getStopTypeTag = (type?: string) => {
-  const norm = (type || "").toUpperCase();
-  let color = "default";
-  if (norm.includes("PICKUP")) color = "blue";
-  if (norm.includes("DELIVERY")) color = "purple";
-  if (norm.includes("TERMINAL")) color = "geekblue";
-  if (norm.includes("BREAK")) color = "orange";
-
-  return <Tag color={color}>{type || "STOP"}</Tag>;
-};
 
 export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
   const { t } = useTranslation();
@@ -57,8 +45,8 @@ export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
 
   if (isLoading) {
     return (
-      <div style={{ textAlign: "center", padding: "32px 0" }}>
-        <Spin tip={t("common.loading", "Loading stops...")} />
+      <div className={styles.sectionCard} style={{ textAlign: "center", padding: "40px 20px" }}>
+        <Spin tip={t("common.loading", "Đang tải điểm dừng...")} />
       </div>
     );
   }
@@ -72,7 +60,7 @@ export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
             {t("actions.retry")}
           </Button>
         }
-        message={t("trips.stops.loadFailed", "Failed to load trip stops")}
+        message={t("trips.stops.loadFailed", "Không thể tải danh sách điểm dừng")}
         description={error?.message}
         showIcon
         style={{ marginBottom: 16 }}
@@ -82,73 +70,129 @@ export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
 
   if (!stops || stops.length === 0) {
     return (
-      <Card>
+      <div className={styles.sectionCard} style={{ padding: "32px 20px" }}>
         <Empty
           description={t(
             "trips.stops.empty",
-            "No stops recorded for this trip",
+            "Chưa có điểm dừng nào được ghi nhận cho chuyến này",
           )}
         />
-      </Card>
+      </div>
     );
   }
 
+  const completedStops = stops.filter(
+    (s) => (s.status || "").toUpperCase() === "DEPARTED",
+  ).length;
+  const totalDwellMinutes = stops.reduce((sum, s) => {
+    if (s.dwellMinutes !== null && s.dwellMinutes !== undefined && s.dwellMinutes >= 0) {
+      return sum + s.dwellMinutes;
+    }
+    return sum;
+  }, 0);
+
   const timelineItems = stops.map((stop: TripStopExecution) => {
-    const statusColor = getStopStatusColor(stop.status);
-    const locationStr = [stop.addressCity, stop.addressState]
-      .filter(Boolean)
-      .join(", ");
+    const typeMeta = getStopTypeMeta(stop.type, t);
+    const statusMeta = getStopStatusMeta(stop.status, t);
+    const addressText = formatStopAddress(stop);
+
+    const timeCells: Array<{ key: string; label: string; value: string }> = [];
+    if (stop.appointmentStart) {
+      timeCells.push({
+        key: "appointment",
+        label: t("trips.stops.appointment", "Khung giờ hẹn"),
+        value: `${formatDateTime(stop.appointmentStart)}${
+          stop.appointmentEnd ? ` – ${formatDateTime(stop.appointmentEnd)}` : ""
+        }`,
+      });
+    }
+    if (stop.arrivedAt) {
+      timeCells.push({
+        key: "arrivedAt",
+        label: t("trips.stops.arrivedAt", "Đến điểm lúc"),
+        value: formatDateTime(stop.arrivedAt),
+      });
+    }
+    if (stop.serviceStartedAt) {
+      timeCells.push({
+        key: "serviceStartedAt",
+        label: t("trips.stops.serviceStartedAt", "Bắt đầu bốc/dỡ"),
+        value: formatDateTime(stop.serviceStartedAt),
+      });
+    }
+    if (stop.serviceCompletedAt) {
+      timeCells.push({
+        key: "serviceCompletedAt",
+        label: t("trips.stops.serviceCompletedAt", "Hoàn tất bốc/dỡ"),
+        value: formatDateTime(stop.serviceCompletedAt),
+      });
+    }
+    if (stop.departedAt) {
+      timeCells.push({
+        key: "departedAt",
+        label: t("trips.stops.departedAt", "Rời điểm lúc"),
+        value: formatDateTime(stop.departedAt),
+      });
+    }
+    if (
+      stop.dwellMinutes !== null &&
+      stop.dwellMinutes !== undefined &&
+      stop.dwellMinutes >= 0
+    ) {
+      timeCells.push({
+        key: "dwell",
+        label: t("trips.stops.dwellTime", "Thời gian dừng"),
+        value: formatDurationMinutes(stop.dwellMinutes, t),
+      });
+    }
 
     return {
-      color: statusColor,
+      color: statusMeta.color === "default" ? "gray" : statusMeta.color,
       children: (
-        <Card
-          size="small"
-          style={{ marginBottom: 16 }}
+        <div
+          className={styles.stopCard}
           data-testid={`stop-card-${stop.id}`}
         >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-start",
-              flexWrap: "wrap",
-              gap: 8,
-              marginBottom: 8,
-            }}
-          >
-            <Space align="center" wrap>
-              <Typography.Text strong style={{ fontSize: 15 }}>
-                #{stop.order}
-              </Typography.Text>
-              {getStopTypeTag(stop.type)}
-              <Tag color={statusColor}>
-                {stop.status || "PENDING"}
-              </Tag>
-              {locationStr && (
-                <Typography.Text type="secondary">
-                  📍 {locationStr}
-                </Typography.Text>
-              )}
-              {stop.loadId ? (
-                <Button
-                  data-testid={`stop-load-link-${stop.id}`}
-                  onClick={() =>
-                    navigate(
-                      tms.buildUrl("shipmentDetail", {
-                        shipmentId: stop.loadId,
-                      }),
-                    )
-                  }
-                  size="small"
-                  type="link"
-                >
-                  {t("trips.stops.openLoad", {
-                    defaultValue: "Mở lô hàng",
-                  })}
-                </Button>
+          <div className={styles.stopCardHeader}>
+            <div className={styles.stopTitleGroup}>
+              <div className={styles.stopBadgesRow}>
+                <span className={styles.stopOrderBadge}>#{stop.order}</span>
+                <Tag color={typeMeta.color} style={{ marginInlineEnd: 0 }}>
+                  {typeMeta.label}
+                </Tag>
+                <StatusTag label={statusMeta.label} tone={statusMeta.tone} />
+                {stop.loadId ? (
+                  <Button
+                    data-testid={`stop-load-link-${stop.id}`}
+                    icon={<ExportOutlined />}
+                    onClick={() =>
+                      navigate(
+                        tms.buildUrl("shipmentDetail", {
+                          shipmentId: stop.loadId,
+                        }),
+                      )
+                    }
+                    size="small"
+                    type="link"
+                    style={{ paddingInline: 4 }}
+                  >
+                    {t("trips.stops.openLoad", {
+                      defaultValue: "Xem đơn hàng",
+                    })}
+                  </Button>
+                ) : null}
+              </div>
+
+              {addressText ? (
+                <div className={styles.stopAddressRow}>
+                  <EnvironmentOutlined
+                    className={styles.stopAddressIcon}
+                    aria-hidden="true"
+                  />
+                  <span>{addressText}</span>
+                </div>
               ) : null}
-            </Space>
+            </div>
 
             <TripStopActions
               stop={stop}
@@ -158,87 +202,62 @@ export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
             />
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-              gap: 8,
-              fontSize: 13,
-              color: "#595959",
-              marginTop: 8,
-              paddingTop: 8,
-              borderTop: "1px solid #f0f0f0",
-            }}
-          >
-            {stop.appointmentStart && (
-              <div>
-                <Typography.Text type="secondary">
-                  {t("trips.stops.appointment", "Appointment")}:
-                </Typography.Text>{" "}
-                {formatDateTime(stop.appointmentStart)}
-                {stop.appointmentEnd && ` - ${formatDateTime(stop.appointmentEnd)}`}
-              </div>
-            )}
-            {stop.arrivedAt && (
-              <div>
-                <Typography.Text type="secondary">
-                  {t("trips.stops.arrivedAt", "Arrived")}:
-                </Typography.Text>{" "}
-                {formatDateTime(stop.arrivedAt)}
-              </div>
-            )}
-            {stop.serviceStartedAt && (
-              <div>
-                <Typography.Text type="secondary">
-                  {t("trips.stops.serviceStartedAt", "Service Started")}:
-                </Typography.Text>{" "}
-                {formatDateTime(stop.serviceStartedAt)}
-              </div>
-            )}
-            {stop.serviceCompletedAt && (
-              <div>
-                <Typography.Text type="secondary">
-                  {t("trips.stops.serviceCompletedAt", "Service Completed")}:
-                </Typography.Text>{" "}
-                {formatDateTime(stop.serviceCompletedAt)}
-              </div>
-            )}
-            {stop.departedAt && (
-              <div>
-                <Typography.Text type="secondary">
-                  {t("trips.stops.departedAt", "Departed")}:
-                </Typography.Text>{" "}
-                {formatDateTime(stop.departedAt)}
-              </div>
-            )}
-            {stop.dwellMinutes !== null &&
-              stop.dwellMinutes !== undefined &&
-              stop.dwellMinutes >= 0 && (
-                <div>
-                  <Typography.Text type="secondary">
-                    {t("trips.stops.dwellTime", "Dwell Time")}:
-                  </Typography.Text>{" "}
-                  <Tag color="default">{stop.dwellMinutes} min</Tag>
+          {timeCells.length > 0 ? (
+            <div className={styles.stopMetaGrid}>
+              {timeCells.map((cell) => (
+                <div className={styles.stopMetaItem} key={cell.key}>
+                  <span className={styles.stopMetaLabel}>{cell.label}</span>
+                  <span className={styles.stopMetaValue}>{cell.value}</span>
                 </div>
-              )}
-          </div>
-        </Card>
+              ))}
+            </div>
+          ) : null}
+        </div>
       ),
     };
   });
 
   return (
-    <div data-testid="trip-stops-timeline">
-      {!permissionLoading && !canExecute && (
+    <div className={styles.stopsContainer} data-testid="trip-stops-timeline">
+      {!permissionLoading && !canExecute ? (
         <Alert
           type="info"
           showIcon
           message={t("forbidden.title")}
           description={t("forbidden.description")}
-          style={{ marginBottom: 16 }}
         />
-      )}
-      <Timeline items={timelineItems} />
+      ) : null}
+
+      <div className={styles.stopsSummaryBar}>
+        <Space size={10} wrap>
+          <NodeIndexOutlined style={{ color: "#2563eb", fontSize: 16 }} />
+          <Typography.Text strong>
+            {t("trips.stops.summaryCompleted", {
+              defaultValue: "Đã hoàn thành {{completed}}/{{total}} điểm dừng",
+              completed: completedStops,
+              total: stops.length,
+            })}
+          </Typography.Text>
+        </Space>
+        {totalDwellMinutes > 0 ? (
+          <Space size={6}>
+            <ClockCircleOutlined style={{ color: "#64748b" }} />
+            <Typography.Text type="secondary">
+              {t("trips.stops.totalDwell", {
+                defaultValue: "Tổng thời gian dừng",
+              })}
+              :{" "}
+              <Typography.Text strong>
+                {formatDurationMinutes(totalDwellMinutes, t)}
+              </Typography.Text>
+            </Typography.Text>
+          </Space>
+        ) : null}
+      </div>
+
+      <div className={styles.sectionCard} style={{ padding: "20px 20px 6px" }}>
+        <Timeline items={timelineItems} />
+      </div>
     </div>
   );
 };

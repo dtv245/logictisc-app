@@ -11,15 +11,15 @@ for (const mobile of [false,true]) for (const current of ["0","NaN"]) {
       const url=new URL(route.request().url());
       requests.push({page:url.searchParams.get("page"),pageSize:url.searchParams.get("pageSize")});
       await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({success:true,code:"OK",message:"Completed",
-        data:{items:[{id:"fixture-document",fileName:"BROWSER-FIXTURE"}],totalItems:41,totalPages:3,currentPage:Number(url.searchParams.get("page")),pageSize:Number(url.searchParams.get("pageSize"))},
+        data:{items:[{id:"fixture-document",fileName:"BROWSER-FIXTURE"}],totalItems:41,totalPages:5,currentPage:Number(url.searchParams.get("page")),pageSize:Number(url.searchParams.get("pageSize"))},
         errors:[],meta:{timestamp:new Date().toISOString(),path:"/api/documents",requestId:"browser-fixture"}})});
     });
     await page.goto(`/e2e/fixtures/error-contracts.html?current=${current}&pageSize=NaN`);
     await expect(page.getByText("BROWSER-FIXTURE")).toBeVisible();
     await expect.poll(()=>new URL(page.url()).searchParams.get("current")).toBe("1");
-    await expect.poll(()=>new URL(page.url()).searchParams.get("pageSize")).toBe("20");
+    await expect.poll(()=>new URL(page.url()).searchParams.get("pageSize")).toBe("10");
     expect(requests.length).toBeGreaterThan(0);
-    expect(requests.every(row=>row.page==="1"&&row.pageSize==="20")).toBe(true);
+    expect(requests.every(row=>row.page==="1"&&row.pageSize==="10")).toBe(true);
     await page.getByTitle("Next Page",{exact:true}).click();
     await expect.poll(()=>requests.some(row=>row.page==="2")).toBe(true);
     expect(warnings).toEqual([]);

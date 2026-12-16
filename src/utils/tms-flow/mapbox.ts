@@ -64,6 +64,41 @@ export function isValidCoordinatePair(lat?: number | null, lng?: number | null):
 }
 
 /**
+ * Đảm bảo đầu/cuối của tuyến đường bám chính xác vào tọa độ điểm A và điểm B
+ * (tránh khoảng hở vài chục mét khi Directions API snap vào tim đường gần nhất).
+ */
+export function anchorRouteToStops(
+  coordinates: readonly MapboxLngLat[],
+  pickup?: { lat?: number | null; lng?: number | null } | null,
+  delivery?: { lat?: number | null; lng?: number | null } | null,
+): MapboxLngLat[] {
+  if (!Array.isArray(coordinates) || coordinates.length < 2) {
+    return [...(coordinates ?? [])];
+  }
+
+  const anchored: MapboxLngLat[] = [...coordinates];
+  const EPSILON = 1e-6;
+
+  if (pickup && isValidCoordinatePair(pickup.lat, pickup.lng)) {
+    const startPoint: MapboxLngLat = [pickup.lng as number, pickup.lat as number];
+    const [firstLng, firstLat] = anchored[0];
+    if (Math.abs(firstLng - startPoint[0]) > EPSILON || Math.abs(firstLat - startPoint[1]) > EPSILON) {
+      anchored.unshift(startPoint);
+    }
+  }
+
+  if (delivery && isValidCoordinatePair(delivery.lat, delivery.lng)) {
+    const endPoint: MapboxLngLat = [delivery.lng as number, delivery.lat as number];
+    const [lastLng, lastLat] = anchored[anchored.length - 1];
+    if (Math.abs(lastLng - endPoint[0]) > EPSILON || Math.abs(lastLat - endPoint[1]) > EPSILON) {
+      anchored.push(endPoint);
+    }
+  }
+
+  return anchored;
+}
+
+/**
  * Làm tròn tọa độ (mặc định 5 chữ số thập phân ~ 1.1m) để dùng làm query key ổn định.
  */
 export function roundCoordinateForCache(value: number, decimals = 5): number {

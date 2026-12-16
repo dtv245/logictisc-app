@@ -31,6 +31,7 @@
 
   .ops-grid-area-header,
   .ops-grid-area-kpi,
+  .ops-grid-area-economic,
   .ops-grid-area-priority,
   .ops-grid-area-brief,
   .ops-grid-area-map,
@@ -40,6 +41,7 @@
 
   .ops-grid-area-header,
   .ops-grid-area-kpi,
+  .ops-grid-area-economic,
   .ops-grid-area-priority,
   .ops-grid-area-timeline {
     grid-column: 1 / -1;
@@ -92,5 +94,82 @@
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
     animation-duration: .01ms !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm 6mm;
+  }
+
+  // Hide application sider rails, top navigation, search triggers, buttons, popups
+  .app-sider,
+  .ant-layout-sider,
+  .app-sider-rail,
+  .ops-dashboard-header__center,
+  .ops-dashboard-header__actions,
+  .ops-economic-section__controls,
+  .ops-chart-panel__view-segmented,
+  .ant-segmented,
+  .ant-btn,
+  .ant-tooltip,
+  .ant-modal-root {
+    display: none !important;
+  }
+
+  // Disable nested scroll locks so browser print engine prints all pages cleanly
+  html,
+  body,
+  #root,
+  .app-shell,
+  .app-shell > .ant-layout,
+  .app-shell > .ant-layout > .ant-layout,
+  .ant-layout-content,
+  #main-content,
+  .app-content {
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+
+  .ops-dashboard-layout {
+    background: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    gap: 14px !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .ops-grid-area-header {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .ops-grid-area-kpi {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ops-grid-area-economic {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ops-grid-area-priority {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

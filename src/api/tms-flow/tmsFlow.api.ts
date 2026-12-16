@@ -303,11 +303,21 @@ export const fetchDriver = async (driverId: string): Promise<EmployeeResponse> =
 
 export const fetchPendingSuggestions = async (): Promise<TmsAiSuggestion[]> => {
   try {
-    const response = await axios.get(tmsEndpoints.pendingSuggestions, {
-      headers: getAuthHeaders(),
-    });
-    const data = unwrap<unknown>(response.data);
-    return Array.isArray(data) ? (data as TmsAiSuggestion[]) : [];
+    const suggestions: TmsAiSuggestion[] = [];
+    let page = 0;
+    while (true) {
+      const response = await axios.get(tmsEndpoints.pendingSuggestions, {
+        params: { page, size: 100 },
+        headers: getAuthHeaders(),
+      });
+      const data = unwrap<unknown>(response.data);
+      if (!Array.isArray(data)) return suggestions;
+      suggestions.push(...(data as TmsAiSuggestion[]));
+      const pagination = (response.data as { meta?: { pagination?: { hasNext?: boolean } } })
+        .meta?.pagination;
+      if (pagination?.hasNext !== true) return suggestions;
+      page += 1;
+    }
   } catch (error) {
     throw toApiError(error);
   }

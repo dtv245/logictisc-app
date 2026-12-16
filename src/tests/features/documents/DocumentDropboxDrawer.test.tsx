@@ -41,19 +41,22 @@ describe("DocumentDropboxDrawer delete confirmation", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("renders download as a disabled, unsupported control", async () => {
+  it("invokes the download action for the selected document", async () => {
+    const onDownload = vi.fn();
     await renderFinance(
       <DocumentDropboxDrawer
         open
         document={document}
         onClose={vi.fn()}
         onDelete={vi.fn(async () => true)}
+        onDownload={onDownload}
       />,
       vi.fn(),
     );
 
     const download = screen.getByRole("button", { name: "Download" });
-    expect(download).toBeDisabled();
+    fireEvent.click(download);
+    expect(onDownload).toHaveBeenCalledWith(document);
   });
 
   it("closes the inspector only after deletion succeeds", async () => {

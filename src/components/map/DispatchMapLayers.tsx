@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import type { DispatchMapVehicleInput, MapboxLngLat } from "@/types/tms-flow/mapbox.types";
 import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapbox";
 import {
+  anchorRouteToStops,
+  computeDispatchMapBounds,
   extractLoadStopInfo,
   formatVietnameseRouteBadge,
   isValidCoordinatePair,
@@ -13,12 +15,15 @@ import {
 
 import { useMap } from "./MapContext";
 import {
+  safelyGetLayer,
   safelyGetSource,
+  safelyHasImage,
   safelyRemoveImage,
   safelyRemoveLayer,
   safelyRemoveSource,
 } from "./mapStyleSafety";
 import { VehicleLayer } from "./VehicleLayer";
+import { LegendPin, LegendRouteLine, LegendTruck } from "./MapLegendIcons";
 import type { VehicleLayerItem } from "./vehicleLayer.types";
 
 /**
@@ -30,7 +35,9 @@ import type { VehicleLayerItem } from "./vehicleLayer.types";
 const layerIds = (prefix: string) => ({
   routeSource: `${prefix}-route`,
   stopsSource: `${prefix}-stops`,
+  routeCasingLayer: `${prefix}-route-casing`,
   routeLayer: `${prefix}-route-line`,
+  stopDotsLayer: `${prefix}-stop-dots`,
   stopsLayer: `${prefix}-stop-pins`,
   pickupImage: `${prefix}-stop-pickup`,
   deliveryImage: `${prefix}-stop-delivery`,
@@ -50,6 +57,8 @@ interface DispatchMapLayersProps {
   onVehicleSelect?: (id: string) => void;
   /** Layer-id prefix so screens sharing the map never remove each other. */
   layerPrefix?: string;
+  /** Nếu true, ưu tiên camera tập trung vào xe được focus thay vì fitBounds toàn tuyến */
+  autoFitVehicle?: boolean;
 }
 
 interface PointCollection {
@@ -78,13 +87,14 @@ function createStopPin(badge: "A" | "B"): ImageData {
   if (!context) throw new Error("Canvas 2D is unavailable");
 
   context.clearRect(0, 0, 48, 56);
-  context.fillStyle = badge === "A" ? "#2563eb" : "#d97706";
+  // Ghim giọt nước chuẩn Google Maps: A xanh lá (#188038), B đỏ (#ea4335), đỉnh nhọn chạm chính xác đáy (24, 55)
+  context.fillStyle = badge === "A" ? "#188038" : "#ea4335";
   context.strokeStyle = "#ffffff";
-  context.lineWidth = 3;
+  context.lineWidth = 3.5;
   context.beginPath();
-  context.arc(24, 22, 18, Math.PI, 0);
-  context.lineTo(24, 54);
-  context.lineTo(6, 22);
+  context.arc(24, 21, 17, Math.PI, 0);
+  context.lineTo(24, 55);
+  context.lineTo(7, 21);
   context.closePath();
   context.fill();
   context.stroke();
@@ -92,7 +102,7 @@ function createStopPin(badge: "A" | "B"): ImageData {
   context.font = "bold 19px sans-serif";
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.fillText(badge, 24, 22);
+  context.fillText(badge, 24, 21);
   return context.getImageData(0, 0, 48, 56);
 }
 
@@ -117,13 +127,18 @@ function buildStopCollection(load?: DispatchLoadStopSource | null): PointCollect
   return { type: "FeatureCollection", features };
 }
 
-function buildRouteCollection(coordinates: readonly MapboxLngLat[]): LineCollection {
+function buildRouteCollection(
+  coordinates: readonly MapboxLngLat[],
+  load?: DispatchLoadStopSource | null,
+): LineCollection {
+  const stopInfo = extractLoadStopInfo(load);
+  const anchored = anchorRouteToStops(coordinates, stopInfo?.pickup, stopInfo?.delivery);
   return {
     type: "FeatureCollection",
-    features: coordinates.length >= 2
+    features: anchored.length >= 2
       ? [{
           type: "Feature",
-          geometry: { type: "LineString", coordinates: [...coordinates] },
+          geometry: { type: "LineString", coordinates: anchored },
           properties: {},
         }]
       : [],
@@ -136,7 +151,7 @@ function addDispatchLayers(map: MapboxMap, prefix: string, load?: DispatchLoadSt
   if (!map.hasImage(ids.deliveryImage)) map.addImage(ids.deliveryImage, createStopPin("B"), { pixelRatio: 2 });
 
   if (!map.getSource(ids.routeSource)) {
-    map.addSource(ids.routeSource, { type: "geojson", data: buildRouteCollection(coordinates) as never });
+    map.addSource(ids.routeSource, { type: "geojson", data: buildRouteCollection(coordinates, load) as never });
   }
   if (!map.getSource(ids.stopsSource)) {
     map.addSource(ids.stopsSource, { type: "geojson", data: buildStopCollection(load) as never });
@@ -144,6 +159,23 @@ function addDispatchLayers(map: MapboxMap, prefix: string, load?: DispatchLoadSt
 
   const standardStyle = map.getStyle().name?.toLowerCase().includes("standard") ?? false;
   const slot = standardStyle ? { slot: "top" as const } : {};
+  if (!map.getLayer(ids.routeCasingLayer)) {
+    map.addLayer({
+      id: ids.routeCasingLayer,
+      type: "line",
+      source: ids.routeSource,
+      ...slot,
+      layout: {
+        "line-cap": "round",
+        "line-join": "round",
+      },
+      paint: {
+        "line-color": "#ffffff",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4, 7, 12, 10],
+        "line-opacity": isFallback ? 0 : 0.95,
+      },
+    });
+  }
   if (!map.getLayer(ids.routeLayer)) {
     map.addLayer({
       id: ids.routeLayer,
@@ -155,10 +187,25 @@ function addDispatchLayers(map: MapboxMap, prefix: string, load?: DispatchLoadSt
         "line-join": "round",
       },
       paint: {
-        "line-color": "#7c3aed",
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4, 3, 12, 5],
-        "line-opacity": 0.88,
+        "line-color": "#1a73e8",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4, 4, 12, 6],
+        "line-opacity": 0.96,
         "line-dasharray": isFallback ? [2, 1.5] : [1, 0],
+      },
+    });
+  }
+  // Chấm tâm tọa độ chính xác ngay tại [lng, lat] dưới mũi ghim A / B giống Google Maps
+  if (!map.getLayer(ids.stopDotsLayer)) {
+    map.addLayer({
+      id: ids.stopDotsLayer,
+      type: "circle",
+      source: ids.stopsSource,
+      ...slot,
+      paint: {
+        "circle-radius": 5,
+        "circle-color": "#ffffff",
+        "circle-stroke-width": 2.5,
+        "circle-stroke-color": ["match", ["get", "badge"], "A", "#188038", "#ea4335"],
       },
     });
   }
@@ -172,12 +219,13 @@ function addDispatchLayers(map: MapboxMap, prefix: string, load?: DispatchLoadSt
         "icon-image": ["match", ["get", "badge"], "A", ids.pickupImage, ids.deliveryImage],
         "icon-anchor": "bottom",
         "icon-allow-overlap": true,
-        "icon-size": 0.72,
+        "icon-ignore-placement": true,
+        "icon-size": 0.92,
       },
     });
   }
 
-  (map.getSource(ids.routeSource) as GeoJSONSource).setData(buildRouteCollection(coordinates) as never);
+  (map.getSource(ids.routeSource) as GeoJSONSource).setData(buildRouteCollection(coordinates, load) as never);
   (map.getSource(ids.stopsSource) as GeoJSONSource).setData(buildStopCollection(load) as never);
 }
 
@@ -187,7 +235,16 @@ function createVehicleItems(vehicles: readonly DispatchMapVehicleInput[]): Vehic
     lng: vehicle.lng,
     lat: vehicle.lat,
     bearing: vehicle.heading,
-    status: vehicle.speedKmh == null ? "unknown" : vehicle.speedKmh > 0 ? "moving" : "idle",
+    status:
+      typeof vehicle.speedKmh === "number" && vehicle.speedKmh > 0
+        ? "moving"
+        : vehicle.displayStatus === "in_use"
+          ? "moving"
+          : vehicle.displayStatus === "available"
+            ? "idle"
+            : vehicle.speedKmh === 0
+              ? "idle"
+              : "unknown",
     label: vehicle.licensePlate,
   }));
 }
@@ -236,7 +293,9 @@ function useDispatchMapSources({
       } catch {
         // The map may already be disposing after a WebGL context loss.
       }
-      [ids.stopsLayer, ids.routeLayer].forEach((id) => safelyRemoveLayer(map, id));
+      [ids.stopsLayer, ids.stopDotsLayer, ids.routeLayer, ids.routeCasingLayer].forEach((id) =>
+        safelyRemoveLayer(map, id),
+      );
       [ids.stopsSource, ids.routeSource].forEach((id) => safelyRemoveSource(map, id));
       [ids.pickupImage, ids.deliveryImage].forEach((id) => safelyRemoveImage(map, id));
     };
@@ -244,17 +303,38 @@ function useDispatchMapSources({
 
   useEffect(() => {
     try {
+      if (!map.getStyle()) return;
       const routeSource = safelyGetSource<GeoJSONSource>(map, ids.routeSource);
       const stopsSource = safelyGetSource<GeoJSONSource>(map, ids.stopsSource);
-      routeSource?.setData(buildRouteCollection(routeCoordinates) as never);
-      stopsSource?.setData(buildStopCollection(load) as never);
-      if (map.getLayer(ids.routeLayer)) {
-        map.setPaintProperty(ids.routeLayer, "line-dasharray", isFallbackStraightLine ? [2, 1.5] : [1, 0]);
+      const stopsLayer = safelyGetLayer(map, ids.stopsLayer);
+      const stopDotsLayer = safelyGetLayer(map, ids.stopDotsLayer);
+      const routeLayer = safelyGetLayer(map, ids.routeLayer);
+      const routeCasingLayer = safelyGetLayer(map, ids.routeCasingLayer);
+      const hasPickupImg = safelyHasImage(map, ids.pickupImage);
+      const hasDeliveryImg = safelyHasImage(map, ids.deliveryImage);
+
+      if (
+        !routeSource ||
+        !stopsSource ||
+        !stopsLayer ||
+        !stopDotsLayer ||
+        !routeLayer ||
+        !routeCasingLayer ||
+        !hasPickupImg ||
+        !hasDeliveryImg
+      ) {
+        addDispatchLayers(map, layerPrefix, load, routeCoordinates, isFallbackStraightLine);
+        return;
       }
+
+      routeSource.setData(buildRouteCollection(routeCoordinates, load) as never);
+      stopsSource.setData(buildStopCollection(load) as never);
+      map.setPaintProperty(ids.routeCasingLayer, "line-opacity", isFallbackStraightLine ? 0 : 0.95);
+      map.setPaintProperty(ids.routeLayer, "line-dasharray", isFallbackStraightLine ? [2, 1.5] : [1, 0]);
     } catch {
       // Updates are retried by the next style.load event after restoration.
     }
-  }, [ids, isFallbackStraightLine, load, map, routeCoordinates]);
+  }, [ids, isFallbackStraightLine, layerPrefix, load, map, routeCoordinates]);
 }
 
 function DispatchMapState({
@@ -336,9 +416,24 @@ function DispatchMapState({
         </span>
       ) : null}
       <div className="map-shell__legend" aria-label={t("tmsDispatch.map.legend")}>
-        <span><b>▲ A:</b> {t("tmsDispatch.map.origin")}</span>
-        <span><b>◆ B:</b> {t("tmsDispatch.map.destination")}</span>
-        <span><b>▰</b> {t("tmsDispatch.map.legendVehicleLocation")}</span>
+        <span className="map-legend__item">
+          <LegendPin label="A" type="origin" />
+          <span><b>A:</b> {t("tmsDispatch.map.origin")}</span>
+        </span>
+        <span className="map-legend__item">
+          <LegendPin label="B" type="destination" />
+          <span><b>B:</b> {t("tmsDispatch.map.destination")}</span>
+        </span>
+        <span className="map-legend__item">
+          <LegendTruck variant="selected" />
+          <span><b>Xe:</b> {t("tmsDispatch.map.legendVehicleLocation")}</span>
+        </span>
+        {routeCoordinates.length >= 2 ? (
+          <span className="map-legend__item">
+            <LegendRouteLine />
+            <span>Tuyến đường</span>
+          </span>
+        ) : null}
         {routeCoordinates.length >= 2 ? (
           <span className="map-shell__legend-route">{t("tmsDispatch.map.disclaimer")}</span>
         ) : null}
@@ -348,7 +443,7 @@ function DispatchMapState({
 }
 
 export function DispatchMapLayers(props: DispatchMapLayersProps) {
-  const { load, vehicles, routeCoordinates, focusVehicleId, focusVehicleNumber } = props;
+  const { load, vehicles, routeCoordinates, focusVehicleId, focusVehicleNumber, autoFitVehicle } = props;
   const map = useMap();
   const stopInfo = useMemo(() => extractLoadStopInfo(load), [load]);
   const vehicleItems = useMemo(() => createVehicleItems(vehicles), [vehicles]);
@@ -363,16 +458,30 @@ export function DispatchMapLayers(props: DispatchMapLayersProps) {
   useDispatchMapSources(props);
 
   useEffect(() => {
-    if (!load) return undefined;
-    const points: MapboxLngLat[] = [];
-    if (stopInfo?.pickup.hasValidCoordinates && stopInfo.pickup.lng != null && stopInfo.pickup.lat != null) {
-      points.push([stopInfo.pickup.lng, stopInfo.pickup.lat]);
-    }
-    if (stopInfo?.delivery.hasValidCoordinates && stopInfo.delivery.lng != null && stopInfo.delivery.lat != null) {
-      points.push([stopInfo.delivery.lng, stopInfo.delivery.lat]);
-    }
-    if (assignedVehicle) points.push([assignedVehicle.lng, assignedVehicle.lat]);
-    if (points.length === 0) return undefined;
+    const singleTarget: MapboxLngLat | null =
+      autoFitVehicle && assignedVehicle
+        ? [assignedVehicle.lng, assignedVehicle.lat]
+        : !load && assignedVehicle
+          ? [assignedVehicle.lng, assignedVehicle.lat]
+          : null;
+
+    const bounds = singleTarget
+      ? null
+      : computeDispatchMapBounds({
+          pickup:
+            load && stopInfo?.pickup.hasValidCoordinates && stopInfo.pickup.lat != null && stopInfo.pickup.lng != null
+              ? { lat: stopInfo.pickup.lat, lng: stopInfo.pickup.lng }
+              : null,
+          delivery:
+            load && stopInfo?.delivery.hasValidCoordinates && stopInfo.delivery.lat != null && stopInfo.delivery.lng != null
+              ? { lat: stopInfo.delivery.lat, lng: stopInfo.delivery.lng }
+              : null,
+          routeCoordinates: load ? [...routeCoordinates] : [],
+          assignedVehicle: assignedVehicle ? { lat: assignedVehicle.lat, lng: assignedVehicle.lng } : null,
+          fallbackVehicles: !load ? vehicleItems.map((v) => ({ lat: v.lat, lng: v.lng })) : [],
+        });
+
+    if (!singleTarget && !bounds) return undefined;
 
     // Wait one extra frame: MapShell applies overlay padding in its own effect
     // after the children, and an easeTo started there would otherwise cancel
@@ -380,25 +489,33 @@ export function DispatchMapLayers(props: DispatchMapLayersProps) {
     let frame = window.requestAnimationFrame(() => {
       frame = window.requestAnimationFrame(() => {
         try {
+          if (!map.getStyle()) return;
           // Markers are anchored at the bottom and extend upwards, so keep an
-          // extra 36px of headroom under the floating top bar.
+          // extra 40px of headroom under the floating top bar.
           const basePadding = map.getPadding();
           const padding = {
-            top: (basePadding.top ?? 0) + 36,
-            bottom: basePadding.bottom ?? 0,
-            left: basePadding.left ?? 0,
-            right: basePadding.right ?? 0,
+            top: (basePadding.top ?? 0) + 40,
+            bottom: (basePadding.bottom ?? 0) + 24,
+            left: (basePadding.left ?? 0) + 24,
+            right: (basePadding.right ?? 0) + 24,
           };
-          if (points.length === 1) {
-            map.flyTo({ center: points[0], zoom: 11, duration: 600, padding });
+          if (singleTarget) {
+            map.flyTo({ center: singleTarget, zoom: 13.5, duration: 600, padding });
             return;
           }
-          const lngs = points.map(([lng]) => lng);
-          const lats = points.map(([, lat]) => lat);
-          map.fitBounds(
-            [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]],
-            { padding, maxZoom: 11, duration: 650 },
-          );
+          if (bounds) {
+            const isSinglePoint =
+              Math.abs(bounds.east - bounds.west) < 1e-6 &&
+              Math.abs(bounds.north - bounds.south) < 1e-6;
+            if (isSinglePoint) {
+              map.flyTo({ center: [bounds.west, bounds.south], zoom: 13.5, duration: 600, padding });
+              return;
+            }
+            map.fitBounds(
+              [[bounds.west, bounds.south], [bounds.east, bounds.north]],
+              { padding, maxZoom: 13.5, duration: 650 },
+            );
+          }
         } catch {
           // A selection update may race with WebGL context loss.
         }
@@ -410,6 +527,7 @@ export function DispatchMapLayers(props: DispatchMapLayersProps) {
     assignedVehicle,
     assignedVehicle?.lat,
     assignedVehicle?.lng,
+    autoFitVehicle,
     load,
     load?.id,
     load?.assignedTruckId,
@@ -422,6 +540,7 @@ export function DispatchMapLayers(props: DispatchMapLayersProps) {
     stopInfo?.delivery.lat,
     stopInfo?.delivery.lng,
     stopInfo?.delivery.hasValidCoordinates,
+    vehicleItems,
   ]);
 
   return (

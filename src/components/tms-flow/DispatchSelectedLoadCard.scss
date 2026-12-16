@@ -1,0 +1,349 @@
+.dispatch-selected-load {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  transition: all 0.2s ease-in-out;
+
+  &.is-collapsed {
+    .dispatch-selected-load__header {
+      border-bottom: none;
+      padding: 10px 16px;
+    }
+  }
+
+  /* Header */
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px 8px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  &__title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+
+  &__id {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+  }
+
+  &__tags {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__collapsed-lane {
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  &__open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+    font-size: 12px;
+    height: 28px;
+    padding: 0 10px;
+  }
+
+  &__toggle-btn {
+    color: #64748b;
+    height: 28px;
+    width: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      color: #0f172a;
+      background-color: #f1f5f9;
+    }
+  }
+
+  /* Customer Sub-line */
+  &__customer {
+    padding: 4px 16px 6px;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.4;
+
+    strong {
+      color: #334155;
+      font-weight: 600;
+    }
+  }
+
+  /* Body (Scrollable container, max 40% map height) */
+  &__body {
+    padding: 8px 16px 14px;
+    max-height: min(38vh, 280px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    /* Custom scrollbar */
+    &::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+  }
+
+  /* Risk Alert Banner */
+  &__risk-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 12px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    color: #991b1b;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  &__risk-icon {
+    color: #dc2626;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  &__risk-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    strong {
+      font-weight: 700;
+      color: #b91c1c;
+      margin-right: 4px;
+    }
+  }
+
+  /* 3-Column Info Grid */
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  &__col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+
+    &--route {
+      border-right: 1px solid #f1f5f9;
+      padding-right: 14px;
+    }
+
+    &--time {
+      border-right: 1px solid #f1f5f9;
+      padding-right: 14px;
+    }
+  }
+
+  /* Fields */
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 500;
+    line-height: 1.3;
+    text-transform: none; /* Bỏ in hoa */
+  }
+
+  &__label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  &__value {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+
+    &--highlight {
+      color: #0284c7;
+      font-weight: 700;
+    }
+
+    &--overdue {
+      color: #dc2626;
+    }
+  }
+
+  &__overdue-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  /* Sub-row inside Column 1 */
+  &__sub-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 2px;
+  }
+
+  /* Route Lane Visualizer */
+  &__lane {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  &__stop {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  &__stop-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__lane-connector {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    color: #94a3b8;
+  }
+
+  &__lane-line {
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+    background-color: #cbd5e1;
+    border-radius: 1px;
+  }
+
+  &__lane-arrow {
+    color: #64748b;
+  }
+
+  /* Resources Item (Truck / Driver) */
+  &__resource-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  &__resource-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: #f0f9ff;
+    color: #0369a1;
+    flex-shrink: 0;
+  }
+
+  &__driver-avatar {
+    flex-shrink: 0;
+  }
+
+  /* Responsive Rules */
+  @media (max-width: 1279.98px) {
+    &__grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    &__col--route,
+    &__col--time {
+      border-right: none;
+      padding-right: 0;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 10px;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    &__header {
+      padding: 10px 12px 6px;
+    }
+
+    &__customer {
+      padding: 2px 12px 6px;
+      font-size: 12px;
+    }
+
+    &__body {
+      padding: 6px 12px 10px;
+      max-height: 220px;
+    }
+
+    &__sub-row {
+      flex-direction: column;
+      gap: 8px;
+    }
+  }
+}

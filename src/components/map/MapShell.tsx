@@ -474,7 +474,9 @@ export function MapShell({
         ) : null}
 
         {bottom ? (
-          <div className={`map-shell__bottom${bottomCollapsed ? " is-collapsed" : ""}`}>
+          <div
+            className={`map-shell__bottom${bottomCollapsed ? " is-collapsed" : ""}${!isNarrow && left && !leftCollapsed ? " has-left" : ""}${!isNarrow && right && !rightCollapsed ? " has-right" : ""}`}
+          >
             <Button
               aria-label={bottomTitle}
               className="map-shell__bottom-toggle"

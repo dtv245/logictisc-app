@@ -202,6 +202,7 @@ export const selectTmsQueue = (
       shipment.riskReasons && shipment.riskReasons.length > 0,
     );
     if (
+      filter !== "all" &&
       shipment.status === "delivered" &&
       !(filter === "at-risk" && hasServerRiskReasons)
     ) {

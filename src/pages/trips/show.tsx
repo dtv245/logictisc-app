@@ -1,196 +1,441 @@
+import {
+  CheckOutlined,
+  CopyOutlined,
+  DashboardOutlined,
+  FileTextOutlined,
+  NodeIndexOutlined,
+  TeamOutlined,
+} from "@ant-design/icons";
 import { Show, TextField } from "@refinedev/antd";
-import { useShow } from "@refinedev/core";
-import { Alert, Button, Card, Descriptions, Space, Tabs, Tag } from "antd";
-import { useState } from "react";
+import { useCan, useShow } from "@refinedev/core";
+import { Alert, Button, Skeleton, Space, Tabs, Tag, Tooltip } from "antd";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
-import { formatDateTime } from "@/formatters/dateTime";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
 import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
-import { TripDriverAssignments } from "@/features/trips/components/TripDriverAssignments";
 import { TripDetailHeader } from "@/features/trips/components/redesign/TripDetailHeader";
 import { TripOverviewPanel } from "@/features/trips/components/redesign/TripOverviewPanel";
+import styles from "@/features/trips/components/redesign/TripShowPage.module.css";
+import { TripDriverAssignments } from "@/features/trips/components/TripDriverAssignments";
 import { TripStopsTimeline } from "@/features/trips/components/TripStopsTimeline";
+import {
+  formatMilesWithKmHint,
+  formatTripTitle,
+  getTripStatusLabel,
+} from "@/features/trips/utils/tripDisplay";
+import { formatDateTime } from "@/formatters/dateTime";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import type { ApiError } from "@/types/api.types";
 import type { Trip } from "@/types/trips/trip.types";
-import "@/features/loads/components/redesign/ShipmentDetail.scss";
 
 export const TripShow = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const { queryResult } = useShow<Trip, ApiError>({ resource: "trips" });
+  const editPermission = useCan({ action: "edit", resource: "trips" });
+  const canEdit = editPermission.data?.can === true;
+
   const tms = useTmsContext();
   const [activeTab, setActiveTab] = useState<string>("overview");
+  const [copiedId, setCopiedId] = useState(false);
 
+  const locale = i18n.language?.startsWith("en") ? "en-US" : "vi-VN";
   const trip = queryResult.data?.data;
   const tripId = trip?.id ? String(trip.id) : "";
-  // Trạng thái chỉ hỗ trợ completedAt khi đã completed. Giữ nguyên dữ liệu
-  // backend nhưng cảnh báo rõ thay vì ẩn timestamp hoặc coi là bình thường.
   const completedAtInconsistent = Boolean(
     trip?.completedAt && trip.status?.toLowerCase() !== "completed",
   );
 
+  const handleCopyId = useCallback(() => {
+    if (!tripId) return;
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(tripId);
+    }
+    setCopiedId(true);
+    window.setTimeout(() => setCopiedId(false), 1800);
+  }, [tripId]);
+
   if (queryResult.isError) {
     return (
-      <Alert
-        action={
-          <Button onClick={() => void queryResult.refetch()} size="small">
-            {t("actions.retry")}
-          </Button>
-        }
-        description={queryResult.error?.message}
-        message={t("crud.loadError")}
-        showIcon
-        type="error"
-      />
+      <main className={styles.page}>
+        <div className={styles.container}>
+          <Alert
+            action={
+              <Button onClick={() => void queryResult.refetch()} size="small">
+                {t("actions.retry")}
+              </Button>
+            }
+            description={queryResult.error?.message}
+            message={t("crud.loadError")}
+            showIcon
+            type="error"
+          />
+        </div>
+      </main>
     );
   }
 
   if (queryResult.isLoading || !trip) {
     return (
-      <Show isLoading={true}>
-        <div style={{ minHeight: 200 }} />
-      </Show>
+      <main className={styles.page}>
+        <div className={styles.container}>
+          <Show isLoading={true}>
+            <div className={styles.headerCard}>
+              <Skeleton active paragraph={{ rows: 2 }} />
+            </div>
+          </Show>
+        </div>
+      </main>
     );
   }
+
+  const statusLabel = getTripStatusLabel(trip.status, t);
+  const plannedDistance = formatMilesWithKmHint(trip.plannedDistanceMiles, locale);
+  const actualDistance = formatMilesWithKmHint(trip.actualDistanceMiles, locale);
+  const loadedDistance = formatMilesWithKmHint(trip.loadedMiles, locale);
+  const emptyDistance = formatMilesWithKmHint(trip.emptyMiles, locale);
+  const totalDistance = formatMilesWithKmHint(trip.totalDistance, locale);
 
   const tabItems = [
     {
       key: "overview",
-      label: t("trips.detail.overview", { defaultValue: "Tổng quan" }),
+      label: (
+        <span className={styles.tabLabel}>
+          <DashboardOutlined aria-hidden="true" />
+          <span>{t("trips.detail.overview", { defaultValue: "Tổng quan" })}</span>
+        </span>
+      ),
       children:
-        activeTab === "overview" ? <TripOverviewPanel trip={trip} /> : null,
+        activeTab === "overview" ? (
+          <TripOverviewPanel trip={trip} onNavigate={(path) => navigate(path)} />
+        ) : null,
     },
     {
       key: "stops",
-      label: t("trips.execution.stopsTimeline", "Stops & Timeline"),
-      children: activeTab === "stops" ? <TripStopsTimeline tripId={tripId} /> : null,
+      label: (
+        <span className={styles.tabLabel}>
+          <NodeIndexOutlined aria-hidden="true" />
+          <span>
+            {t("trips.execution.stopsTimeline", "Lộ trình & Điểm dừng")}
+          </span>
+        </span>
+      ),
+      children:
+        activeTab === "stops" ? <TripStopsTimeline tripId={tripId} /> : null,
     },
     {
       key: "drivers",
-      label: t("trips.execution.driverAssignments", "Driver Assignments"),
+      label: (
+        <span className={styles.tabLabel}>
+          <TeamOutlined aria-hidden="true" />
+          <span>
+            {t("trips.execution.driverAssignments", "Phân công tài xế")}
+          </span>
+        </span>
+      ),
       children:
-        activeTab === "drivers" ? <TripDriverAssignments tripId={tripId} /> : null,
+        activeTab === "drivers" ? (
+          <TripDriverAssignments tripId={tripId} />
+        ) : null,
     },
     {
       key: "details",
-      label: t("trips.execution.fullDetails", "Full Details"),
+      label: (
+        <span className={styles.tabLabel}>
+          <FileTextOutlined aria-hidden="true" />
+          <span>{t("trips.execution.fullDetails", "Chi tiết đầy đủ")}</span>
+        </span>
+      ),
       children: (
-        <Card>
-          <Descriptions bordered column={{ xs: 1, sm: 2 }}>
-            <Descriptions.Item label={t("trips.fields.number", "Number")}>
-              <TextField value={trip.number} />
-            </Descriptions.Item>
-            <Descriptions.Item label={t("trips.fields.name", "Name")}>
-              <TextField value={trip.name} />
-            </Descriptions.Item>
-            <Descriptions.Item label={t("trips.fields.status", "Status")}>
-              <StatusTag label={trip.status} tone={statusTone(trip.status)} />
-            </Descriptions.Item>
-            <Descriptions.Item label={t("trips.fields.truckNumber", "Truck")}>
-              <TextField value={trip.truckNumber || trip.truckId || "—"} />
-            </Descriptions.Item>
-            <Descriptions.Item
-              label={t("trips.fields.dispatchedAt", "Dispatched At")}
-            >
-              <TextField
-                value={
-                  trip.dispatchedAt
-                    ? formatDateTime(trip.dispatchedAt)
-                    : "—"
-                }
-              />
-            </Descriptions.Item>
-            <Descriptions.Item
-              label={t("trips.fields.completedAt", "Completed At")}
-            >
-              <Space size={4}>
-                <TextField
-                  value={
-                    trip.completedAt
-                      ? formatDateTime(trip.completedAt)
-                      : "—"
-                  }
+        <section className={styles.sectionCard}>
+          <div className={styles.sectionHeader}>
+            <div className={styles.sectionHeading}>
+              <h3 className={styles.sectionTitle}>
+                <FileTextOutlined
+                  className={styles.sectionTitleIcon}
+                  aria-hidden="true"
                 />
-                {completedAtInconsistent ? (
-                  <Tag color="warning">
-                    {t("trips.fields.inconsistent", "Không nhất quán")}
-                  </Tag>
-                ) : null}
-              </Space>
-            </Descriptions.Item>
-            <Descriptions.Item
-              label={t("trips.fields.cancelledAt", "Cancelled At")}
-            >
-              <TextField
-                value={
-                  trip.cancelledAt
-                    ? formatDateTime(trip.cancelledAt)
-                    : "—"
-                }
-              />
-            </Descriptions.Item>
-            <Descriptions.Item
-              label={t("trips.fields.createdAt", "Created At")}
-            >
-              <TextField
-                value={
-                  "—"
-                }
-              />
-            </Descriptions.Item>
-          </Descriptions>
-        </Card>
+                <span>
+                  {t("trips.execution.fullDetails", "Chi tiết đầy đủ")}
+                </span>
+              </h3>
+              <span className={styles.sectionDesc}>
+                {t("trips.detail.infoDesc", {
+                  defaultValue:
+                    "Định danh, phương tiện phụ trách và thông số quãng đường của chuyến",
+                })}
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.sectionBody}>
+            <div className={styles.fieldGrid}>
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.fields.number", "Số chuyến")}
+                </span>
+                <span className={`${styles.fieldValue} ${styles.monoText}`}>
+                  <TextField
+                    value={
+                      trip.number !== undefined && trip.number !== null
+                        ? `#${trip.number}`
+                        : "—"
+                    }
+                  />
+                </span>
+              </div>
+
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.fields.status", "Trạng thái")}
+                </span>
+                <span className={styles.fieldValue}>
+                  <StatusTag label={statusLabel} tone={statusTone(trip.status)} />
+                </span>
+              </div>
+
+              <div className={`${styles.fieldItem} ${styles.fieldItemFull}`}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.fields.name", "Tên chuyến")}
+                </span>
+                <span className={styles.fieldValue}>
+                  <TextField value={trip.name || "—"} />
+                </span>
+              </div>
+
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.fields.truckNumber", "Xe tải")}
+                </span>
+                <span className={styles.fieldValue}>
+                  <TextField
+                    value={
+                      trip.truckNumber ||
+                      trip.truckId ||
+                      t("trips.detail.unassignedTruck", "Chưa gán xe")
+                    }
+                  />
+                </span>
+              </div>
+
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.detail.totalDistance", "Tổng quãng đường")}
+                </span>
+                <span className={styles.fieldValue}>
+                  <span>{totalDistance.primary}</span>
+                  {totalDistance.kmHint ? (
+                    <span className={styles.kpiHint}>({totalDistance.kmHint})</span>
+                  ) : null}
+                </span>
+              </div>
+
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.mileage.plannedDistance", "Quãng đường dự kiến")}
+                </span>
+                <span className={styles.fieldValue}>
+                  <span>{plannedDistance.primary}</span>
+                  {plannedDistance.kmHint ? (
+                    <span className={styles.kpiHint}>({plannedDistance.kmHint})</span>
+                  ) : null}
+                </span>
+              </div>
+
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.mileage.actualDistance", "Quãng đường thực tế")}
+                </span>
+                <span className={styles.fieldValue}>
+                  <span>{actualDistance.primary}</span>
+                  {actualDistance.kmHint ? (
+                    <span className={styles.kpiHint}>({actualDistance.kmHint})</span>
+                  ) : null}
+                </span>
+              </div>
+
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.mileage.loadedMiles", "Quãng đường có tải")}
+                </span>
+                <span className={styles.fieldValue}>
+                  <span>{loadedDistance.primary}</span>
+                  {loadedDistance.kmHint ? (
+                    <span className={styles.kpiHint}>({loadedDistance.kmHint})</span>
+                  ) : null}
+                </span>
+              </div>
+
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.mileage.emptyMiles", "Chạy rỗng (Deadhead)")}
+                </span>
+                <span className={styles.fieldValue}>
+                  <span>{emptyDistance.primary}</span>
+                  {emptyDistance.kmHint ? (
+                    <span className={styles.kpiHint}>({emptyDistance.kmHint})</span>
+                  ) : null}
+                </span>
+              </div>
+
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.fields.dispatchedAt", "Thời điểm xuất bến")}
+                </span>
+                <span className={styles.fieldValue}>
+                  <TextField
+                    value={
+                      trip.dispatchedAt ? formatDateTime(trip.dispatchedAt) : "—"
+                    }
+                  />
+                </span>
+              </div>
+
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.fields.completedAt", "Thời điểm hoàn thành")}
+                </span>
+                <span className={styles.fieldValue}>
+                  <Space size={6}>
+                    <TextField
+                      value={
+                        trip.completedAt ? formatDateTime(trip.completedAt) : "—"
+                      }
+                    />
+                    {completedAtInconsistent ? (
+                      <Tag color="warning">
+                        {t("trips.fields.inconsistent", "Không nhất quán")}
+                      </Tag>
+                    ) : null}
+                  </Space>
+                </span>
+              </div>
+
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.fields.cancelledAt", "Thời điểm hủy")}
+                </span>
+                <span className={styles.fieldValue}>
+                  <TextField
+                    value={
+                      trip.cancelledAt ? formatDateTime(trip.cancelledAt) : "—"
+                    }
+                  />
+                </span>
+              </div>
+
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.fields.createdAt", "Thời điểm tạo")}
+                </span>
+                <span className={styles.fieldValue}>
+                  <TextField
+                    value={trip.createdAt ? formatDateTime(trip.createdAt) : "—"}
+                  />
+                </span>
+              </div>
+
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.detail.recordId", "Mã định danh (UUID)")}
+                </span>
+                <span className={`${styles.fieldValue} ${styles.monoText}`}>
+                  <span>{tripId}</span>
+                  <Tooltip
+                    title={
+                      copiedId
+                        ? t("trips.detail.copied", "Đã sao chép")
+                        : t("trips.detail.copyId", "Sao chép mã ID")
+                    }
+                  >
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={copiedId ? <CheckOutlined /> : <CopyOutlined />}
+                      onClick={handleCopyId}
+                      aria-label={t("trips.detail.copyId", "Sao chép mã ID")}
+                    />
+                  </Tooltip>
+                </span>
+              </div>
+
+              <div className={styles.fieldItem}>
+                <span className={styles.fieldLabel}>
+                  {t("trips.detail.version", "Phiên bản bản ghi")}
+                </span>
+                <span className={`${styles.fieldValue} ${styles.monoText}`}>
+                  {trip.version !== null && trip.version !== undefined
+                    ? `v${trip.version}`
+                    : "—"}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
       ),
     },
   ];
 
   return (
-    <div className="shipment-detail-show-wrapper">
-      <TripDetailHeader trip={trip} />
-
-      <div className="tms-row" style={{ marginBottom: 16 }}>
-        <TmsContextBar
-          active="tripShow"
-          buildUrl={tms.buildUrl}
-          context={{
-            ...tms,
-            shipmentId: tms.shipmentId ?? undefined,
-            truckId: trip.truckId ?? null,
-            tripId: tripId || null,
-          }}
-          testIdPrefix="trip-show-context"
-          tripLabel={trip.name || (trip.number != null ? `#${trip.number}` : null)}
-          truckLabel={trip.truckNumber ?? null}
+    <main className={styles.page}>
+      <div className={styles.container}>
+        <TripDetailHeader
+          trip={trip}
+          canEdit={canEdit}
+          isRefreshing={queryResult.isFetching}
+          onRefresh={() => void queryResult.refetch()}
+          onNavigate={(path) => navigate(path)}
         />
+
+        <div className={styles.contextBarWrap}>
+          <TmsContextBar
+            active="tripShow"
+            buildUrl={tms.buildUrl}
+            context={{
+              ...tms,
+              shipmentId: tms.shipmentId ?? undefined,
+              truckId: trip.truckId ?? null,
+              tripId: tripId || null,
+            }}
+            testIdPrefix="trip-show-context"
+            tripLabel={formatTripTitle(
+              trip,
+              t("resources.trips", { defaultValue: "Chuyến đi" }),
+            )}
+            truckLabel={trip.truckNumber ?? null}
+          />
+        </div>
+
+        {completedAtInconsistent ? (
+          <Alert
+            type="warning"
+            showIcon
+            message="Dữ liệu không nhất quán: chuyến chưa hoàn tất nhưng đã có thời điểm hoàn tất. Vui lòng liên hệ quản trị viên."
+          />
+        ) : null}
+
+        <Show
+          breadcrumb={null}
+          goBack={null}
+          headerButtons={null}
+          isLoading={queryResult.isLoading}
+          title={null}
+          wrapperProps={{ style: { background: "transparent", padding: 0 } }}
+          contentProps={{ style: { background: "transparent", padding: 0 } }}
+          data-testid="trip-show-page"
+        >
+          <Tabs
+            activeKey={activeTab}
+            className={styles.tabsWrap}
+            onChange={setActiveTab}
+            items={tabItems}
+            data-testid="trip-execution-tabs"
+          />
+        </Show>
       </div>
-
-      {completedAtInconsistent ? (
-        <Alert
-          style={{ marginBottom: 16 }}
-          type="warning"
-          showIcon
-          message="Dữ liệu không nhất quán: chuyến chưa hoàn tất nhưng đã có thời điểm hoàn tất. Vui lòng liên hệ quản trị viên."
-        />
-      ) : null}
-
-      <Show
-        breadcrumb={null}
-        goBack={null}
-        headerButtons={null}
-        isLoading={queryResult.isLoading}
-        title={null}
-        data-testid="trip-show-page"
-      >
-        <Tabs
-          activeKey={activeTab}
-          className="shipment-tabs-modern"
-          onChange={setActiveTab}
-          items={tabItems}
-          data-testid="trip-execution-tabs"
-        />
-      </Show>
-    </div>
+    </main>
   );
 };

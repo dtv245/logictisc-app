@@ -56,6 +56,28 @@ describe("verified handoff requests on the frontend transport", () => {
     expect(request.url).not.toContain("/api/api/");
   });
 
+  it("preserves additive load cargo fields weightLbs and volumeCuft through dataProvider", async () => {
+    const observed: InternalAxiosRequestConfig[] = [];
+    const { provider } = wire((config) => {
+      observed.push(config);
+      return envelope({ id: "load-with-cargo" });
+    });
+    const baseLoad = example("Create Load").body!;
+    const payload = buildResourceMutation("loads", {
+      ...baseLoad,
+      weightLbs: 1200,
+      volumeCuft: 450,
+    });
+
+    await provider.create({ resource: "loads", variables: payload });
+
+    expect(observed).toHaveLength(1);
+    expect(JSON.parse(observed[0]!.data)).toMatchObject({
+      weightLbs: 1200,
+      volumeCuft: 450,
+    });
+  });
+
   it("keeps the example provenance and all 20 operations independently traceable", () => {
     expect(handoffExampleProvenance.scope).toBe("SCHEMA_EXAMPLES_ONLY_NOT_LIVE_COMMANDS");
     expect(handoffExamples).toHaveLength(20);

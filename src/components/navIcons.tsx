@@ -104,6 +104,7 @@ export const TerminalsNavIcon = createIcon(Warehouse);
 export const TrucksNavIcon = createIcon(Truck);
 export const DriversNavIcon = createIcon(IdCard);
 export const DriverExpiringNavIcon = createIcon(CalendarClock);
+export const DriverAttendanceNavIcon = createIcon(Clock);
 export const MyDriverProfileNavIcon = createIcon(CircleUser);
 export const MaintenanceNavIcon = createIcon(Wrench);
 export const HosEldNavIcon = createIcon(Clock);

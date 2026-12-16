@@ -6,6 +6,7 @@ import {
 } from "@/api/mapbox/mapbox.api";
 import {
   VEHICLE_SIGNAL_LOSS_THRESHOLD_MINUTES,
+  anchorRouteToStops,
   buildMapboxRouteCacheKey,
   computeDispatchMapBounds,
   extractLoadStopInfo,
@@ -218,6 +219,22 @@ describe("mapbox pure utilities (MAP-001..006)", () => {
         east: 106.85,
         north: 10.95,
       });
+    });
+
+    it("anchors route endpoints directly onto exact pickup A and delivery B coordinates", () => {
+      const anchored = anchorRouteToStops(
+        [
+          [106.661, 10.763],
+          [108.2, 16.05],
+          [105.835, 21.028],
+        ],
+        { lat: 10.762622, lng: 106.660172 },
+        { lat: 21.0278, lng: 105.8342 },
+      );
+
+      expect(anchored[0]).toEqual([106.660172, 10.762622]);
+      expect(anchored[anchored.length - 1]).toEqual([105.8342, 21.0278]);
+      expect(anchored).toHaveLength(5);
     });
   });
 

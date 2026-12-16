@@ -2,6 +2,49 @@ import type { Map as MapboxMap } from "mapbox-gl";
 import { act, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const markerInstances: Array<{
+  element: HTMLElement;
+  lngLat: [number, number];
+  map: unknown;
+  remove: ReturnType<typeof vi.fn>;
+  setLngLat: (coords: [number, number]) => unknown;
+  addTo: (map: unknown) => unknown;
+  getElement: () => HTMLElement;
+}> = [];
+
+vi.mock("mapbox-gl", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("mapbox-gl")>();
+  class MockMarker {
+    element: HTMLElement;
+    lngLat: [number, number] = [0, 0];
+    map: unknown = null;
+    remove = vi.fn();
+    constructor(options: { element: HTMLElement }) {
+      this.element = options.element;
+      markerInstances.push(this);
+    }
+    setLngLat(lngLat: [number, number]) {
+      this.lngLat = lngLat;
+      return this;
+    }
+    addTo(map: unknown) {
+      this.map = map;
+      return this;
+    }
+    getElement() {
+      return this.element;
+    }
+  }
+  return {
+    ...actual,
+    default: {
+      ...actual,
+      Marker: MockMarker,
+    },
+    Marker: MockMarker,
+  };
+});
+
 import { MapContext } from "./MapContext";
 import { VehicleLayer } from "./VehicleLayer";
 import { buildVehicleFeatureCollection } from "./vehicleLayer.utils";
@@ -46,6 +89,7 @@ function createMockMap() {
       if (handlers.get(key) === handler) handlers.delete(key);
     },
     getCanvas: () => ({ style: { cursor: "" } }),
+    getContainer: () => document.createElement("div"),
     easeTo: vi.fn(),
     setStyleUnavailable: (value: boolean) => { styleUnavailable = value; },
   };
@@ -53,6 +97,7 @@ function createMockMap() {
 }
 
 beforeEach(() => {
+  markerInstances.length = 0;
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => ({
     clearRect: vi.fn(),
     beginPath: vi.fn(),
@@ -155,5 +200,39 @@ describe("VehicleLayer", () => {
 
     mock.setStyleUnavailable(true);
     expect(() => view.unmount()).not.toThrow();
+  });
+
+  it("renders a focus callout marker when a vehicle is selected and cleans it up on unmount", () => {
+    const mock = createMockMap();
+    const vehicles = [
+      createVehicle("truck-1", 106.7, 10.8),
+      createVehicle("truck-2", 105.8, 21.0),
+    ];
+
+    const view = render(
+      <MapContext.Provider value={mock.map as unknown as MapboxMap}>
+        <VehicleLayer vehicles={vehicles} selectedId="truck-1" />
+      </MapContext.Provider>,
+    );
+
+    expect(markerInstances).toHaveLength(1);
+    const marker = markerInstances[0];
+    expect(marker.lngLat).toEqual([106.7, 10.8]);
+    expect(marker.element.className).toContain("map-vehicle-focus-marker");
+    expect(marker.element.textContent).toContain("truck-1");
+    expect(marker.element.textContent).toContain("Vị trí xe");
+
+    // Khi chuyển sang xe khác
+    view.rerender(
+      <MapContext.Provider value={mock.map as unknown as MapboxMap}>
+        <VehicleLayer vehicles={vehicles} selectedId="truck-2" />
+      </MapContext.Provider>,
+    );
+    expect(marker.lngLat).toEqual([105.8, 21.0]);
+    expect(marker.element.textContent).toContain("truck-2");
+
+    // Khi unmount
+    view.unmount();
+    expect(marker.remove).toHaveBeenCalled();
   });
 });

@@ -7,6 +7,7 @@ import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
 import { driverProfileSections, type DriverProfileSectionDefinition } from "@/components/drivers/profile/driverProfileSections";
 import { DriverProfileSection } from "@/components/drivers/profile/DriverProfileSection";
+import { DriverSelfAttendancePanel } from "@/components/drivers/attendance/DriverSelfAttendancePanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ErrorStates";
 import { formatDateOnly } from "@/formatters/dateTime";
@@ -189,5 +190,10 @@ export function DriverSelfProfilePage() {
   const currentUser = useCurrentUser();
   if (currentUser.isLoading) return <Spin aria-label={t("asyncState.loading")} />;
   if (!isRole(currentUser.data?.roles, ["DRIVER"])) return <ForbiddenState />;
-  return <DriverProfileWorkspace mode="self" roles={currentUser.data?.roles} />;
+  return (
+    <Space direction="vertical" size="large" style={{ width: "100%" }}>
+      <DriverSelfAttendancePanel />
+      <DriverProfileWorkspace mode="self" roles={currentUser.data?.roles} />
+    </Space>
+  );
 }

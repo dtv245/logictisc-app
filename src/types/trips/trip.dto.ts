@@ -7,12 +7,17 @@ export type TripStopType = "pickup" | "delivery" | "break" | "terminal";
 
 /** Flat TripView projection from the verified handoff; UI presentation does not add wire fields. */
 export interface TripResponse {
+  actualDistanceMiles?: number | null;
   cancelledAt?: string | null;
   completedAt?: string | null;
+  createdAt?: string | null;
   dispatchedAt?: string | null;
+  emptyMiles?: number | null;
   id: string;
+  loadedMiles?: number | null;
   name: string;
   number: number;
+  plannedDistanceMiles?: number | null;
   status: string;
   totalDistance: number;
   truckId?: string | null;

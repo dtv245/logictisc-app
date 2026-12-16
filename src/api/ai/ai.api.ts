@@ -136,6 +136,7 @@ interface BackendLoadStatusView {
 interface BackendDecision {
   decisionId?: string;
   id?: string;
+  loadId?: string;
   rank?: number | null;
   truckId?: string;
   truckNumber?: string | null;
@@ -160,6 +161,7 @@ const mapBackendDecision = (raw: BackendDecision): AiDispatchCandidate => {
   return {
     id: decisionId,
     decisionId,
+    loadId: raw.loadId ? String(raw.loadId) : undefined,
     rank: mapOptionalNumber(raw.rank),
     truckId: String(raw.truckId ?? ""),
     truckNumber: String(raw.truckNumber ?? raw.truckId ?? ""),

@@ -173,7 +173,7 @@ describe("DocumentDropboxView", () => {
     });
   });
 
-  it("opens file inspector drawer when a document card is clicked", async () => {
+  it("opens file inspector drawer from a document card's details action", async () => {
     const listRequest = createListProvider();
     const custom = vi.fn(async () => undefined);
 
@@ -183,8 +183,10 @@ describe("DocumentDropboxView", () => {
       initialEntries: ["/documents?pageSize=10&current=1"],
     });
 
-    const docCard = await screen.findByText("Bill_of_Lading_1001.pdf");
-    fireEvent.click(docCard);
+    const docCard = (await screen.findByText("Bill_of_Lading_1001.pdf")).closest(".ant-card");
+    expect(docCard).not.toBeNull();
+    fireEvent.click(within(docCard as HTMLElement).getByRole("button", { name: "More document actions" }));
+    fireEvent.click(await screen.findByText("View Details"));
 
     // Verify Drawer title and full metadata
     expect(await screen.findByText("Document Details")).toBeInTheDocument();

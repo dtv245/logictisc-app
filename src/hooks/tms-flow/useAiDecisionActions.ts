@@ -105,7 +105,7 @@ export function useAiDecisionActions() {
       const current = currentSuggestions.find((item) => item.decisionId === decisionId);
       if (
         !current ||
-        current.status.toUpperCase() !== "PENDING" ||
+        current.status.toLowerCase() !== "suggested" ||
         !sameSuggestion(current, suggestion)
       ) {
         queryClient.setQueryData(tmsKeys.pending(tenant?.tenantKey), currentSuggestions);

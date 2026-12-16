@@ -23,17 +23,31 @@ export function assessSuggestionScore(
 }
 
 export function assessSuggestionConfidence(
-  confidence?: string | null,
+  confidence?: string | number | null,
 ): SuggestionAssessmentLevel {
-  switch (confidence?.trim().toUpperCase()) {
+  if (confidence == null) return "unknown";
+  if (typeof confidence === "number") {
+    if (confidence >= 0.8) return "verySuitable";
+    if (confidence >= 0.6) return "suitable";
+    return "consider";
+  }
+  const str = String(confidence).trim().toUpperCase();
+  switch (str) {
     case "HIGH":
       return "verySuitable";
     case "MEDIUM":
       return "suitable";
     case "LOW":
       return "consider";
-    default:
+    default: {
+      const num = Number(str);
+      if (Number.isFinite(num)) {
+        if (num >= 0.8) return "verySuitable";
+        if (num >= 0.6) return "suitable";
+        return "consider";
+      }
       return "unknown";
+    }
   }
 }
 

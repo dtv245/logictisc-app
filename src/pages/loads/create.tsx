@@ -6,9 +6,10 @@
 import { Create, useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { Button, Space } from "antd";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { prepareCreateLoadValues } from "@/api/loads/geocode.api";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import { routes } from "@constants/routes";
@@ -22,6 +23,8 @@ export const LoadCreate = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const intentRef = useRef<CreateIntent>("list");
+  const isSubmittingRef = useRef(false);
+  const [isPreparing, setIsPreparing] = useState(false);
 
   const { form, formProps, saveButtonProps } = useForm<
     BaseRecord,
@@ -61,7 +64,11 @@ export const LoadCreate = () => {
     },
   });
 
+  const isBusy = Boolean(saveButtonProps.loading) || isPreparing;
+  const effectiveSaveButtonProps = { ...saveButtonProps, loading: isBusy };
+
   const submitWithIntent = (intent: CreateIntent) => {
+    if (isBusy || isSubmittingRef.current) return;
     intentRef.current = intent;
     form.submit();
   };
@@ -71,32 +78,32 @@ export const LoadCreate = () => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "s") return;
       event.preventDefault();
-      if (saveButtonProps.loading) return;
+      if (isBusy || isSubmittingRef.current) return;
       intentRef.current = "list";
       form.submit();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [form, saveButtonProps.loading]);
+  }, [form, isBusy]);
 
   return (
     <Create
       breadcrumb={false}
       footerButtons={() => null}
-      saveButtonProps={saveButtonProps}
+      saveButtonProps={effectiveSaveButtonProps}
       title="Tạo đơn hàng mới"
     >
       <LoadForm
         footerActions={
           <Space>
             <Button
-              disabled={Boolean(saveButtonProps.loading)}
+              disabled={isBusy}
               onClick={() => submitWithIntent("continue")}
             >
               Lưu & tạo tiếp
             </Button>
             <Button
-              disabled={Boolean(saveButtonProps.loading)}
+              disabled={isBusy}
               onClick={() => submitWithIntent("dispatch")}
             >
               Lưu & điều xe
@@ -104,14 +111,23 @@ export const LoadCreate = () => {
           </Space>
         }
         form={form}
-        saveButtonProps={saveButtonProps}
+        saveButtonProps={effectiveSaveButtonProps}
         onCancel={() => navigate(routes.resources.loads.list)}
         onFinishFailed={() => {
           intentRef.current = "list";
         }}
-        onFinish={(values) =>
-          formProps.onFinish?.(buildResourceMutation("loads", values))
-        }
+        onFinish={async (values) => {
+          if (isSubmittingRef.current) return;
+          isSubmittingRef.current = true;
+          setIsPreparing(true);
+          try {
+            const sanitized = await prepareCreateLoadValues(values);
+            await formProps.onFinish?.(buildResourceMutation("loads", sanitized));
+          } finally {
+            isSubmittingRef.current = false;
+            setIsPreparing(false);
+          }
+        }}
       />
     </Create>
   );

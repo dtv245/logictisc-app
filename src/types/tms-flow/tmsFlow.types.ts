@@ -115,6 +115,7 @@ export interface TmsAiSuggestionMetric {
 /** Pending AI dispatch decision as returned by `/api/ai/dispatch/pending`. */
 export interface TmsAiSuggestion {
   decisionId: string;
+  loadId?: string;
   rank?: number | null;
   truckId: string;
   tripId?: string | null;

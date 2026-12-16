@@ -1,27 +1,38 @@
 import {
   Anchor,
+  Button,
   Col,
   Collapse,
+  Flex,
   Form,
   type FormInstance,
   type FormItemProps,
   type FormProps,
   Input,
   InputNumber,
+  type InputNumberProps,
   Row,
   Select,
   Space,
   Switch,
+  Tag,
   type ButtonProps,
 } from "antd";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { EntityPicker } from "@/components/EntityPicker";
+import { AddressCoordinateAutofill } from "@/components/loads/AddressCoordinateAutofill";
+import { LoadRoutePricingPanel } from "@/components/loads/LoadRoutePricingPanel";
 import { CustomerQuickCreateLink } from "@/features/customers/components/CustomerQuickCreateLink";
 import { CustomerRouteSuggestion } from "@/features/loads/components/CustomerRouteSuggestion";
 import { LoadSummaryPanel } from "@/features/loads/components/LoadSummaryPanel";
 import { TerminalAddressAutofill } from "@/features/loads/components/TerminalAddressAutofill";
 import { TerminalSelect } from "@/features/terminals/components/TerminalSelect";
+import {
+  formatEstimatedDistance,
+  METERS_PER_MILE,
+  resolvePricingCurrency,
+} from "@/utils/loadPricing";
 import { validateDeliveryAfterPickup } from "@/utils/loadSchedule";
 import { AddressFields } from "@/forms/AddressFields";
 import { FormFooterBar } from "@/forms/FormFooterBar";
@@ -50,12 +61,20 @@ const LOAD_STATUS_OPTIONS = [
   { label: "Đã hủy (Cancelled)", value: "cancelled" },
 ];
 
-const LOAD_TYPE_OPTIONS = [
-  { label: "Tiêu chuẩn (Standard)", value: "STANDARD" },
-  { label: "Hỏa tốc (Expedited)", value: "EXPEDITED" },
-  { label: "Hàng lạnh (Reefer)", value: "REEFER" },
-  { label: "Xe sàn phẳng (Flatbed)", value: "FLATBED" },
-];
+/**
+ * Bọc `InputNumber` trong `Space.Compact` nhưng vẫn chuyển tiếp đầy đủ props
+ * (`value`, `onChange`, `onBlur`, `id`…) từ `Form.Item` trực tiếp xuống `InputNumber`.
+ */
+const UnitInputNumber = ({
+  unit,
+  style,
+  ...props
+}: InputNumberProps & { unit: string }) => (
+  <Space.Compact style={{ width: "100%" }}>
+    <InputNumber {...props} style={{ width: "100%", ...style }} />
+    <span className="ant-input-group-addon">{unit}</span>
+  </Space.Compact>
+);
 
 /**
  * LoadForm — Form quản lý thông tin đơn hàng (~40 trường) tuân thủ bộ quy tắc:
@@ -80,8 +99,18 @@ export const LoadForm = ({
   const { t } = useTranslation();
   const isHazmat = Form.useWatch("isHazmat", form);
   const loadNumber = Form.useWatch("number", form);
+  const distanceValue = Form.useWatch("distance", form);
+  const rawCurrency = Form.useWatch("deliveryCostCurrency", form);
+  const deliveryCostCurrency = resolvePricingCurrency(rawCurrency);
   const [customerPickerKey, setCustomerPickerKey] = useState(0);
+  const [manualPricingOverride, setManualPricingOverride] = useState(false);
   const isStandaloneCreate = !isEdit && !isModal;
+
+  const numericDistanceMiles = Number(distanceValue);
+  const distanceKmExtra =
+    Number.isFinite(numericDistanceMiles) && numericDistanceMiles > 0
+      ? `≈ ${formatEstimatedDistance(Math.round(numericDistanceMiles * METERS_PER_MILE))} (tự điền theo tuyến đường)`
+      : "Tự động điền khi nhập 2 địa chỉ lấy/giao hàng";
 
   const deliveryDateRules: FormItemProps["rules"] = [
     {
@@ -232,15 +261,6 @@ export const LoadForm = ({
               </Col>
               <Col xs={24} md={12}>
                 <Form.Item
-                  label="Loại đơn hàng"
-                  name="type"
-                  rules={[{ required: true, message: "Vui lòng chọn loại đơn" }]}
-                >
-                  <Select options={LOAD_TYPE_OPTIONS} placeholder="Chọn loại đơn hàng" />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item
                   label="Trạng thái đơn hàng"
                   name="status"
                   rules={[{ required: true, message: "Vui lòng chọn trạng thái" }]}
@@ -295,6 +315,11 @@ export const LoadForm = ({
               form={form}
               terminalField="originTerminalId"
             />
+            <AddressCoordinateAutofill
+              addressPrefix="originAddress"
+              coordinatePrefix="originLocation"
+              form={form}
+            />
           </FormSection>
 
           {/* Section 3: Điểm giao hàng */}
@@ -333,6 +358,11 @@ export const LoadForm = ({
               coordinatePrefix="destinationLocation"
               form={form}
               terminalField="destinationTerminalId"
+            />
+            <AddressCoordinateAutofill
+              addressPrefix="destinationAddress"
+              coordinatePrefix="destinationLocation"
+              form={form}
             />
           </FormSection>
 
@@ -386,15 +416,12 @@ export const LoadForm = ({
                   ]}
                   extra="Để trống nếu chưa xác định"
                 >
-                  <Space.Compact style={{ width: "100%" }}>
-                    <InputNumber
-                      min={0.01}
-                      precision={2}
-                      style={{ width: "100%" }}
-                      placeholder="Tùy chọn"
-                    />
-                    <span className="ant-input-group-addon">lbs</span>
-                  </Space.Compact>
+                  <UnitInputNumber
+                    unit="lbs"
+                    min={0.01}
+                    precision={2}
+                    placeholder="Tùy chọn"
+                  />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
@@ -406,15 +433,12 @@ export const LoadForm = ({
                   ]}
                   extra="Để trống nếu chưa xác định"
                 >
-                  <Space.Compact style={{ width: "100%" }}>
-                    <InputNumber
-                      min={0.01}
-                      precision={2}
-                      style={{ width: "100%" }}
-                      placeholder="Tùy chọn"
-                    />
-                    <span className="ant-input-group-addon">ft³</span>
-                  </Space.Compact>
+                  <UnitInputNumber
+                    unit="ft³"
+                    min={0.01}
+                    precision={2}
+                    placeholder="Tùy chọn"
+                  />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
@@ -433,44 +457,87 @@ export const LoadForm = ({
           <FormSection
             id="charges-assignment"
             title="Cước phí & phân công"
-            description="Chi phí vận chuyển, cự ly và điều phối xe / tài xế ban đầu"
+            description="Cự ly và giá cước tự động tính từ 2 địa chỉ & gói dịch vụ; chỉ mở sửa tay khi cần thỏa thuận riêng"
           >
+            <LoadRoutePricingPanel
+              form={form}
+              isEdit={isEdit}
+              manualOverride={manualPricingOverride}
+              onToggleManualOverride={setManualPricingOverride}
+            />
             <Row gutter={[24, 0]}>
               <Col xs={24} sm={12} md={8}>
                 <Form.Item
-                  label="Cước phí vận chuyển"
+                  label={
+                    <Flex align="center" gap={6}>
+                      <span>Cước phí vận chuyển</span>
+                      <Tag color={manualPricingOverride ? "orange" : "blue"} style={{ marginInlineEnd: 0 }}>
+                        {manualPricingOverride ? "Nhập tay" : "Tự động tính"}
+                      </Tag>
+                    </Flex>
+                  }
                   name="deliveryCostAmount"
                   rules={[{ required: true, message: "Vui lòng nhập cước phí" }]}
+                  extra={
+                    manualPricingOverride ? (
+                      <Button
+                        size="small"
+                        style={{ padding: 0, height: "auto" }}
+                        type="link"
+                        onClick={() => setManualPricingOverride(false)}
+                      >
+                        Quay lại tự động tính từ tuyến đường
+                      </Button>
+                    ) : (
+                      <span>
+                        Tự động tính theo tuyến đường & gói dịch vụ.{" "}
+                        <Button
+                          size="small"
+                          style={{ padding: 0, height: "auto" }}
+                          type="link"
+                          onClick={() => setManualPricingOverride(true)}
+                        >
+                          Sửa tay
+                        </Button>
+                      </span>
+                    )
+                  }
                 >
-                  <Space.Compact style={{ width: "100%" }}>
-                    <InputNumber
-                      min={0}
-                      precision={2}
-                      style={{ width: "100%" }}
-                      placeholder="0.00"
-                    />
-                    <span className="ant-input-group-addon">USD</span>
-                  </Space.Compact>
+                  <UnitInputNumber
+                    unit={deliveryCostCurrency}
+                    min={0}
+                    precision={deliveryCostCurrency === "VND" ? 0 : 2}
+                    placeholder="0.00"
+                    readOnly={!manualPricingOverride}
+                    style={!manualPricingOverride ? { backgroundColor: "#f5f7fa" } : undefined}
+                  />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12} md={8}>
                 <Form.Item
-                  label="Cự ly vận chuyển"
+                  label={
+                    <Flex align="center" gap={6}>
+                      <span>Cự ly vận chuyển</span>
+                      <Tag color={manualPricingOverride ? "orange" : "blue"} style={{ marginInlineEnd: 0 }}>
+                        {manualPricingOverride ? "Nhập tay" : "Tự động tính"}
+                      </Tag>
+                    </Flex>
+                  }
                   name="distance"
                   rules={[
                     { required: true, message: "Vui lòng nhập khoảng cách" },
                     { type: "number", min: 0.1, message: "Khoảng cách phải lớn hơn 0" },
                   ]}
+                  extra={distanceKmExtra}
                 >
-                  <Space.Compact style={{ width: "100%" }}>
-                    <InputNumber
-                      min={0}
-                      precision={1}
-                      style={{ width: "100%" }}
-                      placeholder="0.0"
-                    />
-                    <span className="ant-input-group-addon">mi</span>
-                  </Space.Compact>
+                  <UnitInputNumber
+                    unit="mi"
+                    min={0}
+                    precision={1}
+                    placeholder="0.0"
+                    readOnly={!manualPricingOverride}
+                    style={!manualPricingOverride ? { backgroundColor: "#f5f7fa" } : undefined}
+                  />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12} md={8}>

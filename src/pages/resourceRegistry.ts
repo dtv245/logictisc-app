@@ -8,6 +8,7 @@ import type { TFunction } from "i18next";
 
 import { isLegacyDraftInvoice } from "@/features/invoices/utils/invoiceMutability";
 import { getResourceCapabilities } from "@/components/resources/resourceCapabilities";
+import { extendResourceMutationContract } from "@/components/resources/resourceMutation";
 import { resourceMutationContracts } from "@/types/handoff.generated";
 import type { ApiResourceDefinition } from "@/types/dataProvider.types";
 import {
@@ -24,7 +25,7 @@ const driverMutationContract = {
 
 export const foundationApiResources = {
   customers: {
-    mutationContract: resourceMutationContracts.customers,
+    mutationContract: extendResourceMutationContract("customers", resourceMutationContracts.customers),
     collectionPath: "/api/customers",
     allowedFilterFields: ["search", "status"],
     allowedSortFields: ["name", "email", "status"],
@@ -42,7 +43,7 @@ export const foundationApiResources = {
     allowedSortFields: ["number", "type", "status", "licensePlate"],
   },
   loads: {
-    mutationContract: resourceMutationContracts.loads,
+    mutationContract: extendResourceMutationContract("loads", resourceMutationContracts.loads),
     collectionPath: "/api/loads",
     allowedFilterFields: [
       "search",

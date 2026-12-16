@@ -1,8 +1,7 @@
-import { PlusOutlined, UserOutlined } from "@ant-design/icons";
+import { PlusOutlined, TeamOutlined, UserOutlined } from "@ant-design/icons";
 import {
   Alert,
   Button,
-  Card,
   DatePicker,
   Form,
   Input,
@@ -19,14 +18,18 @@ import type { ColumnsType } from "antd/es/table";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { StatusTag } from "@/components/StatusTag";
 import { formatDateTime } from "@/formatters/dateTime";
-import { formatDistance } from "@/utils/distance";
 import type {
   AssignDriverPayload,
   TripDriverAssignment,
 } from "@/types/trips/trips.types";
+import { formatDistance } from "@/utils/distance";
+
 import { TRIP_ASSIGNMENT_TYPES } from "../api/tripExecution.api";
 import { useTripDriverAssignments } from "../hooks/useTripDriverAssignments";
+import { getAssignmentRoleLabel } from "../utils/tripDisplay";
+import styles from "./redesign/TripShowPage.module.css";
 
 export interface TripDriverAssignmentsProps {
   tripId: string;
@@ -35,7 +38,8 @@ export interface TripDriverAssignmentsProps {
 export const TripDriverAssignments = ({
   tripId,
 }: TripDriverAssignmentsProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.startsWith("en") ? "en-US" : "vi-VN";
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form] = Form.useForm<AssignDriverPayload>();
 
@@ -70,7 +74,9 @@ export const TripDriverAssignments = ({
         assignmentType: values.assignmentType || "PRIMARY",
         plannedMiles: values.plannedMiles,
         effectiveFrom: values.effectiveFrom
-          ? (values.effectiveFrom as unknown as { toISOString: () => string }).toISOString()
+          ? (
+              values.effectiveFrom as unknown as { toISOString: () => string }
+            ).toISOString()
           : undefined,
       };
 
@@ -85,70 +91,91 @@ export const TripDriverAssignments = ({
 
   const columns: ColumnsType<TripDriverAssignment> = [
     {
-      title: t("trips.driverAssignments.driver", "Driver"),
+      title: t("trips.driverAssignments.driver", "Tài xế"),
       dataIndex: "driverName",
       key: "driverName",
       render: (name: string, record: TripDriverAssignment) => (
         <Space>
-          <UserOutlined />
+          <UserOutlined style={{ color: "#64748b" }} />
           <Typography.Text strong>{name || record.driverId}</Typography.Text>
         </Space>
       ),
     },
     {
-      title: t("trips.driverAssignments.role", "Assignment Role"),
+      title: t("trips.driverAssignments.role", "Vai trò phân công"),
       dataIndex: "assignmentType",
       key: "assignmentType",
       render: (role: string) => {
-        const isPrimary = role === "PRIMARY";
-        return <Tag color={isPrimary ? "blue" : "purple"}>{role}</Tag>;
+        const isPrimary = (role || "").toUpperCase() === "PRIMARY";
+        return (
+          <Tag color={isPrimary ? "blue" : "purple"} style={{ marginInlineEnd: 0 }}>
+            {getAssignmentRoleLabel(role, t)}
+          </Tag>
+        );
       },
     },
     {
-      title: t("trips.driverAssignments.status", "Status"),
+      title: t("trips.driverAssignments.status", "Trạng thái"),
       dataIndex: "isActive",
       key: "isActive",
       render: (isActive: boolean) => (
-        <Tag color={isActive ? "success" : "default"}>
-          {isActive
-            ? t("trips.driverAssignments.active", "Active")
-            : t("trips.driverAssignments.closed", "Ended")}
-        </Tag>
+        <StatusTag
+          label={
+            isActive
+              ? t("trips.driverAssignments.active", "Đang hiệu lực")
+              : t("trips.driverAssignments.closed", "Đã kết thúc")
+          }
+          tone={isActive ? "success" : "neutral"}
+        />
       ),
     },
     {
-      title: t("trips.driverAssignments.effectiveFrom", "Effective From"),
+      title: t("trips.driverAssignments.effectiveFrom", "Hiệu lực từ"),
       dataIndex: "effectiveFrom",
       key: "effectiveFrom",
-      render: (val: string) => formatDateTime(val),
+      render: (val: string) => (
+        <span style={{ fontVariantNumeric: "tabular-nums" }}>
+          {formatDateTime(val)}
+        </span>
+      ),
     },
     {
-      title: t("trips.driverAssignments.effectiveTo", "Effective To"),
+      title: t("trips.driverAssignments.effectiveTo", "Hiệu lực đến"),
       dataIndex: "effectiveTo",
       key: "effectiveTo",
       render: (val?: string | null) =>
         val ? (
-          formatDateTime(val)
+          <span style={{ fontVariantNumeric: "tabular-nums" }}>
+            {formatDateTime(val)}
+          </span>
         ) : (
           <Typography.Text type="secondary">—</Typography.Text>
         ),
     },
     {
-      title: t("trips.driverAssignments.plannedMiles", "Planned Miles"),
+      title: t("trips.driverAssignments.plannedMiles", "Dặm dự kiến"),
       dataIndex: "plannedMiles",
       key: "plannedMiles",
-      render: (miles?: number | null) =>
-        formatDistance(miles, "mi"),
+      align: "right",
+      render: (miles?: number | null) => (
+        <span style={{ fontVariantNumeric: "tabular-nums" }}>
+          {formatDistance(miles, "mi", { locale })}
+        </span>
+      ),
     },
     {
-      title: t("trips.driverAssignments.actualMiles", "Actual Miles"),
+      title: t("trips.driverAssignments.actualMiles", "Dặm thực tế"),
       dataIndex: "actualMiles",
       key: "actualMiles",
-      render: (miles?: number | null) =>
-        formatDistance(miles, "mi"),
+      align: "right",
+      render: (miles?: number | null) => (
+        <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 600 }}>
+          {formatDistance(miles, "mi", { locale })}
+        </span>
+      ),
     },
     {
-      title: t("columns.actions", "Actions"),
+      title: t("columns.actions", "Thao tác"),
       key: "actions",
       render: (_, record: TripDriverAssignment) => {
         if (!record.isActive) {
@@ -159,10 +186,10 @@ export const TripDriverAssignments = ({
           <Popconfirm
             title={t(
               "trips.driverAssignments.unassignConfirm",
-              "Are you sure you want to unassign this driver?",
+              "Bạn có chắc muốn hủy phân công tài xế này khỏi chuyến?",
             )}
-            okText={t("trips.driverAssignments.unassign", "Unassign")}
-            cancelText={t("actions.cancel", "Cancel")}
+            okText={t("trips.driverAssignments.unassign", "Hủy phân công")}
+            cancelText={t("actions.cancel", "Hủy")}
             okButtonProps={{ danger: true, loading: isSubmitting }}
             onConfirm={() => void unassignDriver(record.id)}
           >
@@ -172,7 +199,7 @@ export const TripDriverAssignments = ({
               disabled={isSubmitting}
               data-testid={`unassign-btn-${record.id}`}
             >
-              {t("trips.driverAssignments.unassign", "Unassign")}
+              {t("trips.driverAssignments.unassign", "Hủy phân công")}
             </Button>
           </Popconfirm>
         );
@@ -181,44 +208,64 @@ export const TripDriverAssignments = ({
   ];
 
   return (
-    <Card
-      title={t("trips.driverAssignments.title", "Driver Assignments")}
-      extra={
+    <section
+      className={styles.sectionCard}
+      data-testid="trip-driver-assignments-card"
+    >
+      <div className={styles.sectionHeader}>
+        <div className={styles.sectionHeading}>
+          <h3 className={styles.sectionTitle}>
+            <TeamOutlined className={styles.sectionTitleIcon} aria-hidden="true" />
+            <span>{t("trips.driverAssignments.title", "Phân công tài xế")}</span>
+          </h3>
+          <span className={styles.sectionDesc}>
+            {t("trips.driverAssignments.subtitle", {
+              defaultValue:
+                "Lịch sử phân công tài xế chính, tài xế phụ và quãng đường ghi nhận theo chuyến",
+            })}
+          </span>
+        </div>
+
         <Button
           type="primary"
           icon={<PlusOutlined />}
           onClick={handleOpenModal}
           data-testid="assign-driver-btn"
         >
-          {t("trips.driverAssignments.assignDriver", "Assign Driver")}
+          {t("trips.driverAssignments.assignDriver", "Phân công tài xế")}
         </Button>
-      }
-      data-testid="trip-driver-assignments-card"
-    >
-      {isError && (
-        <Alert
-          type="error"
-          message={t(
-            "trips.driverAssignments.loadFailed",
-            "Failed to load driver assignments",
-          )}
-          description={error?.message}
-          showIcon
-          style={{ marginBottom: 16 }}
-        />
-      )}
+      </div>
 
-      <Table<TripDriverAssignment>
-        dataSource={drivers}
-        columns={columns}
-        rowKey="id"
-        loading={isLoading}
-        pagination={false}
-        data-testid="driver-assignments-table"
-      />
+      <div className={styles.sectionBody}>
+        {isError ? (
+          <Alert
+            type="error"
+            message={t(
+              "trips.driverAssignments.loadFailed",
+              "Không thể tải danh sách phân công tài xế",
+            )}
+            description={error?.message}
+            showIcon
+            style={{ marginBottom: 16 }}
+          />
+        ) : null}
+
+        <Table<TripDriverAssignment>
+          dataSource={drivers}
+          columns={columns}
+          rowKey="id"
+          loading={isLoading}
+          pagination={false}
+          scroll={{ x: "max-content" }}
+          data-testid="driver-assignments-table"
+        />
+      </div>
 
       <Modal
-        title={t("trips.driverAssignments.assignModalTitle", "Assign Driver to Trip")}
+        title={t(
+          "trips.driverAssignments.assignModalTitle",
+          "Phân công tài xế cho chuyến đi",
+        )}
         open={isModalOpen}
         onCancel={handleCloseModal}
         onOk={handleAssignSubmit}
@@ -233,13 +280,13 @@ export const TripDriverAssignments = ({
         >
           <Form.Item
             name="driverId"
-            label={t("trips.driverAssignments.driverId", "Driver UUID")}
+            label={t("trips.driverAssignments.driverId", "Mã tài xế (UUID)")}
             rules={[
               {
                 required: true,
                 message: t(
                   "trips.driverAssignments.driverRequired",
-                  "Driver ID is required",
+                  "Vui lòng nhập mã tài xế",
                 ),
               },
             ]}
@@ -247,7 +294,7 @@ export const TripDriverAssignments = ({
             <Input
               placeholder={t(
                 "trips.driverAssignments.driverIdPlaceholder",
-                "Enter driver ID (UUID)",
+                "Nhập mã UUID tài xế",
               )}
               data-testid="driver-id-input"
             />
@@ -255,13 +302,13 @@ export const TripDriverAssignments = ({
 
           <Form.Item
             name="assignmentType"
-            label={t("trips.driverAssignments.assignmentType", "Assignment Type")}
+            label={t("trips.driverAssignments.assignmentType", "Loại phân công")}
             rules={[{ required: true }]}
           >
             <Select data-testid="assignment-type-select">
               {TRIP_ASSIGNMENT_TYPES.map((type) => (
                 <Select.Option key={type} value={type}>
-                  {type}
+                  {getAssignmentRoleLabel(type, t)}
                 </Select.Option>
               ))}
             </Select>
@@ -269,27 +316,30 @@ export const TripDriverAssignments = ({
 
           <Form.Item
             name="effectiveFrom"
-            label={t("trips.driverAssignments.effectiveFrom", "Effective From")}
+            label={t("trips.driverAssignments.effectiveFrom", "Hiệu lực từ")}
           >
             <DatePicker
               showTime
               style={{ width: "100%" }}
-              placeholder={t("trips.driverAssignments.nowDefault", "Default: Now")}
+              placeholder={t(
+                "trips.driverAssignments.nowDefault",
+                "Mặc định: Hiện tại",
+              )}
             />
           </Form.Item>
 
           <Form.Item
             name="plannedMiles"
-            label={t("trips.driverAssignments.plannedMiles", "Planned Miles")}
+            label={t("trips.driverAssignments.plannedMiles", "Dặm dự kiến")}
           >
             <InputNumber
               style={{ width: "100%" }}
               min={0}
-              placeholder="e.g. 450"
+              placeholder="VD: 450"
             />
           </Form.Item>
         </Form>
       </Modal>
-    </Card>
+    </section>
   );
 };

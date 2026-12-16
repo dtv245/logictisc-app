@@ -173,9 +173,11 @@ describe("queue selectors", () => {
   it("filters terminal loads and searches number, customer and lane", () => {
     const open = makeView({ id: "a", number: 1, customerName: "Acme" });
     const delivered = makeView({ id: "b", status: "delivered" });
-    const views = [open, delivered];
+    const cancelled = makeView({ id: "c", status: "cancelled" });
+    const views = [open, delivered, cancelled];
 
-    expect(selectTmsQueue(views, "all", "", new Set())).toEqual([open]);
+    expect(selectTmsQueue(views, "all", "", new Set())).toEqual([open, delivered]);
+    expect(selectTmsQueue(views, "unassigned", "", new Set())).toEqual([open]);
     expect(matchesTmsQuery(open, "acme")).toBe(true);
     expect(matchesTmsQuery(open, "hai phong")).toBe(true);
     expect(matchesTmsQuery(open, "1")).toBe(true);

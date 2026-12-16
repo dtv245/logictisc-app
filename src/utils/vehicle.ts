@@ -9,18 +9,47 @@ import type { VehicleStatusMeta } from "@/types/trucks/vehicle.types";
 
 const LBS_PER_KG = 0.453592;
 
-export const getVehicleImage = (type: string): string =>
-  VEHICLE_IMAGES[type] ?? DEFAULT_VEHICLE_IMAGE;
+const EXTRA_VEHICLE_IMAGES: Record<string, string> = {
+  SEMI_TRUCK: "/assets/vehicles/tractor-head.webp",
+  FLATBED: "/assets/vehicles/flatbed-truck.webp",
+  TANKER: "/assets/vehicles/default.webp",
+  REEFER: "/assets/vehicles/box-truck.webp",
+};
 
-export const getVehicleTypeLabel = (type: string): string =>
-  VEHICLE_TYPE_LABELS[type] ?? type;
+const EXTRA_VEHICLE_TYPE_LABELS: Record<string, string> = {
+  SEMI_TRUCK: "Xe đầu kéo",
+  FLATBED: "Xe sàn phẳng",
+  TANKER: "Xe bồn",
+  REEFER: "Xe đông lạnh",
+};
 
-export const getVehicleStatusMeta = (status: string): VehicleStatusMeta =>
-  VEHICLE_STATUS_META[status] ?? {
-    label: status,
-    tagColor: "default",
-    dotColor: "#98A2B3",
-  };
+const EXTRA_VEHICLE_STATUS_META: Record<string, VehicleStatusMeta> = {
+  IN_USE: { label: "Đang vận hành", tagColor: "processing", dotColor: "#1677FF" },
+  OUT_OF_SERVICE: { label: "Ngừng hoạt động", tagColor: "default", dotColor: "#98A2B3" },
+};
+
+export const getVehicleImage = (type: string): string => {
+  const normalized = type.trim().toUpperCase();
+  return VEHICLE_IMAGES[type] ?? VEHICLE_IMAGES[normalized] ?? EXTRA_VEHICLE_IMAGES[normalized] ?? DEFAULT_VEHICLE_IMAGE;
+};
+
+export const getVehicleTypeLabel = (type: string): string => {
+  const normalized = type.trim().toUpperCase();
+  return VEHICLE_TYPE_LABELS[type] ?? VEHICLE_TYPE_LABELS[normalized] ?? EXTRA_VEHICLE_TYPE_LABELS[normalized] ?? type;
+};
+
+export const getVehicleStatusMeta = (status: string): VehicleStatusMeta => {
+  const normalized = status.trim().toUpperCase();
+  return (
+    VEHICLE_STATUS_META[status] ??
+    VEHICLE_STATUS_META[normalized] ??
+    EXTRA_VEHICLE_STATUS_META[normalized] ?? {
+      label: status,
+      tagColor: "default",
+      dotColor: "#98A2B3",
+    }
+  );
+};
 
 export const formatNumberVN = (value: number): string =>
   new Intl.NumberFormat("vi-VN").format(value);

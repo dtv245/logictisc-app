@@ -29,7 +29,8 @@ export function joinTmsApprovals(
   );
 
   return suggestions.map((suggestion) => {
-    const load = loadByDecision.get(suggestion.decisionId);
+    const load = (suggestion.loadId ? loadById.get(suggestion.loadId) : undefined)
+      ?? loadByDecision.get(suggestion.decisionId);
     const truck = truckById.get(suggestion.truckId);
     const aiStatus = statusByDecisionId.get(suggestion.decisionId);
     return {
@@ -46,14 +47,19 @@ export const findApprovalForLoad = (
   approvals: readonly TmsApproval[],
   loadId: string | undefined,
 ): TmsApproval | undefined =>
-  loadId ? approvals.find((approval) => approval.load?.id === loadId) : undefined;
+  loadId
+    ? approvals.find(
+        (approval) =>
+          approval.load?.id === loadId || approval.suggestion.loadId === loadId,
+      )
+    : undefined;
 
 export const approvalLoadIds = (
   approvals: readonly TmsApproval[],
 ): Set<string> =>
   new Set(
     approvals
-      .map((approval) => approval.load?.id)
+      .map((approval) => approval.load?.id ?? approval.suggestion.loadId)
       .filter((id): id is string => Boolean(id)),
   );
 

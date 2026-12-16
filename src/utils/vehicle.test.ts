@@ -11,16 +11,24 @@ import {
   formatLocation,
   getVehicleImage,
   getVehicleStatusMeta,
+  getVehicleTypeLabel,
   normalizeVi,
 } from "@/utils/vehicle";
 
 describe("vehicle display helpers", () => {
   it("keeps SEMI mapped to the tractor head image and falls back for unknown types", () => {
     expect(getVehicleImage("SEMI")).toBe(VEHICLE_IMAGES.SEMI);
+    expect(getVehicleImage("SEMI_TRUCK")).toBe("/assets/vehicles/tractor-head.webp");
     expect(getVehicleImage("NEW_TYPE")).toBe(DEFAULT_VEHICLE_IMAGE);
+    expect(getVehicleTypeLabel("SEMI_TRUCK")).toBe("Xe đầu kéo");
+    expect(getVehicleTypeLabel("FLATBED")).toBe("Xe sàn phẳng");
   });
 
-  it("shows an unknown status unchanged with a neutral tag", () => {
+  it("maps lowercase backend truck statuses to Vietnamese labels and keeps unknown statuses unchanged", () => {
+    expect(getVehicleStatusMeta("in_use").label).toBe("Đang vận hành");
+    expect(getVehicleStatusMeta("available").label).toBe("Sẵn sàng");
+    expect(getVehicleStatusMeta("maintenance").label).toBe("Bảo trì");
+    expect(getVehicleStatusMeta("out_of_service").label).toBe("Ngừng hoạt động");
     expect(getVehicleStatusMeta("PENDING")).toEqual({
       label: "PENDING",
       tagColor: "default",

@@ -66,6 +66,7 @@ import { CommandPalette } from "./CommandPalette/CommandPalette";
 import {
   CustomersNavIcon,
   DocumentsNavIcon,
+  DriverAttendanceNavIcon,
   DriverExpiringNavIcon,
   DriversNavIcon,
   ExecutiveNavIcon,
@@ -321,6 +322,13 @@ const OTHER_RAIL_ZONE: NavZoneGroup = {
       labelKey: "navigation.items.drivers",
       route: routes.resources.drivers.list,
       resource: "drivers",
+    },
+    {
+      icon: <DriverAttendanceNavIcon size={18} />,
+      key: "app:driver-attendance",
+      labelKey: "navigation.items.driver-attendance",
+      route: driverProfileRoutes.attendance,
+      permission: { resource: "drivers", action: "ATTENDANCE_VIEW" },
     },
     {
       icon: <TerminalsNavIcon size={18} />,

@@ -145,6 +145,33 @@ describe("TMS API", () => {
     await expect(fetchPendingSuggestions()).resolves.toEqual([]);
   });
 
+  it("reads every pending decision page so older suggestions remain actionable", async () => {
+    axiosMock.get
+      .mockResolvedValueOnce({
+        data: {
+          data: [{ decisionId: "newer" }],
+          meta: { pagination: { page: 0, hasNext: true } },
+        },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          data: [{ decisionId: "older" }],
+          meta: { pagination: { page: 1, hasNext: false } },
+        },
+      });
+
+    await expect(fetchPendingSuggestions()).resolves.toEqual([
+      { decisionId: "newer" },
+      { decisionId: "older" },
+    ]);
+    expect(axiosMock.get).toHaveBeenCalledTimes(2);
+    expect(axiosMock.get).toHaveBeenNthCalledWith(
+      2,
+      tmsEndpoints.pendingSuggestions,
+      expect.objectContaining({ params: { page: 1, size: 100 } }),
+    );
+  });
+
   it("sends trimmed approval notes and a rejection reason", async () => {
     axiosMock.post.mockResolvedValue({ data: { data: { decisionId: "d1" } } });
 

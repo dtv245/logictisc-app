@@ -195,4 +195,23 @@ describe("ResourceFormFields — Truck Sections & Conditional Logic", () => {
       focus: true,
     });
   });
+
+  it("chuyển tiếp giá trị số cho InputNumber có đơn vị (vehicleCapacity)", async () => {
+    let formRef: FormInstance | undefined;
+    render(
+      <TruckFormHarness
+        onFormReady={(form) => {
+          formRef = form;
+        }}
+      />,
+    );
+
+    const capacityInput = screen.getByRole("spinbutton", { name: /Tải trọng|vehicleCapacity/i });
+    fireEvent.change(capacityInput, { target: { value: "15000" } });
+    fireEvent.blur(capacityInput);
+
+    await expect(formRef!.validateFields(["vehicleCapacity"])).resolves.toEqual({
+      vehicleCapacity: 15000,
+    });
+  });
 });

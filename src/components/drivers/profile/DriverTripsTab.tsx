@@ -5,17 +5,14 @@
  * minh là `trucks.main_driver_id / secondary_driver_id` → `GET /api/trips?truckId=`.
  * Vì vậy tab hiển thị chuyến của xe mà tài xế đang phụ trách, và nói rõ giới
  * hạn đó — không suy ra lịch sử phân công chuyến không có nguồn.
- *
- * Danh sách xe tải được lấy tối đa 100 dòng (đủ cho đội xe hiện tại); nếu đội
- * xe lớn hơn, tab sẽ không tìm thấy xe ngoài trang đầu — đây là giới hạn đọc
- * được ghi chú, không phải dữ liệu giả.
  */
 
-import { Alert, Empty, Space, Table, Tag, Typography } from "antd";
+import { CarOutlined } from "@ant-design/icons";
+import { Alert, Button, Empty, Table } from "antd";
 import { useList } from "@refinedev/core";
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnsType } from "antd/es/table";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { findTruckForDriver } from "@/api/tms-flow/tmsFlow.api";
 import { StatusTag } from "@/components/StatusTag";
@@ -23,10 +20,12 @@ import { statusTone } from "@/components/statusTone";
 import { routes } from "@/constants/routes";
 import { formatDateTime } from "@/formatters/dateTime";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import styles from "@/pages/drivers/DriverDetailPage.module.css";
 import type { ApiError } from "@/types/api.types";
 import type { Trip } from "@/types/trips/trip.types";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
 import { formatDistance } from "@/utils/distance";
+import { formatTripStatusLabel } from "@/utils/drivers/driverDetailFormatters";
 
 export interface DriverTripsTabProps {
   driverId: string;
@@ -34,10 +33,8 @@ export interface DriverTripsTabProps {
 
 export function DriverTripsTab({ driverId }: DriverTripsTabProps) {
   const { tenant } = useCurrentTenant();
+  const navigate = useNavigate();
 
-  // The trucks collection has no driver filter, so resolve the assignment by
-  // scanning pages (bounded, early-exit) instead of fetching exactly 100 rows
-  // and silently missing a driver outside the first page.
   const trucksQuery = useQuery<TruckResponse | null, Error>({
     queryKey: ["driver-assigned-truck", tenant?.tenantKey, driverId],
     queryFn: () => findTruckForDriver(driverId),
@@ -117,7 +114,7 @@ export function DriverTripsTab({ driverId }: DriverTripsTabProps) {
       dataIndex: "status",
       key: "status",
       render: (value: string) => (
-        <StatusTag label={value || "—"} tone={statusTone(value)} />
+        <StatusTag label={formatTripStatusLabel(value)} tone={statusTone(value)} />
       ),
     },
     {
@@ -146,18 +143,32 @@ export function DriverTripsTab({ driverId }: DriverTripsTabProps) {
     },
   ];
 
+  const truckShowUrl = routes.resources.trucks.show.replace(
+    ":id",
+    encodeURIComponent(assignedTruck.id),
+  );
+
   return (
-    <Space direction="vertical" size="middle" style={{ width: "100%" }}>
-      <Space wrap>
-        <Tag color="cyan">
-          🚛 Xe phụ trách: {assignedTruck.number}
-          {assignedTruck.licensePlate ? ` · ${assignedTruck.licensePlate}` : ""}
-        </Tag>
-        <Typography.Text type="secondary">
-          Hiển thị chuyến gắn với xe phụ trách; lịch sử phân công tài xế theo
-          chuyến chưa có API riêng.
-        </Typography.Text>
-      </Space>
+    <div className={styles.tabStack}>
+      <div className={styles.assignedTruckBanner}>
+        <div className={styles.assignedTruckMeta}>
+          <span className={styles.assignedTruckTitle}>
+            <CarOutlined />
+            <span>
+              Xe phụ trách: {assignedTruck.number}
+              {assignedTruck.licensePlate ? ` · ${assignedTruck.licensePlate}` : ""}
+            </span>
+          </span>
+          <span className={styles.assignedTruckNote}>
+            Hiển thị chuyến gắn với xe phụ trách; lịch sử phân công tài xế theo
+            chuyến chưa có API riêng.
+          </span>
+        </div>
+
+        <Button onClick={() => navigate(truckShowUrl)} size="small">
+          Xem hồ sơ xe
+        </Button>
+      </div>
 
       {trips.length === 0 ? (
         <Empty description="Chưa có chuyến nào gắn với xe phụ trách của tài xế." />
@@ -172,6 +183,6 @@ export function DriverTripsTab({ driverId }: DriverTripsTabProps) {
           size="small"
         />
       )}
-    </Space>
+    </div>
   );
 }

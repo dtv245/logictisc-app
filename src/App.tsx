@@ -12,7 +12,8 @@ import { App as AntdApp, theme as antdTheme } from "antd";
 import type { i18n } from "i18next";
 import { useMemo } from "react";
 import { I18nextProvider, useTranslation } from "react-i18next";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { CustomerLandingPage } from "@/pages/customer/CustomerLandingPage";
 
 import { AntdLocaleProvider } from "./components/AntdLocaleProvider";
 import {
@@ -122,13 +123,24 @@ export function App({
     <I18nextProvider i18n={i18n}>
       <ThemeProvider>
         <AntdApp>
-          <AppBootstrap
-            {...(loadConfig ? { loadConfig } : {})}
-            {...(probeApiHealth ? { probeApiHealth } : {})}
-            renderReady={(state) => (
-              <RuntimeApplication state={state} />
-            )}
-          />
+          <BrowserRouter
+            basename={import.meta.env.BASE_URL}
+            future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
+          >
+            <Routes>
+              <Route path="/customer/*" element={<CustomerLandingPage />} />
+              <Route
+                path="*"
+                element={
+                  <AppBootstrap
+                    {...(loadConfig ? { loadConfig } : {})}
+                    {...(probeApiHealth ? { probeApiHealth } : {})}
+                    renderReady={(state) => <RuntimeApplication state={state} />}
+                  />
+                }
+              />
+            </Routes>
+          </BrowserRouter>
         </AntdApp>
       </ThemeProvider>
     </I18nextProvider>
@@ -238,14 +250,7 @@ export function RuntimeApplication({
   );
 
   return (
-    <BrowserRouter
-      basename={import.meta.env.BASE_URL}
-      future={{
-        v7_relativeSplatPath: true,
-        v7_startTransition: true,
-      }}
-    >
-      <Refine
+    <Refine
         accessControlProvider={runtime.accessControlProvider}
         authProvider={runtime.authProvider}
         dataProvider={runtime.dataProvider}
@@ -280,6 +285,5 @@ export function RuntimeApplication({
           resourcePageRoutes={foundationResourcePageRoutes}
         />
       </Refine>
-    </BrowserRouter>
   );
 }

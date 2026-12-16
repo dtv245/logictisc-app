@@ -1,4 +1,4 @@
-import type { GeoJSONSource, MapLayerMouseEvent, Map as MapboxMap } from "mapbox-gl";
+import mapboxgl, { type GeoJSONSource, type MapLayerMouseEvent, type Map as MapboxMap } from "mapbox-gl";
 import { useEffect, useRef } from "react";
 
 import { VEHICLE_CLUSTER_THRESHOLD } from "@/utils/tms-flow/mapbox";
@@ -6,6 +6,7 @@ import { VEHICLE_CLUSTER_THRESHOLD } from "@/utils/tms-flow/mapbox";
 import { useMap } from "./MapContext";
 import {
   isMapStyleReady,
+  safelyGetLayer,
   safelyGetSource,
   safelyRemoveImage,
   safelyRemoveLayer,
@@ -22,7 +23,9 @@ import type {
 const VEHICLE_SOURCE_ID = "vehicles";
 const CLUSTER_LAYER_ID = "vehicle-clusters";
 const CLUSTER_COUNT_LAYER_ID = "vehicle-cluster-count";
+const HALO_LAYER_ID = "vehicle-selected-halo";
 const ICON_LAYER_ID = "vehicle-icons";
+const LABEL_LAYER_ID = "vehicle-labels";
 const MODEL_LAYER_ID = "vehicle-models";
 const MOVING_ICON_ID = "vehicle-truck-moving";
 const IDLE_ICON_ID = "vehicle-truck-idle";
@@ -48,31 +51,53 @@ function createTruckIcon(state: VehicleLayerStatus): ImageData {
     throw new Error("Canvas 2D is unavailable");
   }
 
-  const color = state === "moving" ? "#079669" : state === "idle" ? "#64748b" : "#2563eb";
+  const primaryColor = state === "moving" ? "#059669" : state === "idle" ? "#475569" : "#2563eb";
   context.clearRect(0, 0, size, size);
-  context.lineWidth = 3;
+
+  // 1. Viền ngoài màu trắng cực dày tương phản cao trên mọi nền map
+  context.lineWidth = 4;
   context.strokeStyle = "#ffffff";
-  context.fillStyle = color;
+  context.fillStyle = "#ffffff";
   context.beginPath();
-  context.moveTo(22, 5);
-  context.lineTo(42, 5);
-  context.lineTo(48, 14);
-  context.lineTo(48, 56);
-  context.lineTo(16, 56);
-  context.lineTo(16, 14);
+  context.moveTo(18, 4);
+  context.lineTo(46, 4);
+  context.lineTo(52, 14);
+  context.lineTo(52, 58);
+  context.lineTo(12, 58);
+  context.lineTo(12, 14);
   context.closePath();
   context.fill();
   context.stroke();
-  context.fillStyle = "#e2e8f0";
-  context.fillRect(20, 10, 24, 17);
-  context.strokeStyle = color;
+
+  // 2. Thân xe chính (màu theo trạng thái)
+  context.fillStyle = primaryColor;
   context.lineWidth = 2;
-  context.strokeRect(20, 10, 24, 17);
+  context.strokeStyle = "#ffffff";
+  context.beginPath();
+  context.moveTo(20, 6);
+  context.lineTo(44, 6);
+  context.lineTo(48, 15);
+  context.lineTo(48, 56);
+  context.lineTo(16, 56);
+  context.lineTo(16, 15);
+  context.closePath();
+  context.fill();
+  context.stroke();
+
+  // 3. Kính chắn gió cabin
+  context.fillStyle = "#e0f2fe";
+  context.fillRect(20, 11, 24, 15);
+  context.strokeStyle = primaryColor;
+  context.lineWidth = 2;
+  context.strokeRect(20, 11, 24, 15);
+
+  // 4. 4 Bánh xe đen viền rõ ràng
   context.fillStyle = "#0f172a";
-  context.fillRect(18, 32, 5, 9);
-  context.fillRect(41, 32, 5, 9);
-  context.fillRect(18, 48, 5, 7);
-  context.fillRect(41, 48, 5, 7);
+  context.fillRect(8, 16, 6, 11);
+  context.fillRect(50, 16, 6, 11);
+  context.fillRect(8, 42, 6, 12);
+  context.fillRect(50, 42, 6, 12);
+
   return context.getImageData(0, 0, size, size);
 }
 
@@ -113,18 +138,48 @@ function createVehicleLayer(map: MapboxMap, vehicles: VehicleLayerItem[], select
   }
 
   if (!map.getLayer(CLUSTER_COUNT_LAYER_ID)) {
+    try {
+      map.addLayer({
+        id: CLUSTER_COUNT_LAYER_ID,
+        type: "symbol",
+        source: VEHICLE_SOURCE_ID,
+        filter: ["has", "point_count"],
+        ...standardSlot,
+        layout: {
+          "text-field": ["get", "point_count_abbreviated"],
+          "text-font": ["DIN Offc Pro Medium", "Arial Unicode MS Bold"],
+          "text-size": 12,
+        },
+        paint: { "text-color": "#ffffff" },
+      });
+    } catch {
+      // Font fallback or layer add failure
+    }
+  }
+
+  if (!map.getLayer(HALO_LAYER_ID)) {
     map.addLayer({
-      id: CLUSTER_COUNT_LAYER_ID,
-      type: "symbol",
+      id: HALO_LAYER_ID,
+      type: "circle",
       source: VEHICLE_SOURCE_ID,
-      filter: ["has", "point_count"],
+      filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "selected"], true]],
       ...standardSlot,
-      layout: {
-        "text-field": ["get", "point_count_abbreviated"],
-        "text-font": ["DIN Offc Pro Medium", "Arial Unicode MS Bold"],
-        "text-size": 12,
+      paint: {
+        "circle-radius": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          3, 16,
+          8, 24,
+          13, 34,
+          16, 44,
+        ],
+        "circle-color": "#3b82f6",
+        "circle-opacity": 0.28,
+        "circle-stroke-width": 3,
+        "circle-stroke-color": "#1d4ed8",
+        "circle-stroke-opacity": 0.9,
       },
-      paint: { "text-color": "#ffffff" },
     });
   }
 
@@ -150,11 +205,39 @@ function createVehicleLayer(map: MapboxMap, vehicles: VehicleLayerItem[], select
         "icon-allow-overlap": true,
         "icon-size": [
           "*",
-          ["interpolate", ["linear"], ["zoom"], 3, 0.38, 10, 0.65, 15.5, 0.88],
-          ["case", ["get", "selected"], 1.32, 1],
+          ["interpolate", ["linear"], ["zoom"], 3, 0.48, 10, 0.78, 15.5, 1.05],
+          ["case", ["get", "selected"], 1.45, 1],
         ],
       },
     });
+  }
+
+  if (!map.getLayer(LABEL_LAYER_ID)) {
+    try {
+      map.addLayer({
+        id: LABEL_LAYER_ID,
+        type: "symbol",
+        source: VEHICLE_SOURCE_ID,
+        filter: ["!", ["has", "point_count"]],
+        ...standardSlot,
+        layout: {
+          "text-field": ["get", "label"],
+          "text-font": ["DIN Offc Pro Medium", "Arial Unicode MS Bold"],
+          "text-size": ["case", ["get", "selected"], 13, 11],
+          "text-offset": [0, 1.9],
+          "text-anchor": "top",
+          "text-allow-overlap": ["case", ["get", "selected"], true, false],
+          "text-ignore-placement": ["case", ["get", "selected"], true, false],
+        },
+        paint: {
+          "text-color": ["case", ["get", "selected"], "#1d4ed8", "#1e293b"],
+          "text-halo-color": "#ffffff",
+          "text-halo-width": 3,
+        },
+      });
+    } catch {
+      // Font fallback or layer add failure
+    }
   }
 
   const source = map.getSource(VEHICLE_SOURCE_ID) as GeoJSONSource | undefined;
@@ -200,6 +283,19 @@ async function enable3dLayer(map: MapboxMap, signal: AbortSignal) {
   }
 }
 
+function escapeHtml(str: string): string {
+  return str.replace(/[&<>"']/g, (m) => {
+    switch (m) {
+      case "&": return "&amp;";
+      case "<": return "&lt;";
+      case ">": return "&gt;";
+      case '"': return "&quot;";
+      case "'": return "&#039;";
+      default: return m;
+    }
+  });
+}
+
 function getFeatureCollectionPositions(collection: VehicleFeatureCollection) {
   return new Map(
     collection.features.map((feature) => [feature.id, {
@@ -216,6 +312,7 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
   const onSelectRef = useRef(onSelect);
   const positionsRef = useRef(new Map<string, VehiclePosition>());
   const frameRef = useRef<number | null>(null);
+  const focusMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const clickHandlersRef = useRef<{
     cluster: (event: MapLayerMouseEvent) => void;
     vehicle: (event: MapLayerMouseEvent) => void;
@@ -244,7 +341,7 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
     };
 
     const install = () => {
-      if (disposed || !isMapStyleReady(map)) return;
+      if (disposed || !map.getStyle()) return;
       cancelAnimation();
       try {
         createVehicleLayer(map, vehiclesRef.current, selectedIdRef.current);
@@ -318,14 +415,24 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
     };
 
     map.on("style.load", install);
-    if (map.isStyleLoaded()) install();
+    map.on("load", install);
+    if (map.getStyle()) install();
 
     return () => {
       disposed = true;
       install3dController?.abort();
       cancelAnimation();
+      if (focusMarkerRef.current) {
+        try {
+          focusMarkerRef.current.remove();
+        } catch {
+          // Ignore removal failures
+        }
+        focusMarkerRef.current = null;
+      }
       try {
         map.off("style.load", install);
+        map.off("load", install);
       } catch {
         // The map may already be disposing after a WebGL context loss.
       }
@@ -342,7 +449,7 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
           // Ignore listener removal failures during map teardown.
         }
       }
-      [MODEL_LAYER_ID, ICON_LAYER_ID, CLUSTER_COUNT_LAYER_ID, CLUSTER_LAYER_ID]
+      [MODEL_LAYER_ID, LABEL_LAYER_ID, ICON_LAYER_ID, HALO_LAYER_ID, CLUSTER_COUNT_LAYER_ID, CLUSTER_LAYER_ID]
         .forEach((id) => safelyRemoveLayer(map, id));
       safelyRemoveSource(map, VEHICLE_SOURCE_ID);
       [MOVING_ICON_ID, IDLE_ICON_ID, UNKNOWN_ICON_ID].forEach((id) => safelyRemoveImage(map, id));
@@ -352,14 +459,66 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
   }, [map]);
 
   useEffect(() => {
-    if (!isMapStyleReady(map)) return;
+    if (!map.getStyle()) return;
     let source: GeoJSONSource | undefined;
     try {
       source = safelyGetSource<GeoJSONSource>(map, VEHICLE_SOURCE_ID);
+      const iconLayer = safelyGetLayer(map, ICON_LAYER_ID);
+      if (!source || !iconLayer) {
+        createVehicleLayer(map, vehicles, selectedId);
+        positionsRef.current = getFeatureCollectionPositions(
+          buildVehicleFeatureCollection(vehicles, selectedId),
+        );
+        source = safelyGetSource<GeoJSONSource>(map, VEHICLE_SOURCE_ID);
+      }
     } catch {
       return;
     }
     if (!source) return;
+
+    // Hiển thị marker trực quan ghim thẳng vào vị trí xe đang chọn
+    try {
+      const selectedVehicle = vehicles.find((v) => v.id === selectedId);
+      const hasCoords = selectedVehicle && typeof selectedVehicle.lng === "number" && typeof selectedVehicle.lat === "number" && (selectedVehicle.lng !== 0 || selectedVehicle.lat !== 0);
+      const mapContainer = typeof (map as unknown as { getContainer?: () => unknown }).getContainer === "function";
+
+      if (hasCoords && mapContainer && typeof mapboxgl?.Marker === "function") {
+        if (!focusMarkerRef.current) {
+          const el = document.createElement("div");
+          el.className = "map-vehicle-focus-marker";
+          el.setAttribute("data-testid", "vehicle-focus-marker");
+          el.innerHTML = `
+            <div class="map-vehicle-focus-marker__radar" aria-hidden="true"></div>
+            <div class="map-vehicle-focus-marker__dot" aria-hidden="true"></div>
+            <div class="map-vehicle-focus-marker__callout">
+              <div class="map-vehicle-focus-marker__bubble">
+                <span class="map-vehicle-focus-marker__icon" aria-hidden="true">🚛</span>
+                <span class="map-vehicle-focus-marker__tag">Vị trí xe</span>
+                <span class="map-vehicle-focus-marker__label">${escapeHtml(selectedVehicle.label || selectedVehicle.id)}</span>
+              </div>
+              <div class="map-vehicle-focus-marker__pointer" aria-hidden="true"></div>
+            </div>
+          `;
+          // Neo đúng tâm [lng, lat] tại chấm GPS (không cộng offset -22px gây lệch vị trí xe)
+          const marker = new mapboxgl.Marker({
+            element: el,
+            anchor: "center",
+          })
+            .setLngLat([selectedVehicle.lng, selectedVehicle.lat])
+            .addTo(map);
+          focusMarkerRef.current = marker;
+        } else {
+          focusMarkerRef.current.setLngLat([selectedVehicle.lng, selectedVehicle.lat]);
+          const labelEl = focusMarkerRef.current.getElement().querySelector(".map-vehicle-focus-marker__label");
+          if (labelEl) labelEl.textContent = selectedVehicle.label || selectedVehicle.id;
+        }
+      } else if (focusMarkerRef.current) {
+        focusMarkerRef.current.remove();
+        focusMarkerRef.current = null;
+      }
+    } catch {
+      // Bỏ qua nếu môi trường test không có đầy đủ DOM marker API
+    }
 
     if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
     const targetCollection = buildVehicleFeatureCollection(vehicles, selectedId);
@@ -387,10 +546,19 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
       const interpolated = new Map<string, VehiclePosition>();
       targetPositions.forEach((target, id) => {
         const start = startPositions.get(id) ?? target;
+        const currentLng = start.lng + (target.lng - start.lng) * easedProgress;
+        const currentLat = start.lat + (target.lat - start.lat) * easedProgress;
         interpolated.set(id, {
-          lng: start.lng + (target.lng - start.lng) * easedProgress,
-          lat: start.lat + (target.lat - start.lat) * easedProgress,
+          lng: currentLng,
+          lat: currentLat,
         });
+        if (id === selectedId && focusMarkerRef.current) {
+          try {
+            focusMarkerRef.current.setLngLat([currentLng, currentLat]);
+          } catch {
+            // Ignore marker animation sync failure
+          }
+        }
       });
       try {
         if (!isMapStyleReady(map)) {
