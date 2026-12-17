@@ -3,8 +3,8 @@ import { Alert, Button, Card, Col, Row, Segmented, Space, Switch, Typography } f
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/PageHeader";
-import { AiConfigModal } from "@/features/ai-dispatch/components/AiConfigModal";
-import { useAiSettings } from "@/features/ai-dispatch/hooks/aiConfigStorage";
+import { AiConfigModal } from "@/components/ai-dispatch/AiConfigModal";
+import { useAiSettings } from "@/hooks/ai-dispatch/aiConfigStorage";
 
 const THEME_STORAGE_KEY = "logistics_theme";
 const LANGUAGE_STORAGE_KEY = "logistics_language";
