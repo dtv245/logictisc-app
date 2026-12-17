@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { ShipmentHeroCard } from "@/features/loads/components/redesign/ShipmentHeroCard";
-import { ShipmentLoadPlanCard } from "@/features/loads/components/redesign/ShipmentLoadPlanCard";
-import { ShipmentDocumentsCard } from "@/features/loads/components/redesign/ShipmentDocumentsCard";
-import { ShipmentAgentCard } from "@/features/loads/components/redesign/ShipmentAgentCard";
-import { ShipmentDetailView } from "@/features/loads/components/redesign/ShipmentDetailView";
+import { ShipmentHeroCard } from "@/components/loads/redesign/ShipmentHeroCard";
+import { ShipmentLoadPlanCard } from "@/components/loads/redesign/ShipmentLoadPlanCard";
+import { ShipmentDocumentsCard } from "@/components/loads/redesign/ShipmentDocumentsCard";
+import { ShipmentAgentCard } from "@/components/loads/redesign/ShipmentAgentCard";
+import { ShipmentDetailView } from "@/components/loads/redesign/ShipmentDetailView";
 import type { Load } from "@/types/loads/load.types";
 
 vi.mock("@refinedev/core", () => ({

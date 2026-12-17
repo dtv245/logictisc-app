@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import { Form } from "antd";
-import { LoadForm } from "@/features/loads/components/LoadForm";
+import { LoadForm } from "@/components/loads/LoadForm";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false } },

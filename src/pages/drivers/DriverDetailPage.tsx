@@ -25,7 +25,7 @@ import { DriverHosTab } from "@/components/drivers/profile/DriverHosTab";
 import { DriverTripsTab } from "@/components/drivers/profile/DriverTripsTab";
 import { DriverSafetyTab } from "@/components/drivers/profile/DriverSafetyTab";
 import { DriverAttendanceTab } from "@/components/drivers/attendance/DriverAttendanceTab";
-import "@/features/loads/components/redesign/ShipmentDetail.scss";
+import "@/components/loads/redesign/ShipmentDetail.scss";
 import { routes } from "@/constants/routes";
 import { ApiHttpError } from "@/utils/httpError";
 import {

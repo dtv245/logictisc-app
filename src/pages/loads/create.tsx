@@ -14,7 +14,7 @@ import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/forms/backendF
 import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
-import { LoadForm } from "@/features/loads/components/LoadForm";
+import { LoadForm } from "@/components/loads/LoadForm";
 import { createApiErrorNotification } from "@/utils/apiErrorNotification";
 
 type CreateIntent = "list" | "continue" | "dispatch";

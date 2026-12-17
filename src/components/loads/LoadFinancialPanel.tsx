@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { ForbiddenState } from "@/components/ErrorStates";
 import { AccessorialChargesTable } from "@/components/accessorials/AccessorialChargesTable";
 import { ShipmentCostTable } from "@/features/shipment-costs/components/ShipmentCostTable";
-import { LoadFinancialSummary } from "@/features/loads/components/LoadFinancialSummary";
+import { LoadFinancialSummary } from "@/components/loads/LoadFinancialSummary";
 import { FscPreview } from "@/features/rates/components/FscPreview";
 
 export const LoadFinancialPanel = ({ loadId }: { loadId: string }) => {

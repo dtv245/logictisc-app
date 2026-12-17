@@ -22,7 +22,7 @@ const pairs = [
   { id: "dashboard.kpi.context", source: "src/components/dashboard/KpiStrip.scss", foreground: "#92909a", background: "#ffffff", target: "$color-text-tertiary", targetBackground: "$color-bg-container", kind: "text" },
   { id: "dashboard.timeline.caption", source: "src/components/dashboard/DispatchTimeline.scss", foreground: "#83818a", background: "#f5f6f3", target: "$color-text-tertiary", targetBackground: "$color-bg-subtle", kind: "text" },
   { id: "dashboard.map.caption", source: "src/components/dashboard/NetworkMiniMap.scss", foreground: "#83857d", background: "#f1f2ee", target: "$color-text-tertiary", targetBackground: "$color-bg-subtle", kind: "text" },
-  { id: "loads.metadata", source: "src/features/loads/components/redesign/ShipmentDetail.scss", foreground: "#94a3b8", background: "#ffffff", target: "$color-text-tertiary", targetBackground: "$color-bg-container", kind: "text" },
+  { id: "loads.metadata", source: "src/components/loads/redesign/ShipmentDetail.scss", foreground: "#94a3b8", background: "#ffffff", target: "$color-text-tertiary", targetBackground: "$color-bg-container", kind: "text" },
   { id: "dashboard.purple-button", source: "src/components/dashboard/OperationsDashboardView.scss", foreground: "#ffffff", background: "#703eff", kind: "text" },
 ];
 

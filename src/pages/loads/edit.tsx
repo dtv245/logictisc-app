@@ -11,7 +11,7 @@ import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/forms/backendF
 import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
-import { LoadForm } from "@/features/loads/components/LoadForm";
+import { LoadForm } from "@/components/loads/LoadForm";
 import { createApiErrorNotification } from "@/utils/apiErrorNotification";
 
 export const LoadEdit = () => {

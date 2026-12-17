@@ -7,8 +7,8 @@ import type { Load } from "@/types/loads/load.types";
 import { formatDistance } from "@/utils/distance";
 import { useAiFeatures } from "@/hooks/ai/useAiFeatures";
 import { useLoadAiDispatch } from "@/hooks/ai/useLoadAiDispatch";
-import { TruckSvg } from "@/features/loads/components/redesign/TruckSvg";
-import { RouteProgressBar } from "@/features/loads/components/redesign/RouteProgressBar";
+import { TruckSvg } from "@/components/loads/redesign/TruckSvg";
+import { RouteProgressBar } from "@/components/loads/redesign/RouteProgressBar";
 import { useTranslation } from "react-i18next";
 
 export interface ShipmentHeroCardProps {

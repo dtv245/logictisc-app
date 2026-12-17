@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { ShipmentHeader } from "@/features/loads/components/redesign/ShipmentHeader";
+import { ShipmentHeader } from "@/components/loads/redesign/ShipmentHeader";
 import type { Load } from "@/types/loads/load.types";
 import { setTestLocale } from "@/tests/testLocale";
 

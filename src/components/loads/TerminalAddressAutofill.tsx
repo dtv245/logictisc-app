@@ -2,7 +2,7 @@ import { useOne } from "@refinedev/core";
 import { Form, type FormInstance } from "antd";
 import { useEffect } from "react";
 
-import { buildTerminalAddressValues } from "@/features/loads/utils/terminalAutofill";
+import { buildTerminalAddressValues } from "@/utils/loads/terminalAutofill";
 import type { Terminal } from "@/types/terminals/terminal.types";
 
 export interface TerminalAddressAutofillProps {
