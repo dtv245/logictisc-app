@@ -2,6 +2,10 @@ import { expect, test } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 
+// Mapbox needs a public token: local runs read it from .env; CI gets it from the VITE_MAPBOX_ACCESS_TOKEN secret.
+const missingMapboxToken = Boolean(process.env.CI) && !process.env.VITE_MAPBOX_ACCESS_TOKEN;
+test.skip(missingMapboxToken, "VITE_MAPBOX_ACCESS_TOKEN is not set");
+
 const fixtureHtml = path.join(process.cwd(), "e2e/fixtures/trips-board-fixture.html");
 const tripId = "11111111-1111-4111-8111-111111111111";
 

@@ -79,6 +79,9 @@ jobs:
       # Mọi request API trong e2e đều được mock bằng page.route, không cần backend.
       - name: E2E tests
         run: npx playwright test
+        env:
+          # Public Mapbox token (pk.*). Without it the three map tests are skipped.
+          VITE_MAPBOX_ACCESS_TOKEN: ${{ secrets.VITE_MAPBOX_ACCESS_TOKEN }}
 
       - name: Upload test results
         if: failure()
