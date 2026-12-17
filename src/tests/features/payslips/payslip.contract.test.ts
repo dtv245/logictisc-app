@@ -2,8 +2,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { canJwtRolesAccess } from "@/providers/access-control-provider/roleMatrix";
 import { JWT_ROLES } from "@/types/roles/roles.types";
-import { readPayslipSnapshot } from "@/features/payslips/utils/payslip.snapshot";
-import { downloadPayslipPdf, type PayslipDownloader } from "@/features/payslips/api/payslip.api";
+import { readPayslipSnapshot } from "@/utils/payslips/payslip.snapshot";
+import { downloadPayslipPdf, type PayslipDownloader } from "@/api/payslips/payslip.api";
 import { payslipSnapshot } from "@/tests/fixtures/payslip";
 import { enMessages, viMessages, jaMessages } from "@/locales";
 describe("payslip contract", () => {
