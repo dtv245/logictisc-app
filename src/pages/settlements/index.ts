@@ -1,3 +1,3 @@
-export { DriverPayPolicyList } from "./DriverPayPolicyList";
-export { DriverPayPolicyShow } from "./DriverPayPolicyShow";
-export { SettlementList } from "./SettlementList";
+export { DriverPayPolicyList } from "@/pages/settlements/DriverPayPolicyList";
+export { DriverPayPolicyShow } from "@/pages/settlements/DriverPayPolicyShow";
+export { SettlementList } from "@/pages/settlements/SettlementList";

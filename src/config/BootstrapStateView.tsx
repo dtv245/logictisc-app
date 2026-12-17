@@ -15,7 +15,7 @@ import {
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { AppBootstrapState } from "./bootstrapState";
+import type { AppBootstrapState } from "@/config/bootstrapState";
 
 export interface BootstrapStateViewProps {
   isRetrying?: boolean;

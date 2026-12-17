@@ -6,8 +6,8 @@
 
 import { createCrudColumns } from "@/components/crudColumns";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
-import { loadColumns } from "@features/loads/components/columns";
-import { initializeAppI18n } from "@locales";
+import { loadColumns } from "@/features/loads/components/columns";
+import { initializeAppI18n } from "@/locales";
 import type { BaseRecord } from "@refinedev/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";

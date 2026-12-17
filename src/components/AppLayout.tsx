@@ -8,8 +8,8 @@ import { Menu as MenuIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router-dom";
 
-import { AppSider } from "./AppSider";
-import { AppTitle } from "./AppTitle";
+import { AppSider } from "@/components/AppSider";
+import { AppTitle } from "@/components/AppTitle";
 import "./AppLayout.scss";
 
 export const AppLayout = () => {

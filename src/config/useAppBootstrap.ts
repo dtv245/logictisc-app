@@ -3,13 +3,13 @@
  * runtime config -> locale -> public API health.
  */
 
-import { loadRuntimeConfig } from "./loadRuntimeConfig";
-import { probeHealth, type HealthProbeResult } from "./healthProbe";
+import { loadRuntimeConfig } from "@/config/loadRuntimeConfig";
+import { probeHealth, type HealthProbeResult } from "@/config/healthProbe";
 import {
   RuntimeConfigError,
   type RuntimeConfig,
   type SupportedLocale,
-} from "./types";
+} from "@/config/types";
 import {
   useCallback,
   useEffect,
@@ -23,7 +23,7 @@ import {
   initialAppBootstrapState,
   resolveHealthProbeState,
   type AppBootstrapState,
-} from "./bootstrapState";
+} from "@/config/bootstrapState";
 
 type LoadConfig = (signal: AbortSignal) => Promise<RuntimeConfig>;
 type ProbeApiHealth = (

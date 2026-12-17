@@ -2,7 +2,7 @@
  * Displays the approved public diagnostics whitelist from a ready bootstrap.
  */
 
-import type { AppBootstrapState } from "@config/bootstrapState";
+import type { AppBootstrapState } from "@/config/bootstrapState";
 import { PageHeader } from "@/components/PageHeader";
 import { StatusTag } from "@/components/StatusTag";
 import {

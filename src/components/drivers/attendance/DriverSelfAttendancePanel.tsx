@@ -19,9 +19,9 @@ import {
 } from "@/utils/drivers/attendance";
 import { ApiHttpError, normalizeHttpError } from "@/utils/httpError";
 
-import { AttendanceAdjustmentModal } from "./AttendanceAdjustmentModal";
-import { AttendanceRangePicker } from "./AttendanceRangePicker";
-import { DriverAttendanceTimeline } from "./DriverAttendanceTimeline";
+import { AttendanceAdjustmentModal } from "@/components/drivers/attendance/AttendanceAdjustmentModal";
+import { AttendanceRangePicker } from "@/components/drivers/attendance/AttendanceRangePicker";
+import { DriverAttendanceTimeline } from "@/components/drivers/attendance/DriverAttendanceTimeline";
 import styles from "./attendance.module.css";
 
 const BREAK_TYPES: readonly AttendanceBreakType[] = ["MEAL", "REST", "FUEL", "OTHER"];

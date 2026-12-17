@@ -5,9 +5,9 @@ import { ApiHttpError } from "@/utils/httpError";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PayrollItem, SchedulePayrollPaymentPayload } from "@/types/payroll/payroll.dto";
-import { financialAmount } from "@formatters/financialDisplay";
-import { PayrollActionError } from "./PayrollActions";
-import type { PayrollPaymentActionsResult } from "../hooks/usePayrollPaymentActions";
+import { financialAmount } from "@/formatters/financialDisplay";
+import { PayrollActionError } from "@/features/payroll/components/PayrollActions";
+import type { PayrollPaymentActionsResult } from "@/features/payroll/hooks/usePayrollPaymentActions";
 type PaymentForm = Omit<SchedulePayrollPaymentPayload, "idempotencyKey">;
 const isFormField = (name: unknown): name is keyof PaymentForm => typeof name === "string" && ["paymentMethod", "providerKey", "destinationReference"].includes(name);
 export function SchedulePayrollPaymentModal({ item, actions, retry }: { item: PayrollItem; actions: PayrollPaymentActionsResult; retry: boolean }) {

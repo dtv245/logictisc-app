@@ -22,7 +22,7 @@ import { useTranslation } from "react-i18next";
 
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
-import { routes } from "@constants/routes";
+import { routes } from "@/constants/routes";
 import { formatDateTime } from "@/formatters/dateTime";
 import type { Trip } from "@/types/trips/trip.types";
 
@@ -33,8 +33,8 @@ import {
   formatTripTitle,
   getTripStatusHint,
   getTripStatusLabel,
-} from "../../utils/tripDisplay";
-import { TripMileageSummary } from "../TripMileageSummary";
+} from "@/features/trips/utils/tripDisplay";
+import { TripMileageSummary } from "@/features/trips/components/TripMileageSummary";
 import styles from "./TripShowPage.module.css";
 
 export interface TripOverviewPanelProps {

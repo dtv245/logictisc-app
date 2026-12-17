@@ -5,8 +5,8 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
 
-import { StatusTag, type StatusStyleConfig, type StatusTone } from "../components/StatusTag";
-import { statusTone } from "../components/statusTone";
+import { StatusTag, type StatusStyleConfig, type StatusTone } from "@/components/StatusTag";
+import { statusTone } from "@/components/statusTone";
 
 type LocalizableColumn<TData extends BaseRecord> = ColumnsType<TData>[number] & {
   titleKey?: string;

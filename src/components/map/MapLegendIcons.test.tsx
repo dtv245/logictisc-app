@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { LegendPin, LegendRouteLine, LegendTruck } from "./MapLegendIcons";
+import { LegendPin, LegendRouteLine, LegendTruck } from "@/components/map/MapLegendIcons";
 
 describe("MapLegendIcons", () => {
   it("renders origin pin A with proper background and label", () => {

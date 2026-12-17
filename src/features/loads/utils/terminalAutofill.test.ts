@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Terminal } from "@/types/terminals/terminal.types";
-import { buildTerminalAddressValues } from "./terminalAutofill";
+import { buildTerminalAddressValues } from "@/features/loads/utils/terminalAutofill";
 
 const base = {
   id: "term-1",

@@ -4,8 +4,8 @@
 
 import {
   initializeAppI18n,
-} from "@locales";
-import type { RuntimeConfig } from "@config";
+} from "@/locales";
+import type { RuntimeConfig } from "@/config";
 import { App as AntdApp, ConfigProvider } from "antd";
 import {
   render,
@@ -17,7 +17,7 @@ import { describe, expect, it } from "vitest";
 import {
   DiagnosticsPage,
   type ReadyBootstrapState,
-} from "@pages/diagnostics/DiagnosticsPage";
+} from "@/pages/diagnostics/DiagnosticsPage";
 
 const config: RuntimeConfig = {
   apiBaseUrl: "https://secret-api.example.test",

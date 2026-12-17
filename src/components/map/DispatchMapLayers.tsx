@@ -13,7 +13,7 @@ import {
   normalizeDispatchMapVehicles,
 } from "@/utils/tms-flow/mapbox";
 
-import { useMap } from "./MapContext";
+import { useMap } from "@/components/map/MapContext";
 import {
   safelyGetLayer,
   safelyGetSource,
@@ -21,10 +21,10 @@ import {
   safelyRemoveImage,
   safelyRemoveLayer,
   safelyRemoveSource,
-} from "./mapStyleSafety";
-import { VehicleLayer } from "./VehicleLayer";
-import { LegendPin, LegendRouteLine, LegendTruck } from "./MapLegendIcons";
-import type { VehicleLayerItem } from "./vehicleLayer.types";
+} from "@/components/map/mapStyleSafety";
+import { VehicleLayer } from "@/components/map/VehicleLayer";
+import { LegendPin, LegendRouteLine, LegendTruck } from "@/components/map/MapLegendIcons";
+import type { VehicleLayerItem } from "@/components/map/vehicleLayer.types";
 
 /**
  * Different screens can share one Mapbox instance (see MapShell), so each

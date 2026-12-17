@@ -30,20 +30,20 @@ import { useDelete } from "@refinedev/core";
 import { useTranslation } from "react-i18next";
 import type { Document } from "@/types/documents/document.types";
 import type { ApiError } from "@/types/api.types";
-import { DocumentStatsBar } from "./DocumentStatsBar";
-import { DocumentDropboxDropzone } from "./DocumentDropboxDropzone";
-import { DocumentDropboxCard } from "./DocumentDropboxCard";
-import { DocumentDropboxTable } from "./DocumentDropboxTable";
-import { DocumentDropboxDrawer } from "./DocumentDropboxDrawer";
-import { DocumentViewerModal } from "./DocumentViewerModal";
-import { downloadDocumentFile } from "../utils/documentDownload";
+import { DocumentStatsBar } from "@/features/documents/components/DocumentStatsBar";
+import { DocumentDropboxDropzone } from "@/features/documents/components/DocumentDropboxDropzone";
+import { DocumentDropboxCard } from "@/features/documents/components/DocumentDropboxCard";
+import { DocumentDropboxTable } from "@/features/documents/components/DocumentDropboxTable";
+import { DocumentDropboxDrawer } from "@/features/documents/components/DocumentDropboxDrawer";
+import { DocumentViewerModal } from "@/features/documents/components/DocumentViewerModal";
+import { downloadDocumentFile } from "@/features/documents/utils/documentDownload";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { createListPaginationConfig } from "@/constants/pagination";
 import {
   DOCUMENT_CATEGORY_OPTIONS,
   normalizeDocumentType,
-} from "./documentUtils";
+} from "@/features/documents/components/documentUtils";
 import "./DocumentDropboxView.scss";
 
 const { Text, Title } = Typography;

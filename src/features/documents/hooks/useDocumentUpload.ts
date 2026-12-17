@@ -4,7 +4,7 @@ import {
   buildDocumentFormData,
   DOCUMENT_UPLOAD_CONTRACT_CONFIRMED,
   type DocumentUploadPayload,
-} from "../api/documents.api";
+} from "@/features/documents/api/documents.api";
 import type { Document } from "@/types/documents/document.types";
 import type { ApiError } from "@/types/api.types";
 

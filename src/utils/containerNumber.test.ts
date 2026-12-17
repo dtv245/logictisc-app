@@ -4,7 +4,7 @@ import {
   containerNumberError,
   isValidContainerNumber,
   normalizeContainerNumber,
-} from "./containerNumber";
+} from "@/utils/containerNumber";
 
 describe("ISO 6346 container number", () => {
   it("chấp nhận số hiệu hợp lệ và bỏ qua khoảng trắng/gạch nối", () => {

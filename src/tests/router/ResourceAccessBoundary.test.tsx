@@ -5,7 +5,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
-import { ResourceAccessBoundary } from "@router/AppRouter";
+import { ResourceAccessBoundary } from "@/router/AppRouter";
 
 describe("ResourceAccessBoundary", () => {
   it("renders the forbidden fallback when direct route access is denied", async () => {

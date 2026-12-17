@@ -3,7 +3,7 @@
  * vào sidebar; các thao tác tài khoản vẫn dùng lifecycle xác thực hiện có.
  */
 import { AppLayout } from "@/components/AppLayout";
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { i18n as I18nInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
@@ -15,16 +15,16 @@ const actions = vi.hoisted(() => ({
   switchTenant: vi.fn(),
   can: vi.fn(async () => ({ can: true })),
 }));
-vi.mock("@hooks/useCurrentUser", () => ({
+vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({ data: { name: "Nguyen Van Admin", email: "admin@logisticsx.com" } }),
 }));
-vi.mock("@hooks/useSwitchTenant", () => ({
+vi.mock("@/hooks/useSwitchTenant", () => ({
   useSwitchTenant: () => ({ switchTenant: actions.switchTenant, isLoading: false }),
 }));
-vi.mock("@hooks/useLogoutUser", () => ({
+vi.mock("@/hooks/useLogoutUser", () => ({
   useLogoutUser: () => ({ logoutUser: actions.logout, isLoading: false }),
 }));
-vi.mock("@features/notifications/components/NotificationHeaderIcon", () => ({
+vi.mock("@/features/notifications/components/NotificationHeaderIcon", () => ({
   NotificationHeaderIcon: () => <button aria-label="Thông báo" />,
 }));
 vi.mock("@refinedev/core", async (importOriginal) => {

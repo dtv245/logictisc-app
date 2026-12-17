@@ -6,4 +6,4 @@ export {
   DiagnosticsPage,
   type DiagnosticsPageProps,
   type ReadyBootstrapState,
-} from "./DiagnosticsPage";
+} from "@/pages/diagnostics/DiagnosticsPage";

@@ -1,6 +1,6 @@
 import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
 import { ResourceEditModal } from "@/components/ResourceEditModal";
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { Refine, type DataProvider } from "@refinedev/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

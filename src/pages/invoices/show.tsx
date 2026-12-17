@@ -14,7 +14,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { isLegacyDraftInvoice } from "@/features/invoices/utils/invoiceMutability";
-import { formatMoney } from "@formatters/money";
+import { formatMoney } from "@/formatters/money";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
 import type { ApiError, PagedResponse } from "@/types/api.types";

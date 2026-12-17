@@ -5,11 +5,11 @@
 import type {
   HealthProbeResult,
   RuntimeConfig,
-} from "@config";
+} from "@/config";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { App } from "@/App";
 
 const config: RuntimeConfig = {

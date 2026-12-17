@@ -14,16 +14,16 @@ import {
   Routes,
 } from "react-router-dom";
 
-import { routes } from "@constants/routes";
-import type { ReadyBootstrapState } from "@pages/diagnostics";
-import { DiagnosticsPage } from "@pages/diagnostics";
+import { routes } from "@/constants/routes";
+import type { ReadyBootstrapState } from "@/pages/diagnostics";
+import { DiagnosticsPage } from "@/pages/diagnostics";
 import {
   appResourcePageRoutes,
   type ResourcePageRoute,
-} from "@pages";
-import { FullPageLoader } from "./FullPageLoader";
-import { ProtectedRoute } from "./ProtectedRoute";
-import { TenantGuard } from "./TenantGuard";
+} from "@/pages";
+import { FullPageLoader } from "@/router/FullPageLoader";
+import { ProtectedRoute } from "@/router/ProtectedRoute";
+import { TenantGuard } from "@/router/TenantGuard";
 
 // Lazy-load các page lớn để auth/diagnostics shell không phải tải toàn bộ CRUD
 // bundle trước khi biết người dùng được phép vào phần nghiệp vụ hay không.
@@ -33,79 +33,79 @@ const MainLayout = lazy(() =>
   })),
 );
 const LoginPage = lazy(() =>
-  import("@pages/auth/LoginPage").then((module) => ({
+  import("@/pages/auth/LoginPage").then((module) => ({
     default: module.LoginPage,
   })),
 );
 const LarkCallbackPage = lazy(() =>
-  import("@pages/auth/LarkCallbackPage").then((module) => ({
+  import("@/pages/auth/LarkCallbackPage").then((module) => ({
     default: module.LarkCallbackPage,
   })),
 );
 const ProfitabilityPage = lazy(() =>
-  import("@pages/profitability/ProfitabilityPage").then((module) => ({ default: module.ProfitabilityPage })),
+  import("@/pages/profitability/ProfitabilityPage").then((module) => ({ default: module.ProfitabilityPage })),
 );
 // D-02: MyPayslipsPage (luồng tài xế tự đăng nhập) tạm ẩn khỏi router, chờ chốt spec.
-const PayslipShowPage = lazy(() => import("@pages/payslips/PayslipShow").then((module) => ({ default: module.PayslipShow })));
-const PayrollEntryPage = lazy(() => import("@pages/payroll/PayrollEntryPage").then((module) => ({ default: module.PayrollEntryPage })));
-const PayrollReconciliationPage = lazy(() => import("@pages/payroll/PayrollReconciliationPage").then((module) => ({ default: module.PayrollReconciliationPage })));
-const PayrollRunShowPage = lazy(() => import("@pages/payroll/PayrollRunShow").then((module) => ({ default: module.PayrollRunShow })));
+const PayslipShowPage = lazy(() => import("@/pages/payslips/PayslipShow").then((module) => ({ default: module.PayslipShow })));
+const PayrollEntryPage = lazy(() => import("@/pages/payroll/PayrollEntryPage").then((module) => ({ default: module.PayrollEntryPage })));
+const PayrollReconciliationPage = lazy(() => import("@/pages/payroll/PayrollReconciliationPage").then((module) => ({ default: module.PayrollReconciliationPage })));
+const PayrollRunShowPage = lazy(() => import("@/pages/payroll/PayrollRunShow").then((module) => ({ default: module.PayrollRunShow })));
 const TmsFlowRoot = lazy(() =>
-  import("@pages/tms-flow/TmsFlowRoot").then((module) => ({
+  import("@/pages/tms-flow/TmsFlowRoot").then((module) => ({
     default: module.TmsFlowRoot,
   })),
 );
 const TmsOperationsDashboardPage = lazy(() =>
-  import("@pages/tms-flow/OperationsDashboardPage").then((module) => ({
+  import("@/pages/tms-flow/OperationsDashboardPage").then((module) => ({
     default: module.OperationsDashboardPage,
   })),
 );
 const TmsDispatchPage = lazy(() =>
-  import("@pages/tms-flow/DispatchPage").then((module) => ({
+  import("@/pages/tms-flow/DispatchPage").then((module) => ({
     default: module.DispatchPage,
   })),
 );
 const TmsShipmentDetailPage = lazy(() =>
-  import("@pages/tms-flow/ShipmentDetailPage").then((module) => ({
+  import("@/pages/tms-flow/ShipmentDetailPage").then((module) => ({
     default: module.ShipmentDetailPage,
   })),
 );
 const TmsLiveTrackingPage = lazy(() =>
-  import("@pages/tms-flow/LiveTrackingPage").then((module) => ({
+  import("@/pages/tms-flow/LiveTrackingPage").then((module) => ({
     default: module.LiveTrackingPage,
   })),
 );
 const SettlementListPage = lazy(() =>
-  import("@pages/settlements/SettlementList").then((module) => ({
+  import("@/pages/settlements/SettlementList").then((module) => ({
     default: module.SettlementList,
   })),
 );
 const SettlementShowPage = lazy(() =>
-  import("@pages/settlements/SettlementShow").then((module) => ({ default: module.SettlementShow })),
+  import("@/pages/settlements/SettlementShow").then((module) => ({ default: module.SettlementShow })),
 );
 const DriverPayPolicyListPage = lazy(() =>
-  import("@pages/settlements/DriverPayPolicyList").then((module) => ({
+  import("@/pages/settlements/DriverPayPolicyList").then((module) => ({
     default: module.DriverPayPolicyList,
   })),
 );
 const DriverPayPolicyShowPage = lazy(() =>
-  import("@pages/settlements/DriverPayPolicyShow").then((module) => ({
+  import("@/pages/settlements/DriverPayPolicyShow").then((module) => ({
     default: module.DriverPayPolicyShow,
   })),
 );
 const SelectTenantPage = lazy(() =>
-  import("@pages/tenant/SelectTenantPage").then((module) => ({
+  import("@/pages/tenant/SelectTenantPage").then((module) => ({
     default: module.SelectTenantPage,
   })),
 );
 const ForbiddenPage = lazy(() =>
-  import("@pages/errors/ForbiddenPage").then((module) => ({
+  import("@/pages/errors/ForbiddenPage").then((module) => ({
     default: module.ForbiddenPage,
   })),
 );
-const SettingsPage = lazy(() => import("@pages/settings/SettingsPage").then((module) => ({ default: module.SettingsPage })));
+const SettingsPage = lazy(() => import("@/pages/settings/SettingsPage").then((module) => ({ default: module.SettingsPage })));
 const NotFoundPage = lazy(() =>
-  import("@pages/errors/NotFoundPage").then((module) => ({
+  import("@/pages/errors/NotFoundPage").then((module) => ({
     default: module.NotFoundPage,
   })),
 );

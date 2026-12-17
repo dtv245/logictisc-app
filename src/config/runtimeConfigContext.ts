@@ -7,6 +7,6 @@
 
 import { createContext } from "react";
 
-import type { RuntimeConfig } from "./types";
+import type { RuntimeConfig } from "@/config/types";
 
 export const RuntimeConfigContext = createContext<RuntimeConfig | null>(null);

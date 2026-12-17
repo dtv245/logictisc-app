@@ -13,7 +13,7 @@ import { financialAmount } from "@/formatters/financialDisplay";
 import { financialQueryKeys } from "@/features/profitability/api/profitability.api";
 import { ApiHttpError } from "@/utils/httpError";
 import type { AccessorialChargeView } from "@/types/accessorials/accessorial.types";
-import { useAccessorialApproval } from "../../hooks/accessorials/useAccessorialApproval";
+import { useAccessorialApproval } from "@/hooks/accessorials/useAccessorialApproval";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 
 export const AccessorialChargesTable = ({ loadId }: { loadId: string }) => {

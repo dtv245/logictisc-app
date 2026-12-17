@@ -9,15 +9,15 @@ import type {
   RefineError,
 } from "@refinedev/core";
 
-import { routes } from "../../constants/routes";
+import { routes } from "@/constants/routes";
 import type {
   AuthIdentity,
   BrowserLocationAdapter,
-} from "../../types/authSession.types";
-import type { LogisticsApiClient } from "../../types/apiClient.types";
-import { translate } from "@locales/translate";
-import { normalizeLocalReturnTo } from "./oidcGateway";
-import { AuthSessionManager } from "./sessionManager";
+} from "@/types/authSession.types";
+import type { LogisticsApiClient } from "@/types/apiClient.types";
+import { translate } from "@/locales/translate";
+import { normalizeLocalReturnTo } from "@/providers/auth-provider/oidcGateway";
+import { AuthSessionManager } from "@/providers/auth-provider/sessionManager";
 
 const DEFAULT_LOGIN_PATH = "/login";
 

@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
-import { routes } from "@constants/routes";
+import { routes } from "@/constants/routes";
 import type { Trip } from "@/types/trips/trip.types";
 import { formatDistance } from "@/utils/distance";
 
@@ -24,7 +24,7 @@ import {
   formatTripTitle,
   getTripStatusHint,
   getTripStatusLabel,
-} from "../../utils/tripDisplay";
+} from "@/features/trips/utils/tripDisplay";
 import styles from "./TripShowPage.module.css";
 
 export interface TripDetailHeaderProps {

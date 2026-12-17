@@ -7,7 +7,7 @@ import type { BaseRecord } from "@refinedev/core";
 import { useNavigate } from "react-router-dom";
 import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
-import { routes } from "@constants/routes";
+import { routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
 import { CustomerForm } from "@/features/customers/components/CustomerForm";
 

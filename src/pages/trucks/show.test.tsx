@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Truck } from "@/types/trucks/truck.types";
 
-import { TruckShow } from "./show";
+import { TruckShow } from "@/pages/trucks/show";
 
 vi.mock("@refinedev/core", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@refinedev/core")>();

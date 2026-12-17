@@ -26,9 +26,9 @@ import type {
 } from "@/types/trips/trips.types";
 import { formatDistance } from "@/utils/distance";
 
-import { TRIP_ASSIGNMENT_TYPES } from "../api/tripExecution.api";
-import { useTripDriverAssignments } from "../hooks/useTripDriverAssignments";
-import { getAssignmentRoleLabel } from "../utils/tripDisplay";
+import { TRIP_ASSIGNMENT_TYPES } from "@/features/trips/api/tripExecution.api";
+import { useTripDriverAssignments } from "@/features/trips/hooks/useTripDriverAssignments";
+import { getAssignmentRoleLabel } from "@/features/trips/utils/tripDisplay";
 import styles from "./redesign/TripShowPage.module.css";
 
 export interface TripDriverAssignmentsProps {

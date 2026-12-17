@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { TmsLoadsPageSnapshot } from "./useTmsQueries";
+import type { TmsLoadsPageSnapshot } from "@/hooks/tms-flow/useTmsQueries";
 
 const mocks = vi.hoisted(() => ({
   useInfiniteTmsLoads: vi.fn(),
@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/hooks/tms-flow/useTmsQueries", () => mocks);
 
-import { useTmsWorkspace } from "./useTmsWorkspace";
+import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 
 const snapshot = (id: string, countIsLowerBound = false): TmsLoadsPageSnapshot => ({
   page: {

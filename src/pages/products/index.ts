@@ -5,12 +5,12 @@
 export {
   useProductColumns,
   productColumns,
-} from "@features/products/components/columns";
-export { ProductCreate } from "./create";
-export { ProductEdit } from "./edit";
-export { ProductList } from "./list";
-export { productsResource } from "@features/products/products.resource";
-export { ProductShow } from "./show";
+} from "@/features/products/components/columns";
+export { ProductCreate } from "@/pages/products/create";
+export { ProductEdit } from "@/pages/products/edit";
+export { ProductList } from "@/pages/products/list";
+export { productsResource } from "@/features/products/products.resource";
+export { ProductShow } from "@/pages/products/show";
 export type {
   Product,
   ProductFormValues,

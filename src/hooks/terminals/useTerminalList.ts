@@ -11,7 +11,7 @@ import type { ApiError } from "@/types/api.types";
 import type { Terminal } from "@/types/terminals/terminal.types";
 import { DEFAULT_LIST_PAGE, DEFAULT_LIST_PAGE_SIZE } from "@/utils/querySerializer";
 import { formatTerminalAddress } from "@/utils/terminals/formatTerminalAddress";
-import { terminalPreviewData } from "./terminalPreviewData";
+import { terminalPreviewData } from "@/hooks/terminals/terminalPreviewData";
 
 export const useTerminalList = () => {
   const { t } = useTranslation();

@@ -1,16 +1,16 @@
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { App as AntdApp } from "antd";
 import { render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LoginPage } from "@pages/auth/LoginPage";
-import { SelectTenantPage } from "@pages/tenant/SelectTenantPage";
-import { LarkCallbackPage } from "@pages/auth/LarkCallbackPage";
-import { DiagnosticsPage, type ReadyBootstrapState } from "@pages/diagnostics/DiagnosticsPage";
-import { ForbiddenPage } from "@pages/errors/ForbiddenPage";
-import { NotFoundPage } from "@pages/errors/NotFoundPage";
+import { LoginPage } from "@/pages/auth/LoginPage";
+import { SelectTenantPage } from "@/pages/tenant/SelectTenantPage";
+import { LarkCallbackPage } from "@/pages/auth/LarkCallbackPage";
+import { DiagnosticsPage, type ReadyBootstrapState } from "@/pages/diagnostics/DiagnosticsPage";
+import { ForbiddenPage } from "@/pages/errors/ForbiddenPage";
+import { NotFoundPage } from "@/pages/errors/NotFoundPage";
 
 import * as larkHook from "@/hooks/useLarkLogin";
 import * as tenantListHook from "@/hooks/useTenantList";
@@ -28,7 +28,7 @@ vi.mock("@refinedev/core", () => ({
   useGo: () => vi.fn(),
 }));
 
-vi.mock("@hooks/useApiError", () => ({
+vi.mock("@/hooks/useApiError", () => ({
   useApiError: () => ({
     showApiError: vi.fn(),
   }),

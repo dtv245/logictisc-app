@@ -8,13 +8,13 @@ import { App as AntdApp, Table } from "antd";
 import { I18nextProvider } from "react-i18next";
 import type { i18n as I18nInstance } from "i18next";
 
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import {
   documentColumns,
   documentStatusMap,
   splitFileName,
-} from "@features/documents/components/columns";
+} from "@/features/documents/components/columns";
 import type { Document } from "@/types/documents/document.types";
 import { defaultStatusStyles } from "@/components/StatusTag";
 

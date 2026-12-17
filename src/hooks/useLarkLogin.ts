@@ -10,7 +10,7 @@ import {
 } from "@refinedev/core";
 import type { UseMutationResult } from "@tanstack/react-query";
 
-import type { LarkLoginParams } from "../types/auth.types";
+import type { LarkLoginParams } from "@/types/auth.types";
 
 export interface LarkCompleteLoginArgs {
   code?: string;

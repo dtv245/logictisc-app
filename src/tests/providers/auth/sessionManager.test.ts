@@ -13,7 +13,7 @@ import type {
 import {
   AuthSessionExpiredError,
   AuthSessionManager,
-} from "@providers/auth-provider/sessionManager";
+} from "@/providers/auth-provider/sessionManager";
 
 const createUser = (
   accessToken: string,

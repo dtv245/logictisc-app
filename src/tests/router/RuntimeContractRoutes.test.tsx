@@ -15,9 +15,9 @@ const { tmsMounted } = vi.hoisted(() => ({ tmsMounted: vi.fn() }));
 vi.mock("@/components/AppLayout", () => ({
   AppLayout: () => <Outlet />,
 }));
-vi.mock("@router/ProtectedRoute", () => ({ ProtectedRoute: () => <Outlet /> }));
-vi.mock("@router/TenantGuard", () => ({ TenantGuard: () => <Outlet /> }));
-vi.mock("@pages/tms-flow/OperationsDashboardPage", () => ({ OperationsDashboardPage: () => {
+vi.mock("@/router/ProtectedRoute", () => ({ ProtectedRoute: () => <Outlet /> }));
+vi.mock("@/router/TenantGuard", () => ({ TenantGuard: () => <Outlet /> }));
+vi.mock("@/pages/tms-flow/OperationsDashboardPage", () => ({ OperationsDashboardPage: () => {
   tmsMounted();
   return <h1>TMS runtime</h1>;
 } }));

@@ -3,13 +3,13 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { toDate, toDateOrNull } from "@formatters/dateTime";
-import { displayValue, EMPTY_VALUE_PLACEHOLDER } from "@formatters/display";
+import { toDate, toDateOrNull } from "@/formatters/dateTime";
+import { displayValue, EMPTY_VALUE_PLACEHOLDER } from "@/formatters/display";
 import {
   clampInteger,
   parseClampedInteger,
   truncateToInteger,
-} from "@formatters/number";
+} from "@/formatters/number";
 
 describe("displayValue", () => {
   it("stringifies present values", () => {

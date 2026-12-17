@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { normalizeLocalReturnTo } from "@providers/auth-provider/oidcGateway";
+import { normalizeLocalReturnTo } from "@/providers/auth-provider/oidcGateway";
 
 describe("normalizeLocalReturnTo", () => {
   it("keeps internal paths including query and hash", () => {

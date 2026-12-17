@@ -12,7 +12,7 @@ import type {
   TmsNavigationContext,
   TmsNavigationTarget,
 } from "@/types/tms-flow/navigation.types";
-import { TmsContextNav } from "./TmsContextNav";
+import { TmsContextNav } from "@/components/tms-flow/TmsContextNav";
 
 import "./TmsContextBar.scss";
 

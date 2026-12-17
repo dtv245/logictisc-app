@@ -13,7 +13,7 @@ import { foundationResourcePageRoutes } from "@/pages/resourceRegistry";
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/features/payroll/api/payroll.api";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
 import { routes } from "@/constants/routes";
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { ThemedLayoutContextProvider } from "@refinedev/antd";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import type { i18n as I18nInstance } from "i18next";
@@ -21,7 +21,7 @@ import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@hooks/useCurrentUser", () => ({
+vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({
     data: { name: "Admin User", email: "admin@logisticsx.com" },
     isLoading: false,
@@ -29,11 +29,11 @@ vi.mock("@hooks/useCurrentUser", () => ({
   }),
 }));
 
-vi.mock("@hooks/useLogoutUser", () => ({
+vi.mock("@/hooks/useLogoutUser", () => ({
   useLogoutUser: () => ({ logoutUser: vi.fn(), isLoading: false }),
 }));
 
-vi.mock("@hooks/useSwitchTenant", () => ({
+vi.mock("@/hooks/useSwitchTenant", () => ({
   useSwitchTenant: () => ({ switchTenant: vi.fn(), isLoading: false }),
 }));
 
@@ -42,7 +42,7 @@ vi.mock("@/hooks/useNavLiveBadges", () => ({
   useNavLiveBadges: () => mockLiveBadges(),
 }));
 
-vi.mock("@features/notifications/components/NotificationHeaderIcon", () => ({
+vi.mock("@/features/notifications/components/NotificationHeaderIcon", () => ({
   NotificationHeaderIcon: () => <button aria-label="Thông báo" />,
 }));
 

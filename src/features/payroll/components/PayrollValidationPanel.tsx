@@ -2,8 +2,8 @@
 import { Alert, List, Space } from "antd";
 import { useTranslation } from "react-i18next";
 import type { PayrollRun } from "@/types/payroll/payroll.dto";
-import { payrollIsValidated } from "../hooks/usePayrollActions";
-import { PayrollJurisdictionSummary } from "./PayrollJurisdictionSummary";
+import { payrollIsValidated } from "@/features/payroll/hooks/usePayrollActions";
+import { PayrollJurisdictionSummary } from "@/features/payroll/components/PayrollJurisdictionSummary";
 export function PayrollValidationPanel({ run }: { run: PayrollRun }) {
   const { t } = useTranslation();
   const valid = payrollIsValidated(run);

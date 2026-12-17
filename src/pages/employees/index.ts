@@ -1,7 +1,7 @@
 /** Barrel export của Employee resource. */
-export { employeeColumns } from "@features/employees/components/columns";
-export { EmployeeCreate } from "./create";
-export { EmployeeEdit } from "./edit";
-export { EmployeeList } from "./list";
-export { EmployeeShow } from "./show";
-export { employeesResource } from "@features/employees/employees.resource";
+export { employeeColumns } from "@/features/employees/components/columns";
+export { EmployeeCreate } from "@/pages/employees/create";
+export { EmployeeEdit } from "@/pages/employees/edit";
+export { EmployeeList } from "@/pages/employees/list";
+export { EmployeeShow } from "@/pages/employees/show";
+export { employeesResource } from "@/features/employees/employees.resource";

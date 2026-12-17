@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { CommandPalette } from "@/components/CommandPalette/CommandPalette";
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", async (importOriginal) => {

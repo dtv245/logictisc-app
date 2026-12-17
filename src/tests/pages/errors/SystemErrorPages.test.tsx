@@ -1,13 +1,13 @@
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { App as AntdApp } from "antd";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ForbiddenPage } from "@pages/errors/ForbiddenPage";
-import { NotFoundPage } from "@pages/errors/NotFoundPage";
-import { routes } from "@constants/routes";
+import { ForbiddenPage } from "@/pages/errors/ForbiddenPage";
+import { NotFoundPage } from "@/pages/errors/NotFoundPage";
+import { routes } from "@/constants/routes";
 
 const mockGo = vi.fn();
 

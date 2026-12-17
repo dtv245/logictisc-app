@@ -26,7 +26,7 @@ import { formatTerminalAddress } from "@/features/terminals/components/columns";
 import { TerminalContainersTab } from "@/features/terminals/components/TerminalContainersTab";
 import type { ApiError } from "@/types/api.types";
 import type { Terminal } from "@/types/terminals/terminal.types";
-import { routes } from "@constants/routes";
+import { routes } from "@/constants/routes";
 
 export const TerminalShow = () => {
   const { i18n, t } = useTranslation();

@@ -16,9 +16,9 @@ import { App as AntdApp, Table } from "antd";
 import { I18nextProvider } from "react-i18next";
 import type { i18n as I18nInstance } from "i18next";
 
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
-import { loadColumns } from "@features/loads/components/columns";
+import { loadColumns } from "@/features/loads/components/columns";
 import type { Load } from "@/types/loads/load.types";
 
 const queryClient = new QueryClient({

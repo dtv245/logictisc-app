@@ -4,11 +4,11 @@
 
 import {
   initializeAppI18n,
-} from "@locales";
+} from "@/locales";
 import {
   RuntimeConfigError,
   type RuntimeConfig,
-} from "@config/types";
+} from "@/config/types";
 import { App as AntdApp, ConfigProvider } from "antd";
 import {
   fireEvent,
@@ -19,8 +19,8 @@ import type { ReactElement } from "react";
 import { I18nextProvider } from "react-i18next";
 import { describe, expect, it, vi } from "vitest";
 
-import type { AppBootstrapState } from "@config/bootstrapState";
-import { BootstrapStateView } from "@config/BootstrapStateView";
+import type { AppBootstrapState } from "@/config/bootstrapState";
+import { BootstrapStateView } from "@/config/BootstrapStateView";
 
 const config: RuntimeConfig = {
   apiBaseUrl: "https://api.example.test",

@@ -2,7 +2,7 @@
  * Kiểm tra API trước auth bằng request public, đồng thời phân loại CORS và mất kết nối.
  */
 
-import type { RuntimeConfig } from "./types";
+import type { RuntimeConfig } from "@/config/types";
 
 export interface HealthResponse {
   application: string;

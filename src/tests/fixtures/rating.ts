@@ -1,6 +1,6 @@
 /** Deliberately non-reconciling test amounts prove the UI never derives authoritative values. */
 import type { RatingPreview } from "@/types/rates/rateRule.dto";
-import { loadId } from "./finance";
+import { loadId } from "@/tests/fixtures/finance";
 export const rating: RatingPreview = {
   inputs: {
     loadId, pricingDate: { pricingDate: "2026-10-01", pricingDateSource: "LOAD_PICKUP_BUSINESS_DATE", sourceChangeId: null },

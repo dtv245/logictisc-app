@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { releaseMapboxContext } from "@/utils/mapboxContext";
 import { validateMapboxPublicToken } from "@/utils/tms-flow/mapbox";
 
-import { MapContext } from "./MapContext";
+import { MapContext } from "@/components/map/MapContext";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "./MapShell.css";
 

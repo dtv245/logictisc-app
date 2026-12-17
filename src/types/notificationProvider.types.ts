@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
-import type { ErrorParams } from "./api.types";
+import type { ErrorParams } from "@/types/api.types";
 
 /** Nhận diện loại thao tác CRUD / Auth */
 export type OperationType = "create" | "update" | "delete" | "read" | "auth" | "unknown";

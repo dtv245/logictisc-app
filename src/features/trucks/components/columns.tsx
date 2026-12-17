@@ -1,9 +1,9 @@
 /** Định nghĩa columns cho Truck resource với chuẩn UX/a11y và Design Tokens. */
 import { Link } from "react-router-dom";
 import { Tooltip } from "antd";
-import { routes } from "@constants/routes";
+import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crudColumns";
-import { displayValue } from "@formatters/display";
+import { displayValue } from "@/formatters/display";
 import type { Truck } from "@/types/trucks/truck.types";
 
 export const truckColumns = createCrudColumns<Truck>(

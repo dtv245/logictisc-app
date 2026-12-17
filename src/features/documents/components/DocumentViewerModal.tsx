@@ -17,8 +17,8 @@ import {
 import { useTranslation } from "react-i18next";
 import type { Document } from "@/types/documents/document.types";
 import { formatDateTime } from "@/formatters/dateTime";
-import { documentTypeLabelKey, formatFileSize, getFileVisual } from "./documentUtils";
-import { downloadDocumentFile } from "../utils/documentDownload";
+import { documentTypeLabelKey, formatFileSize, getFileVisual } from "@/features/documents/components/documentUtils";
+import { downloadDocumentFile } from "@/features/documents/utils/documentDownload";
 import "./DocumentViewerModal.scss";
 
 export interface DocumentViewerModalProps {

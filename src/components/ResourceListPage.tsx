@@ -10,23 +10,23 @@ import { translateOptional } from "@/locales";
 import type { ApiError } from "@/types/api.types";
 import { useEntityFilters } from "@/hooks/useEntityFilters";
 import { BaseTable } from "@/table/BaseTable";
-import { resolveAsyncState } from "@utils/asyncStateModel";
-import { AsyncStateView } from "./AsyncState";
-import { ResourceListToolbar } from "./ResourceListToolbar";
-import { getResourceCapabilities } from "./resources/resourceCapabilities";
-import { ResourceEditModal } from "./ResourceEditModal";
-import { ResourceModalFrame } from "./resources/ResourceModalFrame";
-import { ResourceActionContext } from "./ResourceActionContext";
-import { ResourceDetailView } from "./resources/ResourceDetailView";
-import { StatusTag } from "./StatusTag";
-import { statusTone } from "./statusTone";
+import { resolveAsyncState } from "@/utils/asyncStateModel";
+import { AsyncStateView } from "@/components/AsyncState";
+import { ResourceListToolbar } from "@/components/ResourceListToolbar";
+import { getResourceCapabilities } from "@/components/resources/resourceCapabilities";
+import { ResourceEditModal } from "@/components/ResourceEditModal";
+import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
+import { ResourceActionContext } from "@/components/ResourceActionContext";
+import { ResourceDetailView } from "@/components/resources/ResourceDetailView";
+import { StatusTag } from "@/components/StatusTag";
+import { statusTone } from "@/components/statusTone";
 import {
   isEditableResourceName,
   resourceFormDefinitions,
-} from "./resources/resourceForms";
+} from "@/components/resources/resourceForms";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import { DEFAULT_LIST_PAGE, DEFAULT_LIST_PAGE_SIZE, normalizePage, normalizePageSize } from "@/utils/querySerializer";
-import { TableDataContext } from "./TableDataContext";
+import { TableDataContext } from "@/components/TableDataContext";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 
 interface ResourceListPageProps<TData extends BaseRecord> {

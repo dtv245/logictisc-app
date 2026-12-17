@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
-import { routes } from "@constants/routes";
+import { routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
 import { LoadForm } from "@/features/loads/components/LoadForm";
 import { createApiErrorNotification } from "@/utils/apiErrorNotification";

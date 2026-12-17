@@ -1,7 +1,7 @@
 import { message } from "antd";
 import type { Document } from "@/types/documents/document.types";
 import { formatDateTime } from "@/formatters/dateTime";
-import { formatFileSize } from "../components/documentUtils";
+import { formatFileSize } from "@/features/documents/components/documentUtils";
 
 /**
  * Sinh chuỗi byte PDF 1.4 hợp lệ theo chuẩn ISO 32000-1 chứa thông tin đầy đủ của chứng từ.

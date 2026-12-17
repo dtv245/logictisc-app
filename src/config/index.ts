@@ -5,30 +5,30 @@
 export {
   RuntimeConfigProvider,
   type RuntimeConfigProviderProps,
-} from "./RuntimeConfigProvider";
+} from "@/config/RuntimeConfigProvider";
 export {
   probeHealth,
   type HealthProbeResult,
   type HealthResponse,
-} from "./healthProbe";
-export { loadRuntimeConfig } from "./loadRuntimeConfig";
+} from "@/config/healthProbe";
+export { loadRuntimeConfig } from "@/config/loadRuntimeConfig";
 export {
   parseRuntimeConfig,
   runtimeConfigSchema,
-} from "./runtimeConfigSchema";
+} from "@/config/runtimeConfigSchema";
 export {
   RuntimeConfigError,
   type OAuthRuntimeConfig,
   type RuntimeConfig,
   type RuntimeConfigErrorCode,
   type SupportedLocale,
-} from "./types";
-export { useRuntimeConfig } from "./useRuntimeConfig";
+} from "@/config/types";
+export { useRuntimeConfig } from "@/config/useRuntimeConfig";
 export {
   AppBootstrap,
   type AppBootstrapProps,
-} from "./AppBootstrap";
+} from "@/config/AppBootstrap";
 export {
   type AppBootstrapState,
-} from "./bootstrapState";
+} from "@/config/bootstrapState";
 

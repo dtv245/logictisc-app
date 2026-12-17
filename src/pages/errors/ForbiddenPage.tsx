@@ -6,7 +6,7 @@ import { Button, Result } from "antd";
 import { useGo } from "@refinedev/core";
 import { useTranslation } from "react-i18next";
 
-import { routes } from "@constants/routes";
+import { routes } from "@/constants/routes";
 
 export const ForbiddenPage = () => {
   const go = useGo();

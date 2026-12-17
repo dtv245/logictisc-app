@@ -3,7 +3,7 @@ import { Empty, Pagination, Spin } from "antd";
 import { PAGE_SIZE } from "@/constants/vehicle";
 import type { Vehicle } from "@/types/trucks/vehicle.types";
 
-import { VehicleListItem } from "./VehicleListItem";
+import { VehicleListItem } from "@/components/trucks/VehicleListItem";
 import styles from "./vehicleList.module.css";
 
 interface VehicleListProps {

@@ -5,8 +5,8 @@
 import { Navigate, Outlet } from "react-router-dom";
 
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { FullPageLoader } from "./FullPageLoader";
-import { routes } from "@constants/routes";
+import { FullPageLoader } from "@/router/FullPageLoader";
+import { routes } from "@/constants/routes";
 
 export const TenantGuard = () => {
   const currentUser = useCurrentUser();

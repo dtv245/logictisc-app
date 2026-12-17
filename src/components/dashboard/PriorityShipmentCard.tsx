@@ -13,8 +13,8 @@ import {
   User,
   Zap,
 } from "lucide-react";
-import { OpsCard } from "./primitives/Card";
-import { CardSkeleton, OpsErrorState } from "./primitives/DashboardStates";
+import { OpsCard } from "@/components/dashboard/primitives/Card";
+import { CardSkeleton, OpsErrorState } from "@/components/dashboard/primitives/DashboardStates";
 import "./PriorityShipmentCard.scss";
 import type { PriorityShipmentViewModel, ShipmentCardLocale } from "@/types/dashboard/priority-shipment.types";
 import { createLocaleLabels, resolveSupportedLocale } from "@/locales";

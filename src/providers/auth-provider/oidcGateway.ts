@@ -19,7 +19,7 @@ import type {
   OidcLoginResult,
   OidcProfileSnapshot,
   OidcUserSnapshot,
-} from "../../types/authSession.types";
+} from "@/types/authSession.types";
 
 const DEFAULT_RETURN_TO = "/";
 

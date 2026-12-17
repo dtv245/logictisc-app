@@ -7,9 +7,9 @@
  * gửi callback bằng POST JSON sau khi xác minh state trong tab hiện tại.
  */
 
-import { normalizeLocalReturnTo } from "./oidcGateway";
-import type { LarkAuthLoginResponse } from "../../types/auth.types";
-import type { OidcUserSnapshot } from "../../types/authSession.types";
+import { normalizeLocalReturnTo } from "@/providers/auth-provider/oidcGateway";
+import type { LarkAuthLoginResponse } from "@/types/auth.types";
+import type { OidcUserSnapshot } from "@/types/authSession.types";
 
 const LARK_STATE_KEY = "lark_auth_state";
 

@@ -4,7 +4,7 @@ import {
   coordinatesDiffer,
   isUsableCoordinate,
   parseOsrmRouteResponse,
-} from "./routeEstimate";
+} from "@/utils/routeEstimate";
 
 describe("route estimate", () => {
   it("nhận toạ độ hợp lệ và loại mặc định 0,0", () => {

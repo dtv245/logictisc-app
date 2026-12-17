@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Load } from "@/types/loads/load.types";
 import type { LoadResponse } from "@/types/loads/load.dto";
-import { formatDateTime, formatDateOnly } from "@formatters/dateTime";
+import { formatDateTime, formatDateOnly } from "@/formatters/dateTime";
 
 describe("Load contract and timestamp normalization", () => {
   const mockLoadPayload: LoadResponse = {

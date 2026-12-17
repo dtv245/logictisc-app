@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { normalizeJwtRoles } from "@providers/access-control-provider/jwtRoles";
-import { canJwtRolesAccess } from "@providers/access-control-provider/roleMatrix";
+import { normalizeJwtRoles } from "@/providers/access-control-provider/jwtRoles";
+import { canJwtRolesAccess } from "@/providers/access-control-provider/roleMatrix";
 
 // Expected grants come from SecurityConfig /controllers, not ROLE_MATRIX.
 const authorities = ["SUPERADMIN", "OWNER", "MANAGER", "DISPATCHER", "DRIVER",

@@ -4,7 +4,7 @@
 
 import { z } from "zod";
 
-import type { RuntimeConfig } from "./types";
+import type { RuntimeConfig } from "@/config/types";
 
 const absoluteHttpUrlSchema = z
   .url()

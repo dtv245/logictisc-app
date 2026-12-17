@@ -6,12 +6,12 @@ import { Link } from "react-router-dom";
 import { EmptyState } from "@/components/EmptyState";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
-import { financialAmount } from "@formatters/financialDisplay";
+import { financialAmount } from "@/formatters/financialDisplay";
 import type { PayrollItem } from "@/types/payroll/payroll.dto";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
 import { rolesCan } from "@/providers/access-control-provider/roleMatrix";
-import { PayrollJurisdictionSummary } from "./PayrollJurisdictionSummary";
+import { PayrollJurisdictionSummary } from "@/features/payroll/components/PayrollJurisdictionSummary";
 export function PayrollItemsTable({ items }: { items: PayrollItem[] }) {
   const { t, i18n } = useTranslation();
   const currentUser = useCurrentUser();

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
-import { DispatchSelectedLoadCard } from "./DispatchSelectedLoadCard";
+import { DispatchSelectedLoadCard } from "@/components/tms-flow/DispatchSelectedLoadCard";
 
 const sampleLoad: TmsShipmentView = {
   id: "load-1102",

@@ -30,14 +30,14 @@ import { translateOptional } from "@/locales";
 
 import { FormGrid } from "@/forms/FormGrid";
 import type { FormGridColumns } from "@/forms/FormGrid";
-import { EntityPicker } from "../EntityPicker";
+import { EntityPicker } from "@/components/EntityPicker";
 import {
   findSectionKeyForField,
   isFullWidthControl,
   type ResourceFormDefinition,
   type ResourceFormField,
   type ResourceFormSection,
-} from "./resourceForms";
+} from "@/components/resources/resourceForms";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;

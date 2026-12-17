@@ -8,7 +8,7 @@ import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 import type { CompatibilityNotificationError, ErrorNotificationContext, NotificationContent, NotificationError, StructuredNotificationError } from "@/types/notificationProvider.types";
 
-import { compatibilityT } from "@locales/notificationCompatibility";
+import { compatibilityT } from "@/locales/notificationCompatibility";
 import { isRecord, readApiResponse } from "@/utils/envelope";
 import { ApiHttpError, normalizeHttpError } from "@/utils/httpError";
 import { resolveApiErrorMessage } from "@/utils/errorMessages";

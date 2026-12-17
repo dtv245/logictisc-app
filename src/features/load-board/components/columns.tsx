@@ -1,11 +1,11 @@
 /** Định nghĩa columns cho Load Board resource với chuẩn UX/a11y và Design Tokens. */
 import { Link } from "react-router-dom";
 import { Tooltip } from "antd";
-import { routes } from "@constants/routes";
+import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crudColumns";
-import { displayValue } from "@formatters/display";
-import { formatMoney } from "@formatters/money";
-import { formatDateTime } from "@formatters/dateTime";
+import { displayValue } from "@/formatters/display";
+import { formatMoney } from "@/formatters/money";
+import { formatDateTime } from "@/formatters/dateTime";
 import type { LoadBoardListing } from "@/types/load-board/load-board.types";
 import type { Address, Money } from "@/types/common.types";
 import type { StatusTone } from "@/components/StatusTag";

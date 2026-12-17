@@ -5,8 +5,8 @@
 import {
   RuntimeConfigError,
   type RuntimeConfig,
-} from "@config/types";
-import type { HealthProbeResult } from "@config/healthProbe";
+} from "@/config/types";
+import type { HealthProbeResult } from "@/config/healthProbe";
 import {
   act,
   renderHook,
@@ -14,7 +14,7 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useAppBootstrap } from "@config/useAppBootstrap";
+import { useAppBootstrap } from "@/config/useAppBootstrap";
 
 const config: RuntimeConfig = {
   apiBaseUrl: "https://api.example.test",

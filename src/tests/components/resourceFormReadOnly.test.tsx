@@ -25,7 +25,7 @@ import {
 } from "@/components/resources/resourceForms";
 import type { ResourceFormField } from "@/components/resources/resourceForms";
 import { ResourceFormFields } from "@/components/resources/ResourceFormFields";
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { Button, Form } from "antd";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";

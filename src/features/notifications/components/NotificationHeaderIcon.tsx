@@ -53,8 +53,8 @@ import {
 } from "@/utils/notifications/notificationTriage";
 import { formatTmsDateTime } from "@/utils/tms-flow/presentation";
 import type { Notification } from "@/types/notifications/notifications.types";
-import { playNotificationSound } from "../utils/notificationSound";
-import { NotificationMarkAllRead } from "./NotificationMarkAllRead";
+import { playNotificationSound } from "@/features/notifications/utils/notificationSound";
+import { NotificationMarkAllRead } from "@/features/notifications/components/NotificationMarkAllRead";
 
 const NOTIFICATION_POPUP_PAGE_SIZE = 10;
 const POPUP_SCROLL_THRESHOLD_PX = 80;

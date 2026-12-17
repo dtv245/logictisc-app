@@ -28,7 +28,7 @@ import {
   ApprovalAlreadyPendingError,
   PendingSuggestionChangedError,
   useAiDecisionActions,
-} from "./useAiDecisionActions";
+} from "@/hooks/tms-flow/useAiDecisionActions";
 
 const suggestion = (overrides: Partial<TmsAiSuggestion> = {}): TmsAiSuggestion => ({
   decisionId: "decision-1",

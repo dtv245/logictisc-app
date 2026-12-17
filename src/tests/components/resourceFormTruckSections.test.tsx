@@ -7,7 +7,7 @@ import {
   findSectionKeyForField,
   resourceFormDefinitions,
 } from "@/components/resources/resourceForms";
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Button, Form } from "antd";
 import type { FormInstance } from "antd";

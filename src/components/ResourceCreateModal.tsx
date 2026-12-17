@@ -7,12 +7,12 @@ import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
 
-import { ResourceModalFrame } from "./resources/ResourceModalFrame";
+import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import {
   ResourceFormFields,
   useResourceFormSections,
-} from "./resources/ResourceFormFields";
-import { buildResourceMutation } from "./resources/resourceMutation";
+} from "@/components/resources/ResourceFormFields";
+import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
@@ -22,7 +22,7 @@ import {
   findSectionKeyForField,
   isEditableResourceName,
   resourceFormDefinitions,
-} from "./resources/resourceForms";
+} from "@/components/resources/resourceForms";
 
 interface ResourceCreateModalProps {
   resource: string;

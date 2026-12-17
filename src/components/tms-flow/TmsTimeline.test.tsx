@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { TmsTimelineEvent } from "@/types/tms-flow/tmsFlow.types";
-import { TmsTimeline } from "./TmsTimeline";
+import { TmsTimeline } from "@/components/tms-flow/TmsTimeline";
 
 const events: TmsTimelineEvent[] = Array.from({ length: 4 }, (_, index) => ({
   id: `event-${index + 1}`,

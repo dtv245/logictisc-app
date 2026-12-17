@@ -6,7 +6,7 @@ import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import type { LoadResponse } from "@/types/loads/load.dto";
 import type { TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
-import { NotificationList } from "./list";
+import { NotificationList } from "@/pages/notifications/list";
 
 const mockNavigate = vi.fn();
 

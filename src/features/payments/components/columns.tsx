@@ -1,10 +1,10 @@
 /** Định nghĩa columns cho Payment resource với chuẩn UX/a11y và Design Tokens. */
 import { Link } from "react-router-dom";
 import { Tooltip } from "antd";
-import { routes } from "@constants/routes";
+import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crudColumns";
-import { formatMoney } from "@formatters/money";
-import { formatDateTime } from "@formatters/dateTime";
+import { formatMoney } from "@/formatters/money";
+import { formatDateTime } from "@/formatters/dateTime";
 import type { StatusTone } from "@/components/StatusTag";
 import type { Payment } from "@/types/payments/payments.types";
 

@@ -5,8 +5,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import { App } from "./App";
-import { initializeAppI18n, resolveSupportedLocale } from "./locales";
+import { App } from "@/App";
+import { initializeAppI18n, resolveSupportedLocale } from "@/locales";
 import "@refinedev/antd/dist/reset.css";
 import "./styles/global.scss";
 import "./styles/app.scss";

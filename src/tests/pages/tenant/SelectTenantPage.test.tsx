@@ -1,17 +1,17 @@
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { App as AntdApp } from "antd";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SelectTenantPage } from "@pages/tenant/SelectTenantPage";
+import { SelectTenantPage } from "@/pages/tenant/SelectTenantPage";
 import * as tenantListHook from "@/hooks/useTenantList";
 import * as switchTenantHook from "@/hooks/useSwitchTenant";
 
 const mockSwitchTenant = vi.fn().mockResolvedValue(undefined);
 
-vi.mock("@hooks/useApiError", () => ({
+vi.mock("@/hooks/useApiError", () => ({
   useApiError: () => ({
     showApiError: vi.fn(),
   }),

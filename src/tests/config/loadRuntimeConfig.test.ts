@@ -4,7 +4,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { loadRuntimeConfig } from "@config/loadRuntimeConfig";
+import { loadRuntimeConfig } from "@/config/loadRuntimeConfig";
 
 const validPayload = {
   appName: "Logistics TMS",

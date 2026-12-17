@@ -5,11 +5,11 @@ import { Button, Tooltip } from "antd";
 
 import type { Vehicle } from "@/types/trucks/vehicle.types";
 
-import { VehicleActions } from "./VehicleActions";
-import { VehiclePrimaryInfo } from "./VehiclePrimaryInfo";
-import { VehicleSpecifications } from "./VehicleSpecifications";
-import { VehicleStatus } from "./VehicleStatus";
-import { VehicleTypeImage } from "./VehicleTypeImage";
+import { VehicleActions } from "@/components/trucks/VehicleActions";
+import { VehiclePrimaryInfo } from "@/components/trucks/VehiclePrimaryInfo";
+import { VehicleSpecifications } from "@/components/trucks/VehicleSpecifications";
+import { VehicleStatus } from "@/components/trucks/VehicleStatus";
+import { VehicleTypeImage } from "@/components/trucks/VehicleTypeImage";
 import styles from "./vehicleList.module.css";
 
 interface VehicleListItemProps {

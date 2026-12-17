@@ -6,9 +6,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
 
-import { ResourceModalFrame } from "./resources/ResourceModalFrame";
+import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 
-import { useResourceEditContract } from "./resources/useResourceEditContract";
+import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
 import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
@@ -18,12 +18,12 @@ import { createApiErrorNotification } from "@/utils/apiErrorNotification";
 import {
   ResourceFormFields,
   useResourceFormSections,
-} from "./resources/ResourceFormFields";
+} from "@/components/resources/ResourceFormFields";
 import {
   findSectionKeyForField,
   isEditableResourceName,
   resourceFormDefinitions,
-} from "./resources/resourceForms";
+} from "@/components/resources/resourceForms";
 
 interface ResourceEditModalProps {
   resource: string;
