@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { TerminalSelect } from "@/features/terminals/components/TerminalSelect";
+import { TerminalSelect } from "@/components/terminals/TerminalSelect";
 
 vi.mock("@/components/EntityPicker", () => ({
   EntityPicker: vi.fn((props: {

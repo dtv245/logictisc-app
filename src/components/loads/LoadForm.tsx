@@ -27,7 +27,7 @@ import { CustomerQuickCreateLink } from "@/components/customers/CustomerQuickCre
 import { CustomerRouteSuggestion } from "@/components/loads/CustomerRouteSuggestion";
 import { LoadSummaryPanel } from "@/components/loads/LoadSummaryPanel";
 import { TerminalAddressAutofill } from "@/components/loads/TerminalAddressAutofill";
-import { TerminalSelect } from "@/features/terminals/components/TerminalSelect";
+import { TerminalSelect } from "@/components/terminals/TerminalSelect";
 import {
   formatEstimatedDistance,
   METERS_PER_MILE,

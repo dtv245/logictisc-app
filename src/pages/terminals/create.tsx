@@ -9,7 +9,7 @@ import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
-import { TerminalForm } from "@/features/terminals/components/TerminalForm";
+import { TerminalForm } from "@/components/terminals/TerminalForm";
 
 export const TerminalCreate = () => {
   const navigate = useNavigate();

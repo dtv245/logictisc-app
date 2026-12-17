@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
-import { TerminalForm } from "@/features/terminals/components/TerminalForm";
+import { TerminalForm } from "@/components/terminals/TerminalForm";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/forms/backendFieldErrors";
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
