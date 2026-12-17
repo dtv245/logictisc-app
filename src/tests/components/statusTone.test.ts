@@ -12,7 +12,7 @@
  */
 
 import { statusTone, statusTones } from "@/components/statusTone";
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { describe, expect, it } from "vitest";
 
 /**

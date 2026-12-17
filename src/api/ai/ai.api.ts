@@ -11,7 +11,7 @@ import type {
   LoadAiDispatchResponse,
   LoadAiOverviewItem,
   RejectDispatchPayload,
-} from "./ai.types";
+} from "@/api/ai/ai.types";
 
 export const aiEndpoints = {
   // Features / Config

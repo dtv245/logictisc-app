@@ -18,7 +18,7 @@
  * giá trị chưa biết là chuyện thường — ô đó vẫn phải hiện ra, chỉ là không tô màu.
  */
 
-import type { StatusTone } from "./StatusTag";
+import type { StatusTone } from "@/components/StatusTag";
 
 /**
  * Khoá là chữ **thường**; `statusTone` tự chuẩn hoá trước khi tra.

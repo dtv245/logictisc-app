@@ -4,7 +4,7 @@ import {
   readRecentSelections,
   rememberRecentSelection,
   type SelectionStorage,
-} from "./recentSelections";
+} from "@/utils/recentSelections";
 
 const createStorage = (seed: Record<string, string> = {}): SelectionStorage => {
   const data = { ...seed };

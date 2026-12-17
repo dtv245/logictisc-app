@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { parseRuntimeConfig } from "@config/runtimeConfigSchema";
+import { parseRuntimeConfig } from "@/config/runtimeConfigSchema";
 
 const validConfig = {
   appName: "Logistics TMS",

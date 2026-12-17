@@ -3,9 +3,9 @@ import { Button, Card, Flex, Space, Typography } from "antd";
 import { HistoryOutlined, RobotOutlined } from "@ant-design/icons";
 import { useAiFeatures } from "@/hooks/ai/useAiFeatures";
 import { useLoadAiDispatch } from "@/hooks/ai/useLoadAiDispatch";
-import { AiFeatureBanner } from "./AiFeatureBanner";
-import { LoadAiDispatchSection } from "./LoadAiDispatchSection";
-import { AiRunHistoryDrawer } from "./AiRunHistoryDrawer";
+import { AiFeatureBanner } from "@/components/ai/AiFeatureBanner";
+import { LoadAiDispatchSection } from "@/components/ai/LoadAiDispatchSection";
+import { AiRunHistoryDrawer } from "@/components/ai/AiRunHistoryDrawer";
 
 const { Text } = Typography;
 

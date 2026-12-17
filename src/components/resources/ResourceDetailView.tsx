@@ -19,7 +19,7 @@ import { statusTone } from "@/components/statusTone";
 import { formatDateOnly, formatInstant } from "@/formatters/dateTime";
 import { toIntlLocale } from "@/formatters/intlLocale";
 import { formatMoney } from "@/formatters/money";
-import type { ResourceFormDefinition } from "./resourceForms";
+import type { ResourceFormDefinition } from "@/components/resources/resourceForms";
 
 const { Text } = Typography;
 

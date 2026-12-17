@@ -1,5 +1,5 @@
 import type { ISODateTime } from "@/types/api.types";
-import type { EmployeeStatus, SalaryType } from "./employee.types";
+import type { EmployeeStatus, SalaryType } from "@/types/employees/employee.types";
 
 export type { EmployeeStatus, SalaryType };
 

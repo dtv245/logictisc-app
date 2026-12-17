@@ -11,7 +11,7 @@ vi.mock("@refinedev/core", () => ({ useCan: mocks.useCan }));
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: mocks.useQueryClient }));
 vi.mock("@/hooks/ai/useLoadAiDispatch", () => ({ useLoadAiDispatch: mocks.useLoadAiDispatch }));
 
-import { DispatchSuggestionEmpty } from "./DispatchSuggestionEmpty";
+import { DispatchSuggestionEmpty } from "@/components/tms-flow/DispatchSuggestionEmpty";
 
 beforeEach(() => {
   vi.clearAllMocks();

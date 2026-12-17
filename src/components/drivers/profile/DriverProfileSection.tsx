@@ -32,7 +32,7 @@ import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/
 import { EmptyState } from "@/components/EmptyState";
 import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ErrorStates";
 import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest";
-import type { DriverProfileField, DriverProfileSectionDefinition, ProfileRow } from "./driverProfileSections";
+import type { DriverProfileField, DriverProfileSectionDefinition, ProfileRow } from "@/components/drivers/profile/driverProfileSections";
 import type { PagedResponse } from "@/types/drivers/driver-profile.types";
 
 type ModalMode = "create" | "edit";

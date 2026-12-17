@@ -26,7 +26,7 @@ vi.mock("@/hooks/tms-flow/useAiDecisionActions", async (importOriginal) => {
   };
 });
 
-import { ApproveSuggestionModal } from "./ApproveSuggestionModal";
+import { ApproveSuggestionModal } from "@/components/tms-flow/ApproveSuggestionModal";
 
 const approval = {
   suggestion: {

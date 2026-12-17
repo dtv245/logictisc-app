@@ -9,7 +9,7 @@ vi.mock("@/lib/apiClient", () => ({
   getLogisticsApiClient: () => ({ instance: axiosMock }),
 }));
 
-import { fetchLoadAiDispatch } from "./ai.api";
+import { fetchLoadAiDispatch } from "@/api/ai/ai.api";
 
 const envelope = (data: unknown) => ({ data: { data } });
 

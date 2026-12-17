@@ -11,13 +11,13 @@ import {
   type JWTPayload,
 } from "jose";
 
-import { normalizeJwtRoles } from "../access-control-provider/jwtRoles";
+import { normalizeJwtRoles } from "@/providers/access-control-provider/jwtRoles";
 import {
   LOGISTICS_API_AUDIENCE,
   type AccessTokenVerifier,
   type AuthRuntimeSettings,
   type VerifiedAccessToken,
-} from "../../types/authSession.types";
+} from "@/types/authSession.types";
 
 export type AccessTokenValidationCode =
   | "TOKEN_EXPIRED"

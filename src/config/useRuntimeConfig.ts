@@ -7,8 +7,8 @@
 
 import { useContext } from "react";
 
-import { RuntimeConfigContext } from "./runtimeConfigContext";
-import type { RuntimeConfig } from "./types";
+import { RuntimeConfigContext } from "@/config/runtimeConfigContext";
+import type { RuntimeConfig } from "@/config/types";
 
 export function useRuntimeConfig(): RuntimeConfig {
   const config = useContext(RuntimeConfigContext);

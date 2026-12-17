@@ -1,11 +1,11 @@
-export * from "./vi";
-export * from "./en";
-export * from "./ja";
+export * from "@/locales/vi";
+export * from "@/locales/en";
+export * from "@/locales/ja";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import { viMessages } from "./vi";
-import { enMessages } from "./en";
-import { jaMessages } from "./ja";
+import { viMessages } from "@/locales/vi";
+import { enMessages } from "@/locales/en";
+import { jaMessages } from "@/locales/ja";
 
 /** The single resource catalog used by the app and browser test fixtures. */
 export const appI18nResources = {

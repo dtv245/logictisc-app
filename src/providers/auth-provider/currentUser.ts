@@ -3,12 +3,12 @@
  * subject/tenant boundary before exposing identity data to Refine.
  */
 
-import type { LogisticsApiClient } from "../../types/apiClient.types";
-import { ApiHttpError } from "../../utils/httpError";
-import { AuthSessionExpiredError } from "./sessionManager";
-import type { AuthIdentity } from "../../types/authSession.types";
-import { normalizeJwtRoles } from "../access-control-provider/jwtRoles";
-import type { CurrentUser } from "../../types/auth.types";
+import type { LogisticsApiClient } from "@/types/apiClient.types";
+import { ApiHttpError } from "@/utils/httpError";
+import { AuthSessionExpiredError } from "@/providers/auth-provider/sessionManager";
+import type { AuthIdentity } from "@/types/authSession.types";
+import { normalizeJwtRoles } from "@/providers/access-control-provider/jwtRoles";
+import type { CurrentUser } from "@/types/auth.types";
 
 interface CurrentUserResponse {
   subject: string;

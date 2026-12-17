@@ -15,36 +15,36 @@ import { I18nextProvider, useTranslation } from "react-i18next";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { CustomerLandingPage } from "@/pages/customer/CustomerLandingPage";
 
-import { AntdLocaleProvider } from "./components/AntdLocaleProvider";
+import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
 import {
   AppBootstrap,
   type AppBootstrapProps,
-} from "./config";
-import { resolveLarkLoginUrl } from "./config/apiBaseUrl";
+} from "@/config";
+import { resolveLarkLoginUrl } from "@/config/apiBaseUrl";
 import {
   createFoundationResources,
   foundationApiResources,
   foundationResourcePageRoutes,
-} from "./pages/resourceRegistry";
-import type { ReadyBootstrapState } from "./pages/diagnostics";
-import { AppRouter } from "./router/AppRouter";
-import { createApiClient } from "./providers/data-provider/apiClient";
-import { createAccessControlProvider } from "./providers/access-control-provider";
-import { createLogisticsDataProvider } from "./providers/data-provider";
+} from "@/pages/resourceRegistry";
+import type { ReadyBootstrapState } from "@/pages/diagnostics";
+import { AppRouter } from "@/router/AppRouter";
+import { createApiClient } from "@/providers/data-provider/apiClient";
+import { createAccessControlProvider } from "@/providers/access-control-provider";
+import { createLogisticsDataProvider } from "@/providers/data-provider";
 import {
   browserLocationAdapter,
   createAuthProvider,
-} from "./providers/auth-provider";
-import { createCurrentUserLoader } from "./providers/auth-provider/currentUser";
-import { createRefineI18nProvider } from "./providers/i18n-provider";
-import { createRemoteJwkAccessTokenVerifier } from "./providers/auth-provider/jwtVerifier";
-import { useAntdNotificationProvider } from "./providers/notification-provider";
-import { createBrowserOidcGateway } from "./providers/auth-provider/oidcGateway";
-import { createLarkGateway } from "./providers/auth-provider/larkGateway";
+} from "@/providers/auth-provider";
+import { createCurrentUserLoader } from "@/providers/auth-provider/currentUser";
+import { createRefineI18nProvider } from "@/providers/i18n-provider";
+import { createRemoteJwkAccessTokenVerifier } from "@/providers/auth-provider/jwtVerifier";
+import { useAntdNotificationProvider } from "@/providers/notification-provider";
+import { createBrowserOidcGateway } from "@/providers/auth-provider/oidcGateway";
+import { createLarkGateway } from "@/providers/auth-provider/larkGateway";
 import { queryRetryDelay } from "@/utils/retryPolicy";
 import { isClientError } from "@/utils/isClientError";
 import { setLogisticsApiClient } from "@/lib/apiClient";
-import { AuthSessionManager } from "./providers/auth-provider/sessionManager";
+import { AuthSessionManager } from "@/providers/auth-provider/sessionManager";
 import { useEffect, useState, type ReactNode } from "react";
 
 const THEME_STORAGE_KEY = "logistics_theme";

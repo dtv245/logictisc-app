@@ -2,8 +2,8 @@ import type { Map as MapboxMap } from "mapbox-gl";
 import { render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { MapContext } from "./MapContext";
-import { DispatchMapLayers } from "./DispatchMapLayers";
+import { MapContext } from "@/components/map/MapContext";
+import { DispatchMapLayers } from "@/components/map/DispatchMapLayers";
 
 function createMockMap() {
   const sources = new Map<string, { setData: ReturnType<typeof vi.fn> }>();

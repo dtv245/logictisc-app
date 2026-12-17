@@ -20,7 +20,7 @@ import type { CurrentUser } from "@/types/auth.types";
  * useCurrentUser là nguồn dữ liệu của cả hai hook.
  * Mock module để kiểm tra logic suy luận của hook mà không cần Refine context.
  */
-vi.mock("@hooks/useCurrentUser", () => ({
+vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: vi.fn(),
 }));
 

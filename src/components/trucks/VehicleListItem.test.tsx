@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { Vehicle } from "@/types/trucks/vehicle.types";
 
-import { VehicleListItem } from "./VehicleListItem";
-import { VehiclePrimaryInfo } from "./VehiclePrimaryInfo";
-import { VehicleStatus } from "./VehicleStatus";
+import { VehicleListItem } from "@/components/trucks/VehicleListItem";
+import { VehiclePrimaryInfo } from "@/components/trucks/VehiclePrimaryInfo";
+import { VehicleStatus } from "@/components/trucks/VehicleStatus";
 
 const makeVehicle = (overrides: Partial<Vehicle> = {}): Vehicle => ({
   id: "vehicle-1",

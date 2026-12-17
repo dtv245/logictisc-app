@@ -1,6 +1,6 @@
 import { isValidCoordinatePair } from "@/utils/tms-flow/mapbox";
 
-import type { VehicleFeatureCollection, VehicleLayerItem, VehiclePosition } from "./vehicleLayer.types";
+import type { VehicleFeatureCollection, VehicleLayerItem, VehiclePosition } from "@/components/map/vehicleLayer.types";
 
 export const DEFAULT_VEHICLE_MODEL_URI = "/models/truck.glb";
 const MAX_FEATURES = 5_000;

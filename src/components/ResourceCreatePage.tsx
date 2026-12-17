@@ -6,16 +6,16 @@ import { Create, useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { Form } from "antd";
 
-import { buildResourceMutation } from "./resources/resourceMutation";
+import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
-import { ResourceFormFields } from "./resources/ResourceFormFields";
+import { ResourceFormFields } from "@/components/resources/ResourceFormFields";
 import {
   createResourceFormInitialValues,
   isEditableResourceName,
   resourceFormDefinitions,
   type EditableResourceName,
-} from "./resources/resourceForms";
+} from "@/components/resources/resourceForms";
 
 interface ResourceCreatePageProps {
   resource?: EditableResourceName;

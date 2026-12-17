@@ -17,7 +17,7 @@ import { I18nextProvider } from "react-i18next";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EntityPicker } from "@/components/EntityPicker";
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 
 const mocks = vi.hoisted(() => ({
   getList: vi.fn(),

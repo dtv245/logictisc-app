@@ -8,7 +8,7 @@ import type {
   DriverPayPolicyRequest,
   DriverPayPolicyView,
 } from "@/types/drivers/driverPayPolicy.dto";
-import { DRIVER_PAY_POLICY_ENDPOINTS } from "./driverPayPolicy.api";
+import { DRIVER_PAY_POLICY_ENDPOINTS } from "@/features/settlements/api/driverPayPolicy.api";
 
 export const DRIVER_PAY_POLICIES_QUERY_KEY = ["driver-pay-policies"];
 

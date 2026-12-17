@@ -8,8 +8,8 @@ import { useLogin, type AuthActionResponse, type RefineError } from "@refinedev/
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { routes } from "@constants/routes";
-import { useCurrentUser } from "./useCurrentUser";
+import { routes } from "@/constants/routes";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 interface TenantReauthenticationParams {
   mode: "redirect";

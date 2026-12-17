@@ -8,7 +8,7 @@ import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 import { useTripsForLoad } from "@/hooks/tms-flow/useTripsForLoad";
 import { useMapboxRoute } from "@/hooks/tms-flow/useMapboxRoute";
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";
-import { ShipmentDetailPage } from "./ShipmentDetailPage";
+import { ShipmentDetailPage } from "@/pages/tms-flow/ShipmentDetailPage";
 
 vi.mock("@/hooks/ai/useAiFeatures", () => ({ useAiFeatures: vi.fn() }));
 vi.mock("@/hooks/tms-flow/useTmsQueries", () => ({

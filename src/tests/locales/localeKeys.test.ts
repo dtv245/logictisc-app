@@ -10,7 +10,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-import { enMessages, jaMessages, viMessages } from "@locales";
+import { enMessages, jaMessages, viMessages } from "@/locales";
 import { describe, expect, it } from "vitest";
 
 type Messages = Record<string, unknown>;

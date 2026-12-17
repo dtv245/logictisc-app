@@ -15,11 +15,11 @@ import { useDriverAttendanceTimeline } from "@/hooks/drivers/useDriverAttendance
 import { ApiHttpError, normalizeHttpError } from "@/utils/httpError";
 import { ATTENDANCE_TIME_ZONE, resolvePresetRange } from "@/utils/drivers/attendance";
 
-import { AttendanceAdjustmentModal } from "./AttendanceAdjustmentModal";
-import { AttendanceManualShiftModal, type AttendanceManualShiftPayload } from "./AttendanceManualShiftModal";
-import { AttendanceRangePicker } from "./AttendanceRangePicker";
-import { DriverAttendanceSummaryCards } from "./DriverAttendanceSummaryCards";
-import { DriverAttendanceTimeline } from "./DriverAttendanceTimeline";
+import { AttendanceAdjustmentModal } from "@/components/drivers/attendance/AttendanceAdjustmentModal";
+import { AttendanceManualShiftModal, type AttendanceManualShiftPayload } from "@/components/drivers/attendance/AttendanceManualShiftModal";
+import { AttendanceRangePicker } from "@/components/drivers/attendance/AttendanceRangePicker";
+import { DriverAttendanceSummaryCards } from "@/components/drivers/attendance/DriverAttendanceSummaryCards";
+import { DriverAttendanceTimeline } from "@/components/drivers/attendance/DriverAttendanceTimeline";
 import styles from "./attendance.module.css";
 
 export interface DriverAttendanceTabProps {

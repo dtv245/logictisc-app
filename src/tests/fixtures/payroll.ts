@@ -1,6 +1,6 @@
 /** Payroll runtime fixture includes distinct run/payment states and server-only monetary results. */
 import type { PayrollRun, PayrollPayment } from "@/types/payroll/payroll.dto";
-import { settlementId } from "./settlement";
+import { settlementId } from "@/tests/fixtures/settlement";
 export const payrollId = "66666666-6666-4666-8666-666666666666";
 export const payroll: PayrollRun = {
   id: payrollId, runNumber: "PR-CONTRACT-101", payPeriodId: "44444444-4444-4444-8444-444444444444", currency: "EUR", status: "CALCULATED", validationReason: null,

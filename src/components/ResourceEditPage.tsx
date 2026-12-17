@@ -6,15 +6,15 @@ import { Edit, useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { Form } from "antd";
 
-import { useResourceEditContract } from "./resources/useResourceEditContract";
+import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
 import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
-import { ResourceFormFields } from "./resources/ResourceFormFields";
+import { ResourceFormFields } from "@/components/resources/ResourceFormFields";
 import {
   isEditableResourceName,
   resourceFormDefinitions,
   type EditableResourceName,
-} from "./resources/resourceForms";
+} from "@/components/resources/resourceForms";
 
 interface ResourceEditPageProps {
   resource?: EditableResourceName;

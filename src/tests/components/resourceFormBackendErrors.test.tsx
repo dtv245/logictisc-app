@@ -23,7 +23,7 @@ import { ResourceCreateModal } from "@/components/ResourceCreateModal";
 import { ResourceCreatePage } from "@/components/ResourceCreatePage";
 import { ResourceEditModal } from "@/components/ResourceEditModal";
 import { ResourceEditPage } from "@/components/ResourceEditPage";
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { act, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";

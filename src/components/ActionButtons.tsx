@@ -7,8 +7,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { createApiErrorNotification } from "@/utils/apiErrorNotification";
-import { getResourceCapabilities } from "./resources/resourceCapabilities";
-import { useResourceAction } from "./ResourceActionContext";
+import { getResourceCapabilities } from "@/components/resources/resourceCapabilities";
+import { useResourceAction } from "@/components/ResourceActionContext";
 
 export interface ExtraActionItem {
   key: string;

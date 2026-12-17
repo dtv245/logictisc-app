@@ -21,9 +21,9 @@ import {
 import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
 
-import { EntityPicker } from "./EntityPicker";
-import type { ResourceFilterControl } from "./resources/resourceFilterControls";
-import { SearchField } from "./SearchField";
+import { EntityPicker } from "@/components/EntityPicker";
+import type { ResourceFilterControl } from "@/components/resources/resourceFilterControls";
+import { SearchField } from "@/components/SearchField";
 
 export interface FilterBarProps {
   /** Danh sách cấu hình control lọc chuẩn (dùng với Refine/resourceFilterControls). */

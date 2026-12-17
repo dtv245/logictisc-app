@@ -1,4 +1,4 @@
-import type { TruckStatus, TruckType } from "./truck.types";
+import type { TruckStatus, TruckType } from "@/types/trucks/truck.types";
 
 export type { TruckStatus, TruckType };
 

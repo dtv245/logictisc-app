@@ -51,7 +51,7 @@ import {
   useLoadAiStatuses,
   usePendingSuggestions,
   useTmsTrucks,
-} from "./useTmsQueries";
+} from "@/hooks/tms-flow/useTmsQueries";
 import { TmsApiError } from "@/api/tms-flow/tmsFlow.api";
 
 beforeEach(() => {

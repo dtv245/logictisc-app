@@ -6,11 +6,11 @@
 import type {
   HealthProbeResult,
   HealthResponse,
-} from "./healthProbe";
+} from "@/config/healthProbe";
 import type {
   RuntimeConfig,
   RuntimeConfigError,
-} from "./types";
+} from "@/config/types";
 
 interface ConfiguredBootstrapState {
   config: RuntimeConfig;

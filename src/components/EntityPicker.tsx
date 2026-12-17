@@ -30,7 +30,7 @@ import { useTranslation } from "react-i18next";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { useInfiniteRelationOptions } from "@/hooks/useInfiniteRelationOptions";
 import { orderByPreference } from "@/utils/recentSelections";
-import type { RelationRecord } from "./resources/resourceForms";
+import type { RelationRecord } from "@/components/resources/resourceForms";
 
 export interface EntityPickerProps {
   disabled?: boolean;

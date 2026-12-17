@@ -1,6 +1,6 @@
-import { apiErrorMessages } from "./apiErrors";
-import { driverProfileEn } from "./driverProfile";
-import { driverAttendanceEn } from "./driverAttendance";
+import { apiErrorMessages } from "@/locales/apiErrors";
+import { driverProfileEn } from "@/locales/driverProfile";
+import { driverAttendanceEn } from "@/locales/driverAttendance";
 
 /**
  * English dictionary — single source for the `en` locale.

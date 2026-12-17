@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 
 import { VEHICLE_CLUSTER_THRESHOLD } from "@/utils/tms-flow/mapbox";
 
-import { useMap } from "./MapContext";
+import { useMap } from "@/components/map/MapContext";
 import {
   isMapStyleReady,
   safelyGetLayer,
@@ -11,14 +11,14 @@ import {
   safelyRemoveImage,
   safelyRemoveLayer,
   safelyRemoveSource,
-} from "./mapStyleSafety";
-import { DEFAULT_VEHICLE_MODEL_URI, buildVehicleFeatureCollection } from "./vehicleLayer.utils";
+} from "@/components/map/mapStyleSafety";
+import { DEFAULT_VEHICLE_MODEL_URI, buildVehicleFeatureCollection } from "@/components/map/vehicleLayer.utils";
 import type {
   VehicleFeatureCollection,
   VehicleLayerItem,
   VehicleLayerStatus,
   VehiclePosition,
-} from "./vehicleLayer.types";
+} from "@/components/map/vehicleLayer.types";
 
 const VEHICLE_SOURCE_ID = "vehicles";
 const CLUSTER_LAYER_ID = "vehicle-clusters";

@@ -7,7 +7,7 @@ import type { CalculateSettlementPayload } from "@/types/settlements/settlement.
 import {
   useCalculateSettlement,
   usePayPeriods,
-} from "../api/settlement.query";
+} from "@/features/settlements/api/settlement.query";
 import { EntityPicker } from "@/components/EntityPicker";
 
 export interface CalculateSettlementModalProps {

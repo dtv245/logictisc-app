@@ -4,7 +4,7 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
-import { driverProfileJa } from "./driverProfile";
+import { driverProfileJa } from "@/locales/driverProfile";
 
 const shared = {
   forms: { options: {

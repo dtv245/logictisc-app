@@ -2,13 +2,13 @@
  * Verifies that the provider/router tree is mounted only after bootstrap.
  */
 
-import { initializeAppI18n } from "@locales";
-import { DiagnosticsPage } from "@pages/diagnostics";
+import { initializeAppI18n } from "@/locales";
+import { DiagnosticsPage } from "@/pages/diagnostics";
 import {
   RuntimeConfigError,
   type RuntimeConfig,
-} from "@config/types";
-import type { HealthProbeResult } from "@config/healthProbe";
+} from "@/config/types";
+import type { HealthProbeResult } from "@/config/healthProbe";
 import { App as AntdApp, ConfigProvider } from "antd";
 import {
   render,
@@ -18,7 +18,7 @@ import {
 import { I18nextProvider } from "react-i18next";
 import { describe, expect, it, vi } from "vitest";
 
-import { AppBootstrap } from "@config/AppBootstrap";
+import { AppBootstrap } from "@/config/AppBootstrap";
 
 const config: RuntimeConfig = {
   apiBaseUrl: "https://api.example.test",

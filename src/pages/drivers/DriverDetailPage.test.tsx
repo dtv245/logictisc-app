@@ -42,7 +42,7 @@ vi.mock("@/components/drivers/profile/DriverProfileSection", () => ({
   ),
 }));
 
-import { DriverDetailPage } from "./DriverDetailPage";
+import { DriverDetailPage } from "@/pages/drivers/DriverDetailPage";
 
 const sampleDriver: DriverDirectoryItem = {
   id: "7468d04a-5c59-52d0-8d54-ba13b3bea8af",

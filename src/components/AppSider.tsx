@@ -56,13 +56,13 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useLogoutUser } from "@/hooks/useLogoutUser";
 import { useNavLiveBadges, type NavBadgesMap } from "@/hooks/useNavLiveBadges";
 import { useSwitchTenant } from "@/hooks/useSwitchTenant";
-import { NotificationHeaderIcon } from "@features/notifications/components/NotificationHeaderIcon";
+import { NotificationHeaderIcon } from "@/features/notifications/components/NotificationHeaderIcon";
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/features/payroll/api/payroll.api";
 import type { AccessResource } from "@/types/roles/roles.types";
-import { routes } from "@constants/routes";
+import { routes } from "@/constants/routes";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
-import { AppTitle } from "./AppTitle";
-import { CommandPalette } from "./CommandPalette/CommandPalette";
+import { AppTitle } from "@/components/AppTitle";
+import { CommandPalette } from "@/components/CommandPalette/CommandPalette";
 import {
   CustomersNavIcon,
   DocumentsNavIcon,
@@ -91,7 +91,7 @@ import {
   TmsDispatchNavIcon,
   TripsNavIcon,
   TrucksNavIcon,
-} from "./navIcons";
+} from "@/components/navIcons";
 import "./AppSider.scss";
 
 type MenuItems = NonNullable<MenuProps["items"]>;

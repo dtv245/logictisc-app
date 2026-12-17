@@ -1,7 +1,7 @@
 /** Khai báo Payment resource cho Refine. */
 import { CreditCardOutlined } from "@ant-design/icons";
-import { routes } from "../../constants/routes";
-import { createResourceConfig } from "@utils/resourceConfig";
+import { routes } from "@/constants/routes";
+import { createResourceConfig } from "@/utils/resourceConfig";
 export const paymentsResource = createResourceConfig({
   icon: CreditCardOutlined,
   label: "Thanh toán",

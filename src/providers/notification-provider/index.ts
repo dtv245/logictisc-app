@@ -8,7 +8,7 @@ import {
   compatibilityT,
   notificationCodeMessages,
   notificationResourceLabels,
-} from "@locales/notificationCompatibility";
+} from "@/locales/notificationCompatibility";
 import { resolveNotificationError } from "@/utils/apiErrorNotification";
 import type { NotificationContent, OperationType } from "@/types/notificationProvider.types";
 export type { OperationType } from "@/types/notificationProvider.types";

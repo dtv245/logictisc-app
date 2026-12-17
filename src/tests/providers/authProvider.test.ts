@@ -4,8 +4,8 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { createAuthProvider } from "@providers/auth-provider";
-import { AuthSessionManager } from "@providers/auth-provider/sessionManager";
+import { createAuthProvider } from "@/providers/auth-provider";
+import { AuthSessionManager } from "@/providers/auth-provider/sessionManager";
 import type {
   AccessTokenVerifier,
   OidcGateway,

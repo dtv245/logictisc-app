@@ -4,8 +4,8 @@
 
 import type { PropsWithChildren } from "react";
 
-import { RuntimeConfigContext } from "./runtimeConfigContext";
-import type { RuntimeConfig } from "./types";
+import { RuntimeConfigContext } from "@/config/runtimeConfigContext";
+import type { RuntimeConfig } from "@/config/types";
 
 export interface RuntimeConfigProviderProps extends PropsWithChildren {
   config: RuntimeConfig;

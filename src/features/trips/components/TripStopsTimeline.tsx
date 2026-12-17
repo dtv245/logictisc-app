@@ -13,15 +13,15 @@ import { formatDateTime } from "@/formatters/dateTime";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 
-import { useTripStopActions } from "../hooks/useTripStopActions";
+import { useTripStopActions } from "@/features/trips/hooks/useTripStopActions";
 import {
   formatTripDuration,
   formatStopAddress,
   getStopStatusMeta,
   getStopTypeMeta,
-} from "../utils/tripDisplay";
+} from "@/features/trips/utils/tripDisplay";
 import styles from "./redesign/TripShowPage.module.css";
-import { TripStopActions } from "./TripStopActions";
+import { TripStopActions } from "@/features/trips/components/TripStopActions";
 
 export interface TripStopsTimelineProps {
   tripId: string;

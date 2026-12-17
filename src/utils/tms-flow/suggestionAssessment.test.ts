@@ -5,7 +5,7 @@ import {
   assessSuggestionScore,
   summarizeSuggestionReasoning,
   SUGGESTION_SCORE_THRESHOLDS,
-} from "./suggestionAssessment";
+} from "@/utils/tms-flow/suggestionAssessment";
 
 describe("suggestion assessment display", () => {
   it("uses the single provisional score thresholds and handles missing values", () => {

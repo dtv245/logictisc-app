@@ -41,7 +41,7 @@ import type {
 } from "@/types/ai-dispatch/aiConfig.types";
 import {
   useAiSettings,
-} from "../hooks/aiConfigStorage";
+} from "@/features/ai-dispatch/hooks/aiConfigStorage";
 import "../styles/ai-dispatch.scss";
 
 export interface AiConfigModalProps {

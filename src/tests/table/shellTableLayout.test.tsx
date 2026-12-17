@@ -2,8 +2,8 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { I18nextProvider } from "react-i18next";
-import { initializeAppI18n } from "@locales";
-import { BaseTable } from "@table/BaseTable";
+import { initializeAppI18n } from "@/locales";
+import { BaseTable } from "@/table/BaseTable";
 
 let i18n: Awaited<ReturnType<typeof initializeAppI18n>>;
 beforeAll(async () => { i18n = await initializeAppI18n({ locale: "en", fallbackLocale: "en" }); });

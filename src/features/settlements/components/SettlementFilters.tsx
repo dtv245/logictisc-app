@@ -8,7 +8,7 @@ import type {
   SettlementType,
 } from "@/types/settlements/settlement.dto";
 import { EntityPicker } from "@/components/EntityPicker";
-import { usePayPeriods } from "../api/settlement.query";
+import { usePayPeriods } from "@/features/settlements/api/settlement.query";
 
 export interface SettlementFiltersProps {
   filters: SettlementFilterParams;

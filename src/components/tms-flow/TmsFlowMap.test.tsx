@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { TmsFlowMap } from "./TmsFlowMap";
+import { TmsFlowMap } from "@/components/tms-flow/TmsFlowMap";
 
 const mockMapInstances: Array<{
   setStyle: ReturnType<typeof vi.fn>;

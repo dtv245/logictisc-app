@@ -8,13 +8,13 @@ import { App as AntdApp, Table } from "antd";
 import { I18nextProvider } from "react-i18next";
 import type { i18n as I18nInstance } from "i18next";
 
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import {
   dvirColumns,
   dvirResultMap,
   dvirStatusMap,
-} from "@features/dvir/components/columns";
+} from "@/features/dvir/components/columns";
 import type { DvirReport } from "@/types/dvir/dvir.types";
 import { defaultStatusStyles } from "@/components/StatusTag";
 

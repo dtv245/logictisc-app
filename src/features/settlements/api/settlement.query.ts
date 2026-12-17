@@ -10,8 +10,8 @@ import type {
   PayPeriodView,
   SettlementFilterParams,
 } from "@/types/settlements/settlement.dto";
-import { SETTLEMENT_ENDPOINTS } from "./settlement.api";
-import { settlementKeys } from "./settlement.keys";
+import { SETTLEMENT_ENDPOINTS } from "@/features/settlements/api/settlement.api";
+import { settlementKeys } from "@/features/settlements/api/settlement.keys";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { useQueryClient } from "@tanstack/react-query";
 

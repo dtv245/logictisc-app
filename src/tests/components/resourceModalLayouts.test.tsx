@@ -7,7 +7,7 @@
 import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
 import { ResourceCreateModal } from "@/components/ResourceCreateModal";
 import { ResourceEditModal } from "@/components/ResourceEditModal";
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { beforeAll, describe, expect, it, vi } from "vitest";

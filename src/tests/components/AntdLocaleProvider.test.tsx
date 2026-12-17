@@ -7,7 +7,7 @@
  */
 
 import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { render, screen, waitFor } from "@testing-library/react";
 import { Table } from "antd";
 import type { i18n as I18nInstance } from "i18next";

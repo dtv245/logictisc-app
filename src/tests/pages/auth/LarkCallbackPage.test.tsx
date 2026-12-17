@@ -1,11 +1,11 @@
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { App as AntdApp } from "antd";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LarkCallbackPage } from "@pages/auth/LarkCallbackPage";
+import { LarkCallbackPage } from "@/pages/auth/LarkCallbackPage";
 import * as larkHook from "@/hooks/useLarkLogin";
 import type { UseLarkLoginResult } from "@/hooks/useLarkLogin";
 

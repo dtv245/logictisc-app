@@ -14,7 +14,7 @@ import { useNavigate } from "react-router-dom";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { routes } from "@/constants/routes";
-import { Pill } from "./primitives/Pill";
+import { Pill } from "@/components/dashboard/primitives/Pill";
 import "./DashboardHeader.scss";
 
 export interface DashboardHeaderProps {

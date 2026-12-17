@@ -1,7 +1,7 @@
 import { fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
 import { Refine } from "@refinedev/core";
 import type { ReactNode } from "react";
-import { createAccessControlProvider } from "@providers/access-control-provider";
+import { createAccessControlProvider } from "@/providers/access-control-provider";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { setTestLocale } from "@/tests/testLocale";

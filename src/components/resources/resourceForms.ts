@@ -4,7 +4,7 @@
  * notifications do not expose generic create/update endpoints.
  */
 
-import { translate } from "@locales/translate";
+import { translate } from "@/locales/translate";
 
 export type EditableResourceName =
   | "customers"

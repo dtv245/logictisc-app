@@ -1,9 +1,9 @@
 /** Định nghĩa columns cho Employee resource với chuẩn UX/a11y và Design Tokens. */
 import { Link } from "react-router-dom";
 import { Tooltip } from "antd";
-import { routes } from "@constants/routes";
+import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crudColumns";
-import { displayValue } from "@formatters/display";
+import { displayValue } from "@/formatters/display";
 import type { Employee } from "@/types/employees/employee.types";
 
 export const employeeColumns = createCrudColumns<Employee>(

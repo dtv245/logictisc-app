@@ -1,12 +1,12 @@
 /** Định nghĩa columns cho Document resource với chuẩn UX/a11y và Design Tokens. */
 import { Link } from "react-router-dom";
 import { Tooltip } from "antd";
-import { routes } from "@constants/routes";
+import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crudColumns";
-import { formatDateTime } from "@formatters/dateTime";
+import { formatDateTime } from "@/formatters/dateTime";
 import type { StatusTone } from "@/components/StatusTag";
 import type { Document } from "@/types/documents/document.types";
-import { formatFileSize } from "./documentUtils";
+import { formatFileSize } from "@/features/documents/components/documentUtils";
 
 /**
  * Tách tên file và phần mở rộng để phục vụ hiển thị ellipsis thông minh:

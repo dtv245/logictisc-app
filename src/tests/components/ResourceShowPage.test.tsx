@@ -10,7 +10,7 @@
 
 import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
 import { ResourceShowPage } from "@/components/ResourceShowPage";
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";

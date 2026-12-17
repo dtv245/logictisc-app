@@ -1,7 +1,7 @@
 /** Read-only authored policy: backend V1 supports INDEX_BASED_MPG only. */
 import { Descriptions } from "antd";
 import { useTranslation } from "react-i18next";
-import { financialAmount } from "@formatters/financialDisplay";
+import { financialAmount } from "@/formatters/financialDisplay";
 import type { IndexBasedFscPolicy } from "@/types/rates/rateRule.dto";
 
 export function FscPolicyFields({ policy }: { policy: IndexBasedFscPolicy }) {

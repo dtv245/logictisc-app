@@ -8,12 +8,12 @@ import { App as AntdApp, Table } from "antd";
 import { I18nextProvider } from "react-i18next";
 import type { i18n as I18nInstance } from "i18next";
 
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import {
   customerColumns,
   customerStatusMap,
-} from "@features/customers/components/columns";
+} from "@/features/customers/components/columns";
 import type { Customer } from "@/types/customers/customer.types";
 import { defaultStatusStyles } from "@/components/StatusTag";
 

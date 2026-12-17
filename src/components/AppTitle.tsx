@@ -6,7 +6,7 @@ import type { TitleProps } from "@refinedev/core";
 import { TruckOutlined } from "@ant-design/icons";
 import { Typography } from "antd";
 
-import { env } from "@config/env";
+import { env } from "@/config/env";
 
 export const AppTitle = ({ collapsed }: TitleProps) => (
   <Typography.Title className={`app-brand${collapsed ? " app-brand--compact" : ""}`} level={4}>

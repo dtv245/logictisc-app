@@ -26,7 +26,7 @@ import type {
   AccessTokenProvider,
   CreateApiClientOptions,
   LogisticsApiClient,
-} from "../../types/apiClient.types";
+} from "@/types/apiClient.types";
 
 const isFormDataPayload = (value: unknown): value is FormData =>
   typeof FormData !== "undefined" && value instanceof FormData;

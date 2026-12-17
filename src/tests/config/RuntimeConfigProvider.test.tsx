@@ -7,9 +7,9 @@ import { renderHook } from "@testing-library/react";
 import type { PropsWithChildren } from "react";
 import { describe, expect, it } from "vitest";
 
-import { RuntimeConfigProvider } from "@config/RuntimeConfigProvider";
-import type { RuntimeConfig } from "@config/types";
-import { useRuntimeConfig } from "@config/useRuntimeConfig";
+import { RuntimeConfigProvider } from "@/config/RuntimeConfigProvider";
+import type { RuntimeConfig } from "@/config/types";
+import { useRuntimeConfig } from "@/config/useRuntimeConfig";
 
 const runtimeConfig: RuntimeConfig = {
   apiBaseUrl: "https://api.example.test",

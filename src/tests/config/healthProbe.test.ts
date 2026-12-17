@@ -4,7 +4,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { probeHealth } from "@config/healthProbe";
+import { probeHealth } from "@/config/healthProbe";
 
 describe("probeHealth", () => {
   it("calls the default randomUUID factory with its Crypto receiver", async () => {

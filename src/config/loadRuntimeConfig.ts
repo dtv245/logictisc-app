@@ -4,12 +4,12 @@
 
 import { ZodError } from "zod";
 
-import { resolveApiBaseUrl } from "./apiBaseUrl";
-import { parseRuntimeConfig } from "./runtimeConfigSchema";
+import { resolveApiBaseUrl } from "@/config/apiBaseUrl";
+import { parseRuntimeConfig } from "@/config/runtimeConfigSchema";
 import {
   RuntimeConfigError,
   type RuntimeConfig,
-} from "./types";
+} from "@/config/types";
 
 interface LoadRuntimeConfigOptions {
   fetcher?: typeof fetch;

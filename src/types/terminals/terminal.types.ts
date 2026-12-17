@@ -6,7 +6,7 @@ import type {
   TerminalResponse,
   TerminalType,
   UpdateTerminalRequest,
-} from "./terminal.dto";
+} from "@/types/terminals/terminal.dto";
 import type { ISODateTime } from "@/types/api.types";
 
 export type {

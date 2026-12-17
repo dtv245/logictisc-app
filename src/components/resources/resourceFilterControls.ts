@@ -25,7 +25,7 @@ import {
   isEditableResourceName,
   resourceFormDefinitions,
   type ResourceFormField,
-} from "./resourceForms";
+} from "@/components/resources/resourceForms";
 
 export type ResourceFilterKind = "search" | "text" | "select" | "relation";
 

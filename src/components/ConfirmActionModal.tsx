@@ -9,8 +9,8 @@ import { Button, Modal, type ButtonProps } from "antd";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { AccessibleAnnouncement } from "./AccessibleAnnouncement";
-import { runSingleFlight } from "@utils/singleFlight";
+import { AccessibleAnnouncement } from "@/components/AccessibleAnnouncement";
+import { runSingleFlight } from "@/utils/singleFlight";
 
 export interface ConfirmActionModalProps {
   triggerLabel: ReactNode;

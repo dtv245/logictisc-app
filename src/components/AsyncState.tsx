@@ -8,10 +8,10 @@ import { Flex, Spin, Typography } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { AccessibleAnnouncement } from "./AccessibleAnnouncement";
-import { EmptyState } from "./EmptyState";
-import type { AsyncState } from "@utils/asyncStateModel";
-import { QueryErrorState } from "./ErrorStates";
+import { AccessibleAnnouncement } from "@/components/AccessibleAnnouncement";
+import { EmptyState } from "@/components/EmptyState";
+import type { AsyncState } from "@/utils/asyncStateModel";
+import { QueryErrorState } from "@/components/ErrorStates";
 
 export interface AsyncStateViewProps<T> {
   state: AsyncState<T>;

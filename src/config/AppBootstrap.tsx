@@ -1,18 +1,18 @@
-import type { SupportedLocale } from "@config/types";
+import type { SupportedLocale } from "@/config/types";
 /**
  * Owns the application gate and mounts runtime providers/router only when the
  * validated API and database are ready.
  */
 
-import { RuntimeConfigProvider } from "./RuntimeConfigProvider";
+import { RuntimeConfigProvider } from "@/config/RuntimeConfigProvider";
 import { useCallback, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { BootstrapStateView } from "./BootstrapStateView";
+import { BootstrapStateView } from "@/config/BootstrapStateView";
 import {
   useAppBootstrap,
   type UseAppBootstrapOptions,
-} from "./useAppBootstrap";
+} from "@/config/useAppBootstrap";
 
 export interface AppBootstrapProps {
   loadConfig?: UseAppBootstrapOptions["loadConfig"];

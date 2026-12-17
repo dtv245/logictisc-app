@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { ApiError } from "@/types/api.types";
 import { normalizeHttpError } from "@/utils/httpError";
 import { createApiErrorNotification } from "@/utils/apiErrorNotification";
-import { buildResourceMutation } from "./resourceMutation";
+import { buildResourceMutation } from "@/components/resources/resourceMutation";
 
 type Values = Record<string, unknown>;
 export function useResourceEditContract(resource: string, form: FormInstance<Values>, record?: Values, active = true) {

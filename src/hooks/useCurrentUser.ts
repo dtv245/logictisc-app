@@ -5,7 +5,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useGetIdentity } from "@refinedev/core";
 
-import type { CurrentUser } from "../types/auth.types";
+import type { CurrentUser } from "@/types/auth.types";
 
 /**
  * Kiểu trả về của `useGetIdentity<CurrentUser>` (nhánh overload `UseGetIdentityProps`).

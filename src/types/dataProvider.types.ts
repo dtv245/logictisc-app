@@ -1,4 +1,4 @@
-import type { LogisticsApiClient } from "./apiClient.types";
+import type { LogisticsApiClient } from "@/types/apiClient.types";
 
 export type ResourceUpdateMethod = "put" | "patch";
 

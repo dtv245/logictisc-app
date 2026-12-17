@@ -4,8 +4,8 @@
 
 import { describe, expect, it } from "vitest";
 
-import type { JwtRole } from "@providers/access-control-provider/jwtRoles";
-import { canJwtRolesAccess } from "@providers/access-control-provider/roleMatrix";
+import type { JwtRole } from "@/providers/access-control-provider/jwtRoles";
+import { canJwtRolesAccess } from "@/providers/access-control-provider/roleMatrix";
 
 const can = (
   role: JwtRole,

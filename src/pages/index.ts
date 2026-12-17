@@ -5,52 +5,52 @@
 import type { IResourceItem } from "@refinedev/core";
 import type { ComponentType } from "react";
 
-import { routes } from "../constants/routes";
+import { routes } from "@/constants/routes";
 import {
   AccidentCreate,
   AccidentEdit,
   AccidentList,
   accidentsResource,
   AccidentShow,
-} from "./accidents";
+} from "@/pages/accidents";
 import {
   ContainerCreate,
   ContainerEdit,
   ContainerList,
   containersResource,
   ContainerShow,
-} from "./containers";
+} from "@/pages/containers";
 import {
   CustomerCreate,
   CustomerEdit,
   CustomerList,
   customersResource,
   CustomerShow,
-} from "./customers";
+} from "@/pages/customers";
 import {
   DocumentCreate,
   DocumentEdit,
   DocumentList,
   documentsResource,
   DocumentShow,
-} from "./documents";
+} from "@/pages/documents";
 import {
   DvirCreate,
   DvirEdit,
   DvirList,
   dvirResource,
   DvirShow,
-} from "./dvir";
+} from "@/pages/dvir";
 import {
   employeesResource,
-} from "./employees";
-import DriverCreate from "./drivers/create";
-import DriverEdit from "./drivers/edit";
-import { DriverDirectoryPage } from "./drivers/DriverDirectoryPage";
-import { DriverExpiringPage } from "./drivers/DriverExpiringPage";
-import { DriverPayrollProfilePage } from "./drivers/DriverProfilePage";
-import { DriverDetailPage } from "./drivers/DriverDetailPage";
-import { DriverAttendancePage } from "./drivers/DriverAttendancePage";
+} from "@/pages/employees";
+import DriverCreate from "@/pages/drivers/create";
+import DriverEdit from "@/pages/drivers/edit";
+import { DriverDirectoryPage } from "@/pages/drivers/DriverDirectoryPage";
+import { DriverExpiringPage } from "@/pages/drivers/DriverExpiringPage";
+import { DriverPayrollProfilePage } from "@/pages/drivers/DriverProfilePage";
+import { DriverDetailPage } from "@/pages/drivers/DriverDetailPage";
+import { DriverAttendancePage } from "@/pages/drivers/DriverAttendancePage";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
 import {
   HosEldCreate,
@@ -58,77 +58,77 @@ import {
   HosEldList,
   hosEldResource,
   HosEldShow,
-} from "./hos-eld";
+} from "@/pages/hos-eld";
 import {
   InvoiceCreate,
   InvoiceEdit,
   InvoiceList,
   invoicesResource,
   InvoiceShow,
-} from "./invoices";
+} from "@/pages/invoices";
 import {
   LoadBoardCreate,
   LoadBoardEdit,
   LoadBoardList,
   loadBoardResource,
   LoadBoardShow,
-} from "./load-board";
+} from "@/pages/load-board";
 import {
   LoadCreate,
   LoadEdit,
   LoadList,
   loadsResource,
   LoadShow,
-} from "./loads";
+} from "@/pages/loads";
 import {
   MaintenanceCreate,
   MaintenanceEdit,
   MaintenanceList,
   maintenanceResource,
   MaintenanceShow,
-} from "./maintenance";
+} from "@/pages/maintenance";
 import {
   NotificationCreate,
   NotificationEdit,
   NotificationList,
   notificationsResource,
   NotificationShow,
-} from "./notifications";
+} from "@/pages/notifications";
 import {
   PaymentCreate,
   PaymentEdit,
   PaymentList,
   paymentsResource,
   PaymentShow,
-} from "./payments";
+} from "@/pages/payments";
 import {
   ProductCreate,
   ProductEdit,
   ProductList,
   productsResource,
   ProductShow,
-} from "./products";
+} from "@/pages/products";
 import {
   TerminalCreate,
   TerminalEdit,
   TerminalList,
   terminalsResource,
   TerminalShow,
-} from "./terminals";
+} from "@/pages/terminals";
 import {
   TripCreate,
   TripEdit,
   TripList,
   tripsResource,
   TripShow,
-} from "./trips";
+} from "@/pages/trips";
 import {
   TruckCreate,
   TruckEdit,
   TruckList,
   trucksResource,
   TruckShow,
-} from "./trucks";
+} from "@/pages/trucks";
 import { driversResource } from "@/resources/drivers.resource";
 
 interface CrudPageRoutes {
@@ -267,4 +267,4 @@ export {
   DriverPayPolicyList,
   DriverPayPolicyShow,
   SettlementList,
-} from "./settlements";
+} from "@/pages/settlements";

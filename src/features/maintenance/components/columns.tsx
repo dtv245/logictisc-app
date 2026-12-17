@@ -1,11 +1,11 @@
 /** Định nghĩa columns cho Maintenance resource với chuẩn UX/a11y và Design Tokens. */
 import { Link } from "react-router-dom";
 import { Space, Tag, Tooltip } from "antd";
-import { routes } from "@constants/routes";
+import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crudColumns";
-import { displayValue } from "@formatters/display";
-import { formatDateOnly } from "@formatters/dateTime";
-import { formatMoney } from "@formatters/money";
+import { displayValue } from "@/formatters/display";
+import { formatDateOnly } from "@/formatters/dateTime";
+import { formatMoney } from "@/formatters/money";
 import type { MaintenanceRecord } from "@/types/trucks/truck.types";
 
 /**

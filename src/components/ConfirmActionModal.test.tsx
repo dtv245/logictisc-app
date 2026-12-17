@@ -3,7 +3,7 @@ import { ConfigProvider } from "antd";
 import { createInstance } from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import { describe, expect, it, vi } from "vitest";
-import { ConfirmActionModal } from "./ConfirmActionModal";
+import { ConfirmActionModal } from "@/components/ConfirmActionModal";
 
 const i18n = createInstance();
 await i18n.use(initReactI18next).init({

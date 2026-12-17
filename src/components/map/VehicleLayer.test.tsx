@@ -45,10 +45,10 @@ vi.mock("mapbox-gl", async (importOriginal) => {
   };
 });
 
-import { MapContext } from "./MapContext";
-import { VehicleLayer } from "./VehicleLayer";
-import { buildVehicleFeatureCollection } from "./vehicleLayer.utils";
-import type { VehicleLayerItem } from "./vehicleLayer.types";
+import { MapContext } from "@/components/map/MapContext";
+import { VehicleLayer } from "@/components/map/VehicleLayer";
+import { buildVehicleFeatureCollection } from "@/components/map/vehicleLayer.utils";
+import type { VehicleLayerItem } from "@/components/map/vehicleLayer.types";
 
 function createVehicle(id: string, lng: number, lat: number): VehicleLayerItem {
   return { id, lng, lat, bearing: 90, status: "unknown", label: id };

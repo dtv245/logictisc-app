@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { normalizeBackendOrigin, resolveApiBaseUrl, resolveLarkLoginUrl } from "./apiBaseUrl";
+import { normalizeBackendOrigin, resolveApiBaseUrl, resolveLarkLoginUrl } from "@/config/apiBaseUrl";
 
 describe("apiBaseUrl", () => {
   afterEach(() => vi.unstubAllEnvs());

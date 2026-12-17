@@ -15,7 +15,7 @@ vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: mocks.useCurrentT
 import {
   selectMostUrgentDispatchShipment,
   useDispatchSelection,
-} from "./useDispatchSelection";
+} from "@/hooks/tms-flow/useDispatchSelection";
 
 const shipment = (id: string): TmsShipmentView => ({
   id,

@@ -20,14 +20,14 @@ import { App as AntdApp, Table } from "antd";
 import { I18nextProvider } from "react-i18next";
 import type { i18n as I18nInstance } from "i18next";
 
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import {
   maintenanceColumns,
   isDateOverdue,
   formatOdometer,
   formatMaintenanceCost,
-} from "@features/maintenance/components/columns";
+} from "@/features/maintenance/components/columns";
 import type { MaintenanceRecord } from "@/types/trucks/truck.types";
 
 const queryClient = new QueryClient({

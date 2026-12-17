@@ -5,7 +5,7 @@
 import { useMemo } from "react";
 
 import type { Tenant } from "@/types/tenants/tenant.types";
-import { useCurrentUser, type UseCurrentUserResult } from "./useCurrentUser";
+import { useCurrentUser, type UseCurrentUserResult } from "@/hooks/useCurrentUser";
 
 export type UseCurrentTenantResult = Pick<
   UseCurrentUserResult,

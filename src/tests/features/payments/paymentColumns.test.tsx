@@ -8,13 +8,13 @@ import { Table } from "antd";
 import { I18nextProvider } from "react-i18next";
 import type { i18n as I18nInstance } from "i18next";
 
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import {
   paymentColumns,
   formatPaymentAmount,
   paymentStatusMap,
-} from "@features/payments/components/columns";
+} from "@/features/payments/components/columns";
 import type { Payment } from "@/types/payments/payments.types";
 
 const queryClient = new QueryClient({

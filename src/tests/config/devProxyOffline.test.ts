@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import {
   BACKEND_OFFLINE_CODE,
   createOfflineProxyResponse,
-} from "@config/devProxyOffline";
+} from "@/config/devProxyOffline";
 
 const target = "http://localhost:8080";
 

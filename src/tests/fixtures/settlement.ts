@@ -1,6 +1,6 @@
 /** Server totals intentionally disagree with line totals to detect client recalculation. */
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
-import { loadId } from "./finance";
+import { loadId } from "@/tests/fixtures/finance";
 export const settlementId = "22222222-2222-4222-8222-222222222222";
 export const settlement: DriverSettlementView = {
   id: settlementId, settlementNumber: "DS-VERIFIED-101", driverId: "33333333-3333-4333-8333-333333333333",

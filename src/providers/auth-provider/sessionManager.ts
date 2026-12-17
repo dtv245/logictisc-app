@@ -6,9 +6,9 @@
  */
 
 import type { JwtRole } from "@/types/roles/roles.types";
-import type { LarkAuthLoginResponse } from "../../types/auth.types";
-import { normalizeJwtRoles } from "../access-control-provider/jwtRoles";
-import { setActiveAccessToken } from "./activeToken";
+import type { LarkAuthLoginResponse } from "@/types/auth.types";
+import { normalizeJwtRoles } from "@/providers/access-control-provider/jwtRoles";
+import { setActiveAccessToken } from "@/providers/auth-provider/activeToken";
 import type {
   AccessTokenVerifier,
   AuthIdentity,
@@ -16,8 +16,8 @@ import type {
   OidcGateway,
   OidcLoginResult,
   OidcUserSnapshot,
-} from "../../types/authSession.types";
-import type { LarkGateway, LarkLoginResult } from "./larkGateway";
+} from "@/types/authSession.types";
+import type { LarkGateway, LarkLoginResult } from "@/providers/auth-provider/larkGateway";
 
 const DEFAULT_REFRESH_SKEW_SECONDS = 60;
 const LARK_SESSION_STORAGE_KEY = "logistics_lark_session";

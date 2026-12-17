@@ -8,11 +8,11 @@ import { App as AntdApp, Table } from "antd";
 import { I18nextProvider } from "react-i18next";
 import type { i18n as I18nInstance } from "i18next";
 
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import {
   useProductColumns,
   productColumns,
-} from "@features/products/components/columns";
+} from "@/features/products/components/columns";
 import type { Product } from "@/types/products/products.types";
 
 const queryClient = new QueryClient({

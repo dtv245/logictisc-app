@@ -4,7 +4,7 @@
  * Cấu hình chỉ chứa endpoint và feature flag, tuyệt đối không chứa secret.
  */
 
-import type { SupportedLocale } from "../locales";
+import type { SupportedLocale } from "@/locales";
 
 export type { SupportedLocale };
 

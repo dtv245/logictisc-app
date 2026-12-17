@@ -1,6 +1,6 @@
-import { apiErrorMessages } from "./apiErrors";
-import { driverProfileVi } from "./driverProfile";
-import { driverAttendanceVi } from "./driverAttendance";
+import { apiErrorMessages } from "@/locales/apiErrors";
+import { driverProfileVi } from "@/locales/driverProfile";
+import { driverAttendanceVi } from "@/locales/driverAttendance";
 
 /**
  * Vietnamese dictionary — single source for the `vi` locale.

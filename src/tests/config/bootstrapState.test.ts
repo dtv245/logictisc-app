@@ -3,7 +3,7 @@
  * the public health response and database readiness are explicitly healthy.
  */
 
-import { RuntimeConfigError, type RuntimeConfig } from "@config/types";
+import { RuntimeConfigError, type RuntimeConfig } from "@/config/types";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -11,7 +11,7 @@ import {
   createHealthProbeState,
   initialAppBootstrapState,
   resolveHealthProbeState,
-} from "@config/bootstrapState";
+} from "@/config/bootstrapState";
 
 const config: RuntimeConfig = {
   apiBaseUrl: "https://api.example.test",

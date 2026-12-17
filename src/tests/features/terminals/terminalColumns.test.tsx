@@ -8,9 +8,9 @@ import { Table } from "antd";
 import { I18nextProvider } from "react-i18next";
 import type { i18n as I18nInstance } from "i18next";
 
-import { initializeAppI18n } from "@locales";
+import { initializeAppI18n } from "@/locales";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
-import { terminalColumns, formatTerminalAddress } from "@features/terminals/components/columns";
+import { terminalColumns, formatTerminalAddress } from "@/features/terminals/components/columns";
 import type { Terminal } from "@/types/terminals/terminal.types";
 
 const queryClient = new QueryClient({
