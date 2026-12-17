@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adaptLiveLoadToPriorityShipment, adaptPreviewShipment } from "@/features/dashboard/priorityShipmentAdapters";
+import { adaptLiveLoadToPriorityShipment, adaptPreviewShipment } from "@/utils/dashboard/priorityShipmentAdapters";
 import type { Load } from "@/types/loads/load.types";
 import type { PriorityShipmentViewModel } from "@/types/dashboard/priority-shipment.types";
 

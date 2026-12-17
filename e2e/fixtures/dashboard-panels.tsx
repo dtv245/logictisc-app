@@ -4,17 +4,17 @@ import { ConfigProvider, App as AntdApp } from "antd";
 import { Refine } from "@refinedev/core";
 import { I18nextProvider } from "react-i18next";
 import { initializeAppI18n } from "../../src/locales";
-import { DashboardHeader } from "@/features/dashboard/components/DashboardHeader";
-import { KpiStrip } from "@/features/dashboard/components/KpiStrip";
-import { OperationsBrief } from "@/features/dashboard/components/OperationsBrief";
-import { DispatchTimeline } from "@/features/dashboard/components/DispatchTimeline";
-import { NetworkMiniMap } from "@/features/dashboard/components/NetworkMiniMap";
-import { PriorityShipmentCard } from "@/features/dashboard/components/PriorityShipmentCard";
+import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { KpiStrip } from "@/components/dashboard/KpiStrip";
+import { OperationsBrief } from "@/components/dashboard/OperationsBrief";
+import { DispatchTimeline } from "@/components/dashboard/DispatchTimeline";
+import { NetworkMiniMap } from "@/components/dashboard/NetworkMiniMap";
+import { PriorityShipmentCard } from "@/components/dashboard/PriorityShipmentCard";
 import type { DriverTimelineRow, OperationsBriefProps } from "@/types/dashboard/operations-panels.types";
 import type { NetworkRouteLine, NetworkVehiclePoint } from "@/types/dashboard/network-map.types";
 import { referenceShipment } from "./dashboard-reference.data";
 import "@/styles/global.scss";
-import "@/features/dashboard/components/OperationsDashboardView.scss";
+import "@/components/dashboard/OperationsDashboardView.scss";
 
 const i18n = await initializeAppI18n({
   locale: "en",

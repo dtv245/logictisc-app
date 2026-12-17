@@ -1,4 +1,4 @@
-import { OperationsDashboardView } from "@/features/dashboard/components/OperationsDashboardView";
+import { OperationsDashboardView } from "@/components/dashboard/OperationsDashboardView";
 
 export function OperationsDashboardPage() {
   return (

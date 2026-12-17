@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import { OperationsBrief } from "@/features/dashboard/components/OperationsBrief";
+import { OperationsBrief } from "@/components/dashboard/OperationsBrief";
 
 const action = { id: "test-action", kind: "reroute" as const, title: "Đổi tuyến chuyến kiểm thử", hint: "Rà soát lộ trình" };
 

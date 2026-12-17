@@ -56,8 +56,8 @@ vi.mock("@tanstack/react-query", () => ({
     })),
 }));
 
-import { useDashboardData } from "@/hooks/useDashboardData";
-import { DASHBOARD_ENDPOINTS } from "@/features/dashboard/api";
+import { useDashboardData } from "@/hooks/dashboard/useDashboardData";
+import { DASHBOARD_ENDPOINTS } from "@/api/dashboard/dashboard.api";
 import type { DashboardFilters } from "@/types/dashboard/dashboard.types";
 
 const filters: DashboardFilters = {

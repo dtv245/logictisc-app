@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { OpsEmptyState, OpsErrorState, OpsUnavailableState } from "@/features/dashboard/components/primitives/DashboardStates";
+import { OpsEmptyState, OpsErrorState, OpsUnavailableState } from "@/components/dashboard/primitives/DashboardStates";
 import { setTestLocale } from "@/tests/testLocale";
 
 describe("Operations panel state copy", () => {

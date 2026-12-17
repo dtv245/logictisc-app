@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import { NetworkMiniMap } from "@/features/dashboard/components/NetworkMiniMap";
+import { NetworkMiniMap } from "@/components/dashboard/NetworkMiniMap";
 import type { NetworkRouteMapProps } from "@/types/dashboard/network-map.types";
 
 vi.mock("@/components/dashboard/NetworkRouteMap", () => ({ NetworkRouteMap: ({ vehicles, routes }: NetworkRouteMapProps) => <div data-testid="map" data-vehicles={vehicles.length} data-routes={routes.length} /> }));

@@ -18,7 +18,7 @@ import {
   exportDriversLeaderboardCsv,
   exportEconomicOverviewCsv,
   triggerDashboardPrint,
-} from "../utils/exportDashboardReport";
+} from "../../utils/dashboard/exportDashboardReport";
 import {
   Area,
   Bar,

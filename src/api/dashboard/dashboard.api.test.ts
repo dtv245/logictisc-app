@@ -8,7 +8,7 @@ import {
   computeReportDateWindows,
   normalizeWidgetError,
   serializeReportDateRange,
-} from "../../../features/dashboard/api";
+} from "./dashboard.api";
 
 describe("Dashboard Calculations", () => {
   describe("calculateDelta", () => {

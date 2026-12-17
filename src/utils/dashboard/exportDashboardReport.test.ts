@@ -10,7 +10,7 @@ import {
   type PeriodExportData,
   type DriverRankExportData,
   type CorridorExportData,
-} from "@/features/dashboard/utils/exportDashboardReport";
+} from "@/utils/dashboard/exportDashboardReport";
 
 describe("exportDashboardReport utils", () => {
   let createdElements: HTMLAnchorElement[] = [];

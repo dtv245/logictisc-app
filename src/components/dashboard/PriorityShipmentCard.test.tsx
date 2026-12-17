@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { PriorityShipmentCard } from "@/features/dashboard/components/PriorityShipmentCard";
+import { PriorityShipmentCard } from "@/components/dashboard/PriorityShipmentCard";
 
 describe("PriorityShipmentCard data truth", () => {
   it("does not render the preview fixture shipment when live data is unavailable", () => {

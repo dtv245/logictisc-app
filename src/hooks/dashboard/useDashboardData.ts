@@ -23,7 +23,7 @@ import {
   computeReportDateWindows,
   DASHBOARD_ENDPOINTS,
   normalizeWidgetError,
-} from "@/features/dashboard/api";
+} from "@/api/dashboard/dashboard.api";
 import { buildMonthlyTrendPoint } from "@/utils/monthlyTrend";
 
 export interface UseDashboardDataOptions {

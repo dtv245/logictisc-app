@@ -3,12 +3,12 @@ import type { ReactElement } from "react";
 import { Navigation } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { NetworkRouteMap } from "@/components/dashboard/NetworkRouteMap";
-import { OpsCard } from "@/features/dashboard/components/primitives/Card";
-import { CardSkeleton, OpsErrorState } from "@/features/dashboard/components/primitives/DashboardStates";
+import { OpsCard } from "@/components/dashboard/primitives/Card";
+import { CardSkeleton, OpsErrorState } from "@/components/dashboard/primitives/DashboardStates";
 import { createLocaleLabels, resolveSupportedLocale } from "@/locales";
 import type { ShipmentCardLocale } from "@/types/dashboard/priority-shipment.types";
 import type { NetworkRouteLine, NetworkVehiclePoint } from "@/types/dashboard/network-map.types";
-import "@/features/dashboard/components/NetworkMiniMap.scss";
+import "@/components/dashboard/NetworkMiniMap.scss";
 
 export type { NetworkRouteLine, NetworkVehiclePoint } from "@/types/dashboard/network-map.types";
 

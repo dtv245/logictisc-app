@@ -1,9 +1,9 @@
 import { MemoryRouter } from "react-router-dom";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { DispatchTimeline } from "@/features/dashboard/components/DispatchTimeline";
-import { NetworkMiniMap } from "@/features/dashboard/components/NetworkMiniMap";
-import { OperationsBrief } from "@/features/dashboard/components/OperationsBrief";
+import { DispatchTimeline } from "@/components/dashboard/DispatchTimeline";
+import { NetworkMiniMap } from "@/components/dashboard/NetworkMiniMap";
+import { OperationsBrief } from "@/components/dashboard/OperationsBrief";
 import { setTestLocale } from "@/tests/testLocale";
 
 describe("Operations panel locale switching", () => {
