@@ -5,18 +5,17 @@ const axiosMock = vi.hoisted(() => ({
   post: vi.fn(),
 }));
 
+vi.mock("@/lib/apiClient", () => ({
+  getLogisticsApiClient: () => ({ instance: axiosMock }),
+}));
+
 vi.mock("axios", () => ({
   default: {
-    get: axiosMock.get,
-    post: axiosMock.post,
     isAxiosError: (error: { isAxiosError?: boolean } | null) =>
       Boolean(error?.isAxiosError),
   },
 }));
 
-vi.mock("@/api/ai/ai.api", () => ({
-  getAuthHeaders: () => ({ Authorization: "Bearer test" }),
-}));
 
 import {
   approveSuggestion,
@@ -79,7 +78,7 @@ describe("TMS API", () => {
     );
     // Deployed static hosts answer relative /api paths with index.html, so every
     // call must carry the backend base URL from VITE_API_BASE_URL.
-    expect(axiosMock.get.mock.calls[0]?.[1]).toMatchObject({ baseURL: "http://localhost:8080" });
+    expect(axiosMock.get.mock.calls[0]?.[1]).toMatchObject({ logistics: { responseMode: "raw" } });
   });
 
   it("collects every load page until the backend reports the last page", async () => {
@@ -183,7 +182,7 @@ describe("TMS API", () => {
       1,
       tmsEndpoints.approveDecision("d1"),
       { notes: "ok" },
-      expect.objectContaining({ headers: { Authorization: "Bearer test" } }),
+      expect.objectContaining({ logistics: { responseMode: "raw" } }),
     );
 
     await approveSuggestion("d1");
@@ -238,7 +237,7 @@ describe("TMS API", () => {
     expect(axiosMock.post).toHaveBeenCalledWith(
       tmsEndpoints.loadAiOverview,
       { loadIds: body.loadIds },
-      expect.objectContaining({ headers: { Authorization: "Bearer test" } }),
+      expect.objectContaining({ logistics: { responseMode: "raw" } }),
     );
   });
 

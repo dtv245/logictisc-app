@@ -8,7 +8,7 @@
 
 import axios from "axios";
 
-import { backendRequestConfig } from "@/api/backendRequest";
+import { backendHttp, transportError } from "@/api/backendRequest";
 import {
   TMS_LOAD_PAGE_SIZE,
   TMS_MAX_LOAD_PAGES,
@@ -103,14 +103,15 @@ const unwrap = <T>(payload: unknown): T => {
 
 const toApiError = (error: unknown): TmsApiError => {
   if (error instanceof TmsApiError) return error;
-  if (axios.isAxiosError(error)) {
-    const body = error.response?.data as
+  const cause = transportError(error);
+  if (axios.isAxiosError(cause)) {
+    const body = cause.response?.data as
       | { code?: string; message?: string; error?: string; details?: unknown }
       | undefined;
     return new TmsApiError(
-      body?.message ?? body?.error ?? error.message,
+      body?.message ?? body?.error ?? cause.message,
       {
-        status: error.response?.status,
+        status: cause.response?.status,
         ...(body?.code ? { code: body.code } : {}),
         ...(body?.details !== undefined ? { details: body.details } : {}),
       },
@@ -133,9 +134,8 @@ const getPage = async <T>(
   params: Record<string, unknown>,
 ): Promise<PagedResponse<T>> => {
   try {
-    const response = await axios.get(url, {
+    const response = await backendHttp.get(url, {
       params,
-      ...backendRequestConfig(),
     });
     const page = unwrap<Partial<PagedResponse<T>>>(response.data);
     return {
@@ -257,9 +257,7 @@ export const findTruckForDriver = async (
 
 export const fetchLoad = async (loadId: string): Promise<LoadResponse> => {
   try {
-    const response = await axios.get(tmsEndpoints.load(loadId), {
-      ...backendRequestConfig(),
-    });
+    const response = await backendHttp.get(tmsEndpoints.load(loadId));
     return unwrap<LoadResponse>(response.data);
   } catch (error) {
     throw toApiError(error);
@@ -270,9 +268,7 @@ export const fetchLoadTimeline = async (
   loadId: string,
 ): Promise<TmsLoadTimeline> => {
   try {
-    const response = await axios.get(tmsEndpoints.loadTimeline(loadId), {
-      ...backendRequestConfig(),
-    });
+    const response = await backendHttp.get(tmsEndpoints.loadTimeline(loadId));
     return unwrap<TmsLoadTimeline>(response.data);
   } catch (error) {
     throw toApiError(error);
@@ -281,9 +277,7 @@ export const fetchLoadTimeline = async (
 
 export const fetchTruck = async (truckId: string): Promise<TruckResponse> => {
   try {
-    const response = await axios.get(tmsEndpoints.truck(truckId), {
-      ...backendRequestConfig(),
-    });
+    const response = await backendHttp.get(tmsEndpoints.truck(truckId));
     return unwrap<TruckResponse>(response.data);
   } catch (error) {
     throw toApiError(error);
@@ -292,9 +286,7 @@ export const fetchTruck = async (truckId: string): Promise<TruckResponse> => {
 
 export const fetchDriver = async (driverId: string): Promise<EmployeeResponse> => {
   try {
-    const response = await axios.get(tmsEndpoints.driver(driverId), {
-      ...backendRequestConfig(),
-    });
+    const response = await backendHttp.get(tmsEndpoints.driver(driverId));
     return unwrap<EmployeeResponse>(response.data);
   } catch (error) {
     throw toApiError(error);
@@ -306,9 +298,8 @@ export const fetchPendingSuggestions = async (): Promise<TmsAiSuggestion[]> => {
     const suggestions: TmsAiSuggestion[] = [];
     let page = 0;
     while (true) {
-      const response = await axios.get(tmsEndpoints.pendingSuggestions, {
+      const response = await backendHttp.get(tmsEndpoints.pendingSuggestions, {
         params: { page, size: 100 },
-        ...backendRequestConfig(),
       });
       const data = unwrap<unknown>(response.data);
       if (!Array.isArray(data)) return suggestions;
@@ -330,10 +321,9 @@ export const fetchLoadAiStatuses = async (
   const bounded = [...new Set(loadIds)].slice(0, 100);
   if (bounded.length === 0) return [];
   try {
-    const response = await axios.post(
+    const response = await backendHttp.post(
       tmsEndpoints.loadAiOverview,
       { loadIds: bounded },
-      backendRequestConfig(),
     );
     const data = unwrap<unknown>(response.data);
     return Array.isArray(data) ? (data as TmsAiLoadStatus[]) : [];
@@ -347,10 +337,9 @@ export const approveSuggestion = async (
   notes?: string,
 ): Promise<TmsAiSuggestion> => {
   try {
-    const response = await axios.post(
+    const response = await backendHttp.post(
       tmsEndpoints.approveDecision(decisionId),
       notes?.trim() ? { notes: notes.trim() } : {},
-      backendRequestConfig(),
     );
     return unwrap<TmsAiSuggestion>(response.data);
   } catch (error) {
@@ -363,10 +352,9 @@ export const rejectSuggestion = async (
   reason: string,
 ): Promise<TmsAiSuggestion> => {
   try {
-    const response = await axios.post(
+    const response = await backendHttp.post(
       tmsEndpoints.rejectDecision(decisionId),
       { reason: reason.trim() },
-      backendRequestConfig(),
     );
     return unwrap<TmsAiSuggestion>(response.data);
   } catch (error) {
