@@ -10,8 +10,8 @@ import { translateOptional } from "@/locales";
 import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import {
   ResourceFormFields,
-  useResourceFormSections,
 } from "@/components/resources/ResourceFormFields";
+import { useResourceFormSections } from "@/hooks/resources/useResourceFormSections";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";

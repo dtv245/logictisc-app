@@ -647,3 +647,21 @@ export const isEditableResourceName = (
   value: string | undefined,
 ): value is EditableResourceName =>
   value !== undefined && value in resourceFormDefinitions;
+
+/** Opens the section holding `errorFieldName`, then scrolls to and focuses it. */
+export function focusFirstFormErrorWithSections(
+  form: { scrollToField: (name: string | number | readonly (string | number)[], options?: ScrollIntoViewOptions & { focus?: boolean }) => void },
+  definition: ResourceFormDefinition,
+  errorFieldName: string | readonly (string | number)[],
+  openSection?: (sectionKey: string) => void,
+): boolean {
+  const sectionKey = findSectionKeyForField(definition, errorFieldName);
+  if (sectionKey && openSection) {
+    openSection(sectionKey);
+  }
+  form.scrollToField(errorFieldName, {
+    block: "center",
+    focus: true,
+  });
+  return true;
+}
