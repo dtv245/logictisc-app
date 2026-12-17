@@ -57,7 +57,7 @@ import { useLogoutUser } from "@/hooks/useLogoutUser";
 import { useNavLiveBadges, type NavBadgesMap } from "@/hooks/useNavLiveBadges";
 import { useSwitchTenant } from "@/hooks/useSwitchTenant";
 import { NotificationHeaderIcon } from "@/components/notifications/NotificationHeaderIcon";
-import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/features/payroll/api/payroll.api";
+import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/api/payroll/payroll.api";
 import type { AccessResource } from "@/types/roles/roles.types";
 import { routes } from "@/constants/routes";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";

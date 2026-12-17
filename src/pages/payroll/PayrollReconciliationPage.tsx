@@ -1,4 +1,4 @@
-import { payrollApi } from "@/features/payroll/api/payroll.api";
+import { payrollApi } from "@/api/payroll/payroll.api";
 /** Server-paginated open bank-evidence cases with explicit authorized reconciliation. */
 import { RAW_RESPONSE_META } from "@/types/apiClient.types";
 import { useCan, useCustom, useDataProvider } from "@refinedev/core";
@@ -12,10 +12,10 @@ import { EmptyState } from "@/components/EmptyState";
 import { ForbiddenState, QueryErrorState } from "@/components/ErrorStates";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { financialAmount } from "@/formatters/financialDisplay";
-import { PayrollActionError } from "@/features/payroll/components/PayrollActions";
-import { usePayrollPaymentActions } from "@/features/payroll/hooks/usePayrollPaymentActions";
-import { ReconcilePayrollPaymentModal } from "@/features/payroll/components/ReconcilePayrollPaymentModal";
-import { maskPaymentReference } from "@/features/payroll/utils/paymentDisplay";
+import { PayrollActionError } from "@/components/payroll/PayrollActions";
+import { usePayrollPaymentActions } from "@/hooks/payroll/usePayrollPaymentActions";
+import { ReconcilePayrollPaymentModal } from "@/components/payroll/ReconcilePayrollPaymentModal";
+import { maskPaymentReference } from "@/utils/payroll/paymentDisplay";
 import type { PayrollCasesPage } from "@/types/payroll/payroll.dto";
 import type { ApiHttpError } from "@/utils/httpError";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";

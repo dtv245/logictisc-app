@@ -11,7 +11,7 @@ import type { PayrollItem } from "@/types/payroll/payroll.dto";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
 import { rolesCan } from "@/providers/access-control-provider/roleMatrix";
-import { PayrollJurisdictionSummary } from "@/features/payroll/components/PayrollJurisdictionSummary";
+import { PayrollJurisdictionSummary } from "@/components/payroll/PayrollJurisdictionSummary";
 export function PayrollItemsTable({ items }: { items: PayrollItem[] }) {
   const { t, i18n } = useTranslation();
   const currentUser = useCurrentUser();

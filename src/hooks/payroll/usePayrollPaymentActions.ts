@@ -8,8 +8,8 @@ import { useTranslation } from "react-i18next";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { toMoneyDecimal } from "@/formatters/money";
 import type { PayrollItem, PayrollRun, PayrollPayment, PayrollPaymentEvent, ReconcileBankPayload, SchedulePayrollPaymentPayload } from "@/types/payroll/payroll.dto";
-import { payrollApi, payrollKeys } from "@/features/payroll/api/payroll.api";
-import { payrollIsValidated } from "@/features/payroll/hooks/usePayrollActions";
+import { payrollApi, payrollKeys } from "@/api/payroll/payroll.api";
+import { payrollIsValidated } from "@/hooks/payroll/usePayrollActions";
 export function canScheduleItem(run: PayrollRun, item: PayrollItem, attempts: PayrollPayment[]): boolean {
   try { return ["LOCKED", "PAYMENT_SCHEDULED"].includes(run.status) && payrollIsValidated(run) && ["CALCULATED", "SCHEDULED", "PAYMENT_FAILED"].includes(item.status) && item.taxAvailability === "AVAILABLE" && !item.validationReason && item.jurisdiction != null && item.policyId != null && item.policyVersion != null && item.netAmount != null && toMoneyDecimal(item.netAmount).greaterThan(0) &&
     !attempts.some((p) => ["SCHEDULED", "SUBMITTED", "PROCESSING", "RECONCILIATION_REQUIRED", "SUCCEEDED"].includes(p.status)); }
