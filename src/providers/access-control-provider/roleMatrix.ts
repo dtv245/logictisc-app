@@ -36,6 +36,8 @@ export const ROLE_MATRIX = [
   { resources: ["drivers"], actions: CRUD_ACTIONS, roles: DISPATCH },
   { resources: ["drivers"], actions: ["DRIVER_PROFILE_SELF_VIEW"], roles: ["DRIVER"] },
   { resources: ["drivers"], actions: ["DRIVER_PAYROLL_PROFILE_VIEW"], roles: ["ADMIN", "PAYROLL", "PAYROLL_MANAGER"] },
+  // Operations and HR sections of one driver profile together (admin-only).
+  { resources: ["drivers"], actions: ["DRIVER_FULL_PROFILE_VIEW"], roles: ["ADMIN"] },
   { resources: ["drivers"], actions: ["ATTENDANCE_VIEW"], roles: ["ADMIN", "DISPATCHER", "PAYROLL", "PAYROLL_MANAGER"] },
   { resources: ["customers", "trucks"], actions: CRUD_ACTIONS, roles: OPERATIONS },
   { resources: ["loads"], actions: ["LARK_BASE_SYNC"], roles: DISPATCH },
@@ -111,3 +113,10 @@ export const canJwtRolesAccess = (
       ),
   );
 };
+
+/** DUP-07: page-level checks read the same matrix as the Refine access-control provider. */
+export const rolesCan = (
+  roles: readonly string[] | undefined,
+  resource: string,
+  action: string,
+): boolean => canJwtRolesAccess((roles ?? []) as readonly JwtRole[], resource, action);

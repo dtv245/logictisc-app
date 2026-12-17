@@ -35,10 +35,9 @@ import {
 } from "@/utils/drivers/driverDetailFormatters";
 import type { DriverProfileSummaryView } from "@/types/drivers/driver-profile.types";
 
+import { rolesCan } from "@/providers/access-control-provider/roleMatrix";
 import styles from "./DriverDetailPage.module.css";
 
-const isAllowed = (roles: readonly string[] | undefined, allowed: readonly string[]) =>
-  Boolean(roles?.some((role) => allowed.includes(role)));
 
 const getErrorStatus = (error: unknown): number | undefined =>
   error instanceof ApiHttpError ? error.statusCode : undefined;
@@ -64,10 +63,10 @@ export function DriverDetailPage() {
   const [activeTab, setActiveTab] = useState(() =>
     searchParams.get("tab") === "attendance" ? "attendance" : "overview",
   );
-  const canRead = isAllowed(user.data?.roles, ["ADMIN", "DISPATCHER"]);
-  const canEdit = isAllowed(user.data?.roles, ["ADMIN", "DISPATCHER"]);
-  const isAdmin = isAllowed(user.data?.roles, ["ADMIN"]);
-  const canViewPayroll = isAllowed(user.data?.roles, ["ADMIN", "PAYROLL", "PAYROLL_MANAGER"]);
+  const canRead = rolesCan(user.data?.roles, "drivers", "show");
+  const canEdit = rolesCan(user.data?.roles, "drivers", "edit");
+  const isAdmin = rolesCan(user.data?.roles, "drivers", "DRIVER_FULL_PROFILE_VIEW");
+  const canViewPayroll = rolesCan(user.data?.roles, "drivers", "DRIVER_PAYROLL_PROFILE_VIEW");
   const loadSummary = useCallback(
     (signal: AbortSignal) =>
       id
