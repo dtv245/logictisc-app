@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import dayjs, { type Dayjs } from "dayjs";
 import type { TFunction } from "i18next";
@@ -31,6 +31,7 @@ import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { EmptyState } from "@/components/EmptyState";
 import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ErrorStates";
+import { useAbortableRequest } from "@/hooks/drivers/useAbortableRequest";
 import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest";
 import type { DriverProfileField, DriverProfileSectionDefinition, ProfileRow } from "@/components/drivers/profile/driverProfileSections";
 import type { PagedResponse } from "@/types/drivers/driver-profile.types";
@@ -178,27 +179,15 @@ export function DriverProfileSection({ definition, driverId, self = false, canEd
   const [messageApi, messageContext] = message.useMessage();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_LIST_PAGE_SIZE);
-  const [detail, setDetail] = useState<ProfileRow>();
-  const [detailError, setDetailError] = useState<unknown>();
-  const [detailLoading, setDetailLoading] = useState(false);
+  const detailRequest = useAbortableRequest<ProfileRow>();
   const [formOpen, setFormOpen] = useState(false);
   const [formMode, setFormMode] = useState<ModalMode>("create");
   const [selected, setSelected] = useState<ProfileRow>();
   const [mutationError, setMutationError] = useState<unknown>();
   const [mutationLoading, setMutationLoading] = useState(false);
   const [sensitiveOpen, setSensitiveOpen] = useState(false);
-  const [sensitiveData, setSensitiveData] = useState<Record<string, unknown>>();
-  const [sensitiveError, setSensitiveError] = useState<unknown>();
-  const [sensitiveLoading, setSensitiveLoading] = useState(false);
+  const sensitiveRequest = useAbortableRequest<Record<string, unknown>>();
   const [form] = Form.useForm<Record<string, unknown>>();
-  const detailRequest = useRef<AbortController | null>(null);
-  const sensitiveRequest = useRef<AbortController | null>(null);
-
-  useEffect(() => () => {
-    detailRequest.current?.abort();
-    sensitiveRequest.current?.abort();
-  }, []);
-
   const loadData = useCallback((signal: AbortSignal) => {
     if (definition.isSingle) {
       if (self) return definition.getSingleMine?.(signal) ?? Promise.reject(new Error("SELF_PROFILE_API_UNAVAILABLE"));
@@ -247,23 +236,12 @@ export function DriverProfileSection({ definition, driverId, self = false, canEd
 
   const openDetail = async (row: ProfileRow) => {
     if (definition.isSingle || self || !driverId || !definition.getOne || typeof row.id !== "string") {
-      setDetail(row);
-      setDetailError(undefined);
+      detailRequest.show(row);
       return;
     }
-    setDetail(undefined);
-    setDetailError(undefined);
-    setDetailLoading(true);
-    detailRequest.current?.abort();
-    const controller = new AbortController();
-    detailRequest.current = controller;
-    try {
-      setDetail(await definition.getOne(driverId, row.id, controller.signal));
-    } catch (reason) {
-      if (!controller.signal.aborted) setDetailError(reason);
-    } finally {
-      if (!controller.signal.aborted) setDetailLoading(false);
-    }
+    const { getOne } = definition;
+    const rowId = row.id;
+    await detailRequest.run((signal) => getOne(driverId, rowId, signal));
   };
 
   const submit = async (values: Record<string, unknown>) => {
@@ -312,30 +290,14 @@ export function DriverProfileSection({ definition, driverId, self = false, canEd
 
   const showSensitive = async (row?: ProfileRow) => {
     if (!isAdmin || !driverId || !definition.sensitive) return;
-    setSensitiveLoading(true);
-    setSensitiveError(undefined);
-    setSensitiveData(undefined);
+    const { sensitive } = definition;
     setSensitiveOpen(true);
-    sensitiveRequest.current?.abort();
-    const controller = new AbortController();
-    sensitiveRequest.current = controller;
-    try {
-      const data = await definition.sensitive(driverId, typeof row?.id === "string" ? row.id : undefined, controller.signal);
-      if (!controller.signal.aborted) setSensitiveData(data);
-    } catch (reason) {
-      if (!controller.signal.aborted) setSensitiveError(reason);
-    } finally {
-      if (!controller.signal.aborted) setSensitiveLoading(false);
-    }
+    await sensitiveRequest.run((signal) => sensitive(driverId, typeof row?.id === "string" ? row.id : undefined, signal));
   };
 
   const closeSensitive = () => {
-    sensitiveRequest.current?.abort();
-    sensitiveRequest.current = null;
-    setSensitiveLoading(false);
+    sensitiveRequest.reset();
     setSensitiveOpen(false);
-    setSensitiveData(undefined);
-    setSensitiveError(undefined);
   };
 
   const valueCell = (key: string, row: ProfileRow) => {
@@ -405,7 +367,7 @@ export function DriverProfileSection({ definition, driverId, self = false, canEd
           mode="edit" open={formOpen} t={t} onCancel={() => setFormOpen(false)} onFinish={submit} error={mutationError}
         />
         <SensitiveDrawer
-          data={sensitiveData} error={sensitiveError} loading={sensitiveLoading} open={sensitiveOpen}
+          data={sensitiveRequest.data} error={sensitiveRequest.error} loading={sensitiveRequest.loading} open={sensitiveOpen}
           definition={definition} locale={i18n.language} t={t} onClose={closeSensitive}
         />
       </Space>
@@ -461,29 +423,23 @@ export function DriverProfileSection({ definition, driverId, self = false, canEd
         />
       </Modal>
       <Drawer
-        open={Boolean(detail || detailLoading || detailError)}
+        open={Boolean(detailRequest.data || detailRequest.loading || detailRequest.error)}
         title={t("driverProfile.actions.recordDetails")}
-        onClose={() => {
-          detailRequest.current?.abort();
-          detailRequest.current = null;
-          setDetailLoading(false);
-          setDetail(undefined);
-          setDetailError(undefined);
-        }}
+        onClose={detailRequest.reset}
         width={Math.min(560, typeof window === "undefined" ? 560 : window.innerWidth - 24)}
         destroyOnHidden
       >
-        {detailLoading ? <Spin /> : null}
-        {getErrorStatus(detailError) === 403 ? <ForbiddenState /> : null}
-        {getErrorStatus(detailError) === 404 ? <NotFoundState /> : null}
-        {detailError && ![403, 404].includes(getErrorStatus(detailError) ?? 0) ? <QueryErrorState description={getErrorMessage(detailError)} /> : null}
-        {detail ? <Descriptions bordered size="small" column={1} items={Object.entries(detail).map(([key, value]) => ({
+        {detailRequest.loading ? <Spin /> : null}
+        {getErrorStatus(detailRequest.error) === 403 ? <ForbiddenState /> : null}
+        {getErrorStatus(detailRequest.error) === 404 ? <NotFoundState /> : null}
+        {detailRequest.error && ![403, 404].includes(getErrorStatus(detailRequest.error) ?? 0) ? <QueryErrorState description={getErrorMessage(detailRequest.error)} /> : null}
+        {detailRequest.data ? <Descriptions bordered size="small" column={1} items={Object.entries(detailRequest.data).map(([key, value]) => ({
           key, label: key === "expiryStatus" ? t("driverProfile.fields.expiryStatus") : fieldName({ key }, t),
           children: formatFieldValue(key, value, definition, i18n.language, t),
         }))} /> : null}
       </Drawer>
       <SensitiveDrawer
-        data={sensitiveData} error={sensitiveError} loading={sensitiveLoading} open={sensitiveOpen}
+        data={sensitiveRequest.data} error={sensitiveRequest.error} loading={sensitiveRequest.loading} open={sensitiveOpen}
         definition={definition} locale={i18n.language} t={t} onClose={closeSensitive}
       />
     </Space>
