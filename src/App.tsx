@@ -28,23 +28,23 @@ import {
 } from "./pages/resourceRegistry";
 import type { ReadyBootstrapState } from "./pages/diagnostics";
 import { AppRouter } from "./router/AppRouter";
-import { createApiClient } from "./providers/api/apiClient";
-import { createAccessControlProvider } from "./providers/accessControlProvider";
-import { createLogisticsDataProvider } from "./providers/dataProvider";
+import { createApiClient } from "./providers/data-provider/apiClient";
+import { createAccessControlProvider } from "./providers/access-control-provider";
+import { createLogisticsDataProvider } from "./providers/data-provider";
 import {
   browserLocationAdapter,
   createAuthProvider,
-} from "./providers/authProvider";
-import { createCurrentUserLoader } from "./providers/auth/currentUser";
-import { createRefineI18nProvider } from "./providers/i18nProvider";
-import { createRemoteJwkAccessTokenVerifier } from "./providers/auth/jwtVerifier";
-import { useAntdNotificationProvider } from "./providers/notificationProvider";
-import { createBrowserOidcGateway } from "./providers/auth/oidcGateway";
-import { createLarkGateway } from "./providers/auth/larkGateway";
+} from "./providers/auth-provider";
+import { createCurrentUserLoader } from "./providers/auth-provider/currentUser";
+import { createRefineI18nProvider } from "./providers/i18n-provider";
+import { createRemoteJwkAccessTokenVerifier } from "./providers/auth-provider/jwtVerifier";
+import { useAntdNotificationProvider } from "./providers/notification-provider";
+import { createBrowserOidcGateway } from "./providers/auth-provider/oidcGateway";
+import { createLarkGateway } from "./providers/auth-provider/larkGateway";
 import { queryRetryDelay } from "@/utils/retryPolicy";
 import { isClientError } from "@/utils/isClientError";
 import { setLogisticsApiClient } from "@/lib/apiClient";
-import { AuthSessionManager } from "./providers/auth/sessionManager";
+import { AuthSessionManager } from "./providers/auth-provider/sessionManager";
 import { useEffect, useState, type ReactNode } from "react";
 
 const THEME_STORAGE_KEY = "logistics_theme";

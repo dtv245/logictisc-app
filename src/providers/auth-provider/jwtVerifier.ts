@@ -11,7 +11,7 @@ import {
   type JWTPayload,
 } from "jose";
 
-import { normalizeJwtRoles } from "../permissions/jwtRoles";
+import { normalizeJwtRoles } from "../access-control-provider/jwtRoles";
 import {
   LOGISTICS_API_AUDIENCE,
   type AccessTokenVerifier,

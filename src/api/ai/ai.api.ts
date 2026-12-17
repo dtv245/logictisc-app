@@ -1,6 +1,6 @@
 import axios from "axios";
 import { backendRequestConfig } from "@/api/backendRequest";
-import { getActiveAccessToken } from "@/providers/auth/activeToken";
+import { getActiveAccessToken } from "@/providers/auth-provider/activeToken";
 import type {
   AiCapabilities,
   AiDispatchCandidate,

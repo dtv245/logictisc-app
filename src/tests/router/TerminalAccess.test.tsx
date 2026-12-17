@@ -12,8 +12,8 @@ import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ResourceAccessBoundary } from "@router/AppRouter";
-import { createAccessControlProvider } from "@providers/accessControlProvider";
-import { normalizeJwtRoles } from "@providers/permissions/jwtRoles";
+import { createAccessControlProvider } from "@providers/access-control-provider";
+import { normalizeJwtRoles } from "@providers/access-control-provider/jwtRoles";
 
 const authorities = [
   "SUPERADMIN",

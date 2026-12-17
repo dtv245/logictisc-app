@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { normalizeJwtRoles } from "@providers/permissions/jwtRoles";
+import { normalizeJwtRoles } from "@providers/access-control-provider/jwtRoles";
 
 describe("normalizeJwtRoles", () => {
   it("reads role and roles as scalar or list", () => {

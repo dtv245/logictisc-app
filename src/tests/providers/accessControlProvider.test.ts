@@ -4,7 +4,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { createAccessControlProvider } from "@providers/accessControlProvider";
+import { createAccessControlProvider } from "@providers/access-control-provider";
 
 describe("createAccessControlProvider", () => {
   it("delegates permission checks to the role matrix", async () => {

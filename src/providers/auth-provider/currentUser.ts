@@ -7,7 +7,7 @@ import type { LogisticsApiClient } from "../../types/apiClient.types";
 import { ApiHttpError } from "../../utils/httpError";
 import { AuthSessionExpiredError } from "./sessionManager";
 import type { AuthIdentity } from "../../types/authSession.types";
-import { normalizeJwtRoles } from "../permissions/jwtRoles";
+import { normalizeJwtRoles } from "../access-control-provider/jwtRoles";
 import type { CurrentUser } from "../../types/auth.types";
 
 interface CurrentUserResponse {

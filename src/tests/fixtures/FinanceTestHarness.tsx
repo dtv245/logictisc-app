@@ -9,8 +9,8 @@ import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 import { enMessages } from "@/locales/en";
-import { createAccessControlProvider } from "@/providers/accessControlProvider";
-import { normalizeJwtRoles } from "@/providers/permissions/jwtRoles";
+import { createAccessControlProvider } from "@/providers/access-control-provider";
+import { normalizeJwtRoles } from "@/providers/access-control-provider/jwtRoles";
 
 export interface FinanceRenderOptions { initialEntries?: string[]; role?: string; client?: QueryClient; listRequest?: DataProvider["getList"]; providerOverride?: DataProvider }
 export async function renderFinance(children: ReactNode, request: (options: CustomParams) => Promise<unknown>, { providerOverride, listRequest, initialEntries = ["/"], role = "ADMIN", client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }) }: FinanceRenderOptions = {}) {

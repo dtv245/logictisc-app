@@ -7,8 +7,8 @@ import { Refine } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router-v6";
 import { App, ConfigProvider } from "antd";
 import { initializeAppI18n } from "../../src/locales";
-import { createApiClient } from "../../src/providers/api/apiClient";
-import { createLogisticsDataProvider } from "../../src/providers/dataProvider";
+import { createApiClient } from "../../src/providers/data-provider/apiClient";
+import { createLogisticsDataProvider } from "../../src/providers/data-provider";
 import { ResourceListPage } from "../../src/components/ResourceListPage";
 
 const i18n=await initializeAppI18n({locale:"en",fallbackLocale:"en"});

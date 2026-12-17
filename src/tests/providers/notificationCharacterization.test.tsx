@@ -9,7 +9,7 @@ import {
   RESOURCE_LABELS,
   formatDescriptionContent,
   resolveNotificationContent,
-} from "@/providers/notificationProvider";
+} from "@/providers/notification-provider";
 
 const failure = (status: number, description?: string): OpenNotificationParams => ({
   type: "error", message: `Error (status code: ${status})`, description,

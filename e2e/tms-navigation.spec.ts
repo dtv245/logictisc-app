@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import path from "node:path";
 
-import { canJwtRolesAccess } from "../src/providers/permissions/roleMatrix";
+import { canJwtRolesAccess } from "../src/providers/access-control-provider/roleMatrix";
 import { JWT_ROLES } from "../src/types/roles/roles.types";
 
 const screenshotPath = (file: string) =>

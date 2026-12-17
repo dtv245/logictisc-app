@@ -15,7 +15,7 @@ import { OperationsDashboardPage } from "../../src/pages/tms-flow/OperationsDash
 import { DispatchPage } from "../../src/pages/tms-flow/DispatchPage";
 import { LiveTrackingPage } from "../../src/pages/tms-flow/LiveTrackingPage";
 import { TmsFlowRoot } from "../../src/pages/tms-flow/TmsFlowRoot";
-import { canJwtRolesAccess } from "../../src/providers/permissions/roleMatrix";
+import { canJwtRolesAccess } from "../../src/providers/access-control-provider/roleMatrix";
 import "../../src/styles/global.scss";
 import "../../src/styles/app.scss";
 
