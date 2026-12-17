@@ -32,10 +32,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { formatVndAxis, formatVndShort } from "@/utils/dashboard/vndFormat";
 import "./EconomicPerformanceSection.scss";
 
 export type TimeRange = "week" | "month" | "quarter" | "year";
-export type CurrencyMode = "USD" | "VND";
 export type ChartViewType = "revenue_growth" | "trips_trend" | "otd_sla" | "combined";
 
 export interface EconomicPerformanceSectionProps {
@@ -83,42 +83,42 @@ interface DriverRankItem {
 
 // 1. Data points for 6-Month History (Year view)
 const MONTHLY_SERIES: PeriodDataPoint[] = [
-  { label: "T6/2026", revenue: 242000, operatingCost: 182000, netProfit: 60000, tripsCount: 165, inTransitCount: 8, otdPercent: 95.8, growthRate: 8.4 },
-  { label: "T7/2026", revenue: 268000, operatingCost: 198000, netProfit: 70000, tripsCount: 182, inTransitCount: 10, otdPercent: 96.4, growthRate: 10.7 },
-  { label: "T8/2026", revenue: 295000, operatingCost: 215000, netProfit: 80000, tripsCount: 198, inTransitCount: 12, otdPercent: 97.0, growthRate: 10.1 },
-  { label: "T9/2026", revenue: 322000, operatingCost: 232000, netProfit: 90000, tripsCount: 214, inTransitCount: 14, otdPercent: 97.4, growthRate: 9.2 },
-  { label: "T10/2026", revenue: 358000, operatingCost: 254000, netProfit: 104000, tripsCount: 232, inTransitCount: 15, otdPercent: 97.9, growthRate: 11.2 },
-  { label: "T11/2026", revenue: 412000, operatingCost: 288000, netProfit: 124000, tripsCount: 245, inTransitCount: 16, otdPercent: 98.4, growthRate: 15.1 },
+  { label: "T6/2026", revenue: 6001600000, operatingCost: 4513600000, netProfit: 1488000000, tripsCount: 165, inTransitCount: 8, otdPercent: 95.8, growthRate: 8.4 },
+  { label: "T7/2026", revenue: 6646400000, operatingCost: 4910400000, netProfit: 1736000000, tripsCount: 182, inTransitCount: 10, otdPercent: 96.4, growthRate: 10.7 },
+  { label: "T8/2026", revenue: 7316000000, operatingCost: 5332000000, netProfit: 1984000000, tripsCount: 198, inTransitCount: 12, otdPercent: 97.0, growthRate: 10.1 },
+  { label: "T9/2026", revenue: 7985600000, operatingCost: 5753600000, netProfit: 2232000000, tripsCount: 214, inTransitCount: 14, otdPercent: 97.4, growthRate: 9.2 },
+  { label: "T10/2026", revenue: 8878400000, operatingCost: 6299200000, netProfit: 2579200000, tripsCount: 232, inTransitCount: 15, otdPercent: 97.9, growthRate: 11.2 },
+  { label: "T11/2026", revenue: 10217600000, operatingCost: 7142400000, netProfit: 3075200000, tripsCount: 245, inTransitCount: 16, otdPercent: 98.4, growthRate: 15.1 },
 ];
 
 // 2. Data points for 4 Weeks of Current Month
 const WEEKLY_SERIES: PeriodDataPoint[] = [
-  { label: "Tuần 1 (15-21/10)", revenue: 78000, operatingCost: 56000, netProfit: 22000, tripsCount: 42, inTransitCount: 9, otdPercent: 96.2, growthRate: 7.5 },
-  { label: "Tuần 2 (22-28/10)", revenue: 89000, operatingCost: 63000, netProfit: 26000, tripsCount: 49, inTransitCount: 11, otdPercent: 97.1, growthRate: 14.1 },
-  { label: "Tuần 3 (29-04/11)", revenue: 102000, operatingCost: 71000, netProfit: 31000, tripsCount: 56, inTransitCount: 13, otdPercent: 97.8, growthRate: 14.6 },
-  { label: "Tuần 4 (05-11/11)", revenue: 118000, operatingCost: 80000, netProfit: 38000, tripsCount: 65, inTransitCount: 15, otdPercent: 98.4, growthRate: 15.7 },
-  { label: "Hiện tại (12-15/11)", revenue: 68000, operatingCost: 46000, netProfit: 22000, tripsCount: 33, inTransitCount: 16, otdPercent: 98.8, growthRate: 18.4 },
+  { label: "Tuần 1 (15-21/10)", revenue: 1934400000, operatingCost: 1388800000, netProfit: 545600000, tripsCount: 42, inTransitCount: 9, otdPercent: 96.2, growthRate: 7.5 },
+  { label: "Tuần 2 (22-28/10)", revenue: 2207200000, operatingCost: 1562400000, netProfit: 644800000, tripsCount: 49, inTransitCount: 11, otdPercent: 97.1, growthRate: 14.1 },
+  { label: "Tuần 3 (29-04/11)", revenue: 2529600000, operatingCost: 1760800000, netProfit: 768800000, tripsCount: 56, inTransitCount: 13, otdPercent: 97.8, growthRate: 14.6 },
+  { label: "Tuần 4 (05-11/11)", revenue: 2926400000, operatingCost: 1984000000, netProfit: 942400000, tripsCount: 65, inTransitCount: 15, otdPercent: 98.4, growthRate: 15.7 },
+  { label: "Hiện tại (12-15/11)", revenue: 1686400000, operatingCost: 1140800000, netProfit: 545600000, tripsCount: 33, inTransitCount: 16, otdPercent: 98.8, growthRate: 18.4 },
 ];
 
 // 3. Data points for 7 Days (Week view)
 const DAILY_SERIES: PeriodDataPoint[] = [
-  { label: "T2 (09/11)", revenue: 16200, operatingCost: 11200, netProfit: 5000, tripsCount: 9, inTransitCount: 12, otdPercent: 97.8, growthRate: 6.2 },
-  { label: "T3 (10/11)", revenue: 18400, operatingCost: 12500, netProfit: 5900, tripsCount: 11, inTransitCount: 14, otdPercent: 98.0, growthRate: 13.5 },
-  { label: "T4 (11/11)", revenue: 20100, operatingCost: 13600, netProfit: 6500, tripsCount: 12, inTransitCount: 15, otdPercent: 98.2, growthRate: 9.2 },
-  { label: "T5 (12/11)", revenue: 22500, operatingCost: 15100, netProfit: 7400, tripsCount: 14, inTransitCount: 16, otdPercent: 98.5, growthRate: 11.9 },
-  { label: "T6 (13/11)", revenue: 25800, operatingCost: 17200, netProfit: 8600, tripsCount: 16, inTransitCount: 16, otdPercent: 98.9, growthRate: 14.7 },
-  { label: "T7 (14/11)", revenue: 21200, operatingCost: 14300, netProfit: 6900, tripsCount: 13, inTransitCount: 15, otdPercent: 98.7, growthRate: -17.8 },
-  { label: "CN (15/11)", revenue: 17500, operatingCost: 11800, netProfit: 5700, tripsCount: 10, inTransitCount: 16, otdPercent: 99.1, growthRate: -17.4 },
+  { label: "T2 (09/11)", revenue: 401760000, operatingCost: 277760000, netProfit: 124000000, tripsCount: 9, inTransitCount: 12, otdPercent: 97.8, growthRate: 6.2 },
+  { label: "T3 (10/11)", revenue: 456320000, operatingCost: 310000000, netProfit: 146320000, tripsCount: 11, inTransitCount: 14, otdPercent: 98.0, growthRate: 13.5 },
+  { label: "T4 (11/11)", revenue: 498480000, operatingCost: 337280000, netProfit: 161200000, tripsCount: 12, inTransitCount: 15, otdPercent: 98.2, growthRate: 9.2 },
+  { label: "T5 (12/11)", revenue: 558000000, operatingCost: 374480000, netProfit: 183520000, tripsCount: 14, inTransitCount: 16, otdPercent: 98.5, growthRate: 11.9 },
+  { label: "T6 (13/11)", revenue: 639840000, operatingCost: 426560000, netProfit: 213280000, tripsCount: 16, inTransitCount: 16, otdPercent: 98.9, growthRate: 14.7 },
+  { label: "T7 (14/11)", revenue: 525760000, operatingCost: 354640000, netProfit: 171120000, tripsCount: 13, inTransitCount: 15, otdPercent: 98.7, growthRate: -17.8 },
+  { label: "CN (15/11)", revenue: 434000000, operatingCost: 292640000, netProfit: 141360000, tripsCount: 10, inTransitCount: 16, otdPercent: 99.1, growthRate: -17.4 },
 ];
 
 // Top Key Corridors (from 245 active loads)
 const CORRIDOR_STATS: CorridorDataPoint[] = [
-  { name: "TP.HCM ⇄ Bình Dương & Đồng Nai", trips: "98 chuyến", revenue: 128500, otd: "99.2%", share: 0.98 },
-  { name: "TP.HCM ⇄ Đà Nẵng / Miền Trung", trips: "72 chuyến", revenue: 185600, otd: "97.6%", share: 0.88 },
-  { name: "Hà Nội ⇄ Hải Phòng / Lạch Huyện", trips: "64 chuyến", revenue: 112400, otd: "98.4%", share: 0.81 },
-  { name: "Hà Nội ⇄ Bắc Ninh / Yên Phong", trips: "48 chuyến", revenue: 86200, otd: "98.9%", share: 0.72 },
-  { name: "Sài Gòn ⇄ Cần Thơ / Tây Nam Bộ", trips: "46 chuyến", revenue: 78900, otd: "97.2%", share: 0.68 },
-  { name: "TP.HCM ⇄ Lâm Đồng / Tây Nguyên", trips: "36 chuyến", revenue: 64800, otd: "98.1%", share: 0.55 },
+  { name: "TP.HCM ⇄ Bình Dương & Đồng Nai", trips: "98 chuyến", revenue: 3186800000, otd: "99.2%", share: 0.98 },
+  { name: "TP.HCM ⇄ Đà Nẵng / Miền Trung", trips: "72 chuyến", revenue: 4602880000, otd: "97.6%", share: 0.88 },
+  { name: "Hà Nội ⇄ Hải Phòng / Lạch Huyện", trips: "64 chuyến", revenue: 2787520000, otd: "98.4%", share: 0.81 },
+  { name: "Hà Nội ⇄ Bắc Ninh / Yên Phong", trips: "48 chuyến", revenue: 2137760000, otd: "98.9%", share: 0.72 },
+  { name: "Sài Gòn ⇄ Cần Thơ / Tây Nam Bộ", trips: "46 chuyến", revenue: 1956720000, otd: "97.2%", share: 0.68 },
+  { name: "TP.HCM ⇄ Lâm Đồng / Tây Nguyên", trips: "36 chuyến", revenue: 1607040000, otd: "98.1%", share: 0.55 },
 ];
 
 // Top Drivers Leaderboard (matches real database employees)
@@ -133,7 +133,7 @@ const TOP_DRIVERS: DriverRankItem[] = [
     vehicleType: "Đầu kéo container TRK-007",
     completedTrips: "17 chuyến",
     tripsPercent: 100,
-    revenue: 88500,
+    revenue: 2194800000,
     otdRate: "94.1%",
     rating: 4.95,
     status: "in_transit",
@@ -149,7 +149,7 @@ const TOP_DRIVERS: DriverRankItem[] = [
     vehicleType: "Xe lạnh Thermo King TRK-005",
     completedTrips: "9 chuyến",
     tripsPercent: 92,
-    revenue: 64200,
+    revenue: 1592160000,
     otdRate: "100.0%",
     rating: 4.98,
     status: "ready",
@@ -165,7 +165,7 @@ const TOP_DRIVERS: DriverRankItem[] = [
     vehicleType: "Xe tải thùng kín TRK-012",
     completedTrips: "11 chuyến",
     tripsPercent: 86,
-    revenue: 56800,
+    revenue: 1408640000,
     otdRate: "90.9%",
     rating: 4.88,
     status: "ready",
@@ -181,7 +181,7 @@ const TOP_DRIVERS: DriverRankItem[] = [
     vehicleType: "Xe bảo ôn lạnh TRK-004",
     completedTrips: "17 chuyến",
     tripsPercent: 82,
-    revenue: 54100,
+    revenue: 1341680000,
     otdRate: "88.2%",
     rating: 4.85,
     status: "in_transit",
@@ -197,7 +197,7 @@ const TOP_DRIVERS: DriverRankItem[] = [
     vehicleType: "Xe tải thùng bạt TRK-003",
     completedTrips: "13 chuyến",
     tripsPercent: 78,
-    revenue: 49800,
+    revenue: 1235040000,
     otdRate: "92.3%",
     rating: 4.91,
     status: "unloading",
@@ -213,7 +213,7 @@ const TOP_DRIVERS: DriverRankItem[] = [
     vehicleType: "Đầu kéo sàn Flatbed TRK-006",
     completedTrips: "12 chuyến",
     tripsPercent: 74,
-    revenue: 46200,
+    revenue: 1145760000,
     otdRate: "91.7%",
     rating: 4.89,
     status: "ready",
@@ -228,39 +228,11 @@ export const EconomicPerformanceSection: React.FC<EconomicPerformanceSectionProp
   inTransitCount = 16,
 }) => {
   const [timeRange, setTimeRange] = useState<TimeRange>("month");
-  const [currency, setCurrency] = useState<CurrencyMode>("VND");
   const [chartView, setChartView] = useState<ChartViewType>("revenue_growth");
 
-  // Currency converters
-  const formatMoney = useMemo(() => {
-    return (val: number) => {
-      if (currency === "VND") {
-        const vnd = val * 24800;
-        if (vnd >= 1_000_000_000) {
-          return `${(vnd / 1_000_000_000).toFixed(2)} tỷ ₫`;
-        }
-        return `${(vnd / 1_000_000).toFixed(0)} tr ₫`;
-      }
-      return new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: 0,
-      }).format(val);
-    };
-  }, [currency]);
-
-  const formatCompact = useMemo(() => {
-    return (val: number) => {
-      if (currency === "VND") {
-        const vnd = val * 24800;
-        if (vnd >= 1_000_000_000) {
-          return `${(vnd / 1_000_000_000).toFixed(1)}B`;
-        }
-        return `${(vnd / 1_000_000).toFixed(0)}M`;
-      }
-      return `$${(val / 1000).toFixed(0)}k`;
-    };
-  }, [currency]);
+  // Amounts are VND; there is no currency switch (owner decision 2026-12-17).
+  const formatMoney = formatVndShort;
+  const formatCompact = formatVndAxis;
 
   // Current series based on selected timeRange
   const activeSeries = useMemo(() => {
@@ -312,7 +284,7 @@ export const EconomicPerformanceSection: React.FC<EconomicPerformanceSectionProp
               : timeRange === "quarter"
               ? "Quy_Nay"
               : "6_Thang_Nam";
-          exportEconomicOverviewCsv(activeSeries, timeRangeLabel, currency, {
+          exportEconomicOverviewCsv(activeSeries, timeRangeLabel, {
             totalRevenue: periodSummary.totalRev,
             netProfit: periodSummary.totalNetProfit,
             totalLoads: totalLoadsCount,
@@ -330,7 +302,7 @@ export const EconomicPerformanceSection: React.FC<EconomicPerformanceSectionProp
         icon: <FileSpreadsheet size={15} style={{ color: "#2563eb" }} />,
         label: "Xuất Excel/CSV: Bảng xếp hạng Top Tài xế & SLA",
         onClick: () => {
-          exportDriversLeaderboardCsv(TOP_DRIVERS, currency);
+          exportDriversLeaderboardCsv(TOP_DRIVERS);
           message.success("Đã xuất tệp CSV/Excel Bảng xếp hạng tài xế thành công!");
         },
       },
@@ -339,7 +311,7 @@ export const EconomicPerformanceSection: React.FC<EconomicPerformanceSectionProp
         icon: <FileSpreadsheet size={15} style={{ color: "#d97706" }} />,
         label: "Xuất Excel/CSV: Tuyến vận chuyển trọng điểm",
         onClick: () => {
-          exportCorridorsCsv(CORRIDOR_STATS, currency);
+          exportCorridorsCsv(CORRIDOR_STATS);
           message.success("Đã xuất tệp CSV/Excel Tuyến vận chuyển trọng điểm thành công!");
         },
       },
@@ -358,7 +330,7 @@ export const EconomicPerformanceSection: React.FC<EconomicPerformanceSectionProp
         },
       },
     ],
-    [activeSeries, timeRange, currency, periodSummary, totalLoadsCount, deliveredCount, inTransitCount]
+    [activeSeries, timeRange, periodSummary, totalLoadsCount, deliveredCount, inTransitCount]
   );
 
   return (
@@ -386,14 +358,6 @@ export const EconomicPerformanceSection: React.FC<EconomicPerformanceSectionProp
             value={timeRange}
             onChange={(val) => setTimeRange(val)}
           />
-
-          <Button
-            type={currency === "VND" ? "primary" : "default"}
-            size="middle"
-            onClick={() => setCurrency(currency === "VND" ? "USD" : "VND")}
-          >
-            {currency === "VND" ? "Đang xem VND (₫)" : "Đang xem USD ($)"}
-          </Button>
 
           <Dropdown menu={{ items: exportMenuItems }} placement="bottomRight" arrow>
             <Button
