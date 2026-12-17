@@ -36,7 +36,7 @@ import {
   getVehicleTypeLabel,
 } from "@/utils/vehicle";
 
-import styles from "./TruckShowPage.module.css";
+import styles from "@/components/trucks/show/TruckShowPage.module.css";
 
 const getInitials = (name: string | null | undefined): string => {
   if (!name?.trim()) return "?";
