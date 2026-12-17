@@ -1,6 +1,6 @@
 import { message } from "antd";
 import type { Document } from "@/types/documents/document.types";
-import { formatDateTime } from "@/formatters/dateTime";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import { formatFileSize } from "@/components/documents/documentUtils";
 
 /**

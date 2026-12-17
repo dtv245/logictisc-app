@@ -8,7 +8,7 @@ import {
   formatDateTime,
   formatInstant,
   serializeInstant,
-} from "@/formatters/dateTime";
+} from "@/utils/formatters/dateTime";
 
 describe("instant formatter", () => {
   it("preserves the instant when serializing an offset datetime", () => {

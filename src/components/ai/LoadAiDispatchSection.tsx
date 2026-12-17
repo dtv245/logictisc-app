@@ -31,7 +31,7 @@ import {
 } from "@ant-design/icons";
 import { useLayoutEffect, useState } from "react";
 import type { AiDispatchCandidate } from "@/api/ai/ai.types";
-import { formatDateTime } from "@/formatters/dateTime";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useLoadAiDispatch } from "@/hooks/ai/useLoadAiDispatch";
 
 const { Text, Paragraph, Title } = Typography;

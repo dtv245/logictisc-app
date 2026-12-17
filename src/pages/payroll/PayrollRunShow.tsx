@@ -13,7 +13,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ErrorStates";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
-import { formatDateOnly, formatDateTime } from "@/formatters/dateTime";
+import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
 import type { PayrollRun } from "@/types/payroll/payroll.dto";
 import type { ApiHttpError } from "@/utils/httpError";
 import { payrollApi, payrollKeys } from "@/api/payroll/payroll.api";

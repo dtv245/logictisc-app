@@ -34,9 +34,9 @@ import {
   resolvePricingCurrency,
 } from "@/utils/loadPricing";
 import { validateDeliveryAfterPickup } from "@/utils/loadSchedule";
-import { AddressFields } from "@/forms/AddressFields";
-import { FormFooterBar } from "@/forms/FormFooterBar";
-import { FormSection } from "@/forms/FormSection";
+import { AddressFields } from "@/components/forms/AddressFields";
+import { FormFooterBar } from "@/components/forms/FormFooterBar";
+import { FormSection } from "@/components/forms/FormSection";
 
 export interface LoadFormProps {
   form: FormInstance;

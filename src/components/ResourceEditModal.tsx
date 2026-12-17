@@ -11,7 +11,7 @@ import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
-import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
 import { createApiErrorNotification } from "@/utils/apiErrorNotification";

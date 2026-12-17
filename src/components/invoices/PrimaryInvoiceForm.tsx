@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { normalizeHttpError, type ApiHttpError } from "@/utils/httpError";
 import type { AcceptedRatingSnapshot, BillingInvoice, GenerateInvoiceRequest, LineTax } from "@/types/handoff.generated";
 import { createInvoiceCommand, createPrimaryInvoice, BILLING_COMMANDS_RUNTIME_VERIFIED } from "@/api/invoices/billingCommands";

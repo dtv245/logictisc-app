@@ -1,6 +1,6 @@
 /** Bảng dạng danh sách: bề mặt sáng, hàng tách nhau nhẹ và hỗ trợ cả hai theme. */
-@use "@/styles/variables" as v;
-@use "@/styles/mixins" as m;
+@use "@/styles/_variables.scss" as v;
+@use "@/styles/_mixins.scss" as m;
 
 .base-table-wrapper {
   --base-table-row-bg: var(--color-bg-subtle);

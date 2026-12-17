@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { toMoneyDecimal } from "@/formatters/money";
+import { toMoneyDecimal } from "@/utils/formatters/money";
 import type { PayrollItem, PayrollRun, PayrollPayment, PayrollPaymentEvent, ReconcileBankPayload, SchedulePayrollPaymentPayload } from "@/types/payroll/payroll.dto";
 import { payrollApi, payrollKeys } from "@/api/payroll/payroll.api";
 import { payrollIsValidated } from "@/hooks/payroll/usePayrollActions";

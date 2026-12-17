@@ -21,7 +21,7 @@ import { useTranslation } from "react-i18next";
 import type { Document } from "@/types/documents/document.types";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
-import { formatDateTime } from "@/formatters/dateTime";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import { documentTypeLabelKey, formatFileSize, getFileVisual } from "@/components/documents/documentUtils";
 import { downloadDocumentFile } from "@/utils/documents/documentDownload";
 

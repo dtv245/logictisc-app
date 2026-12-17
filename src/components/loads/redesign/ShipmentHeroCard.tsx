@@ -2,7 +2,7 @@ import React from "react";
 import { UserOutlined } from "@ant-design/icons";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
-import { formatTimeOnly, formatDateOnly } from "@/formatters/dateTime";
+import { formatTimeOnly, formatDateOnly } from "@/utils/formatters/dateTime";
 import type { Load } from "@/types/loads/load.types";
 import { formatDistance } from "@/utils/distance";
 import { useAiFeatures } from "@/hooks/ai/useAiFeatures";

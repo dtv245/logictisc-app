@@ -8,7 +8,7 @@ import { prepareCreateLoadValues } from "@/api/loads/geocode.api";
 import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { LoadForm } from "@/components/loads/LoadForm";
-import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/forms/backendFieldErrors";
+import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
 import type { CreateLoadRequest, LoadView } from "@/types/handoff.generated";

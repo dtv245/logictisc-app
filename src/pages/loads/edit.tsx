@@ -7,7 +7,7 @@ import { Edit, useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/forms/backendFieldErrors";
+import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/components/resources/useResourceEditContract";

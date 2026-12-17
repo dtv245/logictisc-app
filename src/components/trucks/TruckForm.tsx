@@ -11,8 +11,8 @@ import {
 } from "antd";
 import { useTranslation } from "react-i18next";
 import { EntityPicker } from "@/components/EntityPicker";
-import { FormFooterBar } from "@/forms/FormFooterBar";
-import { FormSection } from "@/forms/FormSection";
+import { FormFooterBar } from "@/components/forms/FormFooterBar";
+import { FormSection } from "@/components/forms/FormSection";
 
 export interface TruckFormProps {
   form: FormInstance;

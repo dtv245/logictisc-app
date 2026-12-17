@@ -15,7 +15,7 @@ import { AttendanceRangePicker } from "@/components/drivers/attendance/Attendanc
 import styles from "@/components/drivers/attendance/attendance.module.css";
 import { routes } from "@/constants/routes";
 import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
-import { formatDateOnly, formatDateTime } from "@/formatters/dateTime";
+import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
 import { useAttendanceAdjustments, useDriverAttendanceOverview } from "@/hooks/drivers/useDriverAttendance";
 import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest";
 import { useCurrentUser } from "@/hooks/useCurrentUser";

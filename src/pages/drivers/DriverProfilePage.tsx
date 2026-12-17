@@ -10,7 +10,7 @@ import { DriverProfileSection } from "@/components/drivers/profile/DriverProfile
 import { DriverSelfAttendancePanel } from "@/components/drivers/attendance/DriverSelfAttendancePanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ErrorStates";
-import { formatDateOnly } from "@/formatters/dateTime";
+import { formatDateOnly } from "@/utils/formatters/dateTime";
 import type { DriverComplianceStatusView, DriverDirectoryItem, DriverProfileCounts, DriverProfileSummaryView } from "@/types/drivers/driver-profile.types";
 import { rolesCan } from "@/providers/access-control-provider/roleMatrix";
 import { ApiHttpError } from "@/utils/httpError";

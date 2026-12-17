@@ -2,7 +2,7 @@
 import { Alert, Card, Col, Row, Statistic, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import type { LoadProfitabilityReportDto } from "@/types/profitability/profitability.dto";
-import { financialAmount } from "@/formatters/financialDisplay";
+import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { ProfitabilityMetricCard } from "@/components/profitability/ProfitabilityMetricCard";
 
 export const ProfitabilitySummary = ({ report }: { report: LoadProfitabilityReportDto }) => {

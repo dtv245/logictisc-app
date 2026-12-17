@@ -2,7 +2,7 @@ import { Form, Tooltip, type FormInstance } from "antd";
 import dayjs from "dayjs";
 import { useEffect, useMemo } from "react";
 
-import { formatMoney } from "@/formatters/money";
+import { formatMoney } from "@/utils/formatters/money";
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";
 import { formatEstimatedDistance, METERS_PER_MILE } from "@/utils/loadPricing";
 import { estimateDeliveryAt } from "@/utils/loadSchedule";

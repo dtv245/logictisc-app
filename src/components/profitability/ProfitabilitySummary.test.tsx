@@ -3,7 +3,7 @@ import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ProfitabilitySummary } from "@/components/profitability/ProfitabilitySummary";
 import { ProfitabilityMetricCard } from "@/components/profitability/ProfitabilityMetricCard";
-import { financialAmount, financialMetricValue } from "@/formatters/financialDisplay";
+import { financialAmount, financialMetricValue } from "@/utils/formatters/financialDisplay";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { metric, report } from "@/tests/fixtures/finance";
 

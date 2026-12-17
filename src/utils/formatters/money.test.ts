@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatMoney,
   toMoneyDecimal,
-} from "@/formatters/money";
+} from "@/utils/formatters/money";
 
 describe("money formatter", () => {
   it("formats values beyond Number.MAX_SAFE_INTEGER without precision loss", () => {

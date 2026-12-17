@@ -15,7 +15,7 @@ import {
   appResourcePageRoutes,
   appResources,
   type ResourcePageRoute,
-} from "@/pages/index";
+} from "@/resources/registry";
 
 const driverMutationContract = {
   ...resourceMutationContracts.employees,

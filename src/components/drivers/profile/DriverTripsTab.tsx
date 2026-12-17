@@ -18,7 +18,7 @@ import { findTruckForDriver } from "@/api/tms-flow/tmsFlow.api";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
 import { routes } from "@/constants/routes";
-import { formatDateTime } from "@/formatters/dateTime";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import styles from "@/pages/drivers/DriverDetailPage.module.css";
 import type { ApiError } from "@/types/api.types";

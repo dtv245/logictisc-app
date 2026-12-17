@@ -13,9 +13,9 @@ import type { Product, ProductFormValues, ProductSearchValues } from "@/types/pr
 import { ProductForm } from "@/components/products/form";
 import { useProductColumns } from "@/components/products/columns";
 import { FilterBar } from "@/components/FilterBar";
-import { BaseTable } from "@/table/BaseTable";
-import { formatMoney } from "@/formatters/money";
-import { toIntlLocale } from "@/formatters/intlLocale";
+import { BaseTable } from "@/components/table/BaseTable";
+import { formatMoney } from "@/utils/formatters/money";
+import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 

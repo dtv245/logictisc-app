@@ -3,8 +3,8 @@ import { Alert, Button, DatePicker, Form, Input, InputNumber, Modal, Select, Spa
 import type { Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 
-import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/forms/backendFieldErrors";
-import { formatDateOnly } from "@/formatters/dateTime";
+import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
+import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { StatusTag } from "@/components/StatusTag";
 import type {
   ApproveAdjustmentRequest,

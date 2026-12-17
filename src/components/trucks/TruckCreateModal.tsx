@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { TruckForm } from "@/components/trucks/TruckForm";
-import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/forms/backendFieldErrors";
+import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
 import type { CreateTruckRequest, TruckView } from "@/types/handoff.generated";

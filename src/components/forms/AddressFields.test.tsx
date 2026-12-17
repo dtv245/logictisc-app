@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Button, Form } from "antd";
 import { describe, expect, it, vi } from "vitest";
-import { AddressFields } from "@/forms/AddressFields";
+import { AddressFields } from "@/components/forms/AddressFields";
 
 vi.mock("@/components/terminals/TerminalSelect", () => ({ TerminalSelect: () => null }));
 

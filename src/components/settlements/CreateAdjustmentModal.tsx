@@ -2,7 +2,7 @@
 import { Alert, Button, Form, Input, InputNumber, Modal, Select } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { ApiHttpError } from "@/utils/httpError";
 import { UUID_PATTERN } from "@/utils/uuid";
 import type { SettlementAdjustmentPayload } from "@/types/settlements/settlement.dto";

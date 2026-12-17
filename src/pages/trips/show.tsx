@@ -26,7 +26,7 @@ import {
   formatTripTitle,
   getTripStatusLabel,
 } from "@/utils/trips/tripDisplay";
-import { formatDateTime } from "@/formatters/dateTime";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import type { ApiError } from "@/types/api.types";
 import type { Trip } from "@/types/trips/trip.types";

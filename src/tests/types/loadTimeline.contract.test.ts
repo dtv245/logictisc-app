@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateTime } from "@/formatters/dateTime";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import type { AccessorialChargeView } from "@/types/accessorials/accessorial.types";
 import type { LoadTimelineResponse } from "@/types/loads/loads.types";
 import type { ShipmentCostView } from "@/types/shipment-costs/shipmentCost.types";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateTime } from "@/formatters/dateTime";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import { ALLOWED_NEXT_ACTIONS, TRIP_ASSIGNMENT_TYPES } from "@/api/trips/tripExecution.api";
 import type {
   TripDriverAssignment,

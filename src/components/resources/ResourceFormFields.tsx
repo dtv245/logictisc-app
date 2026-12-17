@@ -28,8 +28,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
 
-import { FormGrid } from "@/forms/FormGrid";
-import type { FormGridColumns } from "@/forms/FormGrid";
+import { FormGrid } from "@/components/forms/FormGrid";
+import type { FormGridColumns } from "@/components/forms/FormGrid";
 import { EntityPicker } from "@/components/EntityPicker";
 import {
   findSectionKeyForField,

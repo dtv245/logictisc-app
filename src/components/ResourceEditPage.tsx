@@ -7,7 +7,7 @@ import type { BaseRecord } from "@refinedev/core";
 import { Form } from "antd";
 
 import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
-import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import { ResourceFormFields } from "@/components/resources/ResourceFormFields";
 import {

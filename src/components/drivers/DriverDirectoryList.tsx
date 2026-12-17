@@ -18,7 +18,7 @@ import {
   theme,
 } from "antd";
 import { memo, type CSSProperties, type MouseEvent } from "react";
-import { formatDateOnly } from "@/formatters/dateTime";
+import { formatDateOnly } from "@/utils/formatters/dateTime";
 import type { DriverDirectoryItem } from "@/types/drivers/driver-profile.types";
 import { StatusTag, type StatusTone } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";

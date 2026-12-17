@@ -1,8 +1,8 @@
 /** Displays immutable server amounts and policy evidence; never derives net pay or missing tax. */
 import { Alert, Card, Col, Descriptions, Row, Space } from "antd";
 import { useTranslation } from "react-i18next";
-import { formatDateOnly, formatDateTime } from "@/formatters/dateTime";
-import { financialAmount } from "@/formatters/financialDisplay";
+import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
+import { financialAmount } from "@/utils/formatters/financialDisplay";
 import type { PayslipDto } from "@/types/payslips/payslip.dto";
 import type { PayslipSnapshot } from "@/utils/payslips/payslip.snapshot";
 import { PayslipPaymentStatus } from "@/components/payslips/PayslipPaymentStatus";

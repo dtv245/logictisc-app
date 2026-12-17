@@ -7,8 +7,8 @@ import { useShow } from "@refinedev/core";
 import { Descriptions, Tag } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { toIntlLocale } from "@/formatters/intlLocale";
-import { formatMoney } from "@/formatters/money";
+import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { formatMoney } from "@/utils/formatters/money";
 import type { ApiError } from "@/types/api.types";
 import type { Product } from "@/types/products/products.types";
 

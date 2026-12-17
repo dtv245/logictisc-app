@@ -11,9 +11,9 @@ import {
   type ButtonProps,
 } from "antd";
 import { useTranslation } from "react-i18next";
-import { AddressFields } from "@/forms/AddressFields";
-import { FormFooterBar } from "@/forms/FormFooterBar";
-import { FormSection } from "@/forms/FormSection";
+import { AddressFields } from "@/components/forms/AddressFields";
+import { FormFooterBar } from "@/components/forms/FormFooterBar";
+import { FormSection } from "@/components/forms/FormSection";
 
 export interface CustomerFormProps {
   form: FormInstance;

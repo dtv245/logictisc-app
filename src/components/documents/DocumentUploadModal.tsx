@@ -3,7 +3,7 @@ import { InboxOutlined, UploadOutlined } from "@ant-design/icons";
 import { Button, Form, Input, Modal, Select, Upload, message } from "antd";
 import type { UploadFile } from "antd/es/upload/interface";
 import { useTranslation } from "react-i18next";
-import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/forms/backendFieldErrors";
+import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { useDocumentUpload } from "@/hooks/documents/useDocumentUpload";
 import { DOCUMENT_UPLOAD_CONTRACT_CONFIRMED } from "@/api/documents/documents.api";
 import type { Document, DocumentType } from "@/types/documents/document.types";

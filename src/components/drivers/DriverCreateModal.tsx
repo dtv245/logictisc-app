@@ -17,9 +17,9 @@ import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
-import { AddressFields } from "@/forms/AddressFields";
-import { FormSection } from "@/forms/FormSection";
-import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/forms/backendFieldErrors";
+import { AddressFields } from "@/components/forms/AddressFields";
+import { FormSection } from "@/components/forms/FormSection";
+import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
 import type { CreateEmployeeRequest, EmployeeView } from "@/types/handoff.generated";

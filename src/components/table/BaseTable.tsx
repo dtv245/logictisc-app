@@ -27,7 +27,7 @@ import {
 import { ApiHttpError } from "@/utils/httpError";
 import { resolveApiErrorMessage } from "@/utils/errorMessages";
 import "./BaseTable.scss";
-import { useShellTableLayout } from "@/table/useShellTableLayout";
+import { useShellTableLayout } from "@/hooks/table/useShellTableLayout";
 import { createListPaginationConfig } from "@/constants/pagination";
 
 /**

@@ -1,7 +1,7 @@
 import React from "react";
 import { Typography } from "antd";
 import { useTranslation } from "react-i18next";
-import { formatTimeOnly } from "@/formatters/dateTime";
+import { formatTimeOnly } from "@/utils/formatters/dateTime";
 import type { Load } from "@/types/loads/load.types";
 import { formatDistance } from "@/utils/distance";
 
