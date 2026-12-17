@@ -1,6 +1,6 @@
 import { payrollApi } from "@/api/payroll/payroll.api";
 /** Server-paginated open bank-evidence cases with explicit authorized reconciliation. */
-import { RAW_RESPONSE_META } from "@/types/apiClient.types";
+import { RAW_RESPONSE_META } from "@/constants/api";
 import { useCan, useCustom, useDataProvider } from "@refinedev/core";
 import { Space, Spin, Table } from "antd";
 import { useCallback, useEffect, useMemo } from "react";

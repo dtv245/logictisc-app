@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createApiClient } from "@/providers/data-provider/apiClient";
 import { createLogisticsDataProvider } from "@/providers/data-provider";
 import { foundationApiResources } from "@/pages/resourceRegistry";
-import { RAW_RESPONSE_META } from "@/types/apiClient.types";
+import { RAW_RESPONSE_META } from "@/constants/api";
 import { createCommandIntent } from "@/utils/commandIntent";
 import { createPaymentCommands, createPaymentPayload, paymentMetadata, type PaymentCreateValues } from "@/api/payments/paymentCommands";
 import { createInvoiceCommand, createPrimaryInvoice, createRatingAcceptance, freezeRatingAcceptance } from "@/api/invoices/billingCommands";

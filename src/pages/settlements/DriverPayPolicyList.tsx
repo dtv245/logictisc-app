@@ -32,12 +32,9 @@ import {
 } from "@/hooks/settlements/driverPayPolicy.query";
 import { DriverPayPolicyForm } from "@/components/settlements/DriverPayPolicyForm";
 import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
-import {
-  formatPercentDisplay,
-  PAY_METHODS,
-  type DriverPayPolicyRequest,
-  type DriverPayPolicyView,
-} from "@/types/drivers/driverPayPolicy.dto";
+import { type DriverPayPolicyRequest, type DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
+import { formatPercentDisplay } from "@/utils/drivers/driverPayPolicy";
+import { PAY_METHODS } from "@/constants/driverPayPolicy";
 import "./Settlements.scss";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";

@@ -1,6 +1,6 @@
 import { useFrozenCustomMutation } from "@/hooks/useFrozenCustomMutation";
 /** Server workflow guards and shared single-flight for validated payroll commands. */
-import { RAW_RESPONSE_META } from "@/types/apiClient.types";
+import { RAW_RESPONSE_META } from "@/constants/api";
 import { useCan, useNotification } from "@refinedev/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";

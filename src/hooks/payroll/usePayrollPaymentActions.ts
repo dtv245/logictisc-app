@@ -1,6 +1,6 @@
 import { useFrozenCustomMutation } from "@/hooks/useFrozenCustomMutation";
 /** Consequential payment commands keep single-flight and invalidate only affected tenant evidence. */
-import { RAW_RESPONSE_META } from "@/types/apiClient.types";
+import { RAW_RESPONSE_META } from "@/constants/api";
 import { useCan, useNotification } from "@refinedev/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";

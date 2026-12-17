@@ -1,5 +1,5 @@
 /** Self-service listing only requests the employee-bound payslip endpoint. */
-import { RAW_RESPONSE_META } from "@/types/apiClient.types";
+import { RAW_RESPONSE_META } from "@/constants/api";
 import { useCan, useCustom } from "@refinedev/core";
 import { Button, Space, Spin, Table } from "antd";
 import type { ColumnsType } from "antd/es/table";

@@ -7,8 +7,6 @@
 
 import type { JwtRole } from "@/types/roles/roles.types";
 
-export const LOGISTICS_API_AUDIENCE = "logisticsx.api" as const;
-
 export interface AuthRuntimeSettings {
   readonly authority: string;
   readonly issuer: string;

@@ -1,6 +1,6 @@
 import type { DataProvider } from "@refinedev/core";
 import type { LarkSyncView } from "@/types/handoff.generated";
-import { RAW_RESPONSE_META } from "@/types/apiClient.types";
+import { RAW_RESPONSE_META } from "@/constants/api";
 
 export const larkBaseApi = {
   async status(provider: DataProvider, loadId: string): Promise<LarkSyncView> {

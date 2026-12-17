@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  formatPercentDisplay,
-  MILEAGE_BASES,
-  PAY_METHODS,
-  percentToRatio,
-  ratioToPercent,
-  REVENUE_BASES,
-} from "@/types/drivers/driverPayPolicy.dto";
+import { formatPercentDisplay, percentToRatio, ratioToPercent } from "@/utils/drivers/driverPayPolicy";
+import { MILEAGE_BASES, PAY_METHODS, REVENUE_BASES } from "@/constants/driverPayPolicy";
 
 describe("driverPayPolicy contract & utilities", () => {
   describe("percentage conversion convention", () => {

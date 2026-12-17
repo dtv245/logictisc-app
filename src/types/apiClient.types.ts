@@ -34,8 +34,6 @@ export interface CustomResponseMeta {
   responseMode: ApiResponseMode;
 }
 
-export const RAW_RESPONSE_META = { responseMode: "raw" } as const satisfies CustomResponseMeta;
-
 export interface ApiRequestMetadata {
   authentication?: ApiAuthenticationMode;
   responseMode?: ApiResponseMode;

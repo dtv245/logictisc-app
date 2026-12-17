@@ -6,7 +6,7 @@
  */
 
 import type { JwtRole } from "@/types/roles/roles.types";
-import { JWT_ROLES } from "@/types/roles/roles.types";
+import { JWT_ROLES } from "@/constants/roles";
 
 export type { JwtRole };
 export { JWT_ROLES };

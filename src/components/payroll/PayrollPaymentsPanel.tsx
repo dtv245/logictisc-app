@@ -1,5 +1,5 @@
 /** Fetches payment attempts only for the selected driver when this tab opens. */
-import { RAW_RESPONSE_META } from "@/types/apiClient.types";
+import { RAW_RESPONSE_META } from "@/constants/api";
 import { useCan, useCustom } from "@refinedev/core";
 import { Alert, Select, Space, Table } from "antd";
 import { useState } from "react";
