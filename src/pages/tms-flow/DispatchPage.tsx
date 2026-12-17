@@ -1,11 +1,8 @@
-import { Alert, Button, Checkbox, Collapse, Input, Spin, Tooltip } from "antd";
+import { Alert, Button, Collapse, Spin, Tooltip } from "antd";
 import {
   ExternalLink,
-  MapPin,
   RefreshCw,
-  Search,
   Sparkles,
-  Truck,
 } from "lucide-react";
 import {
   useCallback,
@@ -28,11 +25,9 @@ import { LoadCreateModal } from "@/components/loads/LoadCreateModal";
 import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
 import { TmsTimeline } from "@/components/tms-flow/TmsTimeline";
 import { DispatchMapFallback } from "@/components/tms-flow/DispatchMapFallback";
-import { DispatchQueueItem } from "@/components/tms-flow/DispatchQueueItem";
+import { DispatchDecisionList } from "@/components/tms-flow/DispatchDecisionList";
+import { DispatchQueuePanel } from "@/components/tms-flow/DispatchQueuePanel";
 import { SuggestionAssessmentTags } from "@/components/tms-flow/SuggestionAssessmentTags";
-import {
-  DISPATCH_QUEUE_FILTERS,
-} from "@/constants/tms-flow/dispatchQueue";
 import { isValidDispatchFilter, parseDispatchFilter } from "@/utils/tms-flow/dispatchQueue";
 import { routes } from "@/constants/routes";
 import { useTmsTimeline } from "@/hooks/tms-flow/useTmsQueries";
@@ -545,150 +540,34 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
           title={approvalsOnly ? t("tmsDispatch.approval.queueTitle") : t("tmsDispatch.queue.title")}
         >
           {approvalsOnly ? (
-            <div className="tms-decision-list">
-              {approvals.length > 0 ? (
-                <div className="tms-decision-list__toolbar">
-                  <Checkbox
-                    checked={allSelected}
-                    indeterminate={selectedApprovals.length > 0 && selectedApprovals.length < approvals.length}
-                    onChange={(event) => toggleAll(event.target.checked)}
-                  >
-                    Chọn tất cả ({approvals.length})
-                  </Checkbox>
-                </div>
-              ) : null}
-              {approvals.map((approval) => {
-                const isSelected =
-                  approval.suggestion.decisionId ===
-                  selectedDecision?.suggestion.decisionId;
-                return (
-                  <div
-                    className={`tms-decision-row-wrap${isSelected ? " is-focused" : ""}`}
-                    key={approval.suggestion.decisionId}
-                  >
-                    <Checkbox
-                      aria-label={`Chọn đề xuất ${approval.load?.number ?? approval.suggestion.decisionId}`}
-                      checked={isDecisionSelected(approval.suggestion.decisionId)}
-                      onChange={(event) => toggleDecision(approval.suggestion.decisionId, event.target.checked)}
-                    />
-                    <button
-                      className={`tms-decision-row tms-decision-row--approval${isSelected ? " is-selected" : ""}`}
-                      data-testid={`decision-row-${approval.suggestion.decisionId}`}
-                      onClick={() => updateParam("decision", approval.suggestion.decisionId)}
-                      type="button"
-                    >
-                      <div className="tms-decision-row__header">
-                        <Tooltip
-                          title={
-                            approval.load
-                              ? `#${approval.load.number} · ${approval.load.name}`
-                              : `Đề xuất ${approval.suggestion.decisionId.slice(0, 8)}`
-                          }
-                        >
-                          <strong className="table-cell-ellipsis">
-                            {approval.load
-                              ? `#${approval.load.number} · ${approval.load.name}`
-                              : `Đề xuất ${approval.suggestion.decisionId.slice(0, 8)}`}
-                          </strong>
-                        </Tooltip>
-                      </div>
-                      {approval.load ? (
-                        <div className="tms-decision-row__lane table-cell-ellipsis">
-                          <MapPin size={12} aria-hidden="true" />
-                          <span>{approval.load.originCity} → {approval.load.destinationCity}</span>
-                        </div>
-                      ) : null}
-                      <div className="tms-decision-row__sub table-cell-ellipsis">
-                        <Truck size={12} aria-hidden="true" />
-                        <Tooltip
-                          title={`${approval.suggestion.truckNumber ?? approval.suggestion.truckId}${approval.suggestion.driverName ? ` · ${approval.suggestion.driverName}` : ""}`}
-                        >
-                          <span className="table-cell-ellipsis">
-                            {approval.suggestion.truckNumber ?? approval.suggestion.truckId}
-                            {approval.suggestion.driverName
-                              ? ` · ${approval.suggestion.driverName}`
-                              : ""}
-                          </span>
-                        </Tooltip>
-                      </div>
-                      <div className="tms-decision-row__tags">
-                        <SuggestionAssessmentTags suggestion={approval.suggestion} />
-                      </div>
-                    </button>
-                  </div>
-                );
-              })}
-              {approvals.length === 0 ? (
-                <p className="tms-empty">Không có đề xuất điều phối AI đang chờ duyệt.</p>
-              ) : null}
-            </div>
+            <DispatchDecisionList
+              allSelected={allSelected}
+              approvals={approvals}
+              focusedDecisionId={selectedDecision?.suggestion.decisionId}
+              isDecisionSelected={isDecisionSelected}
+              onOpenDecision={(decisionId) => updateParam("decision", decisionId)}
+              onToggleAll={toggleAll}
+              onToggleDecision={toggleDecision}
+              selectedCount={selectedApprovals.length}
+            />
           ) : (
-            <>
-              <div className="tms-filters" role="group" aria-label={t("tmsDispatch.queue.filterLabel")}>
-                {DISPATCH_QUEUE_FILTERS.map((item) => (
-                  <button
-                    aria-pressed={filter === item.value}
-                    className={filter === item.value ? "is-active" : ""}
-                    data-testid={`dispatch-filter-${item.value}`}
-                    key={item.value}
-                    onClick={() => setFilter(item.value)}
-                    type="button"
-                  >
-                    {t(`tmsDispatch.queue.filters.${item.labelKey}`)}
-                    {item.countKey ? ` ${counts[item.countKey]}` : ""}
-                  </button>
-                ))}
-              </div>
-              <Input
-                allowClear
-                onChange={(event) => updateParam("q", event.target.value)}
-                placeholder={t("tmsDispatch.queue.search")}
-                prefix={<Search size={14} aria-hidden="true" />}
-                value={query}
-              />
-              <div
-                className="tms-queue"
-                data-testid="dispatch-load-queue"
-                onScroll={handleQueueScroll}
-                onWheel={handleQueueWheel}
-              >
-                {queue.map((shipment) => (
-                  <DispatchQueueItem
-                    isSelected={selected?.id === shipment.id}
-                    key={shipment.id}
-                    onSelect={handleShipmentSelect}
-                    shipment={shipment}
-                  />
-                ))}
-                {queue.length === 0 && !isFetchingNextLoadsPage ? (
-                  <p className="tms-empty">{t("tmsDispatch.queue.empty")}</p>
-                ) : null}
-                {isFetchingNextLoadsPage ? (
-                  <div
-                    className="tms-queue__more"
-                    data-testid="dispatch-queue-loading-more"
-                  >
-                    <Spin size="small" />
-                    <span className="tms-muted">Đang tải thêm lô hàng…</span>
-                  </div>
-                ) : hasNextLoadsPage ? (
-                  <button
-                    className="tms-queue__more tms-queue__more--action"
-                    data-testid="dispatch-queue-load-more"
-                    onClick={loadMoreShipments}
-                    type="button"
-                  >
-                    <span>
-                      Đã tải {(activeCollection?.items.length ?? queue.length).toLocaleString("vi-VN")}
-                      {activeCollection?.totalItems
-                        ? `/${activeCollection.totalItems.toLocaleString("vi-VN")}`
-                        : ""}{" "}
-                      lô hàng · Kéo xuống để tải thêm
-                    </span>
-                  </button>
-                ) : null}
-              </div>
-            </>
+            <DispatchQueuePanel
+              counts={counts}
+              filter={filter}
+              hasNextPage={hasNextLoadsPage}
+              isFetchingNextPage={isFetchingNextLoadsPage}
+              loadedCount={activeCollection?.items.length}
+              onFilterChange={setFilter}
+              onLoadMore={loadMoreShipments}
+              onQueryChange={(value) => updateParam("q", value)}
+              onScroll={handleQueueScroll}
+              onSelectShipment={handleShipmentSelect}
+              onWheel={handleQueueWheel}
+              query={query}
+              queue={queue}
+              selectedShipmentId={selected?.id}
+              totalItems={activeCollection?.totalItems}
+            />
           )}
         </FlowPanel>
           </div>
