@@ -17,16 +17,9 @@ import {
 import dayjs, { type Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 
-import {
-  MILEAGE_BASES,
-  PAY_METHODS,
-  percentToRatio,
-  ratioToPercent,
-  REVENUE_BASES,
-  type DriverPayPolicyFormValues,
-  type DriverPayPolicyRequest,
-  type DriverPayPolicyView,
-} from "@/types/drivers/driverPayPolicy.dto";
+import { type DriverPayPolicyFormValues, type DriverPayPolicyRequest, type DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
+import { percentToRatio, ratioToPercent } from "@/utils/drivers/driverPayPolicy";
+import { MILEAGE_BASES, PAY_METHODS, REVENUE_BASES } from "@/constants/driverPayPolicy";
 
 const { Title, Text } = Typography;
 

@@ -5,13 +5,8 @@
  * là nguồn authorization cuối cùng cho mọi request.
  */
 
-import {
-  ACCESS_RESOURCES,
-  JWT_ROLES,
-  type AccessResource,
-  type JwtRole,
-  type RoleMatrixRule,
-} from "@/types/roles/roles.types";
+import { type AccessResource, type JwtRole, type RoleMatrixRule } from "@/types/roles/roles.types";
+import { ACCESS_RESOURCES, JWT_ROLES } from "@/constants/roles";
 
 const READ_ACTIONS = ["list", "show", "read"] as const;
 const WRITE_ACTIONS = ["create", "edit", "update", "delete"] as const;

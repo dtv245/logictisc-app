@@ -8,7 +8,8 @@ import {
   NAV_ZONES,
 } from "@/components/AppSider";
 import { canJwtRolesAccess } from "@/providers/access-control-provider/roleMatrix";
-import { JWT_ROLES, type JwtRole } from "@/types/roles/roles.types";
+import { type JwtRole } from "@/types/roles/roles.types";
+import { JWT_ROLES } from "@/constants/roles";
 import { foundationResourcePageRoutes } from "@/pages/resourceRegistry";
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/api/payroll/payroll.api";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";

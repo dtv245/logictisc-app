@@ -24,10 +24,8 @@ import {
 } from "@/hooks/settlements/driverPayPolicy.query";
 import { DriverPayPolicyForm } from "@/components/settlements/DriverPayPolicyForm";
 import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
-import {
-  formatPercentDisplay,
-  type DriverPayPolicyRequest,
-} from "@/types/drivers/driverPayPolicy.dto";
+import { type DriverPayPolicyRequest } from "@/types/drivers/driverPayPolicy.dto";
+import { formatPercentDisplay } from "@/utils/drivers/driverPayPolicy";
 import "./Settlements.scss";
 
 const { Text } = Typography;

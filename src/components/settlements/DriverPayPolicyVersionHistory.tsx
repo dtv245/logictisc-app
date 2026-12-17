@@ -4,10 +4,8 @@ import type { ColumnsType } from "antd/es/table";
 import { PlusOutlined, HistoryOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
-import {
-  formatPercentDisplay,
-  type DriverPayPolicyView,
-} from "@/types/drivers/driverPayPolicy.dto";
+import { type DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
+import { formatPercentDisplay } from "@/utils/drivers/driverPayPolicy";
 
 const { Text } = Typography;
 

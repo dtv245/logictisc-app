@@ -1,7 +1,7 @@
 /** Primary contracts: known authenticated authorities, immutable snapshot projection and no unsafe PDF paths. */
 import { describe, expect, it, vi } from "vitest";
 import { canJwtRolesAccess } from "@/providers/access-control-provider/roleMatrix";
-import { JWT_ROLES } from "@/types/roles/roles.types";
+import { JWT_ROLES } from "@/constants/roles";
 import { readPayslipSnapshot } from "@/utils/payslips/payslip.snapshot";
 import { downloadPayslipPdf, type PayslipDownloader } from "@/api/payslips/payslip.api";
 import { payslipSnapshot } from "@/tests/fixtures/payslip";

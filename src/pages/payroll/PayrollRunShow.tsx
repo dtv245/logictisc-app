@@ -1,5 +1,5 @@
 /** Read/workflow payroll page uses actual backend states and lazy payment evidence. */
-import { RAW_RESPONSE_META } from "@/types/apiClient.types";
+import { RAW_RESPONSE_META } from "@/constants/api";
 import { useCan, useCustom } from "@refinedev/core";
 import { Alert, Button, Descriptions, Space, Spin, Tabs } from "antd";
 import { useState } from "react";

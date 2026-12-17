@@ -1,5 +1,5 @@
 /** Immutable self/finance payslip view with authorized single-flight PDF download. */
-import { RAW_RESPONSE_META } from "@/types/apiClient.types";
+import { RAW_RESPONSE_META } from "@/constants/api";
 import { useCan, useCustom } from "@refinedev/core";
 import { Alert, Button, Space, Spin } from "antd";
 import { useRef, useState } from "react";
