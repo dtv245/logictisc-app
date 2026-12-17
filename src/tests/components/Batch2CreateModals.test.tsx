@@ -245,6 +245,37 @@ describe("Đợt 2 — Popup Create riêng theo hợp đồng Swagger (Trips, Lo
     });
   });
 
+  it("TEST-04: InvoiceCreateModal đổi tiền tệ thì thuế và tổng đi theo, tổng vẫn bằng tạm tính + thuế", async () => {
+    renderWithProviders(
+      <InvoiceCreateModal
+        trigger={(show) => (
+          <button onClick={show} type="button">
+            Mở tạo hóa đơn VND
+          </button>
+        )}
+      />,
+    );
+    fireEvent.click(screen.getByText("Mở tạo hóa đơn VND"));
+    await waitFor(() => expect(screen.getByRole("dialog")).toBeInTheDocument());
+
+    fireEvent.mouseDown(screen.getByLabelText(/Đơn vị tiền tệ/i));
+    fireEvent.click(await screen.findByTitle("VND (₫)"));
+    fireEvent.change(screen.getByLabelText(/Tiền trước thuế/i), { target: { value: "1500000" } });
+    fireEvent.change(screen.getByLabelText(/Tiền thuế/i), { target: { value: "150000" } });
+    fireEvent.click(document.querySelector(".resource-form-modal__submit-btn") as HTMLElement);
+
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledTimes(1));
+    expect(mockCreate.mock.calls[0][0].variables).toMatchObject({
+      status: "draft",
+      subtotalAmount: 1500000,
+      subtotalCurrency: "VND",
+      taxTotalAmount: 150000,
+      taxTotalCurrency: "VND",
+      totalAmount: 1650000,
+      totalCurrency: "VND",
+    });
+  });
+
   it("LoadCreateModal ẩn mục lục Anchor và thanh footer trang riêng khi mở ở chế độ Modal", async () => {
     renderWithProviders(
       <LoadCreateModal
