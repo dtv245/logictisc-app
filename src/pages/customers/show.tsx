@@ -8,7 +8,7 @@ import { useShow } from "@refinedev/core";
 import { Alert, Button, Card, Descriptions, Space, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { StatusTag } from "@/components/StatusTag";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 import type { ApiError } from "@/types/api.types";
 import type { Customer } from "@/types/customers/customer.types";
 

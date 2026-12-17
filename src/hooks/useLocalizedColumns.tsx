@@ -7,7 +7,7 @@ import { translateOptional } from "@/locales";
 
 import { StatusTag } from "@/components/StatusTag";
 import type { StatusStyleConfig, StatusTone } from "@/types/status.types";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 
 type LocalizableColumn<TData extends BaseRecord> = ColumnsType<TData>[number] & {
   titleKey?: string;

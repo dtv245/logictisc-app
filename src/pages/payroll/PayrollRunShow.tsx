@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ErrorStates";
 import { StatusTag } from "@/components/StatusTag";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
 import type { PayrollRun } from "@/types/payroll/payroll.dto";
 import type { ApiHttpError } from "@/utils/httpError";

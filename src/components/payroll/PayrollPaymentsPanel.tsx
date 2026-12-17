@@ -8,7 +8,7 @@ import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { EmptyState } from "@/components/EmptyState";
 import { QueryErrorState } from "@/components/ErrorStates";
 import { StatusTag } from "@/components/StatusTag";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import type { ApiHttpError } from "@/utils/httpError";

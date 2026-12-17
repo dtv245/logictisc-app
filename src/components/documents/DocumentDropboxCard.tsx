@@ -20,7 +20,7 @@ import {
 import { useTranslation } from "react-i18next";
 import type { Document } from "@/types/documents/document.types";
 import { StatusTag } from "@/components/StatusTag";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { documentTypeLabelKey, getFileVisual } from "@/components/documents/documentUtils";
 import { formatFileSize } from "@/utils/documents/fileSize";

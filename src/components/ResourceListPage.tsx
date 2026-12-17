@@ -19,7 +19,7 @@ import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import { ResourceActionContext } from "@/components/ResourceActionContext";
 import { ResourceDetailView } from "@/components/resources/ResourceDetailView";
 import { StatusTag } from "@/components/StatusTag";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 import {
   isEditableResourceName,
   resourceFormDefinitions,

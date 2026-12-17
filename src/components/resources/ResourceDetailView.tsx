@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
 
 import { StatusTag } from "@/components/StatusTag";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 import { formatDateOnly, formatInstant } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { formatMoney } from "@/utils/formatters/money";

@@ -2,7 +2,7 @@ import React from "react";
 import { Alert, Tag } from "antd";
 import { useTranslation } from "react-i18next";
 import { StatusTag } from "@/components/StatusTag";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 import type { Load } from "@/types/loads/load.types";
 import { formatDistance } from "@/utils/distance";
 

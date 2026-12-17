@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { EmptyState } from "@/components/EmptyState";
 import { StatusTag } from "@/components/StatusTag";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
 import type { PayrollItem } from "@/types/payroll/payroll.dto";
 import { useCurrentUser } from "@/hooks/useCurrentUser";

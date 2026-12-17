@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 
 import { StatusTag } from "@/components/StatusTag";
 import type { StatusTone } from "@/types/status.types";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 import { routes } from "@/constants/routes";
 import { displayValue } from "@/utils/formatters/display";
 import { formatDateTime } from "@/utils/formatters/dateTime";
