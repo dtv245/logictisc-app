@@ -27,7 +27,7 @@ import {
   isDateOverdue,
   formatOdometer,
   formatMaintenanceCost,
-} from "@/features/maintenance/components/columns";
+} from "@/components/maintenance/columns";
 import type { MaintenanceRecord } from "@/types/trucks/truck.types";
 
 const queryClient = new QueryClient({
