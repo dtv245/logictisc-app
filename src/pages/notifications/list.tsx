@@ -7,9 +7,7 @@
 import {
   AlertOutlined,
   ArrowRightOutlined,
-  BellOutlined,
   CheckCircleOutlined,
-  ClockCircleOutlined,
   ExclamationCircleOutlined,
   InfoCircleOutlined,
   ReloadOutlined,
@@ -33,6 +31,8 @@ import {
   LIST_PAGE_SIZE_OPTIONS,
 } from "@/constants/pagination";
 import { routes } from "@/constants/routes";
+import { NotificationIssuesSidebar } from "@/components/notifications/NotificationIssuesSidebar";
+import { NotificationKpiBar } from "@/components/notifications/NotificationKpiBar";
 import { NotificationMarkAllRead } from "@/components/notifications/NotificationMarkAllRead";
 import type { Notification } from "@/types/notifications/notifications.types";
 import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
@@ -45,7 +45,7 @@ import {
   type NotificationSeverity,
   type TriagedNotification,
 } from "@/utils/notifications/notificationTriage";
-import { formatTmsDateTime, riskMeta } from "@/utils/tms-flow/presentation";
+import { formatTmsDateTime } from "@/utils/tms-flow/presentation";
 
 import "./NotificationList.scss";
 
@@ -240,83 +240,7 @@ export const NotificationList = () => {
         </div>
       </header>
 
-      <div className="notification-center__kpis" role="region" aria-label="Tổng quan mức độ quan trọng">
-        <button
-          type="button"
-          aria-pressed={filterMode === "all"}
-          className={`notification-center__kpi ${filterMode === "all" ? "is-active" : ""}`}
-          onClick={() => setFilterMode("all")}
-        >
-          <span className="notification-center__kpi-top">
-            <span>Thông báo trên trang này</span>
-            <BellOutlined />
-          </span>
-          <strong className="notification-center__kpi-value">{counts.all}</strong>
-          <span className="notification-center__kpi-hint">
-            Tổng toàn hệ thống: {totalCount} thông báo
-          </span>
-        </button>
-
-        <button
-          type="button"
-          aria-pressed={filterMode === "critical"}
-          className={`notification-center__kpi notification-center__kpi--critical ${filterMode === "critical" ? "is-active" : ""}`}
-          onClick={() =>
-            setFilterMode((prev) => (prev === "critical" ? "all" : "critical"))
-          }
-        >
-          <span className="notification-center__kpi-top">
-            <span>Khẩn cấp trên trang này</span>
-            <StatusTag label="Khẩn cấp" tone="error" />
-          </span>
-          <strong className="notification-center__kpi-value">
-            {counts.critical}
-          </strong>
-          <span className="notification-center__kpi-hint">
-            Lô hàng quá hạn, sự cố hoặc cảnh báo nghiêm trọng
-          </span>
-        </button>
-
-        <button
-          type="button"
-          aria-pressed={filterMode === "high"}
-          className={`notification-center__kpi notification-center__kpi--high ${filterMode === "high" ? "is-active" : ""}`}
-          onClick={() =>
-            setFilterMode((prev) => (prev === "high" ? "all" : "high"))
-          }
-        >
-          <span className="notification-center__kpi-top">
-            <span>Quan trọng trên trang này</span>
-            <StatusTag label="Quan trọng" tone="warning" />
-          </span>
-          <strong className="notification-center__kpi-value">
-            {counts.high}
-          </strong>
-          <span className="notification-center__kpi-hint">
-            {counts.medium} thông báo cần xử lý trên trang này
-          </span>
-        </button>
-
-        <button
-          type="button"
-          aria-pressed={filterMode === "unread"}
-          className={`notification-center__kpi notification-center__kpi--unread ${filterMode === "unread" ? "is-active" : ""}`}
-          onClick={() =>
-            setFilterMode((prev) => (prev === "unread" ? "all" : "unread"))
-          }
-        >
-          <span className="notification-center__kpi-top">
-            <span>Chưa đọc trên trang này</span>
-            <ClockCircleOutlined />
-          </span>
-          <strong className="notification-center__kpi-value">
-            {counts.unread}
-          </strong>
-          <span className="notification-center__kpi-hint">
-            {counts.info} thông báo thông tin chung
-          </span>
-        </button>
-      </div>
+      <NotificationKpiBar counts={counts} filterMode={filterMode} onFilterModeChange={setFilterMode} totalCount={totalCount} />
 
       <div className="notification-center__layout">
         <div className="notification-center__panel">
@@ -540,124 +464,12 @@ export const NotificationList = () => {
           ) : null}
         </div>
 
-        <aside
-          className="notification-center__panel"
-          aria-label="Lô hàng và tác vụ đang gặp vấn đề cần giải quyết"
-        >
-          <div>
-            <h2 className="notification-card__title">
-              Lô hàng & Vấn đề cần giải quyết ngay
-            </h2>
-          </div>
-
-          <div className="notification-side-list">
-            <button
-              type="button"
-              className="notification-side-list__item"
-              onClick={() => navigate(`${routes.tmsFlow.dispatch}?filter=at-risk`)}
-            >
-              <div className="notification-side-list__head">
-                <span>Lô hàng có rủi ro / quá hạn</span>
-                <StatusTag
-                  label={`${atRiskCount} lô`}
-                  tone={atRiskCount > 0 ? "error" : "success"}
-                />
-              </div>
-              <div className="notification-side-list__meta">
-                <span>Màn Điều phối · Hàng đợi rủi ro</span>
-                <ArrowRightOutlined />
-              </div>
-            </button>
-
-            <button
-              type="button"
-              className="notification-side-list__item"
-              onClick={() =>
-                navigate(`${routes.tmsFlow.dispatch}?filter=unassigned`)
-              }
-            >
-              <div className="notification-side-list__head">
-                <span>Lô hàng chưa phân công xe</span>
-                <StatusTag
-                  label={`${unassignedCount} lô`}
-                  tone={unassignedCount > 0 ? "warning" : "neutral"}
-                />
-              </div>
-              <div className="notification-side-list__meta">
-                <span>Màn Điều phối · Chưa phân công</span>
-                <ArrowRightOutlined />
-              </div>
-            </button>
-
-            <button
-              type="button"
-              className="notification-side-list__item"
-              onClick={() => navigate(routes.tmsFlow.approvals)}
-            >
-              <div className="notification-side-list__head">
-                <span>Đề xuất điều phối AI chờ duyệt</span>
-                <StatusTag
-                  label={`${aiSuggestedCount} đề xuất`}
-                  tone={aiSuggestedCount > 0 ? "processing" : "neutral"}
-                />
-              </div>
-              <div className="notification-side-list__meta">
-                <span>Màn Duyệt điều phối AI</span>
-                <ArrowRightOutlined />
-              </div>
-            </button>
-          </div>
-
-          {urgentShipments.length > 0 ? (
-            <>
-              <div style={{ marginTop: 4 }}>
-                <p className="notification-center__eyebrow">
-                  LÔ HÀNG ĐANG GẶP VẤN ĐỀ ({urgentShipments.length})
-                </p>
-              </div>
-              <div className="notification-side-list">
-                {urgentShipments.map((shipment) => {
-                  const isRisk = shipment.risk !== "none";
-                  const filterParam = isRisk
-                    ? "filter=at-risk&"
-                    : !shipment.assignedTruckId
-                      ? "filter=unassigned&"
-                      : "";
-                  const targetUrl = `${routes.tmsFlow.dispatch}?${filterParam}shipment=${encodeURIComponent(shipment.id)}`;
-                  return (
-                    <button
-                      key={shipment.id}
-                      type="button"
-                      className="notification-side-list__item"
-                      onClick={() => navigate(targetUrl)}
-                    >
-                      <div className="notification-side-list__head">
-                        <span>
-                          Lô #{shipment.number} · {shipment.originCity} →{" "}
-                          {shipment.destinationCity}
-                        </span>
-                        <StatusTag
-                          label={
-                            isRisk
-                              ? riskMeta[shipment.risk].label
-                              : "Chưa phân công"
-                          }
-                          tone={
-                            isRisk ? riskMeta[shipment.risk].tone : "warning"
-                          }
-                        />
-                      </div>
-                      <div className="notification-side-list__meta">
-                        <span>{shipment.customerName}</span>
-                        <span>Giải quyết ngay →</span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          ) : null}
-        </aside>
+        <NotificationIssuesSidebar
+          aiSuggestedCount={aiSuggestedCount}
+          atRiskCount={atRiskCount}
+          unassignedCount={unassignedCount}
+          urgentShipments={urgentShipments}
+        />
       </div>
     </section>
   );
