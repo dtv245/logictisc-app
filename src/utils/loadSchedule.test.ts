@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   addMinutes,
   estimateDeliveryAt,
-  formatDurationMinutes,
   validateDeliveryAfterPickup,
 } from "./loadSchedule";
 
@@ -35,10 +34,4 @@ describe("load schedule", () => {
     expect(addMinutes("không phải ngày", 30)).toBeNull();
   });
 
-  it("định dạng thời lượng", () => {
-    expect(formatDurationMinutes(45)).toBe("45 phút");
-    expect(formatDurationMinutes(120)).toBe("2 giờ");
-    expect(formatDurationMinutes(135)).toBe("2 giờ 15 phút");
-    expect(formatDurationMinutes(null)).toBe("—");
-  });
 });

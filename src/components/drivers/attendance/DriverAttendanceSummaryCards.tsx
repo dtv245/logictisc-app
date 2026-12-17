@@ -2,7 +2,7 @@ import { Card, Col, Row, Statistic, Tag } from "antd";
 import { useTranslation } from "react-i18next";
 
 import type { AttendanceSummaryView } from "@/types/drivers/driver-attendance.types";
-import { formatDurationMinutes } from "@/utils/drivers/attendance";
+import { formatDurationMinutes } from "@/utils/duration";
 
 export interface DriverAttendanceSummaryCardsProps {
   summary: AttendanceSummaryView;

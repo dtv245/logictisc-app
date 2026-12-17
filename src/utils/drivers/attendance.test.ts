@@ -4,7 +4,6 @@ import type { AttendanceShiftView } from "@/types/drivers/driver-attendance.type
 import {
   ATTENDANCE_TIME_ZONE,
   buildShiftTimelineSegments,
-  formatDurationMinutes,
   resolvePresetRange,
 } from "@/utils/drivers/attendance";
 
@@ -53,12 +52,6 @@ const shiftFixture = (): AttendanceShiftView => ({
 });
 
 describe("attendance utils", () => {
-  it("formats duration in Vietnamese and English", () => {
-    expect(formatDurationMinutes(510, "vi")).toBe("8 giờ 30 phút");
-    expect(formatDurationMinutes(510, "en")).toBe("8h 30m");
-    expect(formatDurationMinutes(45, "vi")).toBe("45 phút");
-    expect(formatDurationMinutes(480, "en")).toBe("8h");
-  });
 
   it("resolves preset date ranges in the attendance timezone", () => {
     const now = new Date("2026-12-16T18:30:00Z"); // 2026-12-17 01:30 in HCM

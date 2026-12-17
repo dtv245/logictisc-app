@@ -2,11 +2,13 @@ import { Form, Tooltip, type FormInstance } from "antd";
 import dayjs from "dayjs";
 import { useEffect, useMemo } from "react";
 
+import { formatMoney } from "@/formatters/money";
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";
 import { formatEstimatedDistance, METERS_PER_MILE } from "@/utils/loadPricing";
-import { estimateDeliveryAt, formatDurationMinutes } from "@/utils/loadSchedule";
+import { estimateDeliveryAt } from "@/utils/loadSchedule";
 import { isUsableCoordinate } from "@/utils/routeEstimate";
 import "@/styles/load-summary.scss";
+import { formatDurationMinutes } from "@/utils/duration";
 
 export interface LoadSummaryPanelProps {
   form: FormInstance;
@@ -20,13 +22,9 @@ const toCoordinate = (latitude: unknown, longitude: unknown) => {
 const placeLabel = (city?: string, state?: string, line1?: string) =>
   [city, state].filter(Boolean).join(", ") || line1 || "Chưa nhập";
 
-const formatMoney = (value: unknown): string => {
+const formatCost = (value: unknown, currency: string): string => {
   const amount = Number(value);
-  if (!Number.isFinite(amount)) return "—";
-  return amount.toLocaleString("vi-VN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  return Number.isFinite(amount) ? formatMoney(amount, { locale: "vi-VN", currency }) : "—";
 };
 
 /**
@@ -101,7 +99,7 @@ export function LoadSummaryPanel({ form }: LoadSummaryPanelProps) {
     },
     {
       label: "Cước phí",
-      value: `${formatMoney(cost)} ${currency || "USD"}`,
+      value: formatCost(cost, currency || "USD"),
     },
   ];
 

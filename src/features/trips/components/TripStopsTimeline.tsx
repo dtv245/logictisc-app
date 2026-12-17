@@ -15,7 +15,7 @@ import type { TripStopExecution } from "@/types/trips/trips.types";
 
 import { useTripStopActions } from "../hooks/useTripStopActions";
 import {
-  formatDurationMinutes,
+  formatTripDuration,
   formatStopAddress,
   getStopStatusMeta,
   getStopTypeMeta,
@@ -142,7 +142,7 @@ export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
       timeCells.push({
         key: "dwell",
         label: t("trips.stops.dwellTime", "Thời gian dừng"),
-        value: formatDurationMinutes(stop.dwellMinutes, t),
+        value: formatTripDuration(stop.dwellMinutes, t),
       });
     }
 
@@ -248,7 +248,7 @@ export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
               })}
               :{" "}
               <Typography.Text strong>
-                {formatDurationMinutes(totalDwellMinutes, t)}
+                {formatTripDuration(totalDwellMinutes, t)}
               </Typography.Text>
             </Typography.Text>
           </Space>

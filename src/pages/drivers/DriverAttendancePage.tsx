@@ -30,11 +30,11 @@ import {
   ATTENDANCE_TIME_ZONE,
   adjustmentStatusTone,
   formatDateTimeInZone,
-  formatDurationMinutes,
   resolvePresetRange,
   shiftStatusTone,
 } from "@/utils/drivers/attendance";
 import { normalizeHttpError } from "@/utils/httpError";
+import { formatDurationMinutes } from "@/utils/duration";
 
 const STATUS_OPTIONS: readonly AttendanceShiftStatus[] = ["OPEN", "ON_BREAK", "COMPLETED", "VOIDED"];
 const ADJUSTMENT_STATUS_OPTIONS: readonly AttendanceAdjustmentStatus[] = ["PENDING", "APPROVED", "REJECTED"];

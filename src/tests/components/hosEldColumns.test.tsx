@@ -27,7 +27,7 @@ import { defaultStatusStyles } from "@/components/StatusTag";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import {
   hosEldColumns,
-  formatDurationMinutes,
+  formatHosDuration,
   HOS_DUTY_STATUS_MAP,
 } from "@features/hos-eld/components/columns";
 import type { HosLog } from "@/types/hos-eld/hos-eld.types";
@@ -79,27 +79,27 @@ const renderWithProviders = (node: ReactNode) => {
   );
 };
 
-describe("formatDurationMinutes helper", () => {
+describe("formatHosDuration helper", () => {
   it("định dạng số phút thành giờ và phút chính xác", () => {
-    expect(formatDurationMinutes(150)).toEqual({
+    expect(formatHosDuration(150)).toEqual({
       formatted: "2h 30m",
       tooltip: "150 phút",
     });
-    expect(formatDurationMinutes(120)).toEqual({
+    expect(formatHosDuration(120)).toEqual({
       formatted: "2h",
       tooltip: "120 phút",
     });
-    expect(formatDurationMinutes(45)).toEqual({
+    expect(formatHosDuration(45)).toEqual({
       formatted: "45m",
       tooltip: "45 phút",
     });
   });
 
   it("xử lý an toàn khi giá trị rỗng hoặc không hợp lệ", () => {
-    expect(formatDurationMinutes(null)).toEqual({ formatted: "—", tooltip: "—" });
-    expect(formatDurationMinutes(undefined)).toEqual({ formatted: "—", tooltip: "—" });
-    expect(formatDurationMinutes("invalid")).toEqual({ formatted: "—", tooltip: "—" });
-    expect(formatDurationMinutes(-10)).toEqual({ formatted: "—", tooltip: "—" });
+    expect(formatHosDuration(null)).toEqual({ formatted: "—", tooltip: "—" });
+    expect(formatHosDuration(undefined)).toEqual({ formatted: "—", tooltip: "—" });
+    expect(formatHosDuration("invalid")).toEqual({ formatted: "—", tooltip: "—" });
+    expect(formatHosDuration(-10)).toEqual({ formatted: "—", tooltip: "—" });
   });
 });
 

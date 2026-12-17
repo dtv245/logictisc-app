@@ -13,12 +13,12 @@ import {
   adjustmentStatusTone,
   buildShiftTimelineSegments,
   formatDateTimeInZone,
-  formatDurationMinutes,
   formatTimeInZone,
   shiftStatusTone,
 } from "@/utils/drivers/attendance";
 
 import styles from "./attendance.module.css";
+import { formatDurationMinutes } from "@/utils/duration";
 
 export interface DriverAttendanceTimelineProps {
   timeline: DriverAttendanceTimelineView;

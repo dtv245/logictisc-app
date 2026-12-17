@@ -75,21 +75,6 @@ export const formatDateTimeInZone = (
   }).format(date);
 };
 
-export const formatDurationMinutes = (
-  value: number | null | undefined,
-  locale = "vi",
-): string => {
-  const total = Math.max(0, Math.round(Number(value) || 0));
-  const hours = Math.floor(total / 60);
-  const minutes = total % 60;
-  if (locale.startsWith("en")) {
-    if (hours === 0) return `${minutes}m`;
-    return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
-  }
-  if (hours === 0) return `${minutes} phút`;
-  return minutes === 0 ? `${hours} giờ` : `${hours} giờ ${minutes} phút`;
-};
-
 export const addDays = (date: string, days: number): string => {
   const [year, month, day] = date.split("-").map(Number);
   const cursor = new Date(Date.UTC(year, month - 1, day));
