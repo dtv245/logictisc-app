@@ -256,12 +256,12 @@
 
 .kpiIconGreen {
   background: #ecfdf5;
-  color: #059669;
+  color: #047857;
 }
 
 .kpiIconAmber {
   background: #fffbeb;
-  color: #d97706;
+  color: #b45309;
 }
 
 .kpiIconSlate {
@@ -566,7 +566,7 @@
   justify-content: center;
   font-size: 12px;
   background: #f1f5f9;
-  color: #94a3b8;
+  color: #475569;
   border: 1px solid #e2e8f0;
   position: relative;
   z-index: 1;
@@ -574,13 +574,13 @@
 
 .milestoneDotDone {
   background: #ecfdf5;
-  color: #16a34a;
+  color: #15803d;
   border-color: #bbf7d0;
 }
 
 .milestoneDotDanger {
   background: #fef2f2;
-  color: #dc2626;
+  color: #b91c1c;
   border-color: #fecaca;
 }
 
