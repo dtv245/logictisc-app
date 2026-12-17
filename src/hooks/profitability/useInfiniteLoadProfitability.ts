@@ -5,7 +5,7 @@
  */
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
-import { financialQueryKeys, listLoadProfitabilityPage } from "@/features/profitability/api/profitability.api";
+import { financialQueryKeys, listLoadProfitabilityPage } from "@/api/profitability/profitability.api";
 
 interface UseInfiniteLoadProfitabilityOptions {
   tenantKey: string | undefined;

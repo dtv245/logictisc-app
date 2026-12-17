@@ -9,12 +9,12 @@ import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ForbiddenState, QueryErrorState } from "@/components/ErrorStates";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { ProfitabilityFilters, type ProfitabilityFilterValues } from "@/features/profitability/components/ProfitabilityFilters";
-import { ProfitabilitySummary } from "@/features/profitability/components/ProfitabilitySummary";
-import { ProfitabilityBreakdownTable } from "@/features/profitability/components/ProfitabilityBreakdownTable";
-import { useInfiniteLoadProfitability } from "@/features/profitability/hooks/useInfiniteLoadProfitability";
+import { ProfitabilityFilters, type ProfitabilityFilterValues } from "@/components/profitability/ProfitabilityFilters";
+import { ProfitabilitySummary } from "@/components/profitability/ProfitabilitySummary";
+import { ProfitabilityBreakdownTable } from "@/components/profitability/ProfitabilityBreakdownTable";
+import { useInfiniteLoadProfitability } from "@/hooks/profitability/useInfiniteLoadProfitability";
 import { financialAmount, financialMetricValue } from "@/formatters/financialDisplay";
-import { toLoadProfitabilityReport } from "@/features/profitability/api/profitability.api";
+import { toLoadProfitabilityReport } from "@/api/profitability/profitability.api";
 import type { ApiHttpError } from "@/utils/httpError";
 import type { LoadFinancialSummaryDto } from "@/types/profitability/profitability.dto";
 

@@ -11,7 +11,7 @@ import { statusTone } from "@/components/statusTone";
 import { DEFAULT_LIST_PAGE, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { formatDateTime } from "@/formatters/dateTime";
 import { financialAmount } from "@/formatters/financialDisplay";
-import { financialQueryKeys } from "@/features/profitability/api/profitability.api";
+import { financialQueryKeys } from "@/api/profitability/profitability.api";
 import { useShipmentCostWorkflow } from "@/features/shipment-costs/hooks/useShipmentCostWorkflow";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import type { ApiResponse } from "@/types/api.types";
