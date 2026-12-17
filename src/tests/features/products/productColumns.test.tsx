@@ -12,7 +12,7 @@ import { initializeAppI18n } from "@/locales";
 import {
   useProductColumns,
   productColumns,
-} from "@/features/products/components/columns";
+} from "@/components/products/columns";
 import type { Product } from "@/types/products/products.types";
 
 const queryClient = new QueryClient({

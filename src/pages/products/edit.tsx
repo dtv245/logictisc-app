@@ -5,7 +5,7 @@
 import { Edit, useForm } from "@refinedev/antd";
 
 import type { ApiError } from "@/types/api.types";
-import { ProductForm } from "@/features/products/components/form";
+import { ProductForm } from "@/components/products/form";
 import type { Product, ProductFormValues } from "@/types/products/products.types";
 
 export const ProductEdit = () => {
