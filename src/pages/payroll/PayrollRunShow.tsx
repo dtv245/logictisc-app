@@ -16,12 +16,12 @@ import { statusTone } from "@/components/statusTone";
 import { formatDateOnly, formatDateTime } from "@/formatters/dateTime";
 import type { PayrollRun } from "@/types/payroll/payroll.dto";
 import type { ApiHttpError } from "@/utils/httpError";
-import { payrollApi, payrollKeys } from "@/features/payroll/api/payroll.api";
-import { usePayrollActions, payrollIsValidated } from "@/features/payroll/hooks/usePayrollActions";
-import { PayrollActions } from "@/features/payroll/components/PayrollActions";
-import { PayrollItemsTable } from "@/features/payroll/components/PayrollItemsTable";
-import { PayrollValidationPanel } from "@/features/payroll/components/PayrollValidationPanel";
-import { PayrollPaymentsPanel } from "@/features/payroll/components/PayrollPaymentsPanel";
+import { payrollApi, payrollKeys } from "@/api/payroll/payroll.api";
+import { usePayrollActions, payrollIsValidated } from "@/hooks/payroll/usePayrollActions";
+import { PayrollActions } from "@/components/payroll/PayrollActions";
+import { PayrollItemsTable } from "@/components/payroll/PayrollItemsTable";
+import { PayrollValidationPanel } from "@/components/payroll/PayrollValidationPanel";
+import { PayrollPaymentsPanel } from "@/components/payroll/PayrollPaymentsPanel";
 function RunDetail({ run }: { run: PayrollRun }) {
   const { t, i18n } = useTranslation(); const navigate = useNavigate(); const [tab, setTab] = useState("drivers"); const actions = usePayrollActions(run);
   const tabs = [{ key: "drivers", label: t("payroll.drivers"), view: <PayrollItemsTable items={run.items} /> },

@@ -14,11 +14,11 @@ import { formatDateTime } from "@/formatters/dateTime";
 import type { ApiHttpError } from "@/utils/httpError";
 import type { PayrollItem, PayrollPayment, PayrollRun } from "@/types/payroll/payroll.dto";
 import { ConfirmActionModal } from "@/components/ConfirmActionModal";
-import { PayrollActionError } from "@/features/payroll/components/PayrollActions";
-import { usePayrollPaymentActions } from "@/features/payroll/hooks/usePayrollPaymentActions";
-import { SchedulePayrollPaymentModal } from "@/features/payroll/components/SchedulePayrollPaymentModal";
-import { maskPaymentReference } from "@/features/payroll/utils/paymentDisplay";
-import { payrollApi, payrollKeys } from "@/features/payroll/api/payroll.api";
+import { PayrollActionError } from "@/components/payroll/PayrollActions";
+import { usePayrollPaymentActions } from "@/hooks/payroll/usePayrollPaymentActions";
+import { SchedulePayrollPaymentModal } from "@/components/payroll/SchedulePayrollPaymentModal";
+import { maskPaymentReference } from "@/utils/payroll/paymentDisplay";
+import { payrollApi, payrollKeys } from "@/api/payroll/payroll.api";
 import { PayrollReason } from "@/components/payroll/PayrollReason";
 import { PAYROLL_RECONCILIATION_REASONS } from "@/constants/payrollReasons";
 
