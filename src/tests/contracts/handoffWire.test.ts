@@ -10,7 +10,7 @@ import { createCommandIntent } from "@/utils/commandIntent";
 import { createPaymentCommands, createPaymentPayload, paymentMetadata, type PaymentCreateValues } from "@/api/payments/paymentCommands";
 import { createInvoiceCommand, createPrimaryInvoice, createRatingAcceptance, freezeRatingAcceptance } from "@/api/invoices/billingCommands";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import type { GenerateInvoiceRequest, RatingPreviewRequest } from "@/types/handoff.generated";
 import { handoffExamples, handoffExampleProvenance } from "@/tests/fixtures/handoffExamples";
 import { setTestLocale } from "@/tests/testLocale";

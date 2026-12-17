@@ -17,7 +17,7 @@ import { usePayrollPaymentActions } from "@/hooks/payroll/usePayrollPaymentActio
 import { ReconcilePayrollPaymentModal } from "@/components/payroll/ReconcilePayrollPaymentModal";
 import { maskPaymentReference } from "@/utils/payroll/paymentDisplay";
 import type { PayrollCasesPage } from "@/types/payroll/payroll.dto";
-import type { ApiHttpError } from "@/utils/httpError";
+import type { ApiHttpError } from "@/lib/httpError";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
 import { PayrollReason } from "@/components/payroll/PayrollReason";

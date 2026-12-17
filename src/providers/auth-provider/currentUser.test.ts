@@ -1,7 +1,7 @@
 /** Verifies `/api/me` mapping and principal/tenant boundary enforcement. */
 
 import type { LogisticsApiClient } from "@/types/apiClient.types";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import { AuthSessionExpiredError } from "@/providers/auth-provider/sessionManager";
 import { describe, expect, it, vi } from "vitest";
 

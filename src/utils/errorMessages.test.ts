@@ -2,8 +2,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { initializeAppI18n } from "@/locales";
 import { resolveApiErrorMessage } from "@/utils/errorMessages";
-import { toRefineHttpError } from "@/utils/httpError";
-import { createApiErrorNotification } from "@/utils/apiErrorNotification";
+import { toRefineHttpError } from "@/lib/httpError";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 
 let i18n: Awaited<ReturnType<typeof initializeAppI18n>>;
 beforeAll(async () => { i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" }); });

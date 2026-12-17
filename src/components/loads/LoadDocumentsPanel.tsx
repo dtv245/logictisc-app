@@ -14,7 +14,7 @@ import { DocumentUploadModal } from "@/components/documents/DocumentUploadModal"
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { BaseTable } from "@/components/table/BaseTable";
-import type { ApiHttpError } from "@/utils/httpError";
+import type { ApiHttpError } from "@/lib/httpError";
 import type { DocumentDto } from "@/types/documents/document.dto";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 

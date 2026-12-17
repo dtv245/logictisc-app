@@ -14,7 +14,7 @@ import {
 } from "axios";
 import { describe, expect, it, vi } from "vitest";
 
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import { createApiClient } from "@/providers/data-provider/apiClient";
 
 const runtimeConfig = {

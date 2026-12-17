@@ -11,7 +11,7 @@ import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/ba
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
 import type { CreateTerminalRequest, Terminal } from "@/types/terminals/terminal.types";
-import { createApiErrorNotification } from "@/utils/apiErrorNotification";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 
 export interface TerminalCreateModalProps {
   trigger: (show: () => void) => ReactNode;

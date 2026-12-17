@@ -14,7 +14,7 @@ import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest";
 import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import type { DriverAvailability, DriverDirectoryItem } from "@/types/drivers/driver-profile.types";
 
 const AVAILABILITIES: readonly DriverAvailability[] = ["AVAILABLE", "ON_TRIP", "OFF_DUTY", "ON_LEAVE", "SUSPENDED"];

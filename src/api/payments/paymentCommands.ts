@@ -5,7 +5,7 @@ import type { CreatePaymentRequest, UpdatePaymentRequest } from "@/types/handoff
 import type { PaymentResponse } from "@/types/payments/payment.dto";
 import { createCommandIntent } from "@/utils/commandIntent";
 import { toWireDecimal } from "@/utils/decimal";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 export const PAYMENT_COMMANDS_RUNTIME_VERIFIED = false;
 export const paymentApi = {

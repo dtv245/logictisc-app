@@ -11,7 +11,7 @@ import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { routes } from "@/constants/routes";
 import { isUuid } from "@/utils/uuid";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
-import type { ApiHttpError } from "@/utils/httpError";
+import type { ApiHttpError } from "@/lib/httpError";
 import { SETTLEMENT_ENDPOINTS } from "@/api/settlements/settlement.api";
 import { settlementKeys } from "@/api/settlements/settlement.keys";
 import { useSettlementActions } from "@/hooks/settlements/useSettlementActions";

@@ -14,7 +14,7 @@ import { InvoiceCreateModal } from "@/components/invoices/InvoiceCreateModal";
 import { LoadCreateModal } from "@/components/loads/LoadCreateModal";
 import { PaymentCreateModal } from "@/components/payments/PaymentCreateModal";
 import { TripCreateModal } from "@/components/trips/TripCreateModal";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 let i18nInstance: I18nInstance;
 let mockCreate: ReturnType<typeof vi.fn>;

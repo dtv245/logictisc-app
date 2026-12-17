@@ -19,7 +19,7 @@ import type { Document } from "@/types/documents/document.types";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { documentTypeLabelKey, getFileVisual } from "@/components/documents/documentUtils";
 import { formatFileSize } from "@/utils/documents/fileSize";
-import { downloadDocumentFile } from "@/utils/documents/documentDownload";
+import { downloadDocumentFile } from "@/lib/documents/documentDownload";
 import "./DocumentViewerModal.scss";
 
 export interface DocumentViewerModalProps {

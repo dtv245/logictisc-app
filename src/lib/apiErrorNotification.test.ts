@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveNotificationError } from "@/utils/apiErrorNotification";
+import { resolveNotificationError } from "@/lib/apiErrorNotification";
 
 describe("notification lỗi không có mã", () => {
   it("không hiển thị nhãn mã rỗng", () => {

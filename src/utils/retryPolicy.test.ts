@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import {
   MAX_TRANSIENT_QUERY_RETRIES,
   shouldRetryQuery,

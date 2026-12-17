@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DriverProfileSection } from "@/components/drivers/profile/DriverProfileSection";
 import type { DriverProfileSectionDefinition } from "@/components/drivers/profile/driverProfileSections";
 import { setTestLocale } from "@/tests/testLocale";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 const DRIVER_ID = "6f1c2a84-3b7d-4c7e-9f5a-1d2e3f4a5b6c";
 

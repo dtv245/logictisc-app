@@ -10,7 +10,7 @@ import type { CompatibilityNotificationError, ErrorNotificationContext, Notifica
 
 import { compatibilityT } from "@/locales/notificationCompatibility";
 import { isRecord, readApiResponse } from "@/utils/envelope";
-import { ApiHttpError, normalizeHttpError } from "@/utils/httpError";
+import { ApiHttpError, normalizeHttpError } from "@/lib/httpError";
 import { resolveApiErrorMessage } from "@/utils/errorMessages";
 
 const ERROR_LOCALE_KEYS: Record<string, string> = {

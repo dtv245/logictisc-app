@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   ApiHttpError,
   toRefineHttpError,
-} from "@/utils/httpError";
+} from "@/lib/httpError";
 
 describe("toRefineHttpError", () => {
   it("groups field errors and preserves backend code and request ID", () => {

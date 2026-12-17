@@ -9,7 +9,7 @@ import { ForbiddenState } from "@/components/ErrorStates";
 import { FormGrid } from "@/components/forms/FormGrid";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
 import { formatMoney } from "@/utils/formatters/money";

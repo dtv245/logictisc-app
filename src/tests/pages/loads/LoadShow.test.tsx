@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { LoadShow } from "@/pages/loads/show";
 import type { Load } from "@/types/loads/load.types";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 const mockRefetch = vi.fn();
 const permissions = vi.hoisted(() => ({ can: true }));

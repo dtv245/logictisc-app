@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { PayrollPaymentsPanel } from "@/components/payroll/PayrollPaymentsPanel";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { payroll, payment } from "@/tests/fixtures/payroll";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 const run = { ...payroll, status: "LOCKED" };
 describe("payment scheduling", () => {

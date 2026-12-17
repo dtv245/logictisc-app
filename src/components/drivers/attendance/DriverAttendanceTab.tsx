@@ -12,7 +12,7 @@ import type {
   UpdateShiftRequest,
 } from "@/types/drivers/driver-attendance.types";
 import { useDriverAttendanceTimeline } from "@/hooks/drivers/useDriverAttendance";
-import { ApiHttpError, normalizeHttpError } from "@/utils/httpError";
+import { ApiHttpError, normalizeHttpError } from "@/lib/httpError";
 import { ATTENDANCE_TIME_ZONE, resolvePresetRange } from "@/utils/drivers/attendance";
 
 import { AttendanceAdjustmentModal } from "@/components/drivers/attendance/AttendanceAdjustmentModal";

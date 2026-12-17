@@ -1,7 +1,7 @@
 /** Whitelists full PUT request DTOs and keeps concurrency tied to the form's read snapshot. */
 import type { ResourceMutationContract } from "@/types/dataProvider.types";
 import { resourceMutationContracts } from "@/types/handoff.generated";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import { selectMutationFields } from "@/utils/mutationFields";
 
 /**

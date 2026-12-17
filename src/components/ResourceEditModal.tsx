@@ -14,7 +14,7 @@ import { statusTone } from "@/utils/statusTone";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
-import { createApiErrorNotification } from "@/utils/apiErrorNotification";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import {
   ResourceFormFields,
   useResourceFormSections,

@@ -16,7 +16,7 @@ import { useShipmentCostWorkflow } from "@/hooks/shipment-costs/useShipmentCostW
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import type { ApiResponse } from "@/types/api.types";
 import { RAW_RESPONSE_META } from "@/constants/api";
-import type { ApiHttpError } from "@/utils/httpError";
+import type { ApiHttpError } from "@/lib/httpError";
 import { readApiResponse } from "@/utils/envelope";
 import type { ShipmentCostView } from "@/types/shipment-costs/shipmentCost.types";
 

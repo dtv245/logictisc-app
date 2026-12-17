@@ -6,7 +6,7 @@ import { QueryErrorState } from "@/components/ErrorStates";
 import { financialQueryKeys, PROFITABILITY_ENDPOINTS } from "@/api/profitability/profitability.api";
 import { ProfitabilitySummary } from "@/components/profitability/ProfitabilitySummary";
 import type { LoadProfitabilityReportDto } from "@/types/profitability/profitability.dto";
-import type { ApiHttpError } from "@/utils/httpError";
+import type { ApiHttpError } from "@/lib/httpError";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 
 export const LoadFinancialSummary = ({ loadId }: { loadId: string }) => {

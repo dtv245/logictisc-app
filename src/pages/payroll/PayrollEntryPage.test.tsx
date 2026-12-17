@@ -7,7 +7,7 @@ import { PayrollEntryPage } from "@/pages/payroll/PayrollEntryPage";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { payroll, payrollId } from "@/tests/fixtures/payroll";
 import { settlementId } from "@/tests/fixtures/settlement";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 vi.mock("@/hooks/payroll/usePayrollSettlements", () => ({
   usePayrollSettlements: (period: string) => ({ allowed: true, checkingAccess: false, isFetching: false, isError: false,

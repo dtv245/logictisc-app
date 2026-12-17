@@ -1,5 +1,5 @@
 /** Freezes one consequential command across double submission, token replay and unknown outcomes. */
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 export function createCommandIntent<TPayload, TResult>(send: (payload: TPayload) => Promise<TResult>) {
   let frozen: TPayload | undefined;

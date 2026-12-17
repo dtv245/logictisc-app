@@ -15,7 +15,7 @@ import { DriverCreateModal } from "@/components/drivers/DriverCreateModal";
 import { EmployeeCreateModal } from "@/components/employees/EmployeeCreateModal";
 import { TerminalCreateModal } from "@/components/terminals/TerminalCreateModal";
 import { TruckCreateModal } from "@/components/trucks/TruckCreateModal";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 let i18nInstance: I18nInstance;
 let mockCreate: ReturnType<typeof vi.fn>;

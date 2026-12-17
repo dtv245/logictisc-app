@@ -15,7 +15,7 @@ import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { LoadForm } from "@/components/loads/LoadForm";
-import { createApiErrorNotification } from "@/utils/apiErrorNotification";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 
 type CreateIntent = "list" | "continue" | "dispatch";
 

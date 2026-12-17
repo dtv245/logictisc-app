@@ -18,7 +18,7 @@ import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { payslipApi, payslipKeys } from "@/api/payslips/payslip.api";
 import { readPayslipSnapshot } from "@/utils/payslips/payslip.snapshot";
 import type { PayslipDto } from "@/types/payslips/payslip.dto";
-import type { ApiHttpError } from "@/utils/httpError";
+import type { ApiHttpError } from "@/lib/httpError";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
 export function MyPayslipsPage() {

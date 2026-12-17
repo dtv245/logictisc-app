@@ -15,7 +15,7 @@ import { LoadShow } from "../../src/pages/loads/show";
 import { LoadList } from "../../src/pages/loads/list";
 import { TripList } from "../../src/pages/trips/list";
 import { OperationsDashboardPage } from "../../src/pages/tms-flow/OperationsDashboardPage";
-import { ApiHttpError } from "../../src/utils/httpError";
+import { ApiHttpError } from "../../src/lib/httpError";
 import type { Load } from "../../src/types/loads/load.types";
 
 // Setup I18n

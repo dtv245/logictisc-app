@@ -25,7 +25,7 @@ import {
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { PlusOutlined, EyeOutlined, EditOutlined, StopOutlined } from "@ant-design/icons";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";

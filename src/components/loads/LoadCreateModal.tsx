@@ -12,7 +12,7 @@ import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/ba
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
 import type { CreateLoadRequest, LoadView } from "@/types/handoff.generated";
-import { createApiErrorNotification } from "@/utils/apiErrorNotification";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 
 const HAZMAT_DEPENDENT_FIELDS = new Set(["hazmatClass", "unNumber"]);
 

@@ -13,7 +13,7 @@ import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import type { DriverExpiringItemView, DriverExpiringType } from "@/types/drivers/driver-profile.types";
 
 const EXPIRING_TYPES: readonly DriverExpiringType[] = [

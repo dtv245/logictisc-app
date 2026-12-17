@@ -13,7 +13,7 @@ import { NetworkMiniMap } from "@/components/dashboard/NetworkMiniMap";
 import { DispatchTimeline } from "@/components/dashboard/DispatchTimeline";
 import { OperationsDashboardView } from "@/components/dashboard/OperationsDashboardView";
 import type { KpiItemProps } from "@/types/dashboard/primitives.types";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 const dashboardDataState = vi.hoisted(() => ({
   otd: { data: { otdPercentage: 94 } as unknown, isLoading: false, error: null as unknown },
