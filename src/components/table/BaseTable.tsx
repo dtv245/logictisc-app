@@ -24,7 +24,7 @@ import {
   normalizePage,
   normalizePageSize,
 } from "@/utils/querySerializer";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import { resolveApiErrorMessage } from "@/utils/errorMessages";
 import "./BaseTable.scss";
 import { useShellTableLayout } from "@/hooks/table/useShellTableLayout";

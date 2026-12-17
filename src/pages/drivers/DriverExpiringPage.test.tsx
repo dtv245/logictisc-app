@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DriverExpiringPage } from "@/pages/drivers/DriverExpiringPage";
 import { setTestLocale } from "@/tests/testLocale";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 const fixture = vi.hoisted(() => ({ listExpiring: vi.fn() }));
 

@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DriverSelfProfilePage } from "@/pages/drivers/DriverProfilePage";
 import { setTestLocale } from "@/tests/testLocale";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 const fixture = vi.hoisted(() => ({
   roles: ["DRIVER"] as string[],

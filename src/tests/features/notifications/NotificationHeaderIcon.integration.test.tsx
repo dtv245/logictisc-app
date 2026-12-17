@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { NotificationHeaderIcon } from "@/components/notifications/NotificationHeaderIcon";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import type { Notification } from "@/types/notifications/notifications.types";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 vi.mock("@/utils/notifications/notificationSound", () => ({ playNotificationSound: vi.fn() }));
 const item: Notification = { id: "notice-101", title: "Recent shipment", message: "Arrival recorded", isRead: false, createdDate: "2026-10-05T08:00:00Z" };

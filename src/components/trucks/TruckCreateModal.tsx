@@ -11,7 +11,7 @@ import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/ba
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
 import type { CreateTruckRequest, TruckView } from "@/types/handoff.generated";
-import { createApiErrorNotification } from "@/utils/apiErrorNotification";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 
 const ADR_DEPENDENT_FIELDS = new Set([
   "adrEquipmentAllowedClasses",

@@ -11,8 +11,8 @@ import { I18nextProvider, initReactI18next, useTranslation } from "react-i18next
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { enMessages } from "@/locales/en";
-import { createApiErrorNotification } from "@/utils/apiErrorNotification";
-import { ApiHttpError, toRefineHttpError } from "@/utils/httpError";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
+import { ApiHttpError, toRefineHttpError } from "@/lib/httpError";
 import { useAntdNotificationProvider } from "@/providers/notification-provider";
 
 let translations: i18n;

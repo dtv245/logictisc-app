@@ -27,7 +27,7 @@ import { DriverSafetyTab } from "@/components/drivers/profile/DriverSafetyTab";
 import { DriverAttendanceTab } from "@/components/drivers/attendance/DriverAttendanceTab";
 import "@/components/loads/redesign/ShipmentDetail.scss";
 import { routes } from "@/constants/routes";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import {
   daysUntil,
   formatSalaryType,

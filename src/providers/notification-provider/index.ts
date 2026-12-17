@@ -9,7 +9,7 @@ import {
   notificationCodeMessages,
   notificationResourceLabels,
 } from "@/locales/notificationCompatibility";
-import { resolveNotificationError } from "@/utils/apiErrorNotification";
+import { resolveNotificationError } from "@/lib/apiErrorNotification";
 import type { NotificationContent, OperationType } from "@/types/notificationProvider.types";
 export type { OperationType } from "@/types/notificationProvider.types";
 

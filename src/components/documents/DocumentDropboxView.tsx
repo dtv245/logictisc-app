@@ -36,7 +36,7 @@ import { DocumentDropboxCard } from "@/components/documents/DocumentDropboxCard"
 import { DocumentDropboxTable } from "@/components/documents/DocumentDropboxTable";
 import { DocumentDropboxDrawer } from "@/components/documents/DocumentDropboxDrawer";
 import { DocumentViewerModal } from "@/components/documents/DocumentViewerModal";
-import { downloadDocumentFile } from "@/utils/documents/documentDownload";
+import { downloadDocumentFile } from "@/lib/documents/documentDownload";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { createListPaginationConfig } from "@/constants/pagination";

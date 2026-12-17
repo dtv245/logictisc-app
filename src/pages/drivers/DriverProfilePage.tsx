@@ -13,7 +13,7 @@ import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/Err
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import type { DriverComplianceStatusView, DriverDirectoryItem, DriverProfileCounts, DriverProfileSummaryView } from "@/types/drivers/driver-profile.types";
 import { rolesCan } from "@/providers/access-control-provider/roleMatrix";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 type WorkspaceMode = "operations" | "payroll" | "self";
 

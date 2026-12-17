@@ -4,7 +4,7 @@ import type { BaseRecord, DataProvider } from "@refinedev/core";
 import { DocumentDropboxView } from "@/components/documents/DocumentDropboxView";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import type { Document } from "@/types/documents/document.types";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 const mockDocuments: Document[] = [
   {

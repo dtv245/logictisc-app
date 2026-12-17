@@ -6,7 +6,7 @@ import type {
   DriverDirectoryItem,
   DriverProfileSummaryView,
 } from "@/types/drivers/driver-profile.types";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 const harness = vi.hoisted(() => ({
   roles: ["ADMIN"] as string[],

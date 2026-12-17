@@ -21,7 +21,7 @@ import {
   toAttendanceApiInstant,
   toZonedDayjs,
 } from "@/utils/drivers/attendance";
-import { normalizeHttpError } from "@/utils/httpError";
+import { normalizeHttpError } from "@/lib/httpError";
 
 import styles from "./attendance.module.css";
 import { formatDurationMinutes } from "@/utils/duration";

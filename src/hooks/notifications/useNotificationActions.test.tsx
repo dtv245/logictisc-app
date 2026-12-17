@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useNotificationActions } from "@/hooks/notifications/useNotificationActions";
 import { NotificationMarkAllRead } from "@/components/notifications/NotificationMarkAllRead";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 function Probe() {
   const actions = useNotificationActions(); const access = useCan({ resource: "notifications", action: "list" });

@@ -24,7 +24,7 @@ import {
   type AxiosRequestConfig,
 } from "axios";
 
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import { isRecord, readPagedResponse } from "@/utils/envelope";
 import {
   assertRelativeApiPath,

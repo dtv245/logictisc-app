@@ -5,7 +5,7 @@
  */
 import type { AxiosRequestConfig } from "axios";
 import { getLogisticsApiClient } from "@/lib/apiClient";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 const raw = (config: AxiosRequestConfig = {}): AxiosRequestConfig => ({
   ...config,

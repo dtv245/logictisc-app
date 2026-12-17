@@ -24,7 +24,7 @@ import { statusTone } from "@/utils/statusTone";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { documentTypeLabelKey, getFileVisual } from "@/components/documents/documentUtils";
 import { formatFileSize } from "@/utils/documents/fileSize";
-import { downloadDocumentFile } from "@/utils/documents/documentDownload";
+import { downloadDocumentFile } from "@/lib/documents/documentDownload";
 
 const { Text } = Typography;
 

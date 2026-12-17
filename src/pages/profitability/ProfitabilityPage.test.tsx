@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProfitabilityPage } from "@/pages/profitability/ProfitabilityPage";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { loadId, summaryRow, tenantKey } from "@/tests/fixtures/finance";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 const loader = vi.hoisted(() => vi.fn());
 

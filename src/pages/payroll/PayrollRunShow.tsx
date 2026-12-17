@@ -15,7 +15,7 @@ import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
 import type { PayrollRun } from "@/types/payroll/payroll.dto";
-import type { ApiHttpError } from "@/utils/httpError";
+import type { ApiHttpError } from "@/lib/httpError";
 import { payrollApi, payrollKeys } from "@/api/payroll/payroll.api";
 import { usePayrollActions, payrollIsValidated } from "@/hooks/payroll/usePayrollActions";
 import { PayrollActions } from "@/components/payroll/PayrollActions";

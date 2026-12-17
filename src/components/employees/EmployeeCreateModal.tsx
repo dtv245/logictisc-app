@@ -24,7 +24,7 @@ import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/ba
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
 import type { CreateEmployeeRequest, EmployeeView } from "@/types/handoff.generated";
-import { createApiErrorNotification } from "@/utils/apiErrorNotification";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 
 const EMPLOYEE_STATUS_OPTIONS = [
   { label: "Đang làm việc (Active)", value: "active" },

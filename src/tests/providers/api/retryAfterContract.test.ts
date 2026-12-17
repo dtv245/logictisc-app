@@ -1,7 +1,7 @@
 /** Provider backoff affects safe read retries without creating an authentication replay. */
 import { describe, expect, it } from "vitest";
 import { AxiosError, AxiosHeaders } from "axios";
-import { ApiHttpError, normalizeHttpError } from "@/utils/httpError";
+import { ApiHttpError, normalizeHttpError } from "@/lib/httpError";
 import { queryRetryDelay, shouldRetryQuery } from "@/utils/retryPolicy";
 
 describe("Retry-After contract",()=>{

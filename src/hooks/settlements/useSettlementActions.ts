@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import type { DriverSettlementView, SettlementAdjustmentPayload, SettlementStatus } from "@/types/settlements/settlement.dto";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import { SETTLEMENT_ENDPOINTS } from "@/api/settlements/settlement.api";
 
 export type SettlementCommand =

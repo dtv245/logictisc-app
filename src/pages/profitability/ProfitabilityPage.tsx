@@ -15,7 +15,7 @@ import { ProfitabilityBreakdownTable } from "@/components/profitability/Profitab
 import { useInfiniteLoadProfitability } from "@/hooks/profitability/useInfiniteLoadProfitability";
 import { financialAmount, financialMetricValue } from "@/utils/formatters/financialDisplay";
 import { toLoadProfitabilityReport } from "@/api/profitability/profitability.api";
-import type { ApiHttpError } from "@/utils/httpError";
+import type { ApiHttpError } from "@/lib/httpError";
 import type { LoadFinancialSummaryDto } from "@/types/profitability/profitability.dto";
 
 export function ProfitabilityPage() {

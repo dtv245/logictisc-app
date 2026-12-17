@@ -12,7 +12,7 @@ import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
 import { LoadForm } from "@/components/loads/LoadForm";
-import { createApiErrorNotification } from "@/utils/apiErrorNotification";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 
 export const LoadEdit = () => {
   const navigate = useNavigate();

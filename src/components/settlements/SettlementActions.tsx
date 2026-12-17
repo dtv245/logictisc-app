@@ -3,7 +3,7 @@ import { Alert, Button, Form, Input, Modal, Space } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmActionModal } from "@/components/ConfirmActionModal";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import type { UseSettlementActionsResult } from "@/hooks/settlements/useSettlementActions";
 
 export function SettlementActions({ actions }: { actions: UseSettlementActionsResult }) {

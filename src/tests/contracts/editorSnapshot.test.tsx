@@ -10,7 +10,7 @@ import { createLogisticsDataProvider } from "@/providers/data-provider";
 import { foundationApiResources } from "@/pages/resourceRegistry";
 import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
-import { ApiHttpError, normalizeHttpError } from "@/utils/httpError";
+import { ApiHttpError, normalizeHttpError } from "@/lib/httpError";
 import { handoffExamples } from "@/tests/fixtures/handoffExamples";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 

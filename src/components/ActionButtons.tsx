@@ -6,7 +6,7 @@ import { EllipsisOutlined } from "@ant-design/icons";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { createApiErrorNotification } from "@/utils/apiErrorNotification";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { getResourceCapabilities } from "@/components/resources/resourceCapabilities";
 import { useResourceAction } from "@/components/ResourceActionContext";
 

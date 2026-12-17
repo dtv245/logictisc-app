@@ -11,7 +11,7 @@ import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/Err
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { isUuid } from "@/utils/uuid";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import { payslipApi, payslipKeys, downloadPayslipPdf, savePayslipPdf, type PayslipDownloader } from "@/api/payslips/payslip.api";
 import { readPayslipSnapshot } from "@/utils/payslips/payslip.snapshot";
 import { PayslipSummary } from "@/components/payslips/PayslipSummary";

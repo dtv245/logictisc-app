@@ -6,7 +6,7 @@ import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { EmptyState } from "@/components/EmptyState";
 import { QueryErrorState } from "@/components/ErrorStates";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
-import type { ApiHttpError } from "@/utils/httpError";
+import type { ApiHttpError } from "@/lib/httpError";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
 import { SETTLEMENT_ENDPOINTS } from "@/api/settlements/settlement.api";
 import { settlementKeys } from "@/api/settlements/settlement.keys";

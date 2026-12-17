@@ -11,7 +11,7 @@ import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { formatDateTime } from "@/utils/formatters/dateTime";
-import type { ApiHttpError } from "@/utils/httpError";
+import type { ApiHttpError } from "@/lib/httpError";
 import type { PayrollItem, PayrollPayment, PayrollRun } from "@/types/payroll/payroll.dto";
 import { ConfirmActionModal } from "@/components/ConfirmActionModal";
 import { PayrollActionError } from "@/components/payroll/PayrollActions";

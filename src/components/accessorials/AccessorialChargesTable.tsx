@@ -11,7 +11,7 @@ import { statusTone } from "@/utils/statusTone";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { financialQueryKeys } from "@/api/profitability/profitability.api";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import type { AccessorialChargeView } from "@/types/accessorials/accessorial.types";
 import { useAccessorialApproval } from "@/hooks/accessorials/useAccessorialApproval";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";

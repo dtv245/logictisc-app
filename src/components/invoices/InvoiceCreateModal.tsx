@@ -23,7 +23,7 @@ import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/ba
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
 import type { CreateInvoiceRequest, InvoiceView } from "@/types/handoff.generated";
-import { createApiErrorNotification } from "@/utils/apiErrorNotification";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 
 const INVOICE_TYPE_OPTIONS = [
   { label: "Hóa đơn khách hàng (Customer)", value: "CUSTOMER" },

@@ -7,7 +7,7 @@ import { useAccessorialApproval } from "@/hooks/accessorials/useAccessorialAppro
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { financialQueryKeys } from "@/api/profitability/profitability.api";
 import { loadId, tenantKey } from "@/tests/fixtures/finance";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 
 vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 function Probe() {

@@ -17,7 +17,7 @@ import {
   resolvePresetRange,
   shiftStatusTone,
 } from "@/utils/drivers/attendance";
-import { ApiHttpError, normalizeHttpError } from "@/utils/httpError";
+import { ApiHttpError, normalizeHttpError } from "@/lib/httpError";
 
 import { AttendanceAdjustmentModal } from "@/components/drivers/attendance/AttendanceAdjustmentModal";
 import { AttendanceRangePicker } from "@/components/drivers/attendance/AttendanceRangePicker";

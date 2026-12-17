@@ -16,7 +16,7 @@
 import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
 import { ResourceListPage } from "@/components/ResourceListPage";
 import { initializeAppI18n } from "@/locales";
-import { ApiHttpError } from "@/utils/httpError";
+import { ApiHttpError } from "@/lib/httpError";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";

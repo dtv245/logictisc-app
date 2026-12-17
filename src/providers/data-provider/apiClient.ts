@@ -16,7 +16,7 @@ import {
   ApiHttpError,
   normalizeHttpError,
   toRefineHttpError,
-} from "@/utils/httpError";
+} from "@/lib/httpError";
 import { readApiResponse } from "@/utils/envelope";
 import {
   assertRelativeApiPath,
