@@ -10,7 +10,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ForbiddenState } from "@/components/ErrorStates";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
-import { DocumentUploadModal } from "@/features/documents/components/DocumentUploadModal";
+import { DocumentUploadModal } from "@/components/documents/DocumentUploadModal";
 import { formatDateTime } from "@/formatters/dateTime";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { BaseTable } from "@/table/BaseTable";

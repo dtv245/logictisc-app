@@ -3,7 +3,7 @@ import {
   DOCUMENT_CATEGORY_OPTIONS,
   documentTypeLabelKey,
   normalizeDocumentType,
-} from "@/features/documents/components/documentUtils";
+} from "@/components/documents/documentUtils";
 
 describe("document category filter", () => {
   it("gửi giá trị BOL đúng với dữ liệu backend", () => {

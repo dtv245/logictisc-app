@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { BaseRecord, DataProvider } from "@refinedev/core";
-import { DocumentDropboxView } from "@/features/documents/components/DocumentDropboxView";
+import { DocumentDropboxView } from "@/components/documents/DocumentDropboxView";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import type { Document } from "@/types/documents/document.types";
 import { ApiHttpError } from "@/utils/httpError";

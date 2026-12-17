@@ -14,7 +14,7 @@ import {
   documentColumns,
   documentStatusMap,
   splitFileName,
-} from "@/features/documents/components/columns";
+} from "@/components/documents/columns";
 import type { Document } from "@/types/documents/document.types";
 import { defaultStatusStyles } from "@/components/StatusTag";
 

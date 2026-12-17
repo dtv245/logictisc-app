@@ -14,7 +14,7 @@
 import axios from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import * as documentsApi from "@/features/documents/api/documents.api";
+import * as documentsApi from "@/api/documents/documents.api";
 
 describe("documents API contract", () => {
   afterEach(() => vi.restoreAllMocks());
