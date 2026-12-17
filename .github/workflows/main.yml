@@ -55,5 +55,35 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-  # E2E (Playwright) chưa bật: ngày 2026-12-17 có 30/58 test fail khi chạy local,
-  # nhiều test còn nhắm vào màn hình đã xóa ở D-04/DEAD. Bật lại sau khi sửa e2e.
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      # Mọi request API trong e2e đều được mock bằng page.route, không cần backend.
+      - name: E2E tests
+        run: npx playwright test
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results
+          retention-days: 7
