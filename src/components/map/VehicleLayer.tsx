@@ -19,6 +19,7 @@ import type {
   VehicleLayerStatus,
   VehiclePosition,
 } from "@/components/map/vehicleLayer.types";
+import { logger } from "@/lib/logger";
 
 const VEHICLE_SOURCE_ID = "vehicles";
 const CLUSTER_LAYER_ID = "vehicle-clusters";
@@ -410,7 +411,7 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
         install3dController = new AbortController();
         void enable3dLayer(map, install3dController.signal);
       } catch {
-        console.warn("[VehicleLayer] Vehicle symbols could not be added to the current map style.");
+        logger.warn("[VehicleLayer] Vehicle symbols could not be added to the current map style.");
       }
     };
 

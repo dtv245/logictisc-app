@@ -23,6 +23,7 @@ import {
   getRouteMidpointLngLat,
   isValidCoordinatePair,
 } from "@/utils/tms-flow/mapbox";
+import { logger } from "@/lib/logger";
 
 export interface MapboxDispatchMapCanvasProps {
   accessToken: string;
@@ -325,7 +326,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
           },
         );
       } catch {
-        console.warn("[MapboxDispatchMapCanvas] Could not fit the map to the selected load bounds.");
+        logger.warn("[MapboxDispatchMapCanvas] Could not fit the map to the selected load bounds.");
       }
     },
     [boundsBox, selectedLoadId],
@@ -339,7 +340,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
     }
 
     if (typeof mapboxgl.supported === "function" && !mapboxgl.supported()) {
-      console.warn("[MapboxDispatchMapCanvas] WebGL is unavailable; the map cannot be initialized.");
+      logger.warn("[MapboxDispatchMapCanvas] WebGL is unavailable; the map cannot be initialized.");
       onMapUnavailable?.("webgl_unsupported");
       return;
     }
@@ -384,7 +385,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
 
       const handleError = (event: { error?: Error }) => {
         if (!styleReadyRef.current && event?.error) {
-          console.warn("[MapboxDispatchMapCanvas] Map initialization failed before the style loaded.");
+          logger.warn("[MapboxDispatchMapCanvas] Map initialization failed before the style loaded.");
           onMapUnavailable?.("map_init_error");
         }
       };
@@ -421,11 +422,11 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
         mapRef.current = null;
       };
     } catch {
-      console.warn("[MapboxDispatchMapCanvas] Map initialization threw an exception.");
+      logger.warn("[MapboxDispatchMapCanvas] Map initialization threw an exception.");
       onMapUnavailable?.("map_exception");
       return;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- create the map once per token/mode; callbacks and data sync in their own effects
   }, [accessToken, overviewMode]);
 
   // Switch light-v11 / dark-v11 theme without recreating Map instance
@@ -439,7 +440,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       try {
         map.setStyle(styleUrl);
       } catch {
-        console.warn("[MapboxDispatchMapCanvas] Could not update the map style.");
+        logger.warn("[MapboxDispatchMapCanvas] Could not update the map style.");
       }
     }
   }, [styleUrl]);

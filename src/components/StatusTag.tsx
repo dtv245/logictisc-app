@@ -1,4 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
+/* eslint-disable react-refresh/only-export-components -- exports helpers beside the component; Fast Refresh does a full reload for this file */
 import type { CSSProperties } from "react";
 import type { StatusStyleConfig, StatusTone } from "@/types/status.types";
 import { Tag } from "antd";

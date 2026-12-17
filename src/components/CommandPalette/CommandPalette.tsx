@@ -1,4 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
+/* eslint-disable react-refresh/only-export-components -- exports helpers beside the component; Fast Refresh does a full reload for this file */
 /**
  * CommandPalette — Modal tìm kiếm và điều hướng nhanh toàn hệ thống (Ctrl + K).
  *

@@ -22,6 +22,7 @@ import {
   normalizeDispatchMapVehicles,
   validateMapboxPublicToken,
 } from "@/utils/tms-flow/mapbox";
+import { logger } from "@/lib/logger";
 
 const LazyMapboxDispatchMapCanvas = React.lazy(
   () => import("@/components/tms-flow/MapboxDispatchMapCanvas"),
@@ -121,7 +122,7 @@ export function TmsFlowMap({
           : tokenValidation.reason === "secret_token_forbidden"
             ? "[TmsFlowMap] Mapbox secret-token prefix is forbidden in the frontend."
             : "[TmsFlowMap] Mapbox token has an invalid prefix; a public pk. token is required.";
-      console.warn(warning);
+      logger.warn(warning);
     }
   }, [dispatchMode, tokenValidation.reason, tokenValidation.valid]);
 

@@ -25,6 +25,7 @@ import {
 import { VehicleLayer } from "@/components/map/VehicleLayer";
 import { LegendPin, LegendRouteLine, LegendTruck } from "@/components/map/MapLegendIcons";
 import type { VehicleLayerItem } from "@/components/map/vehicleLayer.types";
+import { logger } from "@/lib/logger";
 
 /**
  * Different screens can share one Mapbox instance (see MapShell), so each
@@ -279,7 +280,7 @@ function useDispatchMapSources({
         const latest = latestRef.current;
         addDispatchLayers(map, layerPrefix, latest.load, latest.routeCoordinates, latest.isFallbackStraightLine);
       } catch {
-        console.warn("[DispatchMapLayers] Load route layers could not be added to the current map style.");
+        logger.warn("[DispatchMapLayers] Load route layers could not be added to the current map style.");
       }
     };
     map.on("style.load", install);

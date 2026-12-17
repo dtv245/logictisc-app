@@ -11,6 +11,7 @@ import { validateMapboxPublicToken } from "@/utils/tms-flow/mapbox";
 import { MapContext } from "@/components/map/MapContext";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "./MapShell.css";
+import { logger } from "@/lib/logger";
 
 const DEFAULT_MAP_CENTER: [number, number] = [106.660172, 10.762622];
 const DEFAULT_MAP_ZOOM = 4;
@@ -213,7 +214,7 @@ export function MapShell({
       mapRef.current = map;
       canvas = map.getCanvas();
     } catch {
-      console.warn("[MapShell] Map initialization failed.");
+      logger.warn("[MapShell] Map initialization failed.");
       queueMicrotask(() => setMapError(translateRef.current("tmsDashboard.mapUnavailable")));
       return undefined;
     }
@@ -240,7 +241,7 @@ export function MapShell({
       event.preventDefault();
       if (disposed) return;
       webglLostRef.current = true;
-      console.warn("[MapShell] WebGL context lost; map layers paused until restoration.");
+      logger.warn("[MapShell] WebGL context lost; map layers paused until restoration.");
       loadedRef.current = false;
       setLoadedMap(null);
       setMapError(translateRef.current("tmsDashboard.mapUnavailable"));
@@ -251,7 +252,7 @@ export function MapShell({
       if (webglReleaseTimer !== undefined) window.clearTimeout(webglReleaseTimer);
       webglReleaseTimer = window.setTimeout(() => {
         if (disposed || !webglLostRef.current) return;
-        console.warn("[MapShell] WebGL context did not recover; releasing the map.");
+        logger.warn("[MapShell] WebGL context did not recover; releasing the map.");
         releaseMapboxContext(map);
         try {
           map.remove();
@@ -277,7 +278,7 @@ export function MapShell({
     };
     const handleError = (event: mapboxgl.ErrorEvent) => {
       if (!disposed && !loadedRef.current && event.error) {
-        console.warn("[MapShell] Map style failed to load.");
+        logger.warn("[MapShell] Map style failed to load.");
         setMapError(translateRef.current("tmsDashboard.mapUnavailable"));
       }
     };
