@@ -25,7 +25,9 @@ vi.mock("@refinedev/core", () => ({
 
 vi.mock("@tanstack/react-query", () => ({
   useQueries: (options: { queries: Array<Record<string, unknown>> }) => {
-    harness.queries.push(...options.queries.map(({ queryFn: _fn, ...rest }) => rest));
+    harness.queries.push(
+      ...options.queries.map((query) => Object.fromEntries(Object.entries(query).filter(([key]) => key !== "queryFn"))),
+    );
     return options.queries.map(() => ({ data: undefined, isLoading: false, isFetching: false, isError: false, error: null, refetch: vi.fn() }));
   },
 }));
