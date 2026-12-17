@@ -7,7 +7,7 @@ import {
   SafetyCertificateOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import { formatFileSize } from "@/components/documents/documentUtils";
+import { formatFileSize } from "@/utils/documents/fileSize";
 
 const { Text, Title } = Typography;
 

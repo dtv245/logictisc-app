@@ -4,7 +4,7 @@ import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
 import { formatDateTime } from "@/utils/formatters/dateTime";
-import type { StatusStyleConfig, StatusTone } from "@/components/StatusTag";
+import type { StatusStyleConfig, StatusTone } from "@/types/status.types";
 import type { AccidentReport } from "@/types/accidents/accidents.types";
 
 /**

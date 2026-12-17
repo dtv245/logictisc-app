@@ -28,7 +28,8 @@ import {
 import { memo, useEffect, useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import type { Customer } from "@/types/customers/customer.types";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
-import { StatusTag, type StatusTone } from "@/components/StatusTag";
+import { StatusTag } from "@/components/StatusTag";
+import type { StatusTone } from "@/types/status.types";
 import { statusTone } from "@/components/statusTone";
 import "./CustomerList.scss";
 
