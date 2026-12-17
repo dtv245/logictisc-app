@@ -71,7 +71,6 @@ describe("Shell với sidebar chứa thông báo và tài khoản", () => {
     expect(within(sider).getByLabelText("Điều phối")).toBeInTheDocument();
     expect(within(sider).getByLabelText("Duyệt AI")).toBeInTheDocument();
     expect(within(sider).getByLabelText("Theo dõi xe")).toBeInTheDocument();
-    expect(within(sider).getByLabelText("Tối ưu tuyến")).toBeInTheDocument();
 
     fireEvent.click(within(sider).getByRole("button", { name: "Menu tài khoản" }));
     fireEvent.click(await screen.findByText("Đổi công ty"));

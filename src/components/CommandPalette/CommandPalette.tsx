@@ -54,7 +54,6 @@ const isZoneGroup = (entry: NavZone): entry is NavZoneGroup =>
 const assignCategory = (key: string): CommandPaletteCategory => {
   if (
     key.startsWith("app:tms") ||
-    key === "app:optimization" ||
     key === "res:loads" ||
     key === "res:trips"
   ) {
