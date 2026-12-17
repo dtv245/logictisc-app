@@ -10,8 +10,8 @@ import { useTranslation } from "react-i18next";
 
 import type { ApiError } from "@/types/api.types";
 import type { Product, ProductFormValues, ProductSearchValues } from "@/types/products/products.types";
-import { ProductForm } from "@/features/products/components/form";
-import { useProductColumns } from "@/features/products/components/columns";
+import { ProductForm } from "@/components/products/form";
+import { useProductColumns } from "@/components/products/columns";
 import { FilterBar } from "@/components/FilterBar";
 import { BaseTable } from "@/table/BaseTable";
 import { formatMoney } from "@/formatters/money";
