@@ -5,7 +5,7 @@ import { canJwtRolesAccess } from "../src/providers/permissions/roleMatrix";
 import { JWT_ROLES } from "../src/types/roles/roles.types";
 
 const screenshotPath = (file: string) =>
-  path.join(process.cwd(), "docs/design/tms-sider-review", file);
+  path.join(process.cwd(), "test-results/screenshots/tms-sider-review", file);
 
 test("shows the five TMS destinations only when the role has the required permissions", async ({ page }) => {
   const capturedMenus = new Set<string>();

@@ -4,7 +4,7 @@ import { expectNoRawTranslationKeys } from "./fixtures/assertNoRawTranslationKey
 
 const screenshotDir = process.env.SCREENSHOT_DIR || "dashboard-panels";
 const screenshotPath = (file: string) =>
-  path.join(process.cwd(), "docs/design", screenshotDir, file);
+  path.join(process.cwd(), "test-results/screenshots", screenshotDir, file);
 
 type ProbeWindow = Window & { dashboardWebGLCalls?: number };
 
