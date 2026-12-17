@@ -8,8 +8,8 @@ import { ApiHttpError } from "@/utils/httpError";
 
 const loader = vi.hoisted(() => vi.fn());
 
-vi.mock("@/features/profitability/api/profitability.api", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/features/profitability/api/profitability.api")>();
+vi.mock("@/api/profitability/profitability.api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/api/profitability/profitability.api")>();
   return { ...actual, listLoadProfitabilityPage: loader };
 });
 

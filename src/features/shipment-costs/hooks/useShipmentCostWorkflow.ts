@@ -6,7 +6,7 @@ import { useCan, useCustomMutation, useNotification } from "@refinedev/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { financialQueryKeys } from "@/features/profitability/api/profitability.api";
+import { financialQueryKeys } from "@/api/profitability/profitability.api";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import type { ApiHttpError } from "@/utils/httpError";
 import type { ShipmentCostView } from "@/types/shipment-costs/shipmentCost.types";
