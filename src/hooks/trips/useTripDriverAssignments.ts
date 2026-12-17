@@ -7,7 +7,7 @@ import type {
   AssignDriverPayload,
   TripDriverAssignment,
 } from "@/types/trips/trips.types";
-import { TRIP_EXECUTION_ENDPOINTS } from "@/features/trips/api/tripExecution.api";
+import { TRIP_EXECUTION_ENDPOINTS } from "@/api/trips/tripExecution.api";
 
 export interface UseTripDriverAssignmentsReturn {
   drivers: TripDriverAssignment[];

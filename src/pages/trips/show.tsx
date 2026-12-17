@@ -16,16 +16,16 @@ import { useNavigate } from "react-router-dom";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
 import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
-import { TripDetailHeader } from "@/features/trips/components/redesign/TripDetailHeader";
-import { TripOverviewPanel } from "@/features/trips/components/redesign/TripOverviewPanel";
-import styles from "@/features/trips/components/redesign/TripShowPage.module.css";
-import { TripDriverAssignments } from "@/features/trips/components/TripDriverAssignments";
-import { TripStopsTimeline } from "@/features/trips/components/TripStopsTimeline";
+import { TripDetailHeader } from "@/components/trips/redesign/TripDetailHeader";
+import { TripOverviewPanel } from "@/components/trips/redesign/TripOverviewPanel";
+import styles from "@/components/trips/redesign/TripShowPage.module.css";
+import { TripDriverAssignments } from "@/components/trips/TripDriverAssignments";
+import { TripStopsTimeline } from "@/components/trips/TripStopsTimeline";
 import {
   formatMilesWithKmHint,
   formatTripTitle,
   getTripStatusLabel,
-} from "@/features/trips/utils/tripDisplay";
+} from "@/utils/trips/tripDisplay";
 import { formatDateTime } from "@/formatters/dateTime";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import type { ApiError } from "@/types/api.types";

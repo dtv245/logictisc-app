@@ -18,8 +18,8 @@ vi.mock("@refinedev/antd", () => ({
   }) => <div data-testid={testId}>{children}</div>,
   TextField: ({ value }: { value: ReactNode }) => <span>{value}</span>,
 }));
-vi.mock("@/features/trips/components/TripStopsTimeline", () => ({ TripStopsTimeline: () => null }));
-vi.mock("@/features/trips/components/TripMileageSummary", () => ({ TripMileageSummary: () => null }));
+vi.mock("@/components/trips/TripStopsTimeline", () => ({ TripStopsTimeline: () => null }));
+vi.mock("@/components/trips/TripMileageSummary", () => ({ TripMileageSummary: () => null }));
 
 describe("thông tin hoàn tất chuyến", () => {
   it("dùng header và tabs cùng ngôn ngữ thiết kế với màn đơn hàng", () => {

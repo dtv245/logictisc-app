@@ -6,7 +6,7 @@ import type { TripStopExecution } from "@/types/trips/trips.types";
 
 const harness = vi.hoisted(() => ({ stops: [] as TripStopExecution[] }));
 
-vi.mock("@/features/trips/hooks/useTripStopActions", () => ({
+vi.mock("@/hooks/trips/useTripStopActions", () => ({
   useTripStopActions: () => ({
     stops: harness.stops,
     isLoading: false,
@@ -20,11 +20,11 @@ vi.mock("@/features/trips/hooks/useTripStopActions", () => ({
   }),
 }));
 
-vi.mock("@/features/trips/components/TripStopActions", () => ({
+vi.mock("@/components/trips/TripStopActions", () => ({
   TripStopActions: () => null,
 }));
 
-import { TripStopsTimeline } from "@/features/trips/components/TripStopsTimeline";
+import { TripStopsTimeline } from "@/components/trips/TripStopsTimeline";
 
 const LocationProbe = () => {
   const location = useLocation();

@@ -33,8 +33,8 @@ import {
   formatTripTitle,
   getTripStatusHint,
   getTripStatusLabel,
-} from "@/features/trips/utils/tripDisplay";
-import { TripMileageSummary } from "@/features/trips/components/TripMileageSummary";
+} from "@/utils/trips/tripDisplay";
+import { TripMileageSummary } from "@/components/trips/TripMileageSummary";
 import styles from "./TripShowPage.module.css";
 
 export interface TripOverviewPanelProps {

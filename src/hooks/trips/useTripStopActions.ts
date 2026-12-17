@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { ApiError } from "@/types/api.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";
-import { TRIP_EXECUTION_ENDPOINTS } from "@/features/trips/api/tripExecution.api";
+import { TRIP_EXECUTION_ENDPOINTS } from "@/api/trips/tripExecution.api";
 
 export type TripStopAction = "arrive" | "startService" | "completeService" | "depart";
 

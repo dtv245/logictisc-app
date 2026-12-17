@@ -24,7 +24,7 @@ import {
   formatTripTitle,
   getTripStatusHint,
   getTripStatusLabel,
-} from "@/features/trips/utils/tripDisplay";
+} from "@/utils/trips/tripDisplay";
 import styles from "./TripShowPage.module.css";
 
 export interface TripDetailHeaderProps {
