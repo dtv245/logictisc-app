@@ -20,7 +20,7 @@ import {
   AppBootstrap,
   type AppBootstrapProps,
 } from "./config";
-import { env } from "./config/env";
+import { resolveLarkLoginUrl } from "./config/apiBaseUrl";
 import {
   createFoundationResources,
   foundationApiResources,
@@ -177,8 +177,8 @@ export function RuntimeApplication({
     const sessions = new AuthSessionManager({
       oidc: createBrowserOidcGateway(authSettings),
       lark: createLarkGateway({
-        loginUrl: env.larkLoginUrl,
-        callbackUrl: `${state.config.apiBaseUrl.replace(/\/api\/?$/, "").replace(/\/$/, "")}/api/auth/lark/callback`,
+        loginUrl: resolveLarkLoginUrl(state.config.apiBaseUrl),
+        callbackUrl: `${state.config.apiBaseUrl}/api/auth/lark/callback`,
       }),
       tokenVerifier: createRemoteJwkAccessTokenVerifier(authSettings),
       refreshSkewSeconds: authSettings.refreshSkewSeconds,
@@ -213,9 +213,7 @@ export function RuntimeApplication({
       loginPath: "/login",
       loadIdentity,
       apiClient,
-      larkLoginUrl:
-        import.meta.env.VITE_LARK_LOGIN_URL ??
-        `${state.config.apiBaseUrl.replace(/\/api\/?$/, "").replace(/\/$/, "")}/api/auth/lark/login`,
+      larkLoginUrl: resolveLarkLoginUrl(state.config.apiBaseUrl),
     });
 
     return {
