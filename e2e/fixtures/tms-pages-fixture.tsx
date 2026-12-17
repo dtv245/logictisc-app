@@ -18,6 +18,14 @@ import { TmsFlowRoot } from "../../src/pages/tms-flow/TmsFlowRoot";
 import { canJwtRolesAccess } from "../../src/providers/access-control-provider/roleMatrix";
 import "../../src/styles/global.scss";
 import "../../src/styles/app.scss";
+import { setLogisticsApiClient } from "../../src/lib/apiClient";
+import { createApiClient } from "../../src/providers/data-provider/apiClient";
+
+// App.tsx registers the shared client before rendering; this fixture mounts pages directly.
+setLogisticsApiClient(createApiClient({
+  runtimeConfig: { apiBaseUrl: window.location.origin, healthPath: "/api/health", requestTimeoutMs: 5000 },
+  tokenProvider: { getAccessToken: async () => null, refreshAccessToken: async () => null },
+}));
 
 const i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" });
 

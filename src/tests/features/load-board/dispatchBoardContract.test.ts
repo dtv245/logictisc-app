@@ -11,7 +11,6 @@
  * authorization failure or an outage into client-side data hides the problem.
  */
 
-import axios from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -22,8 +21,12 @@ import {
   tmsEndpoints,
 } from "@/api/tms-flow/tmsFlow.api";
 
-vi.mock("@/api/ai/ai.api", () => ({
-  getAuthHeaders: () => ({ Authorization: "Bearer test-session-token" }),
+const client = vi.hoisted(() => ({
+  get: vi.fn((): Promise<unknown> => Promise.resolve({ data: {} })),
+}));
+
+vi.mock("@/lib/apiClient", () => ({
+  getLogisticsApiClient: () => ({ instance: client }),
 }));
 
 const envelope = (items: unknown[]) => ({
@@ -51,7 +54,7 @@ describe("dispatch board endpoints", () => {
 
   it("calls the exact backend routes with page/pageSize", async () => {
     const get = vi
-      .spyOn(axios, "get")
+      .spyOn(client, "get")
       .mockResolvedValueOnce(envelope([]) as never)
       .mockResolvedValueOnce(envelope([]) as never);
 
@@ -63,7 +66,7 @@ describe("dispatch board endpoints", () => {
       tmsEndpoints.dispatchRiskLoads,
       expect.objectContaining({
         params: { page: 2, pageSize: 20 },
-        headers: { Authorization: "Bearer test-session-token" },
+        logistics: { responseMode: "raw" },
       }),
     );
     expect(get).toHaveBeenNthCalledWith(
@@ -76,7 +79,7 @@ describe("dispatch board endpoints", () => {
   });
 
   it("maps a 200 response and its server count", async () => {
-    vi.spyOn(axios, "get").mockResolvedValue({
+    vi.spyOn(client, "get").mockResolvedValue({
       data: {
         success: true,
         data: {
@@ -101,7 +104,7 @@ describe("dispatch board endpoints", () => {
   it.each([401, 403, 500])(
     "surfaces a %i instead of silently falling back",
     async (status) => {
-      vi.spyOn(axios, "get").mockRejectedValue(httpError(status) as never);
+      vi.spyOn(client, "get").mockRejectedValue(httpError(status) as never);
 
       const error = await fetchDispatchRiskLoadsPage(1, 20).catch(
         (caught: unknown) => caught,
@@ -114,7 +117,7 @@ describe("dispatch board endpoints", () => {
   );
 
   it("marks only 404 as eligible for the load-list fallback", async () => {
-    vi.spyOn(axios, "get").mockRejectedValue(httpError(404) as never);
+    vi.spyOn(client, "get").mockRejectedValue(httpError(404) as never);
 
     const error = await fetchDispatchUnassignedLoadsPage(1, 20).catch(
       (caught: unknown) => caught,

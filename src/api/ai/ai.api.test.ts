@@ -5,11 +5,8 @@ const axiosMock = vi.hoisted(() => ({
   post: vi.fn(),
 }));
 
-vi.mock("axios", () => ({
-  default: {
-    get: axiosMock.get,
-    post: axiosMock.post,
-  },
+vi.mock("@/lib/apiClient", () => ({
+  getLogisticsApiClient: () => ({ instance: axiosMock }),
 }));
 
 import { fetchLoadAiDispatch } from "./ai.api";

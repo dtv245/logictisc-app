@@ -226,6 +226,8 @@ async function installTmsFixture(page: Page): Promise<string[]> {
         "GET /api/ai/dispatch/pending",
         "POST /api/ai/loads/overview",
         "GET /api/ai/features",
+        // The app header asks for expiring driver documents on every page.
+        "GET /api/drivers/expiring",
         ...loads.flatMap((load) => [
           `GET /api/loads/${load.id}`,
           `GET /api/ai/loads/${load.id}/status`,
@@ -283,6 +285,10 @@ async function installTmsFixture(page: Page): Promise<string[]> {
             pageSize: 20,
           },
         });
+        return;
+      }
+      if (url.pathname === "/api/drivers/expiring" && request.method() === "GET") {
+        await fulfillJson(route, { data: { items: [], totalItems: 0, totalPages: 0, currentPage: 1, pageSize: 20 } });
         return;
       }
       if (url.pathname === "/api/trucks" && request.method() === "GET") {

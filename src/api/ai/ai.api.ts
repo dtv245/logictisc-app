@@ -1,6 +1,4 @@
-import axios from "axios";
-import { backendRequestConfig } from "@/api/backendRequest";
-import { getActiveAccessToken } from "@/providers/auth-provider/activeToken";
+import { backendHttp, transportError } from "@/api/backendRequest";
 import type {
   AiCapabilities,
   AiDispatchCandidate,
@@ -47,16 +45,6 @@ export const aiEndpoints = {
   overview: "/api/ai/loads/overview",
 };
 
-/**
- * BIZ-06: only the session manager's active token is sent. Older code scanned
- * sessionStorage/localStorage for Lark and OIDC sessions, which could send a stale
- * token or one from another tenant after logout.
- */
-export function getAuthHeaders(): Record<string, string> {
-  const active = getActiveAccessToken();
-  return active ? { Authorization: `Bearer ${active}` } : {};
-}
-
 export const aiQueryKeys = {
   all: ["ai"] as const,
   features: (tenant?: string) => ["ai", tenant, "features"] as const,
@@ -70,7 +58,7 @@ export const aiQueryKeys = {
 
 export async function fetchAiFeatures(): Promise<AiFeatures> {
   try {
-    const res = await axios.get(aiEndpoints.features, backendRequestConfig());
+    const res = await backendHttp.get(aiEndpoints.features);
     const data = res.data?.data ?? res.data;
     return {
       enabled: Boolean(data?.dispatchOptimization ?? data?.dispatchEnabled ?? data?.enabled ?? false),
@@ -158,7 +146,7 @@ const mapBackendDecision = (raw: BackendDecision): AiDispatchCandidate => {
  * để lấy các suggestion thật (không tự bịa ứng viên).
  */
 export async function fetchLoadAiDispatch(loadId: string): Promise<LoadAiDispatchResponse> {
-  const res = await axios.get(aiEndpoints.loadStatus(loadId), backendRequestConfig());
+  const res = await backendHttp.get(aiEndpoints.loadStatus(loadId));
   const status = (res.data?.data ?? res.data) as BackendLoadStatusView;
 
   const blockingGapCount = Number(status.blockingGapsCount ?? 0);
@@ -183,9 +171,8 @@ export async function fetchLoadAiDispatch(loadId: string): Promise<LoadAiDispatc
   let suggestions: AiDispatchCandidate[] = [];
   if (latestSessionId) {
     try {
-      const detailRes = await axios.get(
+      const detailRes = await backendHttp.get(
         aiEndpoints.dispatchSessionDetail(latestSessionId),
-        backendRequestConfig(),
       );
       const detail = detailRes.data?.data ?? detailRes.data;
       const decisions: BackendDecision[] = Array.isArray(detail?.decisions)
@@ -223,7 +210,7 @@ export async function startAiDispatchRun(
   loadId: string,
   options: { maxSuggestions?: number; instructions?: string } = {},
 ): Promise<AiDispatchRunResult> {
-  const res = await axios.post(
+  const res = await backendHttp.post(
     aiEndpoints.dispatchRuns,
     {
       loadId,
@@ -231,7 +218,6 @@ export async function startAiDispatchRun(
       maxSuggestions: options.maxSuggestions ?? 5,
       instructions: options.instructions?.trim() || undefined,
     },
-    backendRequestConfig(),
   );
   return res.data?.data ?? res.data;
 }
@@ -241,14 +227,13 @@ export async function approveAiDispatchSuggestion(
   suggestionId: string,
 ) {
   try {
-    const res = await axios.post(
+    const res = await backendHttp.post(
       aiEndpoints.approveDecision(suggestionId),
       {},
-      backendRequestConfig(),
     );
     return res.data?.data ?? res.data;
   } catch (err: unknown) {
-    const axiosErr = err as { response?: { status?: number; data?: unknown } };
+    const axiosErr = transportError(err) as { response?: { status?: number; data?: unknown } };
     if (axiosErr?.response?.status === 409) {
       throw axiosErr.response.data;
     }
@@ -261,10 +246,9 @@ export async function rejectAiDispatchSuggestion(
   suggestionId: string,
   payload: RejectDispatchPayload,
 ) {
-  const res = await axios.post(
+  const res = await backendHttp.post(
     aiEndpoints.rejectDecision(suggestionId),
     payload,
-    backendRequestConfig(),
   );
   return res.data?.data ?? res.data;
 }
@@ -275,10 +259,9 @@ export async function fetchLoadsAiOverview(
   if (!loadIds || loadIds.length === 0) return {};
   const boundedIds = loadIds.slice(0, 100);
 
-  const res = await axios.post(
+  const res = await backendHttp.post(
     aiEndpoints.loadsOverview,
     { loadIds: boundedIds },
-    backendRequestConfig(),
   );
   const rawData = res.data?.data ?? res.data;
   if (Array.isArray(rawData)) {
@@ -323,9 +306,8 @@ export async function fetchAiRuns(
   size: number,
   signal?: AbortSignal,
 ): Promise<AiRunPage> {
-  const res = await axios.get(aiEndpoints.runs, {
+  const res = await backendHttp.get(aiEndpoints.runs, {
     params: { loadId, page, size },
-    ...backendRequestConfig(),
     ...(signal ? { signal } : {}),
   });
   const payload = res.data?.data ?? res.data ?? {};
