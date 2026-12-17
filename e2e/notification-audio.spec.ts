@@ -25,7 +25,7 @@ test("notification audio waits for a user gesture", async ({ page }) => {
 
   await page.goto("/e2e/fixtures/dashboard-panels.html?view=brief");
   await page.evaluate(async () => {
-    const path = "/src/features/notifications/utils/notificationSound.ts";
+    const path = "/src/utils/notifications/notificationSound.ts";
     const sound = await import(/* @vite-ignore */ path);
     sound.playNotificationSound();
   });
@@ -34,7 +34,7 @@ test("notification audio waits for a user gesture", async ({ page }) => {
   await page.mouse.click(100, 100);
   await expect.poll(() => page.evaluate(() => (window as AudioProbeWindow).audioContextsCreated)).toBe(1);
   await page.evaluate(async () => {
-    const path = "/src/features/notifications/utils/notificationSound.ts";
+    const path = "/src/utils/notifications/notificationSound.ts";
     const sound = await import(/* @vite-ignore */ path);
     sound.playNotificationSound();
   });
