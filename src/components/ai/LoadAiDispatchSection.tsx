@@ -3,38 +3,29 @@ import {
   App,
   Button,
   Card,
-  Col,
   Empty,
-  Flex,
-  Form,
-  Input,
-  Modal,
-  Progress,
-  Row,
   Space,
   Spin,
   Tag,
-  Tooltip,
   Typography,
 } from "antd";
 import {
-  CheckCircleOutlined,
   ClockCircleOutlined,
-  CloseCircleOutlined,
   ExclamationCircleOutlined,
   ForkOutlined,
   ReloadOutlined,
   SafetyCertificateOutlined,
   ThunderboltOutlined,
-  TruckOutlined,
-  UserOutlined,
 } from "@ant-design/icons";
-import { useLayoutEffect, useState } from "react";
+import { useState } from "react";
 import type { AiDispatchCandidate } from "@/api/ai/ai.types";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useLoadAiDispatch } from "@/hooks/ai/useLoadAiDispatch";
+import { AiDispatchApproveModal } from "@/components/ai/AiDispatchApproveModal";
+import { AiDispatchCandidateCard } from "@/components/ai/AiDispatchCandidateCard";
+import { AiDispatchRejectModal } from "@/components/ai/AiDispatchRejectModal";
 
-const { Text, Paragraph, Title } = Typography;
+const { Text, Title } = Typography;
 
 export interface LoadAiDispatchSectionProps {
   loadId: string;
@@ -71,10 +62,6 @@ export const LoadAiDispatchSection = ({ loadId }: LoadAiDispatchSectionProps) =>
 
   // Dialog Reject State
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
-  const [rejectForm] = Form.useForm<{ reason: string }>();
-  useLayoutEffect(() => {
-    if (rejectModalOpen) rejectForm.resetFields();
-  }, [rejectModalOpen, rejectForm]);
 
   const handleRunDispatch = async () => {
     try {
@@ -112,19 +99,17 @@ export const LoadAiDispatchSection = ({ loadId }: LoadAiDispatchSectionProps) =>
     setRejectModalOpen(true);
   };
 
-  const handleConfirmReject = async () => {
+  const handleConfirmReject = async (reason: string) => {
     if (!selectedCandidate) return;
-    try {
-      const values = await rejectForm.validateFields();
-      await rejectSuggestion({
-        suggestionId: selectedCandidate.id,
-        reason: values.reason,
-      });
-      setRejectModalOpen(false);
-      setSelectedCandidate(null);
-    } catch {
-      // Form validation error
-    }
+    await rejectSuggestion({ suggestionId: selectedCandidate.id, reason });
+    setRejectModalOpen(false);
+    setSelectedCandidate(null);
+  };
+
+  const closeDialogs = () => {
+    setApproveModalOpen(false);
+    setRejectModalOpen(false);
+    setSelectedCandidate(null);
   };
 
   if (dispatchState === "disabled") {
@@ -359,378 +344,40 @@ export const LoadAiDispatchSection = ({ loadId }: LoadAiDispatchSectionProps) =>
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
               />
             ) : (
-              suggestions.map((candidate) => {
-                const statusUpper = String(candidate.status || "").toUpperCase();
-                const isExecuted =
-                  statusUpper === "EXECUTED" || statusUpper === "APPROVED";
-                const isRejected = statusUpper === "REJECTED";
-                const isPending =
-                  statusUpper === "PENDING" || statusUpper === "SUGGESTED";
-
-                const truckNumber = candidate.truckNumber || candidate.truckPlate || "Xe chưa gán";
-                const displayScore = candidate.score == null
-                  ? null
-                  : candidate.score <= 1.0 && candidate.score > 0
-                    ? Math.round(candidate.score * 100)
-                    : candidate.score;
-
-                const confidenceDisplay =
-                  candidate.confidence ??
-                  (candidate.confidenceScore != null
-                    ? `${candidate.confidenceScore}%`
-                    : "Cần xác minh");
-
-                // Backend gửi metrics thô (tỷ suất, số dặm, số giờ), không gửi
-                // điểm tiện ích đã chuẩn hoá. Không suy diễn điểm khi thiếu dữ
-                // liệu — hiển thị "—" thay vì một con số bịa.
-                const marginScore = candidate.utilities?.margin?.score ?? null;
-                const marginDisplay =
-                  candidate.utilities?.margin?.displayValue ??
-                  (candidate.metrics?.expectedMarginRatio != null
-                    ? `Tỷ suất: ${Math.round(candidate.metrics.expectedMarginRatio * 100)}%`
-                    : undefined);
-
-                const onTimeScore = candidate.utilities?.onTime?.score ?? null;
-                const onTimeDisplay =
-                  candidate.utilities?.onTime?.displayValue ??
-                  (candidate.metrics?.onTimeProbability != null
-                    ? `Xác suất: ${Math.round(candidate.metrics.onTimeProbability * 100)}%`
-                    : undefined);
-
-                const deadheadScore = candidate.utilities?.deadhead?.score ?? null;
-                const deadheadDisplay =
-                  candidate.utilities?.deadhead?.displayValue ??
-                  (candidate.metrics?.deadheadMiles != null
-                    ? `Chạy rỗng: ${candidate.metrics.deadheadMiles} dặm`
-                    : undefined);
-
-                const hosScore = candidate.utilities?.hos?.score ?? null;
-                const hosDisplay =
-                  candidate.utilities?.hos?.displayValue ??
-                  (candidate.metrics?.hosRemainingHours != null
-                    ? `Còn lại: ${candidate.metrics.hosRemainingHours}h lái xe`
-                    : undefined);
-
-                return (
-                  <Card
-                    key={candidate.id}
-                    size="small"
-                    style={{
-                      border:
-                        candidate.rank === 1
-                          ? "2px solid #1677ff"
-                          : "1px solid #d9d9d9",
-                      backgroundColor: isExecuted ? "#f6ffed" : isRejected ? "#f5f5f5" : "#fff",
-                      opacity: isRejected ? 0.75 : 1,
-                    }}
-                    data-testid={`dispatch-candidate-${candidate.id}`}
-                  >
-                    <Space direction="vertical" style={{ width: "100%" }} size={12}>
-                      {/* Tiêu đề ứng viên: Rank, Xe, Tài xế, Điểm */}
-                      <Flex justify="space-between" align="center" wrap="wrap" gap={8}>
-                        <Space size="middle" align="center">
-                          <Tag
-                            color={candidate.rank == null ? "default" : candidate.rank === 1 ? "gold" : "blue"}
-                            style={{ fontSize: 14, padding: "2px 8px" }}
-                          >
-                            {candidate.rank == null ? "Chưa xếp hạng" : `Hạng #${candidate.rank}`}
-                          </Tag>
-                          <Space>
-                            <TruckOutlined style={{ fontSize: 16 }} />
-                            <Text strong style={{ fontSize: 15 }}>
-                              {truckNumber}
-                            </Text>
-                          </Space>
-                          <Space>
-                            <UserOutlined />
-                            <Text>{candidate.driverName}</Text>
-                          </Space>
-                        </Space>
-
-                        <Space size="middle" align="center">
-                          <Tooltip title="Độ tin cậy của thuật toán AI">
-                            <Tag color="cyan">Tin cậy: {confidenceDisplay}</Tag>
-                          </Tooltip>
-
-                          <Tooltip title="Điểm tối ưu tổng hợp (0 - 100)">
-                            <Tag
-                              color={
-                                displayScore == null
-                                  ? undefined
-                                  : displayScore >= 90
-                                    ? "green"
-                                    : displayScore >= 80
-                                      ? "blue"
-                                      : "warning"
-                              }
-                              style={{ fontSize: 14, fontWeight: "bold" }}
-                            >
-                              {displayScore == null
-                                ? "Chưa đủ dữ liệu đánh giá"
-                                : `Điểm: ${displayScore}/100`}
-                            </Tag>
-                          </Tooltip>
-
-                          {isExecuted && <Tag color="success">Đã gán chuyến</Tag>}
-                          {isRejected && <Tag color="default">Đã từ chối</Tag>}
-                        </Space>
-                      </Flex>
-
-                      {/* Phân tích 4 tiện ích (Breakdown 4 Utilities) */}
-                      <div
-                        style={{
-                          backgroundColor: "#fafafa",
-                          padding: "10px 14px",
-                          borderRadius: 6,
-                          border: "1px solid #f0f0f0",
-                        }}
-                      >
-                        <Text strong style={{ fontSize: 13, marginBottom: 8, display: "block" }}>
-                          📊 Phân bổ điểm tiện ích (Utility Breakdown):
-                        </Text>
-                        <Row gutter={[16, 8]}>
-                          {/* 1. Tiện ích Lợi nhuận (Margin) */}
-                          <Col xs={24} sm={12} md={6}>
-                            <Space direction="vertical" style={{ width: "100%" }} size={2}>
-                              <Flex justify="space-between">
-                                <Text style={{ fontSize: 12 }}>1. Biên lợi nhuận (Margin)</Text>
-                                <Text strong style={{ fontSize: 12 }}>
-                                  {marginScore != null ? `${marginScore}đ` : "—"}
-                                </Text>
-                              </Flex>
-                              {marginScore != null && (
-                                <Progress
-                                  percent={marginScore}
-                                  size="small"
-                                  strokeColor="#52c41a"
-                                  showInfo={false}
-                                />
-                              )}
-                              {marginDisplay && (
-                                <Text type="secondary" style={{ fontSize: 11 }}>
-                                  {marginDisplay}
-                                </Text>
-                              )}
-                            </Space>
-                          </Col>
-
-                          {/* 2. Tiện ích Đúng giờ (On-time) */}
-                          <Col xs={24} sm={12} md={6}>
-                            <Space direction="vertical" style={{ width: "100%" }} size={2}>
-                              <Flex justify="space-between">
-                                <Text style={{ fontSize: 12 }}>2. Đúng giờ (On-time)</Text>
-                                <Text strong style={{ fontSize: 12 }}>
-                                  {onTimeScore != null ? `${onTimeScore}đ` : "—"}
-                                </Text>
-                              </Flex>
-                              {onTimeScore != null && (
-                                <Progress
-                                  percent={onTimeScore}
-                                  size="small"
-                                  strokeColor="#1677ff"
-                                  showInfo={false}
-                                />
-                              )}
-                              {onTimeDisplay && (
-                                <Text type="secondary" style={{ fontSize: 11 }}>
-                                  {onTimeDisplay}
-                                </Text>
-                              )}
-                            </Space>
-                          </Col>
-
-                          {/* 3. Tiện ích Chạy rỗng (Deadhead) */}
-                          <Col xs={24} sm={12} md={6}>
-                            <Space direction="vertical" style={{ width: "100%" }} size={2}>
-                              <Flex justify="space-between">
-                                <Text style={{ fontSize: 12 }}>3. Chạy rỗng (Deadhead)</Text>
-                                <Text strong style={{ fontSize: 12 }}>
-                                  {deadheadScore != null ? `${deadheadScore}đ` : "—"}
-                                </Text>
-                              </Flex>
-                              {deadheadScore != null && (
-                                <Progress
-                                  percent={deadheadScore}
-                                  size="small"
-                                  strokeColor="#faad14"
-                                  showInfo={false}
-                                />
-                              )}
-                              {deadheadDisplay && (
-                                <Text type="secondary" style={{ fontSize: 11 }}>
-                                  {deadheadDisplay}
-                                </Text>
-                              )}
-                            </Space>
-                          </Col>
-
-                          {/* 4. Tiện ích Giờ lái an toàn HOS */}
-                          <Col xs={24} sm={12} md={6}>
-                            <Space direction="vertical" style={{ width: "100%" }} size={2}>
-                              <Flex justify="space-between">
-                                <Text style={{ fontSize: 12 }}>4. Luật an toàn (HOS)</Text>
-                                <Text strong style={{ fontSize: 12 }}>
-                                  {hosScore != null ? `${hosScore}đ` : "—"}
-                                </Text>
-                              </Flex>
-                              {hosScore != null && (
-                                <Progress
-                                  percent={hosScore}
-                                  size="small"
-                                  strokeColor="#722ed1"
-                                  showInfo={false}
-                                />
-                              )}
-                              {hosDisplay && (
-                                <Text type="secondary" style={{ fontSize: 11 }}>
-                                  {hosDisplay}
-                                </Text>
-                              )}
-                            </Space>
-                          </Col>
-                        </Row>
-                      </div>
-
-                      {/* Lý do AI xếp hạng (Render text thuần để bảo mật) */}
-                      <div>
-                        <Text type="secondary" style={{ fontSize: 12 }}>
-                          💡 Lý do AI đề xuất:
-                        </Text>
-                        <Paragraph style={{ margin: "4px 0 0", color: "#333", whiteSpace: "pre-wrap" }}>
-                          {candidate.reasoning}
-                        </Paragraph>
-                      </div>
-
-                      {/* Nút hành động Approve / Reject */}
-                      {isPending && (
-                        <Flex justify="flex-end" align="center" gap={12}>
-                          {capabilities?.canReject !== false && (
-                            <Button
-                              danger
-                              icon={<CloseCircleOutlined />}
-                              onClick={() => handleOpenReject(candidate)}
-                              disabled={isApproving || isRejecting}
-                              data-testid={`reject-candidate-btn-${candidate.id}`}
-                            >
-                              Từ chối (Reject)
-                            </Button>
-                          )}
-
-                          {capabilities?.canApprove !== false && (
-                            <Tooltip
-                              title={
-                                isExpired
-                                  ? "Gợi ý đã hết hạn, không thể phê duyệt"
-                                  : "Phê duyệt sẽ gán xe và tạo chuyến hàng thực tế"
-                              }
-                            >
-                              <Button
-                                type="primary"
-                                icon={<CheckCircleOutlined />}
-                                onClick={() => handleOpenApprove(candidate)}
-                                disabled={isExpired || isApproving || isRejecting}
-                                loading={isApproving && selectedCandidate?.id === candidate.id}
-                                data-testid={`approve-candidate-btn-${candidate.id}`}
-                              >
-                                Phê duyệt (Approve)
-                              </Button>
-                            </Tooltip>
-                          )}
-                        </Flex>
-                      )}
-                    </Space>
-                  </Card>
-                );
-              })
+              suggestions.map((candidate) => (
+                <AiDispatchCandidateCard
+                  key={candidate.id}
+                  approvingCandidateId={selectedCandidate?.id}
+                  canApprove={capabilities?.canApprove !== false}
+                  canReject={capabilities?.canReject !== false}
+                  candidate={candidate}
+                  isApproving={isApproving}
+                  isExpired={isExpired}
+                  isRejecting={isRejecting}
+                  onApprove={handleOpenApprove}
+                  onReject={handleOpenReject}
+                />
+              ))
             )}
           </Space>
         )}
       </Card>
 
-      {/* Dialog Xác nhận Phê duyệt (Approve) */}
-      <Modal
-        title={
-          <Space>
-            <CheckCircleOutlined style={{ color: "#52c41a" }} />
-            <span>Xác nhận phê duyệt điều phối</span>
-          </Space>
-        }
+      <AiDispatchApproveModal
+        candidate={selectedCandidate}
+        isApproving={isApproving}
+        loadId={loadId}
+        onCancel={closeDialogs}
+        onConfirm={() => void handleConfirmApprove()}
         open={approveModalOpen}
-        onOk={() => void handleConfirmApprove()}
-        onCancel={() => {
-          setApproveModalOpen(false);
-          setSelectedCandidate(null);
-        }}
-        okText="Xác nhận gán chuyến thật"
-        cancelText="Hủy"
-        confirmLoading={isApproving}
-        okButtonProps={{ disabled: isApproving }}
-        destroyOnHidden
-      >
-        <Space direction="vertical" style={{ width: "100%" }} size="middle">
-          <Paragraph>
-            Bạn có chắc chắn muốn phê duyệt phương án điều phối này cho đơn hàng #{loadId}?
-          </Paragraph>
-          <div style={{ backgroundColor: "#f6ffed", padding: 12, borderRadius: 6, border: "1px solid #b7eb8f" }}>
-            <p style={{ margin: 0 }}>
-              <strong>Xe tải chỉ định:</strong> {selectedCandidate?.truckNumber}
-            </p>
-            <p style={{ margin: "4px 0 0" }}>
-              <strong>Tài xế nhận lệnh:</strong> {selectedCandidate?.driverName}
-            </p>
-          </div>
-          <Alert
-            message="Lưu ý vận hành:"
-            description="Hành động này sẽ tạo chuyến vận tải (Trip) chính thức trên hệ thống và gửi thông báo gán việc tới tài xế."
-            type="warning"
-            showIcon
-          />
-        </Space>
-      </Modal>
-
-      {/* Dialog Từ chối (Reject) */}
-      <Modal
-        title={
-          <Space>
-            <CloseCircleOutlined style={{ color: "#ff4d4f" }} />
-            <span>Từ chối phương án điều phối</span>
-          </Space>
-        }
+      />
+      <AiDispatchRejectModal
+        candidate={selectedCandidate}
+        isRejecting={isRejecting}
+        onCancel={closeDialogs}
+        onConfirm={handleConfirmReject}
         open={rejectModalOpen}
-        onOk={() => void handleConfirmReject()}
-        onCancel={() => {
-          setRejectModalOpen(false);
-          setSelectedCandidate(null);
-        }}
-        okText="Gửi từ chối"
-        cancelText="Hủy"
-        confirmLoading={isRejecting}
-        okButtonProps={{ disabled: isRejecting }}
-        destroyOnHidden
-      >
-        <Paragraph>
-          Vui lòng nêu lý do từ chối gợi ý xe <Text strong>{selectedCandidate?.truckNumber}</Text> để hệ thống AI học hỏi và điều chỉnh trọng số tối ưu.
-        </Paragraph>
-        <Form form={rejectForm} layout="vertical">
-          <Form.Item
-            name="reason"
-            label="Lý do từ chối (bắt buộc, 3 - 500 ký tự)"
-            rules={[
-              { required: true, message: "Vui lòng nhập lý do từ chối" },
-              { min: 3, message: "Lý do phải có ít nhất 3 ký tự" },
-              { max: 500, message: "Lý do không được vượt quá 500 ký tự" },
-            ]}
-          >
-            <Input.TextArea
-              rows={4}
-              placeholder="Ví dụ: Xe này đang cần ưu tiên cho đơn hàng lạnh quan trọng hơn vào buổi chiều..."
-              maxLength={500}
-              showCount
-            />
-          </Form.Item>
-
-        </Form>
-      </Modal>
+      />
     </div>
   );
 };
