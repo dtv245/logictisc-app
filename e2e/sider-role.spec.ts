@@ -6,7 +6,7 @@ import { JWT_ROLES } from "../src/types/roles/roles.types";
 import { canJwtRolesAccess } from "../src/providers/permissions/roleMatrix";
 
 const screenshotPath = (file: string) =>
-  path.join(process.cwd(), "docs/design/shell-001-followup", file);
+  path.join(process.cwd(), "test-results/screenshots/shell-001-followup", file);
 
 test("renders and captures each distinct role-matrix sider variant", async ({ page }) => {
   fs.mkdirSync(path.dirname(screenshotPath("placeholder.png")), { recursive: true });

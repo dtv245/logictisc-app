@@ -20,7 +20,7 @@ test("captures the Load detail fixture without horizontal overflow at release vi
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expectNoRawTranslationKeys(page);
     await page.screenshot({
-      path: path.join(process.cwd(), `docs/design/${targetDir}/load-detail-${width}.png`),
+      path: path.join(process.cwd(), `test-results/screenshots/${targetDir}/load-detail-${width}.png`),
       fullPage: true,
     });
   }

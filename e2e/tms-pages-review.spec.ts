@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const fixtureHtml = path.join(process.cwd(), "e2e/fixtures/tms-pages-fixture.html");
-const screenshotDirectory = path.join(process.cwd(), process.env.SCREENSHOT_DIR || "docs/design/tms-pages-review");
+const screenshotDirectory = path.join(process.cwd(), process.env.SCREENSHOT_DIR || "test-results/screenshots/tms-pages-review");
 
 const now = Date.now();
 const loadId = "55a0f59a-274f-48ef-862c-5f53d1ff9eaf";
