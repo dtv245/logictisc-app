@@ -40,10 +40,8 @@ import { downloadDocumentFile } from "@/lib/documents/documentDownload";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { createListPaginationConfig } from "@/constants/pagination";
-import {
-  DOCUMENT_CATEGORY_OPTIONS,
-  normalizeDocumentType,
-} from "@/components/documents/documentUtils";
+import { DOCUMENT_CATEGORY_OPTIONS } from "@/components/documents/documentUtils";
+import { normalizeDocumentType } from "@/utils/documents/documentType";
 import "./DocumentDropboxView.scss";
 
 const { Text, Title } = Typography;
