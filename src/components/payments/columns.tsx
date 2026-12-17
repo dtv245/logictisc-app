@@ -5,7 +5,7 @@ import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crudColumns";
 import { formatMoney } from "@/utils/formatters/money";
 import { formatDateTime } from "@/utils/formatters/dateTime";
-import type { StatusTone } from "@/components/StatusTag";
+import type { StatusTone } from "@/types/status.types";
 import type { Payment } from "@/types/payments/payments.types";
 
 /** Bảng ánh xạ trạng thái thanh toán sang tone ngữ nghĩa */

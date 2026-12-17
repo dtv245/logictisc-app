@@ -8,7 +8,7 @@ import { formatMoney } from "@/utils/formatters/money";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import type { LoadBoardListing } from "@/types/load-board/load-board.types";
 import type { Address, Money } from "@/types/common.types";
-import type { StatusTone } from "@/components/StatusTag";
+import type { StatusTone } from "@/types/status.types";
 
 /** Bảng map trạng thái ngữ nghĩa cho Load Board */
 const loadBoardStatusMap: Record<string, StatusTone> = {

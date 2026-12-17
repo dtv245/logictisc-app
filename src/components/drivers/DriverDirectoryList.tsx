@@ -20,7 +20,8 @@ import {
 import { memo, type CSSProperties, type MouseEvent } from "react";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import type { DriverDirectoryItem } from "@/types/drivers/driver-profile.types";
-import { StatusTag, type StatusTone } from "@/components/StatusTag";
+import { StatusTag } from "@/components/StatusTag";
+import type { StatusTone } from "@/types/status.types";
 import { statusTone } from "@/components/statusTone";
 import "./DriverDirectoryList.scss";
 

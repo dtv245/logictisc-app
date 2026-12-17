@@ -1,26 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
+import type { StatusStyleConfig, StatusTone } from "@/types/status.types";
 import { Tag } from "antd";
 
-export type StatusTone =
-  | "success"
-  | "processing"
-  | "warning"
-  | "error"
-  | "neutral";
-
-export interface StatusStyleConfig {
-  /** Màu chữ (text) — đảm bảo contrast ratio ≥ 4.5:1 */
-  color: string;
-  /** Màu nền (background) */
-  bg: string;
-  /** Màu viền (border) */
-  border: string;
-  /** Màu chấm tròn (indicator dot) */
-  dotColor: string;
-  /** Icon tùy chọn nếu muốn bổ sung */
-  icon?: ReactNode;
-}
 
 /**
  * Bảng màu chuẩn semantic của Ant Design 5 & LogisticsX tokens.

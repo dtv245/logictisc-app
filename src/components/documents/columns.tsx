@@ -4,9 +4,9 @@ import { Tooltip } from "antd";
 import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crudColumns";
 import { formatDateTime } from "@/utils/formatters/dateTime";
-import type { StatusTone } from "@/components/StatusTag";
+import type { StatusTone } from "@/types/status.types";
 import type { Document } from "@/types/documents/document.types";
-import { formatFileSize } from "@/components/documents/documentUtils";
+import { formatFileSize } from "@/utils/documents/fileSize";
 
 /**
  * Tách tên file và phần mở rộng để phục vụ hiển thị ellipsis thông minh:

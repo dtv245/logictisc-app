@@ -3,7 +3,7 @@
  * lô hàng / đối tượng nghiệp vụ đang gặp vấn đề cần giải quyết khi người dùng ấn vào.
  */
 
-import type { StatusTone } from "@/components/StatusTag";
+import type { StatusTone } from "@/types/status.types";
 import { routes } from "@/constants/routes";
 import type { Notification } from "@/types/notifications/notifications.types";
 import type {

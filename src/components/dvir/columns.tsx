@@ -5,11 +5,8 @@ import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
 import { formatDateTime } from "@/utils/formatters/dateTime";
-import {
-  defaultStatusStyles,
-  type StatusStyleConfig,
-  type StatusTone,
-} from "@/components/StatusTag";
+import { defaultStatusStyles } from "@/components/StatusTag";
+import type { StatusStyleConfig, StatusTone } from "@/types/status.types";
 import type { DvirReport } from "@/types/dvir/dvir.types";
 
 /**

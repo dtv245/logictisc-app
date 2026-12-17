@@ -2,7 +2,7 @@ import type { BaseRecord } from "@refinedev/core";
 import type { ColumnType } from "antd/es/table";
 
 import { ActionButtons, type ExtraActionItem } from "@/components/ActionButtons";
-import type { StatusStyleConfig, StatusTone } from "@/components/StatusTag";
+import type { StatusStyleConfig, StatusTone } from "@/types/status.types";
 
 export interface ResourceColumn<TData extends BaseRecord> {
   dataIndex: Extract<keyof TData, string>;
