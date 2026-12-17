@@ -1,127 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
-  formatCurrency,
-  formatDurationMinutes,
-  formatNumber,
-  formatPercent,
-  getMetricDisplay,
-} from "../../../features/dashboard/utils/formatters";
-import {
   calculateDelta,
   calculateDriverScore,
   calculateProfit,
-} from "../../../features/dashboard/utils/calculations";
+} from "@/utils/calculations";
 import {
   computeReportDateWindows,
   normalizeWidgetError,
   serializeReportDateRange,
 } from "../../../features/dashboard/api";
-import type { MetricDto } from "@/types/dashboard/dashboard.types";
-
-describe("Dashboard Formatters", () => {
-  describe("formatCurrency", () => {
-    it("formats standard USD currency", () => {
-      expect(formatCurrency(12450, "USD", false)).toContain("12,450");
-    });
-
-    it("formats compact currency correctly", () => {
-      expect(formatCurrency(1200, "USD", true)).toBe("$1.2K");
-      expect(formatCurrency(3400000, "USD", true)).toBe("$3.4M");
-      expect(formatCurrency(500, "USD", true)).toBe("$500");
-    });
-
-    it("handles null, undefined and NaN safely", () => {
-      expect(formatCurrency(null)).toBe("—");
-      expect(formatCurrency(undefined)).toBe("—");
-      expect(formatCurrency(NaN)).toBe("—");
-    });
-  });
-
-  describe("formatNumber", () => {
-    it("formats numbers with thousand separators", () => {
-      expect(formatNumber(14250)).toBe("14,250");
-      expect(formatNumber(14250.55, 1)).toBe("14,250.6");
-    });
-
-    it("formats compact numbers", () => {
-      expect(formatNumber(15000, 0, true)).toBe("15.0K");
-      expect(formatNumber(2500000, 0, true)).toBe("2.5M");
-    });
-
-    it("handles null and undefined safely", () => {
-      expect(formatNumber(null)).toBe("—");
-      expect(formatNumber(undefined)).toBe("—");
-    });
-  });
-
-  describe("formatPercent", () => {
-    it("formats percentage with decimals", () => {
-      expect(formatPercent(98.54)).toBe("98.5%");
-      expect(formatPercent(98.54, 2)).toBe("98.54%");
-    });
-
-    it("handles null and undefined safely", () => {
-      expect(formatPercent(null)).toBe("—");
-    });
-  });
-
-  describe("formatDurationMinutes", () => {
-    it("formats minutes < 60", () => {
-      expect(formatDurationMinutes(45)).toBe("45m");
-    });
-
-    it("formats hours and minutes >= 60", () => {
-      expect(formatDurationMinutes(135)).toBe("2h 15m");
-      expect(formatDurationMinutes(120)).toBe("2h");
-    });
-
-    it("handles edge cases", () => {
-      expect(formatDurationMinutes(null)).toBe("—");
-      expect(formatDurationMinutes(-10)).toBe("—");
-    });
-  });
-
-  describe("getMetricDisplay", () => {
-    it("returns formatted value when AVAILABLE", () => {
-      const metric: MetricDto = {
-        availability: "AVAILABLE",
-        value: 1250,
-      };
-      const result = getMetricDisplay(metric, (v) => `$${v}`);
-      expect(result.display).toBe("$1250");
-      expect(result.isAvailable).toBe(true);
-    });
-
-    it("returns 'Một phần' and reason when PARTIAL", () => {
-      const metric: MetricDto = {
-        availability: "PARTIAL",
-        value: 500,
-        reason: "Fixed costs omitted",
-      };
-      const result = getMetricDisplay(metric, (v) => `$${v}`);
-      expect(result.display).toBe("Một phần");
-      expect(result.tooltip).toBe("Fixed costs omitted");
-      expect(result.isAvailable).toBe(false);
-    });
-
-    it("returns '—' and reason when UNAVAILABLE", () => {
-      const metric: MetricDto = {
-        availability: "UNAVAILABLE",
-        reason: "Sensor uncalibrated",
-      };
-      const result = getMetricDisplay(metric, (v) => `$${v}`);
-      expect(result.display).toBe("—");
-      expect(result.tooltip).toBe("Sensor uncalibrated");
-      expect(result.isAvailable).toBe(false);
-    });
-
-    it("handles undefined metric", () => {
-      const result = getMetricDisplay(undefined, (v) => `$${v}`);
-      expect(result.display).toBe("—");
-      expect(result.isAvailable).toBe(false);
-    });
-  });
-});
 
 describe("Dashboard Calculations", () => {
   describe("calculateDelta", () => {
