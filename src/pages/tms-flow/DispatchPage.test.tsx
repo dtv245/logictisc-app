@@ -50,6 +50,13 @@ vi.mock("@/components/loads/LoadCreateModal", () => ({
   LoadCreateModal: ({ trigger }: { trigger: (show: () => void) => React.ReactNode }) =>
     trigger(() => {}),
 }));
+const bulkModal = vi.hoisted(() => ({ approvals: [] as Array<{ suggestion: { decisionId: string } }> }));
+vi.mock("@/components/tms-flow/ApproveSelectedSuggestionsModal", () => ({
+  ApproveSelectedSuggestionsModal: ({ approvals }: { approvals: Array<{ suggestion: { decisionId: string } }> }) => {
+    bulkModal.approvals = approvals;
+    return <div data-testid="bulk-approve-modal" />;
+  },
+}));
 vi.mock("@/components/tms-flow/DispatchSuggestionEmpty", () => ({
   DispatchSuggestionEmpty: ({ loadId }: { loadId: string }) => (
     <button data-testid={`generate-suggestion-${loadId}`}>Tạo gợi ý chọn xe</button>
@@ -578,5 +585,77 @@ describe("DispatchPage infinite load queue", () => {
     // Bottom panel load detail
     expect(screen.getAllByText(`#${approvalLoad.number} · ${approvalLoad.name}`).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(approvalLoad.customerName)).toBeInTheDocument();
+  });
+
+  const approvalWorkspace = (count: number, overrides: Record<string, unknown> = {}) => {
+    const loads = Array.from({ length: count }, (_, index) => makeShipment(index + 1));
+    return {
+      approvals: loads.map((load, index) => ({
+        load,
+        suggestion: {
+          decisionId: `decision-${index + 1}`,
+          truckId: `truck-${index + 1}`,
+          truckNumber: `29C-0000${index + 1}`,
+          driverId: `driver-${index + 1}`,
+          driverName: `Tài xế ${index + 1}`,
+          score: 0.9,
+          confidence: "HIGH",
+          reasoning: "Gần điểm lấy hàng.",
+          status: "Suggested",
+        },
+      })),
+      approvalIds: new Set(loads.map((load) => load.id)),
+      allKnownShipments: loads,
+      approvalsError: null,
+      collection: { items: loads.map((load) => load.raw), totalItems: count, truncated: false },
+      error: null,
+      isLoading: false,
+      loads: { fetchNextPage: fetchNextPageSpy, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn() },
+      pending: { data: [], refetch: vi.fn() },
+      shipments: loads,
+      statuses: { data: [], refetch: vi.fn() },
+      trucks: { data: { items: [] }, refetch: vi.fn() },
+      trucksError: null,
+      ...overrides,
+    } as unknown as ReturnType<typeof useTmsWorkspace>;
+  };
+
+  it("TEST-01: select all / clear all drives the bulk approve count and sends exactly the chosen decisions", () => {
+    vi.mocked(useTmsWorkspace).mockReturnValue(approvalWorkspace(3));
+    render(<MemoryRouter initialEntries={["/tms/approvals"]}><DispatchPage approvalsOnly /></MemoryRouter>);
+
+    const approve = () => screen.getByRole("button", { name: /Duyệt \d+ đề xuất/ });
+    expect(approve()).toHaveTextContent("Duyệt 0 đề xuất");
+    expect(approve()).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /Chọn tất cả \(3\)/ }));
+    expect(approve()).toHaveTextContent("Duyệt 3 đề xuất");
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /Chọn tất cả \(3\)/ }));
+    expect(approve()).toHaveTextContent("Duyệt 0 đề xuất");
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Chọn đề xuất 1001" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Chọn đề xuất 1003" }));
+    expect(approve()).toHaveTextContent("Duyệt 2 đề xuất");
+    fireEvent.click(approve());
+    expect(screen.getByTestId("bulk-approve-modal")).toBeInTheDocument();
+    expect(bulkModal.approvals.map((item) => item.suggestion.decisionId)).toEqual(["decision-1", "decision-3"]);
+  });
+
+  it("TEST-01: shows a loading state while the workspace loads", () => {
+    vi.mocked(useTmsWorkspace).mockReturnValue(approvalWorkspace(0, { isLoading: true }));
+    render(<MemoryRouter initialEntries={["/tms/dispatch"]}><DispatchPage /></MemoryRouter>);
+    expect(screen.getByText("Đang tải dữ liệu điều phối…")).toBeInTheDocument();
+  });
+
+  it("TEST-01: shows the load error and retries every workspace query", () => {
+    const workspace = approvalWorkspace(0, { error: new Error("Máy chủ lỗi") });
+    vi.mocked(useTmsWorkspace).mockReturnValue(workspace);
+    render(<MemoryRouter initialEntries={["/tms/dispatch"]}><DispatchPage /></MemoryRouter>);
+    expect(screen.getByText("Không tải được dữ liệu điều phối")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Thử lại/ }));
+    expect(workspace.loads.refetch).toHaveBeenCalledTimes(1);
+    expect(workspace.pending.refetch).toHaveBeenCalledTimes(1);
+    expect(workspace.trucks.refetch).toHaveBeenCalledTimes(1);
   });
 });
