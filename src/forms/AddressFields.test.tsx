@@ -3,7 +3,7 @@ import { Button, Form } from "antd";
 import { describe, expect, it, vi } from "vitest";
 import { AddressFields } from "@/forms/AddressFields";
 
-vi.mock("@/features/terminals/components/TerminalSelect", () => ({ TerminalSelect: () => null }));
+vi.mock("@/components/terminals/TerminalSelect", () => ({ TerminalSelect: () => null }));
 
 describe("địa chỉ bắt buộc", () => {
   it("từ chối chuỗi chỉ có khoảng trắng ở cả điểm lấy và giao", async () => {

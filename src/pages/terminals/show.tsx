@@ -22,8 +22,8 @@ import {
 import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
 import { useNavigate } from "react-router-dom";
-import { formatTerminalAddress } from "@/features/terminals/components/columns";
-import { TerminalContainersTab } from "@/features/terminals/components/TerminalContainersTab";
+import { formatTerminalAddress } from "@/components/terminals/columns";
+import { TerminalContainersTab } from "@/components/terminals/TerminalContainersTab";
 import type { ApiError } from "@/types/api.types";
 import type { Terminal } from "@/types/terminals/terminal.types";
 import { routes } from "@/constants/routes";

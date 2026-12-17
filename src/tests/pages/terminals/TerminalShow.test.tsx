@@ -79,7 +79,7 @@ vi.mock("react-router-dom", () => ({
   useNavigate: () => vi.fn(),
 }));
 
-vi.mock("@/features/terminals/components/TerminalContainersTab", () => ({
+vi.mock("@/components/terminals/TerminalContainersTab", () => ({
   TerminalContainersTab: ({ terminalId }: { terminalId: string }) => (
     <div data-testid="mock-terminal-containers-tab">Containers at {terminalId}</div>
   ),

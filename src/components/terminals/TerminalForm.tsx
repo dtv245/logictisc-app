@@ -18,7 +18,7 @@ import type {
   Terminal,
   TerminalType,
 } from "@/types/terminals/terminal.types";
-import { TERMINAL_TYPE_OPTIONS } from "@/features/terminals/config/terminal.constants";
+import { TERMINAL_TYPE_OPTIONS } from "@/constants/terminals/terminal.constants";
 
 const TIME_FORMAT = "HH:mm:ss";
 

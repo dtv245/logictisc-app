@@ -9,7 +9,7 @@ import type { ApiError } from "@/types/api.types";
 import type { Terminal } from "@/types/terminals/terminal.types";
 import { routes } from "@/constants/routes";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
-import { TerminalForm } from "@/features/terminals/components/TerminalForm";
+import { TerminalForm } from "@/components/terminals/TerminalForm";
 
 export const TerminalEdit = () => {
   const navigate = useNavigate();

@@ -5,7 +5,7 @@ import * as refineCore from "@refinedev/core";
 import {
   CONTAINER_CONTRACT_CONFIRMED,
   TerminalContainersTab,
-} from "@/features/terminals/components/TerminalContainersTab";
+} from "@/components/terminals/TerminalContainersTab";
 import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import type { Container } from "@/types/containers/container.types";
 

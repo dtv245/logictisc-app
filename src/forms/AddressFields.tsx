@@ -10,7 +10,7 @@ import {
   Row,
 } from "antd";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { TerminalSelect } from "@/features/terminals/components/TerminalSelect";
+import { TerminalSelect } from "@/components/terminals/TerminalSelect";
 import {
   loadAddressCatalog,
   normalizeLocationText,
