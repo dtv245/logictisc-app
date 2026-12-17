@@ -1,8 +1,8 @@
 import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
 import {
-  focusFirstFormErrorWithSections,
   ResourceFormFields,
 } from "@/components/resources/ResourceFormFields";
+import { focusFirstFormErrorWithSections } from "@/components/resources/resourceForms";
 import {
   findSectionKeyForField,
   resourceFormDefinitions,

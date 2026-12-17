@@ -17,8 +17,8 @@ import type { ApiError } from "@/types/api.types";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import {
   ResourceFormFields,
-  useResourceFormSections,
 } from "@/components/resources/ResourceFormFields";
+import { useResourceFormSections } from "@/hooks/resources/useResourceFormSections";
 import {
   findSectionKeyForField,
   isEditableResourceName,
