@@ -18,7 +18,7 @@ const render = (ui: ReactNode) => rtlRender(
   </Refine>,
 );
 
-vi.mock("@/features/settlements/api/driverPayPolicy.query", () => ({
+vi.mock("@/api/settlements/driverPayPolicy.query", () => ({
   useDriverPayPolicies: () => mockUseDriverPayPolicies(),
   useDriverPayPolicyMutations: () => mockUseDriverPayPolicyMutations(),
 }));

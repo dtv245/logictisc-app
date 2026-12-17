@@ -5,7 +5,7 @@
  * VALIDATION_REQUIRED→CALCULATED), requireValidation() and requireFinalizedParent().
  */
 import { describe, expect, it } from "vitest";
-import { SETTLEMENT_COMMAND_STATES } from "@/features/settlements/hooks/useSettlementActions";
+import { SETTLEMENT_COMMAND_STATES } from "@/hooks/settlements/useSettlementActions";
 
 describe("SETTLEMENT_COMMAND_STATES matches the backend DriverPayEngine", () => {
   it("allows each command only from the source states the backend accepts", () => {

@@ -29,9 +29,9 @@ import { ForbiddenState, QueryErrorState } from "@/components/ErrorStates";
 import {
   useDriverPayPolicies,
   useDriverPayPolicyMutations,
-} from "@/features/settlements/api/driverPayPolicy.query";
-import { DriverPayPolicyForm } from "@/features/settlements/components/DriverPayPolicyForm";
-import { DriverPayPolicyVersionHistory } from "@/features/settlements/components/DriverPayPolicyVersionHistory";
+} from "@/api/settlements/driverPayPolicy.query";
+import { DriverPayPolicyForm } from "@/components/settlements/DriverPayPolicyForm";
+import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
 import {
   formatPercentDisplay,
   PAY_METHODS,
