@@ -20,7 +20,7 @@ import {
   type NavZone,
   type NavZoneGroup,
   type NavZoneItem,
-} from "@/components/AppSider";
+} from "@/components/navigation/navConfig";
 import { SearchNavIcon } from "@/components/navIcons";
 import type { NavBadgesMap } from "@/hooks/useNavLiveBadges";
 import { routes } from "@/constants/routes";

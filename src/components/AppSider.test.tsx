@@ -6,7 +6,7 @@ import { AppSider } from "@/components/AppSider";
 import {
   NAV_RAIL_SECTIONS,
   NAV_ZONES,
-} from "@/components/AppSider";
+} from "@/components/navigation/navConfig";
 import { canJwtRolesAccess } from "@/providers/access-control-provider/roleMatrix";
 import { type JwtRole } from "@/types/roles/roles.types";
 import { JWT_ROLES } from "@/constants/roles";
