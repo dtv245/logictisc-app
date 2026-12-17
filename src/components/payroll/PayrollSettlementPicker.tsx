@@ -1,6 +1,8 @@
 import { Alert, Button, Table, Tooltip, Typography } from "antd";
 import { useState } from "react";
 import Decimal from "decimal.js";
+import { useTranslation } from "react-i18next";
+import { formatMoney } from "@/formatters/money";
 import { usePayrollSettlements } from "@/hooks/payroll/usePayrollSettlements";
 import { isUuid } from "@/utils/uuid";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
@@ -13,6 +15,7 @@ interface Props {
 }
 
 export function PayrollSettlementPicker({ payPeriodId, currency, value = [], onChange }: Props) {
+  const { i18n } = useTranslation();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const query = usePayrollSettlements(payPeriodId, page, pageSize);
@@ -72,6 +75,16 @@ export function PayrollSettlementPicker({ payPeriodId, currency, value = [], onC
       ]}
       pagination={{ current: page, pageSize, total: query.data?.meta.pagination.total ?? 0, showSizeChanger: true, pageSizeOptions: ["10", "20", "50"], onChange: (next, size) => { setPage(size === pageSize ? next : 1); setPageSize(size); } }}
     />
-    <Typography.Text>Đã chọn {value.length} quyết toán · Tổng: {total.toFixed(2)} {currency.toUpperCase()}</Typography.Text>
+    <Typography.Text>Đã chọn {value.length} quyết toán · Tổng: {formatTotal(total, currency, i18n.language)}</Typography.Text>
   </>;
+}
+
+/** CC-07: hiển thị theo số lẻ của tiền tệ (VND không có ",00"). */
+function formatTotal(total: Decimal, currency: string, locale: string): string {
+  const code = currency.trim().toUpperCase();
+  try {
+    return formatMoney(total, { locale, currency: code, currencyDisplay: "code" });
+  } catch {
+    return `${total.toString()} ${code}`;
+  }
 }
