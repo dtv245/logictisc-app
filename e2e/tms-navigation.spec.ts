@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import path from "node:path";
 
 import { canJwtRolesAccess } from "../src/providers/access-control-provider/roleMatrix";
-import { JWT_ROLES } from "../src/types/roles/roles.types";
+import { JWT_ROLES } from "../src/constants/roles";
 
 const screenshotPath = (file: string) =>
   path.join(process.cwd(), "test-results/screenshots/tms-sider-review", file);
