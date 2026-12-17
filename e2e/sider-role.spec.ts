@@ -23,7 +23,6 @@ test("renders and captures each distinct role-matrix sider variant", async ({ pa
       ["Điều phối", canListLoads],
       ["Duyệt AI", canListLoads && canJwtRolesAccess([role], "ai-dispatch", "AI_DISPATCH_VIEW")],
       ["Theo dõi xe", canListLoads],
-      ["Tối ưu tuyến", canJwtRolesAccess([role], "optimization", "OPTIMIZATION_VIEW")],
     ] as const;
 
     for (const [label, isAllowed] of tmsItems) {

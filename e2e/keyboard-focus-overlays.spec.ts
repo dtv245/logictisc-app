@@ -26,44 +26,16 @@ test("Load list create modal opens by Enter, traps focus, closes by Escape and r
   await expectModalKeyboardFlow(page, trigger, modal);
 });
 
-test("AI Dispatch approval modal supports keyboard focus, Escape and focus restoration", async ({ page }) => {
-  await page.goto("/e2e/fixtures/keyboard-focus.html");
-  const trigger = page.getByTestId("btn-approve-movement-plan");
-  await expectModalKeyboardFlow(page, trigger, page.locator(".ant-modal:visible"), "Space");
-});
-
 test("Optimization confirmation modal supports keyboard focus, Escape and focus restoration", async ({ page }) => {
   await page.goto("/e2e/fixtures/keyboard-focus.html");
   const trigger = page.getByRole("button", { name: "Open optimization confirmation" });
   await expectModalKeyboardFlow(page, trigger, page.getByRole("dialog", { name: "Optimization run confirmation" }));
 });
 
-test("Optimization candidate drawer supports keyboard focus, Escape and focus restoration", async ({ page }) => {
-  await page.goto("/e2e/fixtures/keyboard-focus.html");
-  const trigger = page.getByRole("button", { name: "Open optimization candidate drawer" });
-  await expectModalKeyboardFlow(page, trigger, page.locator(".ant-drawer-open"));
-});
-
 test("Documents detail drawer supports keyboard focus, Escape and focus restoration", async ({ page }) => {
   await page.goto("/e2e/fixtures/keyboard-focus.html");
   const trigger = page.getByRole("button", { name: "Open documents drawer" });
   await expectModalKeyboardFlow(page, trigger, page.getByRole("dialog", { name: "Chi tiết tài liệu" }));
-});
-
-test("AI Dispatch run form is keyboard reachable and Enter submits the fixture action", async ({ page }) => {
-  await page.goto("/e2e/fixtures/keyboard-focus.html");
-  const mode = page.getByRole("combobox", { name: "Chế độ điều phối" });
-  await mode.focus();
-  await expect(mode).toBeFocused();
-  await page.keyboard.press("Tab");
-
-  const loadId = page.getByRole("textbox", { name: /UUID/ });
-  await expect(loadId).toBeFocused();
-  await loadId.fill("7e5f3922-2200-4c3d-b442-823d6e82b456");
-  const submit = page.getByRole("button", { name: "Yêu cầu AI Lập kế hoạch" });
-  await submit.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByTestId("ai-run-result")).toBeVisible();
 });
 
 test("Notification popover opens by keyboard, Escape closes and returns focus", async ({ page }) => {

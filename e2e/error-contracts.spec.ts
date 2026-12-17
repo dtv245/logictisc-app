@@ -19,9 +19,12 @@ for (const mobile of [false,true]) for (const current of ["0","NaN"]) {
     await expect.poll(()=>new URL(page.url()).searchParams.get("current")).toBe("1");
     await expect.poll(()=>new URL(page.url()).searchParams.get("pageSize")).toBe("10");
     expect(requests.length).toBeGreaterThan(0);
-    expect(requests.every(row=>row.page==="1"&&row.pageSize==="10")).toBe(true);
+    // The first fetch uses the sanitized page; later fetches may be the next-page prefetch (usePaginatedTable).
+    expect(requests[0]).toEqual({page:"1",pageSize:"10"});
+    expect(requests.every(row=>/^[1-9]\d*$/.test(row.page??"")&&row.pageSize==="10")).toBe(true);
     await page.getByTitle("Next Page",{exact:true}).click();
-    await expect.poll(()=>requests.some(row=>row.page==="2")).toBe(true);
+    await expect.poll(()=>new URL(page.url()).searchParams.get("current")).toBe("2");
+    await expect.poll(()=>requests.some(row=>row.page==="3")).toBe(true);
     expect(warnings).toEqual([]);
   });
 }

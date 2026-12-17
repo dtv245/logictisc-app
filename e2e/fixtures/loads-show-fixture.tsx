@@ -11,7 +11,7 @@ import axios from "axios";
 import { initializeAppI18n } from "../../src/locales";
 import "@/styles/global.scss";
 import { LoadShow } from "../../src/pages/loads/show";
-import type { Load } from "../../src/types/load.types";
+import type { Load } from "../../src/types/loads/load.types";
 
 // Setup I18n
 const i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" });

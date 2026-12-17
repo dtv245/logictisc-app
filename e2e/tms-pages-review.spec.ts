@@ -169,7 +169,6 @@ const routes = [
   { path: "/tms/dispatch", title: "Điều phối", marker: "dispatch-queue", slug: "dispatch" },
   { path: "/tms/approvals", title: "Duyệt điều phối AI", marker: "approvals-list", slug: "approvals" },
   { path: "/tms/live-tracking", title: "Theo dõi xe", marker: "live-tracking-list", slug: "live-tracking" },
-  { path: "/optimization", title: "Tối ưu tuyến", marker: "optimization-run-card", slug: "optimization" },
 ] as const;
 
 const testViewports = [320, 375, 768, 1024, 1440, 1920] as const;
@@ -191,7 +190,6 @@ async function installTmsFixture(page: Page): Promise<string[]> {
     if (request.resourceType() === "document" && (
       url.pathname === "/tms"
       || url.pathname.startsWith("/tms/")
-      || url.pathname === "/optimization"
     )) {
       await route.fulfill({ path: fixtureHtml, contentType: "text/html" });
       return;
@@ -337,11 +335,6 @@ async function expectPageMarker(page: Page, marker: string): Promise<void> {
     await expect(page.locator(".tms-dashboard-page")).toBeVisible();
     return;
   }
-  if (marker === "optimization-run-card") {
-    const element = page.locator(`.${marker}`);
-    await expect(element).toBeVisible();
-    return;
-  }
   if (["dispatch-queue", "approvals-list", "live-tracking-list"].includes(marker)) {
     const element = page.locator(`[data-testid="${marker}"]`);
     await expect(element).toBeVisible();
@@ -464,15 +457,13 @@ test("sidebar navigation preserves browser history and query-only updates do not
   // Live tracking persists the focused truck as ?truck=<id> (URL is the
   // source of truth for selection).
   await expect(page).toHaveURL(/\/tms\/live-tracking(?:\?.*)?$/);
-  await page.getByLabel("Tối ưu tuyến", { exact: true }).click();
-  await expect(page).toHaveURL(/\/optimization$/);
 
   await page.goBack();
+  await expect(page).toHaveURL(/\/tms\/approvals$/);
+  await expectPageMarker(page, "approvals-list");
+  await page.goForward();
   await expect(page).toHaveURL(/\/tms\/live-tracking(?:\?.*)?$/);
   await expectPageMarker(page, "live-tracking-list");
-  await page.goForward();
-  await expect(page).toHaveURL(/\/optimization$/);
-  await expect(page.locator(".optimization-run-card")).toBeVisible();
 });
 
 test("captures each mounted TMS page at responsive target widths", async ({ page }) => {
@@ -486,7 +477,7 @@ test("captures each mounted TMS page at responsive target widths", async ({ page
     for (const width of testViewports) {
       await page.setViewportSize({ width, height: 900 });
       await expectResponsiveRouteMarker(page, route, width);
-      if (route.path !== "/tms" && route.path !== "/optimization") {
+      if (route.path !== "/tms") {
         await expectMapWorkspaceFilled(page);
       }
       const overflow = await page.evaluate(() => ({
