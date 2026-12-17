@@ -20,6 +20,7 @@ import { formatDateOnly, formatInstant } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { formatMoney } from "@/utils/formatters/money";
 import type { ResourceFormDefinition } from "@/components/resources/resourceForms";
+import { statusOptionKey } from "@/utils/statusMatch";
 
 const { Text } = Typography;
 
@@ -364,7 +365,7 @@ export const ResourceDetailView = ({
     if (key === "status" || key.endsWith("Status")) {
       const statusStr = String(rawValue);
       const tone = statusTone(statusStr);
-      const label = translateOptional(i18n, (key) => t(key), `forms.options.${statusStr.toLowerCase()}`, statusStr);
+      const label = translateOptional(i18n, (key) => t(key), statusOptionKey(statusStr), statusStr);
       items.push({
         key,
         label: getLabel(key),

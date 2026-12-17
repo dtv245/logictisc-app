@@ -24,6 +24,7 @@ import {
   isEditableResourceName,
   resourceFormDefinitions,
 } from "@/components/resources/resourceForms";
+import { statusOptionKey } from "@/utils/statusMatch";
 
 interface ResourceEditModalProps {
   resource: string;
@@ -242,7 +243,7 @@ export const ResourceEditModal = ({ resource, id, visible, onClose }: ResourceEd
       </Typography.Text>
       {status && (
         <StatusTag
-          label={translateOptional(i18n, (key) => t(key), `forms.options.${status.toLowerCase()}`, status)}
+          label={translateOptional(i18n, (key) => t(key), statusOptionKey(status), status)}
           tone={statusTone(status)}
         />
       )}

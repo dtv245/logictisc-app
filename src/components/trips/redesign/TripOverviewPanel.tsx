@@ -36,6 +36,7 @@ import {
 } from "@/utils/trips/tripDisplay";
 import { TripMileageSummary } from "@/components/trips/TripMileageSummary";
 import styles from "./TripShowPage.module.css";
+import { isStatus } from "@/utils/statusMatch";
 
 export interface TripOverviewPanelProps {
   trip: Trip;
@@ -79,7 +80,7 @@ export const TripOverviewPanel = ({
     durationMinutes !== null ? formatTripDuration(durationMinutes, t) : null;
 
   const completedAtInconsistent = Boolean(
-    trip.completedAt && trip.status?.toLowerCase() !== "completed",
+    trip.completedAt && !isStatus(trip.status, "completed"),
   );
 
   const goToTruck = () => {
@@ -128,7 +129,7 @@ export const TripOverviewPanel = ({
     },
   ];
 
-  if (trip.cancelledAt || trip.status?.toUpperCase() === "CANCELLED") {
+  if (trip.cancelledAt || isStatus(trip.status, "CANCELLED")) {
     milestones.push({
       key: "cancelled",
       label: t("trips.detail.milestones.cancelled", {
