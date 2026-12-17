@@ -28,6 +28,7 @@ import type {
   TmsShipmentView,
 } from "@/types/tms-flow/tmsFlow.types";
 import { getTmsOverdue } from "@/utils/tms-flow/overdue";
+import { nextDispatchPageParam, sliceFallbackPage } from "@/utils/tms-flow/dispatchBoardPaging";
 import { sortTmsQueue, toTmsRiskShipment, toTmsShipment } from "@/utils/tms-flow/status";
 
 const REFRESH_MS = 30_000;
@@ -46,6 +47,33 @@ const rememberUnavailableDispatchEndpoint = (
   queryClient.setQueryDefaults(queryKey, { cacheTime: Infinity, staleTime: Infinity });
   queryClient.setQueryData(queryKey, true);
 };
+
+/** Dispatch board pages hold 1–50 loads (default 20). */
+const dispatchBoardPageSize = (requested: number | undefined) =>
+  Math.max(1, Math.min(50, Math.trunc(requested ?? DISPATCH_BOARD_PAGE_SIZE)));
+
+/** Shared polling of the TMS infinite queries: refetch on mount, focus and every interval. */
+const dispatchBoardPolling = (enabled: boolean | undefined, refreshIntervalMs: number) => ({
+  enabled: enabled ?? true,
+  staleTime: refreshIntervalMs,
+  refetchOnMount: "always" as const,
+  refetchInterval: refreshIntervalMs,
+  refetchIntervalInBackground: false,
+  refetchOnWindowFocus: "always" as const,
+  retry: false,
+});
+
+/** All loads of the tenant, cached once for both fallback lists (risk, unassigned). */
+const fetchFallbackLoads = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  tenantKey: string | undefined,
+  staleTime: number,
+) =>
+  queryClient.fetchQuery({
+    queryKey: ["tms", tenantKey ?? "anonymous", "loads", "fallback-all"],
+    queryFn: fetchAllLoads,
+    staleTime,
+  });
 
 const deriveClientFallbackRiskReasons = (
   load: LoadResponse,
@@ -105,34 +133,16 @@ export function useInfiniteTmsLoads(options: TmsInfiniteQueryOptions = {}) {
         shipments: page.items.map((load) => toTmsShipment(load, generatedAt)),
       };
     },
-    getNextPageParam: (lastPage, allPages) => {
-      const current = lastPage.page.currentPage || allPages.length;
-      if (lastPage.page.items.length < pageSize) return undefined;
-      if (lastPage.page.totalPages > 0) {
-        return current < lastPage.page.totalPages ? current + 1 : undefined;
-      }
-      if (lastPage.page.totalItems > current * pageSize) {
-        return current + 1;
-      }
-      return undefined;
-    },
-    enabled: options.enabled ?? true,
-    staleTime: refreshIntervalMs,
-    refetchOnMount: "always",
-    refetchInterval: refreshIntervalMs,
-    refetchIntervalInBackground: false,
-    refetchOnWindowFocus: "always",
-    retry: false,
+    getNextPageParam: (lastPage, allPages) =>
+      nextDispatchPageParam(lastPage.page, allPages.length, pageSize),
+    ...dispatchBoardPolling(options.enabled, refreshIntervalMs),
   });
 }
 
 export function useInfiniteTmsRiskLoads(options: TmsInfiniteQueryOptions = {}) {
   const { tenant } = useCurrentTenant();
   const queryClient = useQueryClient();
-  const pageSize = Math.max(
-    1,
-    Math.min(50, Math.trunc(options.pageSize ?? DISPATCH_BOARD_PAGE_SIZE)),
-  );
+  const pageSize = dispatchBoardPageSize(options.pageSize);
   const refreshIntervalMs = options.refreshIntervalMs ?? REFRESH_MS;
   return useInfiniteQuery<TmsLoadsPageSnapshot>({
     queryKey: tmsKeys.infiniteRiskLoads(tenant?.tenantKey, pageSize),
@@ -167,11 +177,7 @@ export function useInfiniteTmsRiskLoads(options: TmsInfiniteQueryOptions = {}) {
           countSource: "server",
         };
       }
-      const collection = await queryClient.fetchQuery({
-        queryKey: ["tms", tenant?.tenantKey ?? "anonymous", "loads", "fallback-all"],
-        queryFn: fetchAllLoads,
-        staleTime: refreshIntervalMs,
-      });
+      const collection = await fetchFallbackLoads(queryClient, tenant?.tenantKey, refreshIntervalMs);
       const generatedAt = Date.now();
       const allRiskShipments = sortTmsQueue(
         collection.items
@@ -187,42 +193,16 @@ export function useInfiniteTmsRiskLoads(options: TmsInfiniteQueryOptions = {}) {
                 (shipment.riskReasons?.length ?? 0) > 0),
           ),
       );
-      const start = (pageNumber - 1) * pageSize;
-      const slice = allRiskShipments.slice(start, start + pageSize);
-      const totalItems = allRiskShipments.length;
-      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
       return {
-        page: {
-          items: slice.map((item) => item.raw),
-          totalItems,
-          totalPages,
-          currentPage: pageNumber,
-          pageSize,
-        },
+        ...sliceFallbackPage(allRiskShipments, pageNumber, pageSize),
         generatedAt,
-        shipments: slice,
         countIsLowerBound: collection.truncated,
         countSource: "client-fallback",
       };
     },
-    getNextPageParam: (lastPage, allPages) => {
-      const current = lastPage.page.currentPage || allPages.length;
-      if (lastPage.page.items.length < pageSize) return undefined;
-      if (lastPage.page.totalPages > 0) {
-        return current < lastPage.page.totalPages ? current + 1 : undefined;
-      }
-      if (lastPage.page.totalItems > current * pageSize) {
-        return current + 1;
-      }
-      return undefined;
-    },
-    enabled: options.enabled ?? true,
-    staleTime: refreshIntervalMs,
-    refetchOnMount: "always",
-    refetchInterval: refreshIntervalMs,
-    refetchIntervalInBackground: false,
-    refetchOnWindowFocus: "always",
-    retry: false,
+    getNextPageParam: (lastPage, allPages) =>
+      nextDispatchPageParam(lastPage.page, allPages.length, pageSize),
+    ...dispatchBoardPolling(options.enabled, refreshIntervalMs),
   });
 }
 
@@ -231,10 +211,7 @@ export function useInfiniteTmsUnassignedLoads(
 ) {
   const { tenant } = useCurrentTenant();
   const queryClient = useQueryClient();
-  const pageSize = Math.max(
-    1,
-    Math.min(50, Math.trunc(options.pageSize ?? DISPATCH_BOARD_PAGE_SIZE)),
-  );
+  const pageSize = dispatchBoardPageSize(options.pageSize);
   const refreshIntervalMs = options.refreshIntervalMs ?? REFRESH_MS;
   return useInfiniteQuery<TmsLoadsPageSnapshot>({
     queryKey: tmsKeys.infiniteUnassignedLoads(tenant?.tenantKey, pageSize),
@@ -262,11 +239,7 @@ export function useInfiniteTmsUnassignedLoads(
           countSource: "server",
         };
       }
-      const collection = await queryClient.fetchQuery({
-        queryKey: ["tms", tenant?.tenantKey ?? "anonymous", "loads", "fallback-all"],
-        queryFn: fetchAllLoads,
-        staleTime: refreshIntervalMs,
-      });
+      const collection = await fetchFallbackLoads(queryClient, tenant?.tenantKey, refreshIntervalMs);
       const generatedAt = Date.now();
       const allUnassignedShipments = sortTmsQueue(
         collection.items
@@ -278,42 +251,16 @@ export function useInfiniteTmsUnassignedLoads(
               shipment.status !== "delivered",
           ),
       );
-      const start = (pageNumber - 1) * pageSize;
-      const slice = allUnassignedShipments.slice(start, start + pageSize);
-      const totalItems = allUnassignedShipments.length;
-      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
       return {
-        page: {
-          items: slice.map((item) => item.raw),
-          totalItems,
-          totalPages,
-          currentPage: pageNumber,
-          pageSize,
-        },
+        ...sliceFallbackPage(allUnassignedShipments, pageNumber, pageSize),
         generatedAt,
-        shipments: slice,
         countIsLowerBound: collection.truncated,
         countSource: "client-fallback",
       };
     },
-    getNextPageParam: (lastPage, allPages) => {
-      const current = lastPage.page.currentPage || allPages.length;
-      if (lastPage.page.items.length < pageSize) return undefined;
-      if (lastPage.page.totalPages > 0) {
-        return current < lastPage.page.totalPages ? current + 1 : undefined;
-      }
-      if (lastPage.page.totalItems > current * pageSize) {
-        return current + 1;
-      }
-      return undefined;
-    },
-    enabled: options.enabled ?? true,
-    staleTime: refreshIntervalMs,
-    refetchOnMount: "always",
-    refetchInterval: refreshIntervalMs,
-    refetchIntervalInBackground: false,
-    refetchOnWindowFocus: "always",
-    retry: false,
+    getNextPageParam: (lastPage, allPages) =>
+      nextDispatchPageParam(lastPage.page, allPages.length, pageSize),
+    ...dispatchBoardPolling(options.enabled, refreshIntervalMs),
   });
 }
 
