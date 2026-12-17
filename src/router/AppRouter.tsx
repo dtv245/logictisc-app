@@ -15,8 +15,8 @@ import {
 } from "react-router-dom";
 
 import { routes } from "@/constants/routes";
-import type { ReadyBootstrapState } from "@/pages/diagnostics";
-import { DiagnosticsPage } from "@/pages/diagnostics";
+import { type ReadyBootstrapState } from "@/pages/diagnostics/DiagnosticsPage";
+import { DiagnosticsPage } from "@/pages/diagnostics/DiagnosticsPage";
 import {
   appResourcePageRoutes,
   type ResourcePageRoute,

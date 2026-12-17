@@ -16,17 +16,14 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { CustomerLandingPage } from "@/pages/customer/CustomerLandingPage";
 
 import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
-import {
-  AppBootstrap,
-  type AppBootstrapProps,
-} from "@/config";
+import { AppBootstrap, type AppBootstrapProps } from "@/config/AppBootstrap";
 import { resolveLarkLoginUrl } from "@/config/apiBaseUrl";
 import {
   createFoundationResources,
   foundationApiResources,
   foundationResourcePageRoutes,
 } from "@/pages/resourceRegistry";
-import type { ReadyBootstrapState } from "@/pages/diagnostics";
+import { type ReadyBootstrapState } from "@/pages/diagnostics/DiagnosticsPage";
 import { AppRouter } from "@/router/AppRouter";
 import { createApiClient } from "@/providers/data-provider/apiClient";
 import { createAccessControlProvider } from "@/providers/access-control-provider";

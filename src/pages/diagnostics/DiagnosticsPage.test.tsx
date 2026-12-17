@@ -5,7 +5,7 @@
 import {
   initializeAppI18n,
 } from "@/locales";
-import type { RuntimeConfig } from "@/config";
+import { type RuntimeConfig } from "@/config/types";
 import { App as AntdApp, ConfigProvider } from "antd";
 import {
   render,

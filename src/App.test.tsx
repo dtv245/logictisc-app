@@ -2,10 +2,8 @@
  * Verifies the application provider composition with the real bootstrap gate.
  */
 
-import type {
-  HealthProbeResult,
-  RuntimeConfig,
-} from "@/config";
+import { type HealthProbeResult } from "@/config/healthProbe";
+import { type RuntimeConfig } from "@/config/types";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 

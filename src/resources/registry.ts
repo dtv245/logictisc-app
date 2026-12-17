@@ -6,44 +6,32 @@ import type { IResourceItem } from "@refinedev/core";
 import type { ComponentType } from "react";
 
 import { routes } from "@/constants/routes";
-import {
-  AccidentCreate,
-  AccidentEdit,
-  AccidentList,
-  accidentsResource,
-  AccidentShow,
-} from "@/pages/accidents";
-import {
-  ContainerCreate,
-  ContainerEdit,
-  ContainerList,
-  containersResource,
-  ContainerShow,
-} from "@/pages/containers";
-import {
-  CustomerCreate,
-  CustomerEdit,
-  CustomerList,
-  customersResource,
-  CustomerShow,
-} from "@/pages/customers";
-import {
-  DocumentCreate,
-  DocumentEdit,
-  DocumentList,
-  documentsResource,
-  DocumentShow,
-} from "@/pages/documents";
-import {
-  DvirCreate,
-  DvirEdit,
-  DvirList,
-  dvirResource,
-  DvirShow,
-} from "@/pages/dvir";
-import {
-  employeesResource,
-} from "@/pages/employees";
+import { AccidentCreate } from "@/pages/accidents/create";
+import { AccidentEdit } from "@/pages/accidents/edit";
+import { AccidentList } from "@/pages/accidents/list";
+import { accidentsResource } from "@/resources/accidents.resource";
+import { AccidentShow } from "@/pages/accidents/show";
+import { ContainerCreate } from "@/pages/containers/create";
+import { ContainerEdit } from "@/pages/containers/edit";
+import { ContainerList } from "@/pages/containers/list";
+import { containersResource } from "@/resources/containers.resource";
+import { ContainerShow } from "@/pages/containers/show";
+import { CustomerCreate } from "@/pages/customers/create";
+import { CustomerEdit } from "@/pages/customers/edit";
+import { CustomerList } from "@/pages/customers/list";
+import { customersResource } from "@/resources/customers.resource";
+import { CustomerShow } from "@/pages/customers/show";
+import { DocumentCreate } from "@/pages/documents/create";
+import { DocumentEdit } from "@/pages/documents/edit";
+import { DocumentList } from "@/pages/documents/list";
+import { documentsResource } from "@/resources/documents.resource";
+import { DocumentShow } from "@/pages/documents/show";
+import { DvirCreate } from "@/pages/dvir/create";
+import { DvirEdit } from "@/pages/dvir/edit";
+import { DvirList } from "@/pages/dvir/list";
+import { dvirResource } from "@/resources/dvir.resource";
+import { DvirShow } from "@/pages/dvir/show";
+import { employeesResource } from "@/resources/employees.resource";
 import DriverCreate from "@/pages/drivers/create";
 import DriverEdit from "@/pages/drivers/edit";
 import { DriverDirectoryPage } from "@/pages/drivers/DriverDirectoryPage";
@@ -52,83 +40,61 @@ import { DriverPayrollProfilePage } from "@/pages/drivers/DriverProfilePage";
 import { DriverDetailPage } from "@/pages/drivers/DriverDetailPage";
 import { DriverAttendancePage } from "@/pages/drivers/DriverAttendancePage";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
-import {
-  HosEldCreate,
-  HosEldEdit,
-  HosEldList,
-  hosEldResource,
-  HosEldShow,
-} from "@/pages/hos-eld";
-import {
-  InvoiceCreate,
-  InvoiceEdit,
-  InvoiceList,
-  invoicesResource,
-  InvoiceShow,
-} from "@/pages/invoices";
-import {
-  LoadBoardCreate,
-  LoadBoardEdit,
-  LoadBoardList,
-  loadBoardResource,
-  LoadBoardShow,
-} from "@/pages/load-board";
-import {
-  LoadCreate,
-  LoadEdit,
-  LoadList,
-  loadsResource,
-  LoadShow,
-} from "@/pages/loads";
-import {
-  MaintenanceCreate,
-  MaintenanceEdit,
-  MaintenanceList,
-  maintenanceResource,
-  MaintenanceShow,
-} from "@/pages/maintenance";
-import {
-  NotificationCreate,
-  NotificationEdit,
-  NotificationList,
-  notificationsResource,
-  NotificationShow,
-} from "@/pages/notifications";
-import {
-  PaymentCreate,
-  PaymentEdit,
-  PaymentList,
-  paymentsResource,
-  PaymentShow,
-} from "@/pages/payments";
-import {
-  ProductCreate,
-  ProductEdit,
-  ProductList,
-  productsResource,
-  ProductShow,
-} from "@/pages/products";
-import {
-  TerminalCreate,
-  TerminalEdit,
-  TerminalList,
-  terminalsResource,
-  TerminalShow,
-} from "@/pages/terminals";
-import {
-  TripCreate,
-  TripEdit,
-  TripList,
-  tripsResource,
-  TripShow,
-} from "@/pages/trips";
-import {
-  TruckCreate,
-  TruckEdit,
-  TruckList,
-  trucksResource,
-  TruckShow,
-} from "@/pages/trucks";
+import { HosEldCreate } from "@/pages/hos-eld/create";
+import { HosEldEdit } from "@/pages/hos-eld/edit";
+import { HosEldList } from "@/pages/hos-eld/list";
+import { hosEldResource } from "@/resources/hos-eld.resource";
+import { HosEldShow } from "@/pages/hos-eld/show";
+import { InvoiceCreate } from "@/pages/invoices/create";
+import { InvoiceEdit } from "@/pages/invoices/edit";
+import { InvoiceList } from "@/pages/invoices/list";
+import { invoicesResource } from "@/resources/invoices.resource";
+import { InvoiceShow } from "@/pages/invoices/show";
+import { LoadBoardCreate } from "@/pages/load-board/create";
+import { LoadBoardEdit } from "@/pages/load-board/edit";
+import { LoadBoardList } from "@/pages/load-board/list";
+import { loadBoardResource } from "@/resources/load-board.resource";
+import { LoadBoardShow } from "@/pages/load-board/show";
+import { LoadCreate } from "@/pages/loads/create";
+import { LoadEdit } from "@/pages/loads/edit";
+import { LoadList } from "@/pages/loads/list";
+import { loadsResource } from "@/resources/loads.resource";
+import { LoadShow } from "@/pages/loads/show";
+import { MaintenanceCreate } from "@/pages/maintenance/create";
+import { MaintenanceEdit } from "@/pages/maintenance/edit";
+import { MaintenanceList } from "@/pages/maintenance/list";
+import { maintenanceResource } from "@/resources/maintenance.resource";
+import { MaintenanceShow } from "@/pages/maintenance/show";
+import { NotificationCreate } from "@/pages/notifications/create";
+import { NotificationEdit } from "@/pages/notifications/edit";
+import { NotificationList } from "@/pages/notifications/list";
+import { notificationsResource } from "@/resources/notifications.resource";
+import { NotificationShow } from "@/pages/notifications/show";
+import { PaymentCreate } from "@/pages/payments/create";
+import { PaymentEdit } from "@/pages/payments/edit";
+import { PaymentList } from "@/pages/payments/list";
+import { paymentsResource } from "@/resources/payments.resource";
+import { PaymentShow } from "@/pages/payments/show";
+import { ProductCreate } from "@/pages/products/create";
+import { ProductEdit } from "@/pages/products/edit";
+import { ProductList } from "@/pages/products/list";
+import { productsResource } from "@/resources/products.resource";
+import { ProductShow } from "@/pages/products/show";
+import { TerminalCreate } from "@/pages/terminals/create";
+import { TerminalEdit } from "@/pages/terminals/edit";
+import { TerminalList } from "@/pages/terminals/list";
+import { terminalsResource } from "@/resources/terminals.resource";
+import { TerminalShow } from "@/pages/terminals/show";
+import { TripCreate } from "@/pages/trips/create";
+import { TripEdit } from "@/pages/trips/edit";
+import { TripList } from "@/pages/trips/list";
+import { tripsResource } from "@/resources/trips.resource";
+import { TripShow } from "@/pages/trips/show";
+import { TruckCreate } from "@/pages/trucks/create";
+import { TruckEdit } from "@/pages/trucks/edit";
+import { TruckList } from "@/pages/trucks/list";
+import { trucksResource } from "@/resources/trucks.resource";
+import { TruckShow } from "@/pages/trucks/show";
 import { driversResource } from "@/resources/drivers.resource";
 
 interface CrudPageRoutes {
@@ -263,8 +229,6 @@ export const appResourcePageRoutes: ResourcePageRoute[] = [
   }),
 ];
 
-export {
-  DriverPayPolicyList,
-  DriverPayPolicyShow,
-  SettlementList,
-} from "@/pages/settlements";
+export { DriverPayPolicyList } from "@/pages/settlements/DriverPayPolicyList";
+export { DriverPayPolicyShow } from "@/pages/settlements/DriverPayPolicyShow";
+export { SettlementList } from "@/pages/settlements/SettlementList";
