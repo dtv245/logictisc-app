@@ -47,40 +47,14 @@ export const aiEndpoints = {
   overview: "/api/ai/loads/overview",
 };
 
+/**
+ * BIZ-06: only the session manager's active token is sent. Older code scanned
+ * sessionStorage/localStorage for Lark and OIDC sessions, which could send a stale
+ * token or one from another tenant after logout.
+ */
 export function getAuthHeaders(): Record<string, string> {
   const active = getActiveAccessToken();
-  if (active) {
-    return { Authorization: `Bearer ${active}` };
-  }
-
-  if (typeof window === "undefined") return {};
-  try {
-    const storages = [window.sessionStorage, window.localStorage].filter(Boolean);
-    for (const storage of storages) {
-      const lark = storage.getItem("logistics_lark_session");
-      if (lark) {
-        const parsed = JSON.parse(lark);
-        if (parsed?.accessToken) {
-          return { Authorization: `Bearer ${parsed.accessToken}` };
-        }
-      }
-      for (let i = 0; i < storage.length; i++) {
-        const k = storage.key(i);
-        if (k && k.startsWith("oidc.user:")) {
-          const raw = storage.getItem(k);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed?.access_token) {
-              return { Authorization: `Bearer ${parsed.access_token}` };
-            }
-          }
-        }
-      }
-    }
-  } catch {
-    // ignore
-  }
-  return {};
+  return active ? { Authorization: `Bearer ${active}` } : {};
 }
 
 export const aiQueryKeys = {
