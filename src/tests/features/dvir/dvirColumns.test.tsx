@@ -14,7 +14,7 @@ import {
   dvirColumns,
   dvirResultMap,
   dvirStatusMap,
-} from "@/features/dvir/components/columns";
+} from "@/components/dvir/columns";
 import type { DvirReport } from "@/types/dvir/dvir.types";
 import { defaultStatusStyles } from "@/components/StatusTag";
 
