@@ -7,7 +7,7 @@ import { createLogisticsDataProvider } from "@/providers/data-provider";
 import { foundationApiResources } from "@/pages/resourceRegistry";
 import { RAW_RESPONSE_META } from "@/types/apiClient.types";
 import { createCommandIntent } from "@/utils/commandIntent";
-import { createPaymentCommands, createPaymentPayload, paymentMetadata, type PaymentCreateValues } from "@/features/payments/api/paymentCommands";
+import { createPaymentCommands, createPaymentPayload, paymentMetadata, type PaymentCreateValues } from "@/api/payments/paymentCommands";
 import { createInvoiceCommand, createPrimaryInvoice, createRatingAcceptance, freezeRatingAcceptance } from "@/api/invoices/billingCommands";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { ApiHttpError } from "@/utils/httpError";

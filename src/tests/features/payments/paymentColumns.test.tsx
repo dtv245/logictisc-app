@@ -14,7 +14,7 @@ import {
   paymentColumns,
   formatPaymentAmount,
   paymentStatusMap,
-} from "@/features/payments/components/columns";
+} from "@/components/payments/columns";
 import type { Payment } from "@/types/payments/payments.types";
 
 const queryClient = new QueryClient({

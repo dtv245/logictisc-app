@@ -1,3 +1,3 @@
 /** Dedicated pending Payment command route. */
-import { PaymentCommandForm } from "@/features/payments/components/PaymentCommandForm";
+import { PaymentCommandForm } from "@/components/payments/PaymentCommandForm";
 export const PaymentCreate = () => <PaymentCommandForm action="create" />;
