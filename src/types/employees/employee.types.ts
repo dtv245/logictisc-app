@@ -9,19 +9,19 @@ import type {
 import type { Document } from "@/types/documents/document.types";
 import type { Invoice } from "@/types/invoices/invoice.types";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type SalaryType = string;
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type EmployeeStatus = string;
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type DriverLicenseClass = "A" | "B" | "C";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type DriverLicenseStatus = "active" | "expired" | "suspended" | "revoked";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type TimeEntryType = "regular" | "overtime" | "break" | "leave";
 
 /** Nhân viên thuộc tenant, bao gồm tài xế và điều phối viên. */

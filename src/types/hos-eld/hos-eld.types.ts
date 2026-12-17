@@ -6,7 +6,7 @@ import type { DatabaseInterval, GeoLocation } from "@/types/common.types";
 import type { Employee } from "@/types/employees/employee.types";
 import type { Truck } from "@/types/trucks/truck.types";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type EldProviderType =
   | "samsara"
   | "motive"
@@ -14,7 +14,7 @@ export type EldProviderType =
   | "keeptruckin"
   | "other";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type DutyStatus =
   | "off_duty"
   | "sleeper_berth"
@@ -22,14 +22,14 @@ export type DutyStatus =
   | "on_duty"
   | "on_duty_not_driving";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type HosViolationType =
   | "driving_limit"
   | "on_duty_limit"
   | "rest_break"
   | "cycle_limit";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type DriverBehaviorEventType =
   | "harsh_acceleration"
   | "harsh_braking"
@@ -137,7 +137,7 @@ export interface DriverBehaviorEvent {
   gForce?: number | null;
   durationSeconds?: number | null;
   externalEventId?: string | null;
-  rawEventDataJson?: unknown | null; // TODO: định nghĩa shape cụ thể khi biết rõ payload.
+  rawEventDataJson?: unknown | null; // Payload thô của nhà cung cấp, backend lưu nguyên JSON; frontend không đọc vào trong.
   isReviewed: boolean;
   reviewedById?: string | null;
   reviewedAt?: string | null;

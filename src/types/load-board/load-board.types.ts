@@ -12,21 +12,21 @@ import type {
 import type { Load } from "@/types/loads/load.types";
 import type { Truck } from "@/types/trucks/truck.types";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type LoadBoardProviderType =
   | "dat"
   | "truckstop"
   | "123loadboard"
   | "other";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type LoadBoardListingStatus =
   | "available"
   | "booked"
   | "expired"
   | "cancelled";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type PostedTruckStatus =
   | "draft"
   | "posted"
@@ -34,7 +34,7 @@ export type PostedTruckStatus =
   | "expired"
   | "cancelled";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type LoadBoardEquipmentType =
   | "dry_van"
   | "flatbed"
@@ -82,7 +82,7 @@ export interface LoadBoardListing extends AuditableEntity {
   bookedAt?: string | null;
   loadId?: string | null;
   notes?: string | null;
-  rawJson?: unknown | null; // TODO: định nghĩa shape cụ thể khi biết rõ payload.
+  rawJson?: unknown | null; // Payload thô của nhà cung cấp, backend lưu nguyên JSON; frontend không đọc vào trong.
   expiresAt: string;
   destinationAddress: Address;
   destinationLocation: GeoLocation;

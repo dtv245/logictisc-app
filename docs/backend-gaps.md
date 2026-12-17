@@ -248,3 +248,8 @@ Fresh localhost:8080 OpenAPI (137 paths; SHA256 `9891294e84db060eb30c598fa8b0fbf
 - BE-030: current MessageController/MessageService/ConversationService and SecurityConfig still provide no authenticated principal membership binding for caller employeeId/senderId/conversationId. REST presence does not resolve authorization; no private-account exploit request was made.
 
 BE-029 remains RESOLVED for accepted reconciliation/preview/Optimization/Fleet. No completed task was downgraded, no blocked task completed/deferred, no production source changed. Frontend source/tests/package and backend source/config hashes match the pre-recheck snapshot; backend read only. Final frontend gates: typecheck PASS; lint PASS; full 115 files / 633 tests PASS; build PASS; git diff --check PASS; authenticated E2E NOT RUN (BE-021/test environment).
+
+## Truck actions — 2026-12-17
+
+- BE-TRUCK-01: inspection history cannot be filtered by `truckId`, so the truck list's "Lịch sử đăng kiểm" action only shows a notice (`src/pages/trucks/list.tsx`).
+- BE-TRUCK-02: no endpoint changes a truck's status, so "Vô hiệu hóa xe" only shows a notice after confirmation (`src/pages/trucks/list.tsx`).

@@ -5,7 +5,7 @@
 import type { AuditableEntity, GeoLocation } from "@/types/common.types";
 import type { Load } from "@/types/loads/load.types";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type DocumentOwnerType =
   | "employee"
   | "load"
@@ -14,7 +14,7 @@ export type DocumentOwnerType =
   | "dvir"
   | "maintenance";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type DocumentType =
   | "BILL_OF_LADING"
   | "bill_of_lading"
@@ -26,7 +26,7 @@ export type DocumentType =
   | "signature"
   | "other";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type DocumentStatus = "active" | "archived" | "deleted";
 
 /** Tệp tài liệu được gắn với một hoặc nhiều nghiệp vụ. */
