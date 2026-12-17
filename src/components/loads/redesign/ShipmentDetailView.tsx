@@ -1,11 +1,11 @@
 import React from "react";
 import "./ShipmentDetail.scss";
 import type { Load } from "@/types/loads/load.types";
-import { ShipmentHeroCard } from "@/features/loads/components/redesign/ShipmentHeroCard";
-import { ShipmentLoadPlanCard } from "@/features/loads/components/redesign/ShipmentLoadPlanCard";
-import { ShipmentDocumentsCard } from "@/features/loads/components/redesign/ShipmentDocumentsCard";
-import { ShipmentAgentCard } from "@/features/loads/components/redesign/ShipmentAgentCard";
-import { ShipmentTimelineCard } from "@/features/loads/components/redesign/ShipmentTimelineCard";
+import { ShipmentHeroCard } from "@/components/loads/redesign/ShipmentHeroCard";
+import { ShipmentLoadPlanCard } from "@/components/loads/redesign/ShipmentLoadPlanCard";
+import { ShipmentDocumentsCard } from "@/components/loads/redesign/ShipmentDocumentsCard";
+import { ShipmentAgentCard } from "@/components/loads/redesign/ShipmentAgentCard";
+import { ShipmentTimelineCard } from "@/components/loads/redesign/ShipmentTimelineCard";
 
 export interface ShipmentDetailViewProps {
   load: Load;

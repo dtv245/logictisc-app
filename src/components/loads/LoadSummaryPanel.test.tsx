@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Form, InputNumber } from "antd";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { LoadSummaryPanel } from "@/features/loads/components/LoadSummaryPanel";
+import { LoadSummaryPanel } from "@/components/loads/LoadSummaryPanel";
 
 const routeEstimate = vi.hoisted(() => ({
   current: { estimate: null as null | { distanceMiles: number; durationMinutes: number }, isLoading: false, isError: false },

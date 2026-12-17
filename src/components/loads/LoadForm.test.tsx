@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Form, type FormInstance } from "antd";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { LoadForm } from "@/features/loads/components/LoadForm";
+import { LoadForm } from "@/components/loads/LoadForm";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false } },

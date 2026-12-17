@@ -24,9 +24,9 @@ import { EntityPicker } from "@/components/EntityPicker";
 import { AddressCoordinateAutofill } from "@/components/loads/AddressCoordinateAutofill";
 import { LoadRoutePricingPanel } from "@/components/loads/LoadRoutePricingPanel";
 import { CustomerQuickCreateLink } from "@/components/customers/CustomerQuickCreateLink";
-import { CustomerRouteSuggestion } from "@/features/loads/components/CustomerRouteSuggestion";
-import { LoadSummaryPanel } from "@/features/loads/components/LoadSummaryPanel";
-import { TerminalAddressAutofill } from "@/features/loads/components/TerminalAddressAutofill";
+import { CustomerRouteSuggestion } from "@/components/loads/CustomerRouteSuggestion";
+import { LoadSummaryPanel } from "@/components/loads/LoadSummaryPanel";
+import { TerminalAddressAutofill } from "@/components/loads/TerminalAddressAutofill";
 import { TerminalSelect } from "@/features/terminals/components/TerminalSelect";
 import {
   formatEstimatedDistance,

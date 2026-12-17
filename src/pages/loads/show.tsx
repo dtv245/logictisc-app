@@ -6,15 +6,15 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
-import { LoadDocumentsPanel } from "@/features/loads/components/LoadDocumentsPanel";
-import { LoadExceptionsPanel } from "@/features/loads/components/LoadExceptionsPanel";
-import { LoadFinancialPanel } from "@/features/loads/components/LoadFinancialPanel";
-import { ShipmentDetailView } from "@/features/loads/components/redesign/ShipmentDetailView";
-import { LoadTimelinePanel } from "@/features/loads/components/LoadTimelinePanel";
-import { LoadTripPanel } from "@/features/loads/components/LoadTripPanel";
+import { LoadDocumentsPanel } from "@/components/loads/LoadDocumentsPanel";
+import { LoadExceptionsPanel } from "@/components/loads/LoadExceptionsPanel";
+import { LoadFinancialPanel } from "@/components/loads/LoadFinancialPanel";
+import { ShipmentDetailView } from "@/components/loads/redesign/ShipmentDetailView";
+import { LoadTimelinePanel } from "@/components/loads/LoadTimelinePanel";
+import { LoadTripPanel } from "@/components/loads/LoadTripPanel";
 import { LoadAiPanel } from "@/components/ai/LoadAiPanel";
 import { useAiFeatures } from "@/hooks/ai/useAiFeatures";
-import { ShipmentHeader } from "@/features/loads/components/redesign/ShipmentHeader";
+import { ShipmentHeader } from "@/components/loads/redesign/ShipmentHeader";
 import type { ApiError } from "@/types/api.types";
 import type { Load } from "@/types/loads/load.types";
 

@@ -56,13 +56,13 @@ vi.mock("@refinedev/antd", () => ({
   TextField: ({ value }: { value: unknown }) => <span>{String(value)}</span>,
 }));
 
-vi.mock("@/features/loads/components/LoadTimelinePanel", () => ({
+vi.mock("@/components/loads/LoadTimelinePanel", () => ({
   LoadTimelinePanel: ({ loadId }: { loadId: string }) => (
     <div data-testid="mock-timeline-panel">Timeline for {loadId}</div>
   ),
 }));
 
-vi.mock("@/features/loads/components/LoadFinancialPanel", () => ({
+vi.mock("@/components/loads/LoadFinancialPanel", () => ({
   LoadFinancialPanel: ({ loadId }: { loadId: string }) => (
     <div data-testid="mock-financial-panel">Financial for {loadId}</div>
   ),

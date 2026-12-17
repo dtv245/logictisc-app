@@ -3,7 +3,7 @@ import { CreateButton } from "@refinedev/antd";
 import { ResourceListPage } from "@/components/ResourceListPage";
 import { LoadCreateModal } from "@/components/loads/LoadCreateModal";
 import type { Load } from "@/types/loads/load.types";
-import { loadColumns } from "@/features/loads/components/columns";
+import { loadColumns } from "@/components/loads/columns";
 
 export const LoadList = () => (
   <ResourceListPage<Load>
