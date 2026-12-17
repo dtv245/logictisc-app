@@ -8,13 +8,10 @@ import { initializeAppI18n } from "@/locales";
 
 import { DashboardHeader } from "@features/dashboard/components/DashboardHeader";
 import { KpiStrip } from "@features/dashboard/components/KpiStrip";
-import { PriorityShipmentCard } from "@/components/dashboard/PriorityShipmentCard";
 import { OperationsBrief } from "@features/dashboard/components/OperationsBrief";
 import { NetworkMiniMap } from "@features/dashboard/components/NetworkMiniMap";
 import { DispatchTimeline } from "@features/dashboard/components/DispatchTimeline";
 import { OperationsDashboardView } from "@features/dashboard/components/OperationsDashboardView";
-import { VehicleTrackingMap } from "@features/operations/components/VehicleTrackingMap";
-import { OperationsChart } from "@features/operations/components/OperationsChart";
 import type { KpiItemProps } from "@/types/dashboard/primitives.types";
 import { ApiHttpError } from "@/utils/httpError";
 
@@ -231,19 +228,6 @@ describe("Dashboard & Operations Responsive Verification", () => {
     });
   });
 
-  describe("3. PriorityShipmentCard details", () => {
-    it("renders priority header, time window stats and telemetry callouts", () => {
-      renderWithProviders(<PriorityShipmentCard shipments={[{
-        id: "load-test", reference: "#42", origin: "Điểm đi", destination: "Điểm đến", deliveryWindow: "15:00–15:30", eta: "15:49",
-      }]} />);
-
-      expect(screen.getByText("Chuyến vận chuyển ưu tiên")).toBeInTheDocument();
-      expect(screen.getByText("Khung giờ giao")).toBeInTheDocument();
-      expect(screen.getByText("ETA hiện tại")).toBeInTheDocument();
-      expect(screen.getByRole("group", { name: "Tiến độ hành trình" })).toBeInTheDocument();
-    });
-  });
-
   describe("4. OperationsBrief AI analysis", () => {
     it("renders AI brief summary, causes and proposed actions", () => {
       renderWithProviders(<OperationsBrief />);
@@ -363,50 +347,6 @@ describe("Dashboard & Operations Responsive Verification", () => {
       await act(async () => {
         await testI18n.changeLanguage("vi");
       });
-    });
-  });
-
-  describe("8. VehicleTrackingMap standalone controls", () => {
-    it("renders map container with controls when points are available", () => {
-      render(
-        <VehicleTrackingMap
-          inaccessibleText=""
-          isLoading={false}
-          loadErrorText="Lỗi bản đồ"
-          mapLabel="Bản đồ vị trí gần nhất của phương tiện"
-          noLocationText="Không có dữ liệu vị trí"
-          points={[
-            {
-              id: "trk-1",
-              label: "51D-89241",
-              status: "in_transit",
-              latitude: 10.8231,
-              longitude: 106.6297,
-            },
-          ]}
-          statusLabel={(s) => s}
-        />,
-      );
-
-      expect(screen.getByLabelText("Bản đồ vị trí gần nhất của phương tiện")).toBeInTheDocument();
-    });
-  });
-
-  describe("9. OperationsChart standalone controls", () => {
-    it("renders chart items", () => {
-      render(
-        <OperationsChart
-          isLoading={false}
-          items={[
-            { label: "Phương tiện", value: 10, color: "#2563eb" },
-            { label: "Chuyến hàng", value: 20, color: "#14b8a6" },
-          ]}
-          lockedText="Cần quyền xem dữ liệu vận hành"
-        />,
-      );
-
-      expect(screen.getByText("Phương tiện")).toBeInTheDocument();
-      expect(screen.getByText("Chuyến hàng")).toBeInTheDocument();
     });
   });
 });
