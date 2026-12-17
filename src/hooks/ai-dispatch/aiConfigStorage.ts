@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { DEFAULT_AI_SETTINGS } from "@/constants/aiConfig.constants";
 import type { AiProviderConfig, AiProviderId, AiSettings } from "@/types/ai-dispatch/aiConfig.types";
+import { logger } from "@/lib/logger";
 
 const STORAGE_KEY = "logistics_ai_dispatch_settings";
 const CONFIG_UPDATE_EVENT = "logistics_ai_config_updated";
@@ -32,7 +33,7 @@ export function getStoredAiSettings(): AiSettings {
       },
     };
   } catch (error) {
-    console.warn("Failed to load AI settings from localStorage, falling back to defaults.", error);
+    logger.warn("Failed to load AI settings from localStorage, falling back to defaults.", error);
     return DEFAULT_AI_SETTINGS;
   }
 }
@@ -47,7 +48,7 @@ export function saveAiSettings(settings: AiSettings): void {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     window.dispatchEvent(new CustomEvent(CONFIG_UPDATE_EVENT, { detail: settings }));
   } catch (error) {
-    console.error("Failed to save AI settings to localStorage.", error);
+    logger.error("Failed to save AI settings to localStorage.", error);
   }
 }
 

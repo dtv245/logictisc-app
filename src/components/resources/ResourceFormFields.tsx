@@ -1,4 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
+/* eslint-disable react-refresh/only-export-components -- exports helpers beside the component; Fast Refresh does a full reload for this file */
 /**
  * Renders backend-confirmed resource form definitions with Ant Design controls.
  * Refine owns submit/query state; this component only owns field presentation.

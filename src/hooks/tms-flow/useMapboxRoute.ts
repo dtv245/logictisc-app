@@ -15,6 +15,7 @@ import {
   isValidCoordinatePair,
   validateMapboxPublicToken,
 } from "@/utils/tms-flow/mapbox";
+import { logger } from "@/lib/logger";
 
 const MAPBOX_ROUTE_STALE_TIME_MS = 30 * 60 * 1000;
 const METERS_PER_MILE = 1609.344;
@@ -105,7 +106,7 @@ export function useMapboxRoute(
           : missingCoordinateReason === "pickup"
             ? "[useMapboxRoute] Missing pickup coordinates; check the load address."
             : "[useMapboxRoute] Missing delivery coordinates; check the load address.";
-      console.warn(message);
+      logger.warn(message);
     }
     previousMissingCoordinateReason.current = missingCoordinateReason;
   }, [missingCoordinateReason, options?.enabled]);
@@ -137,7 +138,7 @@ export function useMapboxRoute(
           : failureKind === "quota"
             ? "[useMapboxRoute] Directions request exceeded the Mapbox quota or rate limit."
             : "[useMapboxRoute] Directions service failed; route calculation is unavailable.";
-      console.warn(message);
+      logger.warn(message);
     },
   });
 

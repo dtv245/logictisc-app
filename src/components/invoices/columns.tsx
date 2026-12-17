@@ -1,4 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
+/* eslint-disable react-refresh/only-export-components -- exports helpers beside the component; Fast Refresh does a full reload for this file */
 /** Định nghĩa columns cho Invoice resource với chuẩn UX/a11y và Design Tokens. */
 import { Link } from "react-router-dom";
 import { Tag, Tooltip } from "antd";
