@@ -51,11 +51,13 @@ Agent cập nhật cuối mỗi phiên. Mục [DUYỆT] do người dùng đánh
 - 2026-12-18 · DUP-03: `useResourceCreateModal` dùng chung cho 8 modal tạo mới (−430 dòng). `LoadCreateModal` giữ khung riêng vì có cờ chống gửi trùng.
 - 2026-12-18 · DUP-04: trang chi tiết khách hàng và xe tải chỉ trùng khung lỗi/đang tải, không dựng component chung. Thay vào đó SPLIT-09: `pages/trucks/show.tsx` 754→378 (4 panel ra `components/trucks/show/`). Chuyển CSS module vào `src/components` làm lộ 3 màu tương phản dưới 4.5:1, đã làm đậm.
 - 2026-12-18 · SPLIT-02 bước 2: `MapboxDispatchMapCanvas` 924→530 (`lib/mapbox/dispatchMapStyle`, `lib/mapbox/dispatchMapMarkers`, `hooks/tms-flow/useDispatchMapInstance`).
-- Số test hiện tại: 1658.
+- 2026-12-18 · DUP-06 xong: `DocumentStatsBar` (một `DocumentStatCard`), `useTmsQueries` (`utils/tms-flow/dispatchBoardPaging` + helper polling/fallback), `formatters/dateTime` (`formatLenient`). DUP-08: `utils/statusMatch` (`isStatus`, `statusOptionKey`) thay 9 chỗ tự đổi hoa/thường; chuẩn hóa ở tầng api vẫn chờ backend chốt enum.
+- 2026-12-18 · SPLIT-09: `ShipmentDetailPage` 678→482 (4 panel ra `components/tms-flow/shipment/`), `pages/notifications/list.tsx` 666→478 (`NotificationKpiBar`, `NotificationIssuesSidebar`).
+- Số test hiện tại: 1666.
 
 ## Vấn đề mở
 - Khối Hiệu quả kinh tế (EconomicPerformanceSection) toàn bộ là số liệu mẫu viết cứng (doanh thu, tuyến, bảng xếp hạng tài xế có tên người). Cần chốt: ẩn tới khi backend có API báo cáo, hay giữ và gắn nhãn "Dữ liệu minh họa".
 - Chưa làm, cần backend: BIZ-02 (backend tính tổng hóa đơn), BIZ-05/SPLIT-04 (backend gửi `severity`/`eventType`), BIZ-04 bản cuối (`allowedActions`).
-- Chưa làm, khối lượng lớn: SPLIT-09 cho khoảng 25 file production còn trên 400 dòng (lớn nhất: `EconomicPerformanceSection` 856, `notificationTriage` 785, `ShipmentDetailPage` 678); DUP-06 phần còn lại (`DocumentStatsBar`, `useTmsQueries`, `utils/dateTime`); DUP-08 (một nguồn trạng thái); CC-01 (1007 style inline), CC-02 (i18n 261 file).
+- Chưa làm, khối lượng lớn: SPLIT-09 cho 35 file production còn trên 400 dòng (không tính locales). `EconomicPerformanceSection` (856) chờ chủ dự án chốt phần dữ liệu mẫu; `notificationTriage` (785) chờ BIZ-05. CC-01 (1007 style inline), CC-02 (i18n 261 file), CC-06 (prettier, cần sửa `package.json`), CC-08 (`noUncheckedIndexedAccess`, 178 lỗi).
 - CC-06 cần công cụ format (prettier chưa có trong package.json; thêm cần duyệt). CC-08 `noUncheckedIndexedAccess`: 178 lỗi nếu bật.
 - BIZ-05: phân loại thông báo bằng từ khóa sai rõ (snapshot `notificationTriage.test.ts`: "Bảo trì định kỳ" → fleet_tracking/high; "chưa được phân công xe" → operations). Cần backend gửi `severity`/`eventType`.
