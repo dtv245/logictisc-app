@@ -92,23 +92,21 @@ export function getReportTimestamp(): string {
 }
 
 /**
- * Export Economic & Revenue Growth Series to Excel/CSV
+ * Export Economic & Revenue Growth Series to Excel/CSV.
+ * Money amounts are VND and are written unchanged.
  */
 export function exportEconomicOverviewCsv(
   series: PeriodExportData[],
   timeRangeLabel: string,
-  currency: "VND" | "USD" = "VND",
   summary?: SummaryKpiExportData,
 ): void {
   const timestamp = getReportTimestamp();
-  const rate = currency === "VND" ? 24800 : 1;
-  const currLabel = currency === "VND" ? "₫" : "$";
 
   const headers = [
     "Kỳ / Thời gian",
-    `Doanh thu (${currLabel})`,
-    `Chi phí vận hành (${currLabel})`,
-    `Lợi nhuận ròng (${currLabel})`,
+    `Doanh thu (₫)`,
+    `Chi phí vận hành (₫)`,
+    `Lợi nhuận ròng (₫)`,
     "Biên lợi nhuận (%)",
     "Số chuyến hoàn thành",
     "Xe đang vận hành",
@@ -117,9 +115,9 @@ export function exportEconomicOverviewCsv(
   ];
 
   const rows = series.map((item) => {
-    const rev = Math.round(item.revenue * rate);
-    const cost = Math.round(item.operatingCost * rate);
-    const profit = Math.round(item.netProfit * rate);
+    const rev = Math.round(item.revenue);
+    const cost = Math.round(item.operatingCost);
+    const profit = Math.round(item.netProfit);
     const margin = rev > 0 ? ((profit / rev) * 100).toFixed(1) : "0.0";
     return [
       item.label,
@@ -136,12 +134,12 @@ export function exportEconomicOverviewCsv(
 
   // Append summary row if available
   if (summary) {
-    const sumRev = Math.round(summary.totalRevenue * rate);
-    const sumProfit = Math.round(summary.netProfit * rate);
+    const sumRev = Math.round(summary.totalRevenue);
+    const sumProfit = Math.round(summary.netProfit);
     rows.push([
       "TỔNG CỘNG / TRUNG BÌNH KỲ",
       sumRev,
-      Math.round((summary.totalRevenue - summary.netProfit) * rate),
+      Math.round((summary.totalRevenue - summary.netProfit)),
       sumProfit,
       `${summary.profitMargin}%`,
       summary.totalLoads,
@@ -161,11 +159,8 @@ export function exportEconomicOverviewCsv(
  */
 export function exportDriversLeaderboardCsv(
   drivers: DriverRankExportData[],
-  currency: "VND" | "USD" = "VND",
 ): void {
   const timestamp = getReportTimestamp();
-  const rate = currency === "VND" ? 24800 : 1;
-  const currLabel = currency === "VND" ? "₫" : "$";
 
   const headers = [
     "Thứ hạng",
@@ -174,7 +169,7 @@ export function exportDriversLeaderboardCsv(
     "Biển số xe",
     "Dòng phương tiện",
     "Số chuyến hoàn thành",
-    `Doanh thu đóng góp (${currLabel})`,
+    `Doanh thu đóng góp (₫)`,
     "Tỷ lệ đúng giờ (OTD)",
     "Điểm đánh giá SLA (trên 5.0)",
     "Trạng thái vận hành",
@@ -187,7 +182,7 @@ export function exportDriversLeaderboardCsv(
     d.vehiclePlate,
     d.vehicleType,
     d.completedTrips,
-    Math.round(d.revenue * rate),
+    Math.round(d.revenue),
     d.otdRate,
     d.rating,
     d.statusText,
@@ -202,16 +197,13 @@ export function exportDriversLeaderboardCsv(
  */
 export function exportCorridorsCsv(
   corridors: CorridorExportData[],
-  currency: "VND" | "USD" = "VND",
 ): void {
   const timestamp = getReportTimestamp();
-  const rate = currency === "VND" ? 24800 : 1;
-  const currLabel = currency === "VND" ? "₫" : "$";
 
   const headers = [
     "Tuyến vận chuyển trọng điểm",
     "Sản lượng chuyến",
-    `Doanh thu tạo ra (${currLabel})`,
+    `Doanh thu tạo ra (₫)`,
     "Tỷ lệ đúng giờ (OTD)",
     "Tỷ trọng sản lượng tuyến (%)",
   ];
@@ -219,7 +211,7 @@ export function exportCorridorsCsv(
   const rows = corridors.map((c) => [
     c.name,
     c.trips,
-    Math.round(c.revenue * rate),
+    Math.round(c.revenue),
     c.otd,
     `${(c.share * 100).toFixed(0)}%`,
   ]);

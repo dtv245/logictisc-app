@@ -107,7 +107,7 @@ describe("exportDashboardReport utils", () => {
         },
       ];
 
-      exportEconomicOverviewCsv(sampleData, "Thang_Nay", "VND", {
+      exportEconomicOverviewCsv(sampleData, "Thang_Nay", {
         totalRevenue: 10000,
         netProfit: 3000,
         totalLoads: 15,
@@ -142,7 +142,7 @@ describe("exportDashboardReport utils", () => {
         },
       ];
 
-      exportDriversLeaderboardCsv(sampleDrivers, "VND");
+      exportDriversLeaderboardCsv(sampleDrivers);
       expect(clickedElements.length).toBe(1);
       expect(clickedElements[0].getAttribute("download")).toContain("Bang_Xep_Hang_Top_Tai_Xe_TMS");
     });
@@ -160,9 +160,18 @@ describe("exportDashboardReport utils", () => {
         },
       ];
 
-      exportCorridorsCsv(sampleCorridors, "USD");
+      exportCorridorsCsv(sampleCorridors);
       expect(clickedElements.length).toBe(1);
       expect(clickedElements[0].getAttribute("download")).toContain("Bao_Cao_Tuyen_Van_Chuyen_Trong_Diem_TMS");
+    });
+
+    it("writes VND amounts unchanged, with no exchange-rate conversion", async () => {
+      exportCorridorsCsv([{ name: "HN ⇄ HP", trips: "64 chuyến", revenue: 2_787_520_000, otd: "98.4%", share: 0.81 }]);
+      const blob = createObjectURLMock.mock.calls[0]?.[0] as Blob;
+      const csv = await blob.text();
+      expect(csv).toContain("Doanh thu tạo ra (₫)");
+      expect(csv).toContain("2787520000");
+      expect(csv).not.toContain("$");
     });
   });
 
