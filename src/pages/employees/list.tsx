@@ -3,7 +3,7 @@ import { CreateButton } from "@refinedev/antd";
 import { ResourceListPage } from "@/components/ResourceListPage";
 import { EmployeeCreateModal } from "@/components/employees/EmployeeCreateModal";
 import type { Employee } from "@/types/employees/employee.types";
-import { employeeColumns } from "@/features/employees/components/columns";
+import { employeeColumns } from "@/components/employees/columns";
 
 export const EmployeeList = () => (
   <ResourceListPage<Employee>
