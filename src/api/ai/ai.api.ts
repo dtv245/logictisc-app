@@ -1,4 +1,5 @@
 import axios from "axios";
+import { backendRequestConfig } from "@/api/backendRequest";
 import { getActiveAccessToken } from "@/providers/auth/activeToken";
 import type {
   AiCapabilities,
@@ -95,7 +96,7 @@ export const aiQueryKeys = {
 
 export async function fetchAiFeatures(): Promise<AiFeatures> {
   try {
-    const res = await axios.get(aiEndpoints.features, { headers: getAuthHeaders() });
+    const res = await axios.get(aiEndpoints.features, backendRequestConfig());
     const data = res.data?.data ?? res.data;
     return {
       enabled: Boolean(data?.dispatchOptimization ?? data?.dispatchEnabled ?? data?.enabled ?? false),
@@ -183,7 +184,7 @@ const mapBackendDecision = (raw: BackendDecision): AiDispatchCandidate => {
  * để lấy các suggestion thật (không tự bịa ứng viên).
  */
 export async function fetchLoadAiDispatch(loadId: string): Promise<LoadAiDispatchResponse> {
-  const res = await axios.get(aiEndpoints.loadStatus(loadId), { headers: getAuthHeaders() });
+  const res = await axios.get(aiEndpoints.loadStatus(loadId), backendRequestConfig());
   const status = (res.data?.data ?? res.data) as BackendLoadStatusView;
 
   const blockingGapCount = Number(status.blockingGapsCount ?? 0);
@@ -210,7 +211,7 @@ export async function fetchLoadAiDispatch(loadId: string): Promise<LoadAiDispatc
     try {
       const detailRes = await axios.get(
         aiEndpoints.dispatchSessionDetail(latestSessionId),
-        { headers: getAuthHeaders() },
+        backendRequestConfig(),
       );
       const detail = detailRes.data?.data ?? detailRes.data;
       const decisions: BackendDecision[] = Array.isArray(detail?.decisions)
@@ -256,7 +257,7 @@ export async function startAiDispatchRun(
       maxSuggestions: options.maxSuggestions ?? 5,
       instructions: options.instructions?.trim() || undefined,
     },
-    { headers: getAuthHeaders() },
+    backendRequestConfig(),
   );
   return res.data?.data ?? res.data;
 }
@@ -269,7 +270,7 @@ export async function approveAiDispatchSuggestion(
     const res = await axios.post(
       aiEndpoints.approveDecision(suggestionId),
       {},
-      { headers: getAuthHeaders() },
+      backendRequestConfig(),
     );
     return res.data?.data ?? res.data;
   } catch (err: unknown) {
@@ -289,7 +290,7 @@ export async function rejectAiDispatchSuggestion(
   const res = await axios.post(
     aiEndpoints.rejectDecision(suggestionId),
     payload,
-    { headers: getAuthHeaders() },
+    backendRequestConfig(),
   );
   return res.data?.data ?? res.data;
 }
@@ -303,7 +304,7 @@ export async function fetchLoadsAiOverview(
   const res = await axios.post(
     aiEndpoints.loadsOverview,
     { loadIds: boundedIds },
-    { headers: getAuthHeaders() },
+    backendRequestConfig(),
   );
   const rawData = res.data?.data ?? res.data;
   if (Array.isArray(rawData)) {
@@ -350,7 +351,7 @@ export async function fetchAiRuns(
 ): Promise<AiRunPage> {
   const res = await axios.get(aiEndpoints.runs, {
     params: { loadId, page, size },
-    headers: getAuthHeaders(),
+    ...backendRequestConfig(),
     ...(signal ? { signal } : {}),
   });
   const payload = res.data?.data ?? res.data ?? {};

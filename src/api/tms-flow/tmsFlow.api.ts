@@ -8,7 +8,7 @@
 
 import axios from "axios";
 
-import { getAuthHeaders } from "@/api/ai/ai.api";
+import { backendRequestConfig } from "@/api/backendRequest";
 import {
   TMS_LOAD_PAGE_SIZE,
   TMS_MAX_LOAD_PAGES,
@@ -135,7 +135,7 @@ const getPage = async <T>(
   try {
     const response = await axios.get(url, {
       params,
-      headers: getAuthHeaders(),
+      ...backendRequestConfig(),
     });
     const page = unwrap<Partial<PagedResponse<T>>>(response.data);
     return {
@@ -258,7 +258,7 @@ export const findTruckForDriver = async (
 export const fetchLoad = async (loadId: string): Promise<LoadResponse> => {
   try {
     const response = await axios.get(tmsEndpoints.load(loadId), {
-      headers: getAuthHeaders(),
+      ...backendRequestConfig(),
     });
     return unwrap<LoadResponse>(response.data);
   } catch (error) {
@@ -271,7 +271,7 @@ export const fetchLoadTimeline = async (
 ): Promise<TmsLoadTimeline> => {
   try {
     const response = await axios.get(tmsEndpoints.loadTimeline(loadId), {
-      headers: getAuthHeaders(),
+      ...backendRequestConfig(),
     });
     return unwrap<TmsLoadTimeline>(response.data);
   } catch (error) {
@@ -282,7 +282,7 @@ export const fetchLoadTimeline = async (
 export const fetchTruck = async (truckId: string): Promise<TruckResponse> => {
   try {
     const response = await axios.get(tmsEndpoints.truck(truckId), {
-      headers: getAuthHeaders(),
+      ...backendRequestConfig(),
     });
     return unwrap<TruckResponse>(response.data);
   } catch (error) {
@@ -293,7 +293,7 @@ export const fetchTruck = async (truckId: string): Promise<TruckResponse> => {
 export const fetchDriver = async (driverId: string): Promise<EmployeeResponse> => {
   try {
     const response = await axios.get(tmsEndpoints.driver(driverId), {
-      headers: getAuthHeaders(),
+      ...backendRequestConfig(),
     });
     return unwrap<EmployeeResponse>(response.data);
   } catch (error) {
@@ -308,7 +308,7 @@ export const fetchPendingSuggestions = async (): Promise<TmsAiSuggestion[]> => {
     while (true) {
       const response = await axios.get(tmsEndpoints.pendingSuggestions, {
         params: { page, size: 100 },
-        headers: getAuthHeaders(),
+        ...backendRequestConfig(),
       });
       const data = unwrap<unknown>(response.data);
       if (!Array.isArray(data)) return suggestions;
@@ -333,7 +333,7 @@ export const fetchLoadAiStatuses = async (
     const response = await axios.post(
       tmsEndpoints.loadAiOverview,
       { loadIds: bounded },
-      { headers: getAuthHeaders() },
+      backendRequestConfig(),
     );
     const data = unwrap<unknown>(response.data);
     return Array.isArray(data) ? (data as TmsAiLoadStatus[]) : [];
@@ -350,7 +350,7 @@ export const approveSuggestion = async (
     const response = await axios.post(
       tmsEndpoints.approveDecision(decisionId),
       notes?.trim() ? { notes: notes.trim() } : {},
-      { headers: getAuthHeaders() },
+      backendRequestConfig(),
     );
     return unwrap<TmsAiSuggestion>(response.data);
   } catch (error) {
@@ -366,7 +366,7 @@ export const rejectSuggestion = async (
     const response = await axios.post(
       tmsEndpoints.rejectDecision(decisionId),
       { reason: reason.trim() },
-      { headers: getAuthHeaders() },
+      backendRequestConfig(),
     );
     return unwrap<TmsAiSuggestion>(response.data);
   } catch (error) {
