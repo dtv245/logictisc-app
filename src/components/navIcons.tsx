@@ -22,13 +22,11 @@ import {
   CreditCard,
   Ellipsis,
   FolderOpen,
-  Gauge,
   HandCoins,
   IdCard,
   Kanban,
   LayoutDashboard,
   LayoutGrid,
-  LineChart,
   LogOut,
   MapPinned,
   Monitor,
@@ -36,7 +34,6 @@ import {
   Receipt,
   ReceiptText,
   Repeat2,
-  Rocket,
   Route,
   ScrollText,
   Search,
@@ -91,7 +88,6 @@ export const OperationsDashboardIcon = createIcon(LayoutDashboard);
 export const TmsFlowNavIcon = createIcon(Workflow);
 export const TmsDispatchNavIcon = createIcon(Route);
 export const TmsApprovalsNavIcon = createIcon(ClipboardCheck);
-export const OptimizationNavIcon = createIcon(Rocket);
 
 // Nhóm Vận tải (Transport)
 export const LoadBoardNavIcon = createIcon(Kanban);
@@ -110,7 +106,6 @@ export const MaintenanceNavIcon = createIcon(Wrench);
 export const HosEldNavIcon = createIcon(Clock);
 export const DvirNavIcon = createIcon(ClipboardCheck);
 export const AccidentsNavIcon = createIcon(AlertTriangle);
-export const FleetReportNavIcon = createIcon(LineChart);
 
 // Nhóm Đối tác (Partners)
 export const CustomersNavIcon = createIcon(Building2);
@@ -122,8 +117,6 @@ export const PaymentsNavIcon = createIcon(CreditCard);
 export const ExpensesNavIcon = createIcon(BadgeDollarSign);
 export const ProfitabilityNavIcon = createIcon(TrendingUp);
 
-// Báo cáo điều hành (Executive dashboard)
-export const ExecutiveNavIcon = createIcon(Gauge);
 
 // Khu vực Lương (Payroll)
 export const SettlementsNavIcon = createIcon(HandCoins);

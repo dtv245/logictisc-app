@@ -69,18 +69,13 @@ import {
   DriverAttendanceNavIcon,
   DriverExpiringNavIcon,
   DriversNavIcon,
-  ExecutiveNavIcon,
   FinanceZoneIcon,
-  FleetReportNavIcon,
   InvoicesNavIcon,
   LoadsNavIcon,
   LogoutNavIcon,
   MoreNavIcon,
-  MyDriverProfileNavIcon,
-  MyPayslipsNavIcon,
   OperationsDashboardIcon,
   OperationsMonitorIcon,
-  OptimizationNavIcon,
   PaymentsNavIcon,
   PayPoliciesNavIcon,
   PayrollNavIcon,
@@ -163,13 +158,6 @@ const TMS_RAIL_ITEMS: readonly NavZoneItem[] = [
     route: routes.tmsFlow.liveTracking,
     permission: { resource: "loads", action: "list" },
   },
-  {
-    icon: <OptimizationNavIcon />,
-    key: "app:optimization",
-    labelKey: "navigation.items.optimization",
-    route: routes.optimization,
-    permission: { resource: "optimization", action: "OPTIMIZATION_VIEW" },
-  },
 ];
 
 const OPERATIONS_RAIL_ITEMS: readonly NavZoneItem[] = [
@@ -221,27 +209,11 @@ const FINANCE_RAIL_ZONE: NavZoneGroup = {
       sectionKey: "cashflow",
     },
     {
-      icon: <ExecutiveNavIcon size={18} />,
-      key: "app:executive",
-      labelKey: "navigation.items.dashboard",
-      route: routes.executiveReport,
-      permission: { resource: "reports", action: "EXECUTIVE_VIEW" },
-      sectionKey: "reports",
-    },
-    {
       icon: <ProfitabilityNavIcon size={18} />,
       key: "app:profitability",
       labelKey: "navigation.items.profitability",
       route: routes.profitability,
       permission: { resource: "profitability", action: "PROFITABILITY_VIEW" },
-      sectionKey: "reports",
-    },
-    {
-      icon: <FleetReportNavIcon size={18} />,
-      key: "app:fleet-report",
-      labelKey: "navigation.items.fleet-report",
-      route: routes.fleetReport,
-      permission: { resource: "fleet-reports", action: "FLEET_REPORT_VIEW" },
       sectionKey: "reports",
     },
   ],
@@ -288,14 +260,7 @@ const PAYROLL_RAIL_ZONE: NavZoneGroup = {
           },
         ] satisfies readonly NavZoneItem[])
       : []),
-    {
-      icon: <MyPayslipsNavIcon size={18} />,
-      key: "app:my-payslips",
-      labelKey: "navigation.items.my-payslips",
-      route: routes.myPayslips,
-      permission: { resource: "payslips", action: "PAYSLIP_VIEW" },
-      sectionKey: "mine",
-    },
+    // D-02: luồng tài xế tự đăng nhập đang ẩn chờ chốt spec (không xóa code).
   ],
 };
 
@@ -344,13 +309,6 @@ const OTHER_RAIL_ZONE: NavZoneGroup = {
       labelKey: "navigation.items.driver-expiring",
       route: driverProfileRoutes.expiring,
       permission: { resource: "drivers", action: "list" },
-    },
-    {
-      icon: <MyDriverProfileNavIcon size={18} />,
-      key: "app:my-driver-profile",
-      labelKey: "navigation.items.my-driver-profile",
-      route: driverProfileRoutes.myProfile,
-      permission: { resource: "drivers", action: "DRIVER_PROFILE_SELF_VIEW" },
     },
     {
       icon: <DocumentsNavIcon size={18} />,

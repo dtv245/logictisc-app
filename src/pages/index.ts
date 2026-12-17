@@ -48,7 +48,7 @@ import DriverCreate from "./drivers/create";
 import DriverEdit from "./drivers/edit";
 import { DriverDirectoryPage } from "./drivers/DriverDirectoryPage";
 import { DriverExpiringPage } from "./drivers/DriverExpiringPage";
-import { DriverPayrollProfilePage, DriverSelfProfilePage } from "./drivers/DriverProfilePage";
+import { DriverPayrollProfilePage } from "./drivers/DriverProfilePage";
 import { DriverDetailPage } from "./drivers/DriverDetailPage";
 import { DriverAttendancePage } from "./drivers/DriverAttendancePage";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
@@ -221,7 +221,7 @@ export const appResourcePageRoutes: ResourcePageRoute[] = [
   { action: "list", component: DriverExpiringPage, path: driverProfileRoutes.expiring, resource: "drivers" },
   { action: "ATTENDANCE_VIEW", component: DriverAttendancePage, path: driverProfileRoutes.attendance, resource: "drivers" },
   { action: "DRIVER_PAYROLL_PROFILE_VIEW", component: DriverPayrollProfilePage, path: driverProfileRoutes.payrollProfile, resource: "drivers" },
-  { action: "DRIVER_PROFILE_SELF_VIEW", component: DriverSelfProfilePage, path: driverProfileRoutes.myProfile, resource: "drivers" },
+  // D-02: DriverSelfProfilePage (/profile/driver) tạm ẩn, chờ chốt luồng tài xế tự đăng nhập.
   ...createResourcePageRoutes(routes.resources.customers, {
     Create: CustomerCreate, Edit: CustomerEdit, List: CustomerList, Show: CustomerShow,
   }),

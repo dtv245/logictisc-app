@@ -45,19 +45,7 @@ const LarkCallbackPage = lazy(() =>
 const ProfitabilityPage = lazy(() =>
   import("@pages/profitability/ProfitabilityPage").then((module) => ({ default: module.ProfitabilityPage })),
 );
-const OptimizationPage = lazy(() =>
-  import("@pages/optimization/OptimizationPage").then((module) => ({ default: module.OptimizationPage })),
-);
-const OptimizationRunShowPage = lazy(() =>
-  import("@pages/optimization/OptimizationRunShow").then((module) => ({ default: module.OptimizationRunShow })),
-);
-const FleetReportPage = lazy(() =>
-  import("@pages/fleet/FleetReportPage").then((module) => ({ default: module.FleetReportPage })),
-);
-const ExecutiveOverviewPage = lazy(() =>
-  import("@pages/executive/ExecutiveOverviewPage").then((module) => ({ default: module.ExecutiveOverviewPage })),
-);
-const MyPayslipsPage = lazy(() => import("@pages/payslips/MyPayslipsPage").then((module) => ({ default: module.MyPayslipsPage })));
+// D-02: MyPayslipsPage (luồng tài xế tự đăng nhập) tạm ẩn khỏi router, chờ chốt spec.
 const PayslipShowPage = lazy(() => import("@pages/payslips/PayslipShow").then((module) => ({ default: module.PayslipShow })));
 const PayrollEntryPage = lazy(() => import("@pages/payroll/PayrollEntryPage").then((module) => ({ default: module.PayrollEntryPage })));
 const PayrollReconciliationPage = lazy(() => import("@pages/payroll/PayrollReconciliationPage").then((module) => ({ default: module.PayrollReconciliationPage })));
@@ -217,43 +205,11 @@ export const AppRouter = ({
               <Route path="live-tracking" element={<TmsLiveTrackingPage />} />
               <Route path="shipments/:shipmentId" element={<TmsShipmentDetailPage />} />
             </Route>
-            <Route
-              path={routes.executiveReport}
-              element={
-                <ResourceAccessBoundary action="EXECUTIVE_VIEW" resource="reports">
-                  <ExecutiveOverviewPage />
-                </ResourceAccessBoundary>
-              }
-            />
             <Route path={routes.profitability} element={
               <ResourceAccessBoundary resource="profitability" action="PROFITABILITY_VIEW">
                 <ProfitabilityPage />
               </ResourceAccessBoundary>
             } />
-            <Route
-              path={routes.optimization}
-              element={
-                <ResourceAccessBoundary action="OPTIMIZATION_VIEW" resource="optimization">
-                  <OptimizationPage />
-                </ResourceAccessBoundary>
-              }
-            />
-            <Route
-              path={routes.optimizationRun}
-              element={
-                <ResourceAccessBoundary action="OPTIMIZATION_VIEW" resource="optimization">
-                  <OptimizationRunShowPage />
-                </ResourceAccessBoundary>
-              }
-            />
-            <Route
-              path={routes.fleetReport}
-              element={
-                <ResourceAccessBoundary action="FLEET_REPORT_VIEW" resource="fleet-reports">
-                  <FleetReportPage />
-                </ResourceAccessBoundary>
-              }
-            />
             <Route
               path={routes.resources.settlements.list}
               element={
@@ -282,7 +238,6 @@ export const AppRouter = ({
                 </ResourceAccessBoundary>
               }
             />
-            <Route path={routes.myPayslips} element={<ResourceAccessBoundary action="PAYSLIP_VIEW" resource="payslips"><MyPayslipsPage /></ResourceAccessBoundary>} />
             <Route path={routes.payslipShow} element={<ResourceAccessBoundary action="PAYSLIP_VIEW" resource="payslips"><PayslipShowPage download={download} /></ResourceAccessBoundary>} />
             <Route path={routes.payroll} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollEntryPage /></ResourceAccessBoundary>} />
             {PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED && <Route path={routes.payrollReconciliation} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollReconciliationPage /></ResourceAccessBoundary>} />}

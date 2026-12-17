@@ -6,7 +6,7 @@ import { AppSider } from "@/components/AppSider";
 import {
   NAV_RAIL_SECTIONS,
   NAV_ZONES,
-} from "@/components/appNavigation";
+} from "@/components/AppSider";
 import { canJwtRolesAccess } from "@/providers/permissions/roleMatrix";
 import { JWT_ROLES, type JwtRole } from "@/types/roles/roles.types";
 import { foundationResourcePageRoutes } from "@/pages/resourceRegistry";
@@ -96,7 +96,6 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
       expect(screen.getByLabelText("Điều phối")).toBeInTheDocument();
       expect(screen.getByLabelText("Duyệt AI")).toBeInTheDocument();
       expect(screen.getByLabelText("Theo dõi xe")).toBeInTheDocument();
-      expect(screen.getByLabelText("Tối ưu tuyến")).toBeInTheDocument();
       expect(screen.getByLabelText("Đơn hàng (Loads)")).toBeInTheDocument();
       expect(screen.getByLabelText("Chuyến xe")).toBeInTheDocument();
       expect(screen.getByLabelText("Xe tải")).toBeInTheDocument();
@@ -125,7 +124,6 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
     expect(routesInNavigation).toContain(routes.tmsFlow.root);
     expect(routesInNavigation).toContain(routes.tmsFlow.approvals);
     expect(routesInNavigation).toContain(routes.tmsFlow.liveTracking);
-    expect(routesInNavigation).toContain(routes.optimization);
     expect(routesInNavigation).toContain(routes.resources.loads.list);
     expect(routesInNavigation).toContain(routes.resources.trips.list);
     expect(routesInNavigation).not.toContain(routes.resources.loadBoard.list);
@@ -145,16 +143,11 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
       routes.tmsFlow.dispatch,
       routes.tmsFlow.approvals,
       routes.tmsFlow.liveTracking,
-      routes.optimization,
-      routes.executiveReport,
-      routes.fleetReport,
       routes.profitability,
       routes.resources.settlements.list,
       routes.resources.settlements.policies,
       routes.payroll,
-      routes.myPayslips,
       driverProfileRoutes.expiring,
-      driverProfileRoutes.myProfile,
       ...(PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED ? [routes.payrollReconciliation] : []),
     ]);
     const navRoutes = NAV_ZONES.flatMap((entry) =>
@@ -181,7 +174,6 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
     [routes.tmsFlow.dispatch, "app:tms-dispatch", "Điều phối"],
     [routes.tmsFlow.approvals, "app:tms-approvals", "Duyệt AI"],
     [routes.tmsFlow.liveTracking, "app:tms-live-tracking", "Theo dõi xe"],
-    [routes.optimization, "app:optimization", "Tối ưu tuyến"],
   ])("chọn đúng mục %s khi mở route trực tiếp", async (path, key, label) => {
     const { container } = renderSider(path);
     const item = await screen.findByLabelText(label);
@@ -197,7 +189,7 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
     }));
 
     renderSider(routes.tmsFlow.approvals);
-    await screen.findByLabelText("Tối ưu tuyến");
+    await screen.findAllByRole("menuitem");
     expect(screen.queryByLabelText("Duyệt AI")).not.toBeInTheDocument();
   });
 
@@ -290,9 +282,20 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
   it.each(JWT_ROLES)("applies role-matrix visibility to every rail zone for %s", async (role: JwtRole) => {
     mockCanFn.mockImplementation(async (permission?: { resource?: string; action?: string }) => ({ can: canJwtRolesAccess([role], permission?.resource, permission?.action || "list") }));
     const { container } = renderSider();
-    await waitFor(() => {
-      expect(container.querySelectorAll(".ant-menu-item, .ant-menu-submenu").length).toBeGreaterThan(0);
-    });
+    const anyVisible = NAV_ZONES.some((zone) =>
+      ("items" in zone ? zone.items : [zone]).some((item) => {
+        const required = [...(item.permission ? [item.permission] : []), ...(item.permissions ?? [])];
+        if (required.length > 0) {
+          return required.every((permission) => canJwtRolesAccess([role], permission.resource, permission.action));
+        }
+        return item.resource ? canJwtRolesAccess([role], item.resource, "list") : true;
+      }),
+    );
+    if (anyVisible) {
+      await waitFor(() => {
+        expect(container.querySelectorAll(".ant-menu-item, .ant-menu-submenu").length).toBeGreaterThan(0);
+      });
+    }
     await waitFor(() => {
       for (const zone of NAV_ZONES) {
         const items = "items" in zone ? zone.items : [zone];
@@ -339,7 +342,6 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
       "app:tms-dispatch",
       "app:tms-approvals",
       "app:tms-live-tracking",
-      "app:optimization",
     ]);
     expect(NAV_RAIL_SECTIONS[1].entries.map((entry) => entry.key)).toEqual([
       "res:loads",
