@@ -9,7 +9,7 @@ import { Alert, Button, Descriptions, Empty } from "antd";
 
 import { useTranslation } from "react-i18next";
 
-import { isLegacyDraftInvoice } from "@/features/invoices/utils/invoiceMutability";
+import { isLegacyDraftInvoice } from "@/utils/invoices/invoiceMutability";
 import { getResourceCapabilities } from "@/components/resources/resourceCapabilities";
 import type { ApiError } from "@/types/api.types";
 

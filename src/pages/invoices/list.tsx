@@ -3,7 +3,7 @@ import { CreateButton } from "@refinedev/antd";
 import { ResourceListPage } from "@/components/ResourceListPage";
 import { InvoiceCreateModal } from "@/components/invoices/InvoiceCreateModal";
 import type { Invoice } from "@/types/invoices/invoice.types";
-import { invoiceColumns } from "@/features/invoices/components/columns";
+import { invoiceColumns } from "@/components/invoices/columns";
 
 export const InvoiceList = () => (
   <ResourceListPage<Invoice>

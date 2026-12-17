@@ -13,7 +13,7 @@ import type { ColumnsType } from "antd/es/table";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
-import { isLegacyDraftInvoice } from "@/features/invoices/utils/invoiceMutability";
+import { isLegacyDraftInvoice } from "@/utils/invoices/invoiceMutability";
 import { formatMoney } from "@/formatters/money";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";

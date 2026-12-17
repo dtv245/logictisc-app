@@ -22,7 +22,7 @@ import {
   invoiceColumns,
   calculateOverdueDays,
   isInvoiceFullyPaid,
-} from "@/features/invoices/components/columns";
+} from "@/components/invoices/columns";
 import type { Invoice } from "@/types/invoices/invoice.types";
 
 const queryClient = new QueryClient({
