@@ -395,7 +395,10 @@ test("TMS deep links render after refresh and have no unauthenticated API failur
   expect(pageErrors).toEqual([]);
 });
 
+// Mapbox needs a public token: local runs read it from .env; CI gets it from the VITE_MAPBOX_ACCESS_TOKEN secret.
+const missingMapboxToken = Boolean(process.env.CI) && !process.env.VITE_MAPBOX_ACCESS_TOKEN;
 test("keeps one active map canvas and valid loading markup across TMS navigation", async ({ page }) => {
+  test.skip(missingMapboxToken, "VITE_MAPBOX_ACCESS_TOKEN is not set");
   await installTmsFixture(page);
   const invalidNestingWarnings: string[] = [];
   page.on("console", (message) => {

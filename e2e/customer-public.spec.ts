@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const width of [320, 390, 768, 1440, 1920]) {
-  test(`customer landing works offline at ${width}px`, async ({ page }) => {
+  test(`customer landing works offline at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 900 });
     let runtimeRequests = 0;
     page.on("request", request => {
@@ -16,6 +16,6 @@ for (const width of [320, 390, 768, 1440, 1920]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const broken = await page.locator("img").evaluateAll(images => images.filter(image => !(image as HTMLImageElement).complete || (image as HTMLImageElement).naturalWidth === 0).map(image => image.getAttribute("src")));
     expect(broken).toEqual([]);
-    await page.screenshot({ path: `/home/vumoi/Documents/Codex/2026-12-02/referenced-chatgpt-conversation-this-is-an/outputs/customer-${width}.png`, fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath(`customer-${width}.png`), fullPage: true });
   });
 }
