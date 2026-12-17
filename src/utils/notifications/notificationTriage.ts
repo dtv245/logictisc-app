@@ -349,8 +349,6 @@ const detectCategory = (
 const matchShipmentForNotification = (
   record: NotificationRecord,
   combinedText: string,
-  category: NotificationCategory,
-  index: number,
   shipments: readonly TmsShipmentView[],
 ): { shipment?: TmsShipmentView; explicitLoadId?: string; explicitLoadNumber?: number } => {
   const explicitLoadId =
@@ -391,43 +389,9 @@ const matchShipmentForNotification = (
     }
   }
 
-  if (
-    category === "billing" ||
-    category === "settlement" ||
-    shipments.length === 0
-  ) {
-    return {};
-  }
-
-  const active = shipments.filter(
-    (item) => item.status !== "delivered" && item.status !== "cancelled",
-  );
-  const pool = active.length > 0 ? active : shipments;
-  const delayed = pool.filter((item) => item.risk === "delayed");
-  const atRisk = pool.filter((item) => item.risk === "at_risk");
-  const unassigned = pool.filter((item) => !item.assignedTruckId);
-  const problematic = [
-    ...delayed,
-    ...atRisk,
-    ...unassigned.filter((item) => item.risk === "none"),
-  ];
-
-  if (category === "load_risk") {
-    const riskPool = [...delayed, ...atRisk];
-    if (riskPool.length > 0) {
-      return { shipment: riskPool[index % riskPool.length] };
-    }
-  }
-
-  if (category === "load_unassigned" && unassigned.length > 0) {
-    return { shipment: unassigned[index % unassigned.length] };
-  }
-
-  if (problematic.length > 0) {
-    return { shipment: problematic[index % problematic.length] };
-  }
-
-  return { shipment: pool[index % pool.length] };
+  // Không đoán lô theo vị trí: thông báo không nêu lô thì không gắn lô nào,
+  // tránh mở nhầm lô hàng khi người dùng bấm vào thông báo.
+  return {};
 };
 
 const deriveSeverity = (
@@ -502,7 +466,6 @@ const describeLoadIssue = (shipment: TmsShipmentView): string => {
 
 export function triageNotification(
   notification: NotificationRecord,
-  index: number,
   context: NotificationTriageContext,
 ): TriagedNotification {
   const combinedText = `${notification.title ?? ""} ${notification.message ?? ""}`
@@ -513,19 +476,14 @@ export function triageNotification(
     matchShipmentForNotification(
       notification,
       combinedText,
-      category,
-      index,
       context.shipments,
     );
 
   const linkedApproval =
     category === "ai_dispatch"
-      ? (linkedShipment
-          ? context.approvals.find((a) => a.load?.id === linkedShipment.id)
-          : undefined) ??
-        (context.approvals.length > 0
-          ? context.approvals[index % context.approvals.length]
-          : undefined)
+      ? linkedShipment
+        ? context.approvals.find((a) => a.load?.id === linkedShipment.id)
+        : undefined
       : linkedShipment
         ? context.approvals.find((a) => a.load?.id === linkedShipment.id)
         : undefined;
