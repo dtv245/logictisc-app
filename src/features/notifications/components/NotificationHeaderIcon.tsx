@@ -175,7 +175,7 @@ export const NotificationHeaderIcon = ({
       approvals: [],
     };
     return notifications
-      .map((item, index) => triageNotification(item, index, context))
+      .map((item) => triageNotification(item, context))
       .sort((a, b) => {
         if (a.severityRank !== b.severityRank) {
           return a.severityRank - b.severityRank;
