@@ -6,7 +6,7 @@ import { createCrudColumns } from "@/components/crudColumns";
 import { formatDateTime } from "@/formatters/dateTime";
 import type { StatusTone } from "@/components/StatusTag";
 import type { Document } from "@/types/documents/document.types";
-import { formatFileSize } from "@/features/documents/components/documentUtils";
+import { formatFileSize } from "@/components/documents/documentUtils";
 
 /**
  * Tách tên file và phần mở rộng để phục vụ hiển thị ellipsis thông minh:

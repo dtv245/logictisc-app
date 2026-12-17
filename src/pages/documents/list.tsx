@@ -1,4 +1,4 @@
-import { DocumentDropboxView } from "@/features/documents/components/DocumentDropboxView";
+import { DocumentDropboxView } from "@/components/documents/DocumentDropboxView";
 
 /**
  * Trang danh sách tài liệu thiết kế theo phong cách Dropbox

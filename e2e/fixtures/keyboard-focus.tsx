@@ -6,7 +6,7 @@ import { App as AntdApp, Button, ConfigProvider } from "antd";
 
 import { initializeAppI18n } from "../../src/locales";
 import { ConfirmActionModal } from "../../src/components/ConfirmActionModal";
-import { DocumentDropboxDrawer } from "../../src/features/documents/components/DocumentDropboxDrawer";
+import { DocumentDropboxDrawer } from "../../src/components/documents/DocumentDropboxDrawer";
 import type { Document } from "../../src/types/documents/document.types";
 import "../../src/styles/global.scss";
 

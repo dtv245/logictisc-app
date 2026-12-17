@@ -1,7 +1,7 @@
 import { renderHook, act } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { useDocumentUpload } from "@/features/documents/hooks/useDocumentUpload";
-import { buildDocumentFormData } from "@/features/documents/api/documents.api";
+import { useDocumentUpload } from "@/hooks/documents/useDocumentUpload";
+import { buildDocumentFormData } from "@/api/documents/documents.api";
 import * as refineCore from "@refinedev/core";
 
 vi.mock("@refinedev/core", () => ({
@@ -12,9 +12,9 @@ vi.mock("@refinedev/core", () => ({
 // The upload contract is dormant in production. Behavioural tests below opt in
 // explicitly; the first test proves the guard holds while it is off.
 const uploadContract = vi.hoisted(() => ({ confirmed: true }));
-vi.mock("@/features/documents/api/documents.api", async (importOriginal) => ({
+vi.mock("@/api/documents/documents.api", async (importOriginal) => ({
   ...(await importOriginal<
-    typeof import("@/features/documents/api/documents.api")
+    typeof import("@/api/documents/documents.api")
   >()),
   get DOCUMENT_UPLOAD_CONTRACT_CONFIRMED() {
     return uploadContract.confirmed;

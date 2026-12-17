@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { DocumentDropboxDropzone } from "@/features/documents/components/DocumentDropboxDropzone";
+import { DocumentDropboxDropzone } from "@/components/documents/DocumentDropboxDropzone";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 
 describe("DocumentDropboxDropzone", () => {
