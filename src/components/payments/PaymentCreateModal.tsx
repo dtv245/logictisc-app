@@ -1,6 +1,4 @@
-import { useModalForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
-import { useWarnAboutChange } from "@refinedev/core";
 import {
   Col,
   Collapse,
@@ -21,11 +19,8 @@ import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { AddressFields } from "@/components/forms/AddressFields";
 import { FormSection } from "@/components/forms/FormSection";
-import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
-import type { ApiError } from "@/types/api.types";
+import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
 import type { CreatePaymentRequest, PaymentView } from "@/types/handoff.generated";
-import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { toWireDecimal } from "@/utils/decimal";
 
 const PAYMENT_STATUS_OPTIONS = [
@@ -52,59 +47,21 @@ export interface PaymentCreateModalProps {
 export const PaymentCreateModal = ({ trigger, onCreated }: PaymentCreateModalProps) => {
   const { t } = useTranslation();
   const resourceLabel = t("resources.payments", { defaultValue: "Thanh toán" });
-  const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(null);
   const [idempotencyKey, setIdempotencyKey] = useState<string>(() =>
     globalThis.crypto.randomUUID(),
   );
 
-  const { form, modalProps, formProps, show, formLoading, close } = useModalForm<
-    PaymentView & BaseRecord,
-    ApiError,
-    Record<string, unknown>
-  >({
-    action: "create",
+  const { form, formProps, formLoading, formId, show, frameProps } = useResourceCreateModal<PaymentView & BaseRecord>({
     resource: "payments",
-    mutationMode: "pessimistic",
-    warnWhenUnsavedChanges: true,
-    onMutationSuccess: (data) => {
+    resourceLabel,
+    onCreated,
+    onSuccess: () => {
       setIdempotencyKey(globalThis.crypto.randomUUID());
-      if (data?.data) {
-        onCreated?.(data.data);
-      }
     },
-    successNotification: () => ({
-      key: "create-payments",
-      message: t("notifications.createSuccess", { resource: resourceLabel }),
-      description: t("notifications.success"),
-      type: "success",
-    }),
-    errorNotification: (error) => {
-      if (hasBackendFieldErrors(error)) {
-        return false;
-      }
-      return createApiErrorNotification(error, t, {
-        key: "create-payments",
-        operation: "create",
-        resourceLabel,
-      });
-    },
-    onMutationError: (error) => {
-      applyBackendFieldErrors(form, error.errors ?? {});
+    onShow: () => {
+      setIdempotencyKey(globalThis.crypto.randomUUID());
     },
   });
-
-  const { warnWhen } = useWarnAboutChange();
-  const discardConfirm = useDiscardConfirm(close);
-
-  const handleShow = () => {
-    if (document.activeElement instanceof HTMLElement) {
-      setTriggerElement(document.activeElement);
-    }
-    setIdempotencyKey(globalThis.crypto.randomUUID());
-    show();
-  };
-
-  const formId = "create-payments-form";
 
   const initialValues = {
     status: "PENDING",
@@ -114,26 +71,17 @@ export const PaymentCreateModal = ({ trigger, onCreated }: PaymentCreateModalPro
 
   return (
     <>
-      {trigger(handleShow)}
+      {trigger(show)}
       <ResourceModalFrame
+        {...frameProps}
         cancelText={t("actions.cancel", "Hủy")}
-        confirmLoading={formLoading}
-        destroyOnHidden
         formId={formId}
-        maskClosable={!warnWhen}
         okText={t("actions.create", "Ghi nhận thanh toán")}
-        onCancel={discardConfirm.onCancel}
-        onOk={() => {
-          if (formLoading) return;
-          form.submit();
-        }}
-        open={modalProps.open}
         subtitle={t("crud.createSubtitle", {
           resource: resourceLabel,
           defaultValue: "Ghi nhận giao dịch thanh toán gắn với hóa đơn và địa chỉ thanh toán chuẩn.",
         })}
         title={t("crud.createTitle", { resource: resourceLabel })}
-        triggerElement={triggerElement}
         width={760}
       >
         <Form

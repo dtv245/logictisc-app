@@ -1,17 +1,12 @@
-import { useModalForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
-import { useWarnAboutChange } from "@refinedev/core";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { CustomerForm } from "@/components/customers/CustomerForm";
-import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
-import type { ApiError } from "@/types/api.types";
+import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
 import type { CreateCustomerRequest, CustomerView } from "@/types/handoff.generated";
-import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 
 const ADDRESS_SECTION_FIELDS = new Set([
   "addressLine1",
@@ -37,83 +32,36 @@ export interface CustomerCreateModalProps {
 export const CustomerCreateModal = ({ trigger, onCreated }: CustomerCreateModalProps) => {
   const { t } = useTranslation();
   const resourceLabel = t("resources.customers", { defaultValue: "Khách hàng" });
-  const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(null);
   const [addressExpanded, setAddressExpanded] = useState(false);
 
-  const { form, modalProps, formProps, show, formLoading, close } = useModalForm<
-    CustomerView & BaseRecord,
-    ApiError,
-    Record<string, unknown>
-  >({
-    action: "create",
+  const { form, formProps, formId, show, frameProps } = useResourceCreateModal<CustomerView & BaseRecord>({
     resource: "customers",
-    mutationMode: "pessimistic",
-    warnWhenUnsavedChanges: true,
-    onMutationSuccess: (data) => {
-      if (data?.data) {
-        onCreated?.(data.data);
-      }
-    },
-    successNotification: () => ({
-      key: "create-customers",
-      message: t("notifications.createSuccess", { resource: resourceLabel }),
-      description: t("notifications.success"),
-      type: "success",
-    }),
-    errorNotification: (error) => {
-      if (hasBackendFieldErrors(error)) {
-        return false;
-      }
-      return createApiErrorNotification(error, t, {
-        key: "create-customers",
-        operation: "create",
-        resourceLabel,
-      });
-    },
-    onMutationError: (error) => {
+    resourceLabel,
+    onCreated,
+    onError: (error) => {
       const backendErrors = error.errors ?? {};
       if (Object.keys(backendErrors).some((field) => ADDRESS_SECTION_FIELDS.has(field))) {
         setAddressExpanded(true);
       }
-      applyBackendFieldErrors(form, backendErrors);
+    },
+    onShow: () => {
+      setAddressExpanded(false);
     },
   });
 
-  const { warnWhen } = useWarnAboutChange();
-  const discardConfirm = useDiscardConfirm(close);
-
-  const handleShow = () => {
-    if (document.activeElement instanceof HTMLElement) {
-      setTriggerElement(document.activeElement);
-    }
-    setAddressExpanded(false);
-    show();
-  };
-
-  const formId = "create-customers-form";
-
   return (
     <>
-      {trigger(handleShow)}
+      {trigger(show)}
       <ResourceModalFrame
+        {...frameProps}
         cancelText={t("actions.cancel", "Hủy")}
-        confirmLoading={formLoading}
-        destroyOnHidden
         formId={formId}
-        maskClosable={!warnWhen}
         okText={t("actions.create", "Thêm khách hàng")}
-        onCancel={discardConfirm.onCancel}
-        onOk={() => {
-          if (formLoading) return;
-          form.submit();
-        }}
-        open={modalProps.open}
         subtitle={t("crud.createSubtitle", {
           resource: resourceLabel,
           defaultValue: "Điền thông tin đối tác khách hàng để thêm mới vào hệ thống.",
         })}
         title={t("crud.createTitle", { resource: resourceLabel })}
-        triggerElement={triggerElement}
         width={680}
       >
         <CustomerForm

@@ -1,17 +1,12 @@
-import { useModalForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
-import { useWarnAboutChange } from "@refinedev/core";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { TerminalForm } from "@/components/terminals/TerminalForm";
-import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
-import type { ApiError } from "@/types/api.types";
+import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
 import type { CreateTerminalRequest, Terminal } from "@/types/terminals/terminal.types";
-import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 
 export interface TerminalCreateModalProps {
   trigger: (show: () => void) => ReactNode;
@@ -27,43 +22,13 @@ export interface TerminalCreateModalProps {
 export const TerminalCreateModal = ({ trigger, onCreated }: TerminalCreateModalProps) => {
   const { t } = useTranslation();
   const resourceLabel = t("resources.terminals", { defaultValue: "Cảng / Bến bãi" });
-  const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(null);
 
-  const { form, modalProps, formProps, show, formLoading, close } = useModalForm<
-    Terminal & BaseRecord,
-    ApiError,
-    Record<string, unknown>
-  >({
-    action: "create",
+  const { form, formProps, formId, show, frameProps } = useResourceCreateModal<Terminal & BaseRecord>({
     resource: "terminals",
-    mutationMode: "pessimistic",
-    warnWhenUnsavedChanges: true,
-    onMutationSuccess: (data) => {
-      if (data?.data) {
-        onCreated?.(data.data);
-      }
-    },
-    successNotification: () => ({
-      key: "create-terminals",
-      message: t("notifications.createSuccess", { resource: resourceLabel }),
-      description: t("notifications.success"),
-      type: "success",
-    }),
-    errorNotification: (error) => {
-      if (
-        error?.statusCode === 409 ||
-        error?.code === "CONFLICT" ||
-        hasBackendFieldErrors(error)
-      ) {
-        return false;
-      }
-      return createApiErrorNotification(error, t, {
-        key: "create-terminals",
-        operation: "create",
-        resourceLabel,
-      });
-    },
-    onMutationError: (error) => {
+    resourceLabel,
+    onCreated,
+    isShownInForm: (error) => error.statusCode === 409 || error.code === "CONFLICT",
+    onError: (error, form) => {
       if (error.statusCode === 409 || error.code === "CONFLICT") {
         form.setFields([
           {
@@ -72,44 +37,22 @@ export const TerminalCreateModal = ({ trigger, onCreated }: TerminalCreateModalP
           },
         ]);
       }
-      applyBackendFieldErrors(form, error.errors ?? {});
     },
   });
 
-  const { warnWhen } = useWarnAboutChange();
-  const discardConfirm = useDiscardConfirm(close);
-
-  const handleShow = () => {
-    if (document.activeElement instanceof HTMLElement) {
-      setTriggerElement(document.activeElement);
-    }
-    show();
-  };
-
-  const formId = "create-terminals-form";
-
   return (
     <>
-      {trigger(handleShow)}
+      {trigger(show)}
       <ResourceModalFrame
+        {...frameProps}
         cancelText={t("actions.cancel", "Hủy")}
-        confirmLoading={formLoading}
-        destroyOnHidden
         formId={formId}
-        maskClosable={!warnWhen}
         okText={t("actions.create", "Tạo mới bến bãi")}
-        onCancel={discardConfirm.onCancel}
-        onOk={() => {
-          if (formLoading) return;
-          form.submit();
-        }}
-        open={modalProps.open}
         subtitle={t("crud.createSubtitle", {
           resource: resourceLabel,
           defaultValue: "Điền thông tin định danh cảng / bến bãi, mã UN/LOCODE và địa chỉ chi tiết.",
         })}
         title={t("crud.createTitle", { resource: resourceLabel })}
-        triggerElement={triggerElement}
         width={860}
       >
         <TerminalForm
