@@ -3,7 +3,7 @@
  */
 
 import { initializeAppI18n } from "@/locales";
-import { DiagnosticsPage } from "@/pages/diagnostics";
+import { DiagnosticsPage } from "@/pages/diagnostics/DiagnosticsPage";
 import {
   RuntimeConfigError,
   type RuntimeConfig,
