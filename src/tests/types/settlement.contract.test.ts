@@ -4,7 +4,7 @@ import {
   formatCurrencyAmount,
   getSettlementStatusColor,
   getSettlementTypeColor,
-} from "@/features/settlements/components/settlement.columns";
+} from "@/components/settlements/settlement.columns";
 import type {
   DriverSettlementView,
   SettlementStatus,

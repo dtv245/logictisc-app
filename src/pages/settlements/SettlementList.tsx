@@ -24,12 +24,12 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { EmptyState } from "@/components/EmptyState";
-import { CalculateSettlementModal } from "@/features/settlements/components/CalculateSettlementModal";
+import { CalculateSettlementModal } from "@/components/settlements/CalculateSettlementModal";
 import {
   createSettlementColumns,
-} from "@/features/settlements/components/settlement.columns";
-import { SettlementFilters } from "@/features/settlements/components/SettlementFilters";
-import { useSettlements } from "@/features/settlements/api/settlement.query";
+} from "@/components/settlements/settlement.columns";
+import { SettlementFilters } from "@/components/settlements/SettlementFilters";
+import { useSettlements } from "@/api/settlements/settlement.query";
 import { routes } from "@/constants/routes";
 import type {
   DriverSettlementView,

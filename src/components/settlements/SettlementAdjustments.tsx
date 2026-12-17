@@ -8,8 +8,8 @@ import { QueryErrorState } from "@/components/ErrorStates";
 import { financialAmount } from "@/formatters/financialDisplay";
 import type { ApiHttpError } from "@/utils/httpError";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
-import { SETTLEMENT_ENDPOINTS } from "@/features/settlements/api/settlement.api";
-import { settlementKeys } from "@/features/settlements/api/settlement.keys";
+import { SETTLEMENT_ENDPOINTS } from "@/api/settlements/settlement.api";
+import { settlementKeys } from "@/api/settlements/settlement.keys";
 
 export function SettlementAdjustments({ settlement, onView }: { settlement: DriverSettlementView; onView: (id: string) => void }) {
   const { t, i18n } = useTranslation();

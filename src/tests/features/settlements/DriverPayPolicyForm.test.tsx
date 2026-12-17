@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setTestLocale } from "@/tests/testLocale";
 
-import { DriverPayPolicyForm } from "@/features/settlements/components/DriverPayPolicyForm";
+import { DriverPayPolicyForm } from "@/components/settlements/DriverPayPolicyForm";
 import type { DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
 
 describe("DriverPayPolicyForm", () => {
