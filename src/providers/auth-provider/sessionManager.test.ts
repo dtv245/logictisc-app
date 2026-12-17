@@ -358,7 +358,7 @@ describe("AuthSessionManager — Lark completeLarkLogin", () => {
       overrides.completeLogin ??
       vi.fn().mockResolvedValue({
         user: createUser("lark-token", "lark-user-1"),
-        auth: { accessToken: "lark-token", tokenType: "Bearer", expiresIn: 3600, subject: "lark-user-1", email: "dispatcher@example.com", tenantId: "lark-tenant", roles: ["MANAGER"] },
+        auth: { accessToken: "lark-token", tokenType: "Bearer", expiresIn: 3600, subject: "lark-user-1", email: "dispatcher@example.com", tenantId: "lark-tenant", roles: ["DISPATCHER"] },
         returnTo: "/dashboard",
       }),
   });
@@ -372,7 +372,7 @@ describe("AuthSessionManager — Lark completeLarkLogin", () => {
           expiresAt: 4_102_444_800,
           tenantId: "lark-tenant",
           subject: "lark-user-1",
-          roles: ["MANAGER"] as const,
+          roles: ["DISPATCHER"] as const,
         }),
       },
       nowEpochSeconds: () => 1_000,
@@ -384,7 +384,7 @@ describe("AuthSessionManager — Lark completeLarkLogin", () => {
     await expect(manager.getAccessToken()).resolves.toBe("lark-token");
     const identity = await manager.getIdentity();
     expect(identity?.tenantId).toBe("lark-tenant");
-    expect(identity?.roles).toEqual(["MANAGER"]);
+    expect(identity?.roles).toEqual(["DISPATCHER"]);
   });
 
   it("clears the session and rethrows when the Lark callback fails", async () => {

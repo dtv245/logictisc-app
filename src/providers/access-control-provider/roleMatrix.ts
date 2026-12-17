@@ -55,9 +55,7 @@ export const ROLE_MATRIX = [
   { resources: ["messages", "messaging", "conversations"], actions: [...READ_ACTIONS, "create", "send"], roles: JWT_ROLES },
   { resources: ["conversations"], actions: ["TENANT_CHAT_CREATE"], roles: ["ADMIN"] },
   // SecurityConfig grants `/api/terminals/**` to exactly ADMIN, ACCOUNTANT and
-  // DISPATCHER with no per-method split. Legacy SUPERADMIN/OWNER/MANAGER
-  // authorities are not backend roles here; granting them would enable calls
-  // the backend rejects with 403.
+  // DISPATCHER with no per-method split.
   { resources: ["terminals"], actions: CRUD_ACTIONS, roles: OPERATIONS },
   { resources: ["notifications"], actions: [...READ_ACTIONS, "markAllRead", "mark-all-read"], roles: JWT_ROLES },
   { resources: ["shipment-costs"], actions: [...READ_ACTIONS, "COST_VIEW", "COST_CREATE", "COST_SYNC_EXPENSES", "COST_ALLOCATE_MAINTENANCE"], roles: PAYROLL },
@@ -80,8 +78,8 @@ const containsString = (
 ): boolean => values.includes(candidate);
 
 /**
- * Trả về false khi resource/action chưa được contract mô tả. SUPERADMIN cũng
- * không vượt qua nhánh này để tránh vô tình mở module chưa có Spring API.
+ * Trả về false khi resource/action chưa được contract mô tả, kể cả với ADMIN,
+ * để tránh vô tình mở module chưa có Spring API.
  */
 export const canJwtRolesAccess = (
   roles: readonly JwtRole[],

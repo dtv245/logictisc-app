@@ -12,7 +12,7 @@ const identity = {
   name: "User One",
   email: "oidc@example.test",
   tenantId: "tenant-1",
-  roles: ["MANAGER"] as const,
+  roles: ["DISPATCHER"] as const,
 };
 
 const createClient = (data: unknown): LogisticsApiClient =>
@@ -45,7 +45,7 @@ describe("createCurrentUserLoader", () => {
       subject: "user-1",
       email: "api@example.test",
       tenantId: "tenant-1",
-      roles: ["ROLE_MANAGER"],
+      roles: ["ROLE_DISPATCHER"],
       employeeId: "employee-1",
     });
     const clearSession = vi.fn().mockResolvedValue(undefined);
@@ -58,7 +58,7 @@ describe("createCurrentUserLoader", () => {
       employeeId: "employee-1",
       tenantId: "tenant-1",
       tenantKey: "tenant-1",
-      roles: ["MANAGER"],
+      roles: ["DISPATCHER"],
     });
     expect(apiClient.instance.get).toHaveBeenCalledWith("/api/me");
     expect(clearSession).not.toHaveBeenCalled();
@@ -71,7 +71,7 @@ describe("createCurrentUserLoader", () => {
         subject: "user-1",
         email: null,
         tenantId: "tenant-2",
-        roles: ["MANAGER"],
+        roles: ["DISPATCHER"],
         employeeId: null,
       }),
       clearSession,

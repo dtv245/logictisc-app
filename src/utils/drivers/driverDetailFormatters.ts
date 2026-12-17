@@ -24,7 +24,6 @@ const DRIVER_ROLE_MAP: Record<string, string> = {
   DRIVER: "Tài xế",
   DISPATCHER: "Điều phối viên",
   ADMIN: "Quản trị viên",
-  SUPERADMIN: "Quản trị hệ thống",
   PAYROLL: "Chuyên viên tính lương",
   PAYROLL_MANAGER: "Quản lý tính lương",
   ACCOUNTANT: "Kế toán",

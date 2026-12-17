@@ -55,7 +55,7 @@ describe("useCurrentTenant", () => {
         { id: "t-1", tenantKey: "t-1", tenantName: "Tenant One" },
         { id: "t-2", tenantKey: "t-2", tenantName: "Tenant Two" },
       ],
-      roles: ["MANAGER"],
+      roles: ["DISPATCHER"],
     });
 
     const { result } = renderHook(() => useCurrentTenant());
@@ -87,7 +87,7 @@ describe("useCurrentTenant", () => {
       name: "Test User",
       tenantId: "t-1",
       tenantKey: undefined,
-      roles: ["OWNER"],
+      roles: ["ADMIN"],
     });
 
     const { result } = renderHook(() => useCurrentTenant());
@@ -119,7 +119,7 @@ describe("useTenantList", () => {
       tenantId: "t-1",
       tenantKey: "t-1",
       tenants,
-      roles: ["SUPERADMIN"],
+      roles: ["ADMIN"],
     });
 
     const { result } = renderHook(() => useTenantList());

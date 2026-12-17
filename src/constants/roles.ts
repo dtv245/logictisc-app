@@ -1,9 +1,10 @@
-/** JWT role names and Refine resource names known to the access matrix. */
+/**
+ * JWT role names and Refine resource names known to the access matrix.
+ * Only roles the backend SecurityConfig grants are listed; any other role in a
+ * token (e.g. the old SUPERADMIN/OWNER/MANAGER) is dropped by normalizeJwtRoles.
+ */
 
 export const JWT_ROLES = [
-  "SUPERADMIN",
-  "OWNER",
-  "MANAGER",
   "DISPATCHER",
   "DRIVER",
   "ADMIN",

@@ -19,8 +19,6 @@ export const OPERATIONS_POLL_INTERVAL_MS = 60_000; // 60 seconds
 export const FINANCIAL_ALLOWED_ROLES = [
   "ADMIN",
   "ACCOUNTANT",
-  "MANAGER",
-  "OWNER",
   "PAYROLL",
   "PAYROLL_MANAGER",
 ] as const;
