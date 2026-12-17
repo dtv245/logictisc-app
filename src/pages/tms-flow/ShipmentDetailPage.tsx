@@ -1,4 +1,4 @@
-import { Alert, Button, Spin, Tooltip } from "antd";
+import { Alert, Button, Spin } from "antd";
 import {
   ArrowLeft,
   Banknote,
@@ -8,21 +8,22 @@ import {
   Circle,
   Clock,
   ExternalLink,
-  FileText,
   RefreshCw,
   Route,
   Sparkles,
   Truck as TruckIcon,
-  User,
   XCircle,
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { LoadAiPanel } from "@/components/ai/LoadAiPanel";
-import { LegendPin } from "@/components/map/MapLegendIcons";
 import { ApproveSuggestionModal } from "@/components/tms-flow/ApproveSuggestionModal";
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
+import { ShipmentRouteStopsPanel } from "@/components/tms-flow/shipment/ShipmentRouteStopsPanel";
+import { ShipmentAssignmentPanel } from "@/components/tms-flow/shipment/ShipmentAssignmentPanel";
+import { ShipmentMilestonesPanel } from "@/components/tms-flow/shipment/ShipmentMilestonesPanel";
+import { ShipmentAiDispatchPanel } from "@/components/tms-flow/shipment/ShipmentAiDispatchPanel";
 import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
 import { StatusTag } from "@/components/StatusTag";
 import { TmsFlowMap } from "@/components/tms-flow/TmsFlowMap";
@@ -56,43 +57,6 @@ import {
 } from "@/utils/tms-flow/presentation";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const TRUCK_TYPE_LABELS: Record<string, string> = {
-  SEMI_TRUCK: "Xe đầu kéo",
-  DRY_VAN: "Xe thùng kín",
-  REEFER: "Xe đông lạnh",
-  FLATBED: "Xe sàn phẳng",
-  BOX_TRUCK: "Xe tải thùng",
-  TANKER: "Xe bồn",
-  DUMP_TRUCK: "Xe ben",
-  VAN: "Xe tải nhẹ",
-};
-
-const TRUCK_STATUS_META: Record<
-  string,
-  { label: string; tone: "success" | "processing" | "warning" | "error" | "neutral" }
-> = {
-  in_use: { label: "Đang vận hành", tone: "processing" },
-  active: { label: "Đang vận hành", tone: "processing" },
-  available: { label: "Sẵn sàng", tone: "success" },
-  maintenance: { label: "Đang bảo dưỡng", tone: "warning" },
-  out_of_service: { label: "Ngừng hoạt động", tone: "error" },
-};
-
-function formatTruckType(rawType?: string | null): string {
-  if (!rawType) return "—";
-  const key = rawType.trim().toUpperCase();
-  if (key in TRUCK_TYPE_LABELS) return TRUCK_TYPE_LABELS[key];
-  return rawType.replace(/_/g, " ");
-}
-
-function resolveTruckStatus(rawStatus?: string | null) {
-  const key = (rawStatus ?? "").trim().toLowerCase();
-  return TRUCK_STATUS_META[key] ?? {
-    label: rawStatus ? rawStatus.replace(/_/g, " ") : "Không xác định",
-    tone: "neutral" as const,
-  };
-}
 
 export function ShipmentDetailPage() {
   const navigate = useNavigate();
@@ -216,7 +180,6 @@ export function ShipmentDetailPage() {
 
   const status = operationalStatusMeta[load.status];
   const risk = riskMeta[load.risk];
-  const truckStatus = assignedTruck ? resolveTruckStatus(assignedTruck.status) : null;
   const routeDistanceLabel =
     !activeIsFallbackStraightLine && activeDistanceMeters
       ? formatVietnameseDistanceKm(activeDistanceMeters)
@@ -251,12 +214,6 @@ export function ShipmentDetailPage() {
     },
   ];
 
-  const milestones = [
-    load.dispatchedAt ? { label: "Đã điều phối", time: formatTmsDateTime(load.dispatchedAt) } : null,
-    load.pickedUpAt ? { label: "Đã lấy hàng", time: formatTmsDateTime(load.pickedUpAt) } : null,
-    load.deliveredAt ? { label: "Đã giao hàng", time: formatTmsDateTime(load.deliveredAt) } : null,
-    load.cancelledAt ? { label: "Đã hủy", time: formatTmsDateTime(load.cancelledAt) } : null,
-  ].filter((item): item is { label: string; time: string } => Boolean(item));
 
   return (
     <div className="tms-page tms-shipment-page">
@@ -496,166 +453,13 @@ export function ShipmentDetailPage() {
         </div>
 
         <aside className="tms-stack tms-shipment-sidebar" aria-label="Thông tin chi tiết lô hàng">
-          {/* Thẻ Lộ trình & Địa chỉ A → B */}
-          <FlowPanel title="Lộ trình và địa chỉ">
-            <div className="tms-route-stops">
-              <div className="tms-route-stop">
-                <div className="tms-route-stop__rail" aria-hidden="true">
-                  <LegendPin label="A" type="origin" size={22} />
-                  <span className="tms-route-stop__connector" />
-                </div>
-                <div className="tms-route-stop__body">
-                  <span className="tms-route-stop__kicker">Điểm lấy hàng</span>
-                  <strong className="tms-route-stop__city">{load.originCity}</strong>
-                  <p className="tms-route-stop__address">
-                    {load.originAddress || load.originCity}
-                  </p>
-                  {load.requestedPickupDate ? (
-                    <span className="tms-route-stop__time">
-                      Hẹn lấy: {formatTmsDateTime(load.requestedPickupDate)}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
+          <ShipmentRouteStopsPanel load={load} />
 
-              <div className="tms-route-stop">
-                <div className="tms-route-stop__rail" aria-hidden="true">
-                  <LegendPin label="B" type="destination" size={22} />
-                </div>
-                <div className="tms-route-stop__body">
-                  <span className="tms-route-stop__kicker">Điểm giao hàng</span>
-                  <strong className="tms-route-stop__city">{load.destinationCity}</strong>
-                  <p className="tms-route-stop__address">
-                    {load.destinationAddress || load.destinationCity}
-                  </p>
-                  {load.requestedDeliveryDate ? (
-                    <span className="tms-route-stop__time">
-                      Hẹn giao: {formatTmsDateTime(load.requestedDeliveryDate)}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-            </div>
+          <ShipmentAssignmentPanel assignedTruck={assignedTruck} load={load} />
 
-            {load.notes ? (
-              <div className="tms-shipment-note">
-                <FileText size={14} aria-hidden="true" />
-                <div>
-                  <span className="tms-shipment-note__label">Ghi chú vận đơn</span>
-                  <p className="tms-shipment-note__text">{load.notes}</p>
-                </div>
-              </div>
-            ) : null}
-          </FlowPanel>
+          <ShipmentMilestonesPanel load={load} />
 
-          {/* Thẻ Phương tiện & Phân công */}
-          <FlowPanel
-            action={
-              assignedTruck ? (
-                <Button
-                  onClick={() => navigate(`/trucks/show/${assignedTruck.id}`)}
-                  size="small"
-                >
-                  Chi tiết xe
-                </Button>
-              ) : null
-            }
-            title="Phương tiện và phân công"
-          >
-            <dl className="tms-info-rows">
-              <div className="tms-info-rows__item">
-                <dt>
-                  <TruckIcon size={14} aria-hidden="true" />
-                  <span>Biển số / Mã xe</span>
-                </dt>
-                <dd>
-                  {assignedTruck?.licensePlate ??
-                    load.assignedTruckNumber ??
-                    assignedTruck?.number ??
-                    "Chưa phân công"}
-                </dd>
-              </div>
-              <div className="tms-info-rows__item">
-                <dt>
-                  <User size={14} aria-hidden="true" />
-                  <span>Tài xế phụ trách</span>
-                </dt>
-                <dd>{assignedTruck?.mainDriverName ?? "Chưa phân công"}</dd>
-              </div>
-              {assignedTruck ? (
-                <div className="tms-info-rows__item">
-                  <dt><span>Loại phương tiện</span></dt>
-                  <dd>{formatTruckType(assignedTruck.type)}</dd>
-                </div>
-              ) : null}
-              {assignedTruck && truckStatus ? (
-                <div className="tms-info-rows__item">
-                  <dt><span>Trạng thái xe</span></dt>
-                  <dd>
-                    <StatusTag label={truckStatus.label} tone={truckStatus.tone} />
-                  </dd>
-                </div>
-              ) : null}
-            </dl>
-          </FlowPanel>
-
-          {/* Thẻ Mốc vận hành thực tế */}
-          <FlowPanel title="Mốc thời gian thực tế">
-            {milestones.length > 0 ? (
-              <dl className="tms-info-rows">
-                {milestones.map((item) => (
-                  <div className="tms-info-rows__item" key={item.label}>
-                    <dt><span>{item.label}</span></dt>
-                    <dd className="tms-tabular">{item.time}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <p className="tms-empty">Chưa có mốc vận hành nào được ghi nhận.</p>
-            )}
-          </FlowPanel>
-
-          {/* Thẻ Điều phối AI */}
-          <FlowPanel
-            subtitle={
-              approval
-                ? `Mã đề xuất #${approval.suggestion.decisionId.slice(0, 8)}`
-                : undefined
-            }
-            title="Điều phối AI"
-          >
-            {approval ? (
-              <div className="tms-stack">
-                <div className="tms-row">
-                  <StatusTag
-                    label={approval.suggestion.confidence ?? "Cần xác minh"}
-                    tone="neutral"
-                  />
-                  <span className="tms-muted">
-                    {approval.suggestion.rank == null
-                      ? "Chưa xếp hạng"
-                      : `Hạng #${approval.suggestion.rank}`}{" "}
-                    ·{" "}
-                    {approval.suggestion.score == null
-                      ? "Chưa có điểm"
-                      : `Điểm ${Number(approval.suggestion.score).toFixed(1)}`}
-                  </span>
-                </div>
-                <Tooltip title={approval.suggestion.reasoning}>
-                  <p className="tms-muted" style={{ margin: 0 }}>
-                    {approval.suggestion.reasoning}
-                  </p>
-                </Tooltip>
-                <Button onClick={() => setReviewOpen(true)} type="primary">
-                  Xem và quyết định
-                </Button>
-              </div>
-            ) : (
-              <p className="tms-empty">
-                Lô hàng này hiện không có đề xuất điều phối AI đang chờ duyệt.
-              </p>
-            )}
-          </FlowPanel>
+          <ShipmentAiDispatchPanel approval={approval} onReview={() => setReviewOpen(true)} />
 
           <FlowPanel title="Chia sẻ và liên lạc">
             <p className="tms-muted" style={{ margin: 0, lineHeight: 1.55 }}>
