@@ -7,8 +7,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { routes } from "@/constants/routes";
 import { initializeAppI18n } from "@/locales";
 import { createFoundationResources, foundationApiResources, foundationResourcePageRoutes } from "@/pages/resourceRegistry";
-import { createAccessControlProvider } from "@/providers/accessControlProvider";
-import { normalizeJwtRoles } from "@/providers/permissions/jwtRoles";
+import { createAccessControlProvider } from "@/providers/access-control-provider";
+import { normalizeJwtRoles } from "@/providers/access-control-provider/jwtRoles";
 import { AppRouter } from "@/router/AppRouter";
 
 const { tmsMounted } = vi.hoisted(() => ({ tmsMounted: vi.fn() }));

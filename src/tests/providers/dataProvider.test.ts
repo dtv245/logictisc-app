@@ -12,8 +12,8 @@ import {
 } from "axios";
 import { describe, expect, it } from "vitest";
 
-import { createApiClient } from "@providers/api/apiClient";
-import { createLogisticsDataProvider } from "@providers/dataProvider";
+import { createApiClient } from "@providers/data-provider/apiClient";
+import { createLogisticsDataProvider } from "@providers/data-provider";
 
 const runtimeConfig = {
   apiBaseUrl: "http://localhost:8080",

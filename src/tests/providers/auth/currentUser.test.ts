@@ -2,10 +2,10 @@
 
 import type { LogisticsApiClient } from "@/types/apiClient.types";
 import { ApiHttpError } from "@/utils/httpError";
-import { AuthSessionExpiredError } from "@providers/auth/sessionManager";
+import { AuthSessionExpiredError } from "@providers/auth-provider/sessionManager";
 import { describe, expect, it, vi } from "vitest";
 
-import { createCurrentUserLoader } from "@providers/auth/currentUser";
+import { createCurrentUserLoader } from "@providers/auth-provider/currentUser";
 
 const identity = {
   id: "user-1",

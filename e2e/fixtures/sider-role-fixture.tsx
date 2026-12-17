@@ -15,7 +15,7 @@ import { LoadShow } from "../../src/pages/loads/show";
 import { LoadList } from "../../src/pages/loads/list";
 import { TripList } from "../../src/pages/trips/list";
 import type { Load } from "../../src/types/loads/load.types";
-import { canJwtRolesAccess } from "../../src/providers/permissions/roleMatrix";
+import { canJwtRolesAccess } from "../../src/providers/access-control-provider/roleMatrix";
 import { JWT_ROLES, type JwtRole } from "../../src/types/roles/roles.types";
 
 // Setup I18n

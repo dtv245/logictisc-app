@@ -7,7 +7,7 @@
 
 import type { JwtRole } from "@/types/roles/roles.types";
 import type { LarkAuthLoginResponse } from "../../types/auth.types";
-import { normalizeJwtRoles } from "../permissions/jwtRoles";
+import { normalizeJwtRoles } from "../access-control-provider/jwtRoles";
 import { setActiveAccessToken } from "./activeToken";
 import type {
   AccessTokenVerifier,

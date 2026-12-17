@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   AccessTokenValidationError,
   validateVerifiedAccessTokenClaims,
-} from "@providers/auth/jwtVerifier";
+} from "@providers/auth-provider/jwtVerifier";
 
 const basePayload = {
   iss: "https://identity.example",

@@ -15,7 +15,7 @@ import {
 import { describe, expect, it, vi } from "vitest";
 
 import { ApiHttpError } from "@/utils/httpError";
-import { createApiClient } from "@providers/api/apiClient";
+import { createApiClient } from "@providers/data-provider/apiClient";
 
 const runtimeConfig = {
   apiBaseUrl: "http://localhost:8080",

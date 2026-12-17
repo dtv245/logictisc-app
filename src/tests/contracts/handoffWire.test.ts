@@ -2,8 +2,8 @@
 import { readFileSync } from "node:fs";
 import { AxiosError, AxiosHeaders, type AxiosAdapter, type InternalAxiosRequestConfig } from "axios";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { createApiClient } from "@/providers/api/apiClient";
-import { createLogisticsDataProvider } from "@/providers/dataProvider";
+import { createApiClient } from "@/providers/data-provider/apiClient";
+import { createLogisticsDataProvider } from "@/providers/data-provider";
 import { foundationApiResources } from "@/pages/resourceRegistry";
 import { RAW_RESPONSE_META } from "@/types/apiClient.types";
 import { createCommandIntent } from "@/utils/commandIntent";

@@ -13,7 +13,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { enMessages } from "@/locales/en";
 import { createApiErrorNotification } from "@/utils/apiErrorNotification";
 import { ApiHttpError, toRefineHttpError } from "@/utils/httpError";
-import { useAntdNotificationProvider } from "@/providers/notificationProvider";
+import { useAntdNotificationProvider } from "@/providers/notification-provider";
 
 let translations: i18n;
 beforeAll(async () => {

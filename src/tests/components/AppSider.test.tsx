@@ -7,7 +7,7 @@ import {
   NAV_RAIL_SECTIONS,
   NAV_ZONES,
 } from "@/components/AppSider";
-import { canJwtRolesAccess } from "@/providers/permissions/roleMatrix";
+import { canJwtRolesAccess } from "@/providers/access-control-provider/roleMatrix";
 import { JWT_ROLES, type JwtRole } from "@/types/roles/roles.types";
 import { foundationResourcePageRoutes } from "@/pages/resourceRegistry";
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/features/payroll/api/payroll.api";

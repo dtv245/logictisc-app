@@ -7,7 +7,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import {
   createLarkGateway,
   isLarkCallbackResponse,
-} from "@providers/auth/larkGateway";
+} from "@providers/auth-provider/larkGateway";
 
 // ---------------------------------------------------------------------------
 // Helper factories

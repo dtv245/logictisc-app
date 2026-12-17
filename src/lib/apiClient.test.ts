@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createApiClient } from "@/providers/api/apiClient";
+import { createApiClient } from "@/providers/data-provider/apiClient";
 import type { LogisticsApiClient } from "@/types/apiClient.types";
 
 const createClient = (): LogisticsApiClient =>
