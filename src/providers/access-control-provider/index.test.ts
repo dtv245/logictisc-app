@@ -47,10 +47,10 @@ describe("createAccessControlProvider", () => {
     });
   });
 
-  it("denies access to unknown resources even for privileged roles", async () => {
+  it("denies access to unknown resources even for ADMIN", async () => {
     const getJwtRoles = vi
       .fn()
-      .mockResolvedValue(["SUPERADMIN"] as const);
+      .mockResolvedValue(["ADMIN"] as const);
     const provider = createAccessControlProvider({ getJwtRoles });
 
     await expect(
@@ -64,7 +64,7 @@ describe("createAccessControlProvider", () => {
   it("queries roles exactly once per can() call", async () => {
     const getJwtRoles = vi
       .fn()
-      .mockResolvedValue(["MANAGER"] as const);
+      .mockResolvedValue(["DISPATCHER"] as const);
     const provider = createAccessControlProvider({ getJwtRoles });
 
     await provider.can({ resource: "customers", action: "create" });

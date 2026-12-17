@@ -15,15 +15,15 @@ const can = (
 
 describe("canJwtRolesAccess", () => {
   it("limits roles to ADMIN and employee CRUD to ADMIN/DISPATCHER", () => {
-    expect(can("OWNER", "roles", "create")).toBe(false);
+    expect(rolesCan(["OWNER"], "roles", "create")).toBe(false);
     expect(can("ADMIN", "roles", "create")).toBe(true);
     expect(can("DISPATCHER", "employees", "create")).toBe(true);
-    expect(can("MANAGER", "roles", "list")).toBe(false);
+    expect(rolesCan(["MANAGER"], "roles", "list")).toBe(false);
     expect(can("DRIVER", "employees", "list")).toBe(false);
   });
 
   it("allows backend CORE roles and denies legacy finance aliases", () => {
-    expect(can("MANAGER", "customers", "delete")).toBe(false);
+    expect(rolesCan(["MANAGER"], "customers", "delete")).toBe(false);
     expect(can("DISPATCHER", "customers", "list")).toBe(true);
   });
 
@@ -31,7 +31,7 @@ describe("canJwtRolesAccess", () => {
     expect(can("DISPATCHER", "invoices", "show")).toBe(false);
     expect(can("ACCOUNTANT", "invoices", "show")).toBe(true);
     expect(can("DISPATCHER", "payments", "create")).toBe(false);
-    expect(can("MANAGER", "payments", "update")).toBe(false);
+    expect(rolesCan(["MANAGER"], "payments", "update")).toBe(false);
     expect(can("ACCOUNTANT", "payments", "update")).toBe(true);
     expect(can("ADMIN", "payments", "delete")).toBe(false);
     expect(can("DRIVER", "invoices", "list")).toBe(false);
@@ -50,7 +50,7 @@ describe("canJwtRolesAccess", () => {
     expect(can("DRIVER", "loads", "dispatch")).toBe(false);
     expect(can("DRIVER", "trips", "complete")).toBe(false);
     expect(can("DISPATCHER", "trips", "complete")).toBe(true);
-    expect(can("SUPERADMIN", "loads", "complete")).toBe(false);
+    expect(rolesCan(["SUPERADMIN"], "loads", "complete")).toBe(false);
   });
 
   it("applies document, truck and driver-view boundaries", () => {
@@ -86,9 +86,6 @@ describe("canJwtRolesAccess", () => {
     // — no per-method split and no legacy role hierarchy.
     const allowed: JwtRole[] = ["ADMIN", "ACCOUNTANT", "DISPATCHER"];
     const denied: JwtRole[] = [
-      "SUPERADMIN",
-      "OWNER",
-      "MANAGER",
       "DRIVER",
       "PAYROLL",
       "PAYROLL_MANAGER",
@@ -155,17 +152,17 @@ describe("canJwtRolesAccess", () => {
     }
   });
 
-  it("denies legacy authorities finance access without a backend grant", () => {
-    expect(can("SUPERADMIN", "settlements", "list")).toBe(false);
-    expect(can("OWNER", "settlements", "SETTLEMENT_CALCULATE")).toBe(false);
-    expect(can("MANAGER", "payroll", "PAYROLL_VIEW")).toBe(false);
+  it("grants nothing to the removed SUPERADMIN/OWNER/MANAGER roles", () => {
+    expect(rolesCan(["SUPERADMIN"], "settlements", "list")).toBe(false);
+    expect(rolesCan(["OWNER"], "settlements", "SETTLEMENT_CALCULATE")).toBe(false);
+    expect(rolesCan(["MANAGER"], "payroll", "PAYROLL_VIEW")).toBe(false);
     expect(can("DISPATCHER", "settlements", "list")).toBe(false);
     expect(can("DRIVER", "settlements", "list")).toBe(false);
   });
 
-  it("fails closed for unknown resource/action even for SUPERADMIN", () => {
-    expect(can("SUPERADMIN", "dashboard", "list")).toBe(false);
-    expect(can("SUPERADMIN", "loads", "invented-action")).toBe(false);
+  it("fails closed for unknown resource/action even for ADMIN", () => {
+    expect(can("ADMIN", "dashboard", "list")).toBe(false);
+    expect(can("ADMIN", "loads", "invented-action")).toBe(false);
     expect(canJwtRolesAccess([], "loads", "list")).toBe(false);
   });
 });

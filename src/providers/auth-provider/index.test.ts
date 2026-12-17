@@ -77,7 +77,7 @@ describe("createAuthProvider", () => {
           expiresAt: 4_102_444_800,
           subject: "user-1",
           tenantId: "tenant-1",
-          roles: ["MANAGER"],
+          roles: ["DISPATCHER"],
         }),
       },
     });

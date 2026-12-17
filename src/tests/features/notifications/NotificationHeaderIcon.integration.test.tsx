@@ -24,7 +24,7 @@ describe("notification header integration", () => {
   });
   it("refetches the header after persisted mark-read and retains the server result", async () => {
     let read = false; const request = vi.fn(async () => { read = true; return 1; }); const observe = vi.fn();
-    await renderFinance(<NotificationHeaderIcon />, request, { role: "OWNER", listRequest: listProvider(() => [{ ...item, isRead: read }], observe) });
+    await renderFinance(<NotificationHeaderIcon />, request, { role: "ADMIN", listRequest: listProvider(() => [{ ...item, isRead: read }], observe) });
     fireEvent.click(await screen.findByRole("button", { name: "Notifications" })); fireEvent.click(await screen.findByRole("button", { name: "Mark all as read" })); const modalTitle = await screen.findByText("Mark all as read", { selector: ".ant-modal-title" }); const dialog = modalTitle.closest(".ant-modal") as HTMLElement;
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" })); expect(await screen.findByRole("button", { name: "Recent shipment (Read)" })).toBeInTheDocument(); expect(request).toHaveBeenCalledTimes(1); expect(observe).toHaveBeenCalledTimes(2);
   });
@@ -34,17 +34,17 @@ describe("notification header integration", () => {
   });
   it("distinguishes loading, empty and failed widget requests", async () => {
     const pending: DataProvider["getList"] = () => new Promise(() => undefined);
-    const loading = await renderFinance(<NotificationHeaderIcon />, async () => 0, { role: "OWNER", listRequest: pending }); fireEvent.click(await screen.findByRole("button", { name: "Notifications" })); expect(document.querySelector(".ant-spin")).not.toBeNull(); expect(screen.queryByText("No notifications")).not.toBeInTheDocument(); loading.unmount();
-    const empty = await renderFinance(<NotificationHeaderIcon />, async () => 0, { role: "OWNER", listRequest: listProvider(() => []) }); fireEvent.click(await screen.findByRole("button", { name: "Notifications" })); expect(await screen.findByText("No notifications")).toBeInTheDocument(); empty.unmount();
+    const loading = await renderFinance(<NotificationHeaderIcon />, async () => 0, { role: "ADMIN", listRequest: pending }); fireEvent.click(await screen.findByRole("button", { name: "Notifications" })); expect(document.querySelector(".ant-spin")).not.toBeNull(); expect(screen.queryByText("No notifications")).not.toBeInTheDocument(); loading.unmount();
+    const empty = await renderFinance(<NotificationHeaderIcon />, async () => 0, { role: "ADMIN", listRequest: listProvider(() => []) }); fireEvent.click(await screen.findByRole("button", { name: "Notifications" })); expect(await screen.findByText("No notifications")).toBeInTheDocument(); empty.unmount();
     let fail = true; const list: DataProvider["getList"] = async <TData extends BaseRecord>() => { if (fail) throw new ApiHttpError({ statusCode: 500, code: "SERVER_ERROR", message: "Notice unavailable", requestId: "notice-request" }); return { data: [item] as unknown as TData[], total: 1 }; };
-    await renderFinance(<NotificationHeaderIcon />, async () => 0, { role: "OWNER", listRequest: list }); fireEvent.click(await screen.findByRole("button", { name: "Notifications" })); expect(await screen.findByText("Notice unavailable")).toBeInTheDocument(); fail = false; fireEvent.click(screen.getByRole("button", { name: "Try again" })); expect(await screen.findByRole("button", { name: "Recent shipment (Unread)" })).toBeInTheDocument();
+    await renderFinance(<NotificationHeaderIcon />, async () => 0, { role: "ADMIN", listRequest: list }); fireEvent.click(await screen.findByRole("button", { name: "Notifications" })); expect(await screen.findByText("Notice unavailable")).toBeInTheDocument(); fail = false; fireEvent.click(screen.getByRole("button", { name: "Try again" })); expect(await screen.findByRole("button", { name: "Recent shipment (Unread)" })).toBeInTheDocument();
   });
 
   it("does not render a forbidden notification response as an empty list", async () => {
     const forbidden: DataProvider["getList"] = async () => {
       throw new ApiHttpError({ statusCode: 403, code: "FORBIDDEN", message: "Notification access denied", requestId: "notification-forbidden" });
     };
-    await renderFinance(<NotificationHeaderIcon />, async () => 0, { role: "OWNER", listRequest: forbidden });
+    await renderFinance(<NotificationHeaderIcon />, async () => 0, { role: "ADMIN", listRequest: forbidden });
     fireEvent.click(await screen.findByRole("button", { name: "Notifications" }));
 
     expect(await screen.findByText("Notification access denied")).toBeInTheDocument();
@@ -71,7 +71,7 @@ describe("notification header integration", () => {
     };
 
     await renderFinance(<NotificationHeaderIcon />, async () => 0, {
-      role: "OWNER",
+      role: "ADMIN",
       listRequest: pagedList,
     });
 

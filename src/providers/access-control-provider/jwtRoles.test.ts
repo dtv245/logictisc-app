@@ -9,32 +9,33 @@ import { normalizeJwtRoles } from "@/providers/access-control-provider/jwtRoles"
 describe("normalizeJwtRoles", () => {
   it("reads role and roles as scalar or list", () => {
     expect(
-      normalizeJwtRoles("owner", ["dispatcher", "DRIVER"]),
-    ).toEqual(["OWNER", "DISPATCHER", "DRIVER"]);
+      normalizeJwtRoles("admin", ["dispatcher", "DRIVER"]),
+    ).toEqual(["DISPATCHER", "DRIVER", "ADMIN"]);
   });
 
   it("normalizes Spring prefixes but rejects semantic SUPER_ADMIN aliases", () => {
     expect(
       normalizeJwtRoles("ROLE_SUPER_ADMIN", [
-        "ROLE_MANAGER",
+        "ROLE_ACCOUNTANT",
         "ROLE_DRIVER",
       ]),
-    ).toEqual(["MANAGER", "DRIVER"]);
+    ).toEqual(["DRIVER", "ACCOUNTANT"]);
   });
 
   it("deduplicates roles and drops blank, non-string or unknown claims", () => {
     expect(
-      normalizeJwtRoles(["owner", "OWNER", "", 123], [
+      normalizeJwtRoles(["payroll", "PAYROLL", "", 123], [
         "tenant_admin",
         null,
       ]),
-    ).toEqual(["OWNER"]);
+    ).toEqual(["PAYROLL"]);
   });
 
-  it("keeps exact backend finance authorities alongside legacy authorities", () => {
+  it("keeps backend finance authorities and drops the removed SUPERADMIN/OWNER/MANAGER roles", () => {
     expect(normalizeJwtRoles("OWNER", [
-      "ROLE_ADMIN", "ACCOUNTANT", "ROLE_PAYROLL", "ROLE_PAYROLL_MANAGER",
-    ])).toEqual(["OWNER", "ADMIN", "ACCOUNTANT", "PAYROLL", "PAYROLL_MANAGER"]);
+      "ROLE_SUPERADMIN", "MANAGER", "ROLE_ADMIN", "ACCOUNTANT", "ROLE_PAYROLL", "ROLE_PAYROLL_MANAGER",
+    ])).toEqual(["ADMIN", "ACCOUNTANT", "PAYROLL", "PAYROLL_MANAGER"]);
+    expect(normalizeJwtRoles(["SUPERADMIN", "OWNER", "MANAGER"], null)).toEqual([]);
   });
 
   it("does not grant a semantic legacy alias or a fallback role", () => {
