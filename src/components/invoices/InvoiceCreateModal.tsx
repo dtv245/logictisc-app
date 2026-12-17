@@ -31,13 +31,11 @@ const INVOICE_TYPE_OPTIONS = [
   { label: "Hóa đơn điều chỉnh (Adjustment)", value: "ADJUSTMENT" },
 ];
 
-const INVOICE_STATUS_OPTIONS = [
-  { label: "Bản nháp (Draft)", value: "draft" },
-  { label: "Đã phát hành (Issued)", value: "issued" },
-  { label: "Thanh toán một phần (Partially Paid)", value: "partially_paid" },
-  { label: "Đã thanh toán (Paid)", value: "paid" },
-  { label: "Đã hủy (Cancelled)", value: "cancelled" },
-];
+/**
+ * BUG-02: hóa đơn mới luôn ở trạng thái nháp. Phát hành / thu tiền đi qua lệnh
+ * nghiệp vụ riêng (Receipt + Allocation), không chọn trạng thái lúc tạo.
+ */
+const CREATE_INVOICE_STATUS = "draft";
 
 const TAX_BEHAVIOR_OPTIONS = [
   { label: "Chưa gồm thuế (Exclusive)", value: "EXCLUSIVE" },
@@ -142,7 +140,6 @@ export const InvoiceCreateModal = ({ trigger, onCreated }: InvoiceCreateModalPro
 
   const initialValues = {
     type: "CUSTOMER",
-    status: "draft",
     taxBehavior: "EXCLUSIVE",
     subtotalAmount: 0,
     subtotalCurrency: "USD",
@@ -185,7 +182,10 @@ export const InvoiceCreateModal = ({ trigger, onCreated }: InvoiceCreateModalPro
           layout="vertical"
           onFinish={async (values) => {
             try {
-              const sanitized: Record<string, unknown> = { ...values };
+              const sanitized: Record<string, unknown> = {
+                ...values,
+                status: CREATE_INVOICE_STATUS,
+              };
               if (dayjs.isDayjs(sanitized.dueDate)) {
                 sanitized.dueDate = sanitized.dueDate.toISOString();
               }
@@ -227,16 +227,6 @@ export const InvoiceCreateModal = ({ trigger, onCreated }: InvoiceCreateModalPro
                   rules={[{ required: true, message: "Vui lòng chọn loại hóa đơn" }]}
                 >
                   <Select options={INVOICE_TYPE_OPTIONS} placeholder="Chọn loại hóa đơn" />
-                </Form.Item>
-              </Col>
-
-              <Col xs={24} sm={12}>
-                <Form.Item
-                  label="Trạng thái hóa đơn"
-                  name="status"
-                  rules={[{ required: true, message: "Vui lòng chọn trạng thái" }]}
-                >
-                  <Select options={INVOICE_STATUS_OPTIONS} placeholder="Chọn trạng thái" />
                 </Form.Item>
               </Col>
 
