@@ -1,44 +1,59 @@
 name: CI
 
-# Chạy khi có push hoặc pull request vào nhánh main
+# Chạy khi push vào main, khi mở/cập nhật pull request vào bất kỳ nhánh nào,
+# hoặc chạy tay từ tab Actions.
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+  workflow_dispatch:
+
+# Một commit mới trên cùng nhánh/PR sẽ hủy lượt chạy cũ còn dang dở.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  build-and-test:
+  verify:
+    name: Lint, test, build
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node-version: [22.x]
+    timeout-minutes: 20
 
     steps:
-      # 1. Lấy code từ repo về máy chạy Action
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # 2. Cài đặt Node.js
-      - name: Set up Node.js ${{ matrix.node-version }}
+      # Vitest + jsdom cần Node 22 trở lên (lỗi undici markAsUncloneable trên Node 20).
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: 'npm'   # cache node_modules để build nhanh hơn lần sau
+          node-version: 22.x
+          cache: npm
 
-      # 3. Cài dependencies
       - name: Install dependencies
         run: npm ci
 
-      # 4. (Tuỳ chọn) Kiểm tra lint nếu project có cấu hình eslint
       - name: Lint
-        run: npm run lint --if-present
+        run: npm run lint
 
-      # 5. Build project (nếu là TypeScript hoặc có bước build)
+      - name: Unit tests
+        run: npm test
+
+      # `npm run build` chạy `tsc -b` trước `vite build`, nên bước này cũng kiểm tra kiểu.
       - name: Build
-        run: npm run build --if-present
+        run: npm run build
 
-      # 6. Chạy test
-      - name: Run tests
-        run: npm test --if-present
+      # Giữ bản build 7 ngày để tải về kiểm tra hoặc dùng cho bước deploy sau này.
+      - name: Upload dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
+          if-no-files-found: error
+
+  # E2E (Playwright) chưa bật: ngày 2026-12-17 có 30/58 test fail khi chạy local,
+  # nhiều test còn nhắm vào màn hình đã xóa ở D-04/DEAD. Bật lại sau khi sửa e2e.
