@@ -52,15 +52,6 @@ export interface LoadFormProps {
   footerActions?: ReactNode;
 }
 
-const LOAD_STATUS_OPTIONS = [
-  { label: "Bản nháp (Draft)", value: "draft" },
-  { label: "Đã gán xe (Assigned)", value: "ASSIGNED" },
-  { label: "Đã phân công (Dispatched)", value: "dispatched" },
-  { label: "Đã lấy hàng (Picked Up)", value: "picked_up" },
-  { label: "Đã giao hàng (Delivered)", value: "delivered" },
-  { label: "Đã hủy (Cancelled)", value: "cancelled" },
-];
-
 /**
  * Bọc `InputNumber` trong `Space.Compact` nhưng vẫn chuyển tiếp đầy đủ props
  * (`value`, `onChange`, `onBlur`, `id`…) từ `Form.Item` trực tiếp xuống `InputNumber`.
@@ -259,15 +250,10 @@ export const LoadForm = ({
                   }}
                 />
               </Col>
-              <Col xs={24} md={12}>
-                <Form.Item
-                  label="Trạng thái đơn hàng"
-                  name="status"
-                  rules={[{ required: true, message: "Vui lòng chọn trạng thái" }]}
-                >
-                  <Select options={LOAD_STATUS_OPTIONS} placeholder="Chọn trạng thái" />
-                </Form.Item>
-              </Col>
+              {/* BIZ-01: không chọn trạng thái tùy ý; chuyển trạng thái đi qua lệnh nghiệp vụ. */}
+              <Form.Item name="status" hidden>
+                <Input />
+              </Form.Item>
               <Col span={24}>
                 <Form.Item label="Ghi chú đơn hàng" name="notes">
                   <Input.TextArea

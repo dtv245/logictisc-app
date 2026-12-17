@@ -1,7 +1,7 @@
 import { useModalForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { useWarnAboutChange } from "@refinedev/core";
-import { Col, Form, Input, InputNumber, Row, Select } from "antd";
+import { Col, Form, Input, InputNumber, Row } from "antd";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -14,13 +14,6 @@ import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
 import type { CreateTripRequest, TripView } from "@/types/handoff.generated";
 import { createApiErrorNotification } from "@/utils/apiErrorNotification";
-
-const TRIP_STATUS_OPTIONS = [
-  { label: "Đã lên kế hoạch (Planned)", value: "planned" },
-  { label: "Đang thực hiện (Active)", value: "active" },
-  { label: "Đã hoàn thành (Completed)", value: "completed" },
-  { label: "Đã hủy (Cancelled)", value: "cancelled" },
-];
 
 export interface TripCreateModalProps {
   trigger: (show: () => void) => ReactNode;
@@ -86,7 +79,7 @@ export const TripCreateModal = ({ trigger, onCreated }: TripCreateModalProps) =>
   const formId = "create-trips-form";
 
   const initialValues = {
-    status: "planned",
+    status: "draft",
     totalDistance: 0,
   };
 
@@ -152,15 +145,10 @@ export const TripCreateModal = ({ trigger, onCreated }: TripCreateModalProps) =>
                 </Form.Item>
               </Col>
 
-              <Col xs={24} sm={12}>
-                <Form.Item
-                  label="Trạng thái hành trình"
-                  name="status"
-                  rules={[{ required: true, message: "Vui lòng chọn trạng thái" }]}
-                >
-                  <Select options={TRIP_STATUS_OPTIONS} placeholder="Chọn trạng thái" />
-                </Form.Item>
-              </Col>
+              {/* BIZ-01: không chọn trạng thái tùy ý; chuyển trạng thái đi qua lệnh nghiệp vụ. */}
+              <Form.Item name="status" hidden>
+                <Input />
+              </Form.Item>
 
               <Col xs={24} sm={12}>
                 <Form.Item

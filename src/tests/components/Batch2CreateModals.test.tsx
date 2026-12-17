@@ -160,7 +160,7 @@ describe("Đợt 2 — Popup Create riêng theo hợp đồng Swagger (Trips, Lo
       expect(callArg.resource).toBe("trips");
       expect(callArg.variables).toEqual({
         name: "Tuyến Dallas - Houston",
-        status: "planned",
+        status: "draft",
         totalDistance: 240.5,
       });
       expect(onCreated).toHaveBeenCalledWith(
@@ -206,6 +206,10 @@ describe("Đợt 2 — Popup Create riêng theo hợp đồng Swagger (Trips, Lo
     await waitFor(() => {
       expect(screen.getByRole("dialog")).toBeInTheDocument();
     });
+
+    // BUG-02: không cho chọn trạng thái lúc tạo (không có "Đã thanh toán")
+    expect(screen.queryByLabelText(/Trạng thái hóa đơn/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Đã thanh toán/i)).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/Tiền trước thuế/i), {
       target: { value: "100.10" },
