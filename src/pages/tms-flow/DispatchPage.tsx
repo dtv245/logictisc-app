@@ -25,6 +25,7 @@ import { DispatchMapFallback } from "@/components/tms-flow/DispatchMapFallback";
 import { DispatchAssistantPanel } from "@/components/tms-flow/DispatchAssistantPanel";
 import { DispatchDecisionDetailPanel } from "@/components/tms-flow/DispatchDecisionDetailPanel";
 import { DispatchDecisionList } from "@/components/tms-flow/DispatchDecisionList";
+import { DispatchQueueAlerts } from "@/components/tms-flow/DispatchQueueAlerts";
 import { DispatchQueuePanel } from "@/components/tms-flow/DispatchQueuePanel";
 import { isValidDispatchFilter, parseDispatchFilter } from "@/utils/tms-flow/dispatchQueue";
 import { routes } from "@/constants/routes";
@@ -357,170 +358,37 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
         leftTitle={approvalsOnly ? t("tmsDispatch.approval.queueTitle") : t("tmsDispatch.queue.title")}
         left={(
           <div className="map-shell__flow-content">
-      {!approvalsOnly && workspace.refreshFailed ? (
-        <Alert
-          className="tms-refresh-warning"
-          message={t("tmsDispatch.refresh.failed")}
-          showIcon
-          type="warning"
-        />
-      ) : null}
-
-      {approvalsError ? (
-        <Alert
-          action={
-            <Button
-              icon={<RefreshCw size={14} aria-hidden="true" />}
-              onClick={() => {
-                void pending.refetch();
-                void statuses.refetch();
-              }}
-            >
-              Thử lại
-            </Button>
-          }
-          message="Không tải được đề xuất AI"
-          description={`${describeTmsError(approvalsError)} Hàng đợi vẫn khả dụng; đề xuất chờ duyệt và trạng thái AI chưa được hiển thị.`}
-          showIcon
-          type="warning"
-        />
-      ) : null}
-
-      {trucksError ? (
-        <Alert
-          action={
-            <Button
-              icon={<RefreshCw size={14} aria-hidden="true" />}
-              onClick={() => void trucks.refetch()}
-            >
-              Thử lại
-            </Button>
-          }
-          message="Không tải được vị trí xe"
-          description={`${describeTmsError(trucksError)} Bản đồ tuyến chưa hiển thị xe cho đến khi có dữ liệu.`}
-          showIcon
-          type="warning"
-        />
-      ) : null}
-
-      {!approvalsOnly && filter === "at-risk" && riskError ? (
-        <Alert
-          action={
-            <Button
-              icon={<RefreshCw size={14} aria-hidden="true" />}
-              onClick={() => void riskLoads?.refetch()}
-            >
-              Thử lại
-            </Button>
-          }
-          message="Không tải được danh sách lô hàng rủi ro"
-          description={describeTmsError(riskError)}
-          showIcon
-          type="warning"
-        />
-      ) : null}
-
-      {!approvalsOnly && filter === "unassigned" && unassignedError ? (
-        <Alert
-          action={
-            <Button
-              icon={<RefreshCw size={14} aria-hidden="true" />}
-              onClick={() => void unassignedLoads?.refetch()}
-            >
-              Thử lại
-            </Button>
-          }
-          message="Không tải được danh sách lô hàng chưa phân công"
-          description={describeTmsError(unassignedError)}
-          showIcon
-          type="warning"
-        />
-      ) : null}
-
-      {invalidFilter ? (
-        <Alert
-          data-testid="dispatch-invalid-filter"
-          message={t("tmsDispatch.queue.invalidFilter", { defaultValue: "Bộ lọc không hợp lệ; đang hiển thị toàn bộ lô hàng." })}
-          showIcon
-          type="info"
-        />
-      ) : null}
-
-      {!approvalsOnly && selection.status === "loading" ? (
-        <Alert
-          message={t("tmsDispatch.selection.loading", { defaultValue: "Đang tìm lô hàng này…" })}
-          showIcon
-          type="info"
-        />
-      ) : null}
-      {!approvalsOnly && selection.status === "not-found" ? (
-        <Alert
-          message={t("tmsDispatch.selection.notFound", { defaultValue: "Không tìm thấy lô này. Có thể lô đã bị xóa hoặc bạn không có quyền xem." })}
-          showIcon
-          type="warning"
-        />
-      ) : null}
-      {!approvalsOnly && selection.status === "hidden" ? (
-        <Alert
-          action={(
-            <Button
-              onClick={() => {
-                const next = new URLSearchParams(searchParams);
-                next.delete("filter");
-                next.delete("q");
-                setSearchParams(next, { replace: true });
-              }}
-              size="small"
-            >
-              {t("tmsDispatch.selection.clearFilters", { defaultValue: "Bỏ lọc để xem" })}
-            </Button>
-          )}
-          message={t("tmsDispatch.selection.hidden", { defaultValue: "Lô này đang bị ẩn do bộ lọc." })}
-          showIcon
-          type="info"
-        />
-      ) : null}
-      {!approvalsOnly && selection.status === "error" ? (
-        <Alert
-          action={(
-            <Button onClick={selection.retry} size="small">
-              {t("tmsDispatch.selection.retry", { defaultValue: "Thử lại" })}
-            </Button>
-          )}
-          description={describeTmsError(selection.error)}
-          message={t("tmsDispatch.selection.error", { defaultValue: "Chưa tải được thông tin lô hàng này." })}
-          showIcon
-          type="error"
-        />
-      ) : null}
-      {!approvalsOnly && selection.status === "selected" && selection.outsideQueue ? (
-        <Alert
-          message={t("tmsDispatch.selection.outsideQueue", { defaultValue: "Lô này đã mở nhưng chưa nằm trong phần danh sách hiện đang tải." })}
-          showIcon
-          type="info"
-        />
-      ) : null}
-
-      {!approvalsOnly && lastCompletedShipment && selected?.id !== lastCompletedShipment.id ? (
-        <Button
-          className="tms-control-button"
-          onClick={() => {
-            updateParam("shipment", lastCompletedShipment.id);
-            setLastCompletedShipment(null);
-          }}
-        >
-          {t("tmsDispatch.summary.returnToCompleted")}
-        </Button>
-      ) : null}
-
-      {!approvalsOnly && activeCollection?.truncated ? (
-        <Alert
-          message={`Hàng đợi đang hiển thị ${activeCollection.items.length.toLocaleString("vi-VN")}/${activeCollection.totalItems.toLocaleString("vi-VN")} lô hàng đầu tiên`}
-          description="Kéo xuống cuối danh sách để tải thêm các trang tiếp theo từ hệ thống."
-          showIcon
-          type="warning"
-        />
-      ) : null}
+      <DispatchQueueAlerts
+        approvalsError={approvalsError}
+        approvalsOnly={approvalsOnly}
+        collection={activeCollection}
+        filter={filter}
+        invalidFilter={invalidFilter}
+        onClearFilters={() => {
+          const next = new URLSearchParams(searchParams);
+          next.delete("filter");
+          next.delete("q");
+          setSearchParams(next, { replace: true });
+        }}
+        onRetryApprovals={() => {
+          void pending.refetch();
+          void statuses.refetch();
+        }}
+        onRetryRisk={() => void riskLoads?.refetch()}
+        onRetryTrucks={() => void trucks.refetch()}
+        onRetryUnassigned={() => void unassignedLoads?.refetch()}
+        onReturnToCompleted={() => {
+          if (!lastCompletedShipment) return;
+          updateParam("shipment", lastCompletedShipment.id);
+          setLastCompletedShipment(null);
+        }}
+        refreshFailed={Boolean(workspace.refreshFailed)}
+        riskError={riskError}
+        selection={selection}
+        showReturnToCompleted={Boolean(lastCompletedShipment && selected?.id !== lastCompletedShipment.id)}
+        trucksError={trucksError}
+        unassignedError={unassignedError}
+      />
 
         <FlowPanel
           action={approvalsOnly ? (
