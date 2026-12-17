@@ -81,6 +81,37 @@ export function formatInstant(
 }
 
 /**
+ * Formats an instant; a string without an offset is still shown, read in the
+ * browser timezone, instead of failing. Returns `fallback` when unreadable.
+ */
+function formatLenient(
+  value: InstantInput,
+  locale: string | undefined,
+  format: Intl.DateTimeFormatOptions,
+  timeZone: string | undefined,
+  fallback: string,
+): string {
+  try {
+    const parsed = value instanceof Date ? value : parseInstant(value);
+    return new Intl.DateTimeFormat(locale, {
+      ...format,
+      ...(timeZone ? { timeZone } : {}),
+    }).format(parsed);
+  } catch {
+    if (typeof value === "string") {
+      const fallbackDate = new Date(value);
+      if (!Number.isNaN(fallbackDate.getTime())) {
+        return new Intl.DateTimeFormat(locale, {
+          ...format,
+          ...(timeZone ? { timeZone } : {}),
+        }).format(fallbackDate);
+      }
+    }
+    return fallback;
+  }
+}
+
+/**
  * An toàn format date-only string (YYYY-MM-DD) mà không bị lệch ngày theo timezone.
  * Trả về fallback nếu giá trị null, undefined hoặc không hợp lệ.
  */
@@ -121,24 +152,7 @@ export function formatDateOnly(
     }
   }
 
-  try {
-    const parsed = value instanceof Date ? value : parseInstant(value);
-    return new Intl.DateTimeFormat(locale, {
-      ...format,
-      ...(timeZone ? { timeZone } : {}),
-    }).format(parsed);
-  } catch {
-    if (typeof value === "string") {
-      const fallbackDate = new Date(value);
-      if (!Number.isNaN(fallbackDate.getTime())) {
-        return new Intl.DateTimeFormat(locale, {
-          ...format,
-          ...(timeZone ? { timeZone } : {}),
-        }).format(fallbackDate);
-      }
-    }
-    return fallback;
-  }
+  return formatLenient(value, locale, format, timeZone, fallback);
 }
 
 /**
@@ -160,24 +174,7 @@ export function formatDateTime(
     return fallback;
   }
 
-  try {
-    const parsed = value instanceof Date ? value : parseInstant(value);
-    return new Intl.DateTimeFormat(locale, {
-      ...format,
-      ...(timeZone ? { timeZone } : {}),
-    }).format(parsed);
-  } catch {
-    if (typeof value === "string") {
-      const fallbackDate = new Date(value);
-      if (!Number.isNaN(fallbackDate.getTime())) {
-        return new Intl.DateTimeFormat(locale, {
-          ...format,
-          ...(timeZone ? { timeZone } : {}),
-        }).format(fallbackDate);
-      }
-    }
-    return fallback;
-  }
+  return formatLenient(value, locale, format, timeZone, fallback);
 }
 
 /**
