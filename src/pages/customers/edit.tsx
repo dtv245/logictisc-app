@@ -9,7 +9,7 @@ import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
-import { CustomerForm } from "@/features/customers/components/CustomerForm";
+import { CustomerForm } from "@/components/customers/CustomerForm";
 
 export const CustomerEdit = () => {
   const navigate = useNavigate();
