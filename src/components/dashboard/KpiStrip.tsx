@@ -4,7 +4,7 @@ import { Button, Skeleton } from "antd";
 import { AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { KpiItemProps } from "@/types/dashboard/primitives.types";
-import { DeltaPill, Pill } from "./primitives";
+import { DeltaPill, Pill } from "./primitives/Pill";
 import "./KpiStrip.scss";
 
 export const KpiItem: React.FC<KpiItemProps> = ({
