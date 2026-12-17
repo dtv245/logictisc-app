@@ -1,0 +1,33 @@
+# Render Blueprint for the frontend (static site).
+# Render dashboard → New → Blueprint → pick this repo. Later pushes to main redeploy.
+services:
+  - type: web
+    runtime: static
+    name: logictics-app
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      # The only API address setting (src/config/apiBaseUrl.ts). Baked in at build time.
+      - key: VITE_API_BASE_URL
+        value: https://logictics-api.onrender.com
+      - key: NODE_VERSION
+        value: "22"
+      # Public Mapbox token (pk.*); entered in the dashboard, not committed.
+      - key: VITE_MAPBOX_ACCESS_TOKEN
+        sync: false
+    headers:
+      # Runtime config can change without a rebuild; never cache it.
+      - path: /runtime-config.json
+        name: Cache-Control
+        value: no-store
+      # Vite fingerprints asset file names, so they can be cached forever.
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    routes:
+      # SPA: let React Router handle every path that is not a real file.
+      - type: rewrite
+        source: /*
+        destination: /index.html

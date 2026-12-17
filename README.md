@@ -47,19 +47,23 @@ and standard OIDC authentication against the Identity Server.
 Protected endpoints and OAuth metadata are configured in `public/runtime-config.json`
 and `.env`.
 
-### API origin and the dev proxy
+### API address (`VITE_API_BASE_URL`)
 
-The Spring API has no CORS configuration, so in development the Vite dev server
-proxies every `/api/**` request to the backend. `public/runtime-config.json`
-therefore points `apiBaseUrl` at the app origin (`http://localhost:5173`) and
-the browser only ever talks to the dev server (same-origin).
+`VITE_API_BASE_URL` in `.env` is the only place the backend address is set
+(read by `src/config/apiBaseUrl.ts`). Use the backend origin; a trailing `/api`
+is accepted.
 
-The proxy target defaults to `http://localhost:8080` (Docker Compose). If the
-API runs through IntelliJ (`--spring.profiles.active=local`, port 18080), set:
+- `npm run dev`: the Vite dev server proxies `/api/**` to this address, so the
+  browser stays same-origin and CORS does not apply.
+- `npm run build` / deploy: the value is baked into the bundle and the browser
+  calls the backend directly, so the backend `CORS_ALLOWED_ORIGINS` must list
+  the frontend domain.
 
 ```bash
 # .env
-API_PROXY_TARGET=http://localhost:18080
+VITE_API_BASE_URL=https://logictics-api.onrender.com   # Render
+# VITE_API_BASE_URL=http://localhost:8080              # Docker Compose (default)
+# VITE_API_BASE_URL=http://localhost:18080             # IntelliJ profile "local"
 ```
 
 Quality checks:

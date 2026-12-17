@@ -6,11 +6,6 @@ import { z } from "zod";
 
 const envSchema = z.object({
   VITE_APP_NAME: z.string().trim().min(1).default("Logistics"),
-  VITE_API_BASE_URL: z
-    .string()
-    .trim()
-    .url()
-    .default("http://localhost:8080/api"),
   VITE_LARK_LOGIN_URL: z.string().trim().url().optional(),
   VITE_AUTH_LOGIN_PATH: z.string().trim().min(1).default("/auth/login"),
   VITE_AUTH_REFRESH_PATH: z.string().trim().min(1).default("/auth/refresh"),
@@ -44,15 +39,9 @@ if (!parsedEnv.success) {
   throw new Error(`Cấu hình môi trường không hợp lệ: ${details}`);
 }
 
-const apiBaseUrl = parsedEnv.data.VITE_API_BASE_URL.replace(/\/+$/, "");
-const apiBaseOrigin = apiBaseUrl.replace(/\/api\/?$/i, "").replace(/\/+$/, "");
-
+// The backend URL is resolved in apiBaseUrl.ts, the single source for it.
 export const env = {
   appName: parsedEnv.data.VITE_APP_NAME,
-  apiBaseUrl,
-  apiBaseOrigin,
-  larkLoginUrl:
-    parsedEnv.data.VITE_LARK_LOGIN_URL ?? `${apiBaseOrigin}/api/auth/lark/login`,
   authLoginPath: parsedEnv.data.VITE_AUTH_LOGIN_PATH,
   authRefreshPath: parsedEnv.data.VITE_AUTH_REFRESH_PATH,
   authMePath: parsedEnv.data.VITE_AUTH_ME_PATH,

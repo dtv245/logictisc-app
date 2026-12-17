@@ -4,6 +4,7 @@
 
 import { ZodError } from "zod";
 
+import { resolveApiBaseUrl } from "./apiBaseUrl";
 import { parseRuntimeConfig } from "./runtimeConfigSchema";
 import {
   RuntimeConfigError,
@@ -21,33 +22,19 @@ function defaultConfigUrl(): string {
   return `${import.meta.env.BASE_URL}runtime-config.json`;
 }
 
-function getEnvApiBaseUrl(): string | undefined {
-  const envUrl = import.meta.env?.VITE_API_BASE_URL;
-  if (!envUrl || typeof envUrl !== "string") {
-    return undefined;
-  }
-  const trimmed = envUrl.trim();
-  if (!trimmed) {
-    return undefined;
-  }
-  return trimmed.replace(/\/api\/?$/i, "").replace(/\/+$/, "");
-}
-
 function mergeEnvConfig(raw: unknown): unknown {
   if (typeof raw !== "object" || raw === null) {
     return raw;
   }
   const merged: Record<string, unknown> = { ...(raw as Record<string, unknown>) };
-  const envApiUrl = getEnvApiBaseUrl();
 
   if (import.meta.env?.VITE_APP_NAME && typeof import.meta.env.VITE_APP_NAME === "string") {
     merged.appName = import.meta.env.VITE_APP_NAME.trim();
   }
 
-  // Khi ở development hoặc khi apiBaseUrl bị thiếu, ưu tiên dùng cấu hình từ env để tránh lệch với .env
-  if (envApiUrl && (merged.environment === "development" || !merged.apiBaseUrl)) {
-    merged.apiBaseUrl = envApiUrl;
-  }
+  // The backend URL comes only from VITE_API_BASE_URL (see apiBaseUrl.ts);
+  // any apiBaseUrl left in runtime-config.json is ignored.
+  merged.apiBaseUrl = resolveApiBaseUrl();
 
   return merged;
 }

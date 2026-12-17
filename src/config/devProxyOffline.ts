@@ -56,7 +56,7 @@ export const createOfflineProxyResponse = (
     payload: {
       success: false,
       code: BACKEND_OFFLINE_CODE,
-      message: `Backend service at ${target} is offline. No mock data is served; start the backend or set API_PROXY_TARGET.`,
+      message: `Backend service at ${target} is offline. No mock data is served; start the backend or set VITE_API_BASE_URL.`,
       data: null,
       errors: [],
       meta: {

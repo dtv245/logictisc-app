@@ -3,13 +3,13 @@ import react from '@vitejs/plugin-react'
 import { createLogger, defineConfig, loadEnv } from 'vite'
 import { createOfflineProxyResponse } from './src/config/devProxyOffline.ts'
 
-// Dev/preview only: forwards /api/** to the Spring API so the browser never
-// issues a cross-origin request (the backend has no CORS config; see
-// frontend-context.md BLOCKER-01). Docker Compose exposes the API at :8080,
-// IntelliJ profile "local" at :18080. Override with API_PROXY_TARGET in .env.
+// VITE_API_BASE_URL (.env) is the only backend URL setting; see
+// src/config/apiBaseUrl.ts. Dev/preview forward /api/** to it so the browser
+// never makes a cross-origin request. Defaults to the Docker Compose API.
 function apiProxyTarget(mode: string, cwd: string): string {
   const env = loadEnv(mode, cwd, '')
-  return (env.API_PROXY_TARGET || 'http://localhost:8080').replace(/\/+$/, '')
+  const target = (env.VITE_API_BASE_URL || 'http://localhost:8080').trim()
+  return target.replace(/\/+$/, '').replace(/\/api$/i, '').replace(/\/+$/, '')
 }
 
 function createDevLogger(target: string) {
@@ -38,12 +38,16 @@ function createDevLogger(target: string) {
 }
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const target = apiProxyTarget(mode, process.cwd())
+  // `npm run dev`: hide the backend URL from the bundle so the app calls its own
+  // origin and the proxy below forwards /api. Builds keep the real value.
+  const useDevProxy = command === 'serve' && mode !== 'test'
 
   return {
     customLogger: createDevLogger(target),
     plugins: [react()],
+    ...(useDevProxy ? { define: { 'import.meta.env.VITE_API_BASE_URL': '""' } } : {}),
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -68,7 +72,7 @@ export default defineConfig(({ mode }) => {
   server: {
     proxy: {
       '/api': {
-        target: apiProxyTarget(mode, process.cwd()),
+        target,
         changeOrigin: true,
         configure: (proxy) => {
           proxy.on('error', (_err, req, res) => {
@@ -90,7 +94,7 @@ export default defineConfig(({ mode }) => {
   preview: {
     proxy: {
       '/api': {
-        target: apiProxyTarget(mode, process.cwd()),
+        target,
         changeOrigin: true,
       },
     },

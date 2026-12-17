@@ -41,7 +41,8 @@ describe("loadRuntimeConfig", () => {
       url: "/runtime-config.json",
     });
 
-    expect(config.apiBaseUrl).toBe("https://api.example.test");
+    // apiBaseUrl comes only from VITE_API_BASE_URL (vitest sets http://localhost:8080/api); the JSON value is ignored.
+    expect(config.apiBaseUrl).toBe("http://localhost:8080");
     expect(fetcher).toHaveBeenCalledWith(
       "/runtime-config.json",
       expect.objectContaining({
