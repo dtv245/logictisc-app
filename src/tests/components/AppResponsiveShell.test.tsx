@@ -24,7 +24,7 @@ vi.mock("@/hooks/useSwitchTenant", () => ({
 vi.mock("@/hooks/useLogoutUser", () => ({
   useLogoutUser: () => ({ logoutUser: actions.logout, isLoading: false }),
 }));
-vi.mock("@/features/notifications/components/NotificationHeaderIcon", () => ({
+vi.mock("@/components/notifications/NotificationHeaderIcon", () => ({
   NotificationHeaderIcon: () => <button aria-label="Thông báo" />,
 }));
 vi.mock("@refinedev/core", async (importOriginal) => {

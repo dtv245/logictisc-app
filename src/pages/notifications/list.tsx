@@ -33,7 +33,7 @@ import {
   LIST_PAGE_SIZE_OPTIONS,
 } from "@/constants/pagination";
 import { routes } from "@/constants/routes";
-import { NotificationMarkAllRead } from "@/features/notifications/components/NotificationMarkAllRead";
+import { NotificationMarkAllRead } from "@/components/notifications/NotificationMarkAllRead";
 import type { Notification } from "@/types/notifications/notifications.types";
 import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";

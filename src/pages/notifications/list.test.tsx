@@ -28,7 +28,7 @@ vi.mock("@/hooks/tms-flow/useTmsWorkspace", () => ({
   useTmsWorkspace: vi.fn(),
 }));
 
-vi.mock("@/features/notifications/components/NotificationMarkAllRead", () => ({
+vi.mock("@/components/notifications/NotificationMarkAllRead", () => ({
   NotificationMarkAllRead: () => (
     <button type="button">Đánh dấu tất cả đã đọc</button>
   ),

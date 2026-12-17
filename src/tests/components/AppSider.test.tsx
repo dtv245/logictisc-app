@@ -42,7 +42,7 @@ vi.mock("@/hooks/useNavLiveBadges", () => ({
   useNavLiveBadges: () => mockLiveBadges(),
 }));
 
-vi.mock("@/features/notifications/components/NotificationHeaderIcon", () => ({
+vi.mock("@/components/notifications/NotificationHeaderIcon", () => ({
   NotificationHeaderIcon: () => <button aria-label="Thông báo" />,
 }));
 
