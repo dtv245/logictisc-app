@@ -4,7 +4,7 @@ import {
   resetAiSettings,
   saveAiSettings,
   testAiConnection,
-} from "@/features/ai-dispatch/hooks/aiConfigStorage";
+} from "@/hooks/ai-dispatch/aiConfigStorage";
 import { DEFAULT_AI_SETTINGS } from "@/constants/aiConfig.constants";
 import type { AiSettings } from "@/types/ai-dispatch/aiConfig.types";
 
