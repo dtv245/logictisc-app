@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/EmptyState";
 import { QueryErrorState } from "@/components/ErrorStates";
 import { StatusTag } from "@/components/StatusTag";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 import { DEFAULT_LIST_PAGE, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { financialAmount } from "@/utils/formatters/financialDisplay";

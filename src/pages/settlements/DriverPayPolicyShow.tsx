@@ -21,7 +21,7 @@ import {
   useDriverPayPolicies,
   useDriverPayPolicy,
   useDriverPayPolicyMutations,
-} from "@/api/settlements/driverPayPolicy.query";
+} from "@/hooks/settlements/driverPayPolicy.query";
 import { DriverPayPolicyForm } from "@/components/settlements/DriverPayPolicyForm";
 import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
 import {

@@ -7,7 +7,7 @@ import { ConfirmActionModal } from "@/components/ConfirmActionModal";
 import { EmptyState } from "@/components/EmptyState";
 import { QueryErrorState } from "@/components/ErrorStates";
 import { StatusTag } from "@/components/StatusTag";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { financialQueryKeys } from "@/api/profitability/profitability.api";

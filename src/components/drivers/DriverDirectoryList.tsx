@@ -22,7 +22,7 @@ import { formatDateOnly } from "@/utils/formatters/dateTime";
 import type { DriverDirectoryItem } from "@/types/drivers/driver-profile.types";
 import { StatusTag } from "@/components/StatusTag";
 import type { StatusTone } from "@/types/status.types";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 import "./DriverDirectoryList.scss";
 
 export interface DriverDirectoryPagination {

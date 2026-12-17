@@ -16,7 +16,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { findTruckForDriver } from "@/api/tms-flow/tmsFlow.api";
 import { StatusTag } from "@/components/StatusTag";
-import { statusTone } from "@/components/statusTone";
+import { statusTone } from "@/utils/statusTone";
 import { routes } from "@/constants/routes";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";

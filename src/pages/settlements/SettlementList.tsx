@@ -29,7 +29,7 @@ import {
   createSettlementColumns,
 } from "@/components/settlements/settlement.columns";
 import { SettlementFilters } from "@/components/settlements/SettlementFilters";
-import { useSettlements } from "@/api/settlements/settlement.query";
+import { useSettlements } from "@/hooks/settlements/settlement.query";
 import { routes } from "@/constants/routes";
 import type {
   DriverSettlementView,
