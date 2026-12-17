@@ -95,9 +95,10 @@ export interface MonthlyTrendPoint {
   monthKey: string; // "YYYY-MM"
   label: string; // "Thg 1", "Jan", etc.
   revenue: number;
-  cost: number;
-  profit: number;
-  marginPercent: number;
+  /** `null` khi backend chưa có đủ chi phí vận hành (BIZ-03). */
+  cost: number | null;
+  profit: number | null;
+  marginPercent: number | null;
   currency: string;
   isAvailable: boolean;
   reason?: string;

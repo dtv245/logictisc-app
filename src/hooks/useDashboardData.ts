@@ -24,7 +24,7 @@ import {
   DASHBOARD_ENDPOINTS,
   normalizeWidgetError,
 } from "@/features/dashboard/api";
-import { calculateProfit } from "@/utils/calculations";
+import { buildMonthlyTrendPoint } from "@/utils/monthlyTrend";
 
 export interface UseDashboardDataOptions {
   enableFinancials?: boolean;
@@ -127,29 +127,13 @@ export function useDashboardData(
   });
 
   const monthlyTrendPoints: MonthlyTrendPoint[] = useMemo(() => {
-    return last6Months.map((m, index) => {
-      const q = monthlyTrendQueries[index];
-      const data = q?.data as MonthlyFinancialSummary | undefined;
-      const revenue = data?.totalRevenue ?? 0;
-      const cost = data?.knownOperatingCost ?? 0;
-      const { profit, marginPercent } = calculateProfit(revenue, cost);
-
-      const isAvailable =
-        data?.knownOperatingCostAvailability === "AVAILABLE" ||
-        (Boolean(data) && !data?.knownOperatingCostAvailability);
-
-      return {
-        monthKey: m.monthKey,
-        label: m.label,
-        revenue,
-        cost,
-        profit,
-        marginPercent: marginPercent ?? 0,
-        currency: filters.currency,
-        isAvailable,
-        reason: data?.knownOperatingCostAvailabilityReason,
-      };
-    });
+    return last6Months.map((m, index) =>
+      buildMonthlyTrendPoint(
+        m,
+        monthlyTrendQueries[index]?.data as MonthlyFinancialSummary | undefined,
+        filters.currency,
+      ),
+    );
   }, [last6Months, monthlyTrendQueries, filters.currency]);
 
   // b) Expenses Summary
