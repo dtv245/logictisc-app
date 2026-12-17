@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ForbiddenState } from "@/components/ErrorStates";
 import { AccessorialChargesTable } from "@/components/accessorials/AccessorialChargesTable";
-import { ShipmentCostTable } from "@/features/shipment-costs/components/ShipmentCostTable";
+import { ShipmentCostTable } from "@/components/shipment-costs/ShipmentCostTable";
 import { LoadFinancialSummary } from "@/components/loads/LoadFinancialSummary";
 import { FscPreview } from "@/components/rates/FscPreview";
 
