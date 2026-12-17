@@ -1,4 +1,4 @@
-import { RatingAcceptance } from "@/features/rates/components/RatingAcceptance";
+import { RatingAcceptance } from "@/components/rates/RatingAcceptance";
 import type { RatingPreviewRequest as WireRatingRequest } from "@/types/handoff.generated";
 /** User-requested, ephemeral backend preview. No financial write or local formula. */
 import { useCan, useCustomMutation } from "@refinedev/core";
@@ -15,8 +15,8 @@ import { formatDateOnly, formatDateTime } from "@/formatters/dateTime";
 import { formatMoney } from "@/formatters/money";
 import type { RatingPreview, RatingPreviewRequest } from "@/types/rates/rateRule.dto";
 import { isUuid } from "@/utils/uuid";
-import { FscPolicyFields } from "@/features/rates/components/FscPolicyFields";
-import { rateRuleApi } from "@/features/rates/api/rateRule.api";
+import { FscPolicyFields } from "@/components/rates/FscPolicyFields";
+import { rateRuleApi } from "@/api/rates/rateRule.api";
 
 const textFields = ["currency", "contextSource", "contractId", "lane", "equipment", "service", "tier", "linehaulMileageEvidenceId", "fscMileageEvidenceId", "accessorialIds"] as const;
 type PreviewForm = Partial<Omit<RatingPreviewRequest, "accessorialIds">> & { accessorialIds?: string };

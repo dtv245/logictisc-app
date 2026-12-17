@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { RatingAcceptance } from "@/features/rates/components/RatingAcceptance";
+import { RatingAcceptance } from "@/components/rates/RatingAcceptance";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 
 describe("RatingAcceptance runtime gate", () => {
