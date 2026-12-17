@@ -44,12 +44,13 @@ Agent cập nhật cuối mỗi phiên. Mục [DUYỆT] do người dùng đánh
 - 2026-12-17 · MIG-01: `src/features/` đã xóa (23 domain, mỗi domain một commit). MIG-02: formatters→utils/formatters, forms→components/forms, table→components/table; ngoại lệ: router/, providers/, config/, styles/, assets/, tests/. MIG-03/04/06 xong. MIG-05: chỉ còn import `@/`, bỏ alias cũ và mọi barrel (trừ `locales/index.ts` là module i18n). MIG-07: 132 test về cạnh file; `src/tests/` còn test tích hợp/hợp đồng + fixture.
 - 2026-12-17 · SPLIT-03 (navConfig tách khỏi AppSider 942→678 dòng), SPLIT-02 bước 1 (helper dữ liệu bản đồ ra utils).
 - 2026-12-17 · CC-03 (`lib/logger`), CC-04 (0 TODO; enum là String tự do ở backend; BE-TRUCK-01/02), CC-05 (mọi eslint-disable có lý do).
-- Số test hiện tại: 1623.
+- 2026-12-17 · Chủ dự án chốt: bỏ hẳn role SUPERADMIN/OWNER/MANAGER (backend không có). `normalizeJwtRoles` loại 3 tên này khỏi token. Số test 1623 → 1617 (hai test lặp theo `JWT_ROLES` bớt 3 lượt mỗi test).
+- 2026-12-17 · Chủ dự án chốt: khối Hiệu quả kinh tế chỉ dùng VND; bỏ nút VND/USD và tỷ giá 24800 (kể cả 3 hàm xuất CSV).
+- Số test hiện tại: 1620.
 
 ## Vấn đề mở
-- EconomicPerformanceSection đổi USD→VND bằng tỷ giá viết cứng 24800: số VND trên dashboard là số suy ra, không phải dữ liệu thật. Cần quyết định: bỏ nút đổi tiền tệ hay lấy tỷ giá từ backend.
+- Khối Hiệu quả kinh tế (EconomicPerformanceSection) toàn bộ là số liệu mẫu viết cứng (doanh thu, tuyến, bảng xếp hạng tài xế có tên người). Cần chốt: ẩn tới khi backend có API báo cáo, hay giữ và gắn nhãn "Dữ liệu minh họa".
 - Chưa làm, cần backend: BIZ-02 (backend tính tổng hóa đơn), BIZ-05/SPLIT-04 (backend gửi `severity`/`eventType`), BIZ-04 bản cuối (`allowedActions`).
 - Chưa làm, khối lượng lớn: SPLIT-01, SPLIT-02 bước 2 (tách effect thành hook), SPLIT-05..09; DUP-03/04/06/08; CC-01 (1007 style inline), CC-02 (i18n 261 file).
 - CC-06 cần công cụ format (prettier chưa có trong package.json; thêm cần duyệt). CC-08 `noUncheckedIndexedAccess`: 178 lỗi nếu bật.
 - BIZ-05: phân loại thông báo bằng từ khóa sai rõ (snapshot `notificationTriage.test.ts`: "Bảo trì định kỳ" → fleet_tracking/high; "chưa được phân công xe" → operations). Cần backend gửi `severity`/`eventType`.
-- SUPERADMIN/OWNER/MANAGER không phải role backend; menu trống với 3 role này — chưa đổi.
