@@ -8,7 +8,6 @@ import {
   Truck,
 } from "lucide-react";
 import {
-  memo,
   useCallback,
   useDeferredValue,
   useEffect,
@@ -29,10 +28,16 @@ import { MapShell } from "@/components/map/MapShell";
 import { ApproveSelectedSuggestionsModal } from "@/components/tms-flow/ApproveSelectedSuggestionsModal";
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
 import { LoadCreateModal } from "@/components/loads/LoadCreateModal";
-import { ShipmentCard } from "@/components/tms-flow/ShipmentCard";
-import { StatusTag } from "@/components/StatusTag";
 import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
 import { TmsTimeline } from "@/components/tms-flow/TmsTimeline";
+import { DispatchMapFallback } from "@/components/tms-flow/DispatchMapFallback";
+import { DispatchQueueItem } from "@/components/tms-flow/DispatchQueueItem";
+import { SuggestionAssessmentTags } from "@/components/tms-flow/SuggestionAssessmentTags";
+import {
+  DISPATCH_QUEUE_FILTERS,
+  QUEUE_SCROLL_THRESHOLD_PX,
+} from "@/constants/tms-flow/dispatchQueue";
+import { isValidDispatchFilter, parseDispatchFilter } from "@/utils/tms-flow/dispatchQueue";
 import { routes } from "@/constants/routes";
 import { useTmsTimeline } from "@/hooks/tms-flow/useTmsQueries";
 import {
@@ -48,109 +53,14 @@ import type {
   TmsQueueFilter,
   TmsShipmentView,
 } from "@/types/tms-flow/tmsFlow.types";
-import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapbox";
-import { extractLoadStopInfo } from "@/utils/tms-flow/mapbox";
 import { saveDispatchSearch } from "@/utils/tms-flow/navigation";
 import { describeTmsError } from "@/utils/tms-flow/presentation";
-import {
-  assessSuggestionConfidence,
-  assessSuggestionScore,
-  summarizeSuggestionReasoning,
-  type SuggestionAssessmentLevel as SuggestionLevel,
-} from "@/utils/tms-flow/suggestionAssessment";
+import { summarizeSuggestionReasoning } from "@/utils/tms-flow/suggestionAssessment";
 import {
   matchesTmsQuery,
   selectTmsCounts,
   selectTmsQueue,
 } from "@/utils/tms-flow/status";
-
-const FILTERS: Array<{
-  value: TmsQueueFilter;
-  labelKey: string;
-  countKey?: keyof TmsQueueCounts;
-}> = [
-  { value: "all", labelKey: "all", countKey: "all" },
-  { value: "at-risk", labelKey: "atRisk", countKey: "atRisk" },
-  { value: "unassigned", labelKey: "unassigned", countKey: "unassigned" },
-  { value: "ai-pending", labelKey: "aiPending", countKey: "approvals" },
-  { value: "overdue", labelKey: "overdue" },
-  { value: "in-transit", labelKey: "inTransit" },
-];
-
-const VALID_FILTERS: readonly TmsQueueFilter[] = [
-  "all", "at-risk", "unassigned", "approvals", "overdue", "ai-pending", "in-transit",
-];
-
-const parseFilter = (value: string | null): TmsQueueFilter =>
-  value && VALID_FILTERS.includes(value as TmsQueueFilter)
-    ? value as TmsQueueFilter
-    : "all";
-
-const QUEUE_SCROLL_THRESHOLD_PX = 120;
-
-const assessmentTone: Record<SuggestionLevel, "success" | "processing" | "warning" | "neutral"> = {
-  verySuitable: "success",
-  suitable: "processing",
-  consider: "warning",
-  unknown: "neutral",
-};
-
-function SuggestionAssessmentTags({ suggestion }: { suggestion: TmsApproval["suggestion"] }) {
-  const { t } = useTranslation();
-  const scoreLevel = assessSuggestionScore(suggestion.score);
-  const confidenceLevel = assessSuggestionConfidence(suggestion.confidence);
-
-  return (
-    <div className="tms-assessment-tags">
-      <StatusTag
-        className="tms-assessment-tag"
-        label={t("tmsDispatch.assessment.fitLabel", { level: t(`tmsDispatch.assessment.levels.${scoreLevel}`) })}
-        tone={assessmentTone[scoreLevel]}
-      />
-      <StatusTag
-        className="tms-assessment-tag"
-        label={t("tmsDispatch.assessment.confidenceLabel", { level: t(`tmsDispatch.assessment.levels.${confidenceLevel}`) })}
-        tone={assessmentTone[confidenceLevel]}
-      />
-    </div>
-  );
-}
-
-function DispatchMapFallback({ load }: { load?: DispatchLoadStopSource | null }) {
-  const { t } = useTranslation();
-  const stopInfo = extractLoadStopInfo(load);
-  if (!stopInfo) return null;
-
-  return (
-    <div className="map-shell__fallback-route" data-testid="tms-map-text-route">
-      <strong>▲ A: {stopInfo.pickup.label} → ◆ B: {stopInfo.delivery.label}</strong>
-      <p><b>A · {t("tmsDispatch.map.origin")}:</b> {stopInfo.pickup.address}</p>
-      <p><b>B · {t("tmsDispatch.map.destination")}:</b> {stopInfo.delivery.address}</p>
-    </div>
-  );
-}
-
-interface DispatchQueueItemProps {
-  shipment: TmsShipmentView;
-  isSelected: boolean;
-  onSelect: (id: string) => void;
-}
-
-const DispatchQueueItem = memo(function DispatchQueueItem({
-  shipment,
-  isSelected,
-  onSelect,
-}: DispatchQueueItemProps) {
-  const handleClick = useCallback(() => onSelect(shipment.id), [onSelect, shipment.id]);
-  return (
-    <ShipmentCard
-      compact
-      onSelect={handleClick}
-      selected={isSelected}
-      shipment={shipment}
-    />
-  );
-});
 
 export interface DispatchPageProps {
   /** `/tms/approvals` renders the same workspace locked to pending decisions. */
@@ -183,9 +93,9 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
 
   const filter: TmsQueueFilter = approvalsOnly
     ? "approvals"
-    : parseFilter(searchParams.get("filter"));
+    : parseDispatchFilter(searchParams.get("filter"));
   const invalidFilter = !approvalsOnly && Boolean(
-    searchParams.get("filter") && !VALID_FILTERS.includes(searchParams.get("filter") as TmsQueueFilter),
+    searchParams.get("filter") && !isValidDispatchFilter(searchParams.get("filter")),
   );
   const query = searchParams.get("q") ?? "";
   const deferredQuery = useDeferredValue(query);
@@ -849,7 +759,7 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
           ) : (
             <>
               <div className="tms-filters" role="group" aria-label={t("tmsDispatch.queue.filterLabel")}>
-                {FILTERS.map((item) => (
+                {DISPATCH_QUEUE_FILTERS.map((item) => (
                   <button
                     aria-pressed={filter === item.value}
                     className={filter === item.value ? "is-active" : ""}
