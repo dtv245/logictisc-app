@@ -1,0 +1,345 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`useDashboardData requests > issues the same report, count and monthly queries 1`] = `
+{
+  "custom": [
+    {
+      "config": {
+        "query": {
+          "currency": "VND",
+          "from": "2026-10-01",
+          "to": "2026-10-31",
+        },
+      },
+      "method": "get",
+      "queryOptions": {
+        "enabled": true,
+        "keepPreviousData": true,
+        "refetchInterval": false,
+        "staleTime": 300000,
+      },
+      "url": "/api/reports/expenses",
+    },
+    {
+      "config": {
+        "query": {
+          "currency": "VND",
+          "from": "2026-08-31",
+          "to": "2026-09-30",
+        },
+      },
+      "method": "get",
+      "queryOptions": {
+        "enabled": true,
+        "keepPreviousData": true,
+        "refetchInterval": false,
+        "staleTime": 600000,
+      },
+      "url": "/api/reports/expenses",
+    },
+    {
+      "config": {
+        "query": {
+          "currency": "VND",
+          "from": "2026-10-01",
+          "to": "2026-10-31",
+        },
+      },
+      "method": "get",
+      "queryOptions": {
+        "enabled": true,
+        "keepPreviousData": true,
+        "refetchInterval": false,
+        "staleTime": 300000,
+      },
+      "url": "/api/reports/costs/known-operating-cpm",
+    },
+    {
+      "config": {
+        "query": {
+          "currency": "VND",
+          "from": "2026-08-31",
+          "to": "2026-09-30",
+        },
+      },
+      "method": "get",
+      "queryOptions": {
+        "enabled": true,
+        "keepPreviousData": true,
+        "refetchInterval": false,
+        "staleTime": 600000,
+      },
+      "url": "/api/reports/costs/known-operating-cpm",
+    },
+    {
+      "config": {
+        "query": {
+          "currency": "VND",
+          "from": "2026-10-01",
+          "to": "2026-10-31",
+        },
+      },
+      "method": "get",
+      "queryOptions": {
+        "enabled": true,
+        "keepPreviousData": true,
+        "refetchInterval": false,
+        "staleTime": 300000,
+      },
+      "url": "/api/reports/fleet/fuel",
+    },
+    {
+      "config": {
+        "query": {
+          "currency": "VND",
+          "from": "2026-10-01",
+          "to": "2026-10-31",
+        },
+      },
+      "method": "get",
+      "queryOptions": {
+        "enabled": true,
+        "keepPreviousData": true,
+        "refetchInterval": false,
+        "staleTime": 300000,
+      },
+      "url": "/api/reports/fleet/maintenance",
+    },
+    {
+      "config": {
+        "query": {
+          "from": "2026-10-01",
+          "to": "2026-10-31",
+        },
+      },
+      "method": "get",
+      "queryOptions": {
+        "enabled": true,
+        "keepPreviousData": true,
+        "refetchInterval": "fn",
+        "staleTime": 30000,
+      },
+      "url": "/api/reports/operations/on-time-delivery",
+    },
+    {
+      "config": {
+        "query": {
+          "from": "2026-08-31",
+          "to": "2026-09-30",
+        },
+      },
+      "method": "get",
+      "queryOptions": {
+        "enabled": true,
+        "keepPreviousData": true,
+        "refetchInterval": false,
+        "staleTime": 600000,
+      },
+      "url": "/api/reports/operations/on-time-delivery",
+    },
+    {
+      "config": {
+        "query": {
+          "from": "2026-10-01",
+          "to": "2026-10-31",
+        },
+      },
+      "method": "get",
+      "queryOptions": {
+        "enabled": true,
+        "keepPreviousData": true,
+        "refetchInterval": "fn",
+        "staleTime": 30000,
+      },
+      "url": "/api/reports/operations/delays",
+    },
+    {
+      "config": {
+        "query": {
+          "from": "2026-10-01",
+          "to": "2026-10-31",
+        },
+      },
+      "method": "get",
+      "queryOptions": {
+        "enabled": true,
+        "keepPreviousData": true,
+        "refetchInterval": "fn",
+        "staleTime": 30000,
+      },
+      "url": "/api/reports/operations/transit-time",
+    },
+    {
+      "config": {
+        "query": {
+          "from": "2026-10-01",
+          "to": "2026-10-31",
+        },
+      },
+      "method": "get",
+      "queryOptions": {
+        "enabled": true,
+        "keepPreviousData": true,
+        "refetchInterval": "fn",
+        "staleTime": 30000,
+      },
+      "url": "/api/reports/operations/exceptions-summary",
+    },
+    {
+      "config": {
+        "query": {
+          "currency": "VND",
+          "from": "2026-10-01",
+          "to": "2026-10-31",
+        },
+      },
+      "method": "get",
+      "queryOptions": {
+        "enabled": true,
+        "keepPreviousData": true,
+        "refetchInterval": false,
+        "staleTime": 300000,
+      },
+      "url": "/api/reports/profitability/by-lane",
+    },
+    {
+      "config": {
+        "query": {
+          "currency": "VND",
+          "from": "2026-10-01",
+          "to": "2026-10-31",
+        },
+      },
+      "method": "get",
+      "queryOptions": {
+        "enabled": true,
+        "keepPreviousData": true,
+        "refetchInterval": false,
+        "staleTime": 300000,
+      },
+      "url": "/api/reports/profitability/by-truck",
+    },
+  ],
+  "lists": [
+    {
+      "pagination": {
+        "current": 1,
+        "pageSize": 1,
+      },
+      "queryOptions": {
+        "refetchInterval": "fn",
+        "staleTime": 30000,
+      },
+      "resource": "loads",
+    },
+    {
+      "pagination": {
+        "current": 1,
+        "pageSize": 1,
+      },
+      "queryOptions": {
+        "refetchInterval": "fn",
+        "staleTime": 30000,
+      },
+      "resource": "trips",
+    },
+    {
+      "pagination": {
+        "current": 1,
+        "pageSize": 1,
+      },
+      "queryOptions": {
+        "refetchInterval": "fn",
+        "staleTime": 30000,
+      },
+      "resource": "trucks",
+    },
+  ],
+  "monthly": [
+    {
+      "enabled": true,
+      "queryKey": [
+        "dashboard",
+        "financials",
+        "monthly",
+        2026,
+        5,
+        "VND",
+      ],
+      "refetchInterval": false,
+      "retry": false,
+      "staleTime": 300000,
+    },
+    {
+      "enabled": true,
+      "queryKey": [
+        "dashboard",
+        "financials",
+        "monthly",
+        2026,
+        6,
+        "VND",
+      ],
+      "refetchInterval": false,
+      "retry": false,
+      "staleTime": 300000,
+    },
+    {
+      "enabled": true,
+      "queryKey": [
+        "dashboard",
+        "financials",
+        "monthly",
+        2026,
+        7,
+        "VND",
+      ],
+      "refetchInterval": false,
+      "retry": false,
+      "staleTime": 300000,
+    },
+    {
+      "enabled": true,
+      "queryKey": [
+        "dashboard",
+        "financials",
+        "monthly",
+        2026,
+        8,
+        "VND",
+      ],
+      "refetchInterval": false,
+      "retry": false,
+      "staleTime": 300000,
+    },
+    {
+      "enabled": true,
+      "queryKey": [
+        "dashboard",
+        "financials",
+        "monthly",
+        2026,
+        9,
+        "VND",
+      ],
+      "refetchInterval": false,
+      "retry": false,
+      "staleTime": 300000,
+    },
+    {
+      "enabled": true,
+      "queryKey": [
+        "dashboard",
+        "financials",
+        "monthly",
+        2026,
+        10,
+        "VND",
+      ],
+      "refetchInterval": false,
+      "retry": false,
+      "staleTime": 300000,
+    },
+  ],
+}
+`;
