@@ -1,4 +1,21 @@
+# ---------------------------------------------------------------
+# Dependencies & build output
+# ---------------------------------------------------------------
+node_modules
+dist
+dist-ssr
+*.local
+
+# ---------------------------------------------------------------
+# Test output (Playwright also writes e2e screenshots here)
+# ---------------------------------------------------------------
+coverage
+playwright-report
+test-results
+
+# ---------------------------------------------------------------
 # Logs
+# ---------------------------------------------------------------
 logs
 *.log
 npm-debug.log*
@@ -7,15 +24,49 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
-coverage
-playwright-report
-test-results
+# ---------------------------------------------------------------
+# Secrets & local environment
+# .env.example and .env.test stay tracked: they hold no secrets.
+# ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.test
+.aws
 
-# Editor directories and files
+# ---------------------------------------------------------------
+# AI agent files: instructions, memory, skills, indexes, reports.
+# Each developer keeps their own copy locally; none of it is needed
+# to build, test or run the app.
+# ---------------------------------------------------------------
+.agents/
+.ai-workflow/
+.aiassistant/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.gitnexus/
+.awb
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+GENMINI.md
+plan.md
+TASK.md
+REVIEW.md
+AUDIT_*.md
+audit-reports/
+
+# Stray images dropped in the repo root (screenshots, chat attachments)
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+
+# ---------------------------------------------------------------
+# Editor & OS
+# ---------------------------------------------------------------
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -25,8 +76,3 @@ test-results
 *.njsproj
 *.sln
 *.sw?
-
-.env
-
-# Temporary session cache
-.awb
