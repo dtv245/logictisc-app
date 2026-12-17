@@ -13,6 +13,7 @@ import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { normalizeHttpError, type ApiHttpError } from "@/lib/httpError";
 import type { PaymentResponse } from "@/types/payments/payment.dto";
 import { createPaymentCommands, PAYMENT_COMMANDS_RUNTIME_VERIFIED, type PaymentCreateValues } from "@/api/payments/paymentCommands";
+import { isStatus } from "@/utils/statusMatch";
 
 export function PaymentCommandForm({ action, id, runtimeVerified = PAYMENT_COMMANDS_RUNTIME_VERIFIED }: { action: "create" | "edit" | "cancel"; id?: string; runtimeVerified?: boolean }) {
   const { t } = useTranslation(); const provider = useDataProvider(); const invalidate = useInvalidate(); const client = useQueryClient();
@@ -30,7 +31,7 @@ export function PaymentCommandForm({ action, id, runtimeVerified = PAYMENT_COMMA
   if (action !== "create" && query.isLoading) return <Spin />;
   if (query.isError) return <Alert type="error" message={query.error.message} />;
   const payment = query.data?.data;
-  if (action !== "create" && payment?.status?.toUpperCase() !== "PENDING") return <Alert type="warning" message={t("paymentCommands.pendingOnly")} />;
+  if (action !== "create" && !isStatus(payment?.status, "PENDING")) return <Alert type="warning" message={t("paymentCommands.pendingOnly")} />;
   const refreshEvidence = async (result?: PaymentResponse) => {
     await Promise.all([
       invalidate({ resource: "payments", invalidates: ["list", "detail"], ...(result?.id ? { id: result.id } : {}) }),

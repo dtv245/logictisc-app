@@ -28,6 +28,7 @@ import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import { DEFAULT_LIST_PAGE, DEFAULT_LIST_PAGE_SIZE, normalizePage, normalizePageSize } from "@/utils/querySerializer";
 import { TableDataContext } from "@/components/TableDataContext";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
+import { statusOptionKey } from "@/utils/statusMatch";
 
 interface ResourceListPageProps<TData extends BaseRecord> {
   columns: ColumnsType<TData>;
@@ -271,7 +272,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
                       label={translateOptional(
                         i18n,
                         (key) => t(key),
-                        `forms.options.${String(showQueryResult.data.data.status).toLowerCase()}`,
+                        statusOptionKey(showQueryResult.data.data.status),
                         String(showQueryResult.data.data.status),
                       )}
                       tone={statusTone(String(showQueryResult.data.data.status))}

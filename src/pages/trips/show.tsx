@@ -30,6 +30,7 @@ import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import type { ApiError } from "@/types/api.types";
 import type { Trip } from "@/types/trips/trip.types";
+import { isStatus } from "@/utils/statusMatch";
 
 export const TripShow = () => {
   const { t, i18n } = useTranslation();
@@ -46,7 +47,7 @@ export const TripShow = () => {
   const trip = queryResult.data?.data;
   const tripId = trip?.id ? String(trip.id) : "";
   const completedAtInconsistent = Boolean(
-    trip?.completedAt && trip.status?.toLowerCase() !== "completed",
+    trip?.completedAt && !isStatus(trip.status, "completed"),
   );
 
   const handleCopyId = useCallback(() => {

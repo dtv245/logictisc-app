@@ -6,6 +6,7 @@ import type { ApiError } from "@/types/api.types";
 import type { Load } from "@/types/loads/load.types";
 import type { PriorityShipment, ShipmentCardLocale } from "@/types/dashboard/priority-shipment.types";
 import { adaptLiveLoadToPriorityShipment } from "@/utils/dashboard/priorityShipmentAdapters";
+import { statusOptionKey } from "@/utils/statusMatch";
 
 /** The existing load API supplies scheduled times, not predicted ETA or vehicle telemetry. */
 export function usePriorityShipments(): {
@@ -30,7 +31,7 @@ export function usePriorityShipments(): {
   const shipments: PriorityShipment[] = canRead && !query.isError
     ? (query.data?.data ?? []).map((load) => adaptLiveLoadToPriorityShipment(
       load,
-      (status) => translateOptional(i18n, (key) => t(key), `forms.options.${status.toLowerCase()}`, status),
+      (status) => translateOptional(i18n, (key) => t(key), statusOptionKey(status), status),
       { origin: fixedT("loads.redesign.originUnavailable"), destination: fixedT("loads.redesign.destinationUnavailable") },
     ))
     : [];

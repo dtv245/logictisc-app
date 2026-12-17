@@ -10,6 +10,7 @@ import {
 } from "@/api/tms-flow/tmsFlow.api";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import type { TmsAiSuggestion } from "@/types/tms-flow/tmsFlow.types";
+import { isStatus } from "@/utils/statusMatch";
 
 export interface TmsDecisionInput {
   decisionId: string;
@@ -105,7 +106,7 @@ export function useAiDecisionActions() {
       const current = currentSuggestions.find((item) => item.decisionId === decisionId);
       if (
         !current ||
-        current.status.toLowerCase() !== "suggested" ||
+        !isStatus(current.status, "suggested") ||
         !sameSuggestion(current, suggestion)
       ) {
         queryClient.setQueryData(tmsKeys.pending(tenant?.tenantKey), currentSuggestions);
