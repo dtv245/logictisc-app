@@ -2,12 +2,12 @@
 import type { BaseRecord, DataProvider, GetListParams } from "@refinedev/core";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { NotificationHeaderIcon } from "@/features/notifications/components/NotificationHeaderIcon";
+import { NotificationHeaderIcon } from "@/components/notifications/NotificationHeaderIcon";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import type { Notification } from "@/types/notifications/notifications.types";
 import { ApiHttpError } from "@/utils/httpError";
 vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
-vi.mock("@/features/notifications/utils/notificationSound", () => ({ playNotificationSound: vi.fn() }));
+vi.mock("@/utils/notifications/notificationSound", () => ({ playNotificationSound: vi.fn() }));
 const item: Notification = { id: "notice-101", title: "Recent shipment", message: "Arrival recorded", isRead: false, createdDate: "2026-10-05T08:00:00Z" };
 function listProvider(read: () => Notification[], observe: (params: GetListParams) => void = () => undefined): DataProvider["getList"] {
   // Only this typed HTTP mock adapts the generic Refine result boundary.
