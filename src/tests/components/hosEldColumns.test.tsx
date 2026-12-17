@@ -29,7 +29,7 @@ import {
   hosEldColumns,
   formatHosDuration,
   HOS_DUTY_STATUS_MAP,
-} from "@/features/hos-eld/components/columns";
+} from "@/components/hos-eld/columns";
 import type { HosLog } from "@/types/hos-eld/hos-eld.types";
 
 const queryClient = new QueryClient({
