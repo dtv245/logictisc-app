@@ -1,6 +1,4 @@
-import { useModalForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
-import { useWarnAboutChange } from "@refinedev/core";
 import {
   Col,
   Collapse,
@@ -19,11 +17,8 @@ import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { AddressFields } from "@/components/forms/AddressFields";
 import { FormSection } from "@/components/forms/FormSection";
-import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
-import type { ApiError } from "@/types/api.types";
+import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
 import type { CreateEmployeeRequest, EmployeeView } from "@/types/handoff.generated";
-import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 
 export type CreateDriverRequest = Omit<CreateEmployeeRequest, "roleId">;
 
@@ -70,60 +65,22 @@ export interface DriverCreateModalProps {
 export const DriverCreateModal = ({ trigger, onCreated }: DriverCreateModalProps) => {
   const { t } = useTranslation();
   const resourceLabel = t("resources.drivers", { defaultValue: "Tài xế" });
-  const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(null);
   const [addressExpanded, setAddressExpanded] = useState(false);
 
-  const { form, modalProps, formProps, show, formLoading, close } = useModalForm<
-    EmployeeView & BaseRecord,
-    ApiError,
-    Record<string, unknown>
-  >({
-    action: "create",
+  const { form, formProps, formLoading, formId, show, frameProps } = useResourceCreateModal<EmployeeView & BaseRecord>({
     resource: "drivers",
-    mutationMode: "pessimistic",
-    warnWhenUnsavedChanges: true,
-    onMutationSuccess: (data) => {
-      if (data?.data) {
-        onCreated?.(data.data);
-      }
-    },
-    successNotification: () => ({
-      key: "create-drivers",
-      message: t("notifications.createSuccess", { resource: resourceLabel }),
-      description: t("notifications.success"),
-      type: "success",
-    }),
-    errorNotification: (error) => {
-      if (hasBackendFieldErrors(error)) {
-        return false;
-      }
-      return createApiErrorNotification(error, t, {
-        key: "create-drivers",
-        operation: "create",
-        resourceLabel,
-      });
-    },
-    onMutationError: (error) => {
+    resourceLabel,
+    onCreated,
+    onError: (error) => {
       const backendErrors = error.errors ?? {};
       if (Object.keys(backendErrors).some((field) => ADDRESS_SECTION_FIELDS.has(field))) {
         setAddressExpanded(true);
       }
-      applyBackendFieldErrors(form, backendErrors);
+    },
+    onShow: () => {
+      setAddressExpanded(false);
     },
   });
-
-  const { warnWhen } = useWarnAboutChange();
-  const discardConfirm = useDiscardConfirm(close);
-
-  const handleShow = () => {
-    if (document.activeElement instanceof HTMLElement) {
-      setTriggerElement(document.activeElement);
-    }
-    setAddressExpanded(false);
-    show();
-  };
-
-  const formId = "create-drivers-form";
 
   const initialValues = {
     status: "active",
@@ -135,26 +92,17 @@ export const DriverCreateModal = ({ trigger, onCreated }: DriverCreateModalProps
 
   return (
     <>
-      {trigger(handleShow)}
+      {trigger(show)}
       <ResourceModalFrame
+        {...frameProps}
         cancelText={t("actions.cancel", "Hủy")}
-        confirmLoading={formLoading}
-        destroyOnHidden
         formId={formId}
-        maskClosable={!warnWhen}
         okText={t("actions.create", "Thêm tài xế")}
-        onCancel={discardConfirm.onCancel}
-        onOk={() => {
-          if (formLoading) return;
-          form.submit();
-        }}
-        open={modalProps.open}
         subtitle={t("crud.createSubtitle", {
           resource: resourceLabel,
           defaultValue: "Điền hồ sơ tài xế và đơn giá tính lương chuyến hàng.",
         })}
         title={t("crud.createTitle", { resource: resourceLabel })}
-        triggerElement={triggerElement}
         width={760}
       >
         <Form

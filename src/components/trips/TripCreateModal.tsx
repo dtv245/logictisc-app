@@ -1,19 +1,14 @@
-import { useModalForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
-import { useWarnAboutChange } from "@refinedev/core";
 import { Col, Form, Input, InputNumber, Row } from "antd";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { EntityPicker } from "@/components/EntityPicker";
 import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { FormSection } from "@/components/forms/FormSection";
-import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
-import type { ApiError } from "@/types/api.types";
+import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
 import type { CreateTripRequest, TripView } from "@/types/handoff.generated";
-import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 
 export interface TripCreateModalProps {
   trigger: (show: () => void) => ReactNode;
@@ -29,54 +24,12 @@ export interface TripCreateModalProps {
 export const TripCreateModal = ({ trigger, onCreated }: TripCreateModalProps) => {
   const { t } = useTranslation();
   const resourceLabel = t("resources.trips", { defaultValue: "Chuyến xe" });
-  const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(null);
 
-  const { form, modalProps, formProps, show, formLoading, close } = useModalForm<
-    TripView & BaseRecord,
-    ApiError,
-    Record<string, unknown>
-  >({
-    action: "create",
+  const { form, formProps, formLoading, formId, show, frameProps } = useResourceCreateModal<TripView & BaseRecord>({
     resource: "trips",
-    mutationMode: "pessimistic",
-    warnWhenUnsavedChanges: true,
-    onMutationSuccess: (data) => {
-      if (data?.data) {
-        onCreated?.(data.data);
-      }
-    },
-    successNotification: () => ({
-      key: "create-trips",
-      message: t("notifications.createSuccess", { resource: resourceLabel }),
-      description: t("notifications.success"),
-      type: "success",
-    }),
-    errorNotification: (error) => {
-      if (hasBackendFieldErrors(error)) {
-        return false;
-      }
-      return createApiErrorNotification(error, t, {
-        key: "create-trips",
-        operation: "create",
-        resourceLabel,
-      });
-    },
-    onMutationError: (error) => {
-      applyBackendFieldErrors(form, error.errors ?? {});
-    },
+    resourceLabel,
+    onCreated,
   });
-
-  const { warnWhen } = useWarnAboutChange();
-  const discardConfirm = useDiscardConfirm(close);
-
-  const handleShow = () => {
-    if (document.activeElement instanceof HTMLElement) {
-      setTriggerElement(document.activeElement);
-    }
-    show();
-  };
-
-  const formId = "create-trips-form";
 
   const initialValues = {
     status: "draft",
@@ -85,26 +38,17 @@ export const TripCreateModal = ({ trigger, onCreated }: TripCreateModalProps) =>
 
   return (
     <>
-      {trigger(handleShow)}
+      {trigger(show)}
       <ResourceModalFrame
+        {...frameProps}
         cancelText={t("actions.cancel", "Hủy")}
-        confirmLoading={formLoading}
-        destroyOnHidden
         formId={formId}
-        maskClosable={!warnWhen}
         okText={t("actions.create", "Tạo chuyến xe")}
-        onCancel={discardConfirm.onCancel}
-        onOk={() => {
-          if (formLoading) return;
-          form.submit();
-        }}
-        open={modalProps.open}
         subtitle={t("crud.createSubtitle", {
           resource: resourceLabel,
           defaultValue: "Khởi tạo hành trình vận chuyển và gán phương tiện thực hiện.",
         })}
         title={t("crud.createTitle", { resource: resourceLabel })}
-        triggerElement={triggerElement}
         width={600}
       >
         <Form

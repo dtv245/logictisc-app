@@ -1,6 +1,4 @@
-import { useModalForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
-import { useWarnAboutChange } from "@refinedev/core";
 import {
   Col,
   DatePicker,
@@ -12,18 +10,15 @@ import {
 } from "antd";
 import dayjs from "dayjs";
 import Decimal from "decimal.js";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { EntityPicker } from "@/components/EntityPicker";
 import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { FormSection } from "@/components/forms/FormSection";
-import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
-import type { ApiError } from "@/types/api.types";
+import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
 import type { CreateInvoiceRequest, InvoiceView } from "@/types/handoff.generated";
-import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 
 const INVOICE_TYPE_OPTIONS = [
   { label: "Hóa đơn khách hàng (Customer)", value: "CUSTOMER" },
@@ -63,52 +58,12 @@ export interface InvoiceCreateModalProps {
 export const InvoiceCreateModal = ({ trigger, onCreated }: InvoiceCreateModalProps) => {
   const { t } = useTranslation();
   const resourceLabel = t("resources.invoices", { defaultValue: "Hóa đơn" });
-  const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(null);
 
-  const { form, modalProps, formProps, show, formLoading, close } = useModalForm<
-    InvoiceView & BaseRecord,
-    ApiError,
-    Record<string, unknown>
-  >({
-    action: "create",
+  const { form, formProps, formLoading, formId, show, frameProps } = useResourceCreateModal<InvoiceView & BaseRecord>({
     resource: "invoices",
-    mutationMode: "pessimistic",
-    warnWhenUnsavedChanges: true,
-    onMutationSuccess: (data) => {
-      if (data?.data) {
-        onCreated?.(data.data);
-      }
-    },
-    successNotification: () => ({
-      key: "create-invoices",
-      message: t("notifications.createSuccess", { resource: resourceLabel }),
-      description: t("notifications.success"),
-      type: "success",
-    }),
-    errorNotification: (error) => {
-      if (hasBackendFieldErrors(error)) {
-        return false;
-      }
-      return createApiErrorNotification(error, t, {
-        key: "create-invoices",
-        operation: "create",
-        resourceLabel,
-      });
-    },
-    onMutationError: (error) => {
-      applyBackendFieldErrors(form, error.errors ?? {});
-    },
+    resourceLabel,
+    onCreated,
   });
-
-  const { warnWhen } = useWarnAboutChange();
-  const discardConfirm = useDiscardConfirm(close);
-
-  const handleShow = () => {
-    if (document.activeElement instanceof HTMLElement) {
-      setTriggerElement(document.activeElement);
-    }
-    show();
-  };
 
   // Tự động đồng bộ tiền tệ và tính tổng tiền bằng Decimal (không dùng float)
   const handleValuesChange = (
@@ -136,8 +91,6 @@ export const InvoiceCreateModal = ({ trigger, onCreated }: InvoiceCreateModalPro
     formProps.onValuesChange?.(changedValues, allValues);
   };
 
-  const formId = "create-invoices-form";
-
   const initialValues = {
     type: "CUSTOMER",
     taxBehavior: "EXCLUSIVE",
@@ -151,26 +104,17 @@ export const InvoiceCreateModal = ({ trigger, onCreated }: InvoiceCreateModalPro
 
   return (
     <>
-      {trigger(handleShow)}
+      {trigger(show)}
       <ResourceModalFrame
+        {...frameProps}
         cancelText={t("actions.cancel", "Hủy")}
-        confirmLoading={formLoading}
-        destroyOnHidden
         formId={formId}
-        maskClosable={!warnWhen}
         okText={t("actions.create", "Tạo hóa đơn")}
-        onCancel={discardConfirm.onCancel}
-        onOk={() => {
-          if (formLoading) return;
-          form.submit();
-        }}
-        open={modalProps.open}
         subtitle={t("crud.createSubtitle", {
           resource: resourceLabel,
           defaultValue: "Tạo mới chứng từ hóa đơn liên kết khách hàng, vận đơn và cấu trúc thuế.",
         })}
         title={t("crud.createTitle", { resource: resourceLabel })}
-        triggerElement={triggerElement}
         width={760}
       >
         <Form
