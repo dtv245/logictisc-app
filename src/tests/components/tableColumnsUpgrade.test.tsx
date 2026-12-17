@@ -19,7 +19,7 @@ import { initializeAppI18n } from "@/locales";
 import { StatusTag, defaultStatusStyles } from "@/components/StatusTag";
 import { ActionButtons } from "@/components/ActionButtons";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
-import { truckColumns } from "@/features/trucks/components/columns";
+import { truckColumns } from "@/components/trucks/columns";
 import type { Truck } from "@/types/trucks/truck.types";
 
 const queryClient = new QueryClient({

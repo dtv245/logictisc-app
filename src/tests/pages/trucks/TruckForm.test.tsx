@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Form } from "antd";
-import { TruckForm } from "@/features/trucks/components/TruckForm";
+import { TruckForm } from "@/components/trucks/TruckForm";
 
 vi.mock("@/components/EntityPicker", () => ({
   EntityPicker: ({ placeholder }: { placeholder?: string }) => (

@@ -9,7 +9,7 @@ import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
-import { TruckForm } from "@/features/trucks/components/TruckForm";
+import { TruckForm } from "@/components/trucks/TruckForm";
 
 export const TruckCreate = () => {
   const navigate = useNavigate();
