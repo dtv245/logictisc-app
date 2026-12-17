@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLegacyDraftInvoice } from "@/features/invoices/utils/invoiceMutability";
+import { isLegacyDraftInvoice } from "@/utils/invoices/invoiceMutability";
 
 describe("isLegacyDraftInvoice — TEST-09 quy tắc khóa sửa hóa đơn", () => {
   it("chỉ hóa đơn nháp chưa định giá/phát hành mới được sửa trực tiếp", () => {
