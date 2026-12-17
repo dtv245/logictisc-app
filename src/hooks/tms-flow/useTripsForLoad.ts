@@ -10,7 +10,7 @@
 
 import { useCustom } from "@refinedev/core";
 
-import { TRIP_EXECUTION_ENDPOINTS } from "@/features/trips/api/tripExecution.api";
+import { TRIP_EXECUTION_ENDPOINTS } from "@/api/trips/tripExecution.api";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import type { ApiError } from "@/types/api.types";
 import type { Trip } from "@/types/trips/trip.types";

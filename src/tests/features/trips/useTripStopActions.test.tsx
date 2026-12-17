@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as refineCore from "@refinedev/core";
-import { useTripStopActions } from "@/features/trips/hooks/useTripStopActions";
+import { useTripStopActions } from "@/hooks/trips/useTripStopActions";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 
 vi.mock("@refinedev/core", () => ({

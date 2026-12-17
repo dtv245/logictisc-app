@@ -35,13 +35,13 @@ import { FlowPanel } from "@/components/tms-flow/FlowPanel";
 import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
 import { TripCreateModal } from "@/components/trips/TripCreateModal";
 import { routes } from "@/constants/routes";
-import { TRIP_EXECUTION_ENDPOINTS } from "@/features/trips/api/tripExecution.api";
-import { TripQueueCard } from "@/features/trips/components/TripQueueCard";
+import { TRIP_EXECUTION_ENDPOINTS } from "@/api/trips/tripExecution.api";
+import { TripQueueCard } from "@/components/trips/TripQueueCard";
 import {
   TripRouteBar,
   type TripRouteSummary,
-} from "@/features/trips/components/TripRouteBar";
-import { buildTripRouteSource } from "@/features/trips/utils/tripRoute";
+} from "@/components/trips/TripRouteBar";
+import { buildTripRouteSource } from "@/utils/trips/tripRoute";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";

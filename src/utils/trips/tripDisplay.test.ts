@@ -12,7 +12,7 @@ import {
   getStopStatusMeta,
   getStopTypeMeta,
   getTripStatusLabel,
-} from "@/features/trips/utils/tripDisplay";
+} from "@/utils/trips/tripDisplay";
 
 describe("tripDisplay helpers", () => {
   beforeEach(async () => {

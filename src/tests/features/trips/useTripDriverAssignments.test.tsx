@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as refineCore from "@refinedev/core";
-import { useTripDriverAssignments } from "@/features/trips/hooks/useTripDriverAssignments";
+import { useTripDriverAssignments } from "@/hooks/trips/useTripDriverAssignments";
 import type { TripDriverAssignment } from "@/types/trips/trips.types";
 
 vi.mock("@refinedev/core", () => ({

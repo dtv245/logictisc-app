@@ -7,8 +7,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { TripDetailHeader } from "@/features/trips/components/redesign/TripDetailHeader";
-import { TripOverviewPanel } from "@/features/trips/components/redesign/TripOverviewPanel";
+import { TripDetailHeader } from "@/components/trips/redesign/TripDetailHeader";
+import { TripOverviewPanel } from "@/components/trips/redesign/TripOverviewPanel";
 import type { Trip } from "@/types/trips/trip.types";
 
 const trip: Trip = {

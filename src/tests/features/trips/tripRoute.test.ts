@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildTripRouteSource } from "@/features/trips/utils/tripRoute";
+import { buildTripRouteSource } from "@/utils/trips/tripRoute";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 
 const stop = (

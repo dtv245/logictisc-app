@@ -14,7 +14,7 @@ import { statusTone } from "@/components/statusTone";
 import type { Trip } from "@/types/trips/trip.types";
 import { formatDistance } from "@/utils/distance";
 
-import type { TripRouteSource } from "@/features/trips/utils/tripRoute";
+import type { TripRouteSource } from "@/utils/trips/tripRoute";
 
 /** Tóm tắt tuyến từ OSRM (cùng nguồn với màn chi tiết đơn hàng). */
 export interface TripRouteSummary {
