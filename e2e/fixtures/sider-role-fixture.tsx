@@ -16,7 +16,8 @@ import { LoadList } from "../../src/pages/loads/list";
 import { TripList } from "../../src/pages/trips/list";
 import type { Load } from "../../src/types/loads/load.types";
 import { canJwtRolesAccess } from "../../src/providers/access-control-provider/roleMatrix";
-import { JWT_ROLES, type JwtRole } from "../../src/types/roles/roles.types";
+import { JWT_ROLES } from "../../src/constants/roles";
+import type { JwtRole } from "../../src/types/roles/roles.types";
 
 // Setup I18n
 const i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" });
