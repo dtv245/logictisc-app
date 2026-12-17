@@ -13,7 +13,7 @@ import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import {
   customerColumns,
   customerStatusMap,
-} from "@/features/customers/components/columns";
+} from "@/components/customers/columns";
 import type { Customer } from "@/types/customers/customer.types";
 import { defaultStatusStyles } from "@/components/StatusTag";
 

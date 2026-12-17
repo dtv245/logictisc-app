@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Form } from "antd";
-import { CustomerForm } from "@/features/customers/components/CustomerForm";
+import { CustomerForm } from "@/components/customers/CustomerForm";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({

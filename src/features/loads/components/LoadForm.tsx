@@ -23,7 +23,7 @@ import { useTranslation } from "react-i18next";
 import { EntityPicker } from "@/components/EntityPicker";
 import { AddressCoordinateAutofill } from "@/components/loads/AddressCoordinateAutofill";
 import { LoadRoutePricingPanel } from "@/components/loads/LoadRoutePricingPanel";
-import { CustomerQuickCreateLink } from "@/features/customers/components/CustomerQuickCreateLink";
+import { CustomerQuickCreateLink } from "@/components/customers/CustomerQuickCreateLink";
 import { CustomerRouteSuggestion } from "@/features/loads/components/CustomerRouteSuggestion";
 import { LoadSummaryPanel } from "@/features/loads/components/LoadSummaryPanel";
 import { TerminalAddressAutofill } from "@/features/loads/components/TerminalAddressAutofill";
