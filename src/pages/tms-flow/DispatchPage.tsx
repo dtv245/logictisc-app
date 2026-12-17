@@ -41,6 +41,7 @@ import {
   useDispatchSelection,
 } from "@/hooks/tms-flow/useDispatchSelection";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
+import { useDispatchApprovals } from "@/hooks/tms-flow/useDispatchApprovals";
 import { useDispatchQueue } from "@/hooks/tms-flow/useDispatchQueue";
 import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 import { useMapboxRoute } from "@/hooks/tms-flow/useMapboxRoute";
@@ -75,9 +76,6 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
     }
   }, [approvalsOnly, location.pathname, location.search]);
   const [reviewed, setReviewed] = useState<TmsApproval | null>(null);
-  const [selectedDecisionIds, setSelectedDecisionIds] = useState<Set<string>>(
-    () => new Set(),
-  );
   const [bulkReviewOpen, setBulkReviewOpen] = useState(false);
   const [lastCompletedShipment, setLastCompletedShipment] =
     useState<TmsShipmentView | null>(null);
@@ -136,18 +134,21 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
     (shipment) => shipment.id === shipmentParam,
   );
 
-
-  // Explicit decision/load params never fall back to another pending decision:
-  // doing so silently reviews the wrong load. Only the bare route picks the first.
-  const selectedApproval = useMemo(() => {
-    if (decisionParam) {
-      return approvals.find((item) => item.suggestion.decisionId === decisionParam);
-    }
-    if (loadParam) {
-      return approvals.find((item) => item.load?.id === loadParam);
-    }
-    return approvals[0];
-  }, [approvals, decisionParam, loadParam]);
+  const {
+    allSelected,
+    clearSelection,
+    focusApprovals,
+    isDecisionSelected,
+    selectedApproval,
+    selectedApprovals,
+    toggleAll,
+    toggleDecision,
+  } = useDispatchApprovals({
+    approvals,
+    decisionParam,
+    loadParam,
+    focusedShipmentId: focusedShipment?.id,
+  });
 
   const selectedDecision = approvalsOnly ? selectedApproval : undefined;
   const backToDispatch = useCallback(() => {
@@ -157,10 +158,6 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
       }),
     );
   }, [navigate, selectedDecision?.load?.id, tms]);
-  const selectedApprovals = useMemo(
-    () => approvals.filter((approval) => selectedDecisionIds.has(approval.suggestion.decisionId)),
-    [approvals, selectedDecisionIds],
-  );
   const selectedLoad = approvalsOnly ? selectedDecision?.load : selected;
   const shipmentRoute = useMapboxRoute(
     selectedLoad?.originLatitude != null && selectedLoad.originLongitude != null
@@ -170,17 +167,6 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
       ? { latitude: selectedLoad.destinationLatitude, longitude: selectedLoad.destinationLongitude }
       : null,
     { enabled: Boolean(selectedLoad) },
-  );
-  const focusApprovals = useMemo(
-    () =>
-      focusedShipment
-        ? approvals.filter(
-            (item) =>
-              item.load?.id === focusedShipment.id ||
-              item.suggestion.loadId === focusedShipment.id,
-          )
-        : [],
-    [approvals, focusedShipment],
   );
   const selectedTruck = workspace.trucks.data?.items.find(
     (truck) => truck.id === selectedLoad?.assignedTruckId,
@@ -563,18 +549,9 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
               {approvals.length > 0 ? (
                 <div className="tms-decision-list__toolbar">
                   <Checkbox
-                    checked={approvals.every((item) => selectedDecisionIds.has(item.suggestion.decisionId))}
+                    checked={allSelected}
                     indeterminate={selectedApprovals.length > 0 && selectedApprovals.length < approvals.length}
-                    onChange={(event) => {
-                      setSelectedDecisionIds((current) => {
-                        const next = new Set(current);
-                        approvals.forEach((item) => {
-                          if (event.target.checked) next.add(item.suggestion.decisionId);
-                          else next.delete(item.suggestion.decisionId);
-                        });
-                        return next;
-                      });
-                    }}
+                    onChange={(event) => toggleAll(event.target.checked)}
                   >
                     Chọn tất cả ({approvals.length})
                   </Checkbox>
@@ -591,15 +568,8 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
                   >
                     <Checkbox
                       aria-label={`Chọn đề xuất ${approval.load?.number ?? approval.suggestion.decisionId}`}
-                      checked={selectedDecisionIds.has(approval.suggestion.decisionId)}
-                      onChange={(event) => {
-                        setSelectedDecisionIds((current) => {
-                          const next = new Set(current);
-                          if (event.target.checked) next.add(approval.suggestion.decisionId);
-                          else next.delete(approval.suggestion.decisionId);
-                          return next;
-                        });
-                      }}
+                      checked={isDecisionSelected(approval.suggestion.decisionId)}
+                      onChange={(event) => toggleDecision(approval.suggestion.decisionId, event.target.checked)}
                     />
                     <button
                       className={`tms-decision-row tms-decision-row--approval${isSelected ? " is-selected" : ""}`}
@@ -917,7 +887,7 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
           approvals={selectedApprovals}
           onClose={() => {
             setBulkReviewOpen(false);
-            setSelectedDecisionIds(new Set());
+            clearSelection();
           }}
           open
         />
