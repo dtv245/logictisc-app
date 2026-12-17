@@ -46,11 +46,16 @@ Agent cập nhật cuối mỗi phiên. Mục [DUYỆT] do người dùng đánh
 - 2026-12-17 · CC-03 (`lib/logger`), CC-04 (0 TODO; enum là String tự do ở backend; BE-TRUCK-01/02), CC-05 (mọi eslint-disable có lý do).
 - 2026-12-17 · Chủ dự án chốt: bỏ hẳn role SUPERADMIN/OWNER/MANAGER (backend không có). `normalizeJwtRoles` loại 3 tên này khỏi token. Số test 1623 → 1617 (hai test lặp theo `JWT_ROLES` bớt 3 lượt mỗi test).
 - 2026-12-17 · Chủ dự án chốt: khối Hiệu quả kinh tế chỉ dùng VND; bỏ nút VND/USD và tỷ giá 24800 (kể cả 3 hàm xuất CSV).
-- Số test hiện tại: 1620.
+- 2026-12-17 · SPLIT-01: `DispatchPage` 1121→515 dòng (queue, approvals thành hook; panel, danh sách quyết định, trợ lý, cảnh báo thành component). SPLIT-05/DUP-06: `LoadAiDispatchSection` 736→383 (thẻ ứng viên, modal duyệt/từ chối, `describeAiCandidate`). SPLIT-06: `ResourceFormFields` 78 dòng. SPLIT-07: `useDashboardData` 155 dòng, ghép từ `useReportQuery`/`useResourceCount`/`useMonthlyFinancialTrend`, có test chụp nguyên các request.
+- 2026-12-17 · SPLIT-08: `useAbortableRequest` cho `DriverProfileSection` (15→8 `useState`); tìm kiếm/sắp xếp/thống kê tài liệu ra `utils/documents/documentLibrary`.
+- 2026-12-18 · DUP-03: `useResourceCreateModal` dùng chung cho 8 modal tạo mới (−430 dòng). `LoadCreateModal` giữ khung riêng vì có cờ chống gửi trùng.
+- 2026-12-18 · DUP-04: trang chi tiết khách hàng và xe tải chỉ trùng khung lỗi/đang tải, không dựng component chung. Thay vào đó SPLIT-09: `pages/trucks/show.tsx` 754→378 (4 panel ra `components/trucks/show/`). Chuyển CSS module vào `src/components` làm lộ 3 màu tương phản dưới 4.5:1, đã làm đậm.
+- 2026-12-18 · SPLIT-02 bước 2: `MapboxDispatchMapCanvas` 924→530 (`lib/mapbox/dispatchMapStyle`, `lib/mapbox/dispatchMapMarkers`, `hooks/tms-flow/useDispatchMapInstance`).
+- Số test hiện tại: 1658.
 
 ## Vấn đề mở
 - Khối Hiệu quả kinh tế (EconomicPerformanceSection) toàn bộ là số liệu mẫu viết cứng (doanh thu, tuyến, bảng xếp hạng tài xế có tên người). Cần chốt: ẩn tới khi backend có API báo cáo, hay giữ và gắn nhãn "Dữ liệu minh họa".
 - Chưa làm, cần backend: BIZ-02 (backend tính tổng hóa đơn), BIZ-05/SPLIT-04 (backend gửi `severity`/`eventType`), BIZ-04 bản cuối (`allowedActions`).
-- Chưa làm, khối lượng lớn: SPLIT-01, SPLIT-02 bước 2 (tách effect thành hook), SPLIT-05..09; DUP-03/04/06/08; CC-01 (1007 style inline), CC-02 (i18n 261 file).
+- Chưa làm, khối lượng lớn: SPLIT-09 cho khoảng 25 file production còn trên 400 dòng (lớn nhất: `EconomicPerformanceSection` 856, `notificationTriage` 785, `ShipmentDetailPage` 678); DUP-06 phần còn lại (`DocumentStatsBar`, `useTmsQueries`, `utils/dateTime`); DUP-08 (một nguồn trạng thái); CC-01 (1007 style inline), CC-02 (i18n 261 file).
 - CC-06 cần công cụ format (prettier chưa có trong package.json; thêm cần duyệt). CC-08 `noUncheckedIndexedAccess`: 178 lỗi nếu bật.
 - BIZ-05: phân loại thông báo bằng từ khóa sai rõ (snapshot `notificationTriage.test.ts`: "Bảo trì định kỳ" → fleet_tracking/high; "chưa được phân công xe" → operations). Cần backend gửi `severity`/`eventType`.
