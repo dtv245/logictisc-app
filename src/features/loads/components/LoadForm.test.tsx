@@ -226,3 +226,45 @@ describe("LoadForm container", () => {
     expect(screen.queryByText("Trọng lượng phải lớn hơn 0")).not.toBeInTheDocument();
   });
 });
+
+describe("LoadForm — BUG-01 ô nhập số gắn đúng vào form", () => {
+  const holder: { form?: FormInstance } = {};
+  function RefHarness() {
+    const [form] = Form.useForm();
+    useEffect(() => {
+      holder.form = form;
+    }, [form]);
+    return <LoadForm form={form} />;
+  }
+
+  const inputOf = (label: string): HTMLInputElement => {
+    const item = screen.getAllByText(label)[0].closest(".ant-form-item");
+    const input = item?.querySelector("input");
+    if (!input) throw new Error(`Không tìm thấy ô nhập của "${label}"`);
+    return input as HTMLInputElement;
+  };
+
+  it.each([
+    ["Cự ly vận chuyển", "distance"],
+    ["Trọng lượng hàng", "weightLbs"],
+    ["Thể tích hàng", "volumeCuft"],
+    ["Cước phí vận chuyển", "deliveryCostAmount"],
+  ])("gõ số vào '%s' thì form nhận kiểu number", (label, field) => {
+    renderWithQuery(<RefHarness />);
+    // Cự ly và cước phí chỉ đọc cho tới khi bật "Sửa tay"
+    fireEvent.click(screen.getAllByRole("button", { name: "Sửa tay" })[0]);
+    fireEvent.change(inputOf(label), { target: { value: "12.5" } });
+    expect(holder.form?.getFieldValue(field)).toBe(12.5);
+  });
+
+  it("setFieldsValue hiện lên ô cự ly (tự điền và trang sửa)", async () => {
+    renderWithQuery(<RefHarness />);
+    holder.form?.setFieldsValue({ distance: 99.9 });
+    await waitFor(() => expect(inputOf("Cự ly vận chuyển").value).toBe("99.9"));
+  });
+
+  it("label trỏ đúng tới ô nhập", () => {
+    renderWithQuery(<RefHarness />);
+    expect(screen.getByLabelText(/Cự ly vận chuyển/).tagName).toBe("INPUT");
+  });
+});
