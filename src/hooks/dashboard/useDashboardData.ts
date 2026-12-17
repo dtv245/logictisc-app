@@ -1,7 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { useCan, useCustom, useDataProvider, useList } from "@refinedev/core";
-import { useQueries } from "@tanstack/react-query";
-import dayjs from "dayjs";
+import { useCan } from "@refinedev/core";
+import { useMemo } from "react";
 
 import type {
   DashboardFilters,
@@ -12,446 +10,101 @@ import type {
   KnownOperatingCpmReport,
   LaneProfitabilityReport,
   MaintenanceSummaryReport,
-  MonthlyFinancialSummary,
-  MonthlyTrendPoint,
   OtdReport,
   TransitTimeReport,
   TruckProfitabilityReport,
-  WidgetAsyncState,
 } from "@/types/dashboard/dashboard.types";
-import {
-  computeReportDateWindows,
-  DASHBOARD_ENDPOINTS,
-  normalizeWidgetError,
-} from "@/api/dashboard/dashboard.api";
-import { buildMonthlyTrendPoint } from "@/utils/monthlyTrend";
+import { computeReportDateWindows, DASHBOARD_ENDPOINTS } from "@/api/dashboard/dashboard.api";
+import { useMonthlyFinancialTrend } from "@/hooks/dashboard/useMonthlyFinancialTrend";
+import { toWidgetState, useReportQuery, useResourceCount } from "@/hooks/dashboard/useReportQuery";
+import { useDocumentVisible } from "@/hooks/useDocumentVisible";
 
 export interface UseDashboardDataOptions {
   enableFinancials?: boolean;
 }
+
+const FINANCIAL_STALE_MS = 5 * 60_000;
+const OPERATIONS_STALE_MS = 30_000;
+const PREVIOUS_PERIOD_STALE_MS = 10 * 60_000;
+const OPERATIONS_POLL_MS = 60_000;
 
 export function useDashboardData(
   filters: DashboardFilters,
   options: UseDashboardDataOptions = {},
 ) {
   const { enableFinancials = true } = options;
-  const dataProvider = useDataProvider();
 
   // `/api/reports/operations/**` is readable by ADMIN, ACCOUNTANT, DISPATCHER,
   // PAYROLL and PAYROLL_MANAGER (BE-034). `loads:list` is NOT that grant: the
   // TMS route happens to be gated by loads:list today, but the report queries
   // must check the report permission so a future loads-only role cannot issue a
   // predictable 403 (and never gets a zero-filled KPI instead of "forbidden").
-  const reportsAccess = useCan({
-    resource: "reports",
-    action: "OPERATIONS_VIEW",
-  });
+  const reportsAccess = useCan({ resource: "reports", action: "OPERATIONS_VIEW" });
   const canReadOperationsReports = reportsAccess.data?.can === true;
 
-  // 1. Tab visibility tracking to pause polling when tab is hidden
-  const [isDocumentVisible, setIsDocumentVisible] = useState(() =>
-    typeof document !== "undefined"
-      ? document.visibilityState === "visible"
-      : true,
+  // Polling pauses while the tab is hidden.
+  const opsPollInterval: number | false = useDocumentVisible() ? OPERATIONS_POLL_MS : false;
+
+  // Current and previous (comparison) windows, serialized for ISO-8601.
+  const dateWindows = useMemo(
+    () => computeReportDateWindows(filters.from, filters.to),
+    [filters.from, filters.to],
   );
+  const current = dateWindows.current;
+  const previous = dateWindows.previous;
+  const { currency } = filters;
 
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      setIsDocumentVisible(document.visibilityState === "visible");
-    };
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, []);
+  const hasCurrent = Boolean(current.from && current.to);
+  const hasPrevious = Boolean(filters.comparePrevious && previous.from && previous.to);
+  const financialsOn = enableFinancials && hasCurrent;
+  const previousFinancialsOn = enableFinancials && hasPrevious;
+  const operationsOn = canReadOperationsReports && hasCurrent;
 
-  const opsPollInterval: number | false = isDocumentVisible ? 60_000 : false;
+  const financial = { ...current, currency, enabled: financialsOn, staleTime: FINANCIAL_STALE_MS };
+  const previousFinancial = { ...previous, currency, enabled: previousFinancialsOn, staleTime: PREVIOUS_PERIOD_STALE_MS };
+  const operations = { ...current, enabled: operationsOn, staleTime: OPERATIONS_STALE_MS, poll: opsPollInterval };
 
-  // 2. Compute date windows (current and previous for comparison) serialized for ISO-8601
-  const dateWindows = useMemo(() => {
-    return computeReportDateWindows(filters.from, filters.to);
-  }, [filters.from, filters.to]);
+  // ==================== FINANCIAL ====================
+  const monthlyTrend = useMonthlyFinancialTrend({ to: current.to, currency, enabled: financialsOn });
+  const expensesQuery = useReportQuery<ExpenseSummaryReport>({ url: DASHBOARD_ENDPOINTS.expenses, ...financial });
+  const prevExpensesQuery = useReportQuery<ExpenseSummaryReport>({ url: DASHBOARD_ENDPOINTS.expenses, ...previousFinancial });
+  const operatingCpmQuery = useReportQuery<KnownOperatingCpmReport>({ url: DASHBOARD_ENDPOINTS.operatingCpm, ...financial });
+  const prevOperatingCpmQuery = useReportQuery<KnownOperatingCpmReport>({ url: DASHBOARD_ENDPOINTS.operatingCpm, ...previousFinancial });
+  const fuelQuery = useReportQuery<FuelReport>({ url: DASHBOARD_ENDPOINTS.fuel, ...financial });
+  const maintenanceQuery = useReportQuery<MaintenanceSummaryReport>({ url: DASHBOARD_ENDPOINTS.maintenance, ...financial });
 
-  const currentFrom = dateWindows.current.from;
-  const currentTo = dateWindows.current.to;
-  const prevFrom = dateWindows.previous.from;
-  const prevTo = dateWindows.previous.to;
-
-  // ==================== FINANCIAL QUERIES ====================
-
-  // a) Monthly Financial Trend (Parallel queries for last 6 months)
-  const last6Months = useMemo(() => {
-    const target = dayjs(currentTo);
-    const months = [];
-    for (let i = 5; i >= 0; i--) {
-      const m = target.subtract(i, "month");
-      months.push({
-        year: m.year(),
-        month: m.month() + 1,
-        monthKey: m.format("YYYY-MM"),
-        label: m.format("MM/YYYY"),
-      });
-    }
-    return months;
-  }, [currentTo]);
-
-  const monthlyTrendQueries = useQueries({
-    queries: last6Months.map((m) => ({
-      queryKey: [
-        "dashboard",
-        "financials",
-        "monthly",
-        m.year,
-        m.month,
-        filters.currency,
-      ],
-      queryFn: async (): Promise<MonthlyFinancialSummary | undefined> => {
-        const provider = dataProvider();
-        if (!provider?.custom) return undefined;
-        const res = await provider.custom<MonthlyFinancialSummary>({
-          url: DASHBOARD_ENDPOINTS.monthlyFinancials,
-          method: "get",
-          query: {
-            year: m.year,
-            month: m.month,
-            currency: filters.currency,
-          },
-        });
-        return res.data;
-      },
-      enabled: Boolean(enableFinancials && currentFrom && currentTo),
-      staleTime: 5 * 60_000,
-      refetchInterval: false as const,
-      retry: false,
-    })),
-  });
-
-  const monthlyTrendPoints: MonthlyTrendPoint[] = useMemo(() => {
-    return last6Months.map((m, index) =>
-      buildMonthlyTrendPoint(
-        m,
-        monthlyTrendQueries[index]?.data as MonthlyFinancialSummary | undefined,
-        filters.currency,
-      ),
-    );
-  }, [last6Months, monthlyTrendQueries, filters.currency]);
-
-  // b) Expenses Summary
-  const expensesQuery = useCustom<ExpenseSummaryReport>({
-    url: DASHBOARD_ENDPOINTS.expenses,
-    method: "get",
-    config: {
-      query: {
-        from: currentFrom,
-        to: currentTo,
-        currency: filters.currency,
-      },
-    },
-    queryOptions: {
-      enabled: Boolean(enableFinancials && currentFrom && currentTo),
-      staleTime: 5 * 60_000,
-      keepPreviousData: true,
-      refetchInterval: false,
-    },
-  });
-
-  // Previous expenses for delta comparison
-  const prevExpensesQuery = useCustom<ExpenseSummaryReport>({
-    url: DASHBOARD_ENDPOINTS.expenses,
-    method: "get",
-    config: {
-      query: {
-        from: prevFrom,
-        to: prevTo,
-        currency: filters.currency,
-      },
-    },
-    queryOptions: {
-      enabled: Boolean(
-        enableFinancials && filters.comparePrevious && prevFrom && prevTo,
-      ),
-      staleTime: 10 * 60_000,
-      keepPreviousData: true,
-      refetchInterval: false,
-    },
-  });
-
-  // c) Operating CPM
-  const operatingCpmQuery = useCustom<KnownOperatingCpmReport>({
-    url: DASHBOARD_ENDPOINTS.operatingCpm,
-    method: "get",
-    config: {
-      query: {
-        from: currentFrom,
-        to: currentTo,
-        currency: filters.currency,
-      },
-    },
-    queryOptions: {
-      enabled: Boolean(enableFinancials && currentFrom && currentTo),
-      staleTime: 5 * 60_000,
-      keepPreviousData: true,
-      refetchInterval: false,
-    },
-  });
-
-  const prevOperatingCpmQuery = useCustom<KnownOperatingCpmReport>({
-    url: DASHBOARD_ENDPOINTS.operatingCpm,
-    method: "get",
-    config: {
-      query: {
-        from: prevFrom,
-        to: prevTo,
-        currency: filters.currency,
-      },
-    },
-    queryOptions: {
-      enabled: Boolean(
-        enableFinancials && filters.comparePrevious && prevFrom && prevTo,
-      ),
-      staleTime: 10 * 60_000,
-      keepPreviousData: true,
-      refetchInterval: false,
-    },
-  });
-
-  // d) Fuel Report
-  const fuelQuery = useCustom<FuelReport>({
-    url: DASHBOARD_ENDPOINTS.fuel,
-    method: "get",
-    config: {
-      query: {
-        from: currentFrom,
-        to: currentTo,
-        currency: filters.currency,
-      },
-    },
-    queryOptions: {
-      enabled: Boolean(enableFinancials && currentFrom && currentTo),
-      staleTime: 5 * 60_000,
-      keepPreviousData: true,
-      refetchInterval: false,
-    },
-  });
-
-  // e) Maintenance Summary
-  const maintenanceQuery = useCustom<MaintenanceSummaryReport>({
-    url: DASHBOARD_ENDPOINTS.maintenance,
-    method: "get",
-    config: {
-      query: {
-        from: currentFrom,
-        to: currentTo,
-        currency: filters.currency,
-      },
-    },
-    queryOptions: {
-      enabled: Boolean(enableFinancials && currentFrom && currentTo),
-      staleTime: 5 * 60_000,
-      keepPreviousData: true,
-      refetchInterval: false,
-    },
-  });
-
-  // ==================== OPERATIONS QUERIES ====================
-
-  // f) On-Time Delivery (OTD)
-  const otdQuery = useCustom<OtdReport>({
+  // ==================== OPERATIONS ====================
+  const otdQuery = useReportQuery<OtdReport>({ url: DASHBOARD_ENDPOINTS.onTimeDelivery, ...operations });
+  const prevOtdQuery = useReportQuery<OtdReport>({
     url: DASHBOARD_ENDPOINTS.onTimeDelivery,
-    method: "get",
-    config: {
-      query: {
-        from: currentFrom,
-        to: currentTo,
-      },
-    },
-    queryOptions: {
-      enabled:
-        canReadOperationsReports && Boolean(currentFrom && currentTo),
-      staleTime: 30_000,
-      keepPreviousData: true,
-      refetchInterval: (_data, query) =>
-        query?.state?.status === "error" ? false : opsPollInterval,
-    },
+    ...previous,
+    enabled: canReadOperationsReports && hasPrevious,
+    staleTime: PREVIOUS_PERIOD_STALE_MS,
   });
+  const delaysQuery = useReportQuery<DeliveryDelayReport>({ url: DASHBOARD_ENDPOINTS.delays, ...operations });
+  const transitTimeQuery = useReportQuery<TransitTimeReport>({ url: DASHBOARD_ENDPOINTS.transitTime, ...operations });
+  const exceptionsQuery = useReportQuery<ExceptionSummaryReport>({ url: DASHBOARD_ENDPOINTS.exceptions, ...operations });
 
-  const prevOtdQuery = useCustom<OtdReport>({
-    url: DASHBOARD_ENDPOINTS.onTimeDelivery,
-    method: "get",
-    config: {
-      query: {
-        from: prevFrom,
-        to: prevTo,
-      },
-    },
-    queryOptions: {
-      enabled: Boolean(
-        canReadOperationsReports &&
-          filters.comparePrevious &&
-          prevFrom &&
-          prevTo,
-      ),
-      staleTime: 10 * 60_000,
-      keepPreviousData: true,
-      refetchInterval: false,
-    },
-  });
+  // ==================== PROFITABILITY (top/bottom lanes and trucks) ====================
+  const laneProfitabilityQuery = useReportQuery<LaneProfitabilityReport[]>({ url: DASHBOARD_ENDPOINTS.profitabilityByLane, ...financial });
+  const truckProfitabilityQuery = useReportQuery<TruckProfitabilityReport[]>({ url: DASHBOARD_ENDPOINTS.profitabilityByTruck, ...financial });
 
-  // g) Delivery Delays
-  const delaysQuery = useCustom<DeliveryDelayReport>({
-    url: DASHBOARD_ENDPOINTS.delays,
-    method: "get",
-    config: {
-      query: {
-        from: currentFrom,
-        to: currentTo,
-      },
-    },
-    queryOptions: {
-      enabled:
-        canReadOperationsReports && Boolean(currentFrom && currentTo),
-      staleTime: 30_000,
-      keepPreviousData: true,
-      refetchInterval: (_data, query) =>
-        query?.state?.status === "error" ? false : opsPollInterval,
-    },
-  });
+  // ==================== STATUS COUNTS ====================
+  const loadsCountQuery = useResourceCount("loads", opsPollInterval);
+  const tripsCountQuery = useResourceCount("trips", opsPollInterval);
+  const trucksCountQuery = useResourceCount("trucks", opsPollInterval);
 
-  // h) Transit Time
-  const transitTimeQuery = useCustom<TransitTimeReport>({
-    url: DASHBOARD_ENDPOINTS.transitTime,
-    method: "get",
-    config: {
-      query: {
-        from: currentFrom,
-        to: currentTo,
-      },
-    },
-    queryOptions: {
-      enabled:
-        canReadOperationsReports && Boolean(currentFrom && currentTo),
-      staleTime: 30_000,
-      keepPreviousData: true,
-      refetchInterval: (_data, query) =>
-        query?.state?.status === "error" ? false : opsPollInterval,
-    },
-  });
-
-  // i) Exceptions Summary
-  const exceptionsQuery = useCustom<ExceptionSummaryReport>({
-    url: DASHBOARD_ENDPOINTS.exceptions,
-    method: "get",
-    config: {
-      query: {
-        from: currentFrom,
-        to: currentTo,
-      },
-    },
-    queryOptions: {
-      enabled:
-        canReadOperationsReports && Boolean(currentFrom && currentTo),
-      staleTime: 30_000,
-      keepPreviousData: true,
-      refetchInterval: (_data, query) =>
-        query?.state?.status === "error" ? false : opsPollInterval,
-    },
-  });
-
-  // j) Profitability by Lane (Top/Bottom lanes)
-  const laneProfitabilityQuery = useCustom<LaneProfitabilityReport[]>({
-    url: DASHBOARD_ENDPOINTS.profitabilityByLane,
-    method: "get",
-    config: {
-      query: {
-        from: currentFrom,
-        to: currentTo,
-        currency: filters.currency,
-      },
-    },
-    queryOptions: {
-      enabled: Boolean(enableFinancials && currentFrom && currentTo),
-      staleTime: 5 * 60_000,
-      keepPreviousData: true,
-      refetchInterval: false,
-    },
-  });
-
-  // k) Profitability by Truck (Top/Bottom trucks)
-  const truckProfitabilityQuery = useCustom<TruckProfitabilityReport[]>({
-    url: DASHBOARD_ENDPOINTS.profitabilityByTruck,
-    method: "get",
-    config: {
-      query: {
-        from: currentFrom,
-        to: currentTo,
-        currency: filters.currency,
-      },
-    },
-    queryOptions: {
-      enabled: Boolean(enableFinancials && currentFrom && currentTo),
-      staleTime: 5 * 60_000,
-      keepPreviousData: true,
-      refetchInterval: false,
-    },
-  });
-
-  // l) Status Counts (Loads, Trips, Trucks) via total count
-  const loadsCountQuery = useList({
-    resource: "loads",
-    pagination: { current: 1, pageSize: 1 },
-    queryOptions: {
-      staleTime: 30_000,
-      refetchInterval: (_data, query) =>
-        query?.state?.status === "error" ? false : opsPollInterval,
-    },
-  });
-
-  const tripsCountQuery = useList({
-    resource: "trips",
-    pagination: { current: 1, pageSize: 1 },
-    queryOptions: {
-      staleTime: 30_000,
-      refetchInterval: (_data, query) =>
-        query?.state?.status === "error" ? false : opsPollInterval,
-    },
-  });
-
-  const trucksCountQuery = useList({
-    resource: "trucks",
-    pagination: { current: 1, pageSize: 1 },
-    queryOptions: {
-      staleTime: 30_000,
-      refetchInterval: (_data, query) =>
-        query?.state?.status === "error" ? false : opsPollInterval,
-    },
-  });
-
-  // Helper to pack state into WidgetAsyncState<T>
-  const toWidgetState = <T>(
-    query: {
-      data?: { data: T } | null;
-      isLoading: boolean;
-      isFetching: boolean;
-      error: unknown;
-      refetch: () => void;
-    },
-  ): WidgetAsyncState<T> => {
-    const error = query.error ? normalizeWidgetError(query.error) : null;
-    return {
-      data: query.data?.data,
-      isLoading: query.isLoading,
-      isFetching: query.isFetching,
-      error,
-      isForbidden: error?.statusCode === 403,
-      refetch: query.refetch,
-    };
+  const refetchCounts = () => {
+    void loadsCountQuery.refetch();
+    void tripsCountQuery.refetch();
+    void trucksCountQuery.refetch();
   };
 
   // Refetch only queries this caller enabled: financial endpoint groups stay
   // untouched when the screen was mounted with enableFinancials=false.
   const refetchAll = () => {
     if (enableFinancials) {
-      monthlyTrendQueries.forEach((q) => void q.refetch());
+      monthlyTrend.refetch();
       void expensesQuery.refetch();
       void prevExpensesQuery.refetch();
       void operatingCpmQuery.refetch();
@@ -468,26 +121,12 @@ export function useDashboardData(
       void transitTimeQuery.refetch();
       void exceptionsQuery.refetch();
     }
-    void loadsCountQuery.refetch();
-    void tripsCountQuery.refetch();
-    void trucksCountQuery.refetch();
+    refetchCounts();
   };
 
   return {
     dateWindows,
-    monthlyTrend: {
-      points: monthlyTrendPoints,
-      isLoading: monthlyTrendQueries.some((q) => q.isLoading),
-      isFetching: monthlyTrendQueries.some((q) => q.isFetching),
-      error:
-        monthlyTrendQueries.some((q) => q.isError) &&
-        monthlyTrendQueries.every((q) => !q.data)
-          ? normalizeWidgetError(
-              monthlyTrendQueries.find((q) => q.error)?.error,
-            )
-          : null,
-      refetch: () => monthlyTrendQueries.forEach((q) => void q.refetch()),
-    },
+    monthlyTrend,
     expenses: toWidgetState(expensesQuery),
     prevExpenses: toWidgetState(prevExpensesQuery),
     operatingCpm: toWidgetState(operatingCpmQuery),
@@ -509,11 +148,7 @@ export function useDashboardData(
         loadsCountQuery.isLoading ||
         tripsCountQuery.isLoading ||
         trucksCountQuery.isLoading,
-      refetch: () => {
-        void loadsCountQuery.refetch();
-        void tripsCountQuery.refetch();
-        void trucksCountQuery.refetch();
-      },
+      refetch: refetchCounts,
     },
     refetchAll,
   };
