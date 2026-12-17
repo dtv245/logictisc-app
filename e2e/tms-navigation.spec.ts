@@ -21,7 +21,6 @@ test("shows the five TMS destinations only when the role has the required permis
       ["Điều phối", canListLoads],
       ["Duyệt AI", canListLoads && canJwtRolesAccess([role], "ai-dispatch", "AI_DISPATCH_VIEW")],
       ["Theo dõi xe", canListLoads],
-      ["Tối ưu tuyến", canJwtRolesAccess([role], "optimization", "OPTIMIZATION_VIEW")],
     ] as const;
 
     for (const [label, isAllowed] of tmsItems) {

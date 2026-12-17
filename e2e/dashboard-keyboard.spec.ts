@@ -46,17 +46,7 @@ test("Operations brief, map controls and timeline expose keyboard access", async
   await expect(timelineBlock).toHaveAttribute("aria-label", /08:00–09:40/);
 });
 
-test("sample/live switch is keyboard operable and static KPI cards are not tab stops", async ({ page }) => {
-  await page.goto(`/e2e/fixtures/sider-fixture.html?route=${encodeURIComponent("/operations")}`);
-  const modeSwitch = page.getByRole("switch", { name: "Dữ liệu mẫu Operations" });
-  await expect(modeSwitch).toHaveAttribute("aria-checked", "false");
-  await modeSwitch.focus();
-  await modeSwitch.press("Space");
-  await expect(modeSwitch).toHaveAttribute("aria-checked", "true");
-  await expect(page.getByText("Đang xem dữ liệu mẫu Operations")).toBeVisible();
-  await modeSwitch.press("Space");
-  await expect(modeSwitch).toHaveAttribute("aria-checked", "false");
-
+test("static KPI cards are not tab stops", async ({ page }) => {
   await page.goto("/e2e/fixtures/dashboard-panels.html");
   await expect(page.locator(".ops-kpi-item")).toHaveCount(6);
   await expect(page.locator(".ops-kpi-strip a, .ops-kpi-strip button")).toHaveCount(0);

@@ -8,7 +8,7 @@ test("Capture Operations ?demo=1 baseline screenshots", async ({ page }) => {
   // 1. Desktop 1440px
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/e2e/fixtures/sider-fixture.html?route=" + encodeURIComponent("/operations?demo=1"));
-  await page.waitForSelector(".ops-page", { timeout: 15000 });
+  await page.waitForSelector(".tms-dashboard-page", { timeout: 15000 });
   await page.waitForTimeout(600);
   await expectNoRawTranslationKeys(page);
   await page.screenshot({

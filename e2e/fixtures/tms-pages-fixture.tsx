@@ -15,7 +15,6 @@ import { OperationsDashboardPage } from "../../src/pages/tms-flow/OperationsDash
 import { DispatchPage } from "../../src/pages/tms-flow/DispatchPage";
 import { LiveTrackingPage } from "../../src/pages/tms-flow/LiveTrackingPage";
 import { TmsFlowRoot } from "../../src/pages/tms-flow/TmsFlowRoot";
-import { OptimizationPage } from "../../src/pages/optimization/OptimizationPage";
 import { canJwtRolesAccess } from "../../src/providers/permissions/roleMatrix";
 import "../../src/styles/global.scss";
 import "../../src/styles/app.scss";
@@ -56,7 +55,7 @@ const mockDataProvider = {
 const mockAccessControl = {
   can: async ({ resource, action }: { resource?: string; action?: string }) => ({
     can: canJwtRolesAccess(["ADMIN"], resource, action ?? "list")
-      || ["loads", "notifications", "optimization", "ai-dispatch"].includes(resource ?? ""),
+      || ["loads", "notifications", "ai-dispatch"].includes(resource ?? ""),
   }),
 };
 
@@ -80,7 +79,6 @@ root.render(
                 { name: "loads", list: "/loads" },
                 { name: "notifications", list: "/notifications" },
                 { name: "ai-dispatch", list: "/ai-dispatch" },
-                { name: "optimization", list: "/optimization" },
               ]}
             >
               <Routes>
@@ -91,7 +89,6 @@ root.render(
                     <Route path="approvals" element={<DispatchPage approvalsOnly />} />
                     <Route path="live-tracking" element={<LiveTrackingPage />} />
                   </Route>
-                  <Route path="/optimization" element={<OptimizationPage />} />
                 </Route>
               </Routes>
             </Refine>

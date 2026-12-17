@@ -22,10 +22,7 @@ const screens = [
   ["Operations", "/operations"],
   ["Loads list", "/loads"],
   ["Load show", "/loads/show/contrast-load-1"],
-  ["AI Dispatch", "/ai-dispatch"],
-  ["Optimization", "/optimization"],
   ["Documents", "/documents"],
-  ["Fleet", "/reports/fleet"],
 ] as const;
 
 test("measures runtime WCAG contrast across priority screens and sidebar", async ({ page }) => {
@@ -255,5 +252,4 @@ test("measures runtime WCAG contrast across priority screens and sidebar", async
   const reportPath = process.env.RUNTIME_CONTRAST_REPORT ?? path.join(process.cwd(), "test-results", "contrast-runtime.json");
   await writeFile(reportPath, JSON.stringify({ generatedAt: new Date().toISOString(), entries }, null, 2));
   expect(entries.some((entry) => entry.screen === "Operations" && entry.kind === "text")).toBe(true);
-  expect(entries.some((entry) => entry.screen === "Fleet" && entry.kind === "text")).toBe(true);
 });

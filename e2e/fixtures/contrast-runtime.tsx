@@ -8,14 +8,11 @@ import routerProvider from "@refinedev/react-router-v6";
 import { App as AntdApp, ConfigProvider } from "antd";
 import { initializeAppI18n } from "../../src/locales";
 import { AppLayout } from "../../src/components/AppLayout";
-import { OperationsDashboardPage } from "../../src/pages/dashboard/OperationsDashboardPage";
+import { OperationsDashboardPage } from "../../src/pages/tms-flow/OperationsDashboardPage";
 import { LoadList } from "../../src/pages/loads/list";
 import { LoadShow } from "../../src/pages/loads/show";
-import { AiDispatchPage } from "../../src/pages/ai-dispatch/AiDispatchPage";
-import { OptimizationPage } from "../../src/pages/optimization/OptimizationPage";
 import { DocumentList } from "../../src/pages/documents/list";
-import { FleetReportPage } from "../../src/pages/fleet/FleetReportPage";
-import type { Load } from "../../src/types/load.types";
+import type { Load } from "../../src/types/loads/load.types";
 import "@/styles/global.scss";
 
 const i18n = await initializeAppI18n({ locale: "en", fallbackLocale: "en", strictMissingKeys: true });
@@ -81,10 +78,7 @@ createRoot(document.getElementById("root") as HTMLElement).render(
                   <Route path="/operations" element={<OperationsDashboardPage />} />
                   <Route path="/loads" element={<LoadList />} />
                   <Route path="/loads/show/:id" element={<LoadShow />} />
-                  <Route path="/ai-dispatch" element={<AiDispatchPage />} />
-                  <Route path="/optimization" element={<OptimizationPage />} />
                   <Route path="/documents" element={<DocumentList />} />
-                  <Route path="/reports/fleet" element={<FleetReportPage policies={[]} trucks={[]} />} />
                 </Route>
               </Routes>
             </Refine>

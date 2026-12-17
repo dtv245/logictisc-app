@@ -9,7 +9,7 @@ import { KpiStrip } from "@/features/dashboard/components/KpiStrip";
 import { OperationsBrief } from "@/features/dashboard/components/OperationsBrief";
 import { DispatchTimeline } from "@/features/dashboard/components/DispatchTimeline";
 import { NetworkMiniMap } from "@/features/dashboard/components/NetworkMiniMap";
-import { PriorityShipmentCard } from "@/components/dashboard/PriorityShipmentCard";
+import { PriorityShipmentCard } from "@/features/dashboard/components/PriorityShipmentCard";
 import type { DriverTimelineRow, OperationsBriefProps } from "@/types/dashboard/operations-panels.types";
 import type { NetworkRouteLine, NetworkVehiclePoint } from "@/types/dashboard/network-map.types";
 import { referenceShipment } from "./dashboard-reference.data";
