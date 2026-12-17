@@ -12,10 +12,7 @@ import {
   useDeferredValue,
   useEffect,
   useMemo,
-  useRef,
   useState,
-  type UIEvent,
-  type WheelEvent,
 } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -35,7 +32,6 @@ import { DispatchQueueItem } from "@/components/tms-flow/DispatchQueueItem";
 import { SuggestionAssessmentTags } from "@/components/tms-flow/SuggestionAssessmentTags";
 import {
   DISPATCH_QUEUE_FILTERS,
-  QUEUE_SCROLL_THRESHOLD_PX,
 } from "@/constants/tms-flow/dispatchQueue";
 import { isValidDispatchFilter, parseDispatchFilter } from "@/utils/tms-flow/dispatchQueue";
 import { routes } from "@/constants/routes";
@@ -45,22 +41,17 @@ import {
   useDispatchSelection,
 } from "@/hooks/tms-flow/useDispatchSelection";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
+import { useDispatchQueue } from "@/hooks/tms-flow/useDispatchQueue";
 import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 import { useMapboxRoute } from "@/hooks/tms-flow/useMapboxRoute";
 import type {
   TmsApproval,
-  TmsQueueCounts,
   TmsQueueFilter,
   TmsShipmentView,
 } from "@/types/tms-flow/tmsFlow.types";
 import { saveDispatchSearch } from "@/utils/tms-flow/navigation";
 import { describeTmsError } from "@/utils/tms-flow/presentation";
 import { summarizeSuggestionReasoning } from "@/utils/tms-flow/suggestionAssessment";
-import {
-  matchesTmsQuery,
-  selectTmsCounts,
-  selectTmsQueue,
-} from "@/utils/tms-flow/status";
 
 export interface DispatchPageProps {
   /** `/tms/approvals` renders the same workspace locked to pending decisions. */
@@ -107,64 +98,25 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
     approvals,
     approvalIds,
     approvalsError,
-    collection,
-    loads,
     pending,
-    riskCollection,
     riskError,
     riskLoads,
-    riskShipments,
-    shipments,
     statuses,
     trucks,
     trucksError,
-    unassignedCollection,
     unassignedError,
     unassignedLoads,
-    unassignedShipments,
   } = workspace;
-  const fallbackCounts = useMemo(
-    () => selectTmsCounts(shipments, approvals.length),
-    [shipments, approvals.length],
-  );
-  const counts: TmsQueueCounts = useMemo(
-    () => ({
-      all: collection?.totalItems ?? fallbackCounts.all,
-      atRisk: riskCollection?.totalItems ?? fallbackCounts.atRisk,
-      unassigned: unassignedCollection?.totalItems ?? fallbackCounts.unassigned,
-      approvals: approvals.length,
-    }),
-    [
-      collection?.totalItems,
-      fallbackCounts,
-      riskCollection?.totalItems,
-      unassignedCollection?.totalItems,
-      approvals.length,
-    ],
-  );
-  const queue = useMemo(() => {
-    if ((filter === "at-risk" || filter === "overdue") && riskShipments !== undefined) {
-      return selectTmsQueue(riskShipments, filter, deferredQuery, approvalIds);
-    }
-    if (filter === "unassigned" && unassignedShipments !== undefined) {
-      return unassignedShipments.filter((shipment) => matchesTmsQuery(shipment, deferredQuery));
-    }
-    if (filter === "approvals" || filter === "ai-pending") {
-      return selectTmsQueue(workspace.allKnownShipments ?? shipments, filter, deferredQuery, approvalIds);
-    }
-    if (filter === "in-transit" && workspace.allKnownShipments !== undefined) {
-      return selectTmsQueue(workspace.allKnownShipments, filter, deferredQuery, approvalIds);
-    }
-    return selectTmsQueue(shipments, filter, deferredQuery, approvalIds);
-  }, [
-    filter,
-    deferredQuery,
-    riskShipments,
-    unassignedShipments,
-    approvalIds,
-    workspace.allKnownShipments,
-    shipments,
-  ]);
+  const {
+    activeCollection,
+    counts,
+    handleQueueScroll,
+    handleQueueWheel,
+    hasNextLoadsPage,
+    isFetchingNextLoadsPage,
+    loadMoreShipments,
+    queue,
+  } = useDispatchQueue({ workspace, filter, query: deferredQuery });
 
   const defaultShipment = useMemo(
     () => selectMostUrgentDispatchShipment(queue),
@@ -184,62 +136,6 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
     (shipment) => shipment.id === shipmentParam,
   );
 
-  const activeLoadsQuery =
-    (filter === "at-risk" || filter === "overdue") && riskLoads
-      ? riskLoads
-      : filter === "unassigned" && unassignedLoads
-      ? unassignedLoads
-      : loads;
-  const activeCollection =
-    (filter === "at-risk" || filter === "overdue") && riskCollection !== undefined
-      ? riskCollection
-      : filter === "unassigned" && unassignedCollection !== undefined
-      ? unassignedCollection
-      : collection;
-
-  const hasNextLoadsPage = Boolean(activeLoadsQuery.hasNextPage);
-  const isFetchingNextLoadsPage = Boolean(activeLoadsQuery.isFetchingNextPage);
-  const isLoadingMoreRef = useRef(false);
-
-  const loadMoreShipments = useCallback(() => {
-    if (
-      !hasNextLoadsPage ||
-      isFetchingNextLoadsPage ||
-      isLoadingMoreRef.current ||
-      typeof activeLoadsQuery.fetchNextPage !== "function"
-    ) {
-      return;
-    }
-    isLoadingMoreRef.current = true;
-    Promise.resolve(activeLoadsQuery.fetchNextPage()).finally(() => {
-      isLoadingMoreRef.current = false;
-    });
-  }, [activeLoadsQuery, hasNextLoadsPage, isFetchingNextLoadsPage]);
-
-  const handleQueueScroll = useCallback(
-    (event: UIEvent<HTMLDivElement>) => {
-      const container = event.currentTarget;
-      const remaining =
-        container.scrollHeight - container.scrollTop - container.clientHeight;
-      if (remaining <= QUEUE_SCROLL_THRESHOLD_PX) {
-        loadMoreShipments();
-      }
-    },
-    [loadMoreShipments],
-  );
-
-  const handleQueueWheel = useCallback(
-    (event: WheelEvent<HTMLDivElement>) => {
-      if (event.deltaY <= 0) return;
-      const container = event.currentTarget;
-      const remaining =
-        container.scrollHeight - container.scrollTop - container.clientHeight;
-      if (remaining <= QUEUE_SCROLL_THRESHOLD_PX) {
-        loadMoreShipments();
-      }
-    },
-    [loadMoreShipments],
-  );
 
   // Explicit decision/load params never fall back to another pending decision:
   // doing so silently reviews the wrong load. Only the bare route picks the first.
