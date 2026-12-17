@@ -40,15 +40,3 @@ export const estimateDeliveryAt = (
   return addMinutes(pickup, durationMinutes);
 };
 
-/** "2 giờ 15 phút" / "45 phút" — dùng cho panel tóm tắt. */
-export const formatDurationMinutes = (minutes: number | null | undefined): string => {
-  if (minutes === null || minutes === undefined || !Number.isFinite(minutes)) {
-    return "—";
-  }
-  const total = Math.max(0, Math.round(minutes));
-  const hours = Math.floor(total / 60);
-  const remaining = total % 60;
-  if (hours === 0) return `${remaining} phút`;
-  if (remaining === 0) return `${hours} giờ`;
-  return `${hours} giờ ${remaining} phút`;
-};

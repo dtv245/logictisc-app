@@ -16,8 +16,8 @@ import {
   type LoadPackageType,
   type SupportedPricingCurrency,
 } from "@/utils/loadPricing";
-import { formatDurationMinutes } from "@/utils/loadSchedule";
 import { coordinatesDiffer, isUsableCoordinate } from "@/utils/routeEstimate";
+import { formatDurationMinutes } from "@/utils/duration";
 
 export interface LoadRoutePricingPanelProps {
   form: FormInstance;

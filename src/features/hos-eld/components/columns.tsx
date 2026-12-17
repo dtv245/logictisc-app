@@ -27,7 +27,7 @@ export const HOS_DUTY_STATUS_MAP: Record<string, StatusTone> = {
  * Định dạng thời lượng tích lũy (phút) thành chuỗi giờ và phút dễ nhìn.
  * Ví dụ: 150 phút -> "2h 30m" (kèm tooltip "150 phút").
  */
-export const formatDurationMinutes = (
+export const formatHosDuration = (
   value: unknown,
 ): { formatted: string; tooltip: string } => {
   if (value === null || value === undefined || value === "") {
@@ -108,7 +108,7 @@ export const hosEldColumns = createCrudColumns<HosLog>(
       width: 170,
       minWidth: 150,
       render: (value: unknown) => {
-        const { formatted, tooltip } = formatDurationMinutes(value);
+        const { formatted, tooltip } = formatHosDuration(value);
         if (formatted === "—") {
           return <span className="table-cell-empty">—</span>;
         }

@@ -5,7 +5,7 @@ import { setTestLocale } from "@/tests/testLocale";
 
 import {
   computeTripDurationMinutes,
-  formatDurationMinutes,
+  formatTripDuration,
   formatStopAddress,
   formatTripTitle,
   getAssignmentRoleLabel,
@@ -68,8 +68,8 @@ describe("tripDisplay helpers", () => {
       "2026-05-07T20:00:00+07:00",
     );
     expect(mins).toBe(2400);
-    expect(formatDurationMinutes(mins, t)).toBe("40 giờ");
-    expect(formatDurationMinutes(95, t)).toBe("1 giờ 35 phút");
-    expect(formatDurationMinutes(45, t)).toBe("45 phút");
+    expect(formatTripDuration(mins, t)).toBe("40 giờ");
+    expect(formatTripDuration(95, t)).toBe("1 giờ 35 phút");
+    expect(formatTripDuration(45, t)).toBe("45 phút");
   });
 });

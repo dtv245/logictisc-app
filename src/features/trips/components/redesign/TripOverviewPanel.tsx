@@ -28,7 +28,7 @@ import type { Trip } from "@/types/trips/trip.types";
 
 import {
   computeTripDurationMinutes,
-  formatDurationMinutes,
+  formatTripDuration,
   formatMilesWithKmHint,
   formatTripTitle,
   getTripStatusHint,
@@ -76,7 +76,7 @@ export const TripOverviewPanel = ({
     trip.completedAt,
   );
   const durationLabel =
-    durationMinutes !== null ? formatDurationMinutes(durationMinutes, t) : null;
+    durationMinutes !== null ? formatTripDuration(durationMinutes, t) : null;
 
   const completedAtInconsistent = Boolean(
     trip.completedAt && trip.status?.toLowerCase() !== "completed",

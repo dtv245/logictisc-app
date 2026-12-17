@@ -18,13 +18,13 @@ import {
   ATTENDANCE_TIME_ZONE,
   adjustmentStatusTone,
   formatDateTimeInZone,
-  formatDurationMinutes,
   toAttendanceApiInstant,
   toZonedDayjs,
 } from "@/utils/drivers/attendance";
 import { normalizeHttpError } from "@/utils/httpError";
 
 import styles from "./attendance.module.css";
+import { formatDurationMinutes } from "@/utils/duration";
 
 interface SubmitFormValues {
   requestType: AttendanceAdjustmentType;

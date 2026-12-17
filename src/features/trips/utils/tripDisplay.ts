@@ -234,7 +234,7 @@ export const formatStopAddress = (
   return deduplicated.join(", ");
 };
 
-export const formatDurationMinutes = (
+export const formatTripDuration = (
   minutes: number | null | undefined,
   t: TFunction,
 ): string => {
