@@ -7,14 +7,14 @@ import type { Employee } from "@/types/employees/employee.types";
 import type { Trip } from "@/types/trips/trip.types";
 import type { Truck } from "@/types/trucks/truck.types";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type AccidentReportStatus =
   | "draft"
   | "submitted"
   | "under_review"
   | "closed";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type AccidentType =
   | "collision"
   | "rollover"
@@ -22,7 +22,7 @@ export type AccidentType =
   | "property_damage"
   | "other";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type AccidentSeverity = "minor" | "moderate" | "serious" | "fatal";
 
 /** Báo cáo chi tiết một tai nạn liên quan đến tài xế và xe tải. */

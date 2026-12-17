@@ -167,7 +167,7 @@ export const TruckList = () => {
     navigate(routes.resources.trucks.edit.replace(":id", encodeURIComponent(vehicle.id)));
   }, [navigate]);
   const handleRegistration = useCallback(() => {
-    // TODO: kết nối khi API inspection hỗ trợ lọc lịch sử theo truckId.
+    // Backend gap BE-TRUCK-01 (docs/backend-gaps.md): inspection API chưa lọc được theo truckId.
     message.info("API tra cứu lịch sử đăng kiểm theo xe chưa được hỗ trợ.");
   }, [message]);
   const handleAssignDriver = useCallback((vehicle: Vehicle) => {
@@ -182,7 +182,7 @@ export const TruckList = () => {
       okButtonProps: { danger: true },
       cancelText: "Hủy",
       onOk: () => {
-        // TODO: gọi API khi backend cung cấp endpoint đổi trạng thái xe.
+        // Backend gap BE-TRUCK-02 (docs/backend-gaps.md): chưa có endpoint đổi trạng thái xe.
         message.info("API vô hiệu hóa xe chưa được hỗ trợ.");
       },
     });

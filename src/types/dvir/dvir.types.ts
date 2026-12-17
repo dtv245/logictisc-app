@@ -7,17 +7,17 @@ import type { Employee } from "@/types/employees/employee.types";
 import type { Trip } from "@/types/trips/trip.types";
 import type { Truck } from "@/types/trucks/truck.types";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type DvirReportType = "pre_trip" | "post_trip";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type DvirReportStatus =
   | "draft"
   | "submitted"
   | "reviewed"
   | "certified";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type DvirDefectCategory =
   | "brakes"
   | "engine"
@@ -26,7 +26,7 @@ export type DvirDefectCategory =
   | "tires"
   | "other";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type DvirDefectSeverity = "minor" | "major" | "out_of_service";
 
 /** Kết quả đánh giá kiểm tra an toàn xe DVIR. */

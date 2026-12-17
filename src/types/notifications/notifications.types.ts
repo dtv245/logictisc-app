@@ -2,10 +2,10 @@
  * Chứa các kiểu dữ liệu thông báo trong ứng dụng và kết nối Telegram.
  */
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type TelegramChatType = "private" | "group" | "supergroup" | "channel";
 
-// TODO: xác nhận lại danh sách giá trị enum với backend.
+// Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type TelegramChatRole =
   | "driver"
   | "dispatcher"
