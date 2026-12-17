@@ -6,7 +6,7 @@ const root = process.cwd();
 const roots = [
   "src/styles",
   "src/components",
-  "src/features/dashboard",
+  "src/components/dashboard",
   "src/features/loads/components/redesign",
 ];
 const palette = new Map();

@@ -8,7 +8,7 @@ import { routes } from "@/constants/routes";
 import { createLocaleLabels, resolveSupportedLocale } from "@/locales";
 import type { ProposedAction } from "@/types/dashboard/primitives.types";
 import type { OperationsBriefProps } from "@/types/dashboard/operations-panels.types";
-import "@/features/dashboard/components/OperationsBrief.scss";
+import "@/components/dashboard/OperationsBrief.scss";
 
 export type { CauseItem, OperationsBriefProps } from "@/types/dashboard/operations-panels.types";
 

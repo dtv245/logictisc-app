@@ -18,12 +18,12 @@ const pairs = [
   { id: "token.status.info", foreground: "$color-info-text", background: "$color-info-bg", kind: "text" },
   { id: "token.status.neutral", foreground: "$color-neutral-text", background: "$color-neutral-bg", kind: "text" },
   { id: "token.button.primary", foreground: "$color-text-inverse", background: "$color-primary", kind: "text" },
-  { id: "dashboard.kpi.label", source: "src/features/dashboard/components/KpiStrip.scss", foreground: "#8c8a95", background: "#ffffff", target: "$color-text-tertiary", targetBackground: "$color-bg-container", kind: "text" },
-  { id: "dashboard.kpi.context", source: "src/features/dashboard/components/KpiStrip.scss", foreground: "#92909a", background: "#ffffff", target: "$color-text-tertiary", targetBackground: "$color-bg-container", kind: "text" },
-  { id: "dashboard.timeline.caption", source: "src/features/dashboard/components/DispatchTimeline.scss", foreground: "#83818a", background: "#f5f6f3", target: "$color-text-tertiary", targetBackground: "$color-bg-subtle", kind: "text" },
-  { id: "dashboard.map.caption", source: "src/features/dashboard/components/NetworkMiniMap.scss", foreground: "#83857d", background: "#f1f2ee", target: "$color-text-tertiary", targetBackground: "$color-bg-subtle", kind: "text" },
+  { id: "dashboard.kpi.label", source: "src/components/dashboard/KpiStrip.scss", foreground: "#8c8a95", background: "#ffffff", target: "$color-text-tertiary", targetBackground: "$color-bg-container", kind: "text" },
+  { id: "dashboard.kpi.context", source: "src/components/dashboard/KpiStrip.scss", foreground: "#92909a", background: "#ffffff", target: "$color-text-tertiary", targetBackground: "$color-bg-container", kind: "text" },
+  { id: "dashboard.timeline.caption", source: "src/components/dashboard/DispatchTimeline.scss", foreground: "#83818a", background: "#f5f6f3", target: "$color-text-tertiary", targetBackground: "$color-bg-subtle", kind: "text" },
+  { id: "dashboard.map.caption", source: "src/components/dashboard/NetworkMiniMap.scss", foreground: "#83857d", background: "#f1f2ee", target: "$color-text-tertiary", targetBackground: "$color-bg-subtle", kind: "text" },
   { id: "loads.metadata", source: "src/features/loads/components/redesign/ShipmentDetail.scss", foreground: "#94a3b8", background: "#ffffff", target: "$color-text-tertiary", targetBackground: "$color-bg-container", kind: "text" },
-  { id: "dashboard.purple-button", source: "src/features/dashboard/components/OperationsDashboardView.scss", foreground: "#ffffff", background: "#703eff", kind: "text" },
+  { id: "dashboard.purple-button", source: "src/components/dashboard/OperationsDashboardView.scss", foreground: "#ffffff", background: "#703eff", kind: "text" },
 ];
 
 const normalizeHex = (value) => {

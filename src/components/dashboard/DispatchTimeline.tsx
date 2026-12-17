@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useTimelineClock } from "@/hooks/dashboard/useTimelineClock";
 import { createLocaleLabels, resolveSupportedLocale } from "@/locales";
 import type { DispatchTimelineProps } from "@/types/dashboard/operations-panels.types";
-import "@/features/dashboard/components/DispatchTimeline.scss";
+import "@/components/dashboard/DispatchTimeline.scss";
 
 export type { DispatchTimelineProps, DriverTimelineRow } from "@/types/dashboard/operations-panels.types";
 

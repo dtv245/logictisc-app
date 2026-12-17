@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { beforeAll, describe, expect, it } from "vitest";
 import { initializeAppI18n } from "@/locales";
-import { KpiStrip } from "@/features/dashboard/components/KpiStrip";
+import { KpiStrip } from "@/components/dashboard/KpiStrip";
 
 let i18n: Awaited<ReturnType<typeof initializeAppI18n>>;
 

@@ -1,7 +1,7 @@
 import { Button } from "antd";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { OpsCard } from "@/features/dashboard/components/primitives/Card";
+import { OpsCard } from "@/components/dashboard/primitives/Card";
 
 describe("Button and Card state matrix", () => {
   it("covers Button default, loading, disabled and keyboard focus", () => {

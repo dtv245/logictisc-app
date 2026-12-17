@@ -6,12 +6,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { initializeAppI18n } from "@/locales";
 
-import { DashboardHeader } from "@features/dashboard/components/DashboardHeader";
-import { KpiStrip } from "@features/dashboard/components/KpiStrip";
-import { OperationsBrief } from "@features/dashboard/components/OperationsBrief";
-import { NetworkMiniMap } from "@features/dashboard/components/NetworkMiniMap";
-import { DispatchTimeline } from "@features/dashboard/components/DispatchTimeline";
-import { OperationsDashboardView } from "@features/dashboard/components/OperationsDashboardView";
+import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import { KpiStrip } from "@/components/dashboard/KpiStrip";
+import { OperationsBrief } from "@/components/dashboard/OperationsBrief";
+import { NetworkMiniMap } from "@/components/dashboard/NetworkMiniMap";
+import { DispatchTimeline } from "@/components/dashboard/DispatchTimeline";
+import { OperationsDashboardView } from "@/components/dashboard/OperationsDashboardView";
 import type { KpiItemProps } from "@/types/dashboard/primitives.types";
 import { ApiHttpError } from "@/utils/httpError";
 
@@ -70,14 +70,14 @@ const SearchLocationProbe = () => {
 };
 
 // Mock Refine core hooks used by DashboardHeader & OperationsDashboardView
-vi.mock("@hooks/useCurrentUser", () => ({
+vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({
     data: { id: "u-1", name: "Nguyễn Văn Điều Phối", email: "dispatcher@logistics.com", roles: ["DISPATCHER"] },
     isLoading: false,
   }),
 }));
 
-vi.mock("@hooks/useCurrentTenant", () => ({
+vi.mock("@/hooks/useCurrentTenant", () => ({
   useCurrentTenant: () => ({
     tenant: { id: "t-1", tenantName: "Logistics Hub Miền Nam" },
   }),
@@ -87,7 +87,7 @@ beforeAll(async () => {
   testI18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" });
 });
 
-vi.mock("@/hooks/useDashboardData", () => ({
+vi.mock("@/hooks/dashboard/useDashboardData", () => ({
   useDashboardData: () => dashboardDataState,
 }));
 

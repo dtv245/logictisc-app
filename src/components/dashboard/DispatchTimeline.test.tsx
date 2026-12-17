@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { DispatchTimeline } from "@/features/dashboard/components/DispatchTimeline";
+import { DispatchTimeline } from "@/components/dashboard/DispatchTimeline";
 import type { DriverTimelineRow } from "@/types/dashboard/operations-panels.types";
 
 const driver: DriverTimelineRow = { driverId: "test-driver", driverName: "Tài xế kiểm thử", vehiclePlate: "TEST-001", blocks: [

@@ -5,7 +5,7 @@ import { resolveSupportedLocale, translateOptional } from "@/locales";
 import type { ApiError } from "@/types/api.types";
 import type { Load } from "@/types/loads/load.types";
 import type { PriorityShipment, ShipmentCardLocale } from "@/types/dashboard/priority-shipment.types";
-import { adaptLiveLoadToPriorityShipment } from "@/features/dashboard/priorityShipmentAdapters";
+import { adaptLiveLoadToPriorityShipment } from "@/utils/dashboard/priorityShipmentAdapters";
 
 /** The existing load API supplies scheduled times, not predicted ETA or vehicle telemetry. */
 export function usePriorityShipments(): {
