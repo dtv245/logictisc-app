@@ -11,8 +11,8 @@ import {
 } from "antd";
 import dayjs from "dayjs";
 import { useEffect } from "react";
-import { FormFooterBar } from "@/forms/FormFooterBar";
-import { FormSection } from "@/forms/FormSection";
+import { FormFooterBar } from "@/components/forms/FormFooterBar";
+import { FormSection } from "@/components/forms/FormSection";
 import type {
   CreateTerminalRequest,
   Terminal,

@@ -7,7 +7,7 @@ import {
   ThunderboltFilled,
   ClockCircleFilled,
 } from "@ant-design/icons";
-import { formatTimeOnly } from "@/formatters/dateTime";
+import { formatTimeOnly } from "@/utils/formatters/dateTime";
 import type { ApiError } from "@/types/api.types";
 import type { LoadTimelineResponse } from "@/types/loads/loads.types";
 import { useTranslation } from "react-i18next";

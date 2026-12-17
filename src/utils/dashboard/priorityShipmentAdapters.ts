@@ -1,4 +1,4 @@
-import { formatTimeOnly } from "@/formatters/dateTime";
+import { formatTimeOnly } from "@/utils/formatters/dateTime";
 import type { Load } from "@/types/loads/load.types";
 import type { PriorityShipmentViewModel } from "@/types/dashboard/priority-shipment.types";
 

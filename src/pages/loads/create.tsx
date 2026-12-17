@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { prepareCreateLoadValues } from "@/api/loads/geocode.api";
-import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/forms/backendFieldErrors";
+import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";

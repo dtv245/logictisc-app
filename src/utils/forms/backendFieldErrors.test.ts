@@ -9,7 +9,7 @@ import {
   mapBackendFieldErrors,
   parseBackendFieldPath,
   type FieldErrorFormTarget,
-} from "@/forms/backendFieldErrors";
+} from "@/utils/forms/backendFieldErrors";
 
 describe("backendFieldErrors", () => {
   it("detects field errors so callers can skip the generic toast", () => {

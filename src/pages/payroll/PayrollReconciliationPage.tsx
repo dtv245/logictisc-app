@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ForbiddenState, QueryErrorState } from "@/components/ErrorStates";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { financialAmount } from "@/formatters/financialDisplay";
+import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { PayrollActionError } from "@/components/payroll/PayrollActions";
 import { usePayrollPaymentActions } from "@/hooks/payroll/usePayrollPaymentActions";
 import { ReconcilePayrollPaymentModal } from "@/components/payroll/ReconcilePayrollPaymentModal";

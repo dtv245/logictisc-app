@@ -1,7 +1,7 @@
 /** Audit presentation is limited to available backend timestamps and immutable policy version. */
 import { Alert, Descriptions } from "antd";
 import { useTranslation } from "react-i18next";
-import { formatDateTime } from "@/formatters/dateTime";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
 export function SettlementAudit({ settlement }: { settlement: DriverSettlementView }) {
   const { t, i18n } = useTranslation();

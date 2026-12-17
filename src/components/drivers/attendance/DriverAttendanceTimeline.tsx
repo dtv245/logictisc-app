@@ -3,7 +3,7 @@ import { Button, Empty, Popover, Space, Tag, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { StatusTag } from "@/components/StatusTag";
-import { formatDateOnly } from "@/formatters/dateTime";
+import { formatDateOnly } from "@/utils/formatters/dateTime";
 import type {
   AttendanceAdjustmentView,
   AttendanceShiftView,

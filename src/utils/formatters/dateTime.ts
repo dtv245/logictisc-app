@@ -7,7 +7,7 @@
  * behavior-compatible with direct `new Date(...)` usage in feature mappers.
  */
 
-import { EMPTY_VALUE_PLACEHOLDER } from "@/formatters/display";
+import { EMPTY_VALUE_PLACEHOLDER } from "@/utils/formatters/display";
 
 export type InstantInput = string | Date;
 

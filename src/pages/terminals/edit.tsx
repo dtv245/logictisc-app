@@ -4,7 +4,7 @@
 
 import { Edit, useForm } from "@refinedev/antd";
 import { useNavigate } from "react-router-dom";
-import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import type { Terminal } from "@/types/terminals/terminal.types";
 import { routes } from "@/constants/routes";

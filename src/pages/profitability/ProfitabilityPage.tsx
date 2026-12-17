@@ -13,7 +13,7 @@ import { ProfitabilityFilters, type ProfitabilityFilterValues } from "@/componen
 import { ProfitabilitySummary } from "@/components/profitability/ProfitabilitySummary";
 import { ProfitabilityBreakdownTable } from "@/components/profitability/ProfitabilityBreakdownTable";
 import { useInfiniteLoadProfitability } from "@/hooks/profitability/useInfiniteLoadProfitability";
-import { financialAmount, financialMetricValue } from "@/formatters/financialDisplay";
+import { financialAmount, financialMetricValue } from "@/utils/formatters/financialDisplay";
 import { toLoadProfitabilityReport } from "@/api/profitability/profitability.api";
 import type { ApiHttpError } from "@/utils/httpError";
 import type { LoadFinancialSummaryDto } from "@/types/profitability/profitability.dto";

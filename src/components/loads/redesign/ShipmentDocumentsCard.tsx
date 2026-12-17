@@ -5,7 +5,7 @@ import { Alert, Button, Spin, Tag, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import type { Load } from "@/types/loads/load.types";
 import type { DocumentDto } from "@/types/documents/document.dto";
-import { formatDateOnly } from "@/formatters/dateTime";
+import { formatDateOnly } from "@/utils/formatters/dateTime";
 
 export interface ShipmentDocumentsCardProps {
   load: Load;

@@ -16,9 +16,9 @@ import { translateOptional } from "@/locales";
 
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
-import { formatDateOnly, formatInstant } from "@/formatters/dateTime";
-import { toIntlLocale } from "@/formatters/intlLocale";
-import { formatMoney } from "@/formatters/money";
+import { formatDateOnly, formatInstant } from "@/utils/formatters/dateTime";
+import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { formatMoney } from "@/utils/formatters/money";
 import type { ResourceFormDefinition } from "@/components/resources/resourceForms";
 
 const { Text } = Typography;

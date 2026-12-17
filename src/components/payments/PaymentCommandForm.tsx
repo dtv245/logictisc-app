@@ -9,7 +9,7 @@ import { resourceFormDefinitions } from "@/components/resources/resourceForms";
 import { ForbiddenState } from "@/components/ErrorStates";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { normalizeHttpError, type ApiHttpError } from "@/utils/httpError";
 import type { PaymentResponse } from "@/types/payments/payment.dto";
 import { createPaymentCommands, PAYMENT_COMMANDS_RUNTIME_VERIFIED, type PaymentCreateValues } from "@/api/payments/paymentCommands";

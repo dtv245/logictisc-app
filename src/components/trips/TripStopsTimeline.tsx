@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { StatusTag } from "@/components/StatusTag";
-import { formatDateTime } from "@/formatters/dateTime";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 

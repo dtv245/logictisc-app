@@ -2,7 +2,7 @@ import { useCustom } from "@refinedev/core";
 import { Alert, Card, Empty, Space, Spin, Tag, Timeline, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { formatDateTime } from "@/formatters/dateTime";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import type { ApiError } from "@/types/api.types";
 import type { LoadEventView, LoadTimelineResponse } from "@/types/loads/loads.types";
 

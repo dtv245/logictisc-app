@@ -5,7 +5,7 @@
 import { Create, useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { useNavigate } from "react-router-dom";
-import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";

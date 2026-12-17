@@ -12,7 +12,7 @@ import { StatusTag } from "@/components/StatusTag";
 import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
-import { formatDateOnly } from "@/formatters/dateTime";
+import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { ApiHttpError } from "@/utils/httpError";
 import type { DriverExpiringItemView, DriverExpiringType } from "@/types/drivers/driver-profile.types";
 

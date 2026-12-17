@@ -10,7 +10,7 @@
  * nên nó kiểm đúng thứ trình duyệt dùng, không phải một chi tiết trình bày.
  */
 
-import { FormGrid } from "@/forms/FormGrid";
+import { FormGrid } from "@/components/forms/FormGrid";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 

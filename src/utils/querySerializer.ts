@@ -18,7 +18,7 @@ import {
 } from "@/constants/pagination";
 import type { ListQuerySerializationOptions, QueryParameters, QueryParameterValue } from "@/types/query.types";
 
-import { clampInteger, truncateToInteger } from "@/formatters/number";
+import { clampInteger, truncateToInteger } from "@/utils/formatters/number";
 
 export {
   DEFAULT_LIST_PAGE,

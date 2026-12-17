@@ -1,8 +1,8 @@
 /** Explicit calculate/open workflow entry while the backend has no run collection API. */
 import { Button, Card, Col, DatePicker, Divider, Form, Input, Modal, Row, Space, Spin, Typography } from "antd";
 import type { Dayjs } from "dayjs";
-import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
-import { FormGrid } from "@/forms/FormGrid";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { FormGrid } from "@/components/forms/FormGrid";
 import { ApiHttpError } from "@/utils/httpError";
 import { useState } from "react";
 import { useCan } from "@refinedev/core";

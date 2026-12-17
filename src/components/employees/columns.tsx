@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Tooltip } from "antd";
 import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crudColumns";
-import { displayValue } from "@/formatters/display";
+import { displayValue } from "@/utils/formatters/display";
 import type { Employee } from "@/types/employees/employee.types";
 
 export const employeeColumns = createCrudColumns<Employee>(

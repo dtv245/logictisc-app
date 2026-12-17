@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crudColumns";
 import { StatusTag } from "@/components/StatusTag";
-import { formatMoney } from "@/formatters/money";
+import { formatMoney } from "@/utils/formatters/money";
 import type { Product } from "@/types/products/products.types";
 
 export interface ProductColumnActions {

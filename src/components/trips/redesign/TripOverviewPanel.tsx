@@ -23,7 +23,7 @@ import { useTranslation } from "react-i18next";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/components/statusTone";
 import { routes } from "@/constants/routes";
-import { formatDateTime } from "@/formatters/dateTime";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import type { Trip } from "@/types/trips/trip.types";
 
 import {

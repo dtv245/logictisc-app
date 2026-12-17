@@ -20,7 +20,7 @@ import { DiagnosticsPage } from "@/pages/diagnostics";
 import {
   appResourcePageRoutes,
   type ResourcePageRoute,
-} from "@/pages";
+} from "@/resources/registry";
 import { FullPageLoader } from "@/router/FullPageLoader";
 import { ProtectedRoute } from "@/router/ProtectedRoute";
 import { TenantGuard } from "@/router/TenantGuard";

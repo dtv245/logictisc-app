@@ -1,7 +1,7 @@
 import { Alert, Button, Card, Empty, Popconfirm, Space, Spin, Tag, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { ForbiddenState } from "@/components/ErrorStates";
-import { formatDateTime } from "@/formatters/dateTime";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useLoadLarkSync } from "@/hooks/lark-base/useLoadLarkSync";
 
 export function LoadLarkSyncPanel({ loadId }: { loadId: string }) {

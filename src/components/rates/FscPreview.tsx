@@ -6,13 +6,13 @@ import { Alert, Button, Descriptions, Form, Input, InputNumber, Space, Spin, Tab
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ForbiddenState } from "@/components/ErrorStates";
-import { FormGrid } from "@/forms/FormGrid";
-import { applyBackendFieldErrors } from "@/forms/backendFieldErrors";
+import { FormGrid } from "@/components/forms/FormGrid";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { ApiHttpError } from "@/utils/httpError";
-import { financialAmount } from "@/formatters/financialDisplay";
-import { formatDateOnly, formatDateTime } from "@/formatters/dateTime";
-import { formatMoney } from "@/formatters/money";
+import { financialAmount } from "@/utils/formatters/financialDisplay";
+import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
+import { formatMoney } from "@/utils/formatters/money";
 import type { RatingPreview, RatingPreviewRequest } from "@/types/rates/rateRule.dto";
 import { isUuid } from "@/utils/uuid";
 import { FscPolicyFields } from "@/components/rates/FscPolicyFields";

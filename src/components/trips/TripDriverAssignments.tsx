@@ -19,7 +19,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { StatusTag } from "@/components/StatusTag";
-import { formatDateTime } from "@/formatters/dateTime";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import type {
   AssignDriverPayload,
   TripDriverAssignment,

@@ -2,7 +2,7 @@ import { Alert, Button, Table, Tooltip, Typography } from "antd";
 import { useState } from "react";
 import Decimal from "decimal.js";
 import { useTranslation } from "react-i18next";
-import { formatMoney } from "@/formatters/money";
+import { formatMoney } from "@/utils/formatters/money";
 import { usePayrollSettlements } from "@/hooks/payroll/usePayrollSettlements";
 import { isUuid } from "@/utils/uuid";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";

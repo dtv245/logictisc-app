@@ -3,7 +3,7 @@ import { Alert, DatePicker, Form, Input, InputNumber, Modal } from "antd";
 import type { Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 
-import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/forms/backendFieldErrors";
+import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import type { AttendanceShiftView } from "@/types/drivers/driver-attendance.types";
 import {
   ATTENDANCE_TIME_ZONE,

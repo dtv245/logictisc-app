@@ -2,8 +2,8 @@
 import { Link } from "react-router-dom";
 import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crudColumns";
-import { displayValue } from "@/formatters/display";
-import { formatDateTime } from "@/formatters/dateTime";
+import { displayValue } from "@/utils/formatters/display";
+import { formatDateTime } from "@/utils/formatters/dateTime";
 import type { StatusStyleConfig, StatusTone } from "@/components/StatusTag";
 import type { AccidentReport } from "@/types/accidents/accidents.types";
 
