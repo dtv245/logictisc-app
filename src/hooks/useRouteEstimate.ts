@@ -11,19 +11,12 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
+import { fetchRouteEstimate } from "@/api/routing/routing.api";
 import {
-  buildOsrmRouteUrl,
   coordinatesDiffer,
-  parseOsrmRouteResponse,
   type GeoCoordinate,
   type RouteEstimate,
 } from "@/utils/routeEstimate";
-
-const DEFAULT_OSRM_BASE_URL =
-  "https://router.project-osrm.org/route/v1/driving";
-
-const baseUrl = (): string =>
-  import.meta.env.VITE_ROUTING_API_URL || DEFAULT_OSRM_BASE_URL;
 
 const coordinateKey = (coordinate: GeoCoordinate | null | undefined): string =>
   coordinate ? `${coordinate.latitude},${coordinate.longitude}` : "";
@@ -61,14 +54,7 @@ export function useRouteEstimate(
     queryKey: ["load-route-estimate", debouncedKey, includeGeometry],
     queryFn: async ({ signal }) => {
       if (!debouncedOrigin || !debouncedDestination) return null;
-      const response = await fetch(
-        buildOsrmRouteUrl(baseUrl(), debouncedOrigin, debouncedDestination, { includeGeometry }),
-        { signal, headers: { Accept: "application/json" } },
-      );
-      if (!response.ok) {
-        throw new Error(`OSRM_HTTP_${response.status}`);
-      }
-      return parseOsrmRouteResponse(await response.json());
+      return fetchRouteEstimate(debouncedOrigin, debouncedDestination, { includeGeometry, signal });
     },
     enabled: queryEnabled,
     staleTime: 10 * 60 * 1000,

@@ -17,6 +17,10 @@ services:
       # Public Mapbox token (pk.*); entered in the dashboard, not committed.
       - key: VITE_MAPBOX_ACCESS_TOKEN
         sync: false
+      # OSRM-compatible routing service for load distance estimates (BIZ-07).
+      # Unset falls back to the public OSRM demo server, which has no uptime guarantee.
+      - key: VITE_ROUTING_API_URL
+        sync: false
     headers:
       # Runtime config can change without a rebuild; never cache it.
       - path: /runtime-config.json
