@@ -1,5 +1,5 @@
 import "mapbox-gl/dist/mapbox-gl.css";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, } from "react";
 import mapboxgl from "mapbox-gl";
 import type {
   DispatchMapStopInfo,
@@ -7,7 +7,6 @@ import type {
   DispatchMapVehicleStatus,
   MapboxLngLat,
 } from "@/types/tms-flow/mapbox.types";
-import { releaseMapboxContext } from "@/utils/mapboxContext";
 import {
   buildRouteFeatureCollection,
   buildVehiclesFeatureCollection,
@@ -24,14 +23,13 @@ import {
   isValidCoordinatePair,
 } from "@/utils/tms-flow/mapbox";
 import { logger } from "@/lib/logger";
+import { useDispatchMapInstance } from "@/hooks/tms-flow/useDispatchMapInstance";
 import {
   ROUTE_SOURCE_ID,
   VEHICLES_CLUSTER_SOURCE_ID,
   VEHICLES_CLUSTER_CIRCLE_LAYER_ID,
   VEHICLES_UNCLUSTERED_LAYER_ID,
-  DEFAULT_VIETNAM_CENTER,
   prefersReducedMotion,
-  customizeMapboxStyleLayers,
 } from "@/lib/mapbox/dispatchMapStyle";
 import {
   buildStopPopupHtml,
@@ -97,18 +95,35 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
   onMapUnavailable,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<mapboxgl.Map | null>(null);
-  const styleReadyRef = useRef<boolean>(false);
-  const currentStyleUrlRef = useRef<string>("");
   const stopMarkersRef = useRef<mapboxgl.Marker[]>([]);
   const midpointMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const vehicleMarkersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
   const lastFittedKeyRef = useRef<string>("");
-  const [mapReady, setMapReady] = useState(false);
 
   const styleUrl = isDarkTheme
     ? "mapbox://styles/mapbox/dark-v11"
     : "mapbox://styles/mapbox/light-v11";
+
+  const { mapRef, mapReady } = useDispatchMapInstance({
+    containerRef,
+    accessToken,
+    overviewMode,
+    styleUrl,
+    primaryColor,
+    onMapUnavailable,
+    onDispose: () => {
+      for (const marker of stopMarkersRef.current) {
+        marker.remove();
+      }
+      stopMarkersRef.current = [];
+      midpointMarkerRef.current?.remove();
+      midpointMarkerRef.current = null;
+      for (const marker of vehicleMarkersRef.current.values()) {
+        marker.remove();
+      }
+      vehicleMarkersRef.current.clear();
+    },
+  });
 
   const assignedVehicle = useMemo(
     () => vehicles.find((v) => v.isAssignedToSelectedLoad) ?? null,
@@ -165,121 +180,9 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
         logger.warn("[MapboxDispatchMapCanvas] Could not fit the map to the selected load bounds.");
       }
     },
-    [boundsBox, selectedLoadId],
+    [boundsBox, mapRef, selectedLoadId],
   );
 
-  // Initialize ONE Mapbox GL instance on mount, remove on unmount
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container || mapRef.current) {
-      return;
-    }
-
-    if (typeof mapboxgl.supported === "function" && !mapboxgl.supported()) {
-      logger.warn("[MapboxDispatchMapCanvas] WebGL is unavailable; the map cannot be initialized.");
-      onMapUnavailable?.("webgl_unsupported");
-      return;
-    }
-
-    try {
-      mapboxgl.accessToken = accessToken;
-      currentStyleUrlRef.current = styleUrl;
-
-      const map = new mapboxgl.Map({
-        container,
-        style: styleUrl,
-        center: DEFAULT_VIETNAM_CENTER,
-        zoom: 5.5,
-        ...(overviewMode ? { minZoom: 4 } : {}),
-        pitch: 0,
-        bearing: 0,
-        pitchWithRotate: false,
-        dragRotate: false,
-        cooperativeGestures: true,
-        attributionControl: true,
-        // Same paint-oriented options as MapShell: content is unchanged.
-        antialias: false,
-        collectResourceTiming: false,
-        fadeDuration: 0,
-        maxTileCacheSize: 96,
-        refreshExpiredTiles: false,
-        renderWorldCopies: false,
-      });
-
-      mapRef.current = map;
-
-      const handleLoad = () => {
-        styleReadyRef.current = true;
-        customizeMapboxStyleLayers(map, primaryColor);
-        setMapReady(true);
-      };
-
-      const handleStyleLoad = () => {
-        styleReadyRef.current = true;
-        customizeMapboxStyleLayers(map, primaryColor);
-      };
-
-      const handleError = (event: { error?: Error }) => {
-        if (!styleReadyRef.current && event?.error) {
-          logger.warn("[MapboxDispatchMapCanvas] Map initialization failed before the style loaded.");
-          onMapUnavailable?.("map_init_error");
-        }
-      };
-
-      map.on("load", handleLoad);
-      map.on("style.load", handleStyleLoad);
-      map.on("error", handleError);
-
-      let resizeObserver: ResizeObserver | null = null;
-      if (typeof ResizeObserver !== "undefined") {
-        resizeObserver = new ResizeObserver(() => {
-          mapRef.current?.resize();
-        });
-        resizeObserver.observe(container);
-      }
-
-      const vehicleMarkers = vehicleMarkersRef.current;
-
-      return () => {
-        resizeObserver?.disconnect();
-        for (const marker of stopMarkersRef.current) {
-          marker.remove();
-        }
-        stopMarkersRef.current = [];
-        midpointMarkerRef.current?.remove();
-        midpointMarkerRef.current = null;
-        for (const marker of vehicleMarkers.values()) {
-          marker.remove();
-        }
-        vehicleMarkers.clear();
-        styleReadyRef.current = false;
-        releaseMapboxContext(map);
-        map.remove();
-        mapRef.current = null;
-      };
-    } catch {
-      logger.warn("[MapboxDispatchMapCanvas] Map initialization threw an exception.");
-      onMapUnavailable?.("map_exception");
-      return;
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- create the map once per token/mode; callbacks and data sync in their own effects
-  }, [accessToken, overviewMode]);
-
-  // Switch light-v11 / dark-v11 theme without recreating Map instance
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !styleReadyRef.current) {
-      return;
-    }
-    if (currentStyleUrlRef.current !== styleUrl) {
-      currentStyleUrlRef.current = styleUrl;
-      try {
-        map.setStyle(styleUrl);
-      } catch {
-        logger.warn("[MapboxDispatchMapCanvas] Could not update the map style.");
-      }
-    }
-  }, [styleUrl]);
 
   // Update route GeoJSON source & midpoint badge when selected load or route changes
   useEffect(() => {
@@ -346,6 +249,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
 
     fitMapToCurrentBounds(false);
   }, [
+    mapRef,
     delivery,
     deliveryTitle,
     fitMapToCurrentBounds,
@@ -419,6 +323,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
     }
   }, [
     assignedVehicleBadgeLabel,
+    mapRef,
     driverLabel,
     formatUpdatedAtText,
     licensePlateLabel,
@@ -491,7 +396,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       map.off("mouseenter", VEHICLES_UNCLUSTERED_LAYER_ID, setPointer);
       map.off("mouseleave", VEHICLES_UNCLUSTERED_LAYER_ID, clearPointer);
     };
-  }, [driverLabel, licensePlateLabel, mapReady, statusLabel, statusTextMap]);
+  }, [driverLabel, licensePlateLabel, mapReady, mapRef, statusLabel, statusTextMap]);
 
   useEffect(() => {
     if (!overviewMode || !focusedVehicleId || !mapReady) return;
@@ -505,7 +410,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       duration: prefersReducedMotion() ? 0 : 500,
     });
     marker.togglePopup();
-  }, [focusedVehicleId, mapReady, overviewMode, vehicles]);
+  }, [focusedVehicleId, mapReady, mapRef, overviewMode, vehicles]);
 
   const handleZoomIn = () => {
     const map = mapRef.current;
