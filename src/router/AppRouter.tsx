@@ -1,6 +1,6 @@
 import { getResourceCapabilities } from "@/components/resources/resourceCapabilities";
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/api/payroll/payroll.api";
-import type { PayslipDownloader } from "@/features/payslips/api/payslip.api";
+import type { PayslipDownloader } from "@/api/payslips/payslip.api";
 /**
  * Khai báo route tree cho auth, tenant guard và resource pages.
  */
