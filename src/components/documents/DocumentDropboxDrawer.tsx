@@ -23,7 +23,8 @@ import type { Document } from "@/types/documents/document.types";
 import { StatusTag } from "@/components/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { formatDateTime } from "@/utils/formatters/dateTime";
-import { documentTypeLabelKey, getFileVisual } from "@/components/documents/documentUtils";
+import { getFileVisual } from "@/components/documents/documentUtils";
+import { documentTypeLabelKey } from "@/utils/documents/documentType";
 import { formatFileSize } from "@/utils/documents/fileSize";
 import { downloadDocumentFile } from "@/lib/documents/documentDownload";
 

@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  DOCUMENT_CATEGORY_OPTIONS,
-  documentTypeLabelKey,
-  normalizeDocumentType,
-} from "@/components/documents/documentUtils";
+import { DOCUMENT_CATEGORY_OPTIONS } from "@/components/documents/documentUtils";
+import { documentTypeLabelKey, normalizeDocumentType } from "@/utils/documents/documentType";
 
 describe("document category filter", () => {
   it("gửi giá trị BOL đúng với dữ liệu backend", () => {
