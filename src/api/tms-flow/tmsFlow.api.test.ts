@@ -77,6 +77,9 @@ describe("TMS API", () => {
       tmsEndpoints.loads,
       expect.objectContaining({ params: { page: 1, pageSize: 10 } }),
     );
+    // Deployed static hosts answer relative /api paths with index.html, so every
+    // call must carry the backend base URL from VITE_API_BASE_URL.
+    expect(axiosMock.get.mock.calls[0]?.[1]).toMatchObject({ baseURL: "http://localhost:8080" });
   });
 
   it("collects every load page until the backend reports the last page", async () => {
