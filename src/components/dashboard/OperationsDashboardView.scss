@@ -67,6 +67,8 @@
   }
 }
 
+.ops-dashboard-layout > .ops-dashboard-tabs { grid-column: 1 / -1; min-width: 0; }
+
 @container operations-dashboard (max-width: 1100px) {
   .ops-dashboard-layout .ops-kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

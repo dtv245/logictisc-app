@@ -167,6 +167,11 @@
   box-shadow: 0 4px 14px rgb(23 43 77 / 8%);
 }
 
+.ops-kpi-item--alert { border-left: 4px solid #d94355; cursor: pointer; }
+.ops-kpi-item-link:hover .ops-kpi-item--alert { border-color: #d94355; background: #fff7f6; }
+.ops-kpi-item--alert .ops-kpi-item__value { color: #c62828; }
+.ops-kpi-item-link { cursor: pointer; }
+
 .ops-kpi-item-link:focus-visible {
   outline: 3px solid #80b7f5;
   outline-offset: 2px;

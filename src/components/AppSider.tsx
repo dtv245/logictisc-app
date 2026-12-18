@@ -55,7 +55,6 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useLogoutUser } from "@/hooks/useLogoutUser";
 import { useNavLiveBadges, type NavBadgesMap } from "@/hooks/useNavLiveBadges";
 import { useSwitchTenant } from "@/hooks/useSwitchTenant";
-import { NotificationHeaderIcon } from "@/components/notifications/NotificationHeaderIcon";
 import { routes } from "@/constants/routes";
 import { AppTitle } from "@/components/AppTitle";
 import { CommandPalette } from "@/components/CommandPalette/CommandPalette";
@@ -173,7 +172,7 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
     screens.md === false &&
     typeof window !== "undefined" &&
     window.innerWidth < 768;
-  const { mobileSiderOpen, setMobileSiderOpen } = useThemedLayoutContext();
+  const { mobileSiderOpen, setMobileSiderOpen, siderCollapsed, setSiderCollapsed } = useThemedLayoutContext();
   const closeMobileSider = useCallback(
     () => setMobileSiderOpen(false),
     [setMobileSiderOpen],
@@ -500,15 +499,15 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
   const renderContent = (mobile = false) => (
     <div
       ref={mobile ? undefined : contentRef}
-      className={`app-sider__content ${mobile ? "app-sider__content--mobile" : "app-sider__content--compact"}`}
+      className={`app-sider__content ${mobile || !siderCollapsed ? "app-sider__content--mobile" : "app-sider__content--compact"}`}
     >
       {/* 1. Logo thương hiệu trên cùng: Chỉ hiển thị nhận diện, không phải nút AI chat */}
       <div className="app-sider__logo">
         <div className="app-sider__brand">
           {TitleComponent ? (
-            <TitleComponent collapsed={!mobile} />
+            <TitleComponent collapsed={mobile ? false : siderCollapsed} />
           ) : (
-            <AppTitle collapsed={!mobile} />
+            <AppTitle collapsed={mobile ? false : siderCollapsed} />
           )}
         </div>
       </div>
@@ -540,7 +539,7 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
       >
         <Menu
           className="app-sider__menu"
-          inlineCollapsed={!mobile}
+          inlineCollapsed={mobile ? false : siderCollapsed}
           items={menuItems}
           mode="inline"
           openKeys={openKeys}
@@ -565,10 +564,7 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
         />
       </nav>
 
-      {/* 3. Chuông thông báo: đặt ngoài vùng cuộn để badge không bao giờ bị cắt */}
-      <div className="app-sider__notifications">
-        <NotificationHeaderIcon placement="rightTop" />
-      </div>
+      {!mobile && <Button aria-expanded={!siderCollapsed} aria-label={siderCollapsed ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng"} className="app-sider__collapse-toggle" onClick={() => setSiderCollapsed(!siderCollapsed)} type="text">{siderCollapsed ? "›" : "‹"}</Button>}
 
       {/* 4. Avatar tài khoản và tiện ích tài khoản ghim ở đáy */}
       <div className="app-sider__footer">
@@ -618,12 +614,12 @@ export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
   return (
     <>
     <Layout.Sider
-      className="app-sider"
-      collapsed
+      className={`app-sider${!isMobile && !siderCollapsed ? " app-sider--expanded" : ""}`}
+      collapsed={isMobile ? true : siderCollapsed}
       collapsedWidth={64}
       theme="light"
       trigger={null}
-      width={64}
+      width={224}
     >
       {renderContent()}
     </Layout.Sider>
