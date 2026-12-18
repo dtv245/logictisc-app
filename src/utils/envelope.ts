@@ -18,13 +18,19 @@ export const isRecord = (
 ): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+const isParamPrimitive = (item: unknown): item is string | number | boolean =>
+  typeof item === "string" || typeof item === "boolean" || (typeof item === "number" && Number.isFinite(item));
+
 // Ignore malformed optional interpolation metadata without losing the legacy envelope.
+// A list of primitives (e.g. ENUM_VALUE_INVALID `allowed`) becomes one readable string,
+// so translations can interpolate it; lists holding anything else are dropped.
 const readParams = (value: unknown): ErrorParams | undefined => {
   if (!isRecord(value)) return undefined;
   const params: Record<string, string | number | boolean> = {};
   for (const [key, item] of Object.entries(value)) {
     if (!/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(key) || key === "constructor" || key === "prototype") continue;
-    if (typeof item === "string" || typeof item === "boolean" || (typeof item === "number" && Number.isFinite(item))) params[key] = item;
+    if (isParamPrimitive(item)) params[key] = item;
+    else if (Array.isArray(item) && item.length > 0 && item.every(isParamPrimitive)) params[key] = item.join(", ");
   }
   return params;
 };

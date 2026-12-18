@@ -4,15 +4,17 @@
  */
 
 import { Edit, useForm } from "@refinedev/antd";
+import { Alert, Button } from "antd";
 import type { BaseRecord } from "@refinedev/core";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
 import { LoadForm } from "@/components/loads/LoadForm";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
+import { isLoadEditable } from "@/utils/loads/loadMutability";
 
 export const LoadEdit = () => {
   const navigate = useNavigate();
@@ -44,13 +46,35 @@ export const LoadEdit = () => {
   const loadData = queryResult?.data?.data as Record<string, unknown> | undefined;
   const contract = useResourceEditContract("loads", form, loadData);
 
+  // Backend từ chối sửa Load ở trạng thái cuối (422 LOAD_IMMUTABLE_STATUS);
+  // URL sửa vẫn mở được trực tiếp nên chặn ngay tại trang thay vì chờ lỗi khi lưu.
+  if (loadData && !isLoadEditable(loadData)) {
+    const loadId = String(loadData.id ?? "");
+    return (
+      <Edit breadcrumb={false} footerButtons={() => null} saveButtonProps={{ hidden: true }} title={t("loads.editTitle")}>
+        <Alert
+          type="warning"
+          showIcon
+          data-testid="load-immutable-alert"
+          message={t("loads.immutable.title", { status: String(loadData.status ?? "") })}
+          description={t("loads.immutable.description")}
+          action={loadId ? (
+            <Link to={routes.resources.loads.show.replace(":id", encodeURIComponent(loadId))}>
+              <Button size="small">{t("loads.immutable.backToDetail")}</Button>
+            </Link>
+          ) : undefined}
+        />
+      </Edit>
+    );
+  }
+
   return (
     <Edit
       breadcrumb={false}
       footerButtons={() => null}
       isLoading={queryResult?.isLoading}
       saveButtonProps={saveButtonProps}
-      title="Chỉnh sửa đơn hàng"
+      title={t("loads.editTitle")}
     >
       {contract.feedback}
       <LoadForm
