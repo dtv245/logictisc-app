@@ -32,7 +32,11 @@ export const apiErrorMessages = {
       "TENANT_UNAVAILABLE": "Your workspace is temporarily unavailable.",
       "INVALID_TENANT_CONTEXT": "Your workspace is not available for this session.",
       "IDENTITY_TENANT_MISMATCH": "Your session does not match this workspace.",
-      "LARK_DISABLED": "Lark sign-in is currently unavailable."
+      "LARK_DISABLED": "Lark sign-in is currently unavailable.",
+      "LOAD_IMMUTABLE_STATUS": "This load is {{status}} and can no longer be changed.",
+      "ENUM_VALUE_INVALID": "{{field}} has an unsupported value. Allowed values: {{allowed}}.",
+      "GAP_STILL_VIOLATED": "The load still violates rule {{ruleCode}}. Update the load's {{fieldName}} field first, or dismiss the gap.",
+      "GAP_CANNOT_DISMISS_BLOCKING": "Blocking gaps cannot be dismissed. Fill in the missing load data to resolve it."
     },
     "fields": {
       "REQUIRED": "This value is required.",
@@ -52,7 +56,8 @@ export const apiErrorMessages = {
       "Email": "Enter a valid email address.",
       "Pattern": "Enter a value in the required format.",
       "DecimalMin": "Enter a value of at least {{value}}.",
-      "DecimalMax": "Enter a value of at most {{value}}."
+      "DecimalMax": "Enter a value of at most {{value}}.",
+      "ENUM_VALUE_INVALID": "Choose one of: {{allowed}}."
     }
   },
   "vi": {
@@ -87,7 +92,11 @@ export const apiErrorMessages = {
       "TENANT_UNAVAILABLE": "Không gian làm việc tạm thời không khả dụng.",
       "INVALID_TENANT_CONTEXT": "Không gian làm việc không khả dụng cho phiên này.",
       "IDENTITY_TENANT_MISMATCH": "Phiên đăng nhập không khớp với không gian làm việc.",
-      "LARK_DISABLED": "Đăng nhập Lark hiện không khả dụng."
+      "LARK_DISABLED": "Đăng nhập Lark hiện không khả dụng.",
+      "LOAD_IMMUTABLE_STATUS": "Đơn hàng đang ở trạng thái {{status}} nên không thể thay đổi nữa.",
+      "ENUM_VALUE_INVALID": "Giá trị của {{field}} không hợp lệ. Các giá trị được chấp nhận: {{allowed}}.",
+      "GAP_STILL_VIOLATED": "Đơn hàng vẫn vi phạm luật {{ruleCode}}. Hãy cập nhật trường {{fieldName}} của đơn hàng trước, hoặc bỏ qua gap.",
+      "GAP_CANNOT_DISMISS_BLOCKING": "Không thể bỏ qua gap mức BLOCKING. Hãy bổ sung dữ liệu còn thiếu cho đơn hàng để giải quyết."
     },
     "fields": {
       "REQUIRED": "Vui lòng nhập giá trị này.",
@@ -107,7 +116,8 @@ export const apiErrorMessages = {
       "Email": "Vui lòng nhập địa chỉ email hợp lệ.",
       "Pattern": "Vui lòng nhập đúng định dạng yêu cầu.",
       "DecimalMin": "Vui lòng nhập giá trị ít nhất là {{value}}.",
-      "DecimalMax": "Vui lòng nhập giá trị tối đa là {{value}}."
+      "DecimalMax": "Vui lòng nhập giá trị tối đa là {{value}}.",
+      "ENUM_VALUE_INVALID": "Vui lòng chọn một trong các giá trị: {{allowed}}."
     }
   }
 } as const;
