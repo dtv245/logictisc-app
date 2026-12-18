@@ -16,6 +16,7 @@ import { TableDataContext } from "@/components/TableDataContext";
 import type {
   AiDispatchCandidate,
   AiFeatures,
+  AiGapSummary,
   LoadAiDispatchResponse,
   LoadAiOverviewItem,
 } from "@/api/ai/ai.types";
@@ -30,6 +31,9 @@ vi.mock("@/hooks/useCurrentTenant", () => ({
 let currentFeatures: AiFeatures = { enabled: true, dryRun: false };
 let currentDispatchMap: Record<string, LoadAiDispatchResponse> = {};
 let simulateFeasibilityFailed = false;
+let currentGapSummary: AiGapSummary | null = null;
+let simulateGapStillViolated = false;
+const gapCalls = { check: 0, answer: [] as string[], dismiss: [] as string[] };
 
 vi.mock("@/api/ai/ai.api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/api/ai/ai.api")>();
@@ -84,6 +88,31 @@ vi.mock("@/api/ai/ai.api", async (importOriginal) => {
     rejectAiDispatchSuggestion: vi.fn(async (_loadId: string, suggestionId: string, payload: { reason: string }) => {
       return { id: suggestionId, status: "rejected", rejectReason: payload.reason };
     }),
+    fetchLoadAiGaps: vi.fn(async (loadId: string) => currentGapSummary ?? {
+      loadId, loadNumber: null, hasBlockingGaps: false, blockingCount: 0, warningCount: 0, gaps: [],
+    }),
+    checkLoadAiGaps: vi.fn(async () => {
+      gapCalls.check += 1;
+      return { analyzedLoadCount: 1, totalGapsFound: 1, newGapsCount: 0, autoResolvedCount: 1 };
+    }),
+    answerAiGap: vi.fn(async (gapId: string) => {
+      gapCalls.answer.push(gapId);
+      if (simulateGapStillViolated) {
+        const { ApiHttpError } = await import("@/lib/httpError");
+        throw new ApiHttpError({
+          statusCode: 409,
+          code: "GAP_STILL_VIOLATED",
+          message: "Đơn hàng vẫn vi phạm luật MISSING_REVENUE. Hãy cập nhật trường deliveryCostAmount của đơn hàng trước, hoặc bỏ qua gap.",
+          requestId: "req-1",
+          params: { ruleCode: "MISSING_REVENUE", fieldName: "deliveryCostAmount" },
+        });
+      }
+      return { id: gapId };
+    }),
+    dismissAiGap: vi.fn(async (gapId: string) => {
+      gapCalls.dismiss.push(gapId);
+      return { id: gapId };
+    }),
     fetchLoadsAiOverview: vi.fn(async (loadIds: string[]) => {
       const res: Record<string, LoadAiOverviewItem> = {};
       for (const id of loadIds) {
@@ -103,7 +132,69 @@ function resetTestStore() {
   currentDispatchMap = {};
   simulateFeasibilityFailed = false;
   currentMockTenant = "tenant-a";
+  currentGapSummary = null;
+  simulateGapStillViolated = false;
+  gapCalls.check = 0;
+  gapCalls.answer = [];
+  gapCalls.dismiss = [];
 }
+
+const blockedGapSummary = (loadId: string): AiGapSummary => ({
+  loadId,
+  loadNumber: 1001,
+  hasBlockingGaps: true,
+  blockingCount: 1,
+  warningCount: 1,
+  gaps: [
+    {
+      id: "gap-revenue",
+      loadId,
+      ruleCode: "MISSING_REVENUE",
+      fieldName: "deliveryCostAmount",
+      severity: "BLOCKING",
+      status: "OPEN",
+      question: "Chuyến hàng chưa có giá cước/doanh thu.",
+      proposedValue: null,
+      askCount: 1,
+      maxAsks: 3,
+      createdAt: null,
+    },
+    {
+      id: "gap-distance",
+      loadId,
+      ruleCode: "MISSING_DISTANCE",
+      fieldName: "distance",
+      severity: "WARNING",
+      status: "OPEN",
+      question: "Khoảng cách vận chuyển chưa được ước tính.",
+      proposedValue: null,
+      askCount: 1,
+      maxAsks: 3,
+      createdAt: null,
+    },
+    {
+      id: "gap-closed",
+      loadId,
+      ruleCode: "MISSING_DISPATCHER",
+      fieldName: "assignedDispatcher",
+      severity: "WARNING",
+      status: "RESOLVED",
+      question: "Đã đóng",
+      proposedValue: null,
+      askCount: 1,
+      maxAsks: 3,
+      createdAt: null,
+    },
+  ],
+});
+
+const blockedDispatchFor = (loadId: string): LoadAiDispatchResponse => ({
+  loadId,
+  dispatchState: "blocked_by_gap",
+  blockingGapCount: 1,
+  capabilities: { canRerun: true, canApprove: true, canReject: true, canViewRuns: true },
+  suggestions: [],
+});
 
 const createTestQueryClient = () =>
   new QueryClient({
@@ -179,6 +270,95 @@ describe("AI Components Integration & Unit Tests", () => {
 
       expect(await screen.findByText(/Load thiếu dữ liệu bắt buộc/)).toBeInTheDocument();
       expect(screen.queryByTestId("link-to-gaps-btn")).not.toBeInTheDocument();
+      expect(await screen.findByTestId("ai-gap-panel")).toBeInTheDocument();
+    });
+
+    it("lists each open gap with its field and rule, and only WARNING gaps can be dismissed", async () => {
+      const loadId = "load-gaps";
+      currentDispatchMap[loadId] = blockedDispatchFor(loadId);
+      currentGapSummary = blockedGapSummary(loadId);
+
+      renderWithProviders(<LoadAiDispatchSection loadId={loadId} />);
+
+      const blocking = await screen.findByTestId("ai-gap-MISSING_REVENUE");
+      expect(within(blocking).getByText("Thiếu giá cước")).toBeInTheDocument();
+      expect(within(blocking).getByText("Giá cước")).toBeInTheDocument();
+      expect(within(blocking).getByText("MISSING_REVENUE")).toBeInTheDocument();
+      expect(within(blocking).queryByRole("button", { name: "Bỏ qua" })).not.toBeInTheDocument();
+      expect(within(blocking).getByRole("button", { name: /Sửa Load/ })).toBeInTheDocument();
+
+      const warning = screen.getByTestId("ai-gap-MISSING_DISTANCE");
+      expect(within(warning).getByRole("button", { name: "Bỏ qua" })).toBeInTheDocument();
+
+      expect(screen.queryByTestId("ai-gap-MISSING_DISPATCHER")).not.toBeInTheDocument();
+      expect(screen.getAllByText(/khoảng 30 giây/).length).toBeGreaterThan(0);
+    });
+
+    it("re-checks gaps on demand", async () => {
+      const loadId = "load-gaps-check";
+      currentDispatchMap[loadId] = blockedDispatchFor(loadId);
+      currentGapSummary = blockedGapSummary(loadId);
+
+      renderWithProviders(<LoadAiDispatchSection loadId={loadId} />);
+
+      fireEvent.click(await screen.findByTestId("ai-gap-check-btn"));
+      await waitFor(() => expect(gapCalls.check).toBe(1));
+      expect(await screen.findByText(/Đã kiểm tra lại/)).toBeInTheDocument();
+    });
+
+    it("shows the backend sentence and next steps when an answer hits 409 GAP_STILL_VIOLATED", async () => {
+      const loadId = "load-gaps-409";
+      currentDispatchMap[loadId] = blockedDispatchFor(loadId);
+      currentGapSummary = blockedGapSummary(loadId);
+      simulateGapStillViolated = true;
+
+      renderWithProviders(<LoadAiDispatchSection loadId={loadId} />);
+
+      const blocking = await screen.findByTestId("ai-gap-MISSING_REVENUE");
+      fireEvent.click(within(blocking).getByRole("button", { name: "Trả lời" }));
+      const dialog = await screen.findByRole("dialog");
+      fireEvent.click(within(dialog).getByRole("button", { name: "Trả lời" }));
+
+      const alert = await screen.findByTestId("ai-gap-still-violated");
+      expect(gapCalls.answer).toEqual(["gap-revenue"]);
+      expect(within(alert).getByText(/vẫn vi phạm luật MISSING_REVENUE/)).toBeInTheDocument();
+      expect(within(alert).getByText(/Gap BLOCKING không thể bỏ qua/)).toBeInTheDocument();
+      expect(within(alert).getByRole("button", { name: /Sửa Load/ })).toBeInTheDocument();
+    });
+
+    it("dismisses a WARNING gap with a reason", async () => {
+      const loadId = "load-gaps-dismiss";
+      currentDispatchMap[loadId] = blockedDispatchFor(loadId);
+      currentGapSummary = blockedGapSummary(loadId);
+
+      renderWithProviders(<LoadAiDispatchSection loadId={loadId} />);
+
+      const warning = await screen.findByTestId("ai-gap-MISSING_DISTANCE");
+      fireEvent.click(within(warning).getByRole("button", { name: "Bỏ qua" }));
+      const dialog = await screen.findByRole("dialog");
+      fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "Tuyến nội thành, không cần" } });
+      fireEvent.click(within(dialog).getByRole("button", { name: "Bỏ qua" }));
+
+      await waitFor(() => expect(gapCalls.dismiss).toEqual(["gap-distance"]));
+    });
+
+    it.each([
+      ["GROQ_RERANKED", "ai-ranking-groq", "Groq đã xếp lại"],
+      ["LLM_UNAVAILABLE", "ai-ranking-rule-based", "Xếp theo quy tắc (không dùng LLM)"],
+    ])("shows how the latest run ranked trucks for %s", async (resultCode, testId, label) => {
+      const loadId = `load-ranking-${resultCode}`;
+      currentDispatchMap[loadId] = {
+        loadId,
+        dispatchState: "ready",
+        blockingGapCount: 0,
+        latestRunResultCode: resultCode,
+        capabilities: { canRerun: true, canApprove: true, canReject: true, canViewRuns: true },
+        suggestions: [],
+      };
+
+      renderWithProviders(<LoadAiDispatchSection loadId={loadId} />);
+
+      expect(await screen.findByTestId(testId)).toHaveTextContent(label);
     });
 
     it("shows the durable evidence-unavailable summary after loading status", async () => {

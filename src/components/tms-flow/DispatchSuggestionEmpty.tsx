@@ -4,6 +4,7 @@ import { Alert, Button, Spin } from "antd";
 import { useState } from "react";
 
 import { tmsKeys } from "@/api/tms-flow/tmsFlow.api";
+import { LoadAiGapPanel } from "@/components/ai/LoadAiGapPanel";
 import { useLoadAiDispatch } from "@/hooks/ai/useLoadAiDispatch";
 import { describeTmsError } from "@/utils/tms-flow/presentation";
 
@@ -41,7 +42,10 @@ export function DispatchSuggestionEmpty({ loadId }: { loadId: string }) {
     <div className="tms-stack">
       <p className="tms-empty">Lô hàng này chưa có gợi ý chọn xe đang chờ duyệt.</p>
       {dispatch.dispatchState === "blocked_by_gap" ? (
-        <Alert message="Lô hàng còn thiếu dữ liệu bắt buộc để tạo gợi ý." showIcon type="warning" />
+        <>
+          <Alert message="Lô hàng còn thiếu dữ liệu bắt buộc để tạo gợi ý." showIcon type="warning" />
+          <LoadAiGapPanel compact loadId={loadId} />
+        </>
       ) : null}
       {dispatch.dispatchState === "assigned" ? (
         <Alert message="Lô hàng đã được gán xe." showIcon type="info" />
