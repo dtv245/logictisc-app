@@ -101,6 +101,8 @@ export interface MonthlyTrendPoint {
   marginPercent: number | null;
   currency: string;
   isAvailable: boolean;
+  /** Whether the API returned a summary for this month. */
+  hasData?: boolean;
   reason?: string;
 }
 

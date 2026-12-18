@@ -55,18 +55,19 @@ const renderShell = () => render(
   </MemoryRouter>,
 );
 
-describe("Shell với sidebar chứa thông báo và tài khoản", () => {
-  it.each([320, 375, 414, 768, 1024, 1440])("giữ menu, thông báo và tài khoản ở sidebar tại %ipx", async (width) => {
+describe("Shell với thông báo ở header và tài khoản trong sidebar", () => {
+  it.each([320, 375, 414, 768, 1024, 1440])("giữ menu, thông báo và tài khoản tại %ipx", async (width) => {
     setViewport(width);
     const { container } = renderShell();
     const sider = container.querySelector(".app-sider") as HTMLElement;
     expect(container.querySelector(".app-shell")).toBeInTheDocument();
-    expect(container.querySelector(".ant-layout-header")).not.toBeInTheDocument();
+    expect(container.querySelector(".app-header")).toBeInTheDocument();
     expect(container.querySelector("#main-content")).toHaveAttribute("role", "main");
     expect(sider.querySelector(".app-sider__content--compact")).toBeInTheDocument();
     expect(within(sider).getByRole("navigation", { name: "Thanh điều hướng" })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Thông báo" })).toHaveLength(1);
-    expect(within(sider).getByRole("button", { name: "Thông báo" })).toBeInTheDocument();
+    expect(within(container.querySelector(".app-header") as HTMLElement).getByRole("button", { name: "Thông báo" })).toBeInTheDocument();
+    expect(within(sider).queryByRole("button", { name: "Thông báo" })).not.toBeInTheDocument();
     expect(await within(sider).findByLabelText("Tổng quan")).toBeInTheDocument();
     expect(within(sider).getByLabelText("Điều phối")).toBeInTheDocument();
     expect(within(sider).getByLabelText("Duyệt AI")).toBeInTheDocument();

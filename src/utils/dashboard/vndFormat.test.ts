@@ -8,7 +8,7 @@ describe("vndFormat", () => {
   });
 
   it("formats chart axis ticks", () => {
-    expect(formatVndAxis(10_217_600_000)).toBe("10.2B");
-    expect(formatVndAxis(401_760_000)).toBe("402M");
+    expect(formatVndAxis(10_217_600_000)).toBe("10218 tr đ");
+    expect(formatVndAxis(401_760_000)).toBe("402 tr đ");
   });
 });

@@ -12,21 +12,22 @@ import type {
 import { buildMonthlyTrendPoint } from "@/utils/monthlyTrend";
 
 interface UseMonthlyFinancialTrendOptions {
-  /** End of the selected window; the trend covers its month and the 5 before. */
+  /** Inclusive date window used to select monthly summaries. */
+  from?: string;
   to: string;
   currency: SupportedCurrency;
   enabled: boolean;
 }
 
 /** Six monthly financial summaries fetched in parallel, as chart points. */
-export function useMonthlyFinancialTrend({ to, currency, enabled }: UseMonthlyFinancialTrendOptions) {
+export function useMonthlyFinancialTrend({ from, to, currency, enabled }: UseMonthlyFinancialTrendOptions) {
   const dataProvider = useDataProvider();
 
   const last6Months = useMemo(() => {
     const target = dayjs(to);
+    const first = dayjs(from ?? dayjs(to).subtract(5, "month").format("YYYY-MM-DD")).startOf("month");
     const months = [];
-    for (let i = 5; i >= 0; i--) {
-      const m = target.subtract(i, "month");
+    for (let m = first; !m.isAfter(target, "month"); m = m.add(1, "month")) {
       months.push({
         year: m.year(),
         month: m.month() + 1,
@@ -35,7 +36,7 @@ export function useMonthlyFinancialTrend({ to, currency, enabled }: UseMonthlyFi
       });
     }
     return months;
-  }, [to]);
+  }, [from, to]);
 
   const queries = useQueries({
     queries: last6Months.map((m) => ({

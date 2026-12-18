@@ -73,6 +73,8 @@
     }
   }
 
+  &__period-note { color: #64748b; font-size: 11px; }
+
   // 4 Top Metric Cards
   &__kpis {
     display: grid;
@@ -166,6 +168,8 @@
       }
     }
   }
+
+  .ops-econ-kpi-card--loads .ops-econ-kpi-card__footer { flex-wrap: wrap; justify-content: flex-start; gap: 4px 10px; }
 
   // Middle Section: Charts + Side Summary
   &__charts-grid {
@@ -601,6 +605,12 @@
   color: #047857;
   font-weight: 600;
 }
+
+.ops-corridors-period-note { margin: -8px 0 10px; color: #64748b; font-size: 11px; }
+.ops-corridor-item__margin--unknown { color: #64748b; font-weight: 500; cursor: help; }
+.ops-econ-kpi-card__help { display: inline-flex; margin-left: 5px; color: #64748b; vertical-align: -2px; cursor: help; }
+.ops-chart-data-availability { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 18px 12px; color: #94a3b8; font-size: 12px; }
+.ops-economic-section__controls .ant-select { min-width: 112px; }
 
 .ops-drivers-table__rank {
   width: 60px;

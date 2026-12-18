@@ -1,7 +1,6 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Input, Modal, Space, Tooltip } from "antd";
 import {
-  Bell,
   HelpCircle,
   Plus,
   Printer,
@@ -163,15 +162,6 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = memo(({
               onClick={() => {
                 window.print();
               }}
-            />
-          </Tooltip>
-
-          <Tooltip title={t("dashboard.opsView.notifications")}>
-            <Button
-              aria-label={t("dashboard.opsView.notifications")}
-              className="ops-icon-btn"
-              icon={<Bell size={16} />}
-              onClick={() => navigate(routes.resources.notifications.list)}
             />
           </Tooltip>
 
