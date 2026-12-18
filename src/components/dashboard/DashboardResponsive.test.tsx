@@ -91,6 +91,33 @@ vi.mock("@/hooks/dashboard/useDashboardData", () => ({
   useDashboardData: () => dashboardDataState,
 }));
 
+vi.mock("@/hooks/dashboard/useEconomicOverview", () => {
+  const block = { isLoading: false, error: null, isForbidden: false };
+  return {
+    useEconomicOverview: () => ({
+      period: { from: "2026-07-01", to: "2026-12-18" },
+      series: [],
+      summary: {
+        totalRevenue: 0,
+        totalCost: null,
+        netProfit: null,
+        marginPercent: null,
+        growthRate: null,
+        otdPercent: null,
+        onTimeLoads: 0,
+        eligibleLoads: 0,
+      },
+      corridors: [],
+      drivers: [],
+      driversAreSample: false,
+      financial: block,
+      otd: block,
+      lanes: block,
+      ranking: block,
+    }),
+  };
+});
+
 vi.mock("@/hooks/tms-flow/useTmsQueries", () => ({
   useTmsLoads: () => tmsLoadsState,
   useTmsTrucks: () => ({ data: { items: [] }, isLoading: false, isError: false }),

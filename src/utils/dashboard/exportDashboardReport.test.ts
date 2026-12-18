@@ -7,10 +7,8 @@ import {
   exportDriversLeaderboardCsv,
   exportCorridorsCsv,
   triggerDashboardPrint,
-  type PeriodExportData,
-  type DriverRankExportData,
-  type CorridorExportData,
 } from "@/utils/dashboard/exportDashboardReport";
+import type { CorridorRow, DriverRow, EconomicPeriodRow } from "@/utils/dashboard/economicOverview";
 
 describe("exportDashboardReport utils", () => {
   let createdElements: HTMLAnchorElement[] = [];
@@ -93,52 +91,47 @@ describe("exportDashboardReport utils", () => {
   });
 
   describe("exportEconomicOverviewCsv", () => {
-    it("exports economic series in VND with summary", () => {
-      const sampleData: PeriodExportData[] = [
-        {
-          label: "Tuần 1",
-          revenue: 10000,
-          operatingCost: 7000,
-          netProfit: 3000,
-          tripsCount: 15,
-          inTransitCount: 3,
-          otdPercent: 98.5,
-          growthRate: 12.4,
-        },
+    it("exports economic series in VND with summary, leaving unknown values blank", async () => {
+      const sampleData: EconomicPeriodRow[] = [
+        { label: "11/2026", revenue: 10000, operatingCost: 7000, netProfit: 3000, otdPercent: 98.5, onTimeLoads: 197, eligibleLoads: 200, growthRate: 12.4 },
+        { label: "12/2026", revenue: 5000, operatingCost: null, netProfit: null, otdPercent: null, onTimeLoads: 0, eligibleLoads: 0, growthRate: -50 },
       ];
 
-      exportEconomicOverviewCsv(sampleData, "Thang_Nay", {
-        totalRevenue: 10000,
-        netProfit: 3000,
-        totalLoads: 15,
-        deliveredLoads: 12,
-        inTransitLoads: 3,
-        averageOtd: 98.5,
-        profitMargin: "30.0",
-        growthRate: 12.4,
+      exportEconomicOverviewCsv(sampleData, "6_Thang", {
+        totalRevenue: 15000,
+        totalCost: null,
+        netProfit: null,
+        marginPercent: null,
+        growthRate: -50,
+        otdPercent: 98.5,
+        onTimeLoads: 197,
+        eligibleLoads: 200,
       });
 
       expect(clickedElements.length).toBe(1);
       const filename = clickedElements[0].getAttribute("download");
-      expect(filename).toContain("Bao_Cao_Kinh_Te_Doanh_Thu_TMS");
+      expect(filename).toContain("Bao_Cao_Kinh_Te_Doanh_Thu_TMS_6_Thang");
       expect(filename).toContain(".csv");
+      const csv = await (createObjectURLMock.mock.calls[0]?.[0] as Blob).text();
+      expect(csv).toContain("12/2026,5000,,,0,0,,-50%");
+      expect(csv).toContain("TỔNG CỘNG,15000,,,197,200,98.5%,-50%");
     });
   });
 
   describe("exportDriversLeaderboardCsv", () => {
     it("exports driver leaderboard correctly", () => {
-      const sampleDrivers: DriverRankExportData[] = [
+      const sampleDrivers: DriverRow[] = [
         {
           id: "drv-1",
           rank: 1,
           name: "Nguyễn Văn Thành",
-          vehiclePlate: "29C-882.14",
-          vehicleType: "Xe tải 15T",
-          completedTrips: "24 chuyến",
+          initials: "NT",
+          completedLoads: 24,
+          loadsPercent: 100,
           revenue: 15000,
-          otdRate: "99.2%",
-          rating: 4.98,
-          statusText: "Đang chạy",
+          onTimePercent: 99.2,
+          score: 91.5,
+          exceptionsCount: 0,
         },
       ];
 
@@ -150,14 +143,8 @@ describe("exportDashboardReport utils", () => {
 
   describe("exportCorridorsCsv", () => {
     it("exports key corridors correctly", () => {
-      const sampleCorridors: CorridorExportData[] = [
-        {
-          name: "TP.HCM ⇄ Bình Dương",
-          trips: "98 chuyến",
-          revenue: 128500,
-          otd: "99.2%",
-          share: 0.98,
-        },
+      const sampleCorridors: CorridorRow[] = [
+        { name: "TP.HCM ⇄ Bình Dương", loadCount: 98, revenue: 128500, marginPercent: 21.4, share: 0.98 },
       ];
 
       exportCorridorsCsv(sampleCorridors);
@@ -166,7 +153,7 @@ describe("exportDashboardReport utils", () => {
     });
 
     it("writes VND amounts unchanged, with no exchange-rate conversion", async () => {
-      exportCorridorsCsv([{ name: "HN ⇄ HP", trips: "64 chuyến", revenue: 2_787_520_000, otd: "98.4%", share: 0.81 }]);
+      exportCorridorsCsv([{ name: "HN ⇄ HP", loadCount: 64, revenue: 2_787_520_000, marginPercent: null, share: 0.81 }]);
       const blob = createObjectURLMock.mock.calls[0]?.[0] as Blob;
       const csv = await blob.text();
       expect(csv).toContain("Doanh thu tạo ra (₫)");

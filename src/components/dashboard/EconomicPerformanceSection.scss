@@ -462,6 +462,7 @@
           font-size: 12px;
           font-weight: 700;
           color: #ffffff;
+          background: linear-gradient(135deg, #2563eb, #1d4ed8);
           box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
         }
 
@@ -557,6 +558,53 @@
   .ops-economic-section__charts-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* States and accents used by the real-data blocks (loading, no access, empty). */
+.ops-econ-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 120px;
+  padding: 16px;
+  color: #475569;
+  font-size: 13px;
+  text-align: center;
+
+  &--error {
+    color: #b91c1c;
+  }
+}
+
+.ops-btn-export.ant-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-color: #cbd5e1;
+  font-weight: 600;
+  color: #1e293b;
+  background: #f8fafc;
+}
+
+.ops-econ-kpi-card__accent {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.ops-corridor-item__revenue {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.ops-corridor-item__margin {
+  color: #047857;
+  font-weight: 600;
+}
+
+.ops-drivers-table__rank {
+  width: 60px;
+  text-align: center;
 }
 
 @media (max-width: 640px) {

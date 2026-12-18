@@ -1,0 +1,116 @@
+import React from "react";
+import { ArrowDownRight, ArrowUpRight, CheckCircle2, DollarSign, TrendingUp, Truck } from "lucide-react";
+
+import type { EconomicBlockState } from "@/hooks/dashboard/useEconomicOverview";
+import type { EconomicSummary } from "@/utils/dashboard/economicOverview";
+import { formatVndShort } from "@/utils/dashboard/vndFormat";
+
+export interface LiveLoadCounts {
+  total: number | null;
+  delivered: number | null;
+  inTransit: number | null;
+}
+
+interface EconomicKpiCardsProps {
+  summary: EconomicSummary;
+  financial: EconomicBlockState;
+  otd: EconomicBlockState;
+  loads: LiveLoadCounts;
+}
+
+const NOT_AVAILABLE = "—";
+
+const blockText = (state: EconomicBlockState): string | null => {
+  if (state.isLoading) return "Đang tải…";
+  if (state.isForbidden) return "Không có quyền xem";
+  if (state.error) return "Không tải được";
+  return null;
+};
+
+const GrowthBadge: React.FC<{ value: number | null }> = ({ value }) => {
+  if (value === null) {
+    return <span className="ops-econ-kpi-card__badge ops-econ-kpi-card__badge--neutral">Chưa có kỳ so sánh</span>;
+  }
+  const up = value >= 0;
+  return (
+    <span className={`ops-econ-kpi-card__badge ops-econ-kpi-card__badge--${up ? "up" : "neutral"}`}>
+      {up ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />} {up ? "+" : ""}
+      {value}%
+    </span>
+  );
+};
+
+export const EconomicKpiCards: React.FC<EconomicKpiCardsProps> = ({ summary, financial, otd, loads }) => {
+  const financialStatus = blockText(financial);
+  const otdStatus = blockText(otd);
+
+  return (
+    <div className="ops-economic-section__kpis">
+      <div className="ops-econ-kpi-card">
+        <div className="ops-econ-kpi-card__top">
+          <span className="ops-econ-kpi-card__label">Tổng Doanh thu (6 tháng)</span>
+          <div className="ops-econ-kpi-card__icon ops-econ-kpi-card__icon--revenue">
+            <DollarSign size={18} />
+          </div>
+        </div>
+        <div className="ops-econ-kpi-card__value">{financialStatus ?? formatVndShort(summary.totalRevenue)}</div>
+        <div className="ops-econ-kpi-card__footer">
+          {financialStatus ? null : <GrowthBadge value={summary.growthRate} />}
+          <span>Tháng này so với tháng trước</span>
+        </div>
+      </div>
+
+      <div className="ops-econ-kpi-card">
+        <div className="ops-econ-kpi-card__top">
+          <span className="ops-econ-kpi-card__label">Lợi nhuận ròng (Net Profit)</span>
+          <div className="ops-econ-kpi-card__icon ops-econ-kpi-card__icon--profit">
+            <TrendingUp size={18} />
+          </div>
+        </div>
+        <div className="ops-econ-kpi-card__value">
+          {financialStatus ?? (summary.netProfit === null ? NOT_AVAILABLE : formatVndShort(summary.netProfit))}
+        </div>
+        <div className="ops-econ-kpi-card__footer">
+          {summary.marginPercent === null ? (
+            <span>{financialStatus ? "" : "Chưa đủ dữ liệu chi phí vận hành"}</span>
+          ) : (
+            <span className="ops-econ-kpi-card__badge ops-econ-kpi-card__badge--up">Biên {summary.marginPercent}%</span>
+          )}
+        </div>
+      </div>
+
+      <div className="ops-econ-kpi-card">
+        <div className="ops-econ-kpi-card__top">
+          <span className="ops-econ-kpi-card__label">Tổng Lô hàng</span>
+          <div className="ops-econ-kpi-card__icon ops-econ-kpi-card__icon--trips">
+            <Truck size={18} />
+          </div>
+        </div>
+        <div className="ops-econ-kpi-card__value">{loads.total ?? NOT_AVAILABLE} lô</div>
+        <div className="ops-econ-kpi-card__footer">
+          <span className="ops-econ-kpi-card__badge ops-econ-kpi-card__badge--neutral">
+            {loads.delivered ?? NOT_AVAILABLE} đã giao
+          </span>
+          <span className="ops-econ-kpi-card__accent">{loads.inTransit ?? NOT_AVAILABLE} đang vận chuyển</span>
+        </div>
+      </div>
+
+      <div className="ops-econ-kpi-card">
+        <div className="ops-econ-kpi-card__top">
+          <span className="ops-econ-kpi-card__label">Giao đúng hạn (OTD)</span>
+          <div className="ops-econ-kpi-card__icon ops-econ-kpi-card__icon--otd">
+            <CheckCircle2 size={18} />
+          </div>
+        </div>
+        <div className="ops-econ-kpi-card__value">
+          {otdStatus ?? (summary.otdPercent === null ? NOT_AVAILABLE : `${summary.otdPercent}% OTD`)}
+        </div>
+        <div className="ops-econ-kpi-card__footer">
+          <span>
+            {otdStatus ? "" : `${summary.onTimeLoads}/${summary.eligibleLoads} lô đúng hạn`}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};
