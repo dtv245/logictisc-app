@@ -20,6 +20,7 @@ import type {
   VehiclePosition,
 } from "@/components/map/vehicleLayer.types";
 import { logger } from "@/lib/logger";
+import { env } from "@/config/env";
 
 const VEHICLE_SOURCE_ID = "vehicles";
 const CLUSTER_LAYER_ID = "vehicle-clusters";
@@ -256,7 +257,7 @@ function isMapboxStandard(map: MapboxMap): boolean {
 }
 
 async function enable3dLayer(map: MapboxMap, signal: AbortSignal) {
-  if (import.meta.env.VITE_VEHICLE_3D !== "true") return;
+  if (!env.vehicle3d) return;
 
   try {
     if (signal.aborted || !isMapStyleReady(map) || !map.getSource(VEHICLE_SOURCE_ID)) return;

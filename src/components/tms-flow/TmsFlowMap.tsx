@@ -23,6 +23,7 @@ import {
   validateMapboxPublicToken,
 } from "@/utils/tms-flow/mapbox";
 import { logger } from "@/lib/logger";
+import { env } from "@/config/env";
 
 const LazyMapboxDispatchMapCanvas = React.lazy(
   () => import("@/components/tms-flow/MapboxDispatchMapCanvas"),
@@ -106,7 +107,7 @@ export function TmsFlowMap({
   const rawEnvToken =
     mapboxToken !== undefined
       ? mapboxToken
-      : (import.meta.env.VITE_MAPBOX_ACCESS_TOKEN as string | undefined);
+      : env.mapboxAccessToken;
 
   const tokenValidation = useMemo(
     () => validateMapboxPublicToken(rawEnvToken),

@@ -10,11 +10,9 @@ import {
   type GeoCoordinate,
   type RouteEstimate,
 } from "@/utils/routeEstimate";
+import { env } from "@/config/env";
 
-const DEFAULT_OSRM_BASE_URL = "https://router.project-osrm.org/route/v1/driving";
-
-export const routingBaseUrl = (): string =>
-  import.meta.env.VITE_ROUTING_API_URL || DEFAULT_OSRM_BASE_URL;
+export const routingBaseUrl = (): string => env.routingApiUrl;
 
 export async function fetchRouteEstimate(
   origin: GeoCoordinate,

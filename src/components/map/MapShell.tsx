@@ -12,6 +12,7 @@ import { MapContext } from "@/components/map/MapContext";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "./MapShell.css";
 import { logger } from "@/lib/logger";
+import { env } from "@/config/env";
 
 const DEFAULT_MAP_CENTER: [number, number] = [106.660172, 10.762622];
 const DEFAULT_MAP_ZOOM = 4;
@@ -143,11 +144,9 @@ export function MapShell({
     }
   });
 
-  const rawToken = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN;
+  const rawToken = env.mapboxAccessToken;
   const tokenValidation = useMemo(() => validateMapboxPublicToken(rawToken), [rawToken]);
-  const styleUrl =
-    import.meta.env.VITE_MAPBOX_STYLE_URL?.trim() ||
-    import.meta.env.VITE_MAP_STYLE_URL?.trim();
+  const styleUrl = env.mapboxStyleUrl;
 
   useEffect(() => {
     translateRef.current = t;

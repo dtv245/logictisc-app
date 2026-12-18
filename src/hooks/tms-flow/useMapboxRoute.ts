@@ -16,6 +16,7 @@ import {
   validateMapboxPublicToken,
 } from "@/utils/tms-flow/mapbox";
 import { logger } from "@/lib/logger";
+import { env } from "@/config/env";
 
 const MAPBOX_ROUTE_STALE_TIME_MS = 30 * 60 * 1000;
 const METERS_PER_MILE = 1609.344;
@@ -64,7 +65,7 @@ export function useMapboxRoute(
   const rawToken =
     options?.accessToken !== undefined
       ? options.accessToken
-      : (import.meta.env.VITE_MAPBOX_ACCESS_TOKEN as string | undefined);
+      : env.mapboxAccessToken;
 
   const tokenCheck = useMemo(() => validateMapboxPublicToken(rawToken), [rawToken]);
   const cacheKey = useMemo(

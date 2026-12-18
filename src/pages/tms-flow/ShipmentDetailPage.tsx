@@ -55,6 +55,7 @@ import {
   operationalStatusMeta,
   riskMeta,
 } from "@/utils/tms-flow/presentation";
+import { env } from "@/config/env";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -74,9 +75,7 @@ export function ShipmentDetailPage() {
   const [reviewOpen, setReviewOpen] = useState(false);
 
   const load = loadQuery.data;
-  const hasMapboxToken = validateMapboxPublicToken(
-    import.meta.env.VITE_MAPBOX_ACCESS_TOKEN as string | undefined,
-  ).valid;
+  const hasMapboxToken = validateMapboxPublicToken(env.mapboxAccessToken).valid;
   const originCoord =
     load?.originLatitude != null && load.originLongitude != null
       ? { latitude: load.originLatitude, longitude: load.originLongitude }
