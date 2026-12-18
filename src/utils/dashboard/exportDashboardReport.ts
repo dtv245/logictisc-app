@@ -1,47 +1,11 @@
 import dayjs from "dayjs";
 
-export interface PeriodExportData {
-  label: string;
-  revenue: number;
-  operatingCost: number;
-  netProfit: number;
-  tripsCount: number;
-  inTransitCount?: number;
-  otdPercent: number;
-  growthRate: number;
-}
-
-export interface DriverRankExportData {
-  id: string;
-  rank: number;
-  name: string;
-  vehiclePlate: string;
-  vehicleType: string;
-  completedTrips: string;
-  revenue: number;
-  otdRate: string;
-  rating: number;
-  statusText: string;
-}
-
-export interface CorridorExportData {
-  name: string;
-  trips: string;
-  revenue: number;
-  otd: string;
-  share: number;
-}
-
-export interface SummaryKpiExportData {
-  totalRevenue: number;
-  netProfit: number;
-  totalLoads: number;
-  deliveredLoads: number;
-  inTransitLoads: number;
-  averageOtd: number;
-  profitMargin: string;
-  growthRate: number;
-}
+import type {
+  CorridorRow,
+  DriverRow,
+  EconomicPeriodRow,
+  EconomicSummary,
+} from "@/utils/dashboard/economicOverview";
 
 /**
  * Escapes a single CSV cell value according to RFC 4180.
@@ -91,101 +55,87 @@ export function getReportTimestamp(): string {
   return dayjs().format("YYYYMMDD_HHmm");
 }
 
+const percentCell = (value: number | null) => (value === null ? "" : `${value}%`);
+const moneyCell = (value: number | null) => (value === null ? "" : Math.round(value));
+
 /**
- * Export Economic & Revenue Growth Series to Excel/CSV.
- * Money amounts are VND and are written unchanged.
+ * Export the monthly revenue, cost and on-time series to Excel/CSV.
+ * Money amounts are VND and are written unchanged; a value the backend did not
+ * provide is left blank, never written as 0.
  */
 export function exportEconomicOverviewCsv(
-  series: PeriodExportData[],
-  timeRangeLabel: string,
-  summary?: SummaryKpiExportData,
+  series: EconomicPeriodRow[],
+  periodLabel: string,
+  summary?: EconomicSummary,
 ): void {
   const timestamp = getReportTimestamp();
 
   const headers = [
     "Kỳ / Thời gian",
-    `Doanh thu (₫)`,
-    `Chi phí vận hành (₫)`,
-    `Lợi nhuận ròng (₫)`,
-    "Biên lợi nhuận (%)",
-    "Số chuyến hoàn thành",
-    "Xe đang vận hành",
+    "Doanh thu (₫)",
+    "Chi phí vận hành (₫)",
+    "Lợi nhuận ròng (₫)",
+    "Lô hàng đúng hạn",
+    "Lô hàng đến hạn",
     "Tỷ lệ đúng giờ OTD (%)",
-    "Tốc độ tăng trưởng (%)",
+    "Tăng trưởng doanh thu (%)",
   ];
 
-  const rows = series.map((item) => {
-    const rev = Math.round(item.revenue);
-    const cost = Math.round(item.operatingCost);
-    const profit = Math.round(item.netProfit);
-    const margin = rev > 0 ? ((profit / rev) * 100).toFixed(1) : "0.0";
-    return [
-      item.label,
-      rev,
-      cost,
-      profit,
-      `${margin}%`,
-      item.tripsCount,
-      item.inTransitCount ?? 0,
-      `${item.otdPercent}%`,
-      `${item.growthRate > 0 ? "+" : ""}${item.growthRate}%`,
-    ];
-  });
+  const rows = series.map((item) => [
+    item.label,
+    moneyCell(item.revenue),
+    moneyCell(item.operatingCost),
+    moneyCell(item.netProfit),
+    item.onTimeLoads,
+    item.eligibleLoads,
+    percentCell(item.otdPercent),
+    percentCell(item.growthRate),
+  ]);
 
-  // Append summary row if available
   if (summary) {
-    const sumRev = Math.round(summary.totalRevenue);
-    const sumProfit = Math.round(summary.netProfit);
     rows.push([
-      "TỔNG CỘNG / TRUNG BÌNH KỲ",
-      sumRev,
-      Math.round((summary.totalRevenue - summary.netProfit)),
-      sumProfit,
-      `${summary.profitMargin}%`,
-      summary.totalLoads,
-      summary.inTransitLoads,
-      `${summary.averageOtd}%`,
-      `+${summary.growthRate}%`,
+      "TỔNG CỘNG",
+      moneyCell(summary.totalRevenue),
+      moneyCell(summary.totalCost),
+      moneyCell(summary.netProfit),
+      summary.onTimeLoads,
+      summary.eligibleLoads,
+      percentCell(summary.otdPercent),
+      percentCell(summary.growthRate),
     ]);
   }
 
   const csv = buildCsvContent(headers, rows);
-  const safeRange = timeRangeLabel.replace(/[^a-zA-Z0-9]/g, "_");
+  const safeRange = periodLabel.replace(/[^a-zA-Z0-9]/g, "_");
   downloadCsvFile(`Bao_Cao_Kinh_Te_Doanh_Thu_TMS_${safeRange}_${timestamp}.csv`, csv);
 }
 
 /**
- * Export Driver Ranking & Performance Leaderboard to Excel/CSV
+ * Export the driver ranking (`/reports/drivers/ranking`) to Excel/CSV.
  */
-export function exportDriversLeaderboardCsv(
-  drivers: DriverRankExportData[],
-): void {
+export function exportDriversLeaderboardCsv(drivers: DriverRow[]): void {
   const timestamp = getReportTimestamp();
 
   const headers = [
     "Thứ hạng",
     "Mã tài xế",
     "Họ và tên tài xế",
-    "Biển số xe",
-    "Dòng phương tiện",
-    "Số chuyến hoàn thành",
-    `Doanh thu đóng góp (₫)`,
-    "Tỷ lệ đúng giờ (OTD)",
-    "Điểm đánh giá SLA (trên 5.0)",
-    "Trạng thái vận hành",
+    "Lô hàng hoàn thành",
+    "Doanh thu đóng góp (₫)",
+    "Tỷ lệ đúng giờ (%)",
+    "Điểm xếp hạng (0-100)",
+    "Số sự cố",
   ];
 
   const rows = drivers.map((d) => [
     d.rank,
     d.id,
     d.name,
-    d.vehiclePlate,
-    d.vehicleType,
-    d.completedTrips,
+    d.completedLoads,
     Math.round(d.revenue),
-    d.otdRate,
-    d.rating,
-    d.statusText,
+    `${d.onTimePercent}%`,
+    d.score,
+    d.exceptionsCount,
   ]);
 
   const csv = buildCsvContent(headers, rows);
@@ -193,26 +143,24 @@ export function exportDriversLeaderboardCsv(
 }
 
 /**
- * Export Key Corridors to Excel/CSV
+ * Export the top corridors (`/reports/profitability/by-lane`) to Excel/CSV.
  */
-export function exportCorridorsCsv(
-  corridors: CorridorExportData[],
-): void {
+export function exportCorridorsCsv(corridors: CorridorRow[]): void {
   const timestamp = getReportTimestamp();
 
   const headers = [
-    "Tuyến vận chuyển trọng điểm",
-    "Sản lượng chuyến",
-    `Doanh thu tạo ra (₫)`,
-    "Tỷ lệ đúng giờ (OTD)",
-    "Tỷ trọng sản lượng tuyến (%)",
+    "Tuyến vận chuyển",
+    "Số lô hàng",
+    "Doanh thu tạo ra (₫)",
+    "Biên lợi nhuận (%)",
+    "Tỷ trọng so với tuyến dẫn đầu (%)",
   ];
 
   const rows = corridors.map((c) => [
     c.name,
-    c.trips,
+    c.loadCount,
     Math.round(c.revenue),
-    c.otd,
+    percentCell(c.marginPercent),
     `${(c.share * 100).toFixed(0)}%`,
   ]);
 

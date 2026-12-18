@@ -175,6 +175,16 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
     [loads.data],
   );
 
+  // Live counts for the economic overview; unknown stays null, never a sample number.
+  const economicLoadCounts = useMemo(
+    () => ({
+      total: loads.data?.collection.totalItems ?? null,
+      delivered: loads.data ? loads.data.shipments.filter((shipment) => shipment.status === "delivered").length : null,
+      inTransit: loadSummary?.inTransit ?? null,
+    }),
+    [loads.data, loadSummary],
+  );
+
   // KPI chỉ dùng field có trong response hiện tại; thiếu field không được thay bằng số mẫu.
   const kpiItems: KpiItemProps[] = useMemo(() => {
     const otdValue = typeof otd.data?.otdPercentage === "number" && Number.isFinite(otd.data.otdPercentage)
@@ -273,11 +283,7 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
 
       {/* 3. Economic & Performance Overview: Revenue, Trips, Top Drivers */}
       <div className="ops-grid-area-economic">
-        <EconomicPerformanceSection
-          totalLoadsCount={loads.data?.collection?.totalItems ?? 245}
-          deliveredCount={loads.data?.shipments ? loads.data.shipments.filter((s) => s.status === "delivered").length : 192}
-          inTransitCount={loadSummary?.inTransit ?? onRoadCount ?? 16}
-        />
+        <EconomicPerformanceSection loads={economicLoadCounts} />
       </div>
 
       {/* 4. Action: highlight the load that should be handled first. */}
