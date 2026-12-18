@@ -109,7 +109,8 @@ export function toCorridorRows(
   currency: string,
   limit = 6,
 ): CorridorRow[] {
-  const top = (lanes ?? [])
+  // The response is untrusted JSON: anything but an array means "no lanes".
+  const top = (Array.isArray(lanes) ? lanes : [])
     .filter((lane) => (lane.currency ?? currency).toUpperCase() === currency.toUpperCase())
     .filter((lane) => (lane.loadCount ?? 0) > 0)
     .sort((a, b) => (b.totalRevenue ?? 0) - (a.totalRevenue ?? 0))
@@ -133,7 +134,7 @@ export function driverInitials(name: string): string {
 }
 
 export function toDriverRows(report: DriverRankingReport | undefined): DriverRow[] {
-  const drivers = report?.drivers ?? [];
+  const drivers = Array.isArray(report?.drivers) ? report.drivers : [];
   const maxLoads = Math.max(0, ...drivers.map((driver) => driver.completedLoads));
   return drivers.map((driver) => ({
     id: driver.driverId,

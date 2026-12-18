@@ -63,6 +63,8 @@ describe("economicOverview", () => {
     expect(rows.map((row) => row.name)).toEqual(["Hà Nội ⇄ Hải Phòng", "HCM ⇄ Đồng Nai"]);
     expect(rows[0]).toMatchObject({ loadCount: 8, revenue: 200, marginPercent: null, share: 1 });
     expect(rows[1]).toMatchObject({ marginPercent: 12.3, share: 0.25 });
+    // A malformed body (e.g. a paged wrapper) must not crash the dashboard.
+    expect(toCorridorRows({ items: [] } as never, "VND")).toEqual([]);
   });
 
   it("maps the driver ranking report and derives initials from the name", () => {
@@ -83,6 +85,7 @@ describe("economicOverview", () => {
       { id: "d2", rank: 2, name: "Bình", initials: "B", completedLoads: 4, loadsPercent: 40, revenue: 500, onTimePercent: 100, score: 80, exceptionsCount: 0 },
     ]);
     expect(toDriverRows(undefined)).toEqual([]);
+    expect(toDriverRows({ ...report, drivers: {} as never })).toEqual([]);
     expect(driverInitials("   ")).toBe("?");
   });
 });
