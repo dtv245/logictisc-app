@@ -1,7 +1,9 @@
 import React from "react";
-import { ArrowDownRight, ArrowUpRight, CheckCircle2, DollarSign, TrendingUp, Truck } from "lucide-react";
+import { Tooltip } from "antd";
+import { ArrowDownRight, ArrowUpRight, CheckCircle2, CircleHelp, DollarSign, TrendingUp, Truck } from "lucide-react";
 
 import type { EconomicBlockState } from "@/hooks/dashboard/useEconomicOverview";
+import type { EconomicPeriodPreset } from "@/hooks/dashboard/useEconomicOverview";
 import type { EconomicSummary } from "@/utils/dashboard/economicOverview";
 import { formatVndShort } from "@/utils/dashboard/vndFormat";
 
@@ -9,6 +11,7 @@ export interface LiveLoadCounts {
   total: number | null;
   delivered: number | null;
   inTransit: number | null;
+  other: number | null;
 }
 
 interface EconomicKpiCardsProps {
@@ -16,6 +19,7 @@ interface EconomicKpiCardsProps {
   financial: EconomicBlockState;
   otd: EconomicBlockState;
   loads: LiveLoadCounts;
+  periodPreset: EconomicPeriodPreset;
 }
 
 const NOT_AVAILABLE = "—";
@@ -40,7 +44,7 @@ const GrowthBadge: React.FC<{ value: number | null }> = ({ value }) => {
   );
 };
 
-export const EconomicKpiCards: React.FC<EconomicKpiCardsProps> = ({ summary, financial, otd, loads }) => {
+export const EconomicKpiCards: React.FC<EconomicKpiCardsProps> = ({ summary, financial, otd, loads, periodPreset }) => {
   const financialStatus = blockText(financial);
   const otdStatus = blockText(otd);
 
@@ -48,7 +52,7 @@ export const EconomicKpiCards: React.FC<EconomicKpiCardsProps> = ({ summary, fin
     <div className="ops-economic-section__kpis">
       <div className="ops-econ-kpi-card">
         <div className="ops-econ-kpi-card__top">
-          <span className="ops-econ-kpi-card__label">Tổng Doanh thu (6 tháng)</span>
+          <span className="ops-econ-kpi-card__label">Tổng Doanh thu ({periodPreset === "30d" ? "30 ngày" : periodPreset === "3m" ? "3 tháng" : periodPreset === "ytd" ? "Năm nay" : "6 tháng"})</span>
           <div className="ops-econ-kpi-card__icon ops-econ-kpi-card__icon--revenue">
             <DollarSign size={18} />
           </div>
@@ -79,7 +83,7 @@ export const EconomicKpiCards: React.FC<EconomicKpiCardsProps> = ({ summary, fin
         </div>
       </div>
 
-      <div className="ops-econ-kpi-card">
+      <div className="ops-econ-kpi-card ops-econ-kpi-card--loads">
         <div className="ops-econ-kpi-card__top">
           <span className="ops-econ-kpi-card__label">Tổng Lô hàng</span>
           <div className="ops-econ-kpi-card__icon ops-econ-kpi-card__icon--trips">
@@ -92,12 +96,17 @@ export const EconomicKpiCards: React.FC<EconomicKpiCardsProps> = ({ summary, fin
             {loads.delivered ?? NOT_AVAILABLE} đã giao
           </span>
           <span className="ops-econ-kpi-card__accent">{loads.inTransit ?? NOT_AVAILABLE} đang vận chuyển</span>
+          <span>{loads.other ?? NOT_AVAILABLE} chờ điều phối/khác</span>
         </div>
       </div>
 
       <div className="ops-econ-kpi-card">
         <div className="ops-econ-kpi-card__top">
-          <span className="ops-econ-kpi-card__label">Giao đúng hạn (OTD)</span>
+          <span className="ops-econ-kpi-card__label">Giao đúng hạn (OTD)
+            <Tooltip title="Mẫu số gồm các lô đã hoàn thành có thiết lập SLA/ETA trong kỳ; lô không có hạn giao không được tính.">
+              <span className="ops-econ-kpi-card__help" aria-label="Giải thích mẫu số OTD" role="img"><CircleHelp size={14} /></span>
+            </Tooltip>
+          </span>
           <div className="ops-econ-kpi-card__icon ops-econ-kpi-card__icon--otd">
             <CheckCircle2 size={18} />
           </div>

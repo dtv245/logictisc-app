@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import dayjs from "dayjs";
 
 import type { DriverRankingReport, MonthlyTrendPoint } from "@/types/dashboard/dashboard.types";
 import {
@@ -49,10 +50,23 @@ describe("economicOverview", () => {
     expect(partial.otdPercent).toBeNull();
   });
 
+  it("marks the in-progress month and does not calculate a partial-month -100% growth", () => {
+    const monthKey = dayjs().format("YYYY-MM");
+    const rows = buildEconomicSeries(
+      [
+        { ...point("previous", 100, 60), monthKey: dayjs().subtract(1, "month").format("YYYY-MM") },
+        { ...point("current", 0, null), monthKey },
+      ],
+      [],
+    );
+    expect(rows[1]?.growthRate).toBeNull();
+    expect(rows[1]?.label).toContain("Đang cập nhật");
+  });
+
   it("ranks corridors by revenue in one currency and drops empty lanes", () => {
     const rows = toCorridorRows(
       [
-        { originState: "HCM", destinationState: "Đồng Nai", currency: "VND", loadCount: 4, totalRevenue: 50, averageMarginPercent: 12.34 },
+        { originState: "HCM", destinationState: "Đồng Nai", currency: "VND", loadCount: 4, totalRevenue: 50, totalCost: 0, averageMarginPercent: 12.34 },
         { originState: "Hà Nội", destinationState: "Hải Phòng", currency: "VND", loadCount: 8, totalRevenue: 200 },
         { originState: "X", destinationState: "Y", currency: "USD", loadCount: 1, totalRevenue: 999 },
         { originState: "", destinationState: "Z", currency: "VND", loadCount: 0, totalRevenue: 0 },

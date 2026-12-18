@@ -5,8 +5,10 @@
  */
 import type { DriverRankingReport, MonthlyTrendPoint } from "@/types/dashboard/dashboard.types";
 import type { LaneProfitabilityReport, OtdReport } from "@/types/handoff.generated";
+import dayjs from "dayjs";
 
 export interface EconomicPeriodRow {
+  monthKey?: string;
   label: string;
   revenue: number;
   /** Null when the backend could not reconcile the month's operating cost. */
@@ -17,6 +19,7 @@ export interface EconomicPeriodRow {
   eligibleLoads: number;
   /** Revenue change against the previous month, in percent. */
   growthRate: number | null;
+  hasData?: boolean;
 }
 
 export interface EconomicSummary {
@@ -70,14 +73,16 @@ export function buildEconomicSeries(
     const eligibleLoads = otd?.totalEligibleLoads ?? 0;
     const previous = index > 0 ? points[index - 1] : undefined;
     return {
-      label: point.label,
+      monthKey: point.monthKey,
+      label: point.monthKey === dayjs().format("YYYY-MM") ? `${point.label} (Đang cập nhật)` : point.label,
       revenue: point.revenue,
       operatingCost: point.cost,
       netProfit: point.profit,
       otdPercent: eligibleLoads > 0 && finite(otd?.otdPercentage) ? round1(otd.otdPercentage) : null,
       onTimeLoads: otd?.onTimeLoads ?? 0,
       eligibleLoads,
-      growthRate: previous ? percentChange(point.revenue, previous.revenue) : null,
+      growthRate: previous && point.monthKey !== dayjs().format("YYYY-MM") ? percentChange(point.revenue, previous.revenue) : null,
+      hasData: point.hasData,
     };
   });
 }
@@ -120,7 +125,9 @@ export function toCorridorRows(
     name: `${laneEnd(lane.originState)} ⇄ ${laneEnd(lane.destinationState)}`,
     loadCount: lane.loadCount ?? 0,
     revenue: lane.totalRevenue ?? 0,
-    marginPercent: finite(lane.averageMarginPercent) ? round1(lane.averageMarginPercent) : null,
+    marginPercent: finite(lane.totalCost) && finite(lane.averageMarginPercent)
+      ? round1(lane.averageMarginPercent)
+      : null,
     share: maxRevenue > 0 ? (lane.totalRevenue ?? 0) / maxRevenue : 0,
   }));
 }

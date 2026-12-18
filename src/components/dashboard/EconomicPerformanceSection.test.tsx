@@ -16,6 +16,7 @@ vi.mock("@/hooks/dashboard/useEconomicOverview", () => ({
 
 const baseOverview = (): Overview => ({
   period: { from: "2026-07-01", to: "2026-12-18" },
+  preset: "6m",
   series: [],
   summary: {
     totalRevenue: 0,
@@ -48,7 +49,7 @@ describe("EconomicPerformanceSection", () => {
       { id: "d1", rank: 1, name: "Trần Thị Mai", initials: "TM", completedLoads: 9, loadsPercent: 100, revenue: 200_000_000, onTimePercent: 100, score: 88.4, exceptionsCount: 0 },
     ];
 
-    render(<EconomicPerformanceSection loads={{ total: 58, delivered: 21, inTransit: 7 }} />);
+    render(<EconomicPerformanceSection loads={{ total: 58, delivered: 21, inTransit: 7, other: 30 }} />);
 
     expect(screen.getByText("Hà Nội ⇄ Hải Phòng")).toBeTruthy();
     expect(screen.getByText("12 lô hàng")).toBeTruthy();
@@ -64,7 +65,7 @@ describe("EconomicPerformanceSection", () => {
     overview.lanes = forbidden;
     overview.ranking = forbidden;
 
-    render(<EconomicPerformanceSection loads={{ total: null, delivered: null, inTransit: null }} />);
+    render(<EconomicPerformanceSection loads={{ total: null, delivered: null, inTransit: null, other: null }} />);
 
     expect(screen.getAllByText("Không có quyền xem").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Tài khoản của bạn không có quyền xem báo cáo này.")).toHaveLength(3);

@@ -96,6 +96,7 @@ vi.mock("@/hooks/dashboard/useEconomicOverview", () => {
   return {
     useEconomicOverview: () => ({
       period: { from: "2026-07-01", to: "2026-12-18" },
+      preset: "6m",
       series: [],
       summary: {
         totalRevenue: 0,
@@ -299,7 +300,8 @@ describe("Dashboard & Operations Responsive Verification", () => {
       expect(screen.getByText("Nguồn dữ liệu hiện tại chưa cung cấp thông tin chuyến để hiển thị.")).toBeInTheDocument();
       expect(screen.queryByText("LD-84920")).not.toBeInTheDocument();
       expect(screen.getByRole("region", { name: "Bản tin điều phối" })).toBeInTheDocument();
-      expect(screen.getByText("94")).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Vận hành Realtime" })).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Phân tích Kinh tế & Hiệu suất" })).toBeInTheDocument();
       expect(screen.getByText("7")).toBeInTheDocument();
       expect(screen.getByText("9")).toBeInTheDocument();
       expect(screen.getByText("8")).toBeInTheDocument();
@@ -333,7 +335,7 @@ describe("Dashboard & Operations Responsive Verification", () => {
 
       renderWithProviders(<OperationsDashboardView />);
 
-      expect(document.querySelectorAll(".ops-kpi-item--loading")).toHaveLength(5);
+      expect(document.querySelectorAll(".ops-kpi-item--loading")).toHaveLength(4);
       expect(document.querySelectorAll(".ops-kpi-item--error")).toHaveLength(0);
       expect(document.querySelectorAll(".ops-kpi-item--unavailable")).toHaveLength(1);
     });

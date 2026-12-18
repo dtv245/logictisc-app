@@ -69,7 +69,7 @@ beforeEach(() => {
   mockLiveBadges.mockReturnValue({});
 });
 
-const renderSider = (initialRoute = "/tms", collapsed = false) => {
+const renderSider = (initialRoute = "/tms", collapsed = true) => {
   return render(
     <MemoryRouter initialEntries={[initialRoute]}>
       <I18nextProvider i18n={i18n}>
@@ -194,17 +194,18 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
     expect(screen.queryByLabelText("Duyệt AI")).not.toBeInTheDocument();
   });
 
-  it("thông báo nằm trong app-sider__notifications, avatar mở menu tài khoản và không còn nút đăng xuất riêng ngoài rail", async () => {
+  it("không render thông báo trùng trong sidebar và toggle mở rộng, avatar mở menu tài khoản", async () => {
     const { container } = renderSider("/tms", true);
     expect(container.querySelector(".app-sider .app-sider__content--compact")).toBeInTheDocument();
     expect(container.querySelector(".anticon-menu-unfold")).not.toBeInTheDocument();
     expect(container.querySelector(".app-header button")).not.toBeInTheDocument();
     expect(container.querySelector(".app-header .ant-avatar")).not.toBeInTheDocument();
 
-    // Nút Thông báo nằm trong .app-sider__notifications
-    const notifBtn = screen.getByRole("button", { name: "Thông báo" });
-    expect(notifBtn).toBeInTheDocument();
-    expect(notifBtn.closest(".app-sider__notifications")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Thông báo" })).not.toBeInTheDocument();
+    const expandButton = screen.getByRole("button", { name: "Mở rộng thanh điều hướng" });
+    fireEvent.click(expandButton);
+    expect(screen.getByRole("button", { name: "Thu gọn thanh điều hướng" })).toHaveAttribute("aria-expanded", "true");
+    expect(container.querySelector(".app-sider")).toHaveStyle({ width: "224px" });
 
     // Không còn nút đăng xuất riêng ở ngoài rail (chỉ có trong dropdown avatar)
     expect(screen.queryByRole("button", { name: "Đăng xuất" })).toBeNull();

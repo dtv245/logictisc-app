@@ -19,6 +19,7 @@ export const ECONOMIC_CURRENCY = "VND";
 const TREND_MONTHS = 6;
 const TOP_LIMIT = 6;
 const STALE_MS = 5 * 60_000;
+export type EconomicPeriodPreset = "30d" | "3m" | "6m" | "ytd";
 
 export interface EconomicBlockState {
   isLoading: boolean;
@@ -46,7 +47,7 @@ const blockState = (
  * profitability by lane and the driver ranking. Financial reports are gated by
  * `reports:FINANCIAL_VIEW`, on-time delivery by `reports:OPERATIONS_VIEW`.
  */
-export function useEconomicOverview() {
+export function useEconomicOverview(preset: EconomicPeriodPreset = "6m") {
   const dataProvider = useDataProvider();
   const financialAccess = useCan({ resource: "reports", action: "FINANCIAL_VIEW" });
   const operationsAccess = useCan({ resource: "reports", action: "OPERATIONS_VIEW" });
@@ -55,18 +56,25 @@ export function useEconomicOverview() {
 
   const range = useMemo(() => {
     const today = dayjs();
-    const months = Array.from({ length: TREND_MONTHS }, (_, i) => {
-      const month = today.subtract(TREND_MONTHS - 1 - i, "month");
+    const from = preset === "30d"
+      ? today.subtract(29, "day")
+      : preset === "3m"
+        ? today.subtract(2, "month").startOf("month")
+        : preset === "ytd"
+          ? today.startOf("year")
+          : today.subtract(TREND_MONTHS - 1, "month").startOf("month");
+    const months = [];
+    for (let month = from.startOf("month"); !month.isAfter(today, "month"); month = month.add(1, "month")) {
       const end = month.endOf("month");
-      return {
-        from: month.startOf("month").format("YYYY-MM-DD"),
+      months.push({
+        from: month.isSame(from, "month") ? from.format("YYYY-MM-DD") : month.startOf("month").format("YYYY-MM-DD"),
         to: (end.isAfter(today) ? today : end).format("YYYY-MM-DD"),
-      };
-    });
-    return { from: months[0]?.from ?? today.format("YYYY-MM-DD"), to: today.format("YYYY-MM-DD"), months };
-  }, []);
+      });
+    }
+    return { from: from.format("YYYY-MM-DD"), to: today.format("YYYY-MM-DD"), months };
+  }, [preset]);
 
-  const trend = useMonthlyFinancialTrend({ to: range.to, currency: ECONOMIC_CURRENCY, enabled: canFinancial });
+  const trend = useMonthlyFinancialTrend({ from: range.from, to: range.to, currency: ECONOMIC_CURRENCY, enabled: canFinancial });
 
   const otdQueries = useQueries({
     queries: range.months.map((month) => ({
@@ -119,6 +127,7 @@ export function useEconomicOverview() {
 
   return {
     period: { from: range.from, to: range.to },
+    preset,
     series,
     summary,
     corridors,

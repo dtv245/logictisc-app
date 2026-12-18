@@ -29,6 +29,7 @@ export function buildMonthlyTrendPoint(
     marginPercent,
     currency,
     isAvailable,
+    hasData: Boolean(data),
     reason: data?.knownOperatingCostAvailabilityReason,
   };
 }

@@ -88,11 +88,19 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
 
   // Live counts for the economic overview; unknown stays null, never a sample number.
   const economicLoadCounts = useMemo(
-    () => ({
-      total: loads.data?.collection.totalItems ?? null,
-      delivered: loads.data ? loads.data.shipments.filter((shipment) => shipment.status === "delivered").length : null,
-      inTransit: loadSummary?.inTransit ?? null,
-    }),
+    () => {
+      const total = loads.data?.collection.totalItems ?? null;
+      const delivered = loads.data ? loads.data.shipments.filter((shipment) => shipment.status === "delivered").length : null;
+      const inTransit = loadSummary?.inTransit ?? null;
+      return {
+        total,
+        delivered,
+        inTransit,
+        other: total === null || delivered === null || inTransit === null
+          ? null
+          : Math.max(0, total - delivered - inTransit),
+      };
+    },
     [loads.data, loadSummary],
   );
 
