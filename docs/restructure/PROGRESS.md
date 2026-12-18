@@ -56,8 +56,8 @@ Agent cập nhật cuối mỗi phiên. Mục [DUYỆT] do người dùng đánh
 - Số test hiện tại: 1666.
 
 ## Vấn đề mở
-- Khối Hiệu quả kinh tế (EconomicPerformanceSection) toàn bộ là số liệu mẫu viết cứng (doanh thu, tuyến, bảng xếp hạng tài xế có tên người). Cần chốt: ẩn tới khi backend có API báo cáo, hay giữ và gắn nhãn "Dữ liệu minh họa".
+- Khối Hiệu quả kinh tế (EconomicPerformanceSection): chủ dự án chốt 2026-12-18 dùng API thật. Đã nối `/reports/financials/monthly` (6 tháng, VND), `/reports/operations/on-time-delivery` theo tháng, `/reports/profitability/by-lane`, `/reports/drivers/ranking`; tách component (856 → 112 dòng). DISPATCHER không có quyền báo cáo tài chính nên thấy thông báo "không có quyền". Bỏ luôn dữ liệu mẫu của bản tin AI và lịch tài xế trên dashboard (chưa có API, hiện trạng thái trống).
 - Chưa làm, cần backend: BIZ-02 (backend tính tổng hóa đơn), BIZ-05/SPLIT-04 (backend gửi `severity`/`eventType`), BIZ-04 bản cuối (`allowedActions`).
-- Chưa làm, khối lượng lớn: SPLIT-09 cho 35 file production còn trên 400 dòng (không tính locales). `EconomicPerformanceSection` (856) chờ chủ dự án chốt phần dữ liệu mẫu; `notificationTriage` (785) chờ BIZ-05. CC-01 (1007 style inline), CC-02 (i18n 261 file), CC-06 (prettier, cần sửa `package.json`), CC-08 (`noUncheckedIndexedAccess`, 178 lỗi).
+- Chưa làm, khối lượng lớn: SPLIT-09 cho 34 file production còn trên 400 dòng (không tính locales). `notificationTriage` (785) chờ BIZ-05. CC-01 (1007 style inline), CC-02 (i18n 261 file), CC-06 (prettier, cần sửa `package.json`), CC-08 (`noUncheckedIndexedAccess`, 178 lỗi).
 - CC-06 cần công cụ format (prettier chưa có trong package.json; thêm cần duyệt). CC-08 `noUncheckedIndexedAccess`: 178 lỗi nếu bật.
 - BIZ-05: phân loại thông báo bằng từ khóa sai rõ (snapshot `notificationTriage.test.ts`: "Bảo trì định kỳ" → fleet_tracking/high; "chưa được phân công xe" → operations). Cần backend gửi `severity`/`eventType`.
