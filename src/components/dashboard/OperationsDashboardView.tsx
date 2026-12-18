@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useState } from "react";
+import { Tabs } from "antd";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -9,6 +10,7 @@ import { countTmsRiskQueue, summarizeTmsLoads } from "@/utils/tms-flow/status";
 import { toNetworkVehicles } from "@/utils/tms-flow/map";
 import { describeTmsError } from "@/utils/tms-flow/presentation";
 import { DEFAULT_CURRENCY, INITIAL_DASHBOARD_FILTERS } from "@/constants/dashboard";
+import { routes } from "@/constants/routes";
 import type { DashboardFilters } from "@/types/dashboard/dashboard.types";
 import type { KpiItemProps } from "@/types/dashboard/primitives.types";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
@@ -41,6 +43,7 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("realtime");
   const filters: DashboardFilters = useMemo(
     () => {
       const today = dayjs();
@@ -57,7 +60,7 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
 
   // Fetch real queries using existing useDashboardData
   const dashboardData = useDashboardData(filters, { enableFinancials: false });
-  const { otd, exceptions, refetchAll } = dashboardData;
+  const { exceptions, refetchAll } = dashboardData;
   // Priority panel has a real load source; the other panels stay unavailable.
   const priorityShipments = usePriorityShipments();
   // Dispatch and the operations KPIs must read the same load queue so a load
@@ -95,9 +98,6 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
 
   // KPI chỉ dùng field có trong response hiện tại; thiếu field không được thay bằng số mẫu.
   const kpiItems: KpiItemProps[] = useMemo(() => {
-    const otdValue = typeof otd.data?.otdPercentage === "number" && Number.isFinite(otd.data.otdPercentage)
-      ? Math.round(otd.data.otdPercentage)
-      : null;
     const exceptionsCount = typeof exceptions.data?.totalExceptions === "number" && Number.isFinite(exceptions.data.totalExceptions)
       ? exceptions.data.totalExceptions
       : null;
@@ -121,12 +121,7 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
         value: atRisk,
         context: t("dashboard.opsView.kpi.atRiskContext"),
         state: liveState(atRisk),
-      },
-      {
-        label: t("dashboard.opsView.kpi.onTime"),
-        value: otdValue,
-        context: t("dashboard.opsView.kpi.periodContext"),
-        state: getKpiState(otd.isLoading, otd.error, otdValue),
+        href: atRisk !== null && atRisk > 0 ? routes.resources.loads.list : undefined,
       },
       {
         label: t("dashboard.opsView.kpi.deliveredToday"),
@@ -139,15 +134,17 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
         label: t("dashboard.opsView.kpi.assignableVehicles"),
         value: null,
         state: "unavailable",
+        href: routes.resources.trucks.list,
       },
       {
         label: t("dashboard.opsView.kpi.exceptions"),
         value: exceptionsCount,
         context: t("dashboard.opsView.kpi.exceptionsContext"),
         state: getKpiState(exceptions.isLoading, exceptions.error, exceptionsCount),
+        href: exceptionsCount !== null && exceptionsCount > 0 ? routes.resources.loads.list : undefined,
       },
     ];
-  }, [otd, exceptions, loadSummary, loads.isLoading, loads.error, t]);
+  }, [exceptions, loadSummary, loads.isLoading, loads.error, t]);
 
   const retryAll = useCallback(() => {
     void loads.refetch();
@@ -173,6 +170,11 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
       </div>
 
       {/* 2. Summary: current operating metrics before the actionable detail. */}
+      <Tabs activeKey={activeTab} className="ops-dashboard-tabs" onChange={setActiveTab} items={[
+        { key: "realtime", label: "Vận hành Realtime" },
+        { key: "economics", label: "Phân tích Kinh tế & Hiệu suất" },
+      ]} />
+      {activeTab === "realtime" ? <>
       <div className="ops-grid-area-kpi">
         <KpiStrip items={kpiItems} onRetry={retryAll} />
         {loads.data ? (
@@ -190,10 +192,6 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
       </div>
 
       {/* 3. Economic & Performance Overview: Revenue, Trips, Top Drivers */}
-      <div className="ops-grid-area-economic">
-        <EconomicPerformanceSection loads={economicLoadCounts} />
-      </div>
-
       {/* 4. Action: highlight the load that should be handled first. */}
       <div className="ops-grid-area-priority">
         <PriorityShipmentCard
@@ -228,6 +226,7 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
         {/* No backend endpoint returns a per-driver day schedule yet; empty state until it does. */}
         <DispatchTimeline />
       </div>
+      </> : <div className="ops-grid-area-economic"><EconomicPerformanceSection loads={economicLoadCounts} /></div>}
     </div>
   );
 };

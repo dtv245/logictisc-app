@@ -80,7 +80,9 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = memo(({
     return { greeting: g, dateFormatted: df };
   }, [i18n.language, i18n.resolvedLanguage, t]);
 
-  const userName = currentUser.data?.name || t("dashboard.opsView.greeting.nameFallback");
+  const userName = currentUser.data?.name?.trim()
+    || currentUser.data?.email?.split("@")[0]
+    || t("dashboard.opsView.greeting.nameFallback");
 
   const handleSearch = useCallback(
     (val: string) => {

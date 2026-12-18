@@ -20,7 +20,7 @@ export const KpiItem: React.FC<KpiItemProps> = ({
   const { i18n, t } = useTranslation();
   const locale = i18n.resolvedLanguage || i18n.language || "vi";
   const content = (
-    <div className={`ops-kpi-item ops-kpi-item--${state}`}>
+    <div className={`ops-kpi-item ops-kpi-item--${state}${value !== null && value > 0 && (label === t("dashboard.opsView.kpi.atRisk") || label === t("dashboard.opsView.kpi.exceptions")) ? " ops-kpi-item--alert" : ""}`}>
       <div className="ops-kpi-item__header">
         <span className="ops-kpi-item__label">{label}</span>
       </div>
@@ -57,13 +57,15 @@ export const KpiItem: React.FC<KpiItemProps> = ({
 
       {context ? (
         <div className="ops-kpi-item__context">{context}</div>
+      ) : label === t("dashboard.opsView.kpi.assignableVehicles") ? (
+        <div className="ops-kpi-item__context">{t("dashboard.opsView.kpi.unavailable")} · <Link to={href ?? "/trucks"}>Cập nhật đội xe</Link></div>
       ) : state === "unavailable" ? (
         <div className="ops-kpi-item__context">{t("dashboard.opsView.kpi.unavailable")}</div>
       ) : null}
     </div>
   );
 
-  return href ? (
+  return href && label !== t("dashboard.opsView.kpi.assignableVehicles") ? (
     <Link className="ops-kpi-item-link" to={href}>
       {content}
     </Link>
