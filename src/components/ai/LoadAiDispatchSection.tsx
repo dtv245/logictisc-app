@@ -18,12 +18,14 @@ import {
   ThunderboltOutlined,
 } from "@ant-design/icons";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { AiDispatchCandidate } from "@/api/ai/ai.types";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useLoadAiDispatch } from "@/hooks/ai/useLoadAiDispatch";
 import { AiDispatchApproveModal } from "@/components/ai/AiDispatchApproveModal";
 import { AiDispatchCandidateCard } from "@/components/ai/AiDispatchCandidateCard";
 import { AiDispatchRejectModal } from "@/components/ai/AiDispatchRejectModal";
+import { LoadAiGapPanel } from "@/components/ai/LoadAiGapPanel";
 
 const { Text, Title } = Typography;
 
@@ -32,6 +34,7 @@ export interface LoadAiDispatchSectionProps {
 }
 
 export const LoadAiDispatchSection = ({ loadId }: LoadAiDispatchSectionProps) => {
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const {
     dispatchState,
@@ -49,6 +52,7 @@ export const LoadAiDispatchSection = ({ loadId }: LoadAiDispatchSectionProps) =>
     runDispatch,
     isRunning,
     latestRunSummary,
+    latestRunResultCode,
     suggestedTruckNumber,
     approveSuggestion,
     isApproving,
@@ -192,7 +196,15 @@ export const LoadAiDispatchSection = ({ loadId }: LoadAiDispatchSectionProps) =>
             <Tag color="purple" icon={<SafetyCertificateOutlined />}>
               Chế độ: Bán tự động (Human-in-the-Loop)
             </Tag>
-            {rankingSource === "llm" ? (
+            {latestRunResultCode === "GROQ_RERANKED" ? (
+              <Tag color="blue" icon={<ThunderboltOutlined />} data-testid="ai-ranking-groq">
+                {t("aiDispatch.ranking.groqReranked")}
+              </Tag>
+            ) : latestRunResultCode === "LLM_UNAVAILABLE" ? (
+              <Tag color="geekblue" icon={<ForkOutlined />} data-testid="ai-ranking-rule-based">
+                {t("aiDispatch.ranking.ruleBased")}
+              </Tag>
+            ) : rankingSource === "llm" ? (
               <Tag color="blue" icon={<ThunderboltOutlined />}>
                 AI xếp hạng
               </Tag>
@@ -285,12 +297,15 @@ export const LoadAiDispatchSection = ({ loadId }: LoadAiDispatchSectionProps) =>
         )}
 
         {dispatchState === "blocked_by_gap" && (
-          <Alert
-            message="Chưa thể đề xuất điều phối vì Load thiếu dữ liệu bắt buộc"
-            description="Bổ sung thông tin cần thiết cho Load rồi chạy lại điều phối."
-            type="warning"
-            showIcon
-          />
+          <Space direction="vertical" style={{ width: "100%" }}>
+            <Alert
+              message="Chưa thể đề xuất điều phối vì Load thiếu dữ liệu bắt buộc"
+              description="Xử lý các gap bên dưới rồi chạy lại điều phối."
+              type="warning"
+              showIcon
+            />
+            <LoadAiGapPanel loadId={loadId} />
+          </Space>
         )}
 
         {dispatchState === "expired" && (
