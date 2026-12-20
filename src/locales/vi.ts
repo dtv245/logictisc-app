@@ -536,7 +536,80 @@ export const viMessages = {
   settings: {
     title: "Cài đặt", description: "Tùy chỉnh không gian làm việc.", language: "Ngôn ngữ", languageHelp: "Chọn ngôn ngữ hiển thị trong toàn bộ ứng dụng.", appearance: "Giao diện", appearanceHelp: "Chọn chế độ hiển thị cho thiết bị này.", darkMode: "Chế độ tối", ai: "Cài đặt AI", aiHelp: "Nhà cung cấp và mô hình AI hiện được cấu hình cho các tính năng AI.", configureAi: "Cấu hình AI", suggestionsTitle: "Gợi ý cài đặt nên bổ sung", suggestions: "Có thể bổ sung tùy chọn thông báo, múi giờ, định dạng ngày và số, cùng tùy chọn điều phối mặc định. Với môi trường dùng chung hoặc production, thông tin xác thực nhà cung cấp nên được quản lý ở backend.",
   },
+  aiGaps: {
+    "title": "Dữ liệu Load còn thiếu (gap)",
+    "blockedHint": "AI điều phối đang bị chặn cho đến khi mọi gap BLOCKING được xử lý.",
+    "blockingCount": "{{count}} chặn điều phối",
+    "warningCount": "{{count}} cảnh báo",
+    "empty": "Không còn gap nào đang mở. Bấm \"Kiểm tra lại\" nếu bạn vừa sửa Load.",
+    "loadError": "Không tải được danh sách gap",
+    "needsHuman": "Cần người xử lý",
+    "fieldLabel": "Trường",
+    "ruleLabel": "Luật",
+    "proposedValue": "Giá trị đề xuất",
+    "autoRecheckHint": "Sau khi sửa Load, hệ thống tự kiểm tra lại sau khoảng 30 giây. Bấm \"Kiểm tra lại\" để cập nhật ngay.",
+    "checkDone": "Đã kiểm tra lại: còn {{found}} gap, {{resolved}} gap đã tự đóng.",
+    "answered": "Đã ghi nhận câu trả lời và đóng gap.",
+    "dismissed": "Đã bỏ qua gap.",
+    "severity": {
+      "BLOCKING": "Chặn điều phối",
+      "WARNING": "Cảnh báo"
+    },
+    "actions": {
+      "check": "Kiểm tra lại",
+      "answer": "Trả lời",
+      "dismiss": "Bỏ qua",
+      "editLoad": "Sửa Load"
+    },
+    "answerModal": {
+      "title": "Trả lời gap",
+      "help": "Câu trả lời chỉ đóng được gap khi Load đã thoả luật. Nếu trường còn thiếu, hãy sửa Load trước.",
+      "confirmProposed": "Áp dụng giá trị đề xuất: {{value}}",
+      "value": "Giá trị",
+      "notes": "Ghi chú"
+    },
+    "dismissModal": {
+      "title": "Bỏ qua gap",
+      "reason": "Lý do bỏ qua",
+      "reasonRequired": "Vui lòng nhập lý do bỏ qua."
+    },
+    "stillViolated": {
+      "hintBlocking": "Gap BLOCKING không thể bỏ qua. Hãy sửa trường này trong Load rồi trả lời lại hoặc bấm \"Kiểm tra lại\".",
+      "hintWarning": "Hãy sửa trường này trong Load trước, hoặc bỏ qua gap nếu cảnh báo không áp dụng."
+    },
+    "errors": {
+      "generic": "Không thể xử lý gap. Vui lòng thử lại."
+    },
+    "rules": {
+      "MISSING_ORIGIN_COORDINATES": "Thiếu toạ độ điểm lấy hàng",
+      "MISSING_DESTINATION_COORDINATES": "Thiếu toạ độ điểm giao hàng",
+      "MISSING_ORIGIN_ADDRESS": "Thiếu địa chỉ điểm lấy hàng",
+      "MISSING_DESTINATION_ADDRESS": "Thiếu địa chỉ điểm giao hàng",
+      "INVALID_APPOINTMENT_WINDOW": "Khung giờ lấy/giao hàng không hợp lệ",
+      "MISSING_PICKUP_SCHEDULE": "Thiếu lịch lấy hàng",
+      "MISSING_DELIVERY_SCHEDULE": "Thiếu lịch giao hàng",
+      "MISSING_REVENUE": "Thiếu giá cước",
+      "HAZMAT_DETAILS_MISSING": "Thiếu thông tin hàng nguy hiểm",
+      "NOTE_CONFLICT": "Ghi chú mâu thuẫn với loại Load",
+      "MISSING_DISPATCHER": "Chưa có người điều phối",
+      "MISSING_DISTANCE": "Chưa có khoảng cách"
+    },
+    "fields": {
+      "originLocationLatitude": "Toạ độ điểm lấy hàng",
+      "destinationLocationLatitude": "Toạ độ điểm giao hàng",
+      "originAddressCity": "Thành phố lấy hàng",
+      "destinationAddressCity": "Thành phố giao hàng",
+      "requestedPickupDate": "Ngày lấy hàng",
+      "requestedDeliveryDate": "Ngày giao hàng",
+      "deliveryCostAmount": "Giá cước",
+      "hazmatClass": "Phân loại hàng nguy hiểm",
+      "notes": "Ghi chú",
+      "assignedDispatcher": "Người điều phối",
+      "distance": "Khoảng cách"
+    }
+  },
   aiDispatch: {
+    ranking: { groqReranked: "Groq đã xếp lại", ruleBased: "Xếp theo quy tắc (không dùng LLM)" },
     customProviderApiKeyHelp: "Không bắt buộc với Local LLM / Ollama không yêu cầu xác thực.",
     apiKeyOptionalPlaceholder: "Khóa API (không bắt buộc)",
     title: "Điều phối thông minh bằng AI",
@@ -2525,6 +2598,8 @@ export const viMessages = {
   },
 
   loads: {
+    immutable: { title: "Không thể sửa đơn hàng ở trạng thái {{status}}", description: "Đơn hàng đã giao, đã hoàn tất hoặc đã huỷ thì giữ nguyên dữ liệu. Hãy xem chi tiết đơn hàng thay vì sửa.", backToDetail: "Xem chi tiết đơn hàng" },
+    editTitle: "Chỉnh sửa đơn hàng",
     redesign: {
       planTitle: "Phương tiện và kế hoạch xếp hàng",
       assignedTruck: "Xe được phân công: {{number}}",

@@ -29,6 +29,7 @@ import { DEFAULT_LIST_PAGE, DEFAULT_LIST_PAGE_SIZE, normalizePage, normalizePage
 import { TableDataContext } from "@/components/TableDataContext";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { statusOptionKey } from "@/utils/statusMatch";
+import { isLoadEditable } from "@/utils/loads/loadMutability";
 
 interface ResourceListPageProps<TData extends BaseRecord> {
   columns: ColumnsType<TData>;
@@ -229,7 +230,8 @@ export const ResourceListPage = <TData extends BaseRecord>({
               <Button onClick={() => setShowId(undefined)}>
                 {t("actions.cancel", "Đóng")}
               </Button>
-              {capabilities.edit && isEditable && (
+              {capabilities.edit && isEditable
+                && (resource !== "loads" || isLoadEditable(showQueryResult?.data?.data)) && (
                 <Button
                   type="primary"
                   onClick={() => {

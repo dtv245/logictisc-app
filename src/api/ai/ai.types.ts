@@ -181,3 +181,47 @@ export interface RerunRateLimitError {
   message: string;
   retryAfterSeconds: number;
 }
+
+/** Mức độ gap theo GapRuleEngine của backend: BLOCKING chặn điều phối, WARNING chỉ cảnh báo. */
+export type AiGapSeverity = "BLOCKING" | "WARNING";
+
+/** Vòng đời gap: OPEN → RESOLVED / DISMISSED; NEEDS_HUMAN khi AI đã hỏi đủ maxAsks lần. */
+export type AiGapStatus = "OPEN" | "NEEDS_HUMAN" | "RESOLVED" | "DISMISSED";
+
+/** Một gap dữ liệu của Load — map từ `AiGapView` (GET /api/ai/gaps). */
+export interface AiGap {
+  id: string;
+  loadId: string;
+  ruleCode: string;
+  fieldName: string | null;
+  severity: AiGapSeverity | string;
+  status: AiGapStatus | string;
+  question: string;
+  proposedValue: string | null;
+  askCount: number;
+  maxAsks: number;
+  createdAt: string | null;
+}
+
+export interface AiGapSummary {
+  loadId: string;
+  loadNumber: number | null;
+  hasBlockingGaps: boolean;
+  blockingCount: number;
+  warningCount: number;
+  gaps: AiGap[];
+}
+
+/** Kết quả POST /api/ai/gaps/check. */
+export interface AiGapCheckResult {
+  analyzedLoadCount: number;
+  totalGapsFound: number;
+  newGapsCount: number;
+  autoResolvedCount: number;
+}
+
+export interface AiGapAnswerPayload {
+  value?: string;
+  confirmProposed: boolean;
+  notes?: string;
+}
