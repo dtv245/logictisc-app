@@ -78,7 +78,7 @@ export function useExecutiveReportData(from: string, to: string) {
 
   return {
     data,
-    isLoading: executiveAccess.isLoading || (executiveEnabled && executive.isLoading) ||
+    isLoading: executiveAccess.isLoading || financialAccess.isLoading || (executiveEnabled && executive.isLoading) ||
       (financialEnabled && (costs.isLoading || customers.isLoading || receivables.isLoading)),
     isFetching: executive.isFetching || costs.isFetching || customers.isFetching || receivables.isFetching,
     isForbidden: !executiveAccess.isLoading && !executiveEnabled,
