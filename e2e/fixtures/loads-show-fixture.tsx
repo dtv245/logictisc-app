@@ -60,10 +60,37 @@ const sampleLoad: Load = {
 };
 
 const customer = { id: "cust-1", name: "Công ty TNHH Minh Phát", phone: "028 3823 4567", email: "kt@minhphat.vn",
-  taxId: "0312345678", addressLine1: "45 Lê Lợi", addressCity: "Quận 1", addressState: "Hồ Chí Minh", status: "active" };
+  taxId: "0312345678", addressLine1: "45 Lê Lợi", addressCity: "Quận 1", addressState: "Hồ Chí Minh", status: "active",
+  code: "MINHPHAT", contactName: "Lê Thu Hà", contactPhone: "0909 123 456" };
+/** Dòng hàng: tổng 10.000 kg (22046,23 lbs) khớp trọng lượng Load; thể tích chỉ có ở một dòng. */
+const loadItems = {
+  loadId: "101",
+  items: [
+    { id: "i1", lineNo: 1, description: "Gạo ST25 bao 50kg", sku: "ST25-50", quantity: 120, unit: "BAG", weightLbs: 13227.74, volumeCuft: 600 },
+    { id: "i2", lineNo: 2, description: "Nước mắm thùng 12 chai", sku: null, quantity: 400, unit: "CARTON", weightLbs: 8818.49, volumeCuft: null },
+  ],
+  totalWeightLbs: 22046.23, totalVolumeCuft: 600, loadWeightLbs: 22046.23, loadVolumeCuft: 1059.44,
+};
 const truck = { id: "truck-1", number: "TRK-07", licensePlate: "51C-123.45", type: "BOX_TRUCK", vehicleCapacity: 33069, status: "in_use" };
 const trip = { id: "trip-1", number: 512, name: "HCM - HN tuyến 1A", status: "IN_PROGRESS", totalDistance: 1069.07,
-  truckId: "truck-1", truckNumber: "51C-123.45", dispatchedAt: "2026-12-19T00:30:00Z", plannedDistanceMiles: 1069.07 };
+  truckId: "truck-1", truckNumber: "51C-123.45", dispatchedAt: "2026-12-19T00:30:00Z", plannedDistanceMiles: 1069.07, version: 4 };
+/** ETA do backend tính (GET /api/loads/101/eta và /api/trips/trip-1/eta). */
+const loadEta = { loadId: "101", tripId: "trip-1", available: true, computedAt: "2026-12-19T06:00:00Z",
+  pickupEta: "2026-12-19T01:05:00Z", pickupEtaSource: "ACTUAL", deliveryEta: "2026-12-21T10:40:00Z", deliveryEtaSource: "ROUTED",
+  deliveryLateMinutes: 40, limitations: [] };
+const tripEta = { tripId: "trip-1", tripStatus: "IN_PROGRESS", computedAt: "2026-12-19T06:00:00Z", serviceMinutesPerStop: 0,
+  startSource: "TRUCK_LOCATION", limitations: [],
+  stops: [
+    { stopId: "s1", loadId: "101", type: "PICKUP", order: 1, status: "DEPARTED", etaSource: "ACTUAL", eta: "2026-12-19T01:05:00Z", lateMinutes: 0 },
+    { stopId: "s2", loadId: "202", type: "DELIVERY", order: 2, status: "PENDING", etaSource: "ROUTED", eta: "2026-12-20T02:00:00Z", lateMinutes: null },
+    { stopId: "s3", loadId: "101", type: "DELIVERY", order: 3, status: "PENDING", etaSource: "ROUTED", eta: "2026-12-21T10:40:00Z", lateMinutes: 40 },
+  ] };
+const loadExceptions = [
+  { id: "ex-1", loadId: "101", type: "DELAY", reason: "Kẹt xe trên cao tốc Pháp Vân", occurredAt: "2026-12-19T09:00:00Z",
+    resolved: false, reportedByName: "Lan Điều phối", createdAt: "2026-12-19T09:05:00Z" },
+  { id: "ex-2", loadId: "101", type: "DOCUMENTATION", reason: "Thiếu phiếu xuất kho", occurredAt: "2026-12-19T01:20:00Z",
+    resolved: true, resolvedAt: "2026-12-19T02:00:00Z", resolution: "Kho gửi bản scan", reportedByName: "Lan Điều phối", createdAt: "2026-12-19T01:25:00Z" },
+];
 const stops = [
   { id: "s1", tripId: "trip-1", loadId: "101", order: 1, type: "pickup", status: "DEPARTED", addressLine1: "12 Nguyễn Huệ", addressCity: "Quận 1",
     appointmentStart: "2026-12-19T01:00:00Z", appointmentEnd: "2026-12-19T02:00:00Z", arrivedAt: "2026-12-19T01:05:00Z",
@@ -107,6 +134,10 @@ const dataProvider = {
     if (url === "/api/trips") return { data: { items: [trip], total: 1 } };
     if (url.endsWith("/trip-1/stops")) return { data: stops };
     if (url.endsWith("/trip-1/drivers")) return { data: drivers };
+    if (url.endsWith("/loads/101/items")) return { data: loadItems };
+    if (url.endsWith("/loads/101/eta")) return { data: loadEta };
+    if (url.endsWith("/trips/trip-1/eta")) return { data: tripEta };
+    if (url.endsWith("/loads/101/exceptions")) return { data: loadExceptions };
     return { data: {} };
   },
 } as any;

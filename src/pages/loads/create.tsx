@@ -13,14 +13,18 @@ import { useNavigate } from "react-router-dom";
 
 import { prepareCreateLoadValues } from "@/api/loads/geocode.api";
 import { routes } from "@/constants/routes";
-import { LoadCreatedModal } from "@/components/loads/LoadCreatedModal";
+import { LoadCreatedModal, type LoadCreatedItemsNotice } from "@/components/loads/LoadCreatedModal";
 import { LoadForm } from "@/components/loads/LoadForm";
 import { LOAD_FORM_DEFAULTS } from "@/components/loads/loadFormConfig";
 import { buildLoadCreatePayload } from "@/components/loads/loadCreatePayload";
 import { useLoadDraft, restoreLoadDraftValues } from "@/hooks/loads/useLoadDraft";
+import { useReplaceLoadItems } from "@/hooks/loads/useLoadItems";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import type { ApiError } from "@/types/api.types";
 import type { LoadView } from "@/types/handoff.generated";
+import type { LoadItemFormRow, LoadItemRequest } from "@/types/loads/loadItems.types";
+import { apiErrorText } from "@/utils/apiErrorText";
+import { VOLUME_TOLERANCE_M3, WEIGHT_TOLERANCE_KG, checkMeasure, toLoadItemRequests } from "@/utils/loads/loadItemsPayload";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 
 export const LoadCreate = () => {
@@ -31,6 +35,9 @@ export const LoadCreate = () => {
   const [created, setCreated] = useState<LoadView | null>(null);
   const [formKey, setFormKey] = useState(0);
   const draft = useLoadDraft();
+  const pendingItemsRef = useRef<LoadItemRequest[]>([]);
+  const [itemsNotice, setItemsNotice] = useState<LoadCreatedItemsNotice | null>(null);
+  const replaceLoadItems = useReplaceLoadItems();
 
   const { form, formProps, saveButtonProps } = useForm<LoadView & BaseRecord, ApiError, Record<string, unknown>>({
     action: "create",
@@ -51,7 +58,21 @@ export const LoadCreate = () => {
     },
     onMutationSuccess: (data) => {
       draft.clear();
-      setCreated((data?.data as LoadView | undefined) ?? null);
+      const load = (data?.data as LoadView | undefined) ?? null;
+      setCreated(load);
+      const items = pendingItemsRef.current;
+      pendingItemsRef.current = [];
+      if (load?.id && items.length) {
+        // Load đã tạo xong; dòng hàng lưu riêng (PUT /items). Lỗi không làm mất Load: báo để nhập lại ở trang chi tiết.
+        replaceLoadItems(String(load.id), items)
+          .then((saved) => setItemsNotice({ type: "success", message: `Đã lưu ${saved.items.length} dòng hàng.` }))
+          .catch((error: unknown) =>
+            setItemsNotice({
+              type: "warning",
+              message: `Chưa lưu được chi tiết hàng hóa (${apiErrorText(error, t, "lỗi không xác định")}). Load đã được tạo; nhập lại ở tab Tổng quan của Load.`,
+            }),
+          );
+      }
     },
   });
 
@@ -59,6 +80,7 @@ export const LoadCreate = () => {
 
   const resetForNewLoad = () => {
     setCreated(null);
+    setItemsNotice(null);
     form.resetFields();
     setFormKey((current) => current + 1);
   };
@@ -113,6 +135,22 @@ export const LoadCreate = () => {
           isSubmittingRef.current = true;
           setIsPreparing(true);
           try {
+            const items = toLoadItemRequests(values.items as LoadItemFormRow[] | undefined);
+            const weight = checkMeasure(
+              (values.items as LoadItemFormRow[] | undefined ?? []).filter((row) => row?.description?.trim()).map((row) => row.weightKg),
+              (values.weightKg as number | null | undefined) ?? null,
+              WEIGHT_TOLERANCE_KG,
+            );
+            const volume = checkMeasure(
+              (values.items as LoadItemFormRow[] | undefined ?? []).filter((row) => row?.description?.trim()).map((row) => row.volumeM3),
+              (values.volumeM3 as number | null | undefined) ?? null,
+              VOLUME_TOLERANCE_M3,
+            );
+            if (!weight.matches || !volume.matches) {
+              void message.error("Tổng trọng lượng/thể tích các dòng hàng chưa khớp với tổng của Load. Hãy sửa trước khi tạo.");
+              return;
+            }
+            pendingItemsRef.current = items;
             const sanitized = await prepareCreateLoadValues(values);
             await formProps.onFinish?.(buildLoadCreatePayload(sanitized));
           } finally {
@@ -121,7 +159,7 @@ export const LoadCreate = () => {
           }
         }}
       />
-      <LoadCreatedModal load={created} onClose={resetForNewLoad} />
+      <LoadCreatedModal load={created} onClose={resetForNewLoad} itemsNotice={itemsNotice} />
     </Create>
   );
 };

@@ -48,7 +48,15 @@ const dataProvider = {
   update: async () => ({ data: {} as any }),
   deleteOne: async () => ({ data: {} as any }),
   getApiUrl: () => "/api",
-  custom: async () => ({ data: {} }),
+  custom: async ({ url, method, payload }: { url: string; method: string; payload?: { items?: Record<string, unknown>[] } }) => {
+    const calls = ((window as any).__customCalls ??= []) as unknown[];
+    calls.push({ url, method, payload });
+    if (method === "put" && url.endsWith("/items")) {
+      const items = (payload?.items ?? []).map((item, index) => ({ id: `item-${index + 1}`, lineNo: index + 1, ...item }));
+      return { data: { loadId: "load-new", items, totalWeightLbs: null, totalVolumeCuft: null, loadWeightLbs: null, loadVolumeCuft: null } };
+    }
+    return { data: {} };
+  },
 } as any;
 
 const authProvider = {

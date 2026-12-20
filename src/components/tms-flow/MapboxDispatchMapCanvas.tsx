@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, } from "react";
 import mapboxgl from "mapbox-gl";
 import type {
   DispatchMapStopInfo,
+  DispatchMapWaypoint,
   DispatchMapVehiclePoint,
   DispatchMapVehicleStatus,
   MapboxLngLat,
@@ -34,8 +35,10 @@ import {
 import {
   buildStopPopupHtml,
   buildVehiclePopupHtml,
+  buildWaypointPopupHtml,
   createRouteBadgeElement,
   createStopMarkerElement,
+  createWaypointMarkerElement,
   createVehicleMarkerElement,
   renderVehicleMarkerElement,
   STOP_MARKER_OPTIONS,
@@ -52,6 +55,8 @@ export interface MapboxDispatchMapCanvasProps {
   selectedLoadId?: string | null;
   pickup?: DispatchMapStopInfo | null;
   delivery?: DispatchMapStopInfo | null;
+  /** Điểm dừng khác của chuyến (đánh số); không có thì chỉ vẽ A/B như trước. */
+  waypoints?: DispatchMapWaypoint[];
   routeCoordinates?: MapboxLngLat[];
   isFallbackStraightLine?: boolean;
   routeBadgeText?: string | null;
@@ -71,6 +76,8 @@ export interface MapboxDispatchMapCanvasProps {
   onMapUnavailable?: (reason: string) => void;
 }
 
+const EMPTY_WAYPOINTS: DispatchMapWaypoint[] = [];
+
 export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = ({
   accessToken,
   overviewMode = false,
@@ -80,6 +87,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
   selectedLoadId,
   pickup,
   delivery,
+  waypoints = EMPTY_WAYPOINTS,
   routeCoordinates = [],
   isFallbackStraightLine = false,
   routeBadgeText,
@@ -145,11 +153,13 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
           delivery && delivery.hasValidCoordinates && delivery.lat !== null && delivery.lng !== null
             ? { lat: delivery.lat, lng: delivery.lng }
             : null,
-        routeCoordinates,
+        routeCoordinates: waypoints.length
+          ? [...routeCoordinates, ...waypoints.map((waypoint): MapboxLngLat => [waypoint.lng, waypoint.lat])]
+          : routeCoordinates,
         assignedVehicle: assignedVehicle ? { lat: assignedVehicle.lat, lng: assignedVehicle.lng } : null,
         fallbackVehicles: vehicles.map((v) => ({ lat: v.lat, lng: v.lng })),
       }),
-    [assignedVehicle, delivery, pickup, routeCoordinates, vehicles],
+    [assignedVehicle, delivery, pickup, routeCoordinates, vehicles, waypoints],
   );
 
   const fitMapToCurrentBounds = useCallback(
@@ -237,6 +247,17 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       stopMarkersRef.current.push(marker);
     }
 
+    for (const waypoint of waypoints) {
+      if (!isValidCoordinatePair(waypoint.lat, waypoint.lng)) continue;
+      const title = waypoint.kind === "pickup" ? pickupTitle : deliveryTitle;
+      const marker = new mapboxgl.Marker({ element: createWaypointMarkerElement(waypoint, title), anchor: "center" })
+        .setLngLat([waypoint.lng, waypoint.lat])
+        .setPopup(new mapboxgl.Popup({ offset: 14, closeButton: true }).setHTML(buildWaypointPopupHtml(waypoint, title)))
+        .addTo(map);
+      // Cùng vòng đời với ghim A/B: được gỡ ở lần cập nhật sau và khi unmount.
+      stopMarkersRef.current.push(marker);
+    }
+
     // Update midpoint distance/duration label
     midpointMarkerRef.current?.remove();
     midpointMarkerRef.current = null;
@@ -268,6 +289,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
     pickupTitle,
     routeBadgeText,
     routeCoordinates,
+    waypoints,
     // A style switch changes the theme of the pins.
     styleVersion,
   ]);

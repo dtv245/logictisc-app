@@ -6,7 +6,10 @@
 import { useOne } from "@refinedev/core";
 import { Alert, Descriptions, Skeleton } from "antd";
 
-import type { CustomerView } from "@/types/handoff.generated";
+import type { CustomerContactFields } from "@/types/customers/customer.dto";
+import type { CustomerView as GeneratedCustomerView } from "@/types/handoff.generated";
+
+type CustomerView = GeneratedCustomerView & CustomerContactFields;
 
 const joinAddress = (customer: CustomerView) =>
   [customer.addressLine1, customer.addressLine2, customer.addressCity, customer.addressState, customer.addressCountry]
@@ -38,6 +41,12 @@ export function LoadCustomerCard({ customerId }: { customerId?: unknown }) {
   return (
     <div data-testid="load-customer-card" style={{ marginBottom: 16 }}>
       <Descriptions size="small" bordered column={{ xs: 1, md: 2 }}>
+        {customer.code && <Descriptions.Item label="Mã khách hàng">{customer.code}</Descriptions.Item>}
+        {customer.contactName && (
+          <Descriptions.Item label="Người liên hệ">
+            {customer.contactPhone ? `${customer.contactName} · ${customer.contactPhone}` : customer.contactName}
+          </Descriptions.Item>
+        )}
         <Descriptions.Item label="Điện thoại">{customer.phone || "—"}</Descriptions.Item>
         <Descriptions.Item label="Email">{customer.email || "—"}</Descriptions.Item>
         <Descriptions.Item label="Mã số thuế">{customer.taxId || "—"}</Descriptions.Item>
