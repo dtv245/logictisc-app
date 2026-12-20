@@ -57,7 +57,7 @@ describe("TripStopsTimeline load links", () => {
 
     fireEvent.click(screen.getByTestId("stop-load-link-stop-1"));
     expect(screen.getByTestId("location")).toHaveTextContent(
-      "/tms/shipments/load-1",
+      "/loads/show/load-1",
     );
   });
 

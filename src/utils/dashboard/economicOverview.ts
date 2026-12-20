@@ -48,6 +48,7 @@ export interface DriverRow {
   name: string;
   initials: string;
   completedLoads: number;
+  totalMiles: number;
   /** Completed loads relative to the busiest listed driver, 0..100. */
   loadsPercent: number;
   revenue: number;
@@ -149,6 +150,7 @@ export function toDriverRows(report: DriverRankingReport | undefined): DriverRow
     name: driver.driverName,
     initials: driverInitials(driver.driverName),
     completedLoads: driver.completedLoads,
+    totalMiles: driver.totalMiles,
     loadsPercent: maxLoads > 0 ? Math.round((driver.completedLoads / maxLoads) * 100) : 0,
     revenue: driver.revenue,
     onTimePercent: round1(driver.onTimePercent),

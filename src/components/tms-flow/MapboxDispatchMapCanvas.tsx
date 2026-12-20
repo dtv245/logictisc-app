@@ -37,7 +37,11 @@ import {
   createRouteBadgeElement,
   createStopMarkerElement,
   createVehicleMarkerElement,
+  renderVehicleMarkerElement,
+  STOP_MARKER_OPTIONS,
+  stopPopupOffset,
 } from "@/lib/mapbox/dispatchMapMarkers";
+import { detectMapTheme } from "@/lib/mapbox/registerMapIcons";
 
 export interface MapboxDispatchMapCanvasProps {
   accessToken: string;
@@ -104,7 +108,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
     ? "mapbox://styles/mapbox/dark-v11"
     : "mapbox://styles/mapbox/light-v11";
 
-  const { mapRef, mapReady } = useDispatchMapInstance({
+  const { mapRef, mapReady, styleVersion } = useDispatchMapInstance({
     containerRef,
     accessToken,
     overviewMode,
@@ -200,7 +204,8 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       routeSource.setData(buildRouteFeatureCollection(anchoredRoute, isFallbackStraightLine));
     }
 
-    // Update A / B stop markers (ghim giọt nước chuẩn Google Maps + chấm tâm chính xác tại [lng, lat])
+    // Update A / B stop markers (ghim dùng chung trong mapIcons, mũi ghim chạm đúng [lng, lat])
+    const theme = detectMapTheme(map);
     for (const marker of stopMarkersRef.current) {
       marker.remove();
     }
@@ -216,11 +221,15 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
 
     for (const stop of stops) {
       const title = stop.kind === "pickup" ? pickupTitle : deliveryTitle;
-      const el = createStopMarkerElement(stop, title);
+      const el = createStopMarkerElement(stop, title, theme);
       const popupHtml = buildStopPopupHtml(stop, title);
 
-      const popup = new mapboxgl.Popup({ offset: [0, -38], closeButton: true }).setHTML(popupHtml);
-      const marker = new mapboxgl.Marker({ element: el, anchor: "bottom", offset: [0, 5] })
+      const popup = new mapboxgl.Popup({ offset: stopPopupOffset(), closeButton: true }).setHTML(popupHtml);
+      const marker = new mapboxgl.Marker({
+        element: el,
+        anchor: STOP_MARKER_OPTIONS.anchor,
+        offset: [...STOP_MARKER_OPTIONS.offset],
+      })
         .setLngLat([stop.lng as number, stop.lat as number])
         .setPopup(popup)
         .addTo(map);
@@ -259,6 +268,8 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
     pickupTitle,
     routeBadgeText,
     routeCoordinates,
+    // A style switch changes the theme of the pins.
+    styleVersion,
   ]);
 
   // Update vehicles (clustered GeoJSON source for large fleets + rich markers for focused/assigned vehicles)
@@ -283,6 +294,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       clusterSource.setData(buildVehiclesFeatureCollection(backgroundVehicles));
     }
 
+    const theme = detectMapTheme(map);
     const activeIds = new Set(domMarkerVehicles.map((v) => v.id));
     for (const [id, marker] of vehicleMarkersRef.current.entries()) {
       if (!activeIds.has(id)) {
@@ -304,14 +316,17 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
         { statusText, symbol, textColor: colors.text, updatedLine },
       );
 
+      const markerOptions = { licensePlateLabel, statusText, symbol, theme };
       const existingMarker = vehicleMarkersRef.current.get(vehicle.id);
       if (existingMarker) {
         existingMarker.setLngLat([vehicle.lng, vehicle.lat]);
+        // Heading, status, assignment and theme change in place; the open popup stays attached.
+        renderVehicleMarkerElement(existingMarker.getElement(), vehicle, markerOptions);
         existingMarker.getPopup()?.setHTML(popupHtml);
         continue;
       }
 
-      const el = createVehicleMarkerElement(vehicle, { licensePlateLabel, statusText, symbol, borderColor: colors.border });
+      const el = createVehicleMarkerElement(vehicle, markerOptions);
 
       const popup = new mapboxgl.Popup({ offset: 14, closeButton: true }).setHTML(popupHtml);
       const marker = new mapboxgl.Marker({ element: el, anchor: "center" })
@@ -332,6 +347,8 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
     focusedVehicleId,
     statusLabel,
     statusTextMap,
+    // A style switch changes the theme of the vehicle icons.
+    styleVersion,
     vehicles,
   ]);
 

@@ -95,8 +95,8 @@ describe("economicOverview", () => {
     } satisfies DriverRankingReport;
 
     expect(toDriverRows(report)).toEqual([
-      { id: "d1", rank: 1, name: "Nguyễn Văn An", initials: "NA", completedLoads: 10, loadsPercent: 100, revenue: 1000, onTimePercent: 95.6, score: 91.3, exceptionsCount: 1 },
-      { id: "d2", rank: 2, name: "Bình", initials: "B", completedLoads: 4, loadsPercent: 40, revenue: 500, onTimePercent: 100, score: 80, exceptionsCount: 0 },
+      { id: "d1", rank: 1, name: "Nguyễn Văn An", initials: "NA", completedLoads: 10, totalMiles: 0, loadsPercent: 100, revenue: 1000, onTimePercent: 95.6, score: 91.3, exceptionsCount: 1 },
+      { id: "d2", rank: 2, name: "Bình", initials: "B", completedLoads: 4, totalMiles: 0, loadsPercent: 40, revenue: 500, onTimePercent: 100, score: 80, exceptionsCount: 0 },
     ]);
     expect(toDriverRows(undefined)).toEqual([]);
     expect(toDriverRows({ ...report, drivers: {} as never })).toEqual([]);

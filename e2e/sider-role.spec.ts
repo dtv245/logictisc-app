@@ -21,8 +21,9 @@ test("renders and captures each distinct role-matrix sider variant", async ({ pa
     const tmsItems = [
       ["Tổng quan", canListLoads],
       ["Điều phối", canListLoads],
-      ["Duyệt AI", canListLoads && canJwtRolesAccess([role], "ai-dispatch", "AI_DISPATCH_VIEW")],
-      ["Theo dõi xe", canListLoads],
+      // Duyệt AI và Theo dõi xe là tab của /tms/dispatch, không còn là mục menu.
+      ["Duyệt AI", false],
+      ["Theo dõi xe", false],
     ] as const;
 
     for (const [label, isAllowed] of tmsItems) {

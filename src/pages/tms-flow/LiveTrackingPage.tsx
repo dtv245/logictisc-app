@@ -1,26 +1,29 @@
 import { Alert, Button, Input, Spin } from "antd";
 import { ArrowRight, Crosshair, MapPin, Navigation as NavIcon, Search, Truck as TruckIcon } from "lucide-react";
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { memo, type ReactNode, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { DispatchMapLayers } from "@/components/map/DispatchMapLayers";
-import { LegendPin, LegendRouteLine, LegendTruck } from "@/components/map/MapLegendIcons";
 import { MapShell } from "@/components/map/MapShell";
-import { useMap } from "@/components/map/MapContext";
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
 import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
 import { StatusTag } from "@/components/StatusTag";
-import { routes } from "@/constants/routes";
+import { loadShowPath } from "@/constants/routes";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
 import type { TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
 import type { DispatchMapVehicleInput } from "@/types/tms-flow/mapbox.types";
+import {
+  buildTrucksWithLoads,
+  countFleetStatus,
+  type FleetFilter,
+  matchesFleetFilter,
+  parseFleetFilter,
+} from "@/utils/tms-flow/fleetStatus";
 import { toShipmentRouteLine } from "@/utils/tms-flow/map";
 import { describeTmsError, formatTmsDateTime, operationalStatusMeta, riskMeta } from "@/utils/tms-flow/presentation";
-
-type TrackingFilter = "all" | "moving" | "risk" | "available";
 
 const truckStatusLabel = (status: TruckResponse["status"]): string => {
   switch (status) {
@@ -39,25 +42,6 @@ const equipmentLabel = (type: TruckResponse["type"]): string => {
     case "TANKER": return "Xe bồn";
     case "REEFER": return "Xe lạnh";
   }
-};
-
-const buildActiveLoadsByTruck = (
-  shipments: readonly TmsShipmentView[],
-): Map<string, TmsShipmentView> => {
-  const map = new Map<string, TmsShipmentView>();
-  for (const shipment of shipments) {
-    const truckId = shipment.assignedTruckId;
-    if (!truckId || shipment.status === "delivered" || shipment.status === "cancelled") {
-      continue;
-    }
-    const existing = map.get(truckId);
-    if (!existing) {
-      map.set(truckId, shipment);
-    } else if (existing.status !== "in_transit" && shipment.status === "in_transit") {
-      map.set(truckId, shipment);
-    }
-  }
-  return map;
 };
 
 interface LiveVehicleItemProps {
@@ -126,43 +110,6 @@ const LiveTrackingMapContent = memo(function LiveTrackingMapContent({
   onVehicleSelect,
   autoFitVehicle = true,
 }: LiveTrackingMapContentProps) {
-  const map = useMap();
-
-  useEffect(() => {
-    if (
-      !autoFitVehicle ||
-      !selectedTruck ||
-      selectedTruck.currentLocationLatitude == null ||
-      selectedTruck.currentLocationLongitude == null
-    ) {
-      return undefined;
-    }
-    try {
-      if (!map.getStyle()) return undefined;
-      const basePadding = map.getPadding();
-      map.flyTo({
-        center: [selectedTruck.currentLocationLongitude, selectedTruck.currentLocationLatitude],
-        zoom: 13.5,
-        duration: 500,
-        padding: {
-          top: (basePadding.top ?? 0) + 40,
-          bottom: basePadding.bottom ?? 0,
-          left: basePadding.left ?? 0,
-          right: basePadding.right ?? 0,
-        },
-      });
-    } catch {
-      // Selection can change while the WebGL context is restoring.
-    }
-    return undefined;
-  }, [
-    autoFitVehicle,
-    map,
-    selectedTruck,
-    selectedTruck?.currentLocationLatitude,
-    selectedTruck?.currentLocationLongitude,
-  ]);
-
   return (
     <DispatchMapLayers
       autoFitVehicle={autoFitVehicle}
@@ -177,12 +124,19 @@ const LiveTrackingMapContent = memo(function LiveTrackingMapContent({
   );
 });
 
-export function LiveTrackingPage() {
+export interface LiveTrackingPageProps {
+  /** Thanh tab của màn Điều phối hợp nhất (DispatchWorkspacePage), render ở đầu vùng trên bản đồ. */
+  renderTabs?: (approvalCount?: number) => ReactNode;
+}
+
+export function LiveTrackingPage({ renderTabs }: LiveTrackingPageProps = {}) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const tms = useTmsContext();
   const workspace = useTmsWorkspace();
-  const [filter, setFilter] = useState<TrackingFilter>("all");
+  // Bộ lọc nằm trên URL (vehicleFilter) để Dashboard mở thẳng tab Theo dõi xe đã lọc.
+  const filter = parseFleetFilter(searchParams.get("vehicleFilter"));
+  const setFilter = (v: FleetFilter) => { const n = new URLSearchParams(searchParams); if (v === "all") n.delete("vehicleFilter"); else n.set("vehicleFilter", v); setSearchParams(n, { replace: true }); };
   const [query, setQuery] = useState("");
   const [viewMode, setViewMode] = useState<"truck" | "route">("truck");
   const deferredQuery = useDeferredValue(query);
@@ -198,32 +152,20 @@ export function LiveTrackingPage() {
     [searchParams, setSearchParams],
   );
 
-  const locatedTrucks = useMemo(
-    () => (workspace.trucks.data?.items ?? []).filter(
-      (truck) => truck.currentLocationLatitude != null && truck.currentLocationLongitude != null,
-    ),
-    [workspace.trucks.data?.items],
-  );
-
-  const activeLoadsByTruck = useMemo(
-    () => buildActiveLoadsByTruck(workspace.shipments),
-    [workspace.shipments],
-  );
-
   const trucksWithLoads = useMemo(
-    () => locatedTrucks.map((truck) => ({ truck, load: activeLoadsByTruck.get(truck.id) })),
-    [locatedTrucks, activeLoadsByTruck],
+    () => buildTrucksWithLoads(workspace.trucks.data?.items ?? [], workspace.shipments),
+    [workspace.trucks.data?.items, workspace.shipments],
+  );
+  const locatedTrucks = useMemo(
+    () => trucksWithLoads.map(({ truck }) => truck),
+    [trucksWithLoads],
   );
 
   const filteredVehicles = useMemo(() => {
     const search = deferredQuery.trim().toLocaleLowerCase("vi-VN");
-    return trucksWithLoads.filter(({ truck, load }) => {
-      const matchesFilter =
-        filter === "all" ||
-        (filter === "moving" && truck.status === "in_use") ||
-        (filter === "available" && truck.status === "available") ||
-        (filter === "risk" && load?.risk !== undefined && load.risk !== "none");
-      if (!matchesFilter) return false;
+    return trucksWithLoads.filter((item) => {
+      if (!matchesFleetFilter(item, filter)) return false;
+      const { truck, load } = item;
       if (!search) return true;
       return [
         truck.number,
@@ -350,31 +292,21 @@ export function LiveTrackingPage() {
   const handleMapVehicleSelect = useCallback(
     (id: string) => {
       if (!filteredVehicles.some(({ truck }) => truck.id === id)) {
-        setFilter("all");
+        // Bộ lọc và xe đang chọn cùng nằm trong URL: ghi một lần, nếu không lần ghi sau đè lần trước.
+        const next = new URLSearchParams(searchParams);
+        next.delete("vehicleFilter");
+        next.set("truck", id);
+        setSearchParams(next, { replace: true });
         setQuery("");
+      } else {
+        setSelectedTruckId(id);
       }
-      setSelectedTruckId(id);
       setViewMode("truck");
     },
-    [filteredVehicles, setSelectedTruckId],
+    [filteredVehicles, searchParams, setSearchParams, setSelectedTruckId],
   );
 
-  const counts = useMemo(() => {
-    let moving = 0;
-    let risk = 0;
-    let available = 0;
-    for (const { truck, load } of trucksWithLoads) {
-      if (truck.status === "in_use") moving += 1;
-      if (truck.status === "available") available += 1;
-      if (load?.risk !== undefined && load.risk !== "none") risk += 1;
-    }
-    return {
-      all: trucksWithLoads.length,
-      moving,
-      risk,
-      available,
-    };
-  }, [trucksWithLoads]);
+  const counts = useMemo(() => countFleetStatus(trucksWithLoads), [trucksWithLoads]);
 
   return (
     <div className="tms-page tms-map-page" data-testid="live-tracking-map-page">
@@ -383,6 +315,7 @@ export function LiveTrackingPage() {
         rightTitle="Chi tiết xe đang chọn"
         top={(
           <div className="tms-live-tracking__top">
+            {renderTabs?.(workspace.approvals?.length)}
             <Button onClick={() => void workspace.trucks.refetch()} loading={workspace.trucks.isFetching}>
               Làm mới vị trí
             </Button>
@@ -403,6 +336,7 @@ export function LiveTrackingPage() {
             <TmsContextBar
               active="liveTracking"
               buildUrl={tms.buildUrl}
+              hide={["dispatch", "approvals", "liveTracking"]}
               context={{
                 ...tms,
                 shipmentId: selectedLoad?.id ?? null,
@@ -414,6 +348,7 @@ export function LiveTrackingPage() {
                   : null
               }
               testIdPrefix="live-context"
+              truckCode={selectedTruck?.number ?? null}
               truckLabel={
                 selectedTruck?.licensePlate ?? selectedTruck?.number ?? null
               }
@@ -573,7 +508,7 @@ export function LiveTrackingPage() {
                       Toàn tuyến
                     </Button>
                   </div>
-                  <Button block onClick={() => navigate(routes.tmsFlow.shipment.replace(":shipmentId", selectedLoad.id))}>
+                  <Button block onClick={() => navigate(loadShowPath(selectedLoad.id, "dispatch"))}>
                     Mở chi tiết lô hàng
                   </Button>
                 </div>
@@ -608,37 +543,6 @@ export function LiveTrackingPage() {
           selectedTruck={selectedTruck}
           vehicles={mapVehicles}
         />
-        <div className="map-shell__legend" aria-label="Chú giải bản đồ">
-          <span className="map-legend__item">
-            <LegendPin label="A" type="origin" />
-            <span><b>A:</b> Điểm lấy hàng</span>
-          </span>
-          <span className="map-legend__item">
-            <LegendPin label="B" type="destination" />
-            <span><b>B:</b> Điểm giao hàng</span>
-          </span>
-          <span className="map-legend__item">
-            <LegendTruck variant="selected" />
-            <span><b>Xe theo dõi</b></span>
-          </span>
-          <span className="map-legend__item">
-            <LegendTruck variant="moving" />
-            <span>Đang chạy</span>
-          </span>
-          <span className="map-legend__item">
-            <LegendTruck variant="idle" />
-            <span>Dừng / Chờ</span>
-          </span>
-          {routeLines.length > 0 ? (
-            <span className="map-legend__item">
-              <LegendRouteLine />
-              <span>Lộ trình</span>
-            </span>
-          ) : null}
-          {routeLines.length > 0 ? (
-            <span className="map-shell__legend-route">Đường đi tham khảo, không phải đường xe đã chạy</span>
-          ) : null}
-        </div>
       </MapShell>
     </div>
   );

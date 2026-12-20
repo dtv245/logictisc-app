@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 
 import styles from "@/components/trucks/show/TruckShowPage.module.css";
 import { VehicleStatus } from "@/components/trucks/VehicleStatus";
-import { routes } from "@/constants/routes";
+import { buildTmsUrl } from "@/utils/tms-flow/navigation";
 import type { Truck } from "@/types/trucks/truck.types";
 
 export interface TruckGpsPanelProps {
@@ -72,7 +72,7 @@ export const TruckGpsPanel = ({ truck, hasGps, locationText, rawGpsCoords, googl
         <div className={styles.gpsActions}>
           <Button
             icon={<CompassOutlined />}
-            onClick={() => navigate(routes.tmsFlow.liveTracking)}
+            onClick={() => navigate(buildTmsUrl("liveTracking", { truckId: truck.id }))}
           >
             Bản đồ theo dõi trực tiếp
           </Button>

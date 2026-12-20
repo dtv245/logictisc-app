@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { prepareCreateLoadValues } from "@/api/loads/geocode.api";
 import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
-import { buildResourceMutation } from "@/components/resources/resourceMutation";
+import { buildLoadCreatePayload } from "@/components/loads/loadCreatePayload";
 import { LoadForm } from "@/components/loads/LoadForm";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
@@ -125,10 +125,7 @@ export const LoadCreateModal = ({ trigger, onCreated }: LoadCreateModalProps) =>
             setIsPreparing(true);
             try {
               const sanitized = await prepareCreateLoadValues(values);
-              const payload: CreateLoadRequest = buildResourceMutation(
-                "loads",
-                sanitized,
-              ) as unknown as CreateLoadRequest;
+              const payload = buildLoadCreatePayload(sanitized) as unknown as CreateLoadRequest;
               await formProps.onFinish?.(payload as unknown as Record<string, unknown>);
             } catch {
               // Đã được xử lý bởi onMutationError và errorNotification của Refine

@@ -30,7 +30,9 @@ export const routes = {
   tmsFlow: {
     root: "/tms",
     dispatch: "/tms/dispatch",
+    // Legacy: chỉ dùng cho route chuyển hướng
     approvals: "/tms/approvals",
+    // Legacy: chỉ dùng cho route chuyển hướng
     liveTracking: "/tms/live-tracking",
     shipment: "/tms/shipments/:shipmentId",
   },
@@ -48,7 +50,11 @@ export const routes = {
     hosEld: createCrudRoutes("hos-eld"),
     invoices: createCrudRoutes("invoices"),
     loadBoard: createCrudRoutes("load-board"),
-    loads: createCrudRoutes("loads"),
+    loads: {
+      ...createCrudRoutes("loads"),
+      /** Phiếu xác nhận vận chuyển (in / lưu PDF), ngoài layout chính. */
+      shippingConfirmation: "/loads/:id/shipping-confirmation",
+    },
     maintenance: createCrudRoutes("maintenance"),
     notifications: createCrudRoutes("notifications"),
     payments: createCrudRoutes("payments"),
@@ -64,3 +70,16 @@ export const routes = {
     trucks: createCrudRoutes("trucks"),
   },
 } as const;
+
+/**
+ * Đường dẫn hồ sơ chi tiết Load — màn chi tiết duy nhất của một Load
+ * (`/tms/shipments/:id` cũ chỉ còn redirect về đây). `tab` mở thẳng một tab của LoadShow.
+ */
+export const loadShowPath = (loadId: string, tab?: string): string => {
+  const path = routes.resources.loads.show.replace(":id", encodeURIComponent(loadId));
+  return tab ? `${path}?tab=${encodeURIComponent(tab)}` : path;
+};
+
+/** Đường dẫn phiếu xác nhận vận chuyển của một Load. */
+export const loadShippingConfirmationPath = (loadId: string): string =>
+  routes.resources.loads.shippingConfirmation.replace(":id", encodeURIComponent(loadId));

@@ -228,14 +228,13 @@ export const prepareCreateLoadValues = async (
 
   const sanitized: Record<string, unknown> = {
     isInProximity: false,
-    deliveryCostCurrency: "USD",
+    deliveryCostCurrency: "VND",
     isHazmat: false,
     status: "draft",
     type: "STANDARD",
     source: "MANUAL",
-    deliveryCostAmount: 0,
-    originAddressCountry: "USA",
-    destinationAddressCountry: "USA",
+    originAddressCountry: "Việt Nam",
+    destinationAddressCountry: "Việt Nam",
     ...values,
   };
 

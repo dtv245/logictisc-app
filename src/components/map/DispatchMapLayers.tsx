@@ -1,12 +1,11 @@
-import type { GeoJSONSource, Map as MapboxMap } from "mapbox-gl";
+import mapboxgl, { type GeoJSONSource, type Map as MapboxMap, type MapLayerMouseEvent, type MapMouseEvent } from "mapbox-gl";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { DispatchMapVehicleInput, MapboxLngLat } from "@/types/tms-flow/mapbox.types";
+import type { DispatchMapStopInfo, DispatchMapVehicleInput, MapboxLngLat } from "@/types/tms-flow/mapbox.types";
 import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapbox";
 import {
   anchorRouteToStops,
-  computeDispatchMapBounds,
   extractLoadStopInfo,
   formatVietnameseRouteBadge,
   isValidCoordinatePair,
@@ -17,15 +16,18 @@ import { useMap } from "@/components/map/MapContext";
 import {
   safelyGetLayer,
   safelyGetSource,
-  safelyHasImage,
   safelyRemoveImage,
   safelyRemoveLayer,
   safelyRemoveSource,
 } from "@/components/map/mapStyleSafety";
+import { useFocusVehicle } from "@/components/map/useFocusVehicle";
 import { VehicleLayer } from "@/components/map/VehicleLayer";
-import { LegendPin, LegendRouteLine, LegendTruck } from "@/components/map/MapLegendIcons";
+import { isStalePositionForLoad, resolveFocusVehicle } from "@/components/map/vehicleLayer.utils";
 import type { VehicleLayerItem } from "@/components/map/vehicleLayer.types";
 import { logger } from "@/lib/logger";
+import { buildStopPopupHtml, stopPopupOffset } from "@/lib/mapbox/dispatchMapMarkers";
+import { MAP_ICON_ANCHOR, MAP_ICON_PALETTE } from "@/lib/mapbox/mapIcons";
+import { detectMapTheme, mapIconImageId } from "@/lib/mapbox/registerMapIcons";
 
 /**
  * Different screens can share one Mapbox instance (see MapShell), so each
@@ -40,8 +42,9 @@ const layerIds = (prefix: string) => ({
   routeLayer: `${prefix}-route-line`,
   stopDotsLayer: `${prefix}-stop-dots`,
   stopsLayer: `${prefix}-stop-pins`,
-  pickupImage: `${prefix}-stop-pickup`,
-  deliveryImage: `${prefix}-stop-delivery`,
+  /** Canvas pins of the previous icon set; removed if an older layer left them behind. */
+  legacyPickupImage: `${prefix}-stop-pickup`,
+  legacyDeliveryImage: `${prefix}-stop-delivery`,
 });
 
 interface DispatchMapLayersProps {
@@ -60,6 +63,11 @@ interface DispatchMapLayersProps {
   layerPrefix?: string;
   /** Nếu true, ưu tiên camera tập trung vào xe được focus thay vì fitBounds toàn tuyến */
   autoFitVehicle?: boolean;
+  /**
+   * Other vehicles while one is focused: "dim" (faint, no label; Duyệt AI, Theo dõi xe)
+   * or "hide" once a load is open (Điều phối).
+   */
+  otherVehicles?: "dim" | "hide";
 }
 
 interface PointCollection {
@@ -67,45 +75,24 @@ interface PointCollection {
   features: Array<{
     type: "Feature";
     geometry: { type: "Point"; coordinates: [number, number] };
-    properties: { badge: "A" | "B" };
+    properties: { badge: "A" | "B"; done: boolean };
   }>;
 }
+
+/** Feature id of the (single) route line, for its "highlighted" feature state. */
+const ROUTE_FEATURE_ID = 1;
 
 interface LineCollection {
   type: "FeatureCollection";
   features: Array<{
     type: "Feature";
+    id: number;
     geometry: { type: "LineString"; coordinates: MapboxLngLat[] };
     properties: Record<string, never>;
   }>;
 }
 
-function createStopPin(badge: "A" | "B"): ImageData {
-  const canvas = document.createElement("canvas");
-  canvas.width = 48;
-  canvas.height = 56;
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("Canvas 2D is unavailable");
-
-  context.clearRect(0, 0, 48, 56);
-  // Ghim giọt nước chuẩn Google Maps: A xanh lá (#188038), B đỏ (#ea4335), đỉnh nhọn chạm chính xác đáy (24, 55)
-  context.fillStyle = badge === "A" ? "#188038" : "#ea4335";
-  context.strokeStyle = "#ffffff";
-  context.lineWidth = 3.5;
-  context.beginPath();
-  context.arc(24, 21, 17, Math.PI, 0);
-  context.lineTo(24, 55);
-  context.lineTo(7, 21);
-  context.closePath();
-  context.fill();
-  context.stroke();
-  context.fillStyle = "#ffffff";
-  context.font = "bold 19px sans-serif";
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillText(badge, 24, 21);
-  return context.getImageData(0, 0, 48, 56);
-}
+const ROUTE_HIGHLIGHTED = ["boolean", ["feature-state", "highlighted"], false] as const;
 
 function buildStopCollection(load?: DispatchLoadStopSource | null): PointCollection {
   const stopInfo = extractLoadStopInfo(load);
@@ -115,14 +102,14 @@ function buildStopCollection(load?: DispatchLoadStopSource | null): PointCollect
     features.push({
       type: "Feature",
       geometry: { type: "Point", coordinates: [stopInfo.pickup.lng, stopInfo.pickup.lat] },
-      properties: { badge: "A" },
+      properties: { badge: "A", done: stopInfo.pickup.done === true },
     });
   }
   if (stopInfo.delivery.hasValidCoordinates && stopInfo.delivery.lng != null && stopInfo.delivery.lat != null) {
     features.push({
       type: "Feature",
       geometry: { type: "Point", coordinates: [stopInfo.delivery.lng, stopInfo.delivery.lat] },
-      properties: { badge: "B" },
+      properties: { badge: "B", done: stopInfo.delivery.done === true },
     });
   }
   return { type: "FeatureCollection", features };
@@ -139,6 +126,7 @@ function buildRouteCollection(
     features: anchored.length >= 2
       ? [{
           type: "Feature",
+          id: ROUTE_FEATURE_ID,
           geometry: { type: "LineString", coordinates: anchored },
           properties: {},
         }]
@@ -148,8 +136,9 @@ function buildRouteCollection(
 
 function addDispatchLayers(map: MapboxMap, prefix: string, load?: DispatchLoadStopSource | null, coordinates: readonly MapboxLngLat[] = [], isFallback = false) {
   const ids = layerIds(prefix);
-  if (!map.hasImage(ids.pickupImage)) map.addImage(ids.pickupImage, createStopPin("A"), { pixelRatio: 2 });
-  if (!map.hasImage(ids.deliveryImage)) map.addImage(ids.deliveryImage, createStopPin("B"), { pixelRatio: 2 });
+  [ids.legacyPickupImage, ids.legacyDeliveryImage].forEach((id) => safelyRemoveImage(map, id));
+  // Pin images (ceta-stop-*) are loaded per theme by installMapIcons; dot colours follow the same theme.
+  const theme = detectMapTheme(map);
 
   if (!map.getSource(ids.routeSource)) {
     map.addSource(ids.routeSource, { type: "geojson", data: buildRouteCollection(coordinates, load) as never });
@@ -172,7 +161,8 @@ function addDispatchLayers(map: MapboxMap, prefix: string, load?: DispatchLoadSt
       },
       paint: {
         "line-color": "#ffffff",
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4, 7, 12, 10],
+        // A clicked route is drawn wider (feature state "highlighted").
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4, ["case", ROUTE_HIGHLIGHTED, 10, 7], 12, ["case", ROUTE_HIGHLIGHTED, 14, 10]],
         "line-opacity": isFallback ? 0 : 0.95,
       },
     });
@@ -189,13 +179,13 @@ function addDispatchLayers(map: MapboxMap, prefix: string, load?: DispatchLoadSt
       },
       paint: {
         "line-color": "#1a73e8",
-        "line-width": ["interpolate", ["linear"], ["zoom"], 4, 4, 12, 6],
+        "line-width": ["interpolate", ["linear"], ["zoom"], 4, ["case", ROUTE_HIGHLIGHTED, 6, 4], 12, ["case", ROUTE_HIGHLIGHTED, 9, 6]],
         "line-opacity": 0.96,
         "line-dasharray": isFallback ? [2, 1.5] : [1, 0],
       },
     });
   }
-  // Chấm tâm tọa độ chính xác ngay tại [lng, lat] dưới mũi ghim A / B giống Google Maps
+  // Chấm tâm tọa độ chính xác ngay tại [lng, lat], dưới mũi ghim A / B
   if (!map.getLayer(ids.stopDotsLayer)) {
     map.addLayer({
       id: ids.stopDotsLayer,
@@ -206,7 +196,13 @@ function addDispatchLayers(map: MapboxMap, prefix: string, load?: DispatchLoadSt
         "circle-radius": 5,
         "circle-color": "#ffffff",
         "circle-stroke-width": 2.5,
-        "circle-stroke-color": ["match", ["get", "badge"], "A", "#188038", "#ea4335"],
+        "circle-stroke-color": [
+          "match",
+          ["get", "badge"],
+          "A",
+          MAP_ICON_PALETTE.pickup[theme],
+          MAP_ICON_PALETTE.delivery[theme],
+        ],
       },
     });
   }
@@ -217,11 +213,18 @@ function addDispatchLayers(map: MapboxMap, prefix: string, load?: DispatchLoadSt
       source: ids.stopsSource,
       ...slot,
       layout: {
-        "icon-image": ["match", ["get", "badge"], "A", ids.pickupImage, ids.deliveryImage],
-        "icon-anchor": "bottom",
+        // A done stop shows the check-mark pin instead of its letter.
+        "icon-image": [
+          "match",
+          ["get", "badge"],
+          "A",
+          ["case", ["boolean", ["get", "done"], false], mapIconImageId("stop-pickup-done"), mapIconImageId("stop-pickup")],
+          ["case", ["boolean", ["get", "done"], false], mapIconImageId("stop-delivery-done"), mapIconImageId("stop-delivery")],
+        ],
+        // The pin's tip is the bottom edge of the image, so it touches [lng, lat] at every zoom.
+        "icon-anchor": MAP_ICON_ANCHOR.pin,
         "icon-allow-overlap": true,
         "icon-ignore-placement": true,
-        "icon-size": 0.92,
       },
     });
   }
@@ -236,17 +239,25 @@ function createVehicleItems(vehicles: readonly DispatchMapVehicleInput[]): Vehic
     lng: vehicle.lng,
     lat: vehicle.lat,
     bearing: vehicle.heading,
+    // Out-of-service, maintenance and signal-lost trucks keep their own icon; only
+    // otherwise does speed decide between moving and idle.
     status:
-      typeof vehicle.speedKmh === "number" && vehicle.speedKmh > 0
-        ? "moving"
-        : vehicle.displayStatus === "in_use"
+      vehicle.displayStatus === "signal_lost" ||
+      vehicle.displayStatus === "maintenance" ||
+      vehicle.displayStatus === "out_of_service"
+        ? vehicle.displayStatus
+        : typeof vehicle.speedKmh === "number" && vehicle.speedKmh > 0
           ? "moving"
-          : vehicle.displayStatus === "available"
-            ? "idle"
-            : vehicle.speedKmh === 0
+          : vehicle.displayStatus === "in_use"
+            ? "moving"
+            : vehicle.displayStatus === "available"
               ? "idle"
-              : "unknown",
+              : vehicle.speedKmh === 0
+                ? "idle"
+                : "unknown",
     label: vehicle.licensePlate,
+    code: vehicle.truckNumber,
+    updatedAt: vehicle.updatedAt,
   }));
 }
 
@@ -298,7 +309,8 @@ function useDispatchMapSources({
         safelyRemoveLayer(map, id),
       );
       [ids.stopsSource, ids.routeSource].forEach((id) => safelyRemoveSource(map, id));
-      [ids.pickupImage, ids.deliveryImage].forEach((id) => safelyRemoveImage(map, id));
+      // The shared ceta-* icons belong to installMapIcons and stay; only legacy images go.
+      [ids.legacyPickupImage, ids.legacyDeliveryImage].forEach((id) => safelyRemoveImage(map, id));
     };
   }, [ids, layerPrefix, map]);
 
@@ -311,8 +323,6 @@ function useDispatchMapSources({
       const stopDotsLayer = safelyGetLayer(map, ids.stopDotsLayer);
       const routeLayer = safelyGetLayer(map, ids.routeLayer);
       const routeCasingLayer = safelyGetLayer(map, ids.routeCasingLayer);
-      const hasPickupImg = safelyHasImage(map, ids.pickupImage);
-      const hasDeliveryImg = safelyHasImage(map, ids.deliveryImage);
 
       if (
         !routeSource ||
@@ -320,9 +330,7 @@ function useDispatchMapSources({
         !stopsLayer ||
         !stopDotsLayer ||
         !routeLayer ||
-        !routeCasingLayer ||
-        !hasPickupImg ||
-        !hasDeliveryImg
+        !routeCasingLayer
       ) {
         addDispatchLayers(map, layerPrefix, load, routeCoordinates, isFallbackStraightLine);
         return;
@@ -336,12 +344,105 @@ function useDispatchMapSources({
       // Updates are retried by the next style.load event after restoration.
     }
   }, [ids, isFallbackStraightLine, layerPrefix, load, map, routeCoordinates]);
+
+  useDispatchMapInteractions(map, ids, load);
+}
+
+/**
+ * Clicking a stop pin opens its pickup / delivery details; clicking the route highlights it, and
+ * clicking anywhere else clears the highlight. Handlers are bound to layer ids, so they survive
+ * a style reload (the layers are re-added under the same ids).
+ */
+function useDispatchMapInteractions(
+  map: MapboxMap,
+  ids: ReturnType<typeof layerIds>,
+  load: DispatchLoadStopSource | null | undefined,
+) {
+  const { t } = useTranslation();
+  const stopsRef = useRef<{ A?: DispatchMapStopInfo; B?: DispatchMapStopInfo }>({});
+  const titlesRef = useRef({ A: "", B: "" });
+
+  useEffect(() => {
+    const info = extractLoadStopInfo(load);
+    stopsRef.current = info ? { A: info.pickup, B: info.delivery } : {};
+    titlesRef.current = { A: t("tmsDispatch.map.origin"), B: t("tmsDispatch.map.destination") };
+  }, [load, t]);
+
+  useEffect(() => {
+    let popup: mapboxgl.Popup | null = null;
+    let highlighted = false;
+
+    const setHighlight = (next: boolean) => {
+      if (highlighted === next) return;
+      highlighted = next;
+      try {
+        if (safelyGetSource(map, ids.routeSource)) {
+          map.setFeatureState({ source: ids.routeSource, id: ROUTE_FEATURE_ID }, { highlighted: next });
+        }
+      } catch {
+        // The style may be reloading; the next click sets the state again.
+      }
+    };
+    const handleStopClick = (event: MapLayerMouseEvent) => {
+      const raw: unknown = event.features?.[0]?.properties?.badge;
+      const badge = raw === "A" || raw === "B" ? raw : null;
+      const stop = badge ? stopsRef.current[badge] : undefined;
+      if (!badge || !stop || stop.lat == null || stop.lng == null || typeof mapboxgl?.Popup !== "function") return;
+      try {
+        popup?.remove();
+        popup = new mapboxgl.Popup({ offset: stopPopupOffset(), closeButton: true })
+          .setLngLat([stop.lng, stop.lat])
+          .setHTML(buildStopPopupHtml(stop, titlesRef.current[badge]))
+          .addTo(map);
+      } catch {
+        // A click can race with a lost WebGL context.
+      }
+    };
+    const handleMapClick = (event: MapMouseEvent) => {
+      try {
+        const onRoute = safelyGetLayer(map, ids.routeLayer)
+          ? map.queryRenderedFeatures(event.point, { layers: [ids.routeLayer] }).length > 0
+          : false;
+        setHighlight(onRoute ? !highlighted : false);
+      } catch {
+        // Ignore clicks while the style is restoring.
+      }
+    };
+    const setCursor = (cursor: string) => () => {
+      try {
+        map.getCanvas().style.cursor = cursor;
+      } catch {
+        // Ignore pointer events while the map canvas is restoring.
+      }
+    };
+    const pointer = setCursor("pointer");
+    const reset = setCursor("");
+
+    map.on("click", ids.stopsLayer, handleStopClick);
+    map.on("click", handleMapClick);
+    for (const layerId of [ids.stopsLayer, ids.routeLayer]) {
+      map.on("mouseenter", layerId, pointer);
+      map.on("mouseleave", layerId, reset);
+    }
+    return () => {
+      try {
+        popup?.remove();
+        map.off("click", ids.stopsLayer, handleStopClick);
+        map.off("click", handleMapClick);
+        for (const layerId of [ids.stopsLayer, ids.routeLayer]) {
+          map.off("mouseenter", layerId, pointer);
+          map.off("mouseleave", layerId, reset);
+        }
+      } catch {
+        // The map may already be disposing after a WebGL context loss.
+      }
+    };
+  }, [ids, map]);
 }
 
 function DispatchMapState({
   load,
   vehicles,
-  routeCoordinates,
   isRouteLoading,
   isRouteError,
   isFallbackStraightLine,
@@ -416,139 +517,72 @@ function DispatchMapState({
           <strong>{t("tmsDispatch.map.distanceDurationLabel")}:</strong> {routeBadge ?? "—"}
         </span>
       ) : null}
-      <div className="map-shell__legend" aria-label={t("tmsDispatch.map.legend")}>
-        <span className="map-legend__item">
-          <LegendPin label="A" type="origin" />
-          <span><b>A:</b> {t("tmsDispatch.map.origin")}</span>
-        </span>
-        <span className="map-legend__item">
-          <LegendPin label="B" type="destination" />
-          <span><b>B:</b> {t("tmsDispatch.map.destination")}</span>
-        </span>
-        <span className="map-legend__item">
-          <LegendTruck variant="selected" />
-          <span><b>Xe:</b> {t("tmsDispatch.map.legendVehicleLocation")}</span>
-        </span>
-        {routeCoordinates.length >= 2 ? (
-          <span className="map-legend__item">
-            <LegendRouteLine />
-            <span>Tuyến đường</span>
-          </span>
-        ) : null}
-        {routeCoordinates.length >= 2 ? (
-          <span className="map-shell__legend-route">{t("tmsDispatch.map.disclaimer")}</span>
-        ) : null}
-      </div>
     </div>
   );
 }
 
+const toLngLat = (point?: { hasValidCoordinates: boolean; lat: number | null; lng: number | null } | null) =>
+  point?.hasValidCoordinates && point.lat != null && point.lng != null ? ([point.lng, point.lat] as const) : null;
+
 export function DispatchMapLayers(props: DispatchMapLayersProps) {
-  const { load, vehicles, routeCoordinates, focusVehicleId, focusVehicleNumber, autoFitVehicle } = props;
-  const map = useMap();
+  const { t } = useTranslation();
+  const { load, vehicles, routeCoordinates, focusVehicleId, focusVehicleNumber, autoFitVehicle, otherVehicles = "dim" } = props;
   const stopInfo = useMemo(() => extractLoadStopInfo(load), [load]);
   const vehicleItems = useMemo(() => createVehicleItems(vehicles), [vehicles]);
-  const assignedVehicle = vehicleItems.find((vehicle) =>
-    (focusVehicleId && vehicle.id === focusVehicleId) ||
-    (focusVehicleNumber && vehicle.label?.toLowerCase() === focusVehicleNumber.toLowerCase()) ||
-    (load?.assignedTruckId && vehicle.id === load.assignedTruckId) ||
-    (load?.assignedTruckNumber && vehicle.label?.toLowerCase() === load.assignedTruckNumber.toLowerCase()),
-  );
+  const assignedVehicle = resolveFocusVehicle(vehicleItems, { focusVehicleId, focusVehicleNumber, load });
   const selectedVehicleId = assignedVehicle?.id;
+  // Điều phối: once a load is open, only its own truck stays on the map.
+  const shownVehicles = useMemo(
+    () =>
+      (otherVehicles === "hide" && load
+        ? vehicleItems.filter((vehicle) => vehicle.id === selectedVehicleId)
+        : vehicleItems
+      ).map((vehicle) =>
+        vehicle.id === selectedVehicleId && isStalePositionForLoad(vehicle, load)
+          ? {
+              ...vehicle,
+              stale: true,
+              label: `${vehicle.label ?? vehicle.id} · ${t("tmsDispatch.map.staleLocationShort")}`,
+            }
+          : vehicle,
+      ),
+    [load, otherVehicles, selectedVehicleId, t, vehicleItems],
+  );
 
   useDispatchMapSources(props);
 
-  useEffect(() => {
-    const singleTarget: MapboxLngLat | null =
-      autoFitVehicle && assignedVehicle
-        ? [assignedVehicle.lng, assignedVehicle.lat]
-        : !load && assignedVehicle
-          ? [assignedVehicle.lng, assignedVehicle.lat]
-          : null;
-
-    const bounds = singleTarget
-      ? null
-      : computeDispatchMapBounds({
-          pickup:
-            load && stopInfo?.pickup.hasValidCoordinates && stopInfo.pickup.lat != null && stopInfo.pickup.lng != null
-              ? { lat: stopInfo.pickup.lat, lng: stopInfo.pickup.lng }
-              : null,
-          delivery:
-            load && stopInfo?.delivery.hasValidCoordinates && stopInfo.delivery.lat != null && stopInfo.delivery.lng != null
-              ? { lat: stopInfo.delivery.lat, lng: stopInfo.delivery.lng }
-              : null,
-          routeCoordinates: load ? [...routeCoordinates] : [],
-          assignedVehicle: assignedVehicle ? { lat: assignedVehicle.lat, lng: assignedVehicle.lng } : null,
-          fallbackVehicles: !load ? vehicleItems.map((v) => ({ lat: v.lat, lng: v.lng })) : [],
-        });
-
-    if (!singleTarget && !bounds) return undefined;
-
-    // Wait one extra frame: MapShell applies overlay padding in its own effect
-    // after the children, and an easeTo started there would otherwise cancel
-    // the fit animation at the default zoom.
-    let frame = window.requestAnimationFrame(() => {
-      frame = window.requestAnimationFrame(() => {
-        try {
-          if (!map.getStyle()) return;
-          // Markers are anchored at the bottom and extend upwards, so keep an
-          // extra 40px of headroom under the floating top bar.
-          const basePadding = map.getPadding();
-          const padding = {
-            top: (basePadding.top ?? 0) + 40,
-            bottom: (basePadding.bottom ?? 0) + 24,
-            left: (basePadding.left ?? 0) + 24,
-            right: (basePadding.right ?? 0) + 24,
-          };
-          if (singleTarget) {
-            map.flyTo({ center: singleTarget, zoom: 13.5, duration: 600, padding });
-            return;
-          }
-          if (bounds) {
-            const isSinglePoint =
-              Math.abs(bounds.east - bounds.west) < 1e-6 &&
-              Math.abs(bounds.north - bounds.south) < 1e-6;
-            if (isSinglePoint) {
-              map.flyTo({ center: [bounds.west, bounds.south], zoom: 13.5, duration: 600, padding });
-              return;
-            }
-            map.fitBounds(
-              [[bounds.west, bounds.south], [bounds.east, bounds.north]],
-              { padding, maxZoom: 13.5, duration: 650 },
-            );
-          }
-        } catch {
-          // A selection update may race with WebGL context loss.
-        }
-      });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [
-    assignedVehicle?.id,
-    assignedVehicle,
-    assignedVehicle?.lat,
-    assignedVehicle?.lng,
-    autoFitVehicle,
-    load,
-    load?.id,
-    load?.assignedTruckId,
-    load?.assignedTruckNumber,
-    map,
-    routeCoordinates,
-    stopInfo?.pickup.lat,
-    stopInfo?.pickup.lng,
-    stopInfo?.pickup.hasValidCoordinates,
-    stopInfo?.delivery.lat,
-    stopInfo?.delivery.lng,
-    stopInfo?.delivery.hasValidCoordinates,
-    vehicleItems,
-  ]);
+  const pickup = load ? toLngLat(stopInfo?.pickup) : null;
+  const dropoff = load ? toLngLat(stopInfo?.delivery) : null;
+  const vehiclePoint = assignedVehicle ? ([assignedVehicle.lng, assignedVehicle.lat] as const) : null;
+  const mode = autoFitVehicle ? "vehicle" : "fit";
+  const hasRoute = Boolean(load) && routeCoordinates.length > 1;
+  useFocusVehicle({
+    focusKey: [
+      selectedVehicleId ?? "",
+      load?.id ?? "",
+      pickup?.join(",") ?? "",
+      dropoff?.join(",") ?? "",
+      hasRoute ? routeCoordinates.length : 0,
+      mode,
+      vehiclePoint ? "located" : "",
+      load || vehiclePoint ? "" : vehicleItems.length > 0,
+    ].join("|"),
+    vehicle: vehiclePoint,
+    pickup,
+    dropoff,
+    route: hasRoute ? routeCoordinates : [],
+    mode,
+    neighbours: shownVehicles
+      .filter((vehicle) => vehicle.id !== selectedVehicleId)
+      .map((vehicle) => [vehicle.lng, vehicle.lat] as const),
+    overview: shownVehicles.map((vehicle) => [vehicle.lng, vehicle.lat] as const),
+  });
 
   return (
     <>
       <VehicleLayer
         onSelect={props.onVehicleSelect}
-        vehicles={vehicleItems}
+        vehicles={shownVehicles}
         selectedId={selectedVehicleId}
       />
       <DispatchMapState {...props} />

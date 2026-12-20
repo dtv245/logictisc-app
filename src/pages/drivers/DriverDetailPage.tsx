@@ -60,9 +60,10 @@ export function DriverDetailPage() {
   const user = useCurrentUser();
   const driver = useDriver(id);
   const [searchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(() =>
-    searchParams.get("tab") === "attendance" ? "attendance" : "overview",
-  );
+  const [activeTab, setActiveTab] = useState(() => {
+    const requestedTab = searchParams.get("tab");
+    return requestedTab === "attendance" || requestedTab === "trips" ? requestedTab : "overview";
+  });
   const canRead = rolesCan(user.data?.roles, "drivers", "show");
   const canEdit = rolesCan(user.data?.roles, "drivers", "edit");
   const isAdmin = rolesCan(user.data?.roles, "drivers", "DRIVER_FULL_PROFILE_VIEW");

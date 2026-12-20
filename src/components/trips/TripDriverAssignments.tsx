@@ -33,10 +33,13 @@ import styles from "./redesign/TripShowPage.module.css";
 
 export interface TripDriverAssignmentsProps {
   tripId: string;
+  /** Hiện nút phân công / hủy phân công. Mặc định true để giữ hành vi trang chi tiết chuyến. */
+  canManage?: boolean;
 }
 
 export const TripDriverAssignments = ({
   tripId,
+  canManage = true,
 }: TripDriverAssignmentsProps) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith("en") ? "en-US" : "vi-VN";
@@ -178,7 +181,7 @@ export const TripDriverAssignments = ({
       title: t("columns.actions", "Thao tác"),
       key: "actions",
       render: (_, record: TripDriverAssignment) => {
-        if (!record.isActive) {
+        if (!record.isActive || !canManage) {
           return <Typography.Text type="secondary">—</Typography.Text>;
         }
 
@@ -226,14 +229,16 @@ export const TripDriverAssignments = ({
           </span>
         </div>
 
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={handleOpenModal}
-          data-testid="assign-driver-btn"
-        >
-          {t("trips.driverAssignments.assignDriver", "Phân công tài xế")}
-        </Button>
+        {canManage && (
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={handleOpenModal}
+            data-testid="assign-driver-btn"
+          >
+            {t("trips.driverAssignments.assignDriver", "Phân công tài xế")}
+          </Button>
+        )}
       </div>
 
       <div className={styles.sectionBody}>

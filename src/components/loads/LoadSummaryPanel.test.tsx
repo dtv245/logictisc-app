@@ -1,5 +1,5 @@
-/** TEST-08: the route estimate fills `distance` only while the user has not set it. */
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+/** The summary panel is read-only: distance/cost are filled by the pricing panel from the server quote. */
+import { render, screen, waitFor } from "@testing-library/react";
 import { Form, InputNumber } from "antd";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -10,42 +10,44 @@ const routeEstimate = vi.hoisted(() => ({
 }));
 vi.mock("@/hooks/useRouteEstimate", () => ({ useRouteEstimate: () => routeEstimate.current }));
 
-let read: () => unknown = () => undefined;
-function Harness({ initialDistance }: { initialDistance: number }) {
+let read: (name: string) => unknown = () => undefined;
+function Harness({ initial }: { initial: Record<string, unknown> }) {
   const [form] = Form.useForm();
-  useEffect(() => { read = () => form.getFieldValue("distance"); }, [form]);
+  useEffect(() => { read = (name) => form.getFieldValue(name); }, [form]);
   return (
-    <Form form={form} initialValues={{ distance: initialDistance }}>
-      <Form.Item label="Distance" name="distance"><InputNumber /></Form.Item>
+    <Form form={form} initialValues={initial}>
+      <Form.Item label="Distance" name="distanceKm"><InputNumber /></Form.Item>
+      <Form.Item label="Cost" name="deliveryCostAmount"><InputNumber /></Form.Item>
+      <Form.Item label="Weight" name="weightKg"><InputNumber /></Form.Item>
       <LoadSummaryPanel form={form} />
     </Form>
   );
 }
 
-const estimate = { distanceMiles: 321, durationMinutes: 300 };
+const estimate = { distanceMiles: 100, durationMinutes: 300 };
 
-describe("LoadSummaryPanel distance autofill", () => {
-  it("fills distance from the estimate while it is untouched and 0", async () => {
+describe("LoadSummaryPanel", () => {
+  it("never writes distance fields when a route estimate arrives", async () => {
     routeEstimate.current = { estimate: null, isLoading: false, isError: false };
-    const view = render(<Harness initialDistance={0} />);
+    const view = render(<Harness initial={{}} />);
     routeEstimate.current = { estimate, isLoading: false, isError: false };
-    view.rerender(<Harness initialDistance={0} />);
-    await waitFor(() => expect(read()).toBe(321));
+    view.rerender(<Harness initial={{}} />);
+    await waitFor(() => expect(screen.getByText(/160,9 km/)).toBeInTheDocument());
+    expect(read("distanceKm")).toBeUndefined();
+    expect(read("distance")).toBeUndefined();
   });
 
-  it("does not refill a distance the user edited and cleared", async () => {
-    routeEstimate.current = { estimate: null, isLoading: false, isError: false };
-    const view = render(<Harness initialDistance={0} />);
-    fireEvent.change(screen.getByLabelText("Distance"), { target: { value: "5" } });
-    fireEvent.change(screen.getByLabelText("Distance"), { target: { value: "" } });
+  it("shows the form's km distance, VND cost and kg weight", () => {
     routeEstimate.current = { estimate, isLoading: false, isError: false };
-    view.rerender(<Harness initialDistance={0} />);
-    await waitFor(() => expect(read()).toBeNull());
+    render(<Harness initial={{ distanceKm: 1720.5, deliveryCostAmount: 15000000, weightKg: 12500 }} />);
+    expect(screen.getByText(/1.720,5 km/)).toBeInTheDocument();
+    expect(screen.getByText(/15\.000\.000/)).toBeInTheDocument();
+    expect(screen.getByText("12.500 kg")).toBeInTheDocument();
   });
 
-  it("does not overwrite an existing non-zero distance", async () => {
-    routeEstimate.current = { estimate, isLoading: false, isError: false };
-    render(<Harness initialDistance={150} />);
-    await waitFor(() => expect(read()).toBe(150));
+  it("shows a dash for cost when no price is set", () => {
+    routeEstimate.current = { estimate: null, isLoading: false, isError: false };
+    render(<Harness initial={{}} />);
+    expect(screen.getAllByText("—").length).toBeGreaterThan(0);
   });
 });

@@ -23,6 +23,16 @@ const state = vi.hoisted(() => ({
   }>,
 }));
 
+// jsdom never decodes images, so the icon loader is replaced by a spy.
+const icons = vi.hoisted(() => {
+  const uninstall = vi.fn();
+  return { uninstall, install: vi.fn<(map: unknown) => () => void>(() => uninstall) };
+});
+vi.mock("@/lib/mapbox/registerMapIcons", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/mapbox/registerMapIcons")>()),
+  installMapIcons: icons.install,
+}));
+
 vi.mock("@/utils/tms-flow/mapbox", () => ({
   validateMapboxPublicToken: () => state.validation,
 }));
@@ -65,12 +75,6 @@ vi.mock("mapbox-gl", () => {
 });
 
 describe("MapShell", () => {
-  beforeEach(() => {
-    state.maps.length = 0;
-    state.supported = true;
-    state.validation = { valid: true, token: "pk.test-token" };
-  });
-
   it("renders map layers only after load and removes the map on unmount", async () => {
     const view = render(
       <MapShell leftTitle="Danh sách" mapReuseGraceMs={0}>
@@ -181,5 +185,30 @@ describe("MapShell", () => {
 
     act(() => state.maps[0].canvas.dispatchEvent(new Event("webglcontextrestored")));
     expect(await screen.findByText("Restored map layer")).toBeInTheDocument();
+  });
+
+  it("installs the shared map icons on its map and detaches them on unmount", async () => {
+    icons.install.mockClear();
+    icons.uninstall.mockClear();
+    const view = render(
+      <MapShell leftTitle="Danh sách" mapReuseGraceMs={0}>
+        <span>Map layer</span>
+      </MapShell>,
+    );
+
+    expect(icons.install).toHaveBeenCalledOnce();
+    // The map may be new or adopted from an earlier screen; either way it gets the icons.
+    expect(icons.install.mock.calls[0][0]).toEqual(expect.objectContaining({ handlers: expect.any(Map) }));
+
+    view.unmount();
+    expect(icons.uninstall).toHaveBeenCalledOnce();
+    // Let the parked map be released so later tests start without one.
+    await act(async () => { await new Promise((resolve) => window.setTimeout(resolve, 0)); });
+  });
+
+  beforeEach(() => {
+    state.maps.length = 0;
+    state.supported = true;
+    state.validation = { valid: true, token: "pk.test-token" };
   });
 });

@@ -1,5 +1,3 @@
-import type { ShipmentCardLocale } from "@/types/dashboard/priority-shipment.types";
-
 export interface NetworkVehiclePoint {
   id: string;
   plate: string;
@@ -26,13 +24,4 @@ export interface NetworkMapMarker {
   longitude: number;
   label: string;
   kind: "origin" | "destination" | "truck";
-}
-
-export interface NetworkRouteMapProps {
-  vehicles: readonly NetworkVehiclePoint[];
-  routes: readonly NetworkRouteLine[];
-  highlightedVehicleId?: string;
-  /** Optional points such as a load's pickup/delivery or the assigned truck. */
-  markers?: readonly NetworkMapMarker[];
-  locale?: ShipmentCardLocale;
 }

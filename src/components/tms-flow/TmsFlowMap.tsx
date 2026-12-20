@@ -3,13 +3,7 @@ import { Skeleton } from "antd";
 import { MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
-import { NetworkRouteMap } from "@/components/dashboard/NetworkRouteMap";
 import { LegendPin, LegendRouteLine, LegendTruck } from "@/components/map/MapLegendIcons";
-import type {
-  NetworkMapMarker,
-  NetworkRouteLine,
-  NetworkVehiclePoint,
-} from "@/types/dashboard/network-map.types";
 import type {
   DispatchMapVehicleInput,
   DispatchMapVehicleStatus,
@@ -24,19 +18,16 @@ import {
 } from "@/utils/tms-flow/mapbox";
 import { logger } from "@/lib/logger";
 import { env } from "@/config/env";
+import { MAP_ICON_PALETTE, MAP_ICONS, vehicleIconId } from "@/lib/mapbox/mapIcons";
 
 const LazyMapboxDispatchMapCanvas = React.lazy(
   () => import("@/components/tms-flow/MapboxDispatchMapCanvas"),
 );
 
-const EMPTY_ROUTES: readonly NetworkRouteLine[] = [];
 const EMPTY_DISPATCH_VEHICLES: readonly DispatchMapVehicleInput[] = [];
 const EMPTY_ROUTE_COORDINATES: MapboxLngLat[] = [];
 
 export interface TmsFlowMapProps {
-  markers: readonly NetworkMapMarker[];
-  routes?: readonly NetworkRouteLine[];
-  vehicles?: readonly NetworkVehiclePoint[];
   highlightedVehicleId?: string;
   isRouteLoading?: boolean;
   isRouteError?: boolean;
@@ -48,8 +39,6 @@ export interface TmsFlowMapProps {
     destination: string;
     coordinatesAvailable: boolean;
   };
-  /** Bật chế độ bản đồ Mapbox GL JS cho màn điều phối. */
-  dispatchMode?: boolean;
   /** Bản đồ tổng quan chỉ hiển thị xe và giữ mức zoom đủ gần khu vực vận hành. */
   overviewMode?: boolean;
   /** Lô hàng đang chọn ở màn điều phối. */
@@ -68,22 +57,17 @@ export interface TmsFlowMapProps {
   mapboxToken?: string | null;
 }
 
+/** Same tone as the vehicle's map icon, so the info card matches the marker. */
 function vehicleStatusDotColor(status: DispatchMapVehicleStatus): string {
-  if (status === "signal_lost" || status === "maintenance") return "#d97706";
-  if (status === "available") return "#15803d";
-  if (status === "in_use") return "#1a73e8";
-  return "#64748b";
+  return MAP_ICON_PALETTE[MAP_ICONS[vehicleIconId(status)].color].light;
 }
 
 function hasAssignedTruckReference(load?: DispatchLoadStopSource | null): boolean {
   return Boolean(load?.assignedTruckId?.trim() || load?.assignedTruckNumber?.trim());
 }
 
-/** Real points only: load pickup/delivery, truck positions, and supplied route geometry. */
+/** Bản đồ Mapbox của một lô: điểm lấy/giao, vị trí xe và tuyến đường đã tính. */
 export function TmsFlowMap({
-  markers,
-  routes = EMPTY_ROUTES,
-  vehicles = [],
   highlightedVehicleId,
   isRouteLoading = false,
   isRouteError = false,
@@ -91,7 +75,6 @@ export function TmsFlowMap({
   subtitle,
   testId,
   routeFallback,
-  dispatchMode = false,
   overviewMode = false,
   selectedLoad,
   dispatchVehicles = EMPTY_DISPATCH_VEHICLES,
@@ -115,7 +98,6 @@ export function TmsFlowMap({
   );
 
   useEffect(() => {
-    if (!dispatchMode) return;
     if (!tokenValidation.valid) {
       const warning =
         tokenValidation.reason === "missing"
@@ -125,7 +107,7 @@ export function TmsFlowMap({
             : "[TmsFlowMap] Mapbox token has an invalid prefix; a public pk. token is required.";
       logger.warn(warning);
     }
-  }, [dispatchMode, tokenValidation.reason, tokenValidation.valid]);
+  }, [tokenValidation.reason, tokenValidation.valid]);
 
   const stopInfo = useMemo(
     () => extractLoadStopInfo(selectedLoad),
@@ -204,93 +186,6 @@ export function TmsFlowMap({
     }
     return EMPTY_ROUTE_COORDINATES;
   }, [isFallbackStraightLine, isRouteError, routeCoordinates, stopInfo]);
-
-  if (!dispatchMode) {
-    const hasPoints = markers.length > 0 || vehicles.length > 0 || routes.length > 0;
-    const routeMessage =
-      routeFallback && !routeFallback.coordinatesAvailable
-        ? t("tmsDispatch.map.noCoordinates")
-        : isRouteError
-          ? t("tmsDispatch.map.routeError")
-          : isRouteLoading
-            ? t("tmsDispatch.map.routeLoading")
-            : routes.length === 0 && routeFallback
-              ? t("tmsDispatch.map.routeUnavailable")
-              : null;
-
-    return (
-      <FlowPanel
-        subtitle={subtitle}
-        testId={testId}
-        title={title ?? t("tmsDispatch.map.activityTitle")}
-      >
-        <div className="tms-map">
-          <div className="tms-map__canvas" style={overviewMode ? { height: 500 } : undefined}>
-            <NetworkRouteMap
-              highlightedVehicleId={highlightedVehicleId}
-              markers={markers}
-              routes={routes}
-              vehicles={vehicles}
-            />
-          </div>
-          {hasPoints || routeFallback ? (
-            <>
-              {routeFallback ? (
-                <div className="tms-map__text-route" data-testid="tms-map-text-route">
-                  <strong>
-                    {routeFallback.origin} → {routeFallback.destination}
-                  </strong>
-                </div>
-              ) : null}
-              {routeMessage ? (
-                <p className="tms-map__notice" role={isRouteError ? "status" : undefined}>
-                  {routeMessage}
-                </p>
-              ) : null}
-              {hasPoints ? (
-                <div className="tms-map__legend" aria-label={t("tmsDispatch.map.legend")}>
-                  <span>
-                    <i className="tms-map__dot tms-map__dot--origin" aria-hidden="true" /> A ·{" "}
-                    {t("tmsDispatch.map.origin")}
-                  </span>
-                  <span>
-                    <i className="tms-map__dot tms-map__dot--destination" aria-hidden="true" /> B ·{" "}
-                    {t("tmsDispatch.map.destination")}
-                  </span>
-                  {routes.length > 0 ? (
-                    <span>
-                      <i className="tms-map__line tms-map__line--proposed" aria-hidden="true" />{" "}
-                      {t("tmsDispatch.map.proposedRoute")}
-                    </span>
-                  ) : null}
-                  <span>
-                    <i className="tms-map__dot tms-map__dot--moving" aria-hidden="true" />{" "}
-                    {t("tmsDispatch.map.vehicleLocation")}
-                  </span>
-                </div>
-              ) : null}
-              {vehicles.length > 0 ? (
-                <ul className="tms-map__vehicle-list" aria-label={t("tmsDispatch.map.vehicles")}>
-                  {vehicles.map((vehicle) => (
-                    <li key={vehicle.id}>
-                      <strong>{vehicle.plate}</strong>
-                      <span>{vehicle.loadReference ?? t("tmsDispatch.map.noDriver")}</span>
-                      <span className={`tms-map__status tms-map__status--${vehicle.status}`}>
-                        {t(`tmsDispatch.map.status.${vehicle.status}`)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </>
-          ) : (
-            <p className="tms-empty">{t("tmsDispatch.map.noLocation")}</p>
-          )}
-          <p className="tms-map__disclaimer">{t("tmsDispatch.map.disclaimer")}</p>
-        </div>
-      </FlowPanel>
-    );
-  }
 
   // Chế độ bản đồ điều phối dùng Mapbox GL JS
   const canRenderMapbox =

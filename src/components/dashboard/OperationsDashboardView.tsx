@@ -7,16 +7,15 @@ import { useDashboardData } from "@/hooks/dashboard/useDashboardData";
 import { usePriorityShipments } from "@/hooks/dashboard/usePriorityShipments";
 import { useTmsLoads, useTmsTrucks } from "@/hooks/tms-flow/useTmsQueries";
 import { countTmsRiskQueue, summarizeTmsLoads } from "@/utils/tms-flow/status";
-import { toNetworkVehicles } from "@/utils/tms-flow/map";
 import { describeTmsError } from "@/utils/tms-flow/presentation";
 import { DEFAULT_CURRENCY, INITIAL_DASHBOARD_FILTERS } from "@/constants/dashboard";
-import { routes } from "@/constants/routes";
+import { loadShowPath, routes } from "@/constants/routes";
 import type { DashboardFilters } from "@/types/dashboard/dashboard.types";
 import type { KpiItemProps } from "@/types/dashboard/primitives.types";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { KpiStrip } from "@/components/dashboard/KpiStrip";
 import { OperationsBrief } from "@/components/dashboard/OperationsBrief";
-import { NetworkMiniMap } from "@/components/dashboard/NetworkMiniMap";
+import { FleetStatusCard } from "@/components/dashboard/FleetStatusCard";
 import { DispatchTimeline } from "@/components/dashboard/DispatchTimeline";
 import { PriorityShipmentCard } from "@/components/dashboard/PriorityShipmentCard";
 import { EconomicPerformanceSection } from "@/components/dashboard/EconomicPerformanceSection";
@@ -67,14 +66,6 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
   // counted as at risk on Dispatch is counted here too.
   const loads = useTmsLoads();
   const trucks = useTmsTrucks();
-  const networkVehicles = useMemo(
-    () => toNetworkVehicles(trucks.data?.items ?? []),
-    [trucks.data?.items],
-  );
-  const onRoadCount = useMemo(
-    () => networkVehicles.filter((vehicle) => vehicle.status === "moving").length,
-    [networkVehicles],
-  );
   const loadSummary = useMemo(
     () =>
       loads.data
@@ -161,7 +152,7 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
 
   const handleSelectShipment = useCallback(
     (shipmentId: string) => {
-      navigate(`/tms/shipments/${shipmentId}`);
+      navigate(loadShowPath(shipmentId));
     },
     [navigate],
   );
@@ -213,19 +204,19 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
         />
       </div>
 
-      {/* 5. Context: operational analysis beside the network map. */}
+      {/* 5. Context: operational analysis beside the fleet status card. */}
       <div className="ops-grid-area-brief">
         {/* No backend endpoint produces this analysis yet; the panel shows its empty state. */}
         <OperationsBrief />
       </div>
 
       <div className="ops-grid-area-map">
-        <NetworkMiniMap
-          error={!trucks.data && trucks.error ? describeTmsError(trucks.error) : undefined}
+        <FleetStatusCard
+          trucks={trucks.data?.items ?? []}
+          shipments={loads.data?.shipments ?? []}
           isLoading={trucks.isLoading}
+          error={!trucks.data && trucks.error ? describeTmsError(trucks.error) : undefined}
           onRetry={handleTrucksRetry}
-          onRoadCount={onRoadCount}
-          vehicles={networkVehicles}
         />
       </div>
 

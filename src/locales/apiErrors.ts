@@ -32,7 +32,15 @@ export const apiErrorMessages = {
       "TENANT_UNAVAILABLE": "Your workspace is temporarily unavailable.",
       "INVALID_TENANT_CONTEXT": "Your workspace is not available for this session.",
       "IDENTITY_TENANT_MISMATCH": "Your session does not match this workspace.",
-      "LARK_DISABLED": "Lark sign-in is currently unavailable."
+      "LARK_DISABLED": "Lark sign-in is currently unavailable.",
+      "LOAD_QUOTE_CHANGED": "The quote changed since it was shown. Recalculate the price before saving.",
+      "LOAD_PRICE_OVERRIDE_FORBIDDEN": "Only administrators or accountants can set a manual price.",
+      "LOAD_PRICE_OVERRIDE_REASON_REQUIRED": "Enter a reason for the manual price.",
+      "LOAD_PRICING_PROVENANCE_REQUIRED": "The price must come from a quote or an authorised manual override.",
+      "LOAD_PRICING_DATE_REQUIRED": "Choose a pickup date so the price can be checked.",
+      "RATE_RULE_NOT_FOUND": "No rate applies to this customer, pickup date and service.",
+      "RATE_RULE_AMBIGUOUS": "Several rates match with the same priority. Ask accounting to fix the rate setup.",
+      "QUOTE_ROUTING_UNAVAILABLE": "The road route could not be calculated. Please try again later."
     },
     "fields": {
       "REQUIRED": "This value is required.",
@@ -87,7 +95,15 @@ export const apiErrorMessages = {
       "TENANT_UNAVAILABLE": "Không gian làm việc tạm thời không khả dụng.",
       "INVALID_TENANT_CONTEXT": "Không gian làm việc không khả dụng cho phiên này.",
       "IDENTITY_TENANT_MISMATCH": "Phiên đăng nhập không khớp với không gian làm việc.",
-      "LARK_DISABLED": "Đăng nhập Lark hiện không khả dụng."
+      "LARK_DISABLED": "Đăng nhập Lark hiện không khả dụng.",
+      "LOAD_QUOTE_CHANGED": "Báo giá đã thay đổi kể từ lúc hiển thị. Hãy tính lại cước trước khi lưu.",
+      "LOAD_PRICE_OVERRIDE_FORBIDDEN": "Chỉ quản trị viên hoặc kế toán được sửa giá tay.",
+      "LOAD_PRICE_OVERRIDE_REASON_REQUIRED": "Vui lòng nhập lý do sửa giá tay.",
+      "LOAD_PRICING_PROVENANCE_REQUIRED": "Giá cước phải lấy từ báo giá hoặc được sửa tay bởi người có quyền.",
+      "LOAD_PRICING_DATE_REQUIRED": "Hãy chọn ngày lấy hàng để hệ thống kiểm tra giá.",
+      "RATE_RULE_NOT_FOUND": "Chưa có bảng giá áp dụng cho khách hàng, ngày lấy hàng và loại dịch vụ này.",
+      "RATE_RULE_AMBIGUOUS": "Có nhiều bảng giá cùng độ ưu tiên. Kế toán cần điều chỉnh cấu hình bảng giá.",
+      "QUOTE_ROUTING_UNAVAILABLE": "Chưa tính được tuyến đường bộ. Vui lòng thử lại sau."
     },
     "fields": {
       "REQUIRED": "Vui lòng nhập giá trị này.",
