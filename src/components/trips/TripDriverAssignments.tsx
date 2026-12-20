@@ -25,6 +25,7 @@ import type {
   TripDriverAssignment,
 } from "@/types/trips/trips.types";
 import { formatDistance } from "@/utils/distance";
+import { kmToMiles } from "@/utils/loadUnits";
 
 import { TRIP_ASSIGNMENT_TYPES } from "@/api/trips/tripExecution.api";
 import { useTripDriverAssignments } from "@/hooks/trips/useTripDriverAssignments";
@@ -44,7 +45,8 @@ export const TripDriverAssignments = ({
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith("en") ? "en-US" : "vi-VN";
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [form] = Form.useForm<AssignDriverPayload>();
+  /** Form nhập quãng đường dự kiến bằng km; đổi sang dặm khi gửi API. */
+  const [form] = Form.useForm<Omit<AssignDriverPayload, "plannedMiles"> & { plannedKm?: number }>();
 
   const {
     drivers,
@@ -75,7 +77,8 @@ export const TripDriverAssignments = ({
       const payload: AssignDriverPayload = {
         driverId: values.driverId,
         assignmentType: values.assignmentType || "PRIMARY",
-        plannedMiles: values.plannedMiles,
+        // Form nhập km theo quyết định hiển thị km/kg/m³; API vẫn nhận dặm (plannedMiles).
+        plannedMiles: typeof values.plannedKm === "number" ? kmToMiles(values.plannedKm) : undefined,
         effectiveFrom: values.effectiveFrom
           ? (
               values.effectiveFrom as unknown as { toISOString: () => string }
@@ -156,24 +159,24 @@ export const TripDriverAssignments = ({
         ),
     },
     {
-      title: t("trips.driverAssignments.plannedMiles", "Dặm dự kiến"),
+      title: t("trips.driverAssignments.plannedMiles", "Quãng đường dự kiến (km)"),
       dataIndex: "plannedMiles",
       key: "plannedMiles",
       align: "right",
       render: (miles?: number | null) => (
         <span style={{ fontVariantNumeric: "tabular-nums" }}>
-          {formatDistance(miles, "mi", { locale })}
+          {formatDistance(miles, "mi", { locale, displayUnit: "km", maximumFractionDigits: 1 })}
         </span>
       ),
     },
     {
-      title: t("trips.driverAssignments.actualMiles", "Dặm thực tế"),
+      title: t("trips.driverAssignments.actualMiles", "Quãng đường thực tế (km)"),
       dataIndex: "actualMiles",
       key: "actualMiles",
       align: "right",
       render: (miles?: number | null) => (
         <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 600 }}>
-          {formatDistance(miles, "mi", { locale })}
+          {formatDistance(miles, "mi", { locale, displayUnit: "km", maximumFractionDigits: 1 })}
         </span>
       ),
     },
@@ -334,13 +337,14 @@ export const TripDriverAssignments = ({
           </Form.Item>
 
           <Form.Item
-            name="plannedMiles"
-            label={t("trips.driverAssignments.plannedMiles", "Dặm dự kiến")}
+            name="plannedKm"
+            label={t("trips.driverAssignments.plannedMiles", "Quãng đường dự kiến (km)")}
           >
             <InputNumber
               style={{ width: "100%" }}
               min={0}
-              placeholder="VD: 450"
+              precision={1}
+              placeholder="VD: 720"
             />
           </Form.Item>
         </Form>

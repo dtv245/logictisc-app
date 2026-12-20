@@ -9,7 +9,7 @@
  *   trước khi gửi và `fromLoadApiUnits` khi nạp bản ghi.
  */
 import { Button, Col, Form, type ButtonProps, type FormInstance, type FormProps, Input, Row, Space, Steps } from "antd";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { FormFooterBar } from "@/components/forms/FormFooterBar";
@@ -41,6 +41,8 @@ export interface LoadFormProps {
 
 
 const STEP_TITLES = ["Thông tin vận chuyển", "Hàng hóa", "Cước & xác nhận"];
+/** Thời gian chặn submit sau khi vừa sang bước xác nhận (đủ dài cho một cú bấm đúp). */
+export const WIZARD_SUBMIT_GUARD_MS = 800;
 
 export const LoadForm = ({
   form,
@@ -60,11 +62,33 @@ export const LoadForm = ({
   const [manualPricingOverride, setManualPricingOverride] = useState(false);
   const defaultValues = useMemo(() => ({ ...LOAD_FORM_DEFAULTS, ...initialValues }), [initialValues]);
   const isLastStep = step === STEP_TITLES.length - 1;
+  // Nút "Tiếp tục" đổi thành "Xác nhận tạo Load" ngay tại chỗ khi sang bước cuối: bấm đúp sẽ
+  // rơi vào nút submit và tạo Load khi người dùng chưa xem bước xác nhận. Khóa nút (và chặn submit,
+  // kể cả Enter) trong một khoảng ngắn sau khi vào bước cuối.
+  const [confirmArmed, setConfirmArmed] = useState(true);
+  const confirmArmedRef = useRef(true);
+  const armTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(armTimer.current), []);
+  const changeStep = (next: number) => {
+    setStep(next);
+    if (!isWizard || next !== STEP_TITLES.length - 1) return;
+    window.clearTimeout(armTimer.current);
+    confirmArmedRef.current = false;
+    setConfirmArmed(false);
+    armTimer.current = window.setTimeout(() => {
+      confirmArmedRef.current = true;
+      setConfirmArmed(true);
+    }, WIZARD_SUBMIT_GUARD_MS);
+  };
+  const handleFinish = (values: Record<string, unknown>) => {
+    if (isWizard && !confirmArmedRef.current) return;
+    onFinish?.(values);
+  };
 
   const goNext = async () => {
     try {
       await form.validateFields(LOAD_STEP_FIELDS[step]);
-      setStep((current) => Math.min(current + 1, STEP_TITLES.length - 1));
+      changeStep(Math.min(step + 1, STEP_TITLES.length - 1));
       window.scrollTo?.({ top: 0 });
     } catch {
       // antd hiển thị lỗi ngay dưới từng ô; giữ nguyên bước hiện tại.
@@ -74,18 +98,18 @@ export const LoadForm = ({
   // Bước sau chỉ mở khi các bước trước hợp lệ; bấm lùi luôn được.
   const goTo = async (target: number) => {
     if (target <= step) {
-      setStep(target);
+      changeStep(target);
       return;
     }
     for (let index = step; index < target; index += 1) {
       try {
         await form.validateFields(LOAD_STEP_FIELDS[index]);
       } catch {
-        setStep(index);
+        changeStep(index);
         return;
       }
     }
-    setStep(target);
+    changeStep(target);
   };
 
   const stepStyle = (index: number) => (isWizard && index !== step ? { display: "none" } : undefined);
@@ -110,7 +134,7 @@ export const LoadForm = ({
       validateTrigger="onBlur"
       scrollToFirstError
       initialValues={defaultValues}
-      onFinish={onFinish}
+      onFinish={handleFinish}
       onFinishFailed={onFinishFailed}
     >
       <Form.Item name="isInProximity" hidden>
@@ -138,7 +162,7 @@ export const LoadForm = ({
             <LoadStopSection form={form} kind="delivery" standalone={isWizard} />
           </div>
           <div style={stepStyle(1)} data-testid="load-step-1">
-            <LoadCargoSection form={form} />
+            <LoadCargoSection form={form} showItems={isWizard} />
           </div>
           <div style={stepStyle(2)} data-testid="load-step-2">
             {pricing}
@@ -159,7 +183,7 @@ export const LoadForm = ({
           extra={
             <Space wrap>
               {isWizard && step > 0 && (
-                <Button onClick={() => setStep((current) => current - 1)} data-testid="load-step-back">
+                <Button onClick={() => changeStep(step - 1)} data-testid="load-step-back">
                   Quay lại
                 </Button>
               )}
@@ -170,7 +194,7 @@ export const LoadForm = ({
           saveButtonProps={
             isWizard && !isLastStep
               ? { htmlType: "button", onClick: () => void goNext(), children: "Tiếp tục" }
-              : { ...saveButtonProps, onClick: undefined }
+              : { ...saveButtonProps, onClick: undefined, disabled: Boolean(saveButtonProps?.disabled) || (isWizard && !confirmArmed) }
           }
           saveText={
             isWizard && !isLastStep

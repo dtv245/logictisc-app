@@ -16,6 +16,7 @@ import type { Load } from "@/types/loads/load.types";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { cubicFeetToCubicMeters, lbsToKg } from "@/utils/loadUnits";
 import { formatNumberVN } from "@/utils/vehicle";
+import { LoadItemsCard } from "@/components/loads/show/LoadItemsCard";
 
 type Item = NonNullable<DescriptionsProps["items"]>[number];
 type Row = { key: string; label: ReactNode; value: ReactNode };
@@ -91,6 +92,9 @@ export function LoadOverviewTab({ load }: { load: Load }) {
         <Card title={<Space><InboxOutlined />{t("loadShow.overview.cargo")}</Space>} style={{ height: "100%" }}>
           <Descriptions size="small" column={{ xs: 1, sm: 2 }} items={cargo} />
         </Card>
+      </Col>
+      <Col span={24}>
+        <LoadItemsCard load={load} />
       </Col>
       <Col span={24}>
         <Card title={t("loadShow.overview.route")}>

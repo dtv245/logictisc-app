@@ -7,6 +7,7 @@ import { LegendPin, LegendRouteLine, LegendTruck } from "@/components/map/MapLeg
 import type {
   DispatchMapVehicleInput,
   DispatchMapVehicleStatus,
+  DispatchMapWaypoint,
   MapboxLngLat,
 } from "@/types/tms-flow/mapbox.types";
 import {
@@ -43,6 +44,8 @@ export interface TmsFlowMapProps {
   overviewMode?: boolean;
   /** Lô hàng đang chọn ở màn điều phối. */
   selectedLoad?: DispatchLoadStopSource | null;
+  /** Điểm dừng khác của chuyến, vẽ thành chấm đánh số (tuyến vẫn là A → B). */
+  waypoints?: DispatchMapWaypoint[];
   /** Danh sách xe thực tế từ API (chỉ vẽ xe có tọa độ hợp lệ). */
   dispatchVehicles?: readonly DispatchMapVehicleInput[];
   /** Chuỗi tọa độ [lng, lat] của tuyến đường từ Mapbox Directions (hoặc đường thẳng fallback). */
@@ -77,6 +80,7 @@ export function TmsFlowMap({
   routeFallback,
   overviewMode = false,
   selectedLoad,
+  waypoints,
   dispatchVehicles = EMPTY_DISPATCH_VEHICLES,
   routeCoordinates = EMPTY_ROUTE_COORDINATES,
   distanceMeters = null,
@@ -303,6 +307,7 @@ export function TmsFlowMap({
                 selectedLoadId={selectedLoad?.id != null ? String(selectedLoad.id) : null}
                 pickup={stopInfo?.pickup ?? null}
                 delivery={stopInfo?.delivery ?? null}
+                waypoints={waypoints}
                 routeCoordinates={effectiveRouteCoords}
                 isFallbackStraightLine={isFallbackStraightLine || isRouteError}
                 routeBadgeText={routeBadgeText}

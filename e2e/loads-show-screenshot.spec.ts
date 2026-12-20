@@ -20,6 +20,12 @@ test("Load Show: overview, dispatch & route, progress, documents and financial t
   await expect(page.getByTestId("load-metric-distance")).toContainText("km");
   await expect(page.getByTestId("load-metric-trips")).toContainText("1");
   await expect(page.getByTestId("load-overview-pickup")).toContainText("12 Nguyễn Huệ");
+  const items = page.getByTestId("load-items-card");
+  await expect(items).toContainText("Gạo ST25 bao 50kg");
+  await expect(items).toContainText("10.000 kg");
+  await expect(items.getByTestId("load-items-edit")).toBeVisible();
+  await expect(page.getByText("MINHPHAT", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Lê Thu Hà/)).toBeVisible();
 
   await page.getByRole("tab", { name: "Điều phối & hành trình" }).click();
   await expect(page.getByTestId("load-trip-info")).toContainText("#512");
@@ -30,9 +36,20 @@ test("Load Show: overview, dispatch & route, progress, documents and financial t
   await expect(stopRows).toHaveCount(3);
   await expect(stopRows.first()).toContainText("12 Nguyễn Huệ");
   await expect(page.getByTestId("load-route-map")).toBeVisible();
+  await expect(page.getByTestId("load-delivery-eta")).toContainText("Trễ 40 phút");
+  await expect(page.getByTestId("load-trip-stops")).toContainText("Ước tính theo tuyến");
+  await expect(page.getByTestId("load-detach-trip")).toBeDisabled();
+  await page.getByTestId("stop-reorder").click();
+  await expect(page.getByTestId("stop-move-up-2")).toBeEnabled();
+  await page.getByTestId("load-trip-stops").getByRole("button", { name: "Hủy" }).click();
 
   await page.getByRole("tab", { name: "Tiến độ & lịch sử" }).click();
   await expect(page.getByText("Điều phối vào chuyến #512")).toBeVisible();
+
+  await page.getByRole("tab", { name: "Sự cố" }).click();
+  await expect(page.getByText("Kẹt xe trên cao tốc Pháp Vân")).toBeVisible();
+  await expect(page.getByText("Kho gửi bản scan", { exact: false })).toBeVisible();
+  await expect(page.getByTestId("load-exception-report")).toBeVisible();
 
   await page.getByRole("tab", { name: "Chứng từ" }).click();
   await expect(page.getByRole("tab", { name: "Chứng từ", selected: true })).toBeVisible();

@@ -15,7 +15,7 @@ import {
   type MapIconId,
   type MapTheme,
 } from "@/lib/mapbox/mapIcons";
-import type { DispatchMapStopInfo, DispatchMapVehiclePoint } from "@/types/tms-flow/mapbox.types";
+import type { DispatchMapStopInfo, DispatchMapVehiclePoint, DispatchMapWaypoint } from "@/types/tms-flow/mapbox.types";
 import { escapeHtml } from "@/utils/tms-flow/dispatchMapFeatures";
 
 /** Pin colour of a stop, from the shared icon palette (popups sit on white, so the light tone). */
@@ -100,6 +100,43 @@ export function buildStopPopupHtml(stop: DispatchMapStopInfo, title: string): st
       <div style="color:#64748b;margin-top:4px;font-size:11px;font-family:monospace;">
         ${(stop.lat as number).toFixed(6)}, ${(stop.lng as number).toFixed(6)}
       </div>
+    </div>
+  `;
+}
+
+/** Numbered dot for a trip stop that is not the selected load's A/B pin. */
+export function createWaypointMarkerElement(waypoint: DispatchMapWaypoint, title: string): HTMLButtonElement {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = `tms-mapbox-waypoint-marker${waypoint.done ? " tms-mapbox-waypoint-marker--done" : ""}`;
+  el.setAttribute("data-testid", "mapbox-waypoint-marker");
+  el.setAttribute("aria-label", `${waypoint.sequence}: ${title} - ${waypoint.address}`);
+  el.textContent = String(waypoint.sequence);
+  const color = stopPinColor(waypoint.kind);
+  el.style.cssText = [
+    "width:22px",
+    "height:22px",
+    "padding:0",
+    "border-radius:50%",
+    `border:2px solid ${color}`,
+    `background:${waypoint.done ? color : "#ffffff"}`,
+    `color:${waypoint.done ? "#ffffff" : color}`,
+    "font:700 11px/18px system-ui,sans-serif",
+    "text-align:center",
+    "cursor:pointer",
+    "box-shadow:0 1px 3px rgba(15,23,42,.35)",
+  ].join(";");
+  return el;
+}
+
+export function buildWaypointPopupHtml(waypoint: DispatchMapWaypoint, title: string): string {
+  return `
+    <div style="font-size:13px;line-height:1.45;color:#0f172a;max-width:240px;">
+      <div style="font-weight:700;margin-bottom:2px;color:${stopPinColor(waypoint.kind)};">
+        #${escapeHtml(String(waypoint.sequence))} · ${escapeHtml(title)}
+      </div>
+      <div style="font-weight:600;color:#1e293b;">${escapeHtml(waypoint.label)}</div>
+      <div style="color:#475569;margin-top:2px;">${escapeHtml(waypoint.address)}</div>
     </div>
   `;
 }

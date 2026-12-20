@@ -111,9 +111,30 @@ describe("LoadForm wizard", () => {
     await waitFor(() => expect(isVisible("load-step-1")).toBe(true));
     fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     await waitFor(() => expect(isVisible("load-step-2")).toBe(true));
-    fireEvent.click(screen.getByRole("button", { name: "Xác nhận tạo Load" }));
+    const confirm = screen.getByRole("button", { name: "Xác nhận tạo Load" });
+    await waitFor(() => expect(confirm).toBeEnabled(), { timeout: 3000 });
+    fireEvent.click(confirm);
     expect(await screen.findByText(/Chưa có giá cước hợp lệ/)).toBeInTheDocument();
     expect(onFinish).not.toHaveBeenCalled();
+  });
+
+  it("bấm đúp \"Tiếp tục\" ở bước hàng hóa không tạo Load: nút xác nhận khóa ngắn sau khi vào bước cuối", async () => {
+    const onFinish = vi.fn();
+    renderWithQuery(<Harness onFinish={onFinish} />);
+    await waitFor(() => expect(holder.form).toBeDefined());
+    holder.form!.setFieldsValue({ ...validStepOne, deliveryCostAmount: 1000000, deliveryCostCurrency: "VND" });
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    await waitFor(() => expect(isVisible("load-step-1")).toBe(true));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    await waitFor(() => expect(isVisible("load-step-2")).toBe(true));
+    // Cú bấm thứ hai của cú bấm đúp rơi vào nút đã đổi thành "Xác nhận tạo Load".
+    const confirm = screen.getByRole("button", { name: "Xác nhận tạo Load" });
+    expect(confirm).toBeDisabled();
+    fireEvent.click(confirm);
+    fireEvent.submit(confirm.closest("form")!);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(onFinish).not.toHaveBeenCalled();
+    await waitFor(() => expect(confirm).toBeEnabled(), { timeout: 3000 });
   });
 });
 

@@ -20,6 +20,10 @@ const state = vi.hoisted(() => ({
   stops: {} as Record<string, unknown[]>,
   drivers: [] as unknown[],
   stopCalls: [] as string[],
+  /** Dữ liệu GET theo url cho useCustom (ETA, sự cố, danh sách chuyến, dòng hàng). */
+  custom: {} as Record<string, unknown>,
+  mutate: vi.fn(),
+  providerCustom: vi.fn(),
 }));
 
 vi.mock("@refinedev/core", () => ({
@@ -31,8 +35,11 @@ vi.mock("@refinedev/core", () => ({
     data: resource === "trucks" ? { data: { id: "truck-1", number: "TRK-1", licensePlate: "51C-123.45", type: "DRY_VAN", vehicleCapacity: 15000 } } : undefined,
     isLoading: false, isError: false,
   }),
-  useCustom: () => ({ data: undefined, isLoading: false, isError: false, refetch: vi.fn() }),
-  useCustomMutation: () => ({ mutateAsync: vi.fn() }),
+  useCustom: ({ url }: { url: string }) => ({
+    data: url in state.custom ? { data: state.custom[url] } : undefined, isLoading: false, isError: false, refetch: vi.fn(),
+  }),
+  useCustomMutation: () => ({ mutateAsync: state.mutate }),
+  useDataProvider: () => () => ({ custom: state.providerCustom }),
   useInvalidate: () => vi.fn(),
   useNotification: () => ({ open: vi.fn() }),
 }));
@@ -78,7 +85,7 @@ const load: Load = {
   assignedTruckId: "truck-from-load", assignedDispatcherName: "Lan",
 };
 const trip = (id: string, number: number, status = "DISPATCHED", dispatchedAt = "2026-12-19T01:00:00Z"): Trip =>
-  ({ id, number, name: `Chuyến ${number}`, status, totalDistance: 100, truckId: "truck-1", truckNumber: "51C-123.45", dispatchedAt, plannedDistanceMiles: 100 });
+  ({ id, number, name: `Chuyến ${number}`, status, totalDistance: 100, truckId: "truck-1", truckNumber: "51C-123.45", dispatchedAt, plannedDistanceMiles: 100, version: 7 });
 const stop = (id: string, order: number, loadId: string, type = "pickup"): TripStopExecution =>
   ({ id, tripId: "t", order, loadId, type, status: "PENDING", addressLine1: `Điểm ${order}` });
 const driver = (id: string, name: string, type: string): TripDriverAssignment =>
@@ -92,6 +99,9 @@ describe("LoadShow page", () => {
     state.denied = new Set();
     state.query = { isError: false, isLoading: false, refetch: vi.fn(), data: { data: load } };
     state.trips = []; state.tripsLoading = false; state.stops = {}; state.drivers = []; state.stopCalls = [];
+    state.custom = {};
+    state.mutate = vi.fn().mockResolvedValue({ data: {} });
+    state.providerCustom = vi.fn().mockResolvedValue({ data: {} });
   });
 
   it("shows header, progress, metrics in km/kg/m³ and the overview", () => {
@@ -240,5 +250,115 @@ describe("LoadShow page", () => {
     } finally {
       window.history.pushState({}, "", "/");
     }
+  });
+
+  it("an undispatched load can be put on an open trip from the dispatch tab", async () => {
+    state.custom["/api/trips"] = { items: [trip("trip-9", 90, "PLANNED"), trip("trip-closed", 91, "COMPLETED")] };
+    renderPage();
+    openTab(/Điều phối & hành trình/);
+    const card = screen.getByTestId("load-attach-trip");
+    fireEvent.mouseDown(within(card).getByRole("combobox"));
+    expect(screen.queryByTitle(/#91/)).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByTitle(/#90/));
+    fireEvent.click(within(card).getByTestId("load-attach-submit"));
+    await waitFor(() => expect(state.mutate).toHaveBeenCalledWith(expect.objectContaining({
+      url: "/api/trips/trip-9/loads", method: "post", values: { loadId: "load-101", expectedVersion: 7 },
+    })));
+  });
+
+  it("does not offer to put a delivered load on a trip, nor without trip edit permission", () => {
+    state.query.data = { data: { ...load, status: "DELIVERED" } };
+    renderPage();
+    openTab(/Điều phối & hành trình/);
+    expect(screen.queryByTestId("load-attach-trip")).not.toBeInTheDocument();
+  });
+
+  it("reorders pending stops, blocks a delivery before its pickup and saves with the trip version", async () => {
+    state.trips = [trip("trip-1", 77)];
+    state.stops["trip-1"] = [stop("s1", 1, "load-101"), stop("s2", 2, "other-load"), stop("s3", 3, "load-101", "delivery")];
+    renderPage();
+    openTab(/Điều phối & hành trình/);
+    fireEvent.click(screen.getByTestId("stop-reorder"));
+
+    fireEvent.click(screen.getByTestId("stop-move-up-2"));
+    fireEvent.click(screen.getByTestId("stop-move-up-1"));
+    expect(screen.getByTestId("stop-order-invalid")).toBeInTheDocument();
+    expect(screen.getByTestId("stop-order-save")).toBeDisabled();
+
+    fireEvent.click(screen.getByTestId("stop-move-down-0"));
+    fireEvent.click(screen.getByTestId("stop-move-down-1"));
+    fireEvent.click(screen.getByTestId("stop-move-up-1"));
+    expect(screen.queryByTestId("stop-order-invalid")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("stop-order-save"));
+    await waitFor(() => expect(state.mutate).toHaveBeenCalledWith(expect.objectContaining({
+      url: "/api/trips/trip-1/stops/order", method: "put", values: { stopIds: ["s2", "s1", "s3"], expectedVersion: 7 },
+    })));
+  });
+
+  it("keeps started stops locked while reordering", () => {
+    state.trips = [trip("trip-1", 77)];
+    state.stops["trip-1"] = [{ ...stop("s1", 1, "load-101"), status: "DEPARTED" }, stop("s2", 2, "other-load"), stop("s3", 3, "load-101", "delivery")];
+    renderPage();
+    openTab(/Điều phối & hành trình/);
+    fireEvent.click(screen.getByTestId("stop-reorder"));
+    expect(screen.queryByTestId("stop-move-up-0")).not.toBeInTheDocument();
+    expect(screen.getByTestId("stop-move-up-1")).toBeDisabled();
+  });
+
+  it("blocks taking the load off once one of its stops has started", () => {
+    state.trips = [trip("trip-1", 77)];
+    state.stops["trip-1"] = [{ ...stop("s1", 1, "load-101"), status: "ARRIVED" }, stop("s2", 2, "load-101", "delivery")];
+    renderPage();
+    openTab(/Điều phối & hành trình/);
+    expect(screen.getByTestId("load-detach-trip")).toBeDisabled();
+  });
+
+  it("takes the load off the trip only while its stops are pending", async () => {
+    state.trips = [trip("trip-1", 77)];
+    state.stops["trip-1"] = [stop("s1", 1, "load-101"), stop("s2", 2, "load-101", "delivery")];
+    renderPage();
+    openTab(/Điều phối & hành trình/);
+    fireEvent.click(screen.getByTestId("load-detach-trip"));
+    await waitFor(() => expect(document.querySelector(".ant-popconfirm .ant-btn-dangerous")).not.toBeNull());
+    fireEvent.click(document.querySelector(".ant-popconfirm .ant-btn-dangerous") as HTMLElement);
+    await waitFor(() => expect(state.providerCustom).toHaveBeenCalledWith(expect.objectContaining({
+      url: "/api/trips/trip-1/loads/load-101", method: "delete", query: { expectedVersion: 7 },
+    })));
+  });
+
+  it("shows the backend ETA of the load and of each stop", () => {
+    state.trips = [trip("trip-1", 77)];
+    state.stops["trip-1"] = [stop("s1", 1, "load-101"), stop("s2", 2, "load-101", "delivery")];
+    state.custom["/api/loads/load-101/eta"] = {
+      loadId: "load-101", tripId: "trip-1", available: true, computedAt: "2026-12-19T03:00:00Z",
+      pickupEta: "2026-12-19T03:30:00Z", pickupEtaSource: "ROUTED", deliveryEta: "2026-12-21T09:00:00Z", deliveryEtaSource: "ROUTED",
+      deliveryLateMinutes: 45, limitations: ["START_LOCATION_INFERRED"],
+    };
+    state.custom["/api/trips/trip-1/eta"] = {
+      tripId: "trip-1", tripStatus: "DISPATCHED", computedAt: "2026-12-19T03:00:00Z", serviceMinutesPerStop: 0, limitations: [],
+      stops: [{ stopId: "s2", type: "DELIVERY", order: 2, status: "PENDING", etaSource: "ROUTED", eta: "2026-12-21T09:00:00Z", lateMinutes: 45 }],
+    };
+    renderPage();
+    openTab(/Điều phối & hành trình/);
+    const eta = screen.getByTestId("load-delivery-eta");
+    expect(eta).toHaveTextContent("Trễ 45 phút");
+    expect(eta).toHaveTextContent("Chưa có GPS xe");
+    expect(within(screen.getByTestId("load-trip-stops")).getByText("Trễ 45 phút")).toBeInTheDocument();
+  });
+
+  it("lists exceptions and reports a new one", async () => {
+    state.custom["/api/loads/load-101/exceptions"] = [
+      { id: "e1", loadId: "load-101", type: "DELAY", reason: "Kẹt xe cao tốc", occurredAt: "2026-12-19T04:00:00Z", resolved: false, createdAt: "2026-12-19T04:01:00Z", reportedByName: "Lan" },
+    ];
+    renderPage();
+    openTab(/Sự cố/);
+    expect(await screen.findByText("Kẹt xe cao tốc")).toBeInTheDocument();
+    expect(screen.getByText("Chậm trễ")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("load-exception-report"));
+    fireEvent.change(await screen.findByTestId("load-exception-reason"), { target: { value: "Hàng bị móp 2 thùng" } });
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Báo sự cố" }));
+    await waitFor(() => expect(state.mutate).toHaveBeenCalledWith(expect.objectContaining({
+      url: "/api/loads/load-101/exceptions", method: "post", values: { type: "DELAY", reason: "Hàng bị móp 2 thùng", occurredAt: null },
+    })));
   });
 });

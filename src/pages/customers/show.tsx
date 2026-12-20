@@ -80,6 +80,9 @@ export const CustomerShow = () => {
             <StatusTag label={customer.status} tone={statusTone(customer.status)} />
           </Descriptions.Item>
           <Descriptions.Item label="Mã số thuế">{customer.taxId || "—"}</Descriptions.Item>
+          <Descriptions.Item label="Mã khách hàng">{customer.code || "—"}</Descriptions.Item>
+          <Descriptions.Item label="Người liên hệ">{customer.contactName || "—"}</Descriptions.Item>
+          <Descriptions.Item label="SĐT người liên hệ">{customer.contactPhone || "—"}</Descriptions.Item>
 
           <Descriptions.Item label="Email liên hệ">{customer.email || "—"}</Descriptions.Item>
           <Descriptions.Item label="Số điện thoại">{customer.phone || "—"}</Descriptions.Item>

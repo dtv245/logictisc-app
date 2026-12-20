@@ -23,8 +23,8 @@ const MUTATION_FIELD_EXTENSIONS: Record<
     updateFields: ["latitude", "longitude", "workingHoursOpen", "workingHoursClose"],
   },
   customers: {
-    createFields: ["paymentTermsDays", "defaultCurrency"],
-    updateFields: ["paymentTermsDays", "defaultCurrency"],
+    createFields: ["paymentTermsDays", "defaultCurrency", "code", "contactName", "contactPhone"],
+    updateFields: ["paymentTermsDays", "defaultCurrency", "code", "contactName", "contactPhone"],
   },
 };
 

@@ -10,6 +10,7 @@ import { EntityPicker } from "@/components/EntityPicker";
 import { CustomerQuickCreateLink } from "@/components/customers/CustomerQuickCreateLink";
 import { AddressFields } from "@/components/forms/AddressFields";
 import { FormSection } from "@/components/forms/FormSection";
+import { LoadItemsFields } from "@/components/loads/show/LoadItemsFields";
 import { AddressCoordinateAutofill } from "@/components/loads/AddressCoordinateAutofill";
 import { CustomerRouteSuggestion } from "@/components/loads/CustomerRouteSuggestion";
 import { LoadCustomerCard } from "@/components/loads/LoadCustomerCard";
@@ -129,8 +130,10 @@ export function LoadStopSection({ form, kind, standalone }: StopSectionProps) {
   );
 }
 
-export function LoadCargoSection({ form }: { form: FormInstance }) {
+export function LoadCargoSection({ form, showItems = false }: { form: FormInstance; showItems?: boolean }) {
   const isHazmat = Form.useWatch("isHazmat", form);
+  const weightKg = Form.useWatch("weightKg", form) as number | null | undefined;
+  const volumeM3 = Form.useWatch("volumeM3", form) as number | null | undefined;
   const positive = (label: string) => [{ type: "number" as const, min: 0.001, message: `${label} phải lớn hơn 0` }];
   return (
     <FormSection id="cargo-safety" title="Hàng hóa" description="Trọng lượng, thể tích và yêu cầu vận chuyển đặc biệt">
@@ -179,6 +182,21 @@ export function LoadCargoSection({ form }: { form: FormInstance }) {
               </Form.Item>
             </Col>
           </>
+        )}
+        {showItems && (
+          <Col span={24}>
+            <Collapse
+              ghost
+              items={[
+                {
+                  key: "items",
+                  forceRender: true,
+                  label: "Chi tiết từng dòng hàng (tùy chọn)",
+                  children: <LoadItemsFields name="items" loadWeightKg={weightKg ?? null} loadVolumeM3={volumeM3 ?? null} />,
+                },
+              ]}
+            />
+          </Col>
         )}
       </Row>
     </FormSection>

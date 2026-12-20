@@ -73,6 +73,18 @@ export interface DispatchMapStopInfo {
   done?: boolean;
 }
 
+/** Điểm dừng khác của chuyến (không phải điểm A/B của Load đang xem), đánh số theo thứ tự chuyến. */
+export interface DispatchMapWaypoint {
+  id: string;
+  sequence: number;
+  kind: "pickup" | "delivery";
+  label: string;
+  address: string;
+  lat: number;
+  lng: number;
+  done?: boolean;
+}
+
 export interface MapboxBoundsBox {
   west: number;
   south: number;

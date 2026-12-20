@@ -23,7 +23,8 @@ test("Operations search opens by click, Enter, Space and Ctrl+K", async ({ page 
   await expect(dialog).toBeVisible();
 });
 
-test("Operations brief, map controls and timeline expose keyboard access", async ({ page }) => {
+// Bản đồ Leaflet "Show proposed routes" (NetworkMiniMap) đã bị gỡ khỏi dashboard ở f0a642d nên không còn kiểm tra ở đây.
+test("Operations brief and timeline expose keyboard access", async ({ page }) => {
   await page.goto("/e2e/fixtures/dashboard-panels.html");
 
   const recommendation = page.getByRole("button", { name: "Reroute 5 drivers" });
@@ -33,12 +34,6 @@ test("Operations brief, map controls and timeline expose keyboard access", async
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(recommendation).toBeFocused();
-
-  const routeToggle = page.getByRole("button", { name: "Show proposed routes" });
-  const paths = page.locator(".leaflet-overlay-pane path");
-  await expect(paths).toHaveCount(3);
-  await routeToggle.press("Space");
-  await expect(paths).toHaveCount(2);
 
   const timelineBlock = page.getByRole("img", { name: /48117/ });
   await timelineBlock.focus();

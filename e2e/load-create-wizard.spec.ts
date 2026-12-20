@@ -85,3 +85,35 @@ test("draft → cargo → server quote → confirm creates the Load with backend
   expect(payload).not.toHaveProperty("pricingQuote");
   await expect(page.getByTestId("load-created-print")).toBeVisible();
 });
+
+test("optional cargo lines are saved to the new Load after it is created", async ({ page }) => {
+  await open(page);
+  await page.getByTestId("load-draft-banner").getByRole("button", { name: "Khôi phục" }).click();
+  await page.getByRole("button", { name: "Tiếp tục" }).click();
+  const step = page.getByTestId("load-step-1");
+  await step.getByLabel(/trọng lượng/i).first().fill("1000");
+
+  await step.getByText("Chi tiết từng dòng hàng (tùy chọn)").click();
+  await step.getByTestId("load-item-add").click();
+  await step.getByPlaceholder(/mô tả|description/i).first().fill("Gạo ST25 bao 50kg");
+  await step.getByTestId("load-item-weight-0").fill("1200");
+  await expect(step.getByTestId("load-items-weight-mismatch")).toBeVisible();
+  await step.getByTestId("load-item-weight-0").fill("1000");
+  await expect(step.getByTestId("load-items-weight-mismatch")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Tiếp tục" }).click();
+  await expect(page.getByTestId("load-step-2")).toBeVisible();
+  await expect(page.getByTestId("load-quote-total")).toContainText("20.000.000", { timeout: 15000 });
+  const confirm = page.getByRole("button", { name: "Xác nhận tạo Load" });
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
+  await expect(page.getByTestId("load-created-items-notice")).toContainText("Đã lưu 1 dòng hàng", { timeout: 15000 });
+
+  const payload = await page.evaluate(() => (window as unknown as { __createdLoadPayload: Record<string, unknown> }).__createdLoadPayload);
+  expect(payload).not.toHaveProperty("items");
+  const calls = await page.evaluate(() => (window as unknown as { __customCalls: Array<{ url: string; method: string; payload: { items: Array<Record<string, unknown>> } }> }).__customCalls);
+  const put = calls.find((call) => call.method === "put" && call.url.endsWith("/api/loads/load-new/items"));
+  expect(put?.payload.items).toEqual([
+    expect.objectContaining({ description: "Gạo ST25 bao 50kg", quantity: 1, unit: "PALLET", weightLbs: 2204.62, volumeCuft: null }),
+  ]);
+});
