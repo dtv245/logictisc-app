@@ -70,8 +70,8 @@ describe("Shell với thông báo ở header và tài khoản trong sidebar", ()
     expect(within(sider).queryByRole("button", { name: "Thông báo" })).not.toBeInTheDocument();
     expect(await within(sider).findByLabelText("Tổng quan")).toBeInTheDocument();
     expect(within(sider).getByLabelText("Điều phối")).toBeInTheDocument();
-    expect(within(sider).getByLabelText("Duyệt AI")).toBeInTheDocument();
-    expect(within(sider).getByLabelText("Theo dõi xe")).toBeInTheDocument();
+    expect(within(sider).queryByLabelText("Duyệt AI")).not.toBeInTheDocument();
+    expect(within(sider).queryByLabelText("Theo dõi xe")).not.toBeInTheDocument();
 
     fireEvent.click(within(sider).getByRole("button", { name: "Menu tài khoản" }));
     fireEvent.click(await screen.findByText("Đổi công ty"));
@@ -87,7 +87,7 @@ describe("Shell với thông báo ở header và tài khoản trong sidebar", ()
     fireEvent.click(trigger);
 
     const drawer = await screen.findByRole("dialog");
-    fireEvent.click(within(drawer).getByLabelText("Theo dõi xe"));
+    fireEvent.click(within(drawer).getByLabelText("Điều phối"));
     await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
   });
 

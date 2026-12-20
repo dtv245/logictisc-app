@@ -27,6 +27,15 @@ vi.mock("mapbox-gl", () => ({
   default: { Map: mapbox.MapCtor, supported: mapbox.supported, accessToken: "" },
 }));
 vi.mock("@/utils/mapboxContext", () => ({ releaseMapboxContext: vi.fn() }));
+// jsdom never decodes images, so the icon loader is replaced by a spy.
+const icons = vi.hoisted(() => {
+  const uninstall = vi.fn();
+  return { uninstall, install: vi.fn<(map: unknown) => () => void>(() => uninstall) };
+});
+vi.mock("@/lib/mapbox/registerMapIcons", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/mapbox/registerMapIcons")>()),
+  installMapIcons: icons.install,
+}));
 
 const options = (overrides = {}) => ({
   containerRef: { current: document.createElement("div") },
@@ -44,6 +53,19 @@ beforeEach(() => {
 });
 
 describe("useDispatchMapInstance", () => {
+  it("installs the shared map icons on the new map and removes them before the map goes", () => {
+    icons.install.mockClear();
+    icons.uninstall.mockClear();
+    const { unmount } = renderHook((props) => useDispatchMapInstance(props), { initialProps: options() });
+
+    expect(icons.install).toHaveBeenCalledOnce();
+    expect(icons.install.mock.calls[0][0]).toBe(mapbox.map);
+
+    unmount();
+    expect(icons.uninstall).toHaveBeenCalledOnce();
+    expect(icons.uninstall.mock.invocationCallOrder[0]).toBeLessThan(mapbox.map.remove.mock.invocationCallOrder[0]);
+  });
+
   it("creates one map, is ready after load, and disposes markers before removing it", () => {
     const onDispose = vi.fn();
     const { result, rerender, unmount } = renderHook((props) => useDispatchMapInstance(props), {

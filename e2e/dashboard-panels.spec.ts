@@ -31,13 +31,12 @@ test("renders brief, map and timeline at their reference sizes without WebGL", a
       await expect(page.getByText("18 shipments may miss their delivery windows.", { exact: false })).toBeVisible();
       await expect(page.getByRole("button", { name: "Review recommendations" })).toBeVisible();
     } else if (view === "map") {
-      await expect(page.locator(".leaflet-marker-icon")).toHaveCount(4);
-      await expect(page.locator(".leaflet-overlay-pane path")).toHaveCount(3);
-      await expect(page.getByRole("button", { name: "Fit vehicles and routes" })).toBeVisible();
-      await page.getByRole("button", { name: "Show proposed routes" }).click();
-      await expect(page.locator(".leaflet-overlay-pane path")).toHaveCount(2);
-      await page.getByRole("button", { name: "Show proposed routes" }).click();
-      await expect(page.locator(".leaflet-overlay-pane path")).toHaveCount(3);
+      // Bản đồ nhỏ đã được thay bằng thẻ "Đội xe" (4 con số).
+      await expect(page.getByTestId("fleet-status-card")).toBeVisible();
+      await expect(page.getByTestId("fleet-status-all")).toContainText("4");
+      await expect(page.getByTestId("fleet-status-moving")).toContainText("3");
+      await expect(page.getByTestId("fleet-status-risk")).toContainText("1");
+      await expect(page.getByTestId("fleet-status-available")).toContainText("1");
     } else {
       await expect(page.getByText("Marcus Johnson")).toBeVisible();
       await expect(page.getByText("11:58")).toBeVisible();
@@ -53,7 +52,7 @@ test("fits the dashboard panels at desktop, tablet and narrow mobile widths", as
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/e2e/fixtures/dashboard-panels.html");
     await expect(page.getByRole("heading", { name: "Operations brief" })).toBeVisible();
-    await expect(page.locator(".leaflet-marker-icon")).toHaveCount(4);
+    await expect(page.getByTestId("fleet-status-card")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const boxes = await page.locator(".ops-grid-area-priority, .ops-grid-area-brief, .ops-grid-area-map, .ops-grid-area-timeline").evaluateAll((nodes) => nodes.map((node) => {
       const { x, y, width, height } = node.getBoundingClientRect();
@@ -73,6 +72,6 @@ test("keeps missing panel data empty", async ({ page }) => {
   await page.goto("/e2e/fixtures/dashboard-panels.html?state=empty");
   await expect(page.getByText("No operations brief available.")).toBeVisible();
   await expect(page.getByText("No driver schedules available.")).toBeVisible();
-  await expect(page.locator(".leaflet-container")).toHaveCount(0);
+  await expect(page.getByTestId("fleet-status-all")).toContainText("0");
   expect(await page.evaluate(() => (window as ProbeWindow).dashboardWebGLCalls)).toBe(0);
 });

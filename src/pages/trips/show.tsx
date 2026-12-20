@@ -20,6 +20,7 @@ import { TripDetailHeader } from "@/components/trips/redesign/TripDetailHeader";
 import { TripOverviewPanel } from "@/components/trips/redesign/TripOverviewPanel";
 import styles from "@/components/trips/redesign/TripShowPage.module.css";
 import { TripDriverAssignments } from "@/components/trips/TripDriverAssignments";
+import { TripRouteMapPanel } from "@/components/trips/TripRouteMapPanel";
 import { TripStopsTimeline } from "@/components/trips/TripStopsTimeline";
 import {
   formatMilesWithKmHint,
@@ -125,7 +126,7 @@ export const TripShow = () => {
         </span>
       ),
       children:
-        activeTab === "stops" ? <TripStopsTimeline tripId={tripId} /> : null,
+        activeTab === "stops" ? (<Space direction="vertical" size="large" style={{ width: "100%" }}><TripRouteMapPanel tripId={tripId} /><TripStopsTimeline tripId={tripId} /></Space>) : null,
     },
     {
       key: "drivers",

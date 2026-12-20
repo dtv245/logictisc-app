@@ -35,6 +35,26 @@ describe("TmsContextBar", () => {
     expect(screen.getByTestId("bar-dispatch")).toBeDisabled();
   });
 
+  it("names the truck by plate with the fleet code small beside it", () => {
+    const { rerender } = renderBar({ truckLabel: "36C-334.45", truckCode: "TRK-020" });
+    expect(screen.getByTestId("tms-context-bar")).toHaveTextContent("Xe 36C-334.45");
+    expect(screen.getByTestId("tms-context-truck-code")).toHaveTextContent("TRK-020");
+
+    // No plate on file: the code is the name, and is not repeated.
+    rerender(
+      <MemoryRouter>
+        <TmsContextBar
+          active="dispatch"
+          buildUrl={(target) => `/${target}`}
+          context={{ truckId: "truck-1" }}
+          truckCode="TRK-020"
+          truckLabel="TRK-020"
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByTestId("tms-context-truck-code")).not.toBeInTheDocument();
+  });
+
   it("hides the approvals action unless the load has a proposal", () => {
     const { rerender } = renderBar();
     expect(screen.queryByTestId("bar-approvals")).not.toBeInTheDocument();

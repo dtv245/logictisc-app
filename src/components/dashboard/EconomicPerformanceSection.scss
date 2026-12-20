@@ -391,6 +391,8 @@
 
     .ops-drivers-table {
       width: 100%;
+      min-width: 1080px;
+      table-layout: fixed;
       border-collapse: collapse;
       text-align: left;
       font-size: 13px;
@@ -419,6 +421,12 @@
       tr:hover td {
         background: #f8fafc;
       }
+
+      .ops-drivers-table__driver-row { cursor: pointer; }
+      .ops-drivers-table__driver-row:focus-visible { outline: 2px solid #1677e8; outline-offset: -2px; }
+      .ops-drivers-table__numeric { text-align: right; font-variant-numeric: tabular-nums; }
+      .ops-drivers-score-heading { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
+      .ops-drivers-score-heading svg { flex: 0 0 auto; color: #64748b; cursor: help; }
 
       .ops-rank-badge {
         display: inline-flex;
@@ -489,6 +497,7 @@
       .ops-progress-mini {
         display: flex;
         align-items: center;
+        justify-content: flex-end;
         gap: 8px;
 
         &__bar {
@@ -616,6 +625,8 @@
   width: 60px;
   text-align: center;
 }
+
+.ops-drivers-table-wrapper { min-width: 0; }
 
 @media (max-width: 640px) {
   .ops-economic-section__kpis {

@@ -29,7 +29,6 @@ import {
   LayoutGrid,
   LogOut,
   MapPinned,
-  Monitor,
   Package,
   Receipt,
   ReceiptText,
@@ -83,11 +82,9 @@ export const SwitchTenantNavIcon = createIcon(Repeat2);
 
 // 3. Icon từng chức năng trên Rail & Menu nổi (Flyout menu)
 // Nhóm Điều hành & AI TMS
-export const OperationsMonitorIcon = createIcon(Monitor);
 export const OperationsDashboardIcon = createIcon(LayoutDashboard);
 export const TmsFlowNavIcon = createIcon(Workflow);
 export const TmsDispatchNavIcon = createIcon(Route);
-export const TmsApprovalsNavIcon = createIcon(ClipboardCheck);
 
 // Nhóm Vận tải (Transport)
 export const LoadBoardNavIcon = createIcon(Kanban);

@@ -36,6 +36,13 @@
     white-space: nowrap;
   }
 
+  &__chip-code {
+    margin-left: 6px;
+    color: var(--color-text-tertiary);
+    font-size: 10px;
+    font-weight: 500;
+  }
+
   .tms-context-nav {
     display: flex;
     align-items: center;

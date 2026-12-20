@@ -69,6 +69,8 @@ export interface DispatchMapStopInfo {
   lat: number | null;
   lng: number | null;
   hasValidCoordinates: boolean;
+  /** The stop is done (picked up / delivered): its pin shows a check mark. Absent = not done. */
+  done?: boolean;
 }
 
 export interface MapboxBoundsBox {

@@ -127,6 +127,7 @@ describe("exportDashboardReport utils", () => {
           name: "Nguyễn Văn Thành",
           initials: "NT",
           completedLoads: 24,
+          totalMiles: 80,
           loadsPercent: 100,
           revenue: 15000,
           onTimePercent: 99.2,

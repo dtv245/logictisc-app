@@ -9,7 +9,7 @@ import { initializeAppI18n } from "@/locales";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { KpiStrip } from "@/components/dashboard/KpiStrip";
 import { OperationsBrief } from "@/components/dashboard/OperationsBrief";
-import { NetworkMiniMap } from "@/components/dashboard/NetworkMiniMap";
+import { FleetStatusCard } from "@/components/dashboard/FleetStatusCard";
 import { DispatchTimeline } from "@/components/dashboard/DispatchTimeline";
 import { OperationsDashboardView } from "@/components/dashboard/OperationsDashboardView";
 import type { KpiItemProps } from "@/types/dashboard/primitives.types";
@@ -266,15 +266,36 @@ describe("Dashboard & Operations Responsive Verification", () => {
     });
   });
 
-  describe("5. NetworkMiniMap network status", () => {
-    it("renders live status badge, map canvas and legend", () => {
-      renderWithProviders(<NetworkMiniMap isLive vehicles={[{
-        id: "truck-test", plate: "TEST-001", latitude: 10.7769, longitude: 106.7009, status: "moving",
-      }]} />);
+  describe("5. FleetStatusCard instead of the network map", () => {
+    const FleetLocationProbe = () => {
+      const location = useLocation();
+      return <div data-testid="fleet-location">{`${location.pathname}${location.search}`}</div>;
+    };
 
-      expect(screen.getByText("Mạng lưới xe trực tiếp")).toBeInTheDocument();
-      expect(screen.getByText(/Trực tuyến/)).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Chi tiết bản đồ" })).not.toBeInTheDocument();
+    it("shows the four fleet counts and opens the tracking tab with the matching filter", () => {
+      const trucks = [
+        { id: "t1", number: "T1", status: "in_use", currentLocationLatitude: 10.7, currentLocationLongitude: 106.7 },
+        { id: "t2", number: "T2", status: "available", currentLocationLatitude: 10.8, currentLocationLongitude: 106.8 },
+      ] as unknown as React.ComponentProps<typeof FleetStatusCard>["trucks"];
+      const shipments = [
+        { id: "s1", number: 1, assignedTruckId: "t1", status: "in_transit", risk: "delayed" },
+      ] as unknown as React.ComponentProps<typeof FleetStatusCard>["shipments"];
+      renderWithProviders(
+        <>
+          <FleetStatusCard trucks={trucks} shipments={shipments} isLoading={false} onRetry={vi.fn()} />
+          <FleetLocationProbe />
+        </>,
+      );
+
+      expect(screen.getByText("Đội xe")).toBeInTheDocument();
+      expect(screen.getByTestId("fleet-status-all")).toHaveTextContent("2");
+      expect(screen.getByTestId("fleet-status-moving")).toHaveTextContent("1");
+      expect(screen.getByTestId("fleet-status-risk")).toHaveTextContent("1");
+      expect(screen.getByTestId("fleet-status-available")).toHaveTextContent("1");
+      expect(screen.queryByTestId("maplibre-map")).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId("fleet-status-risk"));
+      expect(screen.getByTestId("fleet-location")).toHaveTextContent("/tms/dispatch?tab=tracking&vehicleFilter=risk");
     });
   });
 

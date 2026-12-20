@@ -1,0 +1,144 @@
+// Phiếu xác nhận vận chuyển khổ A4: xem trước trên màn hình và in / lưu PDF qua trình duyệt.
+.shipping-confirmation-page {
+  background: #f0f2f5;
+  min-height: 100vh;
+  padding: 24px 16px;
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+    margin: 0 auto 16px;
+    max-width: 210mm;
+  }
+}
+
+.shipping-confirmation {
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
+  color: #111;
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 0 auto;
+  max-width: 210mm;
+  min-height: 297mm;
+  padding: 16mm 14mm;
+  page: shipping-confirmation;
+
+  h2 {
+    border-bottom: 1px solid #ddd;
+    font-size: 13px;
+    margin: 14px 0 6px;
+    padding-bottom: 2px;
+    text-transform: uppercase;
+  }
+
+  p {
+    margin: 2px 0;
+  }
+
+  &__header {
+    align-items: flex-start;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &__carrier {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  &__meta {
+    text-align: right;
+  }
+
+  &__muted {
+    color: #666;
+    font-size: 11px;
+  }
+
+  &__title {
+    font-size: 20px;
+    letter-spacing: 0.5px;
+    margin: 18px 0 2px;
+    text-align: center;
+  }
+
+  &__disclaimer {
+    color: #a8071a;
+    font-style: italic;
+    text-align: center;
+  }
+
+  &__grid {
+    display: grid;
+    gap: 4px 24px;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  &__table {
+    border-collapse: collapse;
+    width: 100%;
+
+    th,
+    td {
+      border: 1px solid #ccc;
+      padding: 4px 6px;
+      text-align: left;
+    }
+
+    .num {
+      text-align: right;
+      white-space: nowrap;
+    }
+  }
+
+  &__notes {
+    white-space: pre-wrap;
+  }
+
+  &__signatures {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 28px;
+    min-height: 120px;
+    text-align: center;
+
+    div {
+      display: flex;
+      flex-direction: column;
+    }
+
+    span {
+      color: #666;
+      font-size: 11px;
+    }
+  }
+}
+
+// Trang in có tên: chỉ phần tử phiếu dùng lề 0/A4, không ảnh hưởng việc in các trang khác.
+@page shipping-confirmation {
+  margin: 0;
+  size: A4;
+}
+
+@media print {
+  .shipping-confirmation-page {
+    background: none;
+    padding: 0;
+
+    &__toolbar {
+      display: none;
+    }
+  }
+
+  .shipping-confirmation {
+    box-shadow: none;
+    max-width: none;
+  }
+}

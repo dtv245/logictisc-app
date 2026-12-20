@@ -1,5 +1,6 @@
 import mapboxgl, { type GeoJSONSource, type MapLayerMouseEvent, type Map as MapboxMap } from "mapbox-gl";
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 import { VEHICLE_CLUSTER_THRESHOLD } from "@/utils/tms-flow/mapbox";
 
@@ -15,23 +16,37 @@ import {
 import { DEFAULT_VEHICLE_MODEL_URI, buildVehicleFeatureCollection } from "@/components/map/vehicleLayer.utils";
 import type {
   VehicleFeatureCollection,
+  VehicleIconStatus,
   VehicleLayerItem,
-  VehicleLayerStatus,
   VehiclePosition,
 } from "@/components/map/vehicleLayer.types";
+import { buildVehicleTooltipElement, type VehicleTooltipLabels } from "@/components/map/vehicleTooltip";
 import { logger } from "@/lib/logger";
 import { env } from "@/config/env";
+import {
+  detectMapTheme,
+  vehicleClusterCountLayer,
+  vehicleClusterLayer,
+  vehicleHeadingLayer,
+  vehicleIconLayer,
+  vehicleLocationLayer,
+} from "@/lib/mapbox/registerMapIcons";
 
 const VEHICLE_SOURCE_ID = "vehicles";
 const CLUSTER_LAYER_ID = "vehicle-clusters";
 const CLUSTER_COUNT_LAYER_ID = "vehicle-cluster-count";
-const HALO_LAYER_ID = "vehicle-selected-halo";
+/** The selected vehicle is now drawn as a location puck; the id is kept so an older halo is still removed. */
+const LEGACY_HALO_LAYER_ID = "vehicle-selected-halo";
+const HEADING_LAYER_ID = "vehicle-heading";
+/** Fleet trucks (every vehicle except the selected one), rotated by heading. */
 const ICON_LAYER_ID = "vehicle-icons";
-const LABEL_LAYER_ID = "vehicle-labels";
+/** The selected vehicle: GPS puck at the exact coordinate plus its plate label. */
+const LOCATION_LAYER_ID = "vehicle-location";
+/** Plate labels now come from the location layer; the id is kept so an older layer is still removed. */
+const LEGACY_LABEL_LAYER_ID = "vehicle-labels";
+/** Layers a vehicle can be clicked or hovered on. */
+const VEHICLE_HIT_LAYER_IDS = [ICON_LAYER_ID, LOCATION_LAYER_ID] as const;
 const MODEL_LAYER_ID = "vehicle-models";
-const MOVING_ICON_ID = "vehicle-truck-moving";
-const IDLE_ICON_ID = "vehicle-truck-idle";
-const UNKNOWN_ICON_ID = "vehicle-truck-unknown";
 const MODEL_URI = DEFAULT_VEHICLE_MODEL_URI;
 const MODEL_ZOOM = 15.5;
 const ANIMATION_DURATION_MS = 1200;
@@ -43,70 +58,12 @@ export interface VehicleLayerProps {
 }
 
 
-function createTruckIcon(state: VehicleLayerStatus): ImageData {
-  const size = 64;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const context = canvas.getContext("2d");
-  if (!context) {
-    throw new Error("Canvas 2D is unavailable");
-  }
-
-  const primaryColor = state === "moving" ? "#059669" : state === "idle" ? "#475569" : "#2563eb";
-  context.clearRect(0, 0, size, size);
-
-  // 1. Viền ngoài màu trắng cực dày tương phản cao trên mọi nền map
-  context.lineWidth = 4;
-  context.strokeStyle = "#ffffff";
-  context.fillStyle = "#ffffff";
-  context.beginPath();
-  context.moveTo(18, 4);
-  context.lineTo(46, 4);
-  context.lineTo(52, 14);
-  context.lineTo(52, 58);
-  context.lineTo(12, 58);
-  context.lineTo(12, 14);
-  context.closePath();
-  context.fill();
-  context.stroke();
-
-  // 2. Thân xe chính (màu theo trạng thái)
-  context.fillStyle = primaryColor;
-  context.lineWidth = 2;
-  context.strokeStyle = "#ffffff";
-  context.beginPath();
-  context.moveTo(20, 6);
-  context.lineTo(44, 6);
-  context.lineTo(48, 15);
-  context.lineTo(48, 56);
-  context.lineTo(16, 56);
-  context.lineTo(16, 15);
-  context.closePath();
-  context.fill();
-  context.stroke();
-
-  // 3. Kính chắn gió cabin
-  context.fillStyle = "#e0f2fe";
-  context.fillRect(20, 11, 24, 15);
-  context.strokeStyle = primaryColor;
-  context.lineWidth = 2;
-  context.strokeRect(20, 11, 24, 15);
-
-  // 4. 4 Bánh xe đen viền rõ ràng
-  context.fillStyle = "#0f172a";
-  context.fillRect(8, 16, 6, 11);
-  context.fillRect(50, 16, 6, 11);
-  context.fillRect(8, 42, 6, 12);
-  context.fillRect(50, 42, 6, 12);
-
-  return context.getImageData(0, 0, size, size);
-}
+/** Canvas-drawn truck images of the previous icon set; removed if an older layer left them behind. */
+const LEGACY_ICON_IDS = ["vehicle-truck-moving", "vehicle-truck-idle", "vehicle-truck-unknown"];
+const VEHICLE_TEXT_FONT = ["DIN Offc Pro Medium", "Arial Unicode MS Bold"];
 
 function createVehicleLayer(map: MapboxMap, vehicles: VehicleLayerItem[], selectedId?: string) {
-  if (!map.hasImage(MOVING_ICON_ID)) map.addImage(MOVING_ICON_ID, createTruckIcon("moving"), { pixelRatio: 2 });
-  if (!map.hasImage(IDLE_ICON_ID)) map.addImage(IDLE_ICON_ID, createTruckIcon("idle"), { pixelRatio: 2 });
-  if (!map.hasImage(UNKNOWN_ICON_ID)) map.addImage(UNKNOWN_ICON_ID, createTruckIcon("unknown"), { pixelRatio: 2 });
+  LEGACY_ICON_IDS.forEach((id) => safelyRemoveImage(map, id));
 
   if (!map.getSource(VEHICLE_SOURCE_ID)) {
     map.addSource(VEHICLE_SOURCE_ID, {
@@ -122,124 +79,48 @@ function createVehicleLayer(map: MapboxMap, vehicles: VehicleLayerItem[], select
 
   const standardStyle = map.getStyle().name?.toLowerCase().includes("standard") ?? false;
   const standardSlot = standardStyle ? { slot: "top" as const } : {};
+  // Icon images are loaded per theme by installMapIcons; paint colours follow the same theme.
+  const theme = detectMapTheme(map);
 
   if (!map.getLayer(CLUSTER_LAYER_ID)) {
-    map.addLayer({
-      id: CLUSTER_LAYER_ID,
-      type: "circle",
-      source: VEHICLE_SOURCE_ID,
-      filter: ["has", "point_count"],
-      ...standardSlot,
-      paint: {
-        "circle-color": ["step", ["get", "point_count"], "#0ea5e9", 50, "#2563eb", 200, "#7c3aed"],
-        "circle-radius": ["step", ["get", "point_count"], 18, 50, 23, 200, 29],
-        "circle-stroke-color": "#ffffff",
-        "circle-stroke-width": 2,
-      },
-    });
+    map.addLayer({ ...vehicleClusterLayer(CLUSTER_LAYER_ID, VEHICLE_SOURCE_ID, theme), ...standardSlot });
   }
 
   if (!map.getLayer(CLUSTER_COUNT_LAYER_ID)) {
     try {
+      const countLayer = vehicleClusterCountLayer(CLUSTER_COUNT_LAYER_ID, VEHICLE_SOURCE_ID);
       map.addLayer({
-        id: CLUSTER_COUNT_LAYER_ID,
-        type: "symbol",
-        source: VEHICLE_SOURCE_ID,
-        filter: ["has", "point_count"],
+        ...countLayer,
         ...standardSlot,
-        layout: {
-          "text-field": ["get", "point_count_abbreviated"],
-          "text-font": ["DIN Offc Pro Medium", "Arial Unicode MS Bold"],
-          "text-size": 12,
-        },
-        paint: { "text-color": "#ffffff" },
+        layout: { ...countLayer.layout, "text-font": VEHICLE_TEXT_FONT },
       });
     } catch {
       // Font fallback or layer add failure
     }
   }
 
-  if (!map.getLayer(HALO_LAYER_ID)) {
-    map.addLayer({
-      id: HALO_LAYER_ID,
-      type: "circle",
-      source: VEHICLE_SOURCE_ID,
-      filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "selected"], true]],
-      ...standardSlot,
-      paint: {
-        "circle-radius": [
-          "interpolate",
-          ["linear"],
-          ["zoom"],
-          3, 16,
-          8, 24,
-          13, 34,
-          16, 44,
-        ],
-        "circle-color": "#3b82f6",
-        "circle-opacity": 0.28,
-        "circle-stroke-width": 3,
-        "circle-stroke-color": "#1d4ed8",
-        "circle-stroke-opacity": 0.9,
-      },
-    });
-  }
+  safelyRemoveLayer(map, LEGACY_HALO_LAYER_ID);
 
+  // Draw order: fleet trucks, then the selected vehicle's puck, then its heading arrow on top.
   if (!map.getLayer(ICON_LAYER_ID)) {
-    map.addLayer({
-      id: ICON_LAYER_ID,
-      type: "symbol",
-      source: VEHICLE_SOURCE_ID,
-      filter: ["!", ["has", "point_count"]],
-      ...standardSlot,
-      layout: {
-        "icon-image": [
-          "match",
-          ["get", "vehicleState"],
-          "moving",
-          MOVING_ICON_ID,
-          "idle",
-          IDLE_ICON_ID,
-          UNKNOWN_ICON_ID,
-        ],
-        "icon-rotate": ["get", "bearing"],
-        "icon-rotation-alignment": "map",
-        "icon-allow-overlap": true,
-        "icon-size": [
-          "*",
-          ["interpolate", ["linear"], ["zoom"], 3, 0.48, 10, 0.78, 15.5, 1.05],
-          ["case", ["get", "selected"], 1.45, 1],
-        ],
-      },
-    });
+    map.addLayer({ ...vehicleIconLayer(ICON_LAYER_ID, VEHICLE_SOURCE_ID), ...standardSlot });
   }
 
-  if (!map.getLayer(LABEL_LAYER_ID)) {
+  if (!map.getLayer(LOCATION_LAYER_ID)) {
     try {
+      const locationLayer = vehicleLocationLayer(LOCATION_LAYER_ID, VEHICLE_SOURCE_ID, theme);
       map.addLayer({
-        id: LABEL_LAYER_ID,
-        type: "symbol",
-        source: VEHICLE_SOURCE_ID,
-        filter: ["!", ["has", "point_count"]],
+        ...locationLayer,
         ...standardSlot,
-        layout: {
-          "text-field": ["get", "label"],
-          "text-font": ["DIN Offc Pro Medium", "Arial Unicode MS Bold"],
-          "text-size": ["case", ["get", "selected"], 13, 11],
-          "text-offset": [0, 1.9],
-          "text-anchor": "top",
-          "text-allow-overlap": ["case", ["get", "selected"], true, false],
-          "text-ignore-placement": ["case", ["get", "selected"], true, false],
-        },
-        paint: {
-          "text-color": ["case", ["get", "selected"], "#1d4ed8", "#1e293b"],
-          "text-halo-color": "#ffffff",
-          "text-halo-width": 3,
-        },
+        layout: { ...locationLayer.layout, "text-font": VEHICLE_TEXT_FONT },
       });
     } catch {
       // Font fallback or layer add failure
     }
+  }
+
+  if (!map.getLayer(HEADING_LAYER_ID)) {
+    map.addLayer({ ...vehicleHeadingLayer(HEADING_LAYER_ID, VEHICLE_SOURCE_ID, theme), ...standardSlot });
   }
 
   const source = map.getSource(VEHICLE_SOURCE_ID) as GeoJSONSource | undefined;
@@ -278,6 +159,7 @@ async function enable3dLayer(map: MapboxMap, signal: AbortSignal) {
           "model-type": "location-indicator",
         },
       });
+      // The 3D model replaces the fleet trucks up close; the selected vehicle keeps its GPS puck.
       map.setLayerZoomRange(ICON_LAYER_ID, 0, MODEL_ZOOM);
     }
   } catch {
@@ -285,18 +167,15 @@ async function enable3dLayer(map: MapboxMap, signal: AbortSignal) {
   }
 }
 
-function escapeHtml(str: string): string {
-  return str.replace(/[&<>"']/g, (m) => {
-    switch (m) {
-      case "&": return "&amp;";
-      case "<": return "&lt;";
-      case ">": return "&gt;";
-      case '"': return "&quot;";
-      case "'": return "&#039;";
-      default: return m;
-    }
-  });
-}
+const STATUS_LABEL_KEYS: Record<VehicleIconStatus, string> = {
+  in_use: "tmsDispatch.map.vehicleStatus.moving",
+  available: "tmsDispatch.map.vehicleStatus.idle",
+  delayed: "tmsDispatch.map.vehicleStatus.delayed",
+  maintenance: "tmsDispatch.map.vehicleStatus.maintenance",
+  out_of_service: "tmsDispatch.map.vehicleStatus.outOfService",
+  signal_lost: "tmsDispatch.map.vehicleStatus.signalLost",
+  unknown: "tmsDispatch.map.vehicleStatus.unknown",
+};
 
 function getFeatureCollectionPositions(collection: VehicleFeatureCollection) {
   return new Map(
@@ -309,12 +188,23 @@ function getFeatureCollectionPositions(collection: VehicleFeatureCollection) {
 
 export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerProps) {
   const map = useMap();
+  const { t } = useTranslation();
+  const tooltipLabelsRef = useRef<VehicleTooltipLabels | null>(null);
+  useEffect(() => {
+    tooltipLabelsRef.current = {
+      status: (status) => t(STATUS_LABEL_KEYS[status] ?? STATUS_LABEL_KEYS.unknown),
+      updatedAt: (time) => t("tmsDispatch.map.locationUpdatedAt", { time }),
+      updatedAtUnavailable: t("tmsDispatch.map.updatedAtUnavailable"),
+      staleLocation: t("tmsDispatch.map.staleLocation"),
+    };
+  }, [t]);
+  const tooltipRef = useRef<mapboxgl.Popup | null>(null);
+  const tooltipVehicleRef = useRef<string | null>(null);
   const vehiclesRef = useRef(vehicles);
   const selectedIdRef = useRef(selectedId);
   const onSelectRef = useRef(onSelect);
   const positionsRef = useRef(new Map<string, VehiclePosition>());
   const frameRef = useRef<number | null>(null);
-  const focusMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const clickHandlersRef = useRef<{
     cluster: (event: MapLayerMouseEvent) => void;
     vehicle: (event: MapLayerMouseEvent) => void;
@@ -322,6 +212,7 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
     clusterLeave: () => void;
     vehicleEnter: () => void;
     vehicleLeave: () => void;
+    vehicleMove: (event: MapLayerMouseEvent) => void;
   } | null>(null);
 
   useEffect(() => {
@@ -389,8 +280,56 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
           };
           const clusterEnter = () => setCursor("pointer");
           const clusterLeave = () => setCursor("");
+          const hideTooltip = () => {
+            tooltipVehicleRef.current = null;
+            try {
+              tooltipRef.current?.remove();
+            } catch {
+              // The popup may already be detached with the map.
+            }
+          };
           const vehicleEnter = () => setCursor("pointer");
-          const vehicleLeave = () => setCursor("");
+          const vehicleLeave = () => {
+            setCursor("");
+            hideTooltip();
+          };
+          // Status, identity and position time on hover; the legend box is gone (Phase 1).
+          const vehicleMove = (event: MapLayerMouseEvent) => {
+            const feature = event.features?.[0];
+            const labels = tooltipLabelsRef.current;
+            const coordinates = feature?.geometry?.type === "Point" ? feature.geometry.coordinates : null;
+            const id = resolveVehicleId(event);
+            if (!feature || !labels || !coordinates || !id || typeof mapboxgl?.Popup !== "function") return;
+            if (tooltipVehicleRef.current === id && tooltipRef.current?.isOpen()) return;
+            const props = feature.properties ?? {};
+            try {
+              tooltipRef.current ??= new mapboxgl.Popup({
+                className: "map-vehicle-tooltip",
+                closeButton: false,
+                closeOnClick: false,
+                maxWidth: "280px",
+                offset: 20,
+              });
+              tooltipRef.current
+                .setLngLat(coordinates as [number, number])
+                .setDOMContent(
+                  buildVehicleTooltipElement(
+                    {
+                      plate: String(props.plate ?? id),
+                      code: typeof props.code === "string" ? props.code : null,
+                      status: (props.status ?? "unknown") as VehicleIconStatus,
+                      updatedAt: typeof props.updatedAt === "string" ? props.updatedAt : null,
+                      stale: props.stale === true || props.stale === "true",
+                    },
+                    labels,
+                  ),
+                )
+                .addTo(map);
+              tooltipVehicleRef.current = id;
+            } catch {
+              // Hover can race with a lost WebGL context.
+            }
+          };
           clickHandlersRef.current = {
             cluster: handleClusterClick,
             vehicle: handleVehicleClick,
@@ -398,13 +337,17 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
             clusterLeave,
             vehicleEnter,
             vehicleLeave,
+            vehicleMove,
           };
           map.on("click", CLUSTER_LAYER_ID, handleClusterClick);
-          map.on("click", ICON_LAYER_ID, handleVehicleClick);
           map.on("mouseenter", CLUSTER_LAYER_ID, clusterEnter);
           map.on("mouseleave", CLUSTER_LAYER_ID, clusterLeave);
-          map.on("mouseenter", ICON_LAYER_ID, vehicleEnter);
-          map.on("mouseleave", ICON_LAYER_ID, vehicleLeave);
+          for (const layerId of VEHICLE_HIT_LAYER_IDS) {
+            map.on("click", layerId, handleVehicleClick);
+            map.on("mouseenter", layerId, vehicleEnter);
+            map.on("mouseleave", layerId, vehicleLeave);
+            map.on("mousemove", layerId, vehicleMove);
+          }
           interactionsBound = true;
         }
 
@@ -424,14 +367,13 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
       disposed = true;
       install3dController?.abort();
       cancelAnimation();
-      if (focusMarkerRef.current) {
-        try {
-          focusMarkerRef.current.remove();
-        } catch {
-          // Ignore removal failures
-        }
-        focusMarkerRef.current = null;
+      try {
+        tooltipRef.current?.remove();
+      } catch {
+        // Ignore popup removal failures during teardown.
       }
+      tooltipRef.current = null;
+      tooltipVehicleRef.current = null;
       try {
         map.off("style.load", install);
         map.off("load", install);
@@ -442,19 +384,31 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
       if (handlers) {
         try {
           map.off("click", CLUSTER_LAYER_ID, handlers.cluster);
-          map.off("click", ICON_LAYER_ID, handlers.vehicle);
           map.off("mouseenter", CLUSTER_LAYER_ID, handlers.clusterEnter);
           map.off("mouseleave", CLUSTER_LAYER_ID, handlers.clusterLeave);
-          map.off("mouseenter", ICON_LAYER_ID, handlers.vehicleEnter);
-          map.off("mouseleave", ICON_LAYER_ID, handlers.vehicleLeave);
+          for (const layerId of VEHICLE_HIT_LAYER_IDS) {
+            map.off("click", layerId, handlers.vehicle);
+            map.off("mouseenter", layerId, handlers.vehicleEnter);
+            map.off("mouseleave", layerId, handlers.vehicleLeave);
+            map.off("mousemove", layerId, handlers.vehicleMove);
+          }
         } catch {
           // Ignore listener removal failures during map teardown.
         }
       }
-      [MODEL_LAYER_ID, LABEL_LAYER_ID, ICON_LAYER_ID, HALO_LAYER_ID, CLUSTER_COUNT_LAYER_ID, CLUSTER_LAYER_ID]
-        .forEach((id) => safelyRemoveLayer(map, id));
+      [
+        MODEL_LAYER_ID,
+        LEGACY_LABEL_LAYER_ID,
+        HEADING_LAYER_ID,
+        LOCATION_LAYER_ID,
+        ICON_LAYER_ID,
+        LEGACY_HALO_LAYER_ID,
+        CLUSTER_COUNT_LAYER_ID,
+        CLUSTER_LAYER_ID,
+      ].forEach((id) => safelyRemoveLayer(map, id));
       safelyRemoveSource(map, VEHICLE_SOURCE_ID);
-      [MOVING_ICON_ID, IDLE_ICON_ID, UNKNOWN_ICON_ID].forEach((id) => safelyRemoveImage(map, id));
+      // The shared ceta-* icons belong to installMapIcons and stay; only legacy images go.
+      LEGACY_ICON_IDS.forEach((id) => safelyRemoveImage(map, id));
       positionsRef.current.clear();
       clickHandlersRef.current = null;
     };
@@ -466,7 +420,8 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
     try {
       source = safelyGetSource<GeoJSONSource>(map, VEHICLE_SOURCE_ID);
       const iconLayer = safelyGetLayer(map, ICON_LAYER_ID);
-      if (!source || !iconLayer) {
+      const locationLayer = safelyGetLayer(map, LOCATION_LAYER_ID);
+      if (!source || !iconLayer || !locationLayer) {
         createVehicleLayer(map, vehicles, selectedId);
         positionsRef.current = getFeatureCollectionPositions(
           buildVehicleFeatureCollection(vehicles, selectedId),
@@ -477,50 +432,6 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
       return;
     }
     if (!source) return;
-
-    // Hiển thị marker trực quan ghim thẳng vào vị trí xe đang chọn
-    try {
-      const selectedVehicle = vehicles.find((v) => v.id === selectedId);
-      const hasCoords = selectedVehicle && typeof selectedVehicle.lng === "number" && typeof selectedVehicle.lat === "number" && (selectedVehicle.lng !== 0 || selectedVehicle.lat !== 0);
-      const mapContainer = typeof (map as unknown as { getContainer?: () => unknown }).getContainer === "function";
-
-      if (hasCoords && mapContainer && typeof mapboxgl?.Marker === "function") {
-        if (!focusMarkerRef.current) {
-          const el = document.createElement("div");
-          el.className = "map-vehicle-focus-marker";
-          el.setAttribute("data-testid", "vehicle-focus-marker");
-          el.innerHTML = `
-            <div class="map-vehicle-focus-marker__radar" aria-hidden="true"></div>
-            <div class="map-vehicle-focus-marker__dot" aria-hidden="true"></div>
-            <div class="map-vehicle-focus-marker__callout">
-              <div class="map-vehicle-focus-marker__bubble">
-                <span class="map-vehicle-focus-marker__icon" aria-hidden="true">🚛</span>
-                <span class="map-vehicle-focus-marker__tag">Vị trí xe</span>
-                <span class="map-vehicle-focus-marker__label">${escapeHtml(selectedVehicle.label || selectedVehicle.id)}</span>
-              </div>
-              <div class="map-vehicle-focus-marker__pointer" aria-hidden="true"></div>
-            </div>
-          `;
-          // Neo đúng tâm [lng, lat] tại chấm GPS (không cộng offset -22px gây lệch vị trí xe)
-          const marker = new mapboxgl.Marker({
-            element: el,
-            anchor: "center",
-          })
-            .setLngLat([selectedVehicle.lng, selectedVehicle.lat])
-            .addTo(map);
-          focusMarkerRef.current = marker;
-        } else {
-          focusMarkerRef.current.setLngLat([selectedVehicle.lng, selectedVehicle.lat]);
-          const labelEl = focusMarkerRef.current.getElement().querySelector(".map-vehicle-focus-marker__label");
-          if (labelEl) labelEl.textContent = selectedVehicle.label || selectedVehicle.id;
-        }
-      } else if (focusMarkerRef.current) {
-        focusMarkerRef.current.remove();
-        focusMarkerRef.current = null;
-      }
-    } catch {
-      // Bỏ qua nếu môi trường test không có đầy đủ DOM marker API
-    }
 
     if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
     const targetCollection = buildVehicleFeatureCollection(vehicles, selectedId);
@@ -554,13 +465,6 @@ export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerPro
           lng: currentLng,
           lat: currentLat,
         });
-        if (id === selectedId && focusMarkerRef.current) {
-          try {
-            focusMarkerRef.current.setLngLat([currentLng, currentLat]);
-          } catch {
-            // Ignore marker animation sync failure
-          }
-        }
       });
       try {
         if (!isMapStyleReady(map)) {

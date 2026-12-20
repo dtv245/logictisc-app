@@ -1,242 +1,123 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Form, type FormInstance } from "antd";
+import dayjs from "dayjs";
 import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { LoadForm } from "@/components/loads/LoadForm";
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: false } },
-});
-
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const renderWithQuery = (ui: React.ReactElement) =>
   render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
 
 vi.mock("@/components/EntityPicker", () => ({
-  EntityPicker: ({
-    resource,
-    value,
-    onChange,
-  }: {
-    resource: string;
-    value?: string;
-    onChange?: (next: string) => void;
-  }) => (
-    <input
-      data-testid={`picker-${resource}`}
-      value={value ?? ""}
-      onChange={(event) => onChange?.(event.target.value)}
-    />
+  EntityPicker: ({ resource, value, onChange }: { resource: string; value?: string; onChange?: (next: string) => void }) => (
+    <input data-testid={`picker-${resource}`} value={value ?? ""} onChange={(event) => onChange?.(event.target.value)} />
   ),
 }));
+vi.mock("@/hooks/loads/useLoadQuote", () => ({
+  useLoadQuote: () => ({ status: "incomplete", quote: null, previousQuote: null, missing: ["customer"], error: null, retry: vi.fn() }),
+}));
+vi.mock("@/hooks/useRouteEstimate", () => ({ useRouteEstimate: () => ({ estimate: null, isLoading: false, isError: false }) }));
+vi.mock("@/components/loads/LoadCustomerCard", () => ({ LoadCustomerCard: () => null }));
+vi.mock("@/components/loads/LoadReviewSummary", () => ({ LoadReviewSummary: () => <div data-testid="review" /> }));
+vi.mock("@/components/loads/AddressCoordinateAutofill", () => ({ AddressCoordinateAutofill: () => null }));
+vi.mock("@refinedev/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@refinedev/core")>()),
+  useCan: () => ({ data: { can: false } }),
+}));
 
-function Harness() {
+const holder: { form?: FormInstance } = {};
+function Harness({ isModal = false, onFinish }: { isModal?: boolean; onFinish?: (values: Record<string, unknown>) => void }) {
   const [form] = Form.useForm();
-  return <LoadForm form={form} />;
+  useEffect(() => {
+    holder.form = form;
+  }, [form]);
+  return <LoadForm form={form} isModal={isModal} onFinish={onFinish} saveButtonProps={{ children: "Xác nhận tạo Load" }} />;
 }
 
-describe("LoadForm container", () => {
-  it("giải thích tính năng chưa khả dụng và không gọi resource container", () => {
+const validStepOne = {
+  name: "Lô HCM - Hà Nội",
+  customerId: "11111111-1111-1111-1111-111111111111",
+  originAddressLine1: "25 Nguyễn Văn Linh",
+  originAddressCity: "Hồ Chí Minh",
+  originAddressState: "Hồ Chí Minh",
+  originAddressZipCode: "700000",
+  originLocationLatitude: 10.7769,
+  originLocationLongitude: 106.7009,
+  requestedPickupDate: dayjs("2026-12-20T08:00:00"),
+  destinationAddressLine1: "100 Bạch Đằng",
+  destinationAddressCity: "Hà Nội",
+  destinationAddressState: "Hà Nội",
+  destinationAddressZipCode: "100000",
+  destinationLocationLatitude: 21.0285,
+  destinationLocationLongitude: 105.8542,
+  requestedDeliveryDate: dayjs("2026-12-22T08:00:00"),
+};
+
+const isVisible = (testId: string) => screen.getByTestId(testId).style.display !== "none";
+
+describe("LoadForm wizard", () => {
+  it("chỉ hiện bước 1 khi mở; mặc định VND và Việt Nam", async () => {
     renderWithQuery(<Harness />);
-    expect(screen.getByText(/Backend chưa cung cấp API danh sách container/)).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Container gắn kèm" })).toBeDisabled();
-    expect(screen.queryByTestId("picker-containers")).not.toBeInTheDocument();
+    expect(screen.getByTestId("load-form-steps")).toBeInTheDocument();
+    expect(isVisible("load-step-0")).toBe(true);
+    expect(isVisible("load-step-1")).toBe(false);
+    expect(isVisible("load-step-2")).toBe(false);
+    await waitFor(() => expect(holder.form?.getFieldValue("deliveryCostCurrency")).toBe("VND"));
+    expect(holder.form?.getFieldValue("originAddressCountry")).toBe("Việt Nam");
   });
 
-  it("không gọi handler submit của Refine hoặc gửi form khi thiếu trường bắt buộc", async () => {
+  it("không sang bước sau và không submit khi thiếu khách hàng/địa chỉ", async () => {
     const onFinish = vi.fn();
-    const onClick = vi.fn();
-    function InvalidForm() {
-      const [form] = Form.useForm();
-      return <LoadForm form={form} onFinish={onFinish} saveButtonProps={{ onClick, children: "Thêm mới" }} />;
-    }
-    renderWithQuery(<InvalidForm />);
-    fireEvent.click(screen.getByRole("button", { name: "Thêm mới" }));
-    await waitFor(() => expect(screen.getAllByText(/Vui lòng/).length).toBeGreaterThan(0));
-    expect(onClick).not.toHaveBeenCalled();
+    renderWithQuery(<Harness onFinish={onFinish} />);
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    expect(await screen.findByText("Vui lòng chọn khách hàng")).toBeInTheDocument();
+    expect(screen.getAllByText("Vui lòng nhập địa chỉ").length).toBeGreaterThan(0);
+    expect(isVisible("load-step-1")).toBe(false);
     expect(onFinish).not.toHaveBeenCalled();
   });
 
-  it("không tự điền sẵn cự ly hoặc toạ độ bằng 0 khi tạo đơn", () => {
+  it("chặn ngày giao trước ngày lấy", async () => {
     renderWithQuery(<Harness />);
-
-    expect(screen.getByPlaceholderText("0.0")).toHaveValue("");
-    for (const input of screen.getAllByPlaceholderText("0.000000")) {
-      expect(input).toHaveValue("");
-    }
+    await waitFor(() => expect(holder.form).toBeDefined());
+    holder.form!.setFieldsValue({ ...validStepOne, requestedDeliveryDate: dayjs("2026-12-19T08:00:00") });
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    await waitFor(() => expect(holder.form!.getFieldError("requestedDeliveryDate").length).toBeGreaterThan(0));
+    expect(isVisible("load-step-1")).toBe(false);
   });
 
-  it("tự động tính cự ly và cước phí khi chỉ nhập 2 địa chỉ mà không cần nhập tay", async () => {
+  it("đi qua các bước khi hợp lệ và quay lại được", async () => {
+    renderWithQuery(<Harness />);
+    await waitFor(() => expect(holder.form).toBeDefined());
+    holder.form!.setFieldsValue(validStepOne);
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    await waitFor(() => expect(isVisible("load-step-1")).toBe(true));
+    expect(isVisible("load-step-0")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    await waitFor(() => expect(isVisible("load-step-2")).toBe(true));
+    expect(screen.getByRole("button", { name: "Xác nhận tạo Load" })).toBeInTheDocument();
+    expect(screen.getByTestId("review")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("load-step-back"));
+    await waitFor(() => expect(isVisible("load-step-1")).toBe(true));
+  });
+
+  it("không cho xác nhận khi chưa có giá cước hợp lệ", async () => {
     const onFinish = vi.fn();
-    function AutoPricingForm() {
-      const [form] = Form.useForm();
-      return (
-        <LoadForm
-          form={form}
-          onFinish={onFinish}
-          saveButtonProps={{ children: "Tạo đơn hàng" }}
-        />
-      );
-    }
-
-    renderWithQuery(<AutoPricingForm />);
-
-    // Mặc định 2 ô cước phí & cự ly ở trạng thái readOnly (tự động tính)
-    expect(screen.getByPlaceholderText("0.00")).toHaveAttribute("readonly");
-    expect(screen.getByPlaceholderText("0.0")).toHaveAttribute("readonly");
-
-    fireEvent.change(
-      screen.getByPlaceholderText("Ví dụ: Đơn chuyển hàng điện tử Dallas → Austin"),
-      { target: { value: "Đơn tự tính HCM - Đà Nẵng" } },
-    );
-    fireEvent.change(screen.getByTestId("picker-customers"), {
-      target: { value: "11111111-1111-1111-1111-111111111111" },
-    });
-
-    const line1Inputs = screen.getAllByPlaceholderText("Ví dụ: 123 Main Street");
-    const cityInputs = screen.getAllByPlaceholderText("Ví dụ: Dallas");
-    const stateInputs = screen.getAllByPlaceholderText("Ví dụ: TX");
-    const zipInputs = screen.getAllByPlaceholderText("Ví dụ: 75001");
-
-    // Nhập 2 địa chỉ Việt Nam mà KHÔNG chạm vào ô cự ly hay cước phí
-    fireEvent.change(line1Inputs[0], { target: { value: "25 Nguyễn Văn Linh" } });
-    fireEvent.change(cityInputs[0], { target: { value: "Hồ Chí Minh" } });
-    fireEvent.change(stateInputs[0], { target: { value: "Hồ Chí Minh" } });
-    fireEvent.change(zipInputs[0], { target: { value: "700000" } });
-
-    fireEvent.change(line1Inputs[1], { target: { value: "100 Bạch Đằng" } });
-    fireEvent.change(cityInputs[1], { target: { value: "Đà Nẵng" } });
-    fireEvent.change(stateInputs[1], { target: { value: "Đà Nẵng" } });
-    fireEvent.change(zipInputs[1], { target: { value: "550000" } });
-
-    // Đợi hệ thống tự phân giải tọa độ + tự điền cự ly và cước phí
-    await waitFor(() => {
-      expect(Number((screen.getByPlaceholderText("0.0") as HTMLInputElement).value)).toBeGreaterThan(0);
-      expect(Number((screen.getByPlaceholderText("0.00") as HTMLInputElement).value)).toBeGreaterThan(0);
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: "Thêm mới" }));
-
-    await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
-    const submitted = onFinish.mock.calls[0][0] as Record<string, unknown>;
-    expect(Number(submitted.distance)).toBeGreaterThan(0);
-    expect(Number(submitted.deliveryCostAmount)).toBeGreaterThan(0);
-  });
-
-  it("cho phép mở sửa tay cự ly, cước phí và nhận đúng giá trị trọng lượng, thể tích", async () => {
-    const onFinish = vi.fn();
-    function ValidForm() {
-      const [form] = Form.useForm();
-      return (
-        <LoadForm
-          form={form}
-          onFinish={onFinish}
-          saveButtonProps={{ children: "Tạo đơn hàng" }}
-        />
-      );
-    }
-
-    renderWithQuery(<ValidForm />);
-
-    fireEvent.change(
-      screen.getByPlaceholderText("Ví dụ: Đơn chuyển hàng điện tử Dallas → Austin"),
-      { target: { value: "Đơn HCM - Đà Nẵng" } },
-    );
-    fireEvent.change(screen.getByTestId("picker-customers"), {
-      target: { value: "11111111-1111-1111-1111-111111111111" },
-    });
-
-    const line1Inputs = screen.getAllByPlaceholderText("Ví dụ: 123 Main Street");
-    const cityInputs = screen.getAllByPlaceholderText("Ví dụ: Dallas");
-    const stateInputs = screen.getAllByPlaceholderText("Ví dụ: TX");
-    const zipInputs = screen.getAllByPlaceholderText("Ví dụ: 75001");
-
-    fireEvent.change(line1Inputs[0], { target: { value: "25 Nguyễn Văn Linh" } });
-    fireEvent.change(cityInputs[0], { target: { value: "Hồ Chí Minh" } });
-    fireEvent.change(stateInputs[0], { target: { value: "Hồ Chí Minh" } });
-    fireEvent.change(zipInputs[0], { target: { value: "700000" } });
-
-    fireEvent.change(line1Inputs[1], { target: { value: "100 Bạch Đằng" } });
-    fireEvent.change(cityInputs[1], { target: { value: "Đà Nẵng" } });
-    fireEvent.change(stateInputs[1], { target: { value: "Đà Nẵng" } });
-    fireEvent.change(zipInputs[1], { target: { value: "550000" } });
-
-    fireEvent.click(screen.getByRole("button", { name: "Sửa tay" }));
-
-    const optionalInputs = screen.getAllByPlaceholderText("Tùy chọn");
-    fireEvent.change(optionalInputs[0], { target: { value: "1200" } });
-    fireEvent.change(optionalInputs[1], { target: { value: "450" } });
-    fireEvent.change(screen.getByPlaceholderText("0.00"), { target: { value: "1850" } });
-    fireEvent.change(screen.getByPlaceholderText("0.0"), { target: { value: "599.5" } });
-
-    fireEvent.click(screen.getByRole("button", { name: "Thêm mới" }));
-
-    await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
-    expect(onFinish).toHaveBeenCalledWith(
-      expect.objectContaining({
-        name: "Đơn HCM - Đà Nẵng",
-        customerId: "11111111-1111-1111-1111-111111111111",
-        weightLbs: 1200,
-        volumeCuft: 450,
-        deliveryCostAmount: 1850,
-        distance: 599.5,
-      }),
-    );
-  });
-
-  it("không báo lỗi lớn hơn 0 khi nhập trọng lượng và thể tích dương rồi blur", async () => {
-    const captured: { form?: FormInstance } = {};
-    function CargoForm({ onReady }: { onReady: (form: FormInstance) => void }) {
-      const [form] = Form.useForm();
-      useEffect(() => {
-        onReady(form);
-      }, [form, onReady]);
-      return <LoadForm form={form} />;
-    }
-
-    renderWithQuery(
-      <CargoForm
-        onReady={(form) => {
-          captured.form = form;
-        }}
-      />,
-    );
-
-    await waitFor(() => expect(captured.form).toBeDefined());
-
-    const [weightInput, volumeInput] = screen.getAllByPlaceholderText("Tùy chọn");
-    fireEvent.change(weightInput, { target: { value: "0.5" } });
-    fireEvent.blur(weightInput);
-    fireEvent.change(volumeInput, { target: { value: "450" } });
-    fireEvent.blur(volumeInput);
-
-    await expect(captured.form!.validateFields(["weightLbs", "volumeCuft"])).resolves.toEqual({
-      weightLbs: 0.5,
-      volumeCuft: 450,
-    });
-    expect(screen.queryByText("Trọng lượng phải lớn hơn 0")).not.toBeInTheDocument();
-    expect(screen.queryByText("Thể tích phải lớn hơn 0")).not.toBeInTheDocument();
-
-    // Xóa trống lại vẫn hợp lệ vì 2 trường này là tùy chọn
-    fireEvent.change(weightInput, { target: { value: "" } });
-    fireEvent.blur(weightInput);
-    await expect(captured.form!.validateFields(["weightLbs"])).resolves.toEqual({
-      weightLbs: null,
-    });
-    expect(screen.queryByText("Trọng lượng phải lớn hơn 0")).not.toBeInTheDocument();
+    renderWithQuery(<Harness onFinish={onFinish} />);
+    await waitFor(() => expect(holder.form).toBeDefined());
+    holder.form!.setFieldsValue(validStepOne);
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    await waitFor(() => expect(isVisible("load-step-1")).toBe(true));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+    await waitFor(() => expect(isVisible("load-step-2")).toBe(true));
+    fireEvent.click(screen.getByRole("button", { name: "Xác nhận tạo Load" }));
+    expect(await screen.findByText(/Chưa có giá cước hợp lệ/)).toBeInTheDocument();
+    expect(onFinish).not.toHaveBeenCalled();
   });
 });
 
-describe("LoadForm — BUG-01 ô nhập số gắn đúng vào form", () => {
-  const holder: { form?: FormInstance } = {};
-  function RefHarness() {
-    const [form] = Form.useForm();
-    useEffect(() => {
-      holder.form = form;
-    }, [form]);
-    return <LoadForm form={form} />;
-  }
-
+describe("LoadForm hàng hóa", () => {
   const inputOf = (label: string): HTMLInputElement => {
     const item = screen.getAllByText(label)[0].closest(".ant-form-item");
     const input = item?.querySelector("input");
@@ -245,26 +126,48 @@ describe("LoadForm — BUG-01 ô nhập số gắn đúng vào form", () => {
   };
 
   it.each([
-    ["Cự ly vận chuyển", "distance"],
-    ["Trọng lượng hàng", "weightLbs"],
-    ["Thể tích hàng", "volumeCuft"],
-    ["Cước phí vận chuyển", "deliveryCostAmount"],
+    ["Tổng trọng lượng (kg)", "weightKg"],
+    ["Tổng thể tích (m³)", "volumeM3"],
   ])("gõ số vào '%s' thì form nhận kiểu number", (label, field) => {
-    renderWithQuery(<RefHarness />);
-    // Cự ly và cước phí chỉ đọc cho tới khi bật "Sửa tay"
-    fireEvent.click(screen.getAllByRole("button", { name: "Sửa tay" })[0]);
+    renderWithQuery(<Harness isModal />);
     fireEvent.change(inputOf(label), { target: { value: "12.5" } });
     expect(holder.form?.getFieldValue(field)).toBe(12.5);
   });
 
-  it("setFieldsValue hiện lên ô cự ly (tự điền và trang sửa)", async () => {
-    renderWithQuery(<RefHarness />);
-    holder.form?.setFieldsValue({ distance: 99.9 });
-    await waitFor(() => expect(inputOf("Cự ly vận chuyển").value).toBe("99.9"));
+  it("không nhận trọng lượng bằng 0, chấp nhận để trống", async () => {
+    renderWithQuery(<Harness isModal />);
+    fireEvent.change(inputOf("Tổng trọng lượng (kg)"), { target: { value: "0" } });
+    expect(holder.form!.getFieldValue("weightKg")).not.toBe(0);
+    holder.form!.setFieldsValue({ weightKg: 0 });
+    await expect(holder.form!.validateFields(["weightKg"])).rejects.toBeTruthy();
+    holder.form!.setFieldsValue({ weightKg: null });
+    await expect(holder.form!.validateFields(["weightKg"])).resolves.toEqual({ weightKg: null });
   });
 
-  it("label trỏ đúng tới ô nhập", () => {
-    renderWithQuery(<RefHarness />);
-    expect(screen.getByLabelText(/Cự ly vận chuyển/).tagName).toBe("INPUT");
+  it("hàng nguy hiểm bắt buộc mã UN đúng định dạng", async () => {
+    renderWithQuery(<Harness isModal />);
+    fireEvent.click(screen.getByRole("switch"));
+    const un = await screen.findByPlaceholderText("Ví dụ: UN1203");
+    await expect(holder.form!.validateFields(["unNumber"])).rejects.toBeTruthy();
+    fireEvent.change(un, { target: { value: "12" } });
+    await expect(holder.form!.validateFields(["unNumber"])).rejects.toBeTruthy();
+    fireEvent.change(un, { target: { value: "UN1203" } });
+    await expect(holder.form!.validateFields(["unNumber"])).resolves.toEqual({ unNumber: "UN1203" });
+  });
+
+  it("cự ly (km) và cước chỉ đọc khi đang theo báo giá; setFieldsValue vẫn hiện số", async () => {
+    renderWithQuery(<Harness isModal />);
+    expect(inputOf("Cự ly vận chuyển (km)")).toHaveAttribute("readonly");
+    holder.form?.setFieldsValue({ distanceKm: 99.9 });
+    await waitFor(() => expect(inputOf("Cự ly vận chuyển (km)").value).toBe("99.9"));
+  });
+
+  it("popup tạo nhanh hiện đủ các nhóm, không có wizard; container chưa khả dụng", () => {
+    renderWithQuery(<Harness isModal />);
+    expect(screen.queryByTestId("load-form-steps")).not.toBeInTheDocument();
+    expect(screen.getByText("Hàng hóa")).toBeInTheDocument();
+    expect(screen.getByText("Cước vận chuyển")).toBeInTheDocument();
+    expect(screen.getByText(/Backend chưa có API danh sách container/)).toBeInTheDocument();
+    expect(screen.queryByTestId("picker-containers")).not.toBeInTheDocument();
   });
 });

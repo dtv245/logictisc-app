@@ -9,8 +9,8 @@ import "@/styles/tms-flow.scss";
 export function TmsFlowLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const showCreateAction =
-    pathname !== routes.tmsFlow.dispatch && pathname !== routes.tmsFlow.approvals;
+  // /tms/dispatch (cả 3 tab) đã có nút "Tạo lô hàng" riêng.
+  const showCreateAction = pathname !== routes.tmsFlow.dispatch;
 
   return (
     <div className="tms-flow">

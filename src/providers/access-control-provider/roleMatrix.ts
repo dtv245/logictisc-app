@@ -43,7 +43,9 @@ export const ROLE_MATRIX = [
   // Download and upload have no backend contract (DocumentController exposes
   // GET list, GET by id and DELETE only); unknown actions remain denied.
   { resources: ["documents"], actions: [...READ_ACTIONS, "delete"], roles: OPERATIONS },
-  { resources: ["rates"], actions: ["RATE_PREVIEW", "RATE_ACCEPT", "RATE_AUTHOR"], roles: ACCOUNTING },
+  { resources: ["rates"], actions: ["RATE_PREVIEW", "RATE_ACCEPT", "RATE_AUTHOR", "RATE_OVERRIDE"], roles: ACCOUNTING },
+  // POST /api/rating/quote: báo giá tạm tính khi tạo Load, cùng nhóm quyền được tạo Load.
+  { resources: ["rates"], actions: ["RATE_QUOTE"], roles: OPERATIONS },
   { resources: ["optimization"], actions: ["OPTIMIZATION_VIEW", "OPTIMIZATION_RUN", "OPTIMIZATION_ACCEPT"], roles: DISPATCH },
   { resources: ["fleet-reports"], actions: ["FLEET_REPORT_VIEW"], roles: PAYROLL },
   // SecurityConfig: GET /api/reports/operations/** is wider than the rest of

@@ -1,5 +1,5 @@
 import { List } from "@refinedev/antd";
-import type { BaseRecord } from "@refinedev/core";
+import type { BaseRecord, CrudFilter } from "@refinedev/core";
 import { useCan, useShow } from "@refinedev/core";
 import { Button, Space, Tooltip, type TableProps } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -34,12 +34,15 @@ interface ResourceListPageProps<TData extends BaseRecord> {
   columns: ColumnsType<TData>;
   resource: string;
   headerButtons?: ReactNode | ((props: { defaultButtons: ReactNode }) => ReactNode);
+  /** Bộ lọc khởi tạo của bảng (ví dụ lọc chuyến theo xe từ `?truck=`). */
+  initialFilters?: CrudFilter[];
 }
 
 export const ResourceListPage = <TData extends BaseRecord>({
   columns,
   resource,
   headerButtons,
+  initialFilters,
 }: ResourceListPageProps<TData>) => {
   const { i18n, t } = useTranslation();
   const localizedColumns = useLocalizedColumns(columns);
@@ -64,6 +67,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
   } = usePaginatedTable<TData, ApiError>({
     pagination: { current: DEFAULT_LIST_PAGE, pageSize: DEFAULT_LIST_PAGE_SIZE },
     resource,
+    filters: { initial: initialFilters },
   });
 
   const safeCurrent = Math.max(1, normalizePage(current));

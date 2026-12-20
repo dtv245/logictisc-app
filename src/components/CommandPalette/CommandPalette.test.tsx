@@ -57,9 +57,11 @@ describe("CommandPalette", () => {
     renderPalette();
 
     const input = screen.getByRole("textbox");
-    fireEvent.change(input, { target: { value: "/tms/approvals" } });
+    fireEvent.change(input, { target: { value: "/tms/dispatch" } });
 
-    expect(screen.getByText("Duyệt AI")).toBeInTheDocument();
+    expect(screen.getByText("Điều phối")).toBeInTheDocument();
+    // Duyệt AI là tab của /tms/dispatch, không còn là màn riêng trong palette.
+    expect(screen.queryByText("Duyệt AI")).not.toBeInTheDocument();
   });
 
   it("nhấn phím Enter để điều hướng đến màn hình đang chọn", () => {
@@ -67,17 +69,17 @@ describe("CommandPalette", () => {
     renderPalette({ onClose });
 
     const input = screen.getByRole("textbox");
-    fireEvent.change(input, { target: { value: "Duyệt AI" } });
+    fireEvent.change(input, { target: { value: "Điều phối" } });
     fireEvent.keyDown(input, { key: "Enter" });
 
-    expect(mockNavigate).toHaveBeenCalledWith("/tms/approvals");
+    expect(mockNavigate).toHaveBeenCalledWith("/tms/dispatch");
     expect(onClose).toHaveBeenCalled();
   });
 
   it("hiển thị Live Badge khi mục có dữ liệu liveBadges", () => {
     renderPalette({
       liveBadges: {
-        "app:tms-approvals": { count: 8, status: "warning" },
+        "app:tms-dispatch": { count: 8, status: "warning" },
       },
     });
 

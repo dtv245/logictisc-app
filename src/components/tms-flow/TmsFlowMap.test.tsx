@@ -119,8 +119,10 @@ vi.mock("mapbox-gl", () => {
   };
 });
 
-vi.mock("@/components/dashboard/NetworkRouteMap", () => ({
-  NetworkRouteMap: () => <div data-testid="network-route-map" />,
+// jsdom never decodes images; the shared icon loader is covered by its own tests.
+vi.mock("@/lib/mapbox/registerMapIcons", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/mapbox/registerMapIcons")>()),
+  installMapIcons: () => () => undefined,
 }));
 
 describe("TmsFlowMap route states", () => {
@@ -132,51 +134,7 @@ describe("TmsFlowMap route states", () => {
     mockSupported.mockReturnValue(true);
   });
 
-  it("shows a textual lane and missing-coordinate explanation when no route can be drawn", () => {
-    render(
-      <TmsFlowMap
-        markers={[]}
-        routeFallback={{
-          origin: "Los Angeles",
-          destination: "San Francisco",
-          coordinatesAvailable: false,
-        }}
-      />,
-    );
-
-    expect(screen.getByTestId("tms-map-text-route")).toHaveTextContent(
-      "Los Angeles → San Francisco",
-    );
-    expect(
-      screen.getByText("Chưa có tọa độ nên chưa vẽ được đường đi"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Đường đi tham khảo, không phải đường xe đã chạy"),
-    ).toBeInTheDocument();
-  });
-
-  it("keeps the reference-route disclaimer and explains routing-service errors", () => {
-    render(
-      <TmsFlowMap
-        isRouteError
-        markers={[]}
-        routeFallback={{
-          origin: "Los Angeles",
-          destination: "San Francisco",
-          coordinatesAvailable: true,
-        }}
-      />,
-    );
-
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Chưa vẽ được đường đi lúc này. Thông tin lô vẫn đúng.",
-    );
-    expect(
-      screen.getByText("Đường đi tham khảo, không phải đường xe đã chạy"),
-    ).toBeInTheDocument();
-  });
-
-  describe("Mapbox GL JS dispatchMode (MAP-001..006)", () => {
+  describe("Mapbox GL JS (MAP-001..006)", () => {
     const sampleLoad1 = {
       id: "load-1",
       number: 1001,
@@ -210,9 +168,7 @@ describe("TmsFlowMap route states", () => {
 
       render(
         <TmsFlowMap
-          dispatchMode
           mapboxToken=""
-          markers={[]}
           selectedLoad={sampleLoad1}
         />,
       );
@@ -257,7 +213,7 @@ describe("TmsFlowMap route states", () => {
       const invalidToken = "tk.never-log-this";
 
       render(
-        <TmsFlowMap dispatchMode mapboxToken={invalidToken} markers={[]} selectedLoad={sampleLoad1} />,
+        <TmsFlowMap mapboxToken={invalidToken} selectedLoad={sampleLoad1} />,
       );
 
       expect(warnSpy).toHaveBeenCalledWith(
@@ -273,9 +229,7 @@ describe("TmsFlowMap route states", () => {
 
       render(
         <TmsFlowMap
-          dispatchMode
           mapboxToken="pk.valid_public_token"
-          markers={[]}
           selectedLoad={sampleLoad1}
         />,
       );
@@ -295,9 +249,7 @@ describe("TmsFlowMap route states", () => {
     it("prompts user to select a load on the left when no load is selected", () => {
       render(
         <TmsFlowMap
-          dispatchMode
           mapboxToken="pk.valid_public_token"
-          markers={[]}
           selectedLoad={null}
         />,
       );
@@ -310,9 +262,7 @@ describe("TmsFlowMap route states", () => {
     it("explains missing A/B coordinates and partial coordinates clearly", () => {
       const { rerender } = render(
         <TmsFlowMap
-          dispatchMode
           mapboxToken="pk.valid_public_token"
-          markers={[]}
           selectedLoad={{
             ...sampleLoad1,
             originLatitude: undefined,
@@ -335,9 +285,7 @@ describe("TmsFlowMap route states", () => {
 
       rerender(
         <TmsFlowMap
-          dispatchMode
           mapboxToken="pk.valid_public_token"
-          markers={[]}
           selectedLoad={{
             ...sampleLoad1,
             destinationLatitude: undefined,
@@ -357,11 +305,9 @@ describe("TmsFlowMap route states", () => {
     it("displays straight-line reference notice on Directions error and does not fake driving distance", () => {
       render(
         <TmsFlowMap
-          dispatchMode
           isFallbackStraightLine
           isRouteError
           mapboxToken="pk.valid_public_token"
-          markers={[]}
           selectedLoad={sampleLoad1}
         />,
       );
@@ -378,10 +324,8 @@ describe("TmsFlowMap route states", () => {
     it("reports missing vehicle location or signal-lost vehicle status accurately", () => {
       const { rerender } = render(
         <TmsFlowMap
-          dispatchMode
           dispatchVehicles={[]}
           mapboxToken="pk.valid_public_token"
-          markers={[]}
           selectedLoad={sampleLoad1}
         />,
       );
@@ -397,7 +341,6 @@ describe("TmsFlowMap route states", () => {
       const thirtyMinsAgo = new Date(Date.now() - 30 * 60_000).toISOString();
       rerender(
         <TmsFlowMap
-          dispatchMode
           dispatchVehicles={[
             {
               id: "truck-1",
@@ -411,7 +354,6 @@ describe("TmsFlowMap route states", () => {
             },
           ]}
           mapboxToken="pk.valid_public_token"
-          markers={[]}
           selectedLoad={sampleLoad1}
         />,
       );
@@ -431,7 +373,7 @@ describe("TmsFlowMap route states", () => {
         assignedTruckNumber: undefined,
       };
       const { rerender } = render(
-        <TmsFlowMap dispatchMode mapboxToken="pk.valid_public_token" markers={[]} selectedLoad={unassignedLoad} />,
+        <TmsFlowMap mapboxToken="pk.valid_public_token" selectedLoad={unassignedLoad} />,
       );
 
       expect(screen.getByTestId("dispatch-map-status-banner")).toHaveTextContent("Lô này chưa có xe.");
@@ -439,7 +381,7 @@ describe("TmsFlowMap route states", () => {
       expect(screen.queryByText("Chưa có vị trí xe cho lô này.")).not.toBeInTheDocument();
 
       rerender(
-        <TmsFlowMap dispatchMode mapboxToken="pk.valid_public_token" markers={[]} selectedLoad={sampleLoad1} />,
+        <TmsFlowMap mapboxToken="pk.valid_public_token" selectedLoad={sampleLoad1} />,
       );
       expect(screen.getByTestId("dispatch-map-status-banner")).toHaveTextContent(
         "Chưa có vị trí xe cho lô này.",
@@ -450,7 +392,6 @@ describe("TmsFlowMap route states", () => {
 
       rerender(
         <TmsFlowMap
-          dispatchMode
           dispatchVehicles={[
             {
               id: "truck-1",
@@ -461,7 +402,6 @@ describe("TmsFlowMap route states", () => {
             },
           ]}
           mapboxToken="pk.valid_public_token"
-          markers={[]}
           selectedLoad={sampleLoad1}
         />,
       );
@@ -473,9 +413,7 @@ describe("TmsFlowMap route states", () => {
     it("keeps one legend line and a separate route disclaimer", () => {
       render(
         <TmsFlowMap
-          dispatchMode
           mapboxToken="pk.valid_public_token"
-          markers={[]}
           selectedLoad={sampleLoad1}
         />,
       );
@@ -493,11 +431,9 @@ describe("TmsFlowMap route states", () => {
     it("initializes only ONE Map instance when switching loads, updates via setData/fitBounds, and calls map.remove() on unmount", async () => {
       const { rerender, unmount } = render(
         <TmsFlowMap
-          dispatchMode
           distanceMeters={128000}
           durationSeconds={7800}
           mapboxToken="pk.valid_public_token"
-          markers={[]}
           routeCoordinates={[
             [106.625, 10.801],
             [106.85, 10.95],
@@ -517,11 +453,9 @@ describe("TmsFlowMap route states", () => {
       // Switch to load 2 — must NOT recreate mapboxgl.Map
       rerender(
         <TmsFlowMap
-          dispatchMode
           distanceMeters={98000}
           durationSeconds={5400}
           mapboxToken="pk.valid_public_token"
-          markers={[]}
           routeCoordinates={[
             [108.2022, 16.0544],
             [107.5909, 16.4637],
@@ -552,11 +486,9 @@ describe("TmsFlowMap route states", () => {
 
       render(
         <TmsFlowMap
-          dispatchMode
           overviewMode
           dispatchVehicles={vehicles}
           mapboxToken="pk.valid_public_token"
-          markers={[]}
         />,
       );
 

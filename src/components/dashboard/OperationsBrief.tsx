@@ -5,6 +5,7 @@ import { Check, ChevronRight, MoreHorizontal, Route, Send, Sparkles, UsersRound 
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { routes } from "@/constants/routes";
+import { buildTmsUrl } from "@/utils/tms-flow/navigation";
 import { createLocaleLabels, resolveSupportedLocale } from "@/locales";
 import type { ProposedAction } from "@/types/dashboard/primitives.types";
 import type { OperationsBriefProps } from "@/types/dashboard/operations-panels.types";
@@ -85,7 +86,7 @@ export function OperationsBrief({ summary, causes = [], actions = [], confidence
         </div>
       </>}
       <footer className="ops-brief-footer">
-        <button type="button" className="ops-brief-review" onClick={() => navigate(routes.tmsFlow.approvals)}><Check size={12} />{text.review}</button>
+        <button type="button" className="ops-brief-review" onClick={() => navigate(buildTmsUrl("approvals"))}><Check size={12} />{text.review}</button>
         {canViewRuns && <button type="button" className="ops-brief-activity" onClick={() => navigate(routes.tmsFlow.root)}>{text.activity}</button>}
       </footer>
       <Modal open={Boolean(selectedAction)} title={text.modal} onCancel={() => { if (!submitting) setSelectedAction(null); }} closable={!submitting} maskClosable={!submitting} keyboard={!submitting}

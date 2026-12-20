@@ -3,6 +3,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import {
+  type ReactNode,
   useCallback,
   useDeferredValue,
   useEffect,
@@ -28,8 +29,8 @@ import { DispatchDecisionList } from "@/components/tms-flow/DispatchDecisionList
 import { DispatchQueueAlerts } from "@/components/tms-flow/DispatchQueueAlerts";
 import { DispatchQueuePanel } from "@/components/tms-flow/DispatchQueuePanel";
 import { isValidDispatchFilter, parseDispatchFilter } from "@/utils/tms-flow/dispatchQueue";
-import { routes } from "@/constants/routes";
-import { useTmsTimeline } from "@/hooks/tms-flow/useTmsQueries";
+import { loadShowPath, routes } from "@/constants/routes";
+import { useTmsLoad, useTmsTimeline } from "@/hooks/tms-flow/useTmsQueries";
 import {
   selectMostUrgentDispatchShipment,
   useDispatchSelection,
@@ -50,9 +51,11 @@ import { describeTmsError } from "@/utils/tms-flow/presentation";
 export interface DispatchPageProps {
   /** `/tms/approvals` renders the same workspace locked to pending decisions. */
   approvalsOnly?: boolean;
+  /** Thanh tab của màn Điều phối hợp nhất (DispatchWorkspacePage), render ở đầu vùng trên bản đồ. */
+  renderTabs?: (approvalCount?: number) => ReactNode;
 }
 
-export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
+export function DispatchPage({ approvalsOnly = false, renderTabs }: DispatchPageProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
@@ -144,14 +147,16 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
   });
 
   const selectedDecision = approvalsOnly ? selectedApproval : undefined;
-  const backToDispatch = useCallback(() => {
-    navigate(
-      tms.buildUrl("dispatch", {
-        shipmentId: selectedDecision?.load?.id,
-      }),
-    );
-  }, [navigate, selectedDecision?.load?.id, tms]);
-  const selectedLoad = approvalsOnly ? selectedDecision?.load : selected;
+  // A proposal can point at a load the dispatch queue has not loaded; fetch it so
+  // the card and the map do not say "pick a proposal" while one is picked.
+  const decisionLoadId =
+    approvalsOnly && selectedDecision && !selectedDecision.load
+      ? selectedDecision.suggestion.loadId
+      : undefined;
+  const decisionLoad = useTmsLoad(decisionLoadId);
+  const selectedLoad = approvalsOnly
+    ? (selectedDecision?.load ?? decisionLoad.data)
+    : selected;
   const shipmentRoute = useMapboxRoute(
     selectedLoad?.originLatitude != null && selectedLoad.originLongitude != null
       ? { latitude: selectedLoad.originLatitude, longitude: selectedLoad.originLongitude }
@@ -164,10 +169,25 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
   const selectedTruck = workspace.trucks.data?.items.find(
     (truck) => truck.id === selectedLoad?.assignedTruckId,
   );
+  // The truck the map focuses: the AI-suggested one on Duyệt AI, the load's own on Điều phối.
+  const contextTruckId = approvalsOnly
+    ? selectedDecision?.suggestion.truckId
+    : selectedLoad?.assignedTruckId;
+  const contextTruck = approvalsOnly
+    ? (workspace.trucks.data?.items.find((truck) => truck.id === contextTruckId) ??
+      selectedDecision?.truck)
+    : selectedTruck;
+  const contextTruckCode = approvalsOnly
+    ? (contextTruck?.number ?? selectedDecision?.suggestion.truckNumber ?? null)
+    : (contextTruck?.number ?? selectedLoad?.assignedTruckNumber ?? null);
 
   const timeline = useTmsTimeline(selectedLoad?.id);
+  // isInitialLoading, not isLoading: TanStack v4 keeps a disabled query (no load
+  // id) "loading" forever, which spun without ever calling the API.
   const renderTimeline = (limit: number, collapsible = false) =>
-    timeline.isLoading ? (
+    !selectedLoad?.id ? (
+      <p className="tms-empty">{t("tmsDispatch.timeline.noLoad")}</p>
+    ) : timeline.isInitialLoading ? (
       <Spin size="small" />
     ) : timeline.error ? (
       <Alert
@@ -296,6 +316,7 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
         top={(
           <>
             <div className="tms-page__lead">
+        {renderTabs?.(approvals.length)}
         <div className="tms-row">
           <LoadCreateModal
             onCreated={() => {
@@ -307,9 +328,6 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
               <Button onClick={show}>Tạo lô hàng</Button>
             )}
           />
-          {approvalsOnly ? (
-            <Button onClick={backToDispatch}>Quay lại điều phối</Button>
-          ) : null}
         </div>
         {workspace.updatedAt ? (
           <span className="tms-refresh-state" role="status">
@@ -326,10 +344,11 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
             <TmsContextBar
               active={approvalsOnly ? "approvals" : "dispatch"}
               buildUrl={tms.buildUrl}
+              hide={["dispatch", "approvals", "liveTracking"]}
               context={{
                 ...tms,
                 shipmentId: selectedLoad?.id ?? null,
-                truckId: selectedLoad?.assignedTruckId ?? null,
+                truckId: contextTruckId ?? null,
                 decisionId: selectedDecision?.suggestion.decisionId,
               }}
               hasApproval={
@@ -343,15 +362,8 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
                   : null
               }
               testIdPrefix="dispatch-context"
-              truckLabel={
-                approvalsOnly
-                  ? (selectedDecision?.suggestion.truckNumber ??
-                    selectedDecision?.truck?.number ??
-                    null)
-                  : (selectedTruck?.licensePlate ??
-                    selectedTruck?.number ??
-                    null)
-              }
+              truckCode={contextTruckCode}
+              truckLabel={contextTruck?.licensePlate ?? contextTruckCode}
             />
           </>
         )}
@@ -444,7 +456,7 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
             <DispatchDecisionDetailPanel
               decision={selectedDecision}
               hasRequestedDecision={Boolean(decisionParam || loadParam)}
-              onOpenShipment={(shipmentId) => navigate(`/tms/shipments/${shipmentId}`)}
+              onOpenShipment={(shipmentId) => navigate(loadShowPath(shipmentId, "dispatch"))}
               onReview={setReviewed}
             />
           ) : (
@@ -466,15 +478,21 @@ export function DispatchPage({ approvalsOnly = false }: DispatchPageProps) {
         bottom={(
           <DispatchSelectedLoadCard
             approvalsOnly={approvalsOnly}
-            loading={selection.status === "loading"}
-            onOpenShipment={(shipmentId) => navigate(`/tms/shipments/${shipmentId}`)}
+            loading={selection.status === "loading" || decisionLoad.isInitialLoading}
+            onOpenShipment={(shipmentId) => navigate(loadShowPath(shipmentId, "dispatch"))}
             selectedDecision={selectedDecision}
             selectedLoad={selectedLoad}
-            selectedTruck={selectedTruck}
+            selectedTruck={contextTruck}
+            routeNote={
+              shipmentRoute.routeCoordinates.length >= 2
+                ? t("tmsDispatch.map.disclaimer")
+                : null
+            }
           />
         )}
       >
         <DispatchMapLayers
+          otherVehicles={approvalsOnly ? "dim" : "hide"}
           distanceMeters={shipmentRoute.distanceMeters}
           durationSeconds={shipmentRoute.durationSeconds}
           focusVehicleId={approvalsOnly ? selectedDecision?.suggestion.truckId : selectedLoad?.assignedTruckId}
