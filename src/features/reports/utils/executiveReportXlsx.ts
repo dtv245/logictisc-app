@@ -26,7 +26,9 @@ const columnName = (index: number) => {
 };
 
 const metricValue = (metric?: MetricDto | null): CellValue =>
-  metric?.availability === "AVAILABLE" ? metric.value ?? null : null;
+  metric?.availability === "AVAILABLE" || metric?.availability === "PARTIAL"
+    ? metric.value ?? null
+    : null;
 
 const metricStatus = (metric?: MetricDto | null): string =>
   metric?.availability ?? "NO_DATA";
