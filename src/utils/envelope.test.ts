@@ -101,3 +101,18 @@ describe("readPagedResponse", () => {
     ).toBeNull();
   });
 });
+
+describe("readApiResponse params", () => {
+  it("joins a list of primitives so translations can interpolate it", () => {
+    const parsed = readApiResponse({
+      success: false,
+      code: "ENUM_VALUE_INVALID",
+      message: "status must be one of [PENDING, ASSIGNED]",
+      data: null,
+      errors: [],
+      meta,
+      params: { field: "status", allowed: ["PENDING", "ASSIGNED"], nested: [{ a: 1 }], empty: [] },
+    });
+    expect(parsed?.params).toEqual({ field: "status", allowed: "PENDING, ASSIGNED" });
+  });
+});

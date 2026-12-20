@@ -15,6 +15,30 @@ vi.mock("@/hooks/dashboard/useEconomicOverview", () => ({
   useEconomicOverview: () => overview,
 }));
 
+vi.mock("@/hooks/useCurrentTenant", () => ({
+  useCurrentTenant: () => ({ tenant: { tenantName: "Logistics Hub" } }),
+}));
+
+vi.mock("@/features/reports/hooks/useExecutiveReportData", () => ({
+  useExecutiveReportData: () => ({
+    data: {
+      companyName: "LogisticsX",
+      from: "2026-07-01",
+      to: "2026-12-18",
+      exportedAt: "2026-12-20 00:00:00",
+      executive: { data: null, error: null },
+      revenue: { data: null, error: null },
+      costs: { data: null, error: null },
+      receivables: { data: null, error: null },
+    },
+    isLoading: false,
+    isFetching: false,
+    isForbidden: false,
+    refetch: vi.fn(),
+  }),
+}));
+
+
 const baseOverview = (): Overview => ({
   period: { from: "2026-07-01", to: "2026-12-18" },
   preset: "6m",

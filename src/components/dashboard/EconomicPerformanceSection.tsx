@@ -7,6 +7,9 @@ import { EconomicKpiCards, type LiveLoadCounts } from "@/components/dashboard/ec
 import { EconomicTrendChart } from "@/components/dashboard/economic/EconomicTrendChart";
 import { TopDriversTable } from "@/components/dashboard/economic/TopDriversTable";
 import { useEconomicOverview, type EconomicPeriodPreset } from "@/hooks/dashboard/useEconomicOverview";
+import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useExecutiveReportData } from "@/features/reports/hooks/useExecutiveReportData";
+import { exportExecutiveReportXlsx } from "@/features/reports/utils/executiveReportXlsx";
 import {
   exportCorridorsCsv,
   exportDriversLeaderboardCsv,
@@ -28,9 +31,24 @@ export interface EconomicPerformanceSectionProps {
 export const EconomicPerformanceSection: React.FC<EconomicPerformanceSectionProps> = ({ className = "", loads }) => {
   const [periodPreset, setPeriodPreset] = React.useState<EconomicPeriodPreset>("6m");
   const overview = useEconomicOverview(periodPreset);
+  const { tenant } = useCurrentTenant();
   const { series, summary, corridors, drivers, period } = overview;
+  const executiveReport = useExecutiveReportData(period.from, period.to);
 
   const exportMenuItems: MenuProps["items"] = [
+    {
+      key: "executive_xlsx",
+      icon: <FileSpreadsheet size={15} color="#15803d" />,
+      label: "Tải XLSX: 01. Tổng quan điều hành",
+      disabled: executiveReport.isLoading || executiveReport.isForbidden,
+      onClick: () => {
+        exportExecutiveReportXlsx({
+          ...executiveReport.data,
+          companyName: tenant?.tenantName ?? "LogisticsX",
+        });
+        message.success("Đã xuất báo cáo Tổng quan điều hành (XLSX).");
+      },
+    },
     {
       key: "economic_csv",
       icon: <FileSpreadsheet size={15} color="#16a34a" />,

@@ -904,7 +904,80 @@ export const jaMessages = {
   settings: {
     title: "設定", description: "ワークスペースをカスタマイズします。", language: "言語", languageHelp: "アプリ全体で使用する言語を選択します。", appearance: "外観", appearanceHelp: "このデバイスの表示モードを選択します。", darkMode: "ダークモード", ai: "AI設定", aiHelp: "AI機能で現在設定されているプロバイダーとモデルです。", configureAi: "AIを設定", suggestionsTitle: "追加をおすすめする設定", suggestions: "通知設定、タイムゾーン、日付と数値の形式、既定の配車オプションを追加できます。共有環境や本番環境ではプロバイダーの認証情報をバックエンドで管理してください。",
   },
+  aiGaps: {
+    "title": "ロードの不足データ（ギャップ）",
+    "blockedHint": "BLOCKING のギャップがすべて解決されるまで AI 配車は停止します。",
+    "blockingCount": "配車停止 {{count}} 件",
+    "warningCount": "警告 {{count}} 件",
+    "empty": "未解決のギャップはありません。ロードを編集した直後は「再チェック」を押してください。",
+    "loadError": "ギャップ一覧を読み込めませんでした",
+    "needsHuman": "担当者の対応が必要",
+    "fieldLabel": "項目",
+    "ruleLabel": "ルール",
+    "proposedValue": "提案値",
+    "autoRecheckHint": "ロードを編集すると、約30秒後にシステムが自動で再チェックします。すぐに更新するには「再チェック」を押してください。",
+    "checkDone": "再チェック完了：残り {{found}} 件、自動解決 {{resolved}} 件。",
+    "answered": "回答を記録し、ギャップを解決しました。",
+    "dismissed": "ギャップをスキップしました。",
+    "severity": {
+      "BLOCKING": "配車停止",
+      "WARNING": "警告"
+    },
+    "actions": {
+      "check": "再チェック",
+      "answer": "回答",
+      "dismiss": "スキップ",
+      "editLoad": "ロードを編集"
+    },
+    "answerModal": {
+      "title": "ギャップに回答",
+      "help": "回答でギャップが解決されるのは、ロードがルールを満たしている場合だけです。項目が不足している場合は先にロードを編集してください。",
+      "confirmProposed": "提案値を適用：{{value}}",
+      "value": "値",
+      "notes": "メモ"
+    },
+    "dismissModal": {
+      "title": "ギャップをスキップ",
+      "reason": "スキップの理由",
+      "reasonRequired": "スキップの理由を入力してください。"
+    },
+    "stillViolated": {
+      "hintBlocking": "BLOCKING のギャップはスキップできません。ロードのこの項目を修正してから、再度回答するか「再チェック」を押してください。",
+      "hintWarning": "先にロードのこの項目を修正するか、警告が当てはまらない場合はギャップをスキップしてください。"
+    },
+    "errors": {
+      "generic": "ギャップを処理できませんでした。もう一度お試しください。"
+    },
+    "rules": {
+      "MISSING_ORIGIN_COORDINATES": "集荷地点の座標がありません",
+      "MISSING_DESTINATION_COORDINATES": "配達地点の座標がありません",
+      "MISSING_ORIGIN_ADDRESS": "集荷先住所がありません",
+      "MISSING_DESTINATION_ADDRESS": "配達先住所がありません",
+      "INVALID_APPOINTMENT_WINDOW": "集荷・配達の時間枠が不正です",
+      "MISSING_PICKUP_SCHEDULE": "集荷予定がありません",
+      "MISSING_DELIVERY_SCHEDULE": "配達予定がありません",
+      "MISSING_REVENUE": "運賃がありません",
+      "HAZMAT_DETAILS_MISSING": "危険物情報がありません",
+      "NOTE_CONFLICT": "メモがロード種別と矛盾しています",
+      "MISSING_DISPATCHER": "配車担当者が未設定です",
+      "MISSING_DISTANCE": "距離がありません"
+    },
+    "fields": {
+      "originLocationLatitude": "集荷地点の座標",
+      "destinationLocationLatitude": "配達地点の座標",
+      "originAddressCity": "集荷先の都市",
+      "destinationAddressCity": "配達先の都市",
+      "requestedPickupDate": "集荷日",
+      "requestedDeliveryDate": "配達日",
+      "deliveryCostAmount": "運賃",
+      "hazmatClass": "危険物分類",
+      "notes": "メモ",
+      "assignedDispatcher": "配車担当者",
+      "distance": "距離"
+    }
+  },
   aiDispatch: {
+    ranking: { groqReranked: "Groq で再ランク付け", ruleBased: "ルールベースの順位付け（LLM 不使用）" },
     customProviderApiKeyHelp: "認証が不要なLocal LLM / Ollamaでは入力不要です。",
     apiKeyOptionalPlaceholder: "APIキー（任意）",
     requestSection: "1. 配車リクエスト",
@@ -934,6 +1007,8 @@ export const jaMessages = {
   },
 
   loads: {
+    immutable: { title: "ステータス {{status}} のロードは編集できません", description: "配達済み・完了・キャンセル済みのロードはデータを変更できません。ロードの詳細を表示してください。", backToDetail: "ロードの詳細を表示" },
+    editTitle: "ロードを編集",
     redesign: {
       planTitle: "車両と積載計画",
       assignedTruck: "割り当てトラック: {{number}}",

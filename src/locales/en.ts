@@ -535,7 +535,80 @@ export const enMessages = {
   settings: {
     title: "Settings", description: "Personalize your workspace.", language: "Language", languageHelp: "Choose the language used across the application.", appearance: "Appearance", appearanceHelp: "Choose a display mode for this device.", darkMode: "Dark mode", ai: "AI settings", aiHelp: "The current AI provider and model configured for AI tools.", configureAi: "Configure AI", suggestionsTitle: "Recommended settings to add next", suggestions: "Consider adding notification preferences, time zone, date and number formats, and default dispatch options. Keep provider credentials managed by the backend for shared or production use.",
   },
+  aiGaps: {
+    "title": "Missing load data (gaps)",
+    "blockedHint": "AI dispatch is blocked until every BLOCKING gap is resolved.",
+    "blockingCount": "{{count}} blocking",
+    "warningCount": "{{count}} warnings",
+    "empty": "No open gaps. Click \"Re-check\" if you just edited the load.",
+    "loadError": "Could not load the gap list",
+    "needsHuman": "Needs a person",
+    "fieldLabel": "Field",
+    "ruleLabel": "Rule",
+    "proposedValue": "Proposed value",
+    "autoRecheckHint": "After you edit the load, the system re-checks it in about 30 seconds. Click \"Re-check\" to update now.",
+    "checkDone": "Re-checked: {{found}} gaps remain, {{resolved}} closed automatically.",
+    "answered": "Answer recorded and gap closed.",
+    "dismissed": "Gap dismissed.",
+    "severity": {
+      "BLOCKING": "Blocking",
+      "WARNING": "Warning"
+    },
+    "actions": {
+      "check": "Re-check",
+      "answer": "Answer",
+      "dismiss": "Dismiss",
+      "editLoad": "Edit load"
+    },
+    "answerModal": {
+      "title": "Answer gap",
+      "help": "An answer only closes the gap once the load satisfies the rule. If the field is still missing, edit the load first.",
+      "confirmProposed": "Apply the proposed value: {{value}}",
+      "value": "Value",
+      "notes": "Notes"
+    },
+    "dismissModal": {
+      "title": "Dismiss gap",
+      "reason": "Reason for dismissing",
+      "reasonRequired": "Enter a reason for dismissing."
+    },
+    "stillViolated": {
+      "hintBlocking": "BLOCKING gaps cannot be dismissed. Fix this field on the load, then answer again or click \"Re-check\".",
+      "hintWarning": "Fix this field on the load first, or dismiss the gap if the warning does not apply."
+    },
+    "errors": {
+      "generic": "Could not process the gap. Please try again."
+    },
+    "rules": {
+      "MISSING_ORIGIN_COORDINATES": "Pickup coordinates missing",
+      "MISSING_DESTINATION_COORDINATES": "Delivery coordinates missing",
+      "MISSING_ORIGIN_ADDRESS": "Pickup address missing",
+      "MISSING_DESTINATION_ADDRESS": "Delivery address missing",
+      "INVALID_APPOINTMENT_WINDOW": "Invalid pickup/delivery window",
+      "MISSING_PICKUP_SCHEDULE": "Pickup schedule missing",
+      "MISSING_DELIVERY_SCHEDULE": "Delivery schedule missing",
+      "MISSING_REVENUE": "Rate missing",
+      "HAZMAT_DETAILS_MISSING": "Hazmat details missing",
+      "NOTE_CONFLICT": "Notes conflict with load type",
+      "MISSING_DISPATCHER": "No dispatcher assigned",
+      "MISSING_DISTANCE": "Distance missing"
+    },
+    "fields": {
+      "originLocationLatitude": "Pickup coordinates",
+      "destinationLocationLatitude": "Delivery coordinates",
+      "originAddressCity": "Pickup city",
+      "destinationAddressCity": "Delivery city",
+      "requestedPickupDate": "Pickup date",
+      "requestedDeliveryDate": "Delivery date",
+      "deliveryCostAmount": "Rate",
+      "hazmatClass": "Hazmat class",
+      "notes": "Notes",
+      "assignedDispatcher": "Dispatcher",
+      "distance": "Distance"
+    }
+  },
   aiDispatch: {
+    ranking: { groqReranked: "Re-ranked by Groq", ruleBased: "Rule-based ranking (no LLM)" },
     customProviderApiKeyHelp: "Optional for Local LLM / Ollama providers that do not require authentication.",
     apiKeyOptionalPlaceholder: "API key (optional)",
     title: "AI Smart Vehicle Dispatch",
@@ -2525,6 +2598,8 @@ export const enMessages = {
   },
 
   loads: {
+    immutable: { title: "Loads in status {{status}} cannot be edited", description: "Delivered, completed and cancelled loads keep their data. Open the load details instead.", backToDetail: "View load details" },
+    editTitle: "Edit load",
     redesign: {
       planTitle: "Vehicle & loading plan",
       assignedTruck: "Assigned truck: {{number}}",
