@@ -24,7 +24,6 @@ export const routes = {
   payroll: "/payroll",
   payrollShow: "/payroll/:id",
   payrollReconciliation: "/payroll/reconciliation",
-  myPayslips: "/profile/payslips",
   payslipShow: "/payslips/:id",
   // Real TMS operations flow backed by the loads and AI dispatch APIs.
   tmsFlow: {

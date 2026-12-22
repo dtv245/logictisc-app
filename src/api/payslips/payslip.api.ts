@@ -1,9 +1,8 @@
 /** Authorized paths are built from validated IDs, never from a server-provided arbitrary download URI. */
 import type { LogisticsApiClient } from "@/types/apiClient.types";
 import { isUuid } from "@/utils/uuid";
-export const payslipApi = { mine: "/api/driver/me/payslips", get: (id: string) => `/api/payslips/${encodeURIComponent(id)}` };
+export const payslipApi = { get: (id: string) => `/api/payslips/${encodeURIComponent(id)}` };
 export const payslipKeys = {
-  mine: (tenant: string | undefined, employeeId: string | undefined) => ["payslips", tenant, "mine", employeeId] as const,
   detail: (tenant: string | undefined, employeeId: string | undefined, id: string) => ["payslips", tenant, "detail", employeeId, id] as const,
 };
 export type PayslipDownloader = LogisticsApiClient["download"];

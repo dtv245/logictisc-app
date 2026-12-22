@@ -29,7 +29,6 @@ export const ROLE_MATRIX = [
   { resources: ["roles"], actions: CRUD_ACTIONS, roles: ["ADMIN"] },
   { resources: ["employees", "inspections"], actions: CRUD_ACTIONS, roles: DISPATCH },
   { resources: ["drivers"], actions: CRUD_ACTIONS, roles: DISPATCH },
-  { resources: ["drivers"], actions: ["DRIVER_PROFILE_SELF_VIEW"], roles: ["DRIVER"] },
   { resources: ["drivers"], actions: ["DRIVER_PAYROLL_PROFILE_VIEW"], roles: ["ADMIN", "PAYROLL", "PAYROLL_MANAGER"] },
   // Operations and HR sections of one driver profile together (admin-only).
   { resources: ["drivers"], actions: ["DRIVER_FULL_PROFILE_VIEW"], roles: ["ADMIN"] },

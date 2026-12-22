@@ -71,9 +71,7 @@ describe("canJwtRolesAccess", () => {
     }
   });
 
-  it("grants self-profile and payroll-profile routes only to their assigned roles", () => {
-    expect(can("DRIVER", "drivers", "DRIVER_PROFILE_SELF_VIEW")).toBe(true);
-    expect(can("DISPATCHER", "drivers", "DRIVER_PROFILE_SELF_VIEW")).toBe(false);
+  it("grants the payroll-profile route only to its assigned roles", () => {
     expect(can("ADMIN", "drivers", "DRIVER_PAYROLL_PROFILE_VIEW")).toBe(true);
     expect(can("PAYROLL", "drivers", "DRIVER_PAYROLL_PROFILE_VIEW")).toBe(true);
     expect(can("PAYROLL_MANAGER", "drivers", "DRIVER_PAYROLL_PROFILE_VIEW")).toBe(true);
@@ -173,7 +171,6 @@ describe("rolesCan (DUP-07)", () => {
     expect(rolesCan(["DISPATCHER"], "drivers", "DRIVER_FULL_PROFILE_VIEW")).toBe(false);
     expect(rolesCan(["PAYROLL_MANAGER"], "drivers", "DRIVER_PAYROLL_PROFILE_VIEW")).toBe(true);
     expect(rolesCan(["DISPATCHER"], "drivers", "edit")).toBe(true);
-    expect(rolesCan(["DRIVER"], "drivers", "DRIVER_PROFILE_SELF_VIEW")).toBe(true);
     expect(rolesCan(undefined, "drivers", "show")).toBe(false);
   });
 });

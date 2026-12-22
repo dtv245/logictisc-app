@@ -1628,10 +1628,8 @@ export const enMessages = {
       "pay-policies": "Driver pay policies",
       payroll: "Payroll",
       "payroll-reconciliation": "Payroll reconciliation",
-      "my-payslips": "My payslips",
       drivers: "Drivers",
       "driver-expiring": "Expiring driver documents",
-      "my-driver-profile": "My driver profile",
       "driver-attendance": "Driver attendance",
       employees: "Employees",
       documents: "Documents",
@@ -2787,7 +2785,6 @@ export const enMessages = {
   },
   payslips: {
     "title": "Payslip",
-    "mine": "My Payslips",
     "issuedAt": "Issued At",
     "immutable": "Issued payslip — read-only",
     "unavailable": "Unavailable",

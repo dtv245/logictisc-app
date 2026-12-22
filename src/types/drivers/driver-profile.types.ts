@@ -488,7 +488,6 @@ export interface DriverRecordUpdateRequestMap {
 }
 
 export type DriverProfileRecordKey = keyof DriverRecordViewMap;
-export type DriverSelfRecordKey = Exclude<DriverProfileRecordKey, "violations" | "accidents">;
 
 export interface DriverExpiringQuery {
   days: number;

@@ -9,7 +9,6 @@ import type {
   DriverRecordCreateRequestMap,
   DriverRecordUpdateRequestMap,
   DriverRecordViewMap,
-  DriverSelfRecordKey,
   PagedResponse,
   UpsertDriverProfileRequest,
   UpdateDriverOperationalStatusRequest,
@@ -28,17 +27,6 @@ const RECORD_PATHS: Record<DriverProfileRecordKey, string> = {
   "bank-accounts": "bank-accounts",
   violations: "violations",
   accidents: "accidents",
-};
-
-const SELF_RECORD_PATHS: Record<DriverSelfRecordKey, string> = {
-  "emergency-contacts": "emergency-contacts",
-  licenses: "licenses",
-  "health-checks": "health-checks",
-  certifications: "certifications",
-  contracts: "contracts",
-  insurances: "insurances",
-  dependents: "dependents",
-  "bank-accounts": "bank-accounts",
 };
 
 const requestConfig = (signal?: AbortSignal) => ({
@@ -138,22 +126,6 @@ export const driverProfileApi = {
 
   deactivateRecord: (driverId: string, resource: DriverProfileRecordKey, recordId: string) =>
     deleteData(`${driverPath(driverId)}/${RECORD_PATHS[resource]}/${encodeURIComponent(recordId)}`),
-
-  getMyProfile: (signal?: AbortSignal) =>
-    getData<DriverProfileView>("/api/driver/me/profile", undefined, signal),
-
-  getMyOperationalStatus: (signal?: AbortSignal) =>
-    getData<DriverOperationalStatusView>("/api/driver/me/operational-status", undefined, signal),
-
-  listMyRecords: <TKey extends DriverSelfRecordKey>(
-    resource: TKey,
-    query: Pick<DriverDirectoryQuery, "page" | "pageSize">,
-    signal?: AbortSignal,
-  ) => getData<PagedResponse<DriverRecordViewMap[TKey]>>(
-    `/api/driver/me/${SELF_RECORD_PATHS[resource]}`,
-    query,
-    signal,
-  ),
 
   getSensitiveProfile: (driverId: string, signal?: AbortSignal) =>
     getData<DriverProfileView>(`${driverPath(driverId)}/profile/sensitive`, undefined, signal),
