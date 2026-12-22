@@ -38,7 +38,7 @@ export function summarizeDocuments(documents: readonly Document[], total: number
   return { totalDocuments: total, totalSizeBytes, transportCount, fleetCount, activeCount };
 }
 
-const capturedTime = (doc: Document): number => new Date(doc.capturedAt ?? doc.createdAt ?? 0).getTime();
+const capturedTime = (doc: Document): number => new Date(doc.capturedAt ?? 0).getTime();
 
 /**
  * Search stays page-local until the document API supports a search field.

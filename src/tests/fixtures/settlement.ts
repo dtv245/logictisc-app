@@ -7,5 +7,5 @@ export const settlement: DriverSettlementView = {
   payPeriodId: "44444444-4444-4444-8444-444444444444", driverName: "Driver Contract", payPeriodCode: "PP-101",
   settlementType: "ORIGINAL", status: "CALCULATED", currency: "EUR", grossEarnings: "777.12", reimbursementAmount: "40", deductionAmount: "17",
   settlementNet: "811.01", calculatedAt: "2026-10-01T10:00:00Z", approvedAt: null, lockedAt: null, policyId: "policy-101", policyVersion: 3,
-  lines: [{ id: "line-101", lineClass: "EARNING", lineType: "MILEAGE", description: "Server mileage pay", quantity: "100", unit: "MILE", rate: "0.25", amount: "25", currency: "EUR", loadId, sourceType: "TRIP", sourceId: "trip-source", businessDate: "2026-10-01" }],
+  lines: [{ id: "line-101", lineClass: "EARNING", lineType: "MILEAGE", description: "Server mileage pay", quantity: "100", unit: "MILE", rate: "0.25", amount: "25", currency: "EUR", loadId, sourceId: "trip-source" }],
 };

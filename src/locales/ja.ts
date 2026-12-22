@@ -1395,7 +1395,6 @@ export const jaMessages = {
       "policyVersion": "ポリシー / バージョン",
       "parent": "元の精算",
       "trip": "運行 ID",
-      "businessDate": "業務日",
       "lineClass": "明細区分",
       "lineType": "明細タイプ",
       "description": "説明",
