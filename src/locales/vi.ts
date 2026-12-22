@@ -324,6 +324,7 @@ export const viMessages = {
       distanceDurationUnavailable: "Chưa có ước tính quãng đường",
       assignedVehicleLabel: "Xe phụ trách",
       assignedVehicleBadge: "Xe của lô này",
+      terminalWorkingHours: "Giờ làm việc",
     },
     timeline: {
       title: "Lịch sử của lô hàng",
@@ -1221,7 +1222,7 @@ export const viMessages = {
       panels: { state: { empty: "Không có dữ liệu", error: "Dữ liệu tạm thời không khả dụng", errorDescription: "Vui lòng thử lại sau.", retry: "Thử lại", unavailable: "Chưa có dữ liệu nguồn", unavailableDescription: "Chức năng này sẽ tự động hiển thị khi có dữ liệu từ hệ thống." },
         brief: { title: "Bản tin điều phối", causes: "NGUYÊN NHÂN · YẾU TỐ ĐÓNG GÓP", proposed: "ĐỀ XUẤT · CẦN BẠN PHÊ DUYỆT", review: "Xem đề xuất", activity: "Xem hoạt động AI", empty: "Chưa có bản tin điều phối.", noCauses: "Chưa có phân tích nguyên nhân.", noActions: "Chưa có đề xuất mới.", pending: "Đang phân tích hoạt động…", retry: "Thử lại", confidence: "độ tin cậy", noAnalysis: "Chưa có kết quả phân tích", more: "Tùy chọn bản tin", modal: "Xem xét đề xuất điều phối", approve: "Phê duyệt", reject: "Từ chối", failed: "Không xử lý được đề xuất. Vui lòng thử lại.", noHandler: "Mở trang điều phối để thực hiện đề xuất này." },
         timeline: { label: "Biểu đồ điều phối tài xế", title: "Lịch điều phối", aiSuggestions: "Đề xuất AI có viền nét đứt", driversCount: "{{shown}} / {{total}} tài xế", drivers: "{{count}} tài xế", loading: "Đang tải lịch điều phối…", invalidRange: "Khung giờ timeline không hợp lệ.", noDrivers: "Chưa có lịch điều phối tài xế.", retry: "Thử lại", driver: "Tài xế", schedule: "Lịch chạy theo tài xế", currentTime: "Giờ hiện tại" },
-        priority: { title: "Chuyến vận chuyển ưu tiên", empty: "Chưa có chuyến đang vận chuyển", emptyHint: "Chuyến đang trên đường sẽ xuất hiện tại đây.", unavailable: "Chưa có dữ liệu chuyến từ API", unavailableHint: "Nguồn dữ liệu hiện tại chưa cung cấp thông tin chuyến để hiển thị.", permissionError: "Bạn chưa có quyền xem chuyến vận chuyển.", loadError: "Không tải được chuyến vận chuyển. Vui lòng thử lại.", window: "Khung giờ giao", scheduled: "Giờ giao đã hẹn", eta: "ETA hiện tại", detour: "Với tuyến tránh", noDetour: "Chưa có đề xuất tuyến", inside: "trong khung giờ", ahead: "phút sớm hơn kế hoạch", late: "phút so với kế hoạch", onTime: "đúng kế hoạch", speed: "Vận tốc", fuel: "Nhiên liệu · tầm chạy", reefer: "Thùng lạnh", load: "Hàng hóa", pallets: "pallet", set: "đặt", driver: "Chưa có dữ liệu tài xế", noTelemetry: "Chưa có dữ liệu", route: "Tiến độ hành trình", noRoute: "Chưa có mốc hành trình", speedChange: "tốc độ", loading: "Đang tải chuyến vận chuyển", retry: "Thử lại", previous: "Chuyến trước", next: "Chuyến tiếp theo", current: "Vị trí xe hiện tại", roadConnector: "trên", etaPrefix: "ETA ", truckAlt: "Xe tải vận chuyển", riskCount: "{{shown}} / {{total}} chuyến có nguy cơ" },
+        priority: { title: "Chuyến vận chuyển ưu tiên", empty: "Chưa có chuyến đang vận chuyển", emptyHint: "Chuyến đang trên đường sẽ xuất hiện tại đây.", unavailable: "Chưa có dữ liệu chuyến từ API", unavailableHint: "Nguồn dữ liệu hiện tại chưa cung cấp thông tin chuyến để hiển thị.", permissionError: "Bạn chưa có quyền xem chuyến vận chuyển.", loadError: "Không tải được chuyến vận chuyển. Vui lòng thử lại.", window: "Khung giờ giao", scheduled: "Giờ giao đã hẹn", eta: "ETA hiện tại", detour: "Với tuyến tránh", noDetour: "Chưa có đề xuất tuyến", inside: "trong khung giờ", ahead: "phút sớm hơn kế hoạch", late: "phút so với kế hoạch", onTime: "đúng kế hoạch", speed: "Vận tốc", fuel: "Nhiên liệu · tầm chạy", reefer: "Thùng lạnh", load: "Hàng hóa", pallets: "pallet", set: "đặt", driver: "Chưa có dữ liệu tài xế", noTelemetry: "Chưa có dữ liệu", route: "Tiến độ hành trình", noRoute: "Chưa có mốc hành trình", speedChange: "tốc độ", loading: "Đang tải chuyến vận chuyển", retry: "Thử lại", previous: "Chuyến trước", next: "Chuyến tiếp theo", current: "Vị trí xe hiện tại", roadConnector: "trên", etaPrefix: "ETA ", truckAlt: "Xe tải vận chuyển", riskCount: "{{shown}} / {{total}} chuyến có nguy cơ", viewDetail: "Xem chi tiết" },
         preview: { activeTag: "Hoạt động", allRoutes: "Tất cả tuyến đường", interventionTag: "Cần can thiệp", target: "Mục tiêu: 95,0%", comparedYesterday: "So với hôm qua", fleetTag: "Đội xe", assignableContext: "Cát Lái & Bình Dương", warningTag: "Cảnh báo", deliveryIssues: "Sự cố giao nhận", customerColdStorage: "Kho lạnh Miền Nam", customerFoods: "Thực phẩm An Phú", sampleData: "dữ liệu mẫu", routeRecommendation: "Đề xuất tuyến tránh QL13", detourRoute: "Tuyến tránh qua Mỹ Phước – Tân Vạn", drivingDuration: "Đã lái {{duration}}", expressway: "Cao tốc TP.HCM – Trung Lương", congestionCause: "Ùn tắc QL13, khu vực Lái Thiêu", portCause: "Chờ bốc dỡ tại cảng Cát Lái", scheduleCause: "Lịch tài xế trùng khung giờ giao", summary: "3 chuyến có nguy cơ trễ khung giờ giao. Các tuyến còn lại đang vận hành đúng kế hoạch.", updatedAt: "15:20 · dữ liệu mẫu", rerouteTitle: "Đổi tuyến cho LD-84920", rerouteHint: "Tiết kiệm 55 phút qua Mỹ Phước – Tân Vạn", reassignTitle: "Gán lại 1 chuyến cho tài xế sẵn sàng", reassignHint: "Phạm Minh Tuấn có thể nhận chuyến lúc 15:30", notifyTitle: "Thông báo ETA cho 2 khách hàng", notifyHint: "Đã chuẩn bị nội dung thông báo mẫu", readyDriver: "Sẵn sàng nhận chuyến", reassignBlock: "Đề xuất gán lại" },
       },
     },
@@ -1567,6 +1568,8 @@ export const viMessages = {
     tripChip: "Chuyến {{label}}",
   },
   navigation: {
+    collapseSider: "Thu gọn thanh điều hướng",
+    expandSider: "Mở rộng thanh điều hướng",
     zones: {
       operations: "Điều hành",
       transport: "Vận tải",
@@ -1597,6 +1600,7 @@ export const viMessages = {
       mine: "Cá nhân",
     },
     items: {
+      notifications: "Thông báo",
       operations: "Trung tâm điều hành",
       "tms-flow": "Tổng quan",
       "tms-dashboard": "Bảng điều khiển TMS",

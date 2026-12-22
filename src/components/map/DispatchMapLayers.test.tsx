@@ -162,6 +162,10 @@ describe("DispatchMapLayers", () => {
     (mock.sources.get("dispatch-stops")?.setData.mock.calls.at(-1)?.[0] ?? { features: [] }) as {
       features: Array<{ properties: { badge: string; done: boolean } }>;
     };
+  const routeData = (mock: ReturnType<typeof createMockMap>) =>
+    (mock.sources.get("dispatch-route")?.setData.mock.calls.at(-1)?.[0] ?? { features: [] }) as {
+      features: Array<{ geometry: { coordinates: [number, number][] } }>;
+    };
 
   it.each([
     ["assigned", { pickup: false, delivery: false }],
@@ -191,6 +195,23 @@ describe("DispatchMapLayers", () => {
     expect(popupInstances).toHaveLength(1);
     expect(popupInstances[0].lngLat).toEqual([105.85, 21.03]);
     expect(popupInstances[0].html).toContain("Hà Nội");
+  });
+
+  it("does not anchor an en-route line back to the saved pickup", () => {
+    const mock = createMockMap();
+    render(
+      <MapContext.Provider value={mock.map as unknown as MapboxMap}>
+        <DispatchMapLayers
+          anchorOriginToPickup={false}
+          vehicles={[]}
+          routeCoordinates={[[106.8, 10.9], [107.4, 13.2]]}
+          load={{ ...load, status: "in_transit" }}
+        />
+      </MapContext.Provider>,
+    );
+
+    expect(routeData(mock).features[0].geometry.coordinates[0]).toEqual([106.8, 10.9]);
+    expect(routeData(mock).features[0].geometry.coordinates.at(-1)).toEqual([105.85, 21.03]);
   });
 
   it("highlights the route when it is clicked and clears it on a click elsewhere", () => {

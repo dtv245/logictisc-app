@@ -1,32 +1,21 @@
 /**
- * AppSider.scss — Thanh điều hướng trái dạng Icon Rail (64px).
- *
- * Mọi kích thước và trạng thái được chuẩn hóa bằng biến SCSS & CSS custom properties:
- * - Chiều rộng rail cố định: 64px (lề ngang 10px + vùng bấm 44px + lề ngang 10px).
- * - Vùng bấm đồng nhất: 44×44px, bo góc 12px, khoảng cách dọc 4px, tâm ngang đúng 32px.
- * - Icon trên rail: 20×20px, stroke 1.75, currentColor, căn giữa tuyệt đối bằng flex.
- * - Trạng thái đồng bộ từ một nguồn sự thật duy nhất (selectedKeys -> ant-menu-*-selected):
- *   + Mặc định: nền trong suốt, icon màu chữ phụ (colorTextSecondary).
- *   + Hover: nền colorFillTertiary, icon đậm hơn, chuyển cảnh 140ms.
- *   + Đang mở menu nổi / popover: nền colorFillSecondary.
- *   + Active: nền colorPrimaryBg, icon colorPrimary, vạch chỉ báo 3×20px dính mép trái rail.
- *   + Focus-visible: outline 2px colorPrimary, offset 2px.
+ * AppSider.scss — Thanh điều hướng trái dạng Icon Rail (64px) / Expanded (224px).
+ * Giữ nguyên icon ứng dụng gốc của AppTitle, ẩn chữ khi thu gọn 64px để không bị vỡ dòng.
  */
 
 $sider-rail-width: 64px;
-$sider-rail-padding-x: 10px;
-$sider-rail-padding-y: 12px;
-$sider-hit-size: 44px;
+$sider-expanded-width: 224px;
+$sider-rail-padding-x: 12px;
+$sider-rail-padding-y: 14px;
+$sider-hit-size: 40px;
 $sider-item-radius: 12px;
 $sider-item-gap: 4px;
-$sider-icon-size: 20px;
-$sider-logo-size: 40px;
-$sider-logo-radius: 12px;
+$sider-icon-size: 19px;
 $sider-avatar-size: 32px;
 $sider-indicator-width: 3px;
-$sider-indicator-height: 20px;
+$sider-indicator-height: 18px;
 $sider-indicator-radius: 9999px;
-$sider-popup-item-height: 40px;
+$sider-popup-item-height: 38px;
 $sider-popup-icon-size: 18px;
 $sider-scroll-mask-size: 12px;
 $sider-transition-duration: 140ms;
@@ -34,33 +23,41 @@ $sider-transition-easing: cubic-bezier(0.2, 0, 0, 1);
 
 .app-sider.ant-layout-sider,
 .app-sider-popup.ant-menu-submenu-popup {
-  --sider-surface: var(--color-bg-layout, #f6f8fb);
-  --sider-ink: var(--color-text, #0f172a);
-  --sider-icon-fg: var(--color-text-secondary, #475569);
-  --sider-hover-bg: rgba(15, 23, 42, 0.06);
-  --sider-hover-fg: var(--color-text, #0f172a);
-  --sider-open-bg: rgba(15, 23, 42, 0.11);
-  --sider-open-fg: var(--color-text, #0f172a);
-  --sider-active-bg: var(--color-primary-light, #eef2ff);
-  --sider-active-fg: var(--color-primary, #4f46e5);
-  --sider-focus-ring: var(--color-primary, #4f46e5);
-  --sider-badge-bg: var(--color-error, #dc2626);
+  --sider-surface: var(--color-bg-container, #ffffff);
+  --sider-border: #efeeec;
+  --sider-ink: #111113;
+  --sider-icon-fg: #52525b;
+  --sider-muted-fg: #71717a;
+  --sider-hover-bg: #f4f4f6;
+  --sider-hover-fg: #111113;
+  --sider-open-bg: #ececf0;
+  --sider-open-fg: #111113;
+  --sider-active-bg: #f2eeff;
+  --sider-active-fg: #6735f0;
+  --sider-focus-ring: #6735f0;
+  --sider-badge-bg: #ef4444;
+  --sider-badge-warning-bg: #f59e0b;
+  --sider-badge-info-bg: #6735f0;
 }
 
 html[data-theme="dark"] {
   .app-sider.ant-layout-sider,
   .app-sider-popup.ant-menu-submenu-popup {
-    --sider-surface: var(--color-bg-layout, #141414);
-    --sider-ink: var(--color-text, rgba(255, 255, 255, 0.88));
-    --sider-icon-fg: var(--color-text-secondary, rgba(255, 255, 255, 0.65));
+    --sider-surface: var(--color-bg-layout, #111113);
+    --sider-border: #27272a;
+    --sider-ink: rgba(255, 255, 255, 0.92);
+    --sider-icon-fg: rgba(255, 255, 255, 0.65);
+    --sider-muted-fg: rgba(255, 255, 255, 0.52);
     --sider-hover-bg: rgba(255, 255, 255, 0.08);
-    --sider-hover-fg: rgba(255, 255, 255, 0.92);
+    --sider-hover-fg: #ffffff;
     --sider-open-bg: rgba(255, 255, 255, 0.14);
     --sider-open-fg: #ffffff;
-    --sider-active-bg: var(--color-primary-light, #262b52);
-    --sider-active-fg: var(--color-primary, #a5b4fc);
-    --sider-focus-ring: var(--color-primary, #a5b4fc);
-    --sider-badge-bg: var(--color-error, #fb7185);
+    --sider-active-bg: rgba(139, 92, 246, 0.2);
+    --sider-active-fg: #a78bfa;
+    --sider-focus-ring: #a78bfa;
+    --sider-badge-bg: #fb7185;
+    --sider-badge-warning-bg: #fbbf24;
+    --sider-badge-info-bg: #8b5cf6;
   }
 }
 
@@ -70,10 +67,11 @@ html[data-theme="dark"] {
   max-width: $sider-rail-width;
   flex: 0 0 $sider-rail-width;
   background: var(--sider-surface);
-  border-right: 0;
+  border-right: 1px solid var(--sider-border);
   box-shadow: none;
-  height: 100%;
-  position: relative;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
   align-self: flex-start;
   z-index: 100;
   overflow: hidden;
@@ -85,27 +83,9 @@ html[data-theme="dark"] {
   }
 }
 
-.app-sider__collapse-toggle { flex: 0 0 auto; align-self: center; min-height: 36px; }
-
-.app-sider.ant-layout-sider.app-sider--expanded {
-  width: 224px !important; min-width: 224px !important; max-width: 224px !important; flex: 0 0 224px !important;
-  .app-sider__navigation { align-items: stretch; padding-inline: var(--spacing-sm); }
-  .app-sider__search-action { justify-content: flex-start; padding-inline: var(--spacing-md); }
-  .app-sider__search-btn.ant-btn { margin-inline: 0; }
-  .app-sider__menu.ant-menu { display: block; width: 100%; padding: 0; }
-  .app-sider__menu.ant-menu > .ant-menu-item,
-  .app-sider__menu.ant-menu > .ant-menu-submenu > .ant-menu-submenu-title,
-  .app-sider__menu.ant-menu .ant-menu-item-group-list > .ant-menu-item,
-  .app-sider__menu.ant-menu .ant-menu-item-group-list > .ant-menu-submenu > .ant-menu-submenu-title {
-    width: 100%; height: 44px; min-height: 44px; margin: 2px 0; padding-inline: var(--spacing-md) !important; justify-content: flex-start;
-  }
-  .app-sider__menu.ant-menu .ant-menu-item-group-title { width: auto; margin: 8px 0 2px; padding: 0 var(--spacing-md); font-size: 11px; text-align: left; }
-  .app-sider__menu.ant-menu .ant-menu-item-group-list { align-items: stretch; }
-  .app-sider__menu.ant-menu .ant-menu-title-content { position: static; width: auto; height: auto; overflow: visible; opacity: 1; pointer-events: auto; margin-inline-start: var(--spacing-sm); text-align: left; }
-  .app-sider__menu.ant-menu .ant-menu-submenu-arrow { display: block; }
-  .app-sider__footer { flex-direction: row; justify-content: flex-start; padding-inline: var(--spacing-sm); }
-}
-
+/* =========================================================
+   NỘI DUNG CHUNG (MẶC ĐỊNH: RAIL THU GỌN 64px)
+   ========================================================= */
 .app-sider__content {
   display: flex;
   flex-direction: column;
@@ -117,59 +97,58 @@ html[data-theme="dark"] {
   color: var(--sider-ink);
   box-sizing: border-box;
 
-  // 1. Logo thương hiệu: ô vuông 40×40px bo 12px nền đen, căn giữa theo trục 32px
+  /* 1. Logo: Giữ nguyên icon ứng dụng gốc của AppTitle, không bọc nền đen */
   .app-sider__logo {
     flex-shrink: 0;
     width: 100%;
     padding: 0 $sider-rail-padding-x;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 0;
-    background: transparent;
     box-sizing: border-box;
   }
 
   .app-sider__brand {
-    width: $sider-logo-size;
-    height: $sider-logo-size;
+    width: $sider-hit-size;
+    height: $sider-hit-size;
     margin-inline: auto;
-    border-radius: $sider-logo-radius;
-    background: #111111;
+    border-radius: $sider-item-radius;
+    background: transparent;
+    box-shadow: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--shadow-md);
+    overflow: hidden;
+
+    > * {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      line-height: 1;
+    }
   }
 
-  .app-brand.ant-typography {
-    margin: 0;
-    color: var(--color-text-inverse, #ffffff);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
+  /* Ẩn chữ tên app khi rail thu gọn 64px để không bị vỡ dòng "Log / isti / cs" */
+  &.app-sider__content--compact {
+    .app-brand__name,
+    .app-sider__brand .ant-typography span:not(.app-brand__mark):not(:has(svg)) {
+      display: none !important;
+    }
+
+    .app-sider__brand .app-brand,
+    .app-sider__brand > * {
+      gap: 0 !important;
+    }
   }
 
-  .app-brand__mark {
-    font-size: $sider-icon-size;
-    color: var(--color-text-inverse, #ffffff);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .app-brand__name {
-    display: none;
-  }
-
-  // 1.1 Nút tìm kiếm nhanh Command Palette (Ctrl + K)
+  /* 2. Nút tìm kiếm nhanh (Ctrl + K) */
   .app-sider__search-action {
     flex-shrink: 0;
     width: 100%;
     padding: 0 $sider-rail-padding-x;
-    margin-bottom: $sider-item-gap;
+    margin-bottom: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -180,8 +159,7 @@ html[data-theme="dark"] {
       height: $sider-hit-size;
       min-width: $sider-hit-size;
       padding: 0;
-      margin: 0;
-      margin-inline: auto;
+      margin: 0 auto;
       border-radius: $sider-item-radius;
       border: 0;
       background: transparent;
@@ -215,13 +193,32 @@ html[data-theme="dark"] {
     }
   }
 
-  // 2. Vùng cuộn độc lập cho các mục điều hướng, rộng 64px (padding ngang 10px)
-  // để vạch chỉ báo active ở mép trái và viền focus-visible không bao giờ bị cắt.
+  .app-sider__search-label {
+    flex: 1;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-sider__search-kbd {
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--sider-hover-bg);
+    color: var(--sider-muted-fg);
+  }
+
+  /* 3. Vùng cuộn điều hướng chiếm trọn khoảng giữa */
   .app-sider__navigation {
-    flex: 0 1 auto;
+    flex: 1 1 auto;
     min-height: 0;
     width: 100%;
-    padding: 0 $sider-rail-padding-x;
+    padding: 2px $sider-rail-padding-x;
     box-sizing: border-box;
     overflow-y: auto;
     overflow-x: hidden;
@@ -282,7 +279,61 @@ html[data-theme="dark"] {
     }
   }
 
-  // Menu chính ở chế độ thu gọn inlineCollapsed
+  /* Live Badge gắn trên góc phải icon (đặt ngoài selector lồng sâu để luôn ăn CSS) */
+  .app-sider__icon-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-width: $sider-icon-size;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    color: inherit;
+
+    svg {
+      width: $sider-icon-size;
+      height: $sider-icon-size;
+      flex-shrink: 0;
+      display: block;
+      color: currentColor;
+    }
+  }
+
+  .app-sider__live-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 9999px;
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 16px;
+    color: #ffffff;
+    background: var(--sider-badge-warning-bg);
+    box-shadow: 0 0 0 2px var(--sider-surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 2;
+
+    &--warning {
+      background: var(--sider-badge-warning-bg);
+    }
+
+    &--error {
+      background: var(--sider-badge-bg);
+    }
+
+    &--info {
+      background: var(--sider-badge-info-bg);
+    }
+  }
+
+  /* Menu chính ở chế độ rail 64px */
   .app-sider__menu.ant-menu,
   .app-sider__menu.ant-menu.ant-menu-inline-collapsed {
     width: $sider-hit-size;
@@ -301,33 +352,29 @@ html[data-theme="dark"] {
       background: transparent;
     }
 
-    // Khu vực nghiệp vụ (TMS / Vận hành / Tài chính / Lương / Khác).
-    // Ant render group thành <li><div title><ul>. Rail 64px cần tiêu đề
-    // nhỏ, căn giữa và danh sách con vẫn giữ đúng nhịp 44px.
     .ant-menu-item-group {
       width: 100%;
       margin: 0;
       padding: 0;
     }
 
+    /* Rail 64px: dùng vạch ngăn ngang mảnh 24px thay cho chữ nhóm bị cắt ("Vận ...", "Tài c...") */
     .ant-menu-item-group-title {
-      // Dùng trọn bề rộng rail (64px) thay vì bề rộng menu 44px để nhãn
-      // "VẬN HÀNH" / "TÀI CHÍNH" không bị cắt thành "VẬN HÀ...".
-      width: calc(100% + 16px);
-      height: auto;
-      padding: 8px 0 2px;
-      margin: 0 -8px;
-      color: var(--sider-muted-fg, #94a3b8);
-      font-size: 8px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      line-height: 1.1;
-      text-align: center;
-      text-transform: uppercase;
-      white-space: nowrap;
+      width: 24px;
+      height: 1px;
+      min-height: 0;
+      padding: 0 !important;
+      margin: 8px auto 6px !important;
+      background: var(--sider-border);
+      color: transparent !important;
+      font-size: 0 !important;
+      line-height: 0 !important;
       overflow: hidden;
-      text-overflow: ellipsis;
       user-select: none;
+    }
+
+    .ant-menu-item-group:first-child > .ant-menu-item-group-title {
+      display: none;
     }
 
     .ant-menu-item-group-list {
@@ -358,11 +405,9 @@ html[data-theme="dark"] {
       height: $sider-hit-size;
       min-height: $sider-hit-size;
       line-height: 1;
-      padding: 0;
-      padding-inline: 0;
-      margin: 0;
-      margin-inline: auto;
-      margin-block: 0;
+      padding: 0 !important;
+      padding-inline: 0 !important;
+      margin: 0 auto !important;
       border-radius: $sider-item-radius;
       display: flex;
       align-items: center;
@@ -387,15 +432,12 @@ html[data-theme="dark"] {
       }
     }
 
-    // Khu vực đang mở menu nổi (khác hover, nhẹ hơn active)
     > .ant-menu-submenu.ant-menu-submenu-open > .ant-menu-submenu-title,
     .ant-menu-item-group-list > .ant-menu-submenu.ant-menu-submenu-open > .ant-menu-submenu-title {
       background: var(--sider-open-bg);
       color: var(--sider-open-fg);
     }
 
-    // MỘT nguồn sự thật duy nhất cho trạng thái ACTIVE (từ aria-current="page" & selectedKeys):
-    // Chỉ áp lên phần tử nút bấm (.ant-menu-item hoặc .ant-menu-submenu-title), không bao giờ chồng 2 lớp nền.
     > .ant-menu-item.ant-menu-item-selected,
     > .ant-menu-item:has([aria-current="page"]),
     > .ant-menu-submenu.ant-menu-submenu-selected > .ant-menu-submenu-title,
@@ -414,12 +456,6 @@ html[data-theme="dark"] {
         color: var(--sider-active-fg);
       }
 
-      .app-sider__overflow-badge {
-        background: var(--sider-active-fg);
-        color: #ffffff;
-      }
-
-      // Vạch chỉ báo 3×20px bo tròn dính mép trái rail, căn giữa theo chiều dọc
       &::before {
         content: "";
         position: absolute;
@@ -437,84 +473,17 @@ html[data-theme="dark"] {
       display: none;
     }
 
-    .ant-menu-item-icon,
-    .app-sider__icon-wrapper {
+    .ant-menu-item-icon {
       width: 100%;
       height: 100%;
-      min-width: $sider-icon-size;
       flex: 1 1 auto;
-      margin: 0;
-      margin-inline: 0;
+      margin: 0 !important;
       padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       line-height: 1;
       color: inherit;
-      position: relative;
-    }
-
-    // Badge hiển thị số lượng chức năng phụ bị ẩn (+N) trên nút mở rộng
-    .app-sider__overflow-badge {
-      position: absolute;
-      top: 3px;
-      right: 3px;
-      min-width: 16px;
-      height: 16px;
-      padding: 0 3.5px;
-      border-radius: 9999px;
-      font-size: 10px;
-      font-weight: 600;
-      line-height: 16px;
-      background: var(--sider-icon-fg, #475569);
-      color: #ffffff;
-      box-shadow: 0 0 0 2px var(--sider-surface);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    // Live Badge số liệu nghiệp vụ theo thời gian thực (đơn chờ duyệt, tài xế hết hạn...)
-    .app-sider__live-badge {
-      position: absolute;
-      top: 2px;
-      right: 2px;
-      min-width: 15px;
-      height: 15px;
-      padding: 0 3.5px;
-      border-radius: 9999px;
-      font-size: 9.5px;
-      font-weight: 700;
-      line-height: 15px;
-      color: #ffffff;
-      box-shadow: 0 0 0 2px var(--sider-surface);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      z-index: 2;
-
-      &--warning {
-        background: #fa8c16;
-      }
-
-      &--error {
-        background: #f5222d;
-      }
-
-      &--info {
-        background: #4f46e5;
-      }
-    }
-
-    .ant-menu-item-icon svg,
-    .app-sider__icon-wrapper svg {
-      width: $sider-icon-size;
-      height: $sider-icon-size;
-      flex-shrink: 0;
-      display: block;
-      color: currentColor;
     }
 
     .ant-menu-title-content {
@@ -533,163 +502,43 @@ html[data-theme="dark"] {
     }
   }
 
-  // 3. Chuông thông báo: đặt ngoài vùng cuộn overflow để badge không bao giờ bị cắt
-  .app-sider__notifications {
-    flex-shrink: 0;
-    width: 100%;
-    padding: 0 $sider-rail-padding-x;
-    margin-top: $sider-item-gap;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    overflow: visible;
-
-    .ant-badge {
-      width: $sider-hit-size;
-      height: $sider-hit-size;
-      margin-inline: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      line-height: 1;
-      overflow: visible;
-    }
-
-    .app-sider__notification-btn.ant-btn {
-      width: $sider-hit-size;
-      height: $sider-hit-size;
-      min-width: $sider-hit-size;
-      padding: 0;
-      margin: 0;
-      margin-inline: auto;
-      border-radius: $sider-item-radius;
-      border: 0;
-      background: transparent;
-      color: var(--sider-icon-fg);
-      box-shadow: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-      position: relative;
-      transition:
-        background-color $sider-transition-duration $sider-transition-easing,
-        color $sider-transition-duration $sider-transition-easing;
-
-      .ant-btn-icon {
-        width: $sider-icon-size;
-        height: $sider-icon-size;
-        margin: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        line-height: 1;
-      }
-
-      svg {
-        width: $sider-icon-size;
-        height: $sider-icon-size;
-        flex-shrink: 0;
-        display: block;
-        color: currentColor;
-      }
-
-      &:hover {
-        background: var(--sider-hover-bg);
-        color: var(--sider-hover-fg);
-      }
-
-      // Khi popover thông báo đang mở: nền colorFillSecondary giống khu vực đang mở menu nổi
-      &[aria-expanded="true"],
-      &.app-sider__notification-btn--open,
-      &.ant-popover-open {
-        background: var(--sider-open-bg);
-        color: var(--sider-open-fg);
-      }
-
-      // Khi đang ở trang /notifications
-      &[aria-current="page"],
-      &.app-sider__notification-btn--active {
-        background: var(--sider-active-bg);
-        color: var(--sider-active-fg);
-
-        &::before {
-          content: "";
-          position: absolute;
-          left: -$sider-rail-padding-x;
-          top: calc(50% - #{$sider-indicator-height * 0.5});
-          width: $sider-indicator-width;
-          height: $sider-indicator-height;
-          border-radius: $sider-indicator-radius;
-          background: var(--sider-active-fg);
-          pointer-events: none;
-        }
-      }
-    }
-
-    // Badge số lượng chưa đọc: pill min-width 16px, cao 16px, chữ 10px, góc trên phải (top:4px; right:4px)
-    .ant-badge .ant-badge-count {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      inset-inline-end: 4px;
-      transform: none;
-      min-width: 16px;
-      height: 16px;
-      padding: 0 4px;
-      font-size: 10px;
-      font-weight: 600;
-      line-height: 16px;
-      border-radius: 9999px;
-      background: var(--sider-badge-bg);
-      color: #ffffff;
-      box-shadow: 0 0 0 2px var(--sider-surface);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-
-      .ant-scroll-number-only,
-      .ant-scroll-number-only-unit {
-        height: 16px;
-        line-height: 16px;
-      }
-    }
-
-    // Badge chấm 8px khi dùng chế độ dot
-    .ant-badge .ant-badge-dot {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      inset-inline-end: 4px;
-      transform: none;
-      width: 8px;
-      height: 8px;
-      min-width: 8px;
-      border-radius: 50%;
-      background: var(--sider-badge-bg);
-      box-shadow: 0 0 0 2px var(--sider-surface);
-      pointer-events: none;
-    }
-  }
-
-  // 4. Cụm tiện ích & hồ sơ ghim ở đáy (nút AI Agent + Avatar người dùng)
+  /* 4. Cụm tiện ích & hồ sơ ghim ở đáy (nút mở rộng + Avatar) */
   .app-sider__footer {
     flex-shrink: 0;
     width: 100%;
-    padding: 8px $sider-rail-padding-x 0;
+    padding: 10px $sider-rail-padding-x 0;
     margin-top: auto;
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
     align-items: center;
-    gap: $sider-item-gap;
+    gap: 6px;
+    border-top: 1px solid var(--sider-border);
     background: transparent;
     box-sizing: border-box;
   }
 
-  // Nút Avatar tài khoản: vùng bấm 44×44px bo 12px, chứa Avatar tròn 32px ở chính giữa
+  .app-sider__collapse-toggle.ant-btn {
+    width: $sider-hit-size;
+    height: $sider-hit-size;
+    min-width: $sider-hit-size;
+    padding: 0;
+    margin: 0 auto;
+    border: 0;
+    border-radius: $sider-item-radius;
+    background: transparent;
+    color: var(--sider-icon-fg);
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    &:hover {
+      background: var(--sider-hover-bg);
+      color: var(--sider-hover-fg);
+    }
+  }
+
   .app-sider__account.ant-btn {
     display: flex;
     align-items: center;
@@ -698,8 +547,7 @@ html[data-theme="dark"] {
     height: $sider-hit-size;
     min-width: $sider-hit-size;
     padding: 0;
-    margin: 0;
-    margin-inline: auto;
+    margin: 0 auto;
     border-radius: $sider-item-radius;
     border: 0;
     background: transparent;
@@ -721,38 +569,237 @@ html[data-theme="dark"] {
     height: $sider-avatar-size;
     line-height: $sider-avatar-size;
     flex-shrink: 0;
-    color: var(--color-text-inverse, #ffffff);
-    background: #111111;
-    border: 1.5px solid var(--color-bg-container, #ffffff);
-    box-shadow: var(--shadow-sm);
+    color: #ffffff;
+    background: #18181b;
+    border: 1.5px solid var(--sider-border);
     font-weight: 600;
-    font-size: var(--font-size-sm);
+    font-size: 13px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
 }
 
-// Focus bàn phím (:focus-visible): outline 2px colorPrimary, offset 2px.
-// Lý do dùng !important: ghi đè rule `:where(...):focus-visible { outline: ... !important }` trong global.scss.
+/* =========================================================
+   CHẾ ĐỘ MỞ RỘNG (224px) & MOBILE DRAWER (280px)
+   ========================================================= */
+.app-sider.ant-layout-sider.app-sider--expanded {
+  width: $sider-expanded-width !important;
+  min-width: $sider-expanded-width !important;
+  max-width: $sider-expanded-width !important;
+  flex: 0 0 $sider-expanded-width !important;
+}
+
+.app-sider__content.app-sider__content--expanded,
+.app-sider__content.app-sider__content--mobile {
+  align-items: stretch;
+
+  .app-sider__logo {
+    justify-content: flex-start;
+    padding-inline: 16px;
+  }
+
+  .app-sider__brand {
+    width: auto;
+    height: auto;
+    margin-inline: 0;
+    overflow: visible;
+  }
+
+  .app-brand__name {
+    display: inline !important;
+    white-space: nowrap;
+  }
+
+  .app-sider__search-action {
+    justify-content: flex-start;
+    padding-inline: 10px;
+
+    .app-sider__search-btn.ant-btn {
+      width: 100%;
+      margin-inline: 0;
+      padding-inline: 12px;
+      justify-content: flex-start;
+      gap: 10px;
+    }
+  }
+
+  .app-sider__navigation {
+    align-items: stretch;
+    padding-inline: 10px;
+  }
+
+  .app-sider__menu.ant-menu {
+    display: block;
+    width: 100%;
+    padding: 0;
+    gap: 0;
+
+    .ant-menu-item-group:first-child > .ant-menu-item-group-title {
+      display: block;
+    }
+
+    .ant-menu-item-group-title {
+      width: auto;
+      height: auto;
+      margin: 10px 0 4px !important;
+      padding: 0 12px !important;
+      background: transparent;
+      color: var(--sider-muted-fg) !important;
+      font-size: 10.5px !important;
+      font-weight: 650;
+      letter-spacing: 0.06em;
+      line-height: 1.4 !important;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    .ant-menu-item-group-list {
+      align-items: stretch;
+      gap: 2px;
+    }
+
+    > .ant-menu-submenu,
+    .ant-menu-item-group-list > .ant-menu-submenu {
+      width: 100%;
+      display: block;
+    }
+
+    > .ant-menu-item,
+    > .ant-menu-submenu > .ant-menu-submenu-title,
+    .ant-menu-item-group-list > .ant-menu-item,
+    .ant-menu-item-group-list > .ant-menu-submenu > .ant-menu-submenu-title {
+      width: 100%;
+      height: 40px;
+      min-height: 40px;
+      margin: 1px 0 !important;
+      padding-inline: 12px !important;
+      justify-content: flex-start;
+      gap: 10px;
+
+      &::before {
+        left: -10px;
+      }
+    }
+
+    .ant-menu-item-icon,
+    .app-sider__icon-wrapper {
+      width: $sider-icon-size;
+      height: $sider-icon-size;
+      min-width: $sider-icon-size;
+      flex: 0 0 $sider-icon-size;
+    }
+
+    .app-sider__live-badge {
+      top: -5px;
+      right: -7px;
+    }
+
+    .ant-menu-title-content {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 1;
+      pointer-events: auto;
+      margin-inline-start: 0;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .ant-menu-item-selected .ant-menu-title-content {
+      font-weight: 600;
+    }
+
+    .ant-menu-submenu-arrow {
+      display: block;
+    }
+  }
+
+  .app-sider__footer {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-inline: 10px;
+    gap: 6px;
+  }
+
+  .app-sider__collapse-toggle.ant-btn {
+    margin: 0;
+  }
+
+  .app-sider__account.ant-btn {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    justify-content: flex-start;
+    gap: 10px;
+    padding-inline: 6px;
+  }
+
+  .app-sider__account-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.25;
+  }
+
+  .app-sider__account-name {
+    max-width: 100%;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--sider-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-sider__account-email {
+    max-width: 100%;
+    font-size: 11px;
+    color: var(--sider-muted-fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.app-sider__content.app-sider__content--mobile {
+  .app-sider__menu.ant-menu {
+    > .ant-menu-item::before,
+    > .ant-menu-submenu > .ant-menu-submenu-title::before,
+    .ant-menu-item-group-list > .ant-menu-item::before,
+    .ant-menu-item-group-list > .ant-menu-submenu > .ant-menu-submenu-title::before {
+      display: none;
+    }
+  }
+}
+
+/* Focus bàn phím chuẩn WCAG (:focus-visible) */
 .app-sider__content .ant-menu-item:focus-visible,
 .app-sider__content .ant-menu-submenu-title:focus-visible,
-.app-sider__content .app-sider__notification-btn:focus-visible,
 .app-sider__content .app-sider__account:focus-visible,
+.app-sider__content .app-sider__collapse-toggle:focus-visible,
+.app-mobile-menu-trigger.ant-btn:focus-visible,
 .app-sider-popup.ant-menu-submenu-popup .ant-menu-item:focus-visible {
   outline: 2px solid var(--sider-focus-ring) !important;
   outline-offset: 2px !important;
 }
 
-// Menu nổi của khu vực (.app-sider-popup): mục cao 40px, icon 18px, trạng thái đồng bộ với rail
+/* =========================================================
+   MENU NỔI KHU VỰC (.app-sider-popup)
+   ========================================================= */
 .app-sider-popup.ant-menu-submenu-popup {
   .ant-menu {
     padding: 6px;
-    border-radius: var(--radius-lg, 12px);
-    background: var(--color-bg-container, #ffffff);
-    border: 1px solid var(--color-border-secondary, rgba(15, 23, 42, 0.08));
-    box-shadow: var(--shadow-lg);
-    min-width: 212px;
+    border-radius: 14px;
+    background: var(--sider-surface);
+    border: 1px solid var(--sider-border);
+    box-shadow: 0 12px 32px rgb(17 17 19 / 12%);
+    min-width: 216px;
   }
 
   .ant-menu-item {
@@ -763,7 +810,7 @@ html[data-theme="dark"] {
     margin-inline: 0;
     border-radius: 10px;
     color: var(--sider-icon-fg);
-    font-size: var(--font-size-sm, 13px);
+    font-size: 13px;
     font-weight: 500;
     display: flex;
     align-items: center;
@@ -811,10 +858,11 @@ html[data-theme="dark"] {
       position: static;
       box-shadow: none;
       font-size: 10px;
-      height: 16px;
-      min-width: 16px;
-      line-height: 16px;
-      padding: 0 4px;
+      font-weight: 700;
+      height: 17px;
+      min-width: 17px;
+      line-height: 17px;
+      padding: 0 5px;
       border-radius: 9999px;
       color: #ffffff;
       display: inline-flex;
@@ -822,13 +870,13 @@ html[data-theme="dark"] {
       justify-content: center;
 
       &.app-sider__live-badge--warning {
-        background: #fa8c16;
+        background: var(--sider-badge-warning-bg);
       }
       &.app-sider__live-badge--error {
-        background: #f5222d;
+        background: var(--sider-badge-bg);
       }
       &.app-sider__live-badge--info {
-        background: #4f46e5;
+        background: var(--sider-badge-info-bg);
       }
     }
 
@@ -845,22 +893,21 @@ html[data-theme="dark"] {
   }
 
   .ant-menu-item-group-title {
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 10.5px;
+    font-weight: 650;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--sider-icon-fg);
+    letter-spacing: 0.06em;
+    color: var(--sider-muted-fg);
     padding: 6px 12px 4px;
     line-height: 1.4;
   }
 
   .ant-menu-item-divider {
     margin: 4px 8px;
-    border-color: var(--color-border-secondary, rgba(15, 23, 42, 0.08));
+    border-color: var(--sider-border);
   }
 }
 
-// Menu tài khoản (Dropdown của Avatar): đồng bộ kích thước icon 18px
 .app-sider-account-dropdown {
   .ant-dropdown-menu-item {
     display: flex;
@@ -876,20 +923,24 @@ html[data-theme="dark"] {
   }
 }
 
-/* Mobile uses Refine's shared layout context so navigation closes the drawer on route change. */
+/* =========================================================
+   MOBILE DRAWER
+   ========================================================= */
 .app-sider-mobile-drawer.ant-drawer {
-  --sider-surface: var(--color-bg-layout);
-  --sider-ink: var(--color-text);
-  --sider-icon-fg: var(--color-text-secondary);
-  --sider-hover-bg: var(--color-bg-subtle);
-  --sider-hover-fg: var(--color-text);
-  --sider-open-bg: var(--color-primary-light);
-  --sider-open-fg: var(--color-primary-active);
-  --sider-active-bg: var(--color-primary-light);
-  --sider-active-fg: var(--color-primary);
+  --sider-surface: var(--color-bg-container, #ffffff);
+  --sider-border: #efeeec;
+  --sider-ink: #111113;
+  --sider-icon-fg: #52525b;
+  --sider-muted-fg: #71717a;
+  --sider-hover-bg: #f4f4f6;
+  --sider-hover-fg: #111113;
+  --sider-open-bg: #f2eeff;
+  --sider-open-fg: #6735f0;
+  --sider-active-bg: #f2eeff;
+  --sider-active-fg: #6735f0;
 
   .ant-drawer-content {
-    background: var(--color-bg-layout);
+    background: var(--sider-surface);
   }
 
   .ant-drawer-body {
@@ -897,159 +948,13 @@ html[data-theme="dark"] {
   }
 }
 
-.app-sider__content--mobile {
-  align-items: stretch;
-  height: 100%;
-  overflow: hidden;
-
-  .app-sider__logo {
-    justify-content: flex-start;
-    padding-inline: var(--spacing-md);
-    margin-bottom: var(--spacing-sm);
-  }
-
-  .app-sider__brand {
-    width: auto;
-    margin: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  .app-brand.ant-typography {
-    color: var(--color-text);
-  }
-
-  .app-brand__name {
-    display: inline;
-  }
-
-  .app-sider__search-action {
-    justify-content: flex-start;
-    padding-inline: var(--spacing-md);
-
-    // Rail centers the button with margin auto; the drawer aligns it with the
-    // menu labels.
-    .app-sider__search-btn.ant-btn {
-      margin-inline: 0;
-    }
-  }
-
-  .app-sider__navigation {
-    flex: 1 1 auto;
-    align-items: stretch;
-    padding-inline: var(--spacing-sm);
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-
-  .app-sider__menu.ant-menu {
-    display: block;
-    width: 100%;
-    padding: 0;
-    gap: 0;
-  }
-
-  .app-sider__menu.ant-menu > .ant-menu-item,
-  .app-sider__menu.ant-menu > .ant-menu-submenu > .ant-menu-submenu-title,
-  .app-sider__menu.ant-menu .ant-menu-item-group-list > .ant-menu-item,
-  .app-sider__menu.ant-menu
-    .ant-menu-item-group-list
-    > .ant-menu-submenu
-    > .ant-menu-submenu-title {
-    width: 100%;
-    height: 44px;
-    min-height: 44px;
-    margin: 2px 0;
-    padding-inline: var(--spacing-md) !important;
-    border-radius: var(--radius-md);
-    justify-content: flex-start;
-  }
-
-  // Section headers are full-size in the drawer (the 8px rail labels above
-  // would be unreadable here).
-  .app-sider__menu.ant-menu .ant-menu-item-group-title {
-    width: auto;
-    margin: 8px 0 2px;
-    padding: 0 var(--spacing-md);
-    color: var(--color-text-tertiary, #94a3b8);
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    text-align: left;
-  }
-
-  .app-sider__menu.ant-menu .ant-menu-item-group-list {
-    align-items: stretch;
-    gap: 0;
-  }
-
-  .app-sider__menu.ant-menu .ant-menu-item-icon,
-  .app-sider__menu.ant-menu .app-sider__icon-wrapper {
-    width: 20px;
-    height: 20px;
-    min-width: 20px;
-    flex: 0 0 20px;
-  }
-
-  .app-sider__menu.ant-menu .ant-menu-title-content {
-    // Rail hides labels visually to keep the 44px hit target; the drawer must
-    // restore them, otherwise it looks like a second collapsed rail.
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    opacity: 1;
-    pointer-events: auto;
-    margin-inline-start: var(--spacing-sm);
-    text-align: left;
-  }
-
-  .app-sider__menu.ant-menu .ant-menu-submenu-arrow {
-    display: block;
-  }
-
-  .app-sider__menu.ant-menu .ant-menu-item,
-  .app-sider__menu.ant-menu .ant-menu-submenu-title {
-    color: var(--sider-icon-fg);
-    transition:
-      background-color $sider-transition-duration $sider-transition-easing,
-      color $sider-transition-duration $sider-transition-easing;
-
-    &:hover {
-      background: var(--sider-hover-bg);
-      color: var(--sider-hover-fg);
-    }
-  }
-
-  .app-sider__menu.ant-menu .ant-menu-item-selected {
-    background: var(--sider-active-bg);
-    color: var(--sider-active-fg);
-    font-weight: 600;
-
-    .app-sider__icon-wrapper,
-    svg {
-      color: var(--sider-active-fg);
-    }
-  }
-
-  .app-sider__notifications {
-    justify-content: flex-start;
-    padding-inline: var(--spacing-sm);
-  }
-
-  .app-sider__footer {
-    flex-direction: row;
-    justify-content: flex-start;
-    padding-inline: var(--spacing-sm);
-  }
-}
-
 .app-mobile-menu-trigger.ant-btn {
   display: none;
   width: 44px;
   height: 44px;
-  margin-bottom: var(--spacing-sm);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
+  margin-bottom: 10px;
+  border-radius: 10px;
+  color: var(--color-text, #111113);
 }
 
 @media (max-width: 767.98px) {
@@ -1064,15 +969,13 @@ html[data-theme="dark"] {
   }
 }
 
-// Tôn trọng prefers-reduced-motion: tắt toàn bộ transition trên rail & popup.
-// Lý do dùng !important: đảm bảo tắt chuyển động theo WCAG 2.3.3 và vượt qua mọi specificity.
 @media (prefers-reduced-motion: reduce) {
   .app-sider.ant-layout-sider,
   .app-sider__content .ant-menu,
   .app-sider__content .ant-menu-item,
   .app-sider__content .ant-menu-submenu-title,
-  .app-sider__content .app-sider__notification-btn,
   .app-sider__content .app-sider__account,
+  .app-sider__content .app-sider__collapse-toggle,
   .app-sider-popup.ant-menu-submenu-popup .ant-menu-item {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

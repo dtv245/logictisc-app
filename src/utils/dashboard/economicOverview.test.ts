@@ -63,6 +63,34 @@ describe("economicOverview", () => {
     expect(rows[1]?.label).toContain("Đang cập nhật");
   });
 
+  it("reports the latest completed month's growth while the current month is in progress", () => {
+    const monthKey = (offset: number) => dayjs().subtract(offset, "month").format("YYYY-MM");
+    const summary = summarizeEconomicSeries(
+      buildEconomicSeries(
+        [
+          { ...point("m-2", 100, 60), monthKey: monthKey(2) },
+          { ...point("m-1", 125, 80), monthKey: monthKey(1) },
+          { ...point("current", 10, null), monthKey: monthKey(0) },
+        ],
+        [],
+      ),
+    );
+    expect(summary.growthRate).toBe(25);
+  });
+
+  it("has no growth when the latest completed month has no comparison month", () => {
+    const summary = summarizeEconomicSeries(
+      buildEconomicSeries(
+        [
+          { ...point("m-1", 125, 80), monthKey: dayjs().subtract(1, "month").format("YYYY-MM") },
+          { ...point("current", 10, null), monthKey: dayjs().format("YYYY-MM") },
+        ],
+        [],
+      ),
+    );
+    expect(summary.growthRate).toBeNull();
+  });
+
   it("ranks corridors by revenue in one currency and drops empty lanes", () => {
     const rows = toCorridorRows(
       [

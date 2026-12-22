@@ -56,21 +56,40 @@ export function useResourceCount(resource: string, poll: number | false) {
   });
 }
 
-/** Packs a Refine query into the dashboard widget state; 403 becomes `isForbidden`. */
-export const toWidgetState = <T>(query: {
-  data?: { data: T } | null;
-  isLoading: boolean;
-  isFetching: boolean;
-  error: unknown;
-  refetch: () => void;
-}): WidgetAsyncState<T> => {
+/** Permission gate of a report query, as `useCan` reports it. */
+export interface ReportAccess {
+  pending: boolean;
+  allowed: boolean;
+}
+
+/**
+ * Packs a Refine query into the dashboard widget state; 403 becomes `isForbidden`.
+ *
+ * A disabled query still reports `isLoading: true` in TanStack Query v4, so
+ * loading is read from `isInitialLoading` (loading AND fetching) when the query
+ * provides it. With `access`, a pending permission check is loading and a
+ * missing grant is forbidden, never an endless skeleton.
+ */
+export const toWidgetState = <T>(
+  query: {
+    data?: { data: T } | null;
+    isLoading: boolean;
+    isInitialLoading?: boolean;
+    isFetching: boolean;
+    error: unknown;
+    refetch: () => void;
+  },
+  access?: ReportAccess,
+): WidgetAsyncState<T> => {
   const error = query.error ? normalizeWidgetError(query.error) : null;
+  const queryLoading = query.isInitialLoading ?? query.isLoading;
+  const denied = access !== undefined && !access.pending && !access.allowed;
   return {
     data: query.data?.data,
-    isLoading: query.isLoading,
+    isLoading: access === undefined ? queryLoading : access.pending || (access.allowed && queryLoading),
     isFetching: query.isFetching,
     error,
-    isForbidden: error?.statusCode === 403,
+    isForbidden: denied || error?.statusCode === 403,
     refetch: query.refetch,
   };
 };

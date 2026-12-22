@@ -68,6 +68,10 @@ vi.mock("@/components/map/DispatchMapLayers", () => ({
   DispatchMapLayers: () => null,
 }));
 
+vi.mock("@/components/map/TerminalLayer", () => ({
+  MapTerminals: () => null,
+}));
+
 vi.mock("@/components/map/MapContext", () => ({
   useMap: () => null,
 }));

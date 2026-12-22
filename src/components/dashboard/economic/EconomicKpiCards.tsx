@@ -1,5 +1,6 @@
 import React from "react";
 import { Tooltip } from "antd";
+import { useTranslation } from "react-i18next";
 import { ArrowDownRight, ArrowUpRight, CheckCircle2, CircleHelp, DollarSign, TrendingUp, Truck } from "lucide-react";
 
 import type { EconomicBlockState } from "@/hooks/dashboard/useEconomicOverview";
@@ -12,6 +13,10 @@ export interface LiveLoadCounts {
   delivered: number | null;
   inTransit: number | null;
   other: number | null;
+  /** True when only part of the load collection was fetched; the counts cover that sample. */
+  truncated?: boolean;
+  /** Load total reported by the server, shown beside a truncated sample. */
+  serverTotal?: number | null;
 }
 
 interface EconomicKpiCardsProps {
@@ -45,6 +50,7 @@ const GrowthBadge: React.FC<{ value: number | null }> = ({ value }) => {
 };
 
 export const EconomicKpiCards: React.FC<EconomicKpiCardsProps> = ({ summary, financial, otd, loads, periodPreset }) => {
+  const { t } = useTranslation();
   const financialStatus = blockText(financial);
   const otdStatus = blockText(otd);
 
@@ -60,7 +66,7 @@ export const EconomicKpiCards: React.FC<EconomicKpiCardsProps> = ({ summary, fin
         <div className="ops-econ-kpi-card__value">{financialStatus ?? formatVndShort(summary.totalRevenue)}</div>
         <div className="ops-econ-kpi-card__footer">
           {financialStatus ? null : <GrowthBadge value={summary.growthRate} />}
-          <span>Tháng này so với tháng trước</span>
+          <span>Tháng hoàn chỉnh gần nhất so với tháng trước</span>
         </div>
       </div>
 
@@ -98,6 +104,11 @@ export const EconomicKpiCards: React.FC<EconomicKpiCardsProps> = ({ summary, fin
           <span className="ops-econ-kpi-card__accent">{loads.inTransit ?? NOT_AVAILABLE} đang vận chuyển</span>
           <span>{loads.other ?? NOT_AVAILABLE} chờ điều phối/khác</span>
         </div>
+        {loads.truncated && loads.total !== null && typeof loads.serverTotal === "number" ? (
+          <p className="ops-kpi-scope" data-testid="economic-loads-scope">
+            {t("dashboard.opsView.kpi.loadScopeTruncated", { shown: loads.total, total: loads.serverTotal })}
+          </p>
+        ) : null}
       </div>
 
       <div className="ops-econ-kpi-card">

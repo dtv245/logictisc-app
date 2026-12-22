@@ -99,6 +99,7 @@ export const buildTmsUrl = (
       params.set("tab", "tracking");
       append(params, "truck", ctx.truckId);
       append(params, "shipment", ctx.shipmentId);
+      if (ctx.vehicleFilter !== "all") append(params, "vehicleFilter", ctx.vehicleFilter);
       return withQuery(routes.tmsFlow.dispatch, params);
     }
 

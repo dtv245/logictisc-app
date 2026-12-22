@@ -68,6 +68,8 @@ interface DispatchMapLayersProps {
    * or "hide" once a load is open (Điều phối).
    */
   otherVehicles?: "dim" | "hide";
+  /** Keep a moving vehicle route anchored at its current position instead of the saved pickup. */
+  anchorOriginToPickup?: boolean;
 }
 
 interface PointCollection {
@@ -118,9 +120,14 @@ function buildStopCollection(load?: DispatchLoadStopSource | null): PointCollect
 function buildRouteCollection(
   coordinates: readonly MapboxLngLat[],
   load?: DispatchLoadStopSource | null,
+  anchorOriginToPickup = true,
 ): LineCollection {
   const stopInfo = extractLoadStopInfo(load);
-  const anchored = anchorRouteToStops(coordinates, stopInfo?.pickup, stopInfo?.delivery);
+  const anchored = anchorRouteToStops(
+    coordinates,
+    anchorOriginToPickup ? stopInfo?.pickup : undefined,
+    stopInfo?.delivery,
+  );
   return {
     type: "FeatureCollection",
     features: anchored.length >= 2
@@ -134,14 +141,24 @@ function buildRouteCollection(
   };
 }
 
-function addDispatchLayers(map: MapboxMap, prefix: string, load?: DispatchLoadStopSource | null, coordinates: readonly MapboxLngLat[] = [], isFallback = false) {
+function addDispatchLayers(
+  map: MapboxMap,
+  prefix: string,
+  load?: DispatchLoadStopSource | null,
+  coordinates: readonly MapboxLngLat[] = [],
+  isFallback = false,
+  anchorOriginToPickup = true,
+) {
   const ids = layerIds(prefix);
   [ids.legacyPickupImage, ids.legacyDeliveryImage].forEach((id) => safelyRemoveImage(map, id));
   // Pin images (ceta-stop-*) are loaded per theme by installMapIcons; dot colours follow the same theme.
   const theme = detectMapTheme(map);
 
   if (!map.getSource(ids.routeSource)) {
-    map.addSource(ids.routeSource, { type: "geojson", data: buildRouteCollection(coordinates, load) as never });
+    map.addSource(ids.routeSource, {
+      type: "geojson",
+      data: buildRouteCollection(coordinates, load, anchorOriginToPickup) as never,
+    });
   }
   if (!map.getSource(ids.stopsSource)) {
     map.addSource(ids.stopsSource, { type: "geojson", data: buildStopCollection(load) as never });
@@ -266,17 +283,18 @@ function useDispatchMapSources({
   load,
   routeCoordinates,
   isFallbackStraightLine,
+  anchorOriginToPickup = true,
 }: Pick<
   DispatchMapLayersProps,
-  "layerPrefix" | "load" | "routeCoordinates" | "isFallbackStraightLine"
+  "layerPrefix" | "load" | "routeCoordinates" | "isFallbackStraightLine" | "anchorOriginToPickup"
 >) {
   const map = useMap();
   const ids = useMemo(() => layerIds(layerPrefix), [layerPrefix]);
-  const latestRef = useRef({ load, routeCoordinates, isFallbackStraightLine });
+  const latestRef = useRef({ load, routeCoordinates, isFallbackStraightLine, anchorOriginToPickup });
 
   useEffect(() => {
-    latestRef.current = { load, routeCoordinates, isFallbackStraightLine };
-  }, [isFallbackStraightLine, load, routeCoordinates]);
+    latestRef.current = { load, routeCoordinates, isFallbackStraightLine, anchorOriginToPickup };
+  }, [anchorOriginToPickup, isFallbackStraightLine, load, routeCoordinates]);
 
   useEffect(() => {
     let disposed = false;
@@ -289,7 +307,14 @@ function useDispatchMapSources({
         // the next load/style.load event.
         if (!map.getStyle()) return;
         const latest = latestRef.current;
-        addDispatchLayers(map, layerPrefix, latest.load, latest.routeCoordinates, latest.isFallbackStraightLine);
+        addDispatchLayers(
+          map,
+          layerPrefix,
+          latest.load,
+          latest.routeCoordinates,
+          latest.isFallbackStraightLine,
+          latest.anchorOriginToPickup,
+        );
       } catch {
         logger.warn("[DispatchMapLayers] Load route layers could not be added to the current map style.");
       }
@@ -332,18 +357,18 @@ function useDispatchMapSources({
         !routeLayer ||
         !routeCasingLayer
       ) {
-        addDispatchLayers(map, layerPrefix, load, routeCoordinates, isFallbackStraightLine);
+        addDispatchLayers(map, layerPrefix, load, routeCoordinates, isFallbackStraightLine, anchorOriginToPickup);
         return;
       }
 
-      routeSource.setData(buildRouteCollection(routeCoordinates, load) as never);
+      routeSource.setData(buildRouteCollection(routeCoordinates, load, anchorOriginToPickup) as never);
       stopsSource.setData(buildStopCollection(load) as never);
       map.setPaintProperty(ids.routeCasingLayer, "line-opacity", isFallbackStraightLine ? 0 : 0.95);
       map.setPaintProperty(ids.routeLayer, "line-dasharray", isFallbackStraightLine ? [2, 1.5] : [1, 0]);
     } catch {
       // Updates are retried by the next style.load event after restoration.
     }
-  }, [ids, isFallbackStraightLine, layerPrefix, load, map, routeCoordinates]);
+  }, [anchorOriginToPickup, ids, isFallbackStraightLine, layerPrefix, load, map, routeCoordinates]);
 
   useDispatchMapInteractions(map, ids, load);
 }

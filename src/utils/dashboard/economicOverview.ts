@@ -88,6 +88,18 @@ export function buildEconomicSeries(
   });
 }
 
+/**
+ * Growth of the latest completed month over the month before it. The
+ * in-progress month never has a growth rate (a partial month would read as a
+ * drop), so it is skipped; an older month is never used in its place, since
+ * the caption names the latest completed month.
+ */
+const latestCompletedGrowth = (series: EconomicPeriodRow[]): number | null => {
+  const currentMonthKey = dayjs().format("YYYY-MM");
+  const completed = series.filter((row) => row.monthKey !== currentMonthKey);
+  return completed[completed.length - 1]?.growthRate ?? null;
+};
+
 export function summarizeEconomicSeries(series: EconomicPeriodRow[]): EconomicSummary {
   const totalRevenue = series.reduce((sum, row) => sum + row.revenue, 0);
   const costKnown = series.length > 0 && series.every((row) => row.operatingCost !== null);
@@ -100,7 +112,7 @@ export function summarizeEconomicSeries(series: EconomicPeriodRow[]): EconomicSu
     totalCost,
     netProfit,
     marginPercent: netProfit !== null && totalRevenue > 0 ? round1((netProfit / totalRevenue) * 100) : null,
-    growthRate: series[series.length - 1]?.growthRate ?? null,
+    growthRate: latestCompletedGrowth(series),
     otdPercent: eligibleLoads > 0 ? round1((onTimeLoads / eligibleLoads) * 100) : null,
     onTimeLoads,
     eligibleLoads,

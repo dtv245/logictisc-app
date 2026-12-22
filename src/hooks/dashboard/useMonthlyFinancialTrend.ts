@@ -9,6 +9,7 @@ import type {
   MonthlyTrendPoint,
   SupportedCurrency,
 } from "@/types/dashboard/dashboard.types";
+import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { buildMonthlyTrendPoint } from "@/utils/monthlyTrend";
 
 interface UseMonthlyFinancialTrendOptions {
@@ -22,6 +23,8 @@ interface UseMonthlyFinancialTrendOptions {
 /** Six monthly financial summaries fetched in parallel, as chart points. */
 export function useMonthlyFinancialTrend({ from, to, currency, enabled }: UseMonthlyFinancialTrendOptions) {
   const dataProvider = useDataProvider();
+  // Cache theo tenant: số liệu tài chính của tenant này không được hiện cho tenant khác.
+  const tenantKey = useCurrentTenant().tenant?.tenantKey ?? "anonymous";
 
   const last6Months = useMemo(() => {
     const target = dayjs(to);
@@ -40,7 +43,7 @@ export function useMonthlyFinancialTrend({ from, to, currency, enabled }: UseMon
 
   const queries = useQueries({
     queries: last6Months.map((m) => ({
-      queryKey: ["dashboard", "financials", "monthly", m.year, m.month, currency],
+      queryKey: ["dashboard", tenantKey, "financials", "monthly", m.year, m.month, currency],
       queryFn: async (): Promise<MonthlyFinancialSummary | undefined> => {
         const provider = dataProvider();
         if (!provider?.custom) return undefined;

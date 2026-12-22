@@ -93,7 +93,7 @@ export function DispatchQueueAlerts({
         />
       ) : null}
 
-      {!approvalsOnly && filter === "at-risk" && riskError ? (
+      {!approvalsOnly && (filter === "at-risk" || filter === "overdue") && riskError ? (
         <Alert
           action={
             <Button

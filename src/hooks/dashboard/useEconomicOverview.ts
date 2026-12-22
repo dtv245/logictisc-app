@@ -5,6 +5,7 @@ import { useMemo } from "react";
 
 import { DASHBOARD_ENDPOINTS, normalizeWidgetError } from "@/api/dashboard/dashboard.api";
 import { useMonthlyFinancialTrend } from "@/hooks/dashboard/useMonthlyFinancialTrend";
+import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import type { DriverRankingReport, WidgetError } from "@/types/dashboard/dashboard.types";
 import type { LaneProfitabilityReport, OtdReport } from "@/types/handoff.generated";
 import {
@@ -49,6 +50,8 @@ const blockState = (
  */
 export function useEconomicOverview(preset: EconomicPeriodPreset = "6m") {
   const dataProvider = useDataProvider();
+  // Mọi query key đều kèm tenant để cache không lẫn số liệu giữa các tenant.
+  const tenantKey = useCurrentTenant().tenant?.tenantKey ?? "anonymous";
   const financialAccess = useCan({ resource: "reports", action: "FINANCIAL_VIEW" });
   const operationsAccess = useCan({ resource: "reports", action: "OPERATIONS_VIEW" });
   const canFinancial = financialAccess.data?.can === true;
@@ -78,7 +81,7 @@ export function useEconomicOverview(preset: EconomicPeriodPreset = "6m") {
 
   const otdQueries = useQueries({
     queries: range.months.map((month) => ({
-      queryKey: ["dashboard", "economic", "otd", month.from, month.to],
+      queryKey: ["dashboard", tenantKey, "economic", "otd", month.from, month.to],
       queryFn: async (): Promise<OtdReport | undefined> => {
         const provider = dataProvider();
         if (!provider?.custom) return undefined;
@@ -98,7 +101,12 @@ export function useEconomicOverview(preset: EconomicPeriodPreset = "6m") {
   const lanesQuery = useCustom<LaneProfitabilityReport[]>({
     url: DASHBOARD_ENDPOINTS.profitabilityByLane,
     method: "get",
-    queryOptions: { enabled: canFinancial, staleTime: STALE_MS, retry: false },
+    queryOptions: {
+      queryKey: ["dashboard", tenantKey, "economic", "lanes"],
+      enabled: canFinancial,
+      staleTime: STALE_MS,
+      retry: false,
+    },
   });
 
   const rankingQuery = useCustom<DriverRankingReport>({
@@ -107,7 +115,12 @@ export function useEconomicOverview(preset: EconomicPeriodPreset = "6m") {
     config: {
       query: { from: range.from, to: range.to, currency: ECONOMIC_CURRENCY, sortBy: "score", limit: TOP_LIMIT },
     },
-    queryOptions: { enabled: canFinancial, staleTime: STALE_MS, retry: false },
+    queryOptions: {
+      queryKey: ["dashboard", tenantKey, "economic", "ranking", range.from, range.to, TOP_LIMIT],
+      enabled: canFinancial,
+      staleTime: STALE_MS,
+      retry: false,
+    },
   });
 
   // useQueries returns a new array every render (no `combine` in v4), so the

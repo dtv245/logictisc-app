@@ -10,6 +10,10 @@ type Call = Record<string, unknown> & { queryOptions: Record<string, unknown> };
 
 const harness = vi.hoisted(() => ({ calls: [] as Call[], lists: [] as Call[], queries: [] as unknown[] }));
 
+vi.mock("@/hooks/useCurrentTenant", () => ({
+  useCurrentTenant: () => ({ tenant: { id: "tenant-a", tenantKey: "tenant-a", tenantName: "Tenant A" } }),
+}));
+
 vi.mock("@refinedev/core", () => ({
   useCan: () => ({ data: { can: true }, isLoading: false }),
   useCustom: (args: Call) => {

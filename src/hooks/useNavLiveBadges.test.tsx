@@ -60,7 +60,7 @@ describe("useNavLiveBadges", () => {
     });
 
     await waitFor(() => {
-      expect(result.current["app:tms-approvals"]).toEqual({
+      expect(result.current["app:tms-dispatch"]).toEqual({
         count: 2,
         status: "warning",
         tooltip: "2 đề xuất AI chờ duyệt",
@@ -85,6 +85,23 @@ describe("useNavLiveBadges", () => {
     });
 
     expect(fetchPendingSuggestions).not.toHaveBeenCalled();
+    expect(driverProfileApi.listExpiring).not.toHaveBeenCalled();
+  });
+
+  it("gắn số đề xuất chờ duyệt vào mục Điều phối khi menu chỉ còn mục này", async () => {
+    vi.mocked(fetchPendingSuggestions).mockResolvedValue([
+      { id: "sug-1" } as unknown as TmsAiSuggestion,
+    ]);
+    // Menu TMS sau Phase 3 chỉ còn Tổng quan và Điều phối; tab Chờ duyệt nằm trong Điều phối.
+    const allowedKeys = new Set(["app:tms-dashboard", "app:tms-dispatch"]);
+
+    const { result } = renderHook(() => useNavLiveBadges({ allowedKeys }), {
+      wrapper: createWrapper(),
+    });
+
+    await waitFor(() => {
+      expect(result.current["app:tms-dispatch"]).toMatchObject({ count: 1, status: "warning" });
+    });
     expect(driverProfileApi.listExpiring).not.toHaveBeenCalled();
   });
 
