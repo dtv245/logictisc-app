@@ -13,6 +13,7 @@ import {
   MAP_ICON_HALO,
   MAP_ICON_IDS,
   MAP_ICON_PALETTE,
+  MAP_ICON_PIXEL_RATIO,
   MAP_ICONS,
   VEHICLE_HEADING_ICON,
   buildMapIconSvg,
@@ -22,7 +23,9 @@ import {
 } from "@/lib/mapbox/mapIcons";
 
 export const MAP_ICON_PREFIX = "ceta-";
-const PIXEL_RATIO = 2;
+/** Ảnh mũi tên hướng đi (SDF). */
+const HEADING_PIXEL_RATIO = MAP_ICON_PIXEL_RATIO.puck;
+const iconPixelRatio = (id: MapIconId): number => MAP_ICON_PIXEL_RATIO[MAP_ICONS[id].shape];
 
 /** Tên ảnh trong style Mapbox của một icon. */
 export function mapIconImageId(id: MapIconId | typeof VEHICLE_HEADING_ICON): string {
@@ -51,11 +54,11 @@ function svgToImage(svg: string, width: number, height: number): Promise<HTMLIma
   });
 }
 
-function putImage(map: MapboxMap, name: string, image: HTMLImageElement, sdf = false): void {
+function putImage(map: MapboxMap, name: string, image: HTMLImageElement, pixelRatio: number, sdf = false): void {
   if (map.hasImage(name)) {
     map.updateImage(name, image);
   } else {
-    map.addImage(name, image, { pixelRatio: PIXEL_RATIO, sdf });
+    map.addImage(name, image, { pixelRatio, sdf });
   }
 }
 
@@ -70,17 +73,17 @@ export async function registerMapIcons(
   ids: readonly MapIconId[] = MAP_ICON_IDS,
   isCurrent: () => boolean = () => true,
 ): Promise<void> {
-  const heading = buildVehicleHeadingSvg(PIXEL_RATIO);
+  const heading = buildVehicleHeadingSvg(HEADING_PIXEL_RATIO);
   const [headingImage, ...images] = await Promise.all([
     svgToImage(heading.svg, heading.width, heading.height),
     ...ids.map((id) => {
-      const built = buildMapIconSvg(id, theme, PIXEL_RATIO);
+      const built = buildMapIconSvg(id, theme, iconPixelRatio(id));
       return svgToImage(built.svg, built.width, built.height);
     }),
   ]);
   if (!isCurrent()) return;
-  putImage(map, mapIconImageId(VEHICLE_HEADING_ICON), headingImage, true);
-  ids.forEach((id, index) => putImage(map, mapIconImageId(id), images[index]));
+  putImage(map, mapIconImageId(VEHICLE_HEADING_ICON), headingImage, HEADING_PIXEL_RATIO, true);
+  ids.forEach((id, index) => putImage(map, mapIconImageId(id), images[index], iconPixelRatio(id)));
 }
 
 const ICON_ID_SET: ReadonlySet<string> = new Set(MAP_ICON_IDS);
@@ -96,13 +99,14 @@ function addPlaceholderImage(map: MapboxMap, imageId: string): void {
   const iconId = imageId.slice(MAP_ICON_PREFIX.length);
   const isHeading = iconId === VEHICLE_HEADING_ICON;
   if (!isHeading && !ICON_ID_SET.has(iconId)) return;
+  const pixelRatio = isHeading ? HEADING_PIXEL_RATIO : iconPixelRatio(iconId as MapIconId);
   const { width, height } = isHeading
-    ? buildVehicleHeadingSvg(PIXEL_RATIO)
-    : buildMapIconSvg(iconId as MapIconId, "light", PIXEL_RATIO);
+    ? buildVehicleHeadingSvg(pixelRatio)
+    : buildMapIconSvg(iconId as MapIconId, "light", pixelRatio);
   map.addImage(
     imageId,
     { width, height, data: new Uint8Array(width * height * 4) },
-    { pixelRatio: PIXEL_RATIO, sdf: isHeading },
+    { pixelRatio, sdf: isHeading },
   );
 }
 
@@ -206,6 +210,8 @@ export function vehicleIconLayer(id: string, source: string): SymbolLayerSpecifi
     filter: ["all", ["!", ["has", "point_count"]], ["!", IS_SELECTED]],
     layout: {
       "icon-image": imageExpr("vehicle-", "status", "vehicle-unknown"),
+      // Nhìn toàn quốc: xe gọn để không che nhau; lại gần: xe lớn dần để thấy rõ chi tiết.
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 5, 0.75, 10, 0.95, 14, 1.2, 17, 1.6],
       // Mất tín hiệu thì hướng đi không còn đúng: xe đứng thẳng.
       "icon-rotate": ["case", ["==", ["get", "status"], "signal_lost"], 0, ["coalesce", ["get", "heading"], 0]],
       "icon-rotation-alignment": "map",

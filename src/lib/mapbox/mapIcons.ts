@@ -138,9 +138,21 @@ export const VEHICLE_HEADING_ICON = "vehicle-heading";
 export const MAP_ICON_SIZE: Record<MapIconShape, { width: number; height: number }> = {
   poi: { width: 21, height: 21 },
   badge: { width: 24, height: 24 },
-  vehicle: { width: 34, height: 34 },
+  vehicle: { width: 44, height: 44 },
   puck: { width: 34, height: 34 },
   pin: { width: 26, height: 35 },
+};
+
+/**
+ * Độ phân giải ảnh nạp vào Mapbox (ảnh px trên mỗi CSS px). Xe tải nhiều chi tiết nhỏ, lại bị xoay và
+ * phóng to theo zoom nên cần ảnh dày hơn các icon phẳng.
+ */
+export const MAP_ICON_PIXEL_RATIO: Record<MapIconShape, number> = {
+  poi: 2,
+  badge: 2,
+  vehicle: 4,
+  puck: 2,
+  pin: 2,
 };
 
 /** Điểm neo khớp tọa độ: ghim neo ở mũi nhọn, còn lại neo giữa. */
@@ -164,16 +176,55 @@ export function vehicleLocationIconId(lost: boolean): MapIconId {
   return lost ? "vehicle-location-lost" : "vehicle-location";
 }
 
-/** Đường bao xe tải nhìn từ trên xuống, đầu xe hướng lên; tâm khung là tâm xoay. */
-function truckOutline(c: number): { cab: string; trailer: string; windshield: string } {
-  const halfWidth = 6;
-  return {
-    // Cabin: ngắn, bo góc lớn; nằm phía trước (trên).
-    cab: `<rect x="${c - halfWidth + 0.5}" y="4" width="${2 * halfWidth - 1}" height="6.5" rx="2.6"/>`,
-    // Thùng: dài, bo góc nhỏ; cách cabin một khe để nhìn ra là xe đầu kéo.
-    trailer: `<rect x="${c - halfWidth}" y="11.5" width="${2 * halfWidth}" height="18.5" rx="1.4"/>`,
-    windshield: `<rect x="${c - halfWidth + 2}" y="5.2" width="${2 * halfWidth - 4}" height="2.2" rx="1"/>`,
-  };
+/**
+ * Xe đầu kéo kéo container nhìn từ trên xuống, đầu xe hướng lên; (c, c) là tâm xoay.
+ * `outline` là đường bao để vẽ viền; `body` là xe đủ chi tiết: lốp, gương, kính, đèn, gân thùng.
+ * Khối được tạo bằng các dải sáng / tối phẳng, không dùng gradient nên vẫn sắc khi thu nhỏ.
+ */
+function truckDrawing(c: number, paint: string, theme: MapTheme): { outline: string; body: string } {
+  const rect = (x: number, y: number, w: number, h: number, rx: number, attrs = "") =>
+    `<rect x="${c + x}" y="${c + y}" width="${w}" height="${h}" rx="${rx}"${attrs ? ` ${attrs}` : ""}/>`;
+  /** Vẽ một chi tiết ở cả hai bên thân xe. */
+  const pair = (x: number, y: number, w: number, h: number, rx: number, attrs = "") =>
+    rect(-x - w, y, w, h, rx, attrs) + rect(x, y, w, h, rx, attrs);
+
+  // Lốp và gương phải tách khỏi viền halo, vốn gần đen ở nền tối.
+  const rubber = theme === "light" ? "#1B1F24" : "#6B7682";
+  const cabPath =
+    `M ${c - 5.8} ${c - 8.6} V ${c - 15.6} Q ${c - 5.6} ${c - 18.4} ${c - 3} ${c - 18.8} ` +
+    `Q ${c} ${c - 19.3} ${c + 3} ${c - 18.8} Q ${c + 5.6} ${c - 18.4} ${c + 5.8} ${c - 15.6} V ${c - 8.6} Z`;
+  const cab = `<path d="${cabPath}"/>`;
+  const trailer = rect(-6.5, -6.6, 13, 25.6, 0.7);
+
+  const ribs = Array.from({ length: 9 }, (_, index) => c - 3.8 + index * 2.5)
+    .map((y) => `M ${c - 5.2} ${y} H ${c + 5.2}`)
+    .join(" ");
+
+  const body =
+    // Khung gầm nối cabin với thùng, lốp ló ra hai bên.
+    rect(-3, -9.5, 6, 4, 0.4, 'fill="#2B3138"') +
+    `<g fill="${rubber}">${pair(5.4, -16, 1.3, 3.4, 0.5)}${pair(5.4, -10.6, 1.3, 3.2, 0.5)}` +
+    `${pair(6, 8.4, 1.2, 3.1, 0.5)}${pair(6, 12.4, 1.2, 3.1, 0.5)}</g>` +
+    // Gương chiếu hậu.
+    `<g fill="${rubber}">${pair(5.6, -17.2, 1.9, 1.1, 0.4)}</g>` +
+    // Cabin: thân, kính chắn gió, kính cửa, tấm hướng gió trên nóc, đèn pha.
+    `<path d="${cabPath}" fill="${paint}"/>` +
+    `<path d="M ${c - 4.6} ${c - 16.2} Q ${c} ${c - 18} ${c + 4.6} ${c - 16.2} L ${c + 3.9} ${c - 13.9} Q ${c} ${c - 14.8} ${c - 3.9} ${c - 13.9} Z" fill="#1F2D3A"/>` +
+    `<path d="M ${c - 3.9} ${c - 16.1} Q ${c - 2.4} ${c - 16.7} ${c - 1} ${c - 16.8} L ${c - 1.8} ${c - 14.5} L ${c - 3.4} ${c - 14.2} Z" fill="#BBD3E6" fill-opacity="0.75"/>` +
+    `<g fill="#1F2D3A">${pair(4.9, -13.4, 0.9, 2.3, 0.3)}</g>` +
+    rect(-3.7, -12.9, 7.4, 3.7, 0.9, 'fill="#FFFFFF" fill-opacity="0.32"') +
+    `<g fill="#FFF3C4">${pair(3, -18.6, 1.7, 0.9, 0.4)}</g>` +
+    // Thùng container: thân, cạnh trái hứng sáng, cạnh phải tối, gân tôn, nẹp hai đầu, đèn hậu.
+    rect(-6.5, -6.6, 13, 25.6, 0.7, `fill="${paint}"`) +
+    rect(-6.5, -6.6, 1.3, 25.6, 0.5, 'fill="#FFFFFF" fill-opacity="0.38"') +
+    rect(5.2, -6.6, 1.3, 25.6, 0.5, 'fill="#000000" fill-opacity="0.26"') +
+    `<path d="${ribs}" fill="none" stroke="#000000" stroke-opacity="0.24" stroke-width="0.6"/>` +
+    `<path d="${ribs}" transform="translate(0 0.65)" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="0.6"/>` +
+    rect(-6.5, -6.6, 13, 1.1, 0.5, 'fill="#000000" fill-opacity="0.22"') +
+    rect(-6.5, 17.9, 13, 1.1, 0.5, 'fill="#000000" fill-opacity="0.32"') +
+    `<g fill="#E5483D">${pair(3.9, 18.1, 2, 0.8, 0.2)}</g>`;
+
+  return { outline: cab + trailer, body };
 }
 
 /** Lấy phần thân của file SVG (bỏ khai báo XML, thẻ svg, id và fill) để tự tô màu. */
@@ -244,14 +295,13 @@ export function buildMapIconSvg(id: MapIconId, theme: MapTheme, pixelRatio = 1):
     case "vehicle": {
       // Xe tải nhìn từ trên xuống, nằm giữa khung vuông để xoay quanh tâm mà không bị cắt.
       // Viền halo + hairline thay cho bóng đổ, giống các icon còn lại.
-      const { cab, trailer, windshield } = truckOutline(width / 2);
-      const outline = `${cab}${trailer}`;
+      const { outline, body: truck } = truckDrawing(width / 2, color.light, theme);
       body =
-        `<g fill="${hairline}" stroke="${hairline}" stroke-width="4" stroke-linejoin="round">${outline}</g>` +
-        `<g fill="${halo}" stroke="${halo}" stroke-width="3" stroke-linejoin="round">${outline}</g>`;
+        `<g fill="${hairline}" stroke="${hairline}" stroke-width="3.2" stroke-linejoin="round">${outline}</g>` +
+        `<g fill="${halo}" stroke="${halo}" stroke-width="2.2" stroke-linejoin="round">${outline}</g>`;
       body += def.hollow
         ? `<g fill="${halo}" stroke="${color[theme]}" stroke-width="1.3" stroke-dasharray="2.6 2">${outline}</g>`
-        : `<g fill="${color.light}">${outline}</g><g fill="#FFFFFF" fill-opacity="0.85">${windshield}</g>`;
+        : truck;
       break;
     }
     case "puck": {
@@ -301,9 +351,9 @@ export function buildMapIconSvg(id: MapIconId, theme: MapTheme, pixelRatio = 1):
   };
 }
 
-/** Mũi tên hướng đi của chấm vị trí (màu đen, nạp dạng SDF để tô lại). Cùng khung với chấm và icon xe. */
+/** Mũi tên hướng đi của chấm vị trí (màu đen, nạp dạng SDF để tô lại). Cùng khung với chấm vị trí. */
 export function buildVehicleHeadingSvg(pixelRatio = 1): BuiltMapIcon {
-  const { width, height } = MAP_ICON_SIZE.vehicle;
+  const { width, height } = MAP_ICON_SIZE.puck;
   const c = width / 2;
   return {
     width: width * pixelRatio,

@@ -48,7 +48,7 @@ describe("MapLegendIcons", () => {
   it("crops the truck and the GPS puck to their drawing so they read as large as the pins", () => {
     const { container, rerender } = render(<LegendTruck variant="moving" size={20} />);
     const svg = container.querySelector("svg");
-    expect(svg?.getAttribute("viewBox")).toBe("2 2 30 30");
+    expect(svg?.getAttribute("viewBox")).toBe("1 1 42 42");
     expect(svg?.getAttribute("width")).toBe("20");
     expect(svg?.getAttribute("height")).toBe("20");
     rerender(<LegendTruck variant="selected" size={20} />);

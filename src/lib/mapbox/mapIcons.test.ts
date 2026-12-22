@@ -81,8 +81,8 @@ describe("mapIcons", () => {
     expect(buildMapIconSvg("stop-delivery", "light").svg).toContain(">B<");
   });
 
-  it("mũi tên hướng đi cùng khung với icon xe", () => {
-    expect(buildVehicleHeadingSvg(2).width).toBe(buildMapIconSvg("vehicle-in_use", "light", 2).width);
+  it("mũi tên hướng đi cùng khung với chấm vị trí của xe đang chọn", () => {
+    expect(buildVehicleHeadingSvg(2).width).toBe(buildMapIconSvg("vehicle-location", "light", 2).width);
   });
 
   it("tạo phần tử DOM có aria-label", () => {
