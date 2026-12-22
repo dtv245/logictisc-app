@@ -1,7 +1,60 @@
-# Logistics frontend
+# LogisticsX Frontend
 
-React 18 + TypeScript + Vite application using Refine v4, React Router 6,
-Ant Design 5, Axios, and TanStack Query 4.
+Giao diện web quản lý vận tải (TMS): điều phối, đơn hàng, chuyến, đội xe, tài xế, hóa đơn và lương.
+
+React 18, TypeScript, Vite, Refine v4, React Router 6, Ant Design 5, TanStack Query 4, Axios.
+Backend là Spring Boot, nằm ở repo [logictics_api](https://github.com/dtv245/logictics_api).
+
+## Chạy ở máy
+
+Cần Node.js 22 (`.nvmrc`) và một backend đang chạy.
+
+```bash
+npm install
+cp .env.example .env
+npm run dev          # http://localhost:5173
+```
+
+Đăng nhập bằng Lark SSO hoặc OIDC (Authorization Code + PKCE).
+
+### Cấu hình
+
+| Nơi đặt | Dùng cho |
+|---|---|
+| `.env` | Biến `VITE_*`. Danh sách đầy đủ và giá trị mặc định nằm trong `.env.example` |
+| `public/runtime-config.json` | Tên app, OAuth, ngôn ngữ mặc định, feature flag. Đổi được mà không cần build lại |
+
+Cả hai đều công khai với người dùng trình duyệt. **Không đặt mật khẩu hay khóa bí mật ở đây.**
+
+`VITE_API_BASE_URL` là nơi duy nhất đặt địa chỉ backend; có hay không có `/api` ở cuối đều được.
+
+| Backend | Giá trị |
+|---|---|
+| Docker Compose (mặc định trong `.env.example`) | `http://localhost:8080` |
+| IntelliJ, profile `local` | `http://localhost:18080` |
+| Render | `https://logictics-api.onrender.com` |
+
+- `npm run dev`: Vite chuyển tiếp `/api/**` tới địa chỉ này nên không vướng CORS.
+- Bản build: trình duyệt gọi thẳng backend, nên `CORS_ALLOWED_ORIGINS` của backend phải có tên miền của frontend.
+
+Bản đồ cần `VITE_MAPBOX_ACCESS_TOKEN` (loại công khai, bắt đầu bằng `pk.`). Để trống thì bản đồ hiện trạng thái chưa cấu hình.
+
+## Lệnh thường dùng
+
+| Lệnh | Việc |
+|---|---|
+| `npm run dev` | Chạy môi trường phát triển |
+| `npm run typecheck` | Kiểm tra kiểu |
+| `npm run lint` | ESLint, gồm cả luật import giữa các thư mục |
+| `npm test` | Unit test và integration test (Vitest) |
+| `npm run test:e2e` | Test trên trình duyệt (Playwright); API được giả lập, không cần backend |
+| `npm run build` | Kiểm tra kiểu rồi build ra `dist/` |
+
+Lần đầu chạy Playwright cần `npx playwright install chromium`. Muốn dùng Chrome có sẵn trên máy:
+
+```bash
+E2E_BROWSER_CHANNEL=chrome npm run test:e2e -- --workers=1
+```
 
 ## Cấu trúc thư mục
 
@@ -22,7 +75,8 @@ src/
 ├── config/       # đọc biến môi trường và runtime config
 ├── constants/    # routes, enum
 ├── styles/       # SCSS toàn cục
-├── locales/
+├── locales/      # chuỗi hiển thị: vi, en, ja
+├── assets/
 ├── tests/        # test đi qua nhiều file và fixture
 ├── App.tsx
 └── main.tsx
@@ -55,7 +109,7 @@ src/components/
 
 - Xếp theo nơi dùng, không theo tên. `DocumentUploadModal` chỉ có màn chi tiết Load dùng, nên thuộc `loads/show/`.
 - Thư mục con đặt tên theo màn con hoặc tab (`form`, `show`, `finance`). Không dùng `redesign`, `new`, `v2`.
-- Component chung không import component của màn. `forms` được dùng `ui`; `crud` được dùng `ui` và `forms`; `map` và `layout` chỉ dùng `ui`.
+- Component chung không import component của màn, trừ các ngoại lệ khai báo trong `eslint.boundaries.js`. `forms` được dùng `ui`; `crud` được dùng `ui` và `forms`; `map` và `layout` chỉ dùng `ui`.
 - File `.ts` phụ trợ chỉ một component dùng thì nằm cạnh component đó. Từ nơi thứ hai trở đi thì chuyển vào `utils/`, `lib/` hoặc `hooks/`.
 
 `npm run lint` kiểm tra các quy tắc import này theo `eslint.boundaries.js`.
@@ -67,7 +121,7 @@ src/components/
 | Kiểm tra một file | Cạnh file đó | `LoadForm.test.tsx` |
 | Cùng file nhưng tách theo chủ đề | Cạnh file đó | `LoadForm.route.test.tsx` |
 | Đi qua nhiều component hoặc màn | `src/tests/integration/` | theo hành vi: `crudDiscardConfirm.test.tsx` |
-| Khớp hợp đồng backend | `src/tests/contracts/` | `*.contract.test.ts` |
+| Khớp hợp đồng backend | `src/tests/contracts/` | `trip.contract.test.ts` |
 | Chạy trên trình duyệt | `e2e/` | `*.spec.ts` |
 
 Không đặt tên theo đợt (`Batch1`), theo ticket hay theo `new`.
@@ -77,59 +131,54 @@ Không đặt tên theo đợt (`Batch1`), theo ticket hay theo `new`.
 1. **Loại file quyết định thư mục**: hook -> `hooks/`, API -> `api/`, type -> `types/`.
 2. **Phụ thuộc một chiều**: `App`/`resources` -> `pages` -> `components` -> `hooks` -> `api` -> `types`/`utils`/`lib`/`constants`. Tầng dưới không import tầng trên.
 3. **`types/` chỉ chứa type thuần**: không resource config, không endpoint, không hằng số.
-4. **Import bằng đường dẫn đầy đủ qua alias `@/`**: không tạo `index.ts` gom export.
+4. **Import bằng đường dẫn đầy đủ qua alias `@/`**: không dùng `../`, không tạo `index.ts` gom export.
 5. **Page mỏng**: chỉ ghép component và hook; logic ở hooks, gọi API ở api.
 6. **`utils/` là hàm thuần**: không hook React, không gọi API.
 
-## Run locally
+## Hợp đồng API với backend
+
+- `src/types/handoff.generated.ts` sinh từ OpenAPI của backend. **Không sửa tay.**
+- `src/tests/fixtures/handoff/openapi.json` là bản chụp đường dẫn và schema tại lần sinh gần nhất.
+- `src/resources/apiResources.ts` khai báo endpoint, bộ lọc, cách sắp xếp và field được ghi của từng resource.
+- `src/providers/data-provider/` gọi API và bóc lớp vỏ response.
+
+Khi backend đổi API, chạy backend ở máy rồi:
 
 ```bash
-cp .env.example .env
-npm install
-npm run dev
+python3 scripts/generate-handoff-types.py --check   # xem lệch gì
+python3 scripts/generate-handoff-types.py           # cập nhật type và bản chụp
+npm run typecheck && npm test
 ```
 
-Authentication is configured via Lark SSO and OIDC (Authorization Code + PKCE).
-In local development, the login page (`/login`) provides buttons for Lark SSO
-and standard OIDC authentication against the Identity Server.
-Protected endpoints and OAuth metadata are configured in `public/runtime-config.json`
-and `.env`.
+Thêm `--source <URL hoặc file>` để so với backend khác.
 
-### API address (`VITE_API_BASE_URL`)
+Ba lớp chặn lệch:
 
-`VITE_API_BASE_URL` in `.env` is the only place the backend address is set
-(read by `src/config/apiBaseUrl.ts`). Use the backend origin; a trailing `/api`
-is accepted.
+1. CI so type với bản chụp.
+2. `apiPaths.test.ts` báo lỗi khi code gọi đường dẫn không có trong bản chụp.
+3. Workflow `api-contract.yml` so bản chụp với backend trên Render mỗi ngày.
 
-- `npm run dev`: the Vite dev server proxies `/api/**` to this address, so the
-  browser stays same-origin and CORS does not apply.
-- `npm run build` / deploy: the value is baked into the bundle and the browser
-  calls the backend directly, so the backend `CORS_ALLOWED_ORIGINS` must list
-  the frontend domain.
+Quy ước: access token chỉ giữ trong bộ nhớ và gửi dạng Bearer. Tenant do token quyết định; trình duyệt không gửi header chọn tenant.
 
-```bash
-# .env
-VITE_API_BASE_URL=https://logictics-api.onrender.com   # Render
-# VITE_API_BASE_URL=http://localhost:8080              # Docker Compose (default)
-# VITE_API_BASE_URL=http://localhost:18080             # IntelliJ profile "local"
-```
+### Chức năng đang khóa
 
-Quality checks:
+Khóa bằng hằng số trong code. Chỉ mở sau khi đã thử với backend thật.
 
-```bash
-npm run lint
-npm test
-npm run build
-```
+| Chức năng | Hằng số | Lý do |
+|---|---|---|
+| Sửa đơn, chuyến, xe | `CORE_VERSIONED_WRITES_RUNTIME_VERIFIED` | Chưa thử xung đột phiên bản với backend thật |
+| Tạo và sửa thanh toán | `PAYMENT_COMMANDS_RUNTIME_VERIFIED` | Chưa thử với backend thật |
+| Phát hành hóa đơn từ bảng giá | `BILLING_COMMANDS_RUNTIME_VERIFIED` | Chưa thử với backend thật |
+| Tải chứng từ lên | `DOCUMENT_UPLOAD_CONTRACT_CONFIRMED` | Backend chưa có API |
+| Xem và tải chứng từ về | Nút tải bị khóa | Backend chưa có API trả nội dung tệp |
 
-## Backend contract
+## CI và deploy
 
-Production authentication uses Authorization Code + PKCE. Access tokens stay
-in memory and the Spring API is called with a Bearer token; the browser never
-overrides the tenant with a custom header. Runtime endpoints and OAuth metadata
-come from `public/runtime-config.json`, which must not contain secrets.
+- `.github/workflows/main.yml` chạy khi có pull request hoặc push vào `main`: lint, so type với bản chụp, test, build và Playwright.
+- `render.yaml` cấu hình Render tự build và deploy nhánh `main` thành trang tĩnh. `VITE_MAPBOX_ACCESS_TOKEN` nhập trong trang quản trị Render.
+- Deploy backend trước nếu frontend cần API mới.
 
-The production Refine composition lives in `src/App.tsx` (with routing declared
-in `src/router/AppRouter.tsx`). API resource contracts, filter/sort allowlists
-and update methods live in `src/resources/apiResources.ts`; transport and envelope
-adaptation live in `src/providers/data-provider/`.
+## Tài liệu khác
+
+- `docs/restructure/PROGRESS.md`: quyết định và tiến độ sắp xếp lại code.
+- `docs/UI_UX_IMPLEMENTATION_PROGRESS.md`: tiến độ giao diện.
