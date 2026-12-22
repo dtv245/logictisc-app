@@ -20,9 +20,9 @@ import { DispatchSelectedLoadCard } from "@/components/tms-flow/DispatchSelected
 import { MapShell } from "@/components/map/MapShell";
 import { MapTerminals } from "@/components/map/TerminalLayer";
 import { ApproveSelectedSuggestionsModal } from "@/components/tms-flow/ApproveSelectedSuggestionsModal";
-import { FlowPanel } from "@/components/tms-flow/FlowPanel";
+import { FlowPanel } from "@/components/ui/FlowPanel";
 import { LoadCreateModal } from "@/components/loads/LoadCreateModal";
-import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
+import { TmsContextBar } from "@/components/layout/TmsContextBar";
 import { TmsTimeline } from "@/components/tms-flow/TmsTimeline";
 import { DispatchMapFallback } from "@/components/tms-flow/DispatchMapFallback";
 import { DispatchAssistantPanel } from "@/components/tms-flow/DispatchAssistantPanel";

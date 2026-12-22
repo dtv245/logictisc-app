@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import type {
   ApproveAdjustmentRequest,
   AttendanceAdjustmentView,

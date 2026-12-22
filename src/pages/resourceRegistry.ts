@@ -7,7 +7,7 @@ import type { IResourceItem } from "@refinedev/core";
 import type { TFunction } from "i18next";
 
 import { isLegacyDraftInvoice } from "@/utils/invoices/invoiceMutability";
-import { getResourceCapabilities } from "@/components/resources/resourceCapabilities";
+import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { extendResourceMutationContract } from "@/components/resources/resourceMutation";
 import { resourceMutationContracts } from "@/types/handoff.generated";
 import type { ApiResourceDefinition } from "@/types/dataProvider.types";

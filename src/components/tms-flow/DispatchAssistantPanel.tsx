@@ -3,7 +3,7 @@ import { Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { DispatchSuggestionEmpty } from "@/components/tms-flow/DispatchSuggestionEmpty";
-import { FlowPanel } from "@/components/tms-flow/FlowPanel";
+import { FlowPanel } from "@/components/ui/FlowPanel";
 import { SuggestionAssessmentTags } from "@/components/tms-flow/SuggestionAssessmentTags";
 import type { TmsApproval, TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
 import { summarizeSuggestionReasoning } from "@/utils/tms-flow/suggestionAssessment";

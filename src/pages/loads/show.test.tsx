@@ -51,7 +51,7 @@ vi.mock("@/components/loads/LoadTimelinePanel", () => ({ LoadTimelinePanel: ({ l
 vi.mock("@/components/loads/LoadFinancialPanel", () => ({ LoadFinancialPanel: ({ loadId }: { loadId: string }) => <div data-testid="mock-financial-panel">{loadId}</div> }));
 vi.mock("@/components/loads/LoadDocumentsPanel", () => ({ LoadDocumentsPanel: ({ loadId }: { loadId: string }) => <div data-testid="mock-documents-panel">{loadId}</div> }));
 vi.mock("@/components/loads/LoadCustomerCard", () => ({ LoadCustomerCard: () => <div data-testid="mock-customer-card" /> }));
-vi.mock("@/components/tms-flow/TmsFlowMap", () => ({
+vi.mock("@/components/map/TmsFlowMap", () => ({
   TmsFlowMap: ({ selectedLoad }: { selectedLoad: { assignedTruckId?: string } }) => <div data-testid="mock-map">{selectedLoad.assignedTruckId ?? "no-truck"}</div>,
 }));
 vi.mock("@/hooks/tms-flow/useShipmentRoute", () => ({

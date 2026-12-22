@@ -14,7 +14,7 @@ import {
 import { Button, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { routes } from "@/constants/routes";
 import type { Trip } from "@/types/trips/trip.types";

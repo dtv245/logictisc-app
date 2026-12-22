@@ -3,7 +3,7 @@ import { CanAccess, useCan } from "@refinedev/core";
 import { Spin, Tabs } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ForbiddenState } from "@/components/ErrorStates";
+import { ForbiddenState } from "@/components/ui/ErrorStates";
 import { AccessorialChargesTable } from "@/components/accessorials/AccessorialChargesTable";
 import { ShipmentCostTable } from "@/components/shipment-costs/ShipmentCostTable";
 import { LoadFinancialSummary } from "@/components/loads/LoadFinancialSummary";

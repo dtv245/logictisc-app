@@ -7,7 +7,7 @@ import { TripList } from "@/pages/trips/list";
 
 const received = vi.hoisted(() => ({ props: [] as Array<{ resource: string; initialFilters?: CrudFilter[] }> }));
 
-vi.mock("@/components/ResourceListPage", () => ({
+vi.mock("@/components/crud/ResourceListPage", () => ({
   ResourceListPage: (props: { resource: string; initialFilters?: CrudFilter[] }) => {
     received.props.push(props);
     return <div data-testid="resource-list-page">{props.resource}</div>;

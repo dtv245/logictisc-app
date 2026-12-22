@@ -1,6 +1,6 @@
 /** Hiển thị danh sách hóa đơn bằng Refine useTable kèm Popup tạo mới riêng theo hợp đồng Swagger. */
 import { CreateButton } from "@refinedev/antd";
-import { ResourceListPage } from "@/components/ResourceListPage";
+import { ResourceListPage } from "@/components/crud/ResourceListPage";
 import { InvoiceCreateModal } from "@/components/invoices/InvoiceCreateModal";
 import type { Invoice } from "@/types/invoices/invoice.types";
 import { invoiceColumns } from "@/components/invoices/columns";

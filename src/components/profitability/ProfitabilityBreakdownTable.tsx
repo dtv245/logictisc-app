@@ -2,8 +2,8 @@
 import { Table, Tooltip } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useTranslation } from "react-i18next";
-import { EmptyState } from "@/components/EmptyState";
-import { StatusTag } from "@/components/StatusTag";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { StatusTag } from "@/components/ui/StatusTag";
 import type { ClassifiedCostDto } from "@/types/profitability/profitability.dto";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
 

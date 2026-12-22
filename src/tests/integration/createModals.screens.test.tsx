@@ -5,8 +5,8 @@
  * 3. DriverDirectoryPage tích hợp DriverCreateModal và tự động reload danh bạ khi tạo tài xế mới.
  */
 
-import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
-import { ResourceListPage } from "@/components/ResourceListPage";
+import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
+import { ResourceListPage } from "@/components/crud/ResourceListPage";
 import { initializeAppI18n } from "@/locales";
 import { DriverDirectoryPage } from "@/pages/drivers/DriverDirectoryPage";
 import { DispatchPage } from "@/pages/tms-flow/DispatchPage";
@@ -55,7 +55,7 @@ vi.mock("@/hooks/tms-flow/useTmsQueries", () => ({
   useTmsLoad: () => ({ data: undefined, isInitialLoading: false }),
 }));
 
-vi.mock("@/components/tms-flow/TmsFlowMap", () => ({
+vi.mock("@/components/map/TmsFlowMap", () => ({
   TmsFlowMap: () => <div data-testid="mock-tms-map" />,
 }));
 

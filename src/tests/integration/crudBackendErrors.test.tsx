@@ -18,10 +18,10 @@
  * test riêng ở `src/utils/forms/backendFieldErrors.test.ts`; ở đây chỉ kiểm việc nối dây.
  */
 
-import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
-import { ResourceCreatePage } from "@/components/ResourceCreatePage";
-import { ResourceEditModal } from "@/components/ResourceEditModal";
-import { ResourceEditPage } from "@/components/ResourceEditPage";
+import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
+import { ResourceCreatePage } from "@/components/crud/ResourceCreatePage";
+import { ResourceEditModal } from "@/components/crud/ResourceEditModal";
+import { ResourceEditPage } from "@/components/crud/ResourceEditPage";
 import { initializeAppI18n } from "@/locales";
 import { act, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";

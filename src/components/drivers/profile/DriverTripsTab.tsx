@@ -15,7 +15,7 @@ import type { ColumnsType } from "antd/es/table";
 import { Link, useNavigate } from "react-router-dom";
 
 import { findTruckForDriver } from "@/api/tms-flow/tmsFlow.api";
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { routes } from "@/constants/routes";
 import { formatDateTime } from "@/utils/formatters/dateTime";

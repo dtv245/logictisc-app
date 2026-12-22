@@ -1,4 +1,4 @@
-import { ResourceEditPage } from "@/components/ResourceEditPage";
+import { ResourceEditPage } from "@/components/crud/ResourceEditPage";
 
 const DriverEdit = () => <ResourceEditPage resource="drivers" />;
 

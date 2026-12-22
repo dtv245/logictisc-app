@@ -7,13 +7,13 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { ForbiddenState } from "@/components/ErrorStates";
-import { StatusTag } from "@/components/StatusTag";
+import { ForbiddenState } from "@/components/ui/ErrorStates";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { DocumentUploadModal } from "@/components/documents/DocumentUploadModal";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { BaseTable } from "@/components/table/BaseTable";
+import { BaseTable } from "@/components/ui/BaseTable";
 import type { ApiHttpError } from "@/lib/httpError";
 import type { DocumentDto } from "@/types/documents/document.dto";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";

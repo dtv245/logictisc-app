@@ -1,8 +1,8 @@
 import { Button } from "antd";
 import { useState } from "react";
 
-import { AutoOpen } from "@/components/AutoOpen";
-import { EntityPicker } from "@/components/EntityPicker";
+import { AutoOpen } from "@/components/ui/AutoOpen";
+import { EntityPicker } from "@/components/forms/EntityPicker";
 import { TerminalCreateModal } from "@/components/terminals/TerminalCreateModal";
 import type { Terminal } from "@/types/terminals/terminal.types";
 import {

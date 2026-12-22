@@ -13,7 +13,7 @@ import dayjs from "dayjs";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { AddressFields } from "@/components/forms/AddressFields";
 import { FormSection } from "@/components/forms/FormSection";

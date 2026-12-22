@@ -13,8 +13,8 @@ import Decimal from "decimal.js";
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { EntityPicker } from "@/components/EntityPicker";
-import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
+import { EntityPicker } from "@/components/forms/EntityPicker";
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { FormSection } from "@/components/forms/FormSection";
 import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";

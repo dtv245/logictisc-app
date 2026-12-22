@@ -5,7 +5,7 @@ import { useCan, useCustomMutation } from "@refinedev/core";
 import { Alert, Button, Descriptions, Form, Input, InputNumber, Space, Spin, Table } from "antd";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ForbiddenState } from "@/components/ErrorStates";
+import { ForbiddenState } from "@/components/ui/ErrorStates";
 import { FormGrid } from "@/components/forms/FormGrid";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";

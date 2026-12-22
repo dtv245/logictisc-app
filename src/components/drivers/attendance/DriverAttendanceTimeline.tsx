@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, Empty, Popover, Space, Tag, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import type {
   AttendanceAdjustmentView,

@@ -12,7 +12,7 @@ const renderWithQuery = (ui: React.ReactElement) =>
   render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
 
 // Mock EntityPicker
-vi.mock("@/components/EntityPicker", () => ({
+vi.mock("@/components/forms/EntityPicker", () => ({
   EntityPicker: ({ placeholder }: { placeholder?: string }) => (
     <div data-testid="mock-entity-picker">{placeholder ?? "EntityPicker"}</div>
   ),

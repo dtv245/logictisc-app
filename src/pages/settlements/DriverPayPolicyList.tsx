@@ -22,9 +22,9 @@ import {
 } from "@ant-design/icons";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FilterBar } from "@/components/FilterBar";
-import { EmptyState } from "@/components/EmptyState";
-import { ForbiddenState, QueryErrorState } from "@/components/ErrorStates";
+import { FilterBar } from "@/components/crud/FilterBar";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
 
 import {
   useDriverPayPolicies,
