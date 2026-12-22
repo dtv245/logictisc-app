@@ -5,7 +5,7 @@ import type { ColumnsType } from "antd/es/table";
 import type { TFunction } from "i18next";
 import { Link } from "react-router-dom";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import type { StatusTone } from "@/types/status.types";
 import { statusTone } from "@/utils/statusTone";
 import { routes } from "@/constants/routes";

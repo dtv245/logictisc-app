@@ -1,7 +1,7 @@
 /** Định nghĩa columns cho Container resource với chuẩn UX/a11y và Design Tokens. */
 import { Link } from "react-router-dom";
 import { routes } from "@/constants/routes";
-import { createCrudColumns } from "@/components/crudColumns";
+import { createCrudColumns } from "@/components/crud/crudColumns";
 import type { StatusTone } from "@/types/status.types";
 import type { Container } from "@/types/containers/container.types";
 

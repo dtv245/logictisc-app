@@ -8,7 +8,7 @@ import { Card, Col, Descriptions, Row, Space, Tag, Typography } from "antd";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
-import { TmsFlowMap } from "@/components/tms-flow/TmsFlowMap";
+import { TmsFlowMap } from "@/components/map/TmsFlowMap";
 import { useShipmentRoute } from "@/hooks/tms-flow/useShipmentRoute";
 import type { Load } from "@/types/loads/load.types";
 import type { LoadEtaView } from "@/types/loads/loadTracking.types";

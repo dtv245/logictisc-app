@@ -10,7 +10,7 @@ import type { ColumnsType } from "antd/es/table";
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { TripStopActions } from "@/components/trips/TripStopActions";
+import { TripStopActions } from "@/components/trips/show/TripStopActions";
 import type { TripStopAction } from "@/hooks/trips/useTripStopActions";
 import type { TripEtaView } from "@/types/trips/tripPlanning.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";

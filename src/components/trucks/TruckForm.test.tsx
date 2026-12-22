@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Form } from "antd";
 import { TruckForm } from "@/components/trucks/TruckForm";
 
-vi.mock("@/components/EntityPicker", () => ({
+vi.mock("@/components/forms/EntityPicker", () => ({
   EntityPicker: ({ placeholder }: { placeholder?: string }) => (
     <div data-testid="mock-entity-picker">{placeholder ?? "EntityPicker"}</div>
   ),

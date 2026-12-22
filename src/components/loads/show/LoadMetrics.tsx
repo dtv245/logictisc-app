@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useTripCandidatesForLoad } from "@/hooks/tms-flow/useTripsForLoad";
 import type { Load } from "@/types/loads/load.types";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
-import { cubicFeetToCubicMeters, lbsToKg, milesToKm } from "@/utils/loadUnits";
+import { cubicFeetToCubicMeters, lbsToKg, milesToKm } from "@/utils/loads/loadUnits";
 
 const DASH = "—";
 const num = (value: number, digits: number, locale: string) =>

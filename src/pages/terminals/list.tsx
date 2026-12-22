@@ -1,6 +1,6 @@
 import { CreateButton } from "@refinedev/antd";
 
-import { ResourceListToolbar } from "@/components/ResourceListToolbar";
+import { ResourceListToolbar } from "@/components/crud/ResourceListToolbar";
 import { TerminalCardGrid } from "@/components/terminals/TerminalCardGrid";
 import { TerminalCreateModal } from "@/components/terminals/TerminalCreateModal";
 import { useTerminalList } from "@/hooks/terminals/useTerminalList";

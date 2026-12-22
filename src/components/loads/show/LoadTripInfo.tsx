@@ -5,14 +5,14 @@ import { Alert, Button, Card, Descriptions, Space } from "antd";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { routes } from "@/constants/routes";
 import type { Trip } from "@/types/trips/trip.types";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
 import { formatDistance } from "@/utils/distance";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { statusTone } from "@/utils/statusTone";
-import { lbsToKg } from "@/utils/loadUnits";
+import { lbsToKg } from "@/utils/loads/loadUnits";
 import { formatNumberVN, getVehicleTypeLabel } from "@/utils/vehicle";
 
 export interface LoadTripInfoProps {

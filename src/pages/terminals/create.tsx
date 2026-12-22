@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
-import { buildResourceMutation } from "@/components/resources/resourceMutation";
+import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { TerminalForm } from "@/components/terminals/TerminalForm";
 
 export const TerminalCreate = () => {

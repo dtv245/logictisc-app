@@ -15,12 +15,12 @@ import type { ColumnsType } from "antd/es/table";
 import { Link, useNavigate } from "react-router-dom";
 
 import { findTruckForDriver } from "@/api/tms-flow/tmsFlow.api";
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { routes } from "@/constants/routes";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import styles from "@/pages/drivers/DriverDetailPage.module.css";
+import styles from "@/components/drivers/profile/DriverDetailPage.module.css";
 import type { ApiError } from "@/types/api.types";
 import type { Trip } from "@/types/trips/trip.types";
 import type { TruckResponse } from "@/types/trucks/truck.dto";

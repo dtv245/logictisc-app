@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import type { StatusStyleConfig, StatusTone } from "@/types/status.types";
 import { statusTone } from "@/utils/statusTone";
 

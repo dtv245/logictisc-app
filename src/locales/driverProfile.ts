@@ -95,7 +95,6 @@ export const driverProfileEn = {
   payroll: {
     title: "Driver HR profile", idLabel: "Driver ID: {{id}}", restrictedFields: "Only HR, insurance, dependent and bank account records are available here.",
   },
-  mine: { title: "My driver profile" },
   sensitiveNotice: "Full values are visible only to administrators and are cleared when this panel closes.",
 } as const;
 
@@ -196,7 +195,6 @@ export const driverProfileVi = {
   payroll: {
     title: "Hồ sơ nhân sự tài xế", idLabel: "Mã tài xế: {{id}}", restrictedFields: "Màn hình này chỉ có hồ sơ nhân sự, bảo hiểm, người phụ thuộc và tài khoản ngân hàng.",
   },
-  mine: { title: "Hồ sơ tài xế của tôi" },
   sensitiveNotice: "Chỉ quản trị viên được xem giá trị đầy đủ. Dữ liệu được xóa khi đóng bảng này.",
 } as const;
 
@@ -280,6 +278,5 @@ export const driverProfileJa = {
   },
   validation: { required: "{{field}}は必須です。", invalid: "{{field}}を正しく入力してください。", pastOrPresent: "{{field}}は本日以前の日付にしてください。" },
   payroll: { title: "ドライバー人事プロフィール", idLabel: "ドライバー ID: {{id}}", restrictedFields: "人事、保険、扶養家族、銀行口座の記録を表示します。" },
-  mine: { title: "自分のドライバー情報" },
   sensitiveNotice: "全情報を表示できるのは管理者のみです。このパネルを閉じると値は消去されます。",
 } as const;

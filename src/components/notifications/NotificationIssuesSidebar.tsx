@@ -4,7 +4,7 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { routes } from "@/constants/routes";
 import { buildTmsUrl } from "@/utils/tms-flow/navigation";
 import type { TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";

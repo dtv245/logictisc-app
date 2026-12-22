@@ -2,8 +2,8 @@ import type { BaseRecord } from "@refinedev/core";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
-import { buildResourceMutation } from "@/components/resources/resourceMutation";
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
+import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { CustomerForm } from "@/components/customers/CustomerForm";
 import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
 import type { CreateCustomerRequest, CustomerView } from "@/types/handoff.generated";

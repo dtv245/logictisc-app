@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import { Tooltip } from "antd";
 import { routes } from "@/constants/routes";
-import { createCrudColumns } from "@/components/crudColumns";
+import { createCrudColumns } from "@/components/crud/crudColumns";
 import { formatMoney } from "@/utils/formatters/money";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import type { StatusTone } from "@/types/status.types";

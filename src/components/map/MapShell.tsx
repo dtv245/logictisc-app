@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { releaseMapboxContext } from "@/utils/mapboxContext";
+import { releaseMapboxContext } from "@/lib/mapbox/mapboxContext";
 import { validateMapboxPublicToken } from "@/utils/tms-flow/mapbox";
 
 import { MapContext, MapInsetsContext, NO_MAP_INSETS, type MapInsets } from "@/components/map/MapContext";

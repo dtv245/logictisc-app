@@ -28,11 +28,9 @@ export interface SettlementLineView {
   rate: number | string;
   amount: number | string;
   currency: string;
-  sourceType?: string | null;
   sourceId?: string | null;
   loadId?: string | null;
   tripId?: string | null;
-  businessDate?: string | null;
 }
 
 export interface DriverSettlementView {

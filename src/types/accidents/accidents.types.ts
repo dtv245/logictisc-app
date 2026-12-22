@@ -3,9 +3,6 @@
  */
 
 import type { AuditableEntity, GeoLocation } from "@/types/common.types";
-import type { Employee } from "@/types/employees/employee.types";
-import type { Trip } from "@/types/trips/trip.types";
-import type { Truck } from "@/types/trucks/truck.types";
 
 // Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
 export type AccidentReportStatus =
@@ -94,12 +91,3 @@ export interface AccidentWitness {
   statement?: string | null;
 }
 
-/** Báo cáo tai nạn kèm các quan hệ thường dùng khi điều tra. */
-export interface AccidentReportWithRelations extends AccidentReport {
-  driver?: Employee;
-  truck?: Truck;
-  trip?: Trip | null;
-  reviewedBy?: Employee | null;
-  thirdParties?: AccidentThirdParty[];
-  witnesses?: AccidentWitness[];
-}

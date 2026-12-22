@@ -6,7 +6,6 @@ import type {
   AuditableEntity,
   DatabaseInterval,
 } from "@/types/common.types";
-import type { Document } from "@/types/documents/document.types";
 import type { Invoice } from "@/types/invoices/invoice.types";
 
 // Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
@@ -47,41 +46,6 @@ export interface Employee {
   status: string;
 }
 
-/** Giấy phép lái xe và thời hạn chứng nhận của nhân viên. */
-export interface DriverLicense extends AuditableEntity {
-  id: string;
-  employeeId: string;
-  licenseNumber: string;
-  licenseClass: DriverLicenseClass;
-  /** Danh sách endorsement theo định dạng chuỗi do backend cung cấp. */
-  endorsements: string;
-  issuingCountry: string;
-  issuingRegion?: string | null;
-  issuedDate: string;
-  expiresAt: string;
-  medicalCertExpiresAt?: string | null;
-  status: DriverLicenseStatus;
-  documentId?: string | null;
-  lastReminderSentAt?: string | null;
-  lastReminderThresholdDays?: number | null;
-}
-
-/** Vai trò phân quyền trong phạm vi tenant. */
-export interface TenantRole {
-  id: string;
-  name: string;
-  displayName?: string | null;
-  normalizedName: string;
-}
-
-/** Claim quyền được gán cho một vai trò tenant. */
-export interface TenantRoleClaim {
-  id: string;
-  claimType: string;
-  claimValue: string;
-  roleId: string;
-}
-
 /** Khoảng thời gian làm việc dùng cho tính lương. */
 export interface TimeEntry extends AuditableEntity {
   id: string;
@@ -93,17 +57,6 @@ export interface TimeEntry extends AuditableEntity {
   type: TimeEntryType;
   payrollInvoiceId?: string | null;
   notes?: string | null;
-}
-
-/** Nhân viên kèm vai trò và giấy phép thường được tải cùng. */
-export interface EmployeeWithRelations extends Employee {
-  role?: TenantRole | null;
-  driverLicenses?: DriverLicense[];
-}
-
-/** Giấy phép lái xe kèm tài liệu chứng minh. */
-export interface DriverLicenseWithRelations extends DriverLicense {
-  document?: Document | null;
 }
 
 /** Bản ghi chấm công kèm nhân viên và hóa đơn lương. */

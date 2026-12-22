@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import { Space, Tag, Tooltip } from "antd";
 import { routes } from "@/constants/routes";
-import { createCrudColumns } from "@/components/crudColumns";
+import { createCrudColumns } from "@/components/crud/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { formatMoney } from "@/utils/formatters/money";

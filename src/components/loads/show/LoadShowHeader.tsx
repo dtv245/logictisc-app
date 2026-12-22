@@ -17,7 +17,7 @@ import { App, Breadcrumb, Button, Col, Dropdown, Row, Space, Tag, Tooltip, Typog
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { loadShippingConfirmationPath, routes } from "@/constants/routes";
 import type { Load } from "@/types/loads/load.types";
 import type { TmsRiskLevel } from "@/types/tms-flow/tmsFlow.types";

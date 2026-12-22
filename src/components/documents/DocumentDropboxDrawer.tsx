@@ -13,20 +13,17 @@ import {
   CloudDownloadOutlined,
   DeleteOutlined,
   EnvironmentOutlined,
-  EyeOutlined,
   LinkOutlined,
-  SafetyCertificateOutlined,
   UserOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import type { Document } from "@/types/documents/document.types";
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { getFileVisual } from "@/components/documents/documentUtils";
 import { documentTypeLabelKey } from "@/utils/documents/documentType";
 import { formatFileSize } from "@/utils/documents/fileSize";
-import { downloadDocumentFile } from "@/lib/documents/documentDownload";
 
 const { Text, Title, Paragraph } = Typography;
 
@@ -36,8 +33,6 @@ export interface DocumentDropboxDrawerProps {
   onClose: () => void;
   onDelete: (doc: Document) => Promise<boolean>;
   deletePending?: boolean;
-  onViewDocument?: (doc: Document) => void;
-  onDownload?: (doc: Document) => void;
 }
 
 export const DocumentDropboxDrawer: React.FC<DocumentDropboxDrawerProps> = ({
@@ -46,8 +41,6 @@ export const DocumentDropboxDrawer: React.FC<DocumentDropboxDrawerProps> = ({
   onClose,
   onDelete,
   deletePending = false,
-  onViewDocument,
-  onDownload,
 }) => {
   const { t, i18n } = useTranslation();
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -55,14 +48,6 @@ export const DocumentDropboxDrawer: React.FC<DocumentDropboxDrawerProps> = ({
   if (!doc) return null;
 
   const visual = getFileVisual(doc.fileName, doc.contentType, doc.type);
-
-  const handleDownload = () => {
-    if (onDownload) {
-      onDownload(doc);
-    } else {
-      void downloadDocumentFile(doc);
-    }
-  };
 
   return (
     <Drawer
@@ -81,21 +66,9 @@ export const DocumentDropboxDrawer: React.FC<DocumentDropboxDrawerProps> = ({
       title={t("documents.dropbox.fileDetailsTitle")}
       extra={
         <Space wrap>
-          {onViewDocument && (
-            <Button
-              icon={<EyeOutlined />}
-              onClick={() => onViewDocument(doc)}
-              aria-label="Xem trực tiếp"
-            >
-              Xem trước
-            </Button>
-          )}
-          <Tooltip title={t("documents.dropbox.download", { defaultValue: "Tải xuống tài liệu" })}>
-            <Button
-              icon={<CloudDownloadOutlined />}
-              onClick={handleDownload}
-              aria-label={t("documents.dropbox.download")}
-            >
+          {/* Backend chưa có API trả nội dung tệp nên không xem trước hay tải xuống được. */}
+          <Tooltip title={t("documents.dropbox.downloadUnavailable")}>
+            <Button icon={<CloudDownloadOutlined />} disabled aria-label={t("documents.dropbox.download")}>
               {t("documents.dropbox.download")}
             </Button>
           </Tooltip>
@@ -164,79 +137,6 @@ export const DocumentDropboxDrawer: React.FC<DocumentDropboxDrawerProps> = ({
         </Space>
       </div>
 
-      {/* Hành động xem trực tiếp nổi bật */}
-      {onViewDocument && (
-        <Button
-          type="primary"
-          icon={<EyeOutlined />}
-          onClick={() => onViewDocument(doc)}
-          style={{
-            width: "100%",
-            height: 42,
-            borderRadius: 8,
-            background: "#0284c7",
-            borderColor: "#0284c7",
-            marginBottom: 20,
-            fontWeight: 600,
-            fontSize: 14,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 8,
-          }}
-          data-testid="drawer-view-document-btn"
-        >
-          Xem tài liệu trực tiếp trên web
-        </Button>
-      )}
-
-      {/* Khung xem trước thu nhỏ (Live Mini-Preview) */}
-      <div
-        style={{
-          border: "1px solid #e2e8f0",
-          borderRadius: 10,
-          background: "#ffffff",
-          padding: 16,
-          marginBottom: 20,
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.04)",
-        }}
-      >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-          <Text strong style={{ fontSize: 13, color: "#1e293b", display: "flex", alignItems: "center", gap: 6 }}>
-            <SafetyCertificateOutlined style={{ color: "#16a34a" }} /> Bản xem trước chứng từ
-          </Text>
-          <span style={{ fontSize: 11, color: "#16a34a", fontWeight: 600 }}>● ĐÃ XÁC THỰC</span>
-        </div>
-        <div
-          style={{
-            background: "#f8fafc",
-            border: "1px dashed #cbd5e1",
-            borderRadius: 6,
-            padding: 12,
-            fontSize: 12,
-            lineHeight: 1.6,
-          }}
-        >
-          <div><strong>Tiêu đề:</strong> {doc.fileName}</div>
-          <div><strong>Loại:</strong> {(doc.type || "Chung").toUpperCase()}</div>
-          {doc.recipientName && <div><strong>Người nhận ký:</strong> {doc.recipientName}</div>}
-          {doc.capturedAt && <div><strong>Thời gian:</strong> {formatDateTime(doc.capturedAt, { locale: i18n.language })}</div>}
-          {doc.captureLatitude && doc.captureLongitude && (
-            <div><strong>Tọa độ:</strong> {doc.captureLatitude.toFixed(4)}, {doc.captureLongitude.toFixed(4)}</div>
-          )}
-          <div style={{ marginTop: 8, textAlign: "right" }}>
-            <Button
-              size="small"
-              type="link"
-              onClick={() => onViewDocument ? onViewDocument(doc) : undefined}
-              style={{ padding: 0, fontWeight: 600 }}
-            >
-              Mở toàn màn hình →
-            </Button>
-          </div>
-        </div>
-      </div>
-
       {/* Thông tin kỹ thuật file */}
       <Title level={5} style={{ marginBottom: 12, fontSize: 14, fontWeight: 600 }}>
         {t("documents.dropbox.fileInfo")}
@@ -272,8 +172,8 @@ export const DocumentDropboxDrawer: React.FC<DocumentDropboxDrawerProps> = ({
             </Text>
           </Descriptions.Item>
         )}
-        <Descriptions.Item label={t("documents.dropbox.createdAt")}>
-          {formatDateTime(doc.capturedAt ?? doc.createdAt, { locale: i18n.language })}
+        <Descriptions.Item label={t("documents.dropbox.capturedAt")}>
+          {formatDateTime(doc.capturedAt, { locale: i18n.language })}
         </Descriptions.Item>
         {doc.uploadedByName && (
           <Descriptions.Item label={t("documents.dropbox.uploadedBy")}>
@@ -320,16 +220,6 @@ export const DocumentDropboxDrawer: React.FC<DocumentDropboxDrawerProps> = ({
             "—"
           )}
         </Descriptions.Item>
-        {doc.dvirReportId && (
-          <Descriptions.Item label="Báo cáo DVIR">
-            <Text copyable>{doc.dvirReportId}</Text>
-          </Descriptions.Item>
-        )}
-        {doc.accidentReportId && (
-          <Descriptions.Item label="Báo cáo sự cố">
-            <Text copyable>{doc.accidentReportId}</Text>
-          </Descriptions.Item>
-        )}
       </Descriptions>
 
       {/* Địa điểm & Vị trí ghi nhận */}

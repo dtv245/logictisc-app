@@ -9,13 +9,13 @@ import type { ColumnsType } from "antd/es/table";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { LoadItemsFields } from "@/components/loads/show/LoadItemsFields";
+import { LoadItemsFields } from "@/components/loads/LoadItemsFields";
 import { useLoadItems } from "@/hooks/loads/useLoadItems";
 import type { Load } from "@/types/loads/load.types";
 import type { LoadItemFormRow, LoadItemView } from "@/types/loads/loadItems.types";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { toLoadItemFormRows, toLoadItemRequests } from "@/utils/loads/loadItemsPayload";
-import { cubicFeetToCubicMeters, lbsToKg } from "@/utils/loadUnits";
+import { cubicFeetToCubicMeters, lbsToKg } from "@/utils/loads/loadUnits";
 import { formatNumberVN } from "@/utils/vehicle";
 
 const IMMUTABLE_STATUSES = new Set(["DELIVERED", "CANCELLED", "COMPLETED"]);

@@ -6,10 +6,7 @@
 import { useOne } from "@refinedev/core";
 import { Alert, Descriptions, Skeleton } from "antd";
 
-import type { CustomerContactFields } from "@/types/customers/customer.dto";
-import type { CustomerView as GeneratedCustomerView } from "@/types/handoff.generated";
-
-type CustomerView = GeneratedCustomerView & CustomerContactFields;
+import type { CustomerView } from "@/types/handoff.generated";
 
 const joinAddress = (customer: CustomerView) =>
   [customer.addressLine1, customer.addressLine2, customer.addressCity, customer.addressState, customer.addressCountry]

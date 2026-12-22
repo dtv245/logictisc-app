@@ -2,7 +2,7 @@ import { Button, Tooltip } from "antd";
 import { ExternalLink, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { FlowPanel } from "@/components/tms-flow/FlowPanel";
+import { FlowPanel } from "@/components/ui/FlowPanel";
 import { SuggestionAssessmentTags } from "@/components/tms-flow/SuggestionAssessmentTags";
 import { SuggestionTechnicalDetails } from "@/components/tms-flow/SuggestionTechnicalDetails";
 import type { TmsApproval } from "@/types/tms-flow/tmsFlow.types";

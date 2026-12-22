@@ -16,7 +16,7 @@ const document: Document = {
   type: "bill_of_lading",
   status: "active",
   uploadedById: "user-1",
-  createdAt: "2026-10-19T10:00:00Z",
+  capturedAt: "2026-10-19T10:00:00Z",
 };
 
 describe("DocumentDropboxDrawer delete confirmation", () => {
@@ -41,22 +41,14 @@ describe("DocumentDropboxDrawer delete confirmation", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("invokes the download action for the selected document", async () => {
-    const onDownload = vi.fn();
+  it("keeps download disabled and shows no made-up proof of authenticity", async () => {
     await renderFinance(
-      <DocumentDropboxDrawer
-        open
-        document={document}
-        onClose={vi.fn()}
-        onDelete={vi.fn(async () => true)}
-        onDownload={onDownload}
-      />,
+      <DocumentDropboxDrawer open document={document} onClose={vi.fn()} onDelete={vi.fn(async () => true)} />,
       vi.fn(),
     );
 
-    const download = screen.getByRole("button", { name: "Download" });
-    fireEvent.click(download);
-    expect(onDownload).toHaveBeenCalledWith(document);
+    expect(screen.getByRole("button", { name: "Download" })).toBeDisabled();
+    expect(screen.queryByText(/ĐÃ XÁC THỰC/i)).not.toBeInTheDocument();
   });
 
   it("closes the inspector only after deletion succeeds", async () => {

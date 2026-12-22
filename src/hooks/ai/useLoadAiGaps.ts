@@ -8,7 +8,7 @@ import {
   dismissAiGap,
   fetchLoadAiGaps,
 } from "@/api/ai/ai.api";
-import type { AiGap, AiGapAnswerPayload, AiGapSummary } from "@/api/ai/ai.types";
+import type { AiGap, AiGapAnswerPayload, AiGapSummary } from "@/types/ai/ai.types";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 
 export interface UseLoadAiGapsOptions {

@@ -5,7 +5,7 @@ import { Tag, Tooltip } from "antd";
 import { ClockCircleOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { routes } from "@/constants/routes";
-import { createCrudColumns } from "@/components/crudColumns";
+import { createCrudColumns } from "@/components/crud/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
 import { formatMoney } from "@/utils/formatters/money";
 import { formatDateOnly, getBrowserTimeZone } from "@/utils/formatters/dateTime";
@@ -17,14 +17,7 @@ import type { Invoice } from "@/types/invoices/invoice.types";
  */
 export function isInvoiceFullyPaid(record: Invoice): boolean {
   const status = (record.status || "").trim().toLowerCase();
-  if (status === "paid" || status === "cancelled" || status === "voided") {
-    return true;
-  }
-  const balance = record.balance ?? record.openBalance;
-  if (balance !== undefined && balance !== null && Number(balance) <= 0) {
-    return true;
-  }
-  return false;
+  return status === "paid" || status === "cancelled" || status === "voided";
 }
 
 /**
@@ -224,17 +217,6 @@ export const invoiceColumns = createCrudColumns<Invoice>(
           currency={record.totalCurrency}
         />
       ),
-    },
-    {
-      dataIndex: "balance",
-      titleKey: "columns.invoices.balance",
-      align: "right",
-      width: 150,
-      minWidth: 130,
-      render: (value: unknown, record: Invoice) => {
-        const bal = (value as number | null | undefined) ?? record.openBalance;
-        return <MoneyCell amount={bal} currency={record.totalCurrency} />;
-      },
     },
     {
       dataIndex: "dueDate",

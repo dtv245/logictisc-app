@@ -10,7 +10,7 @@ import { App as AntdApp, ConfigProvider } from "antd";
 import viVN from "antd/locale/vi_VN";
 
 import { initializeAppI18n } from "../../src/locales";
-import { AppLayout } from "../../src/components/AppLayout";
+import { AppLayout } from "../../src/components/layout/AppLayout";
 import { TripList } from "../../src/pages/trips/list";
 import "../../src/styles/global.scss";
 import "../../src/styles/app.scss";

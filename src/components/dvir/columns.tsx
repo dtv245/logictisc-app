@@ -2,10 +2,10 @@
 import { Link } from "react-router-dom";
 import { StopOutlined } from "@ant-design/icons";
 import { routes } from "@/constants/routes";
-import { createCrudColumns } from "@/components/crudColumns";
+import { createCrudColumns } from "@/components/crud/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
 import { formatDateTime } from "@/utils/formatters/dateTime";
-import { defaultStatusStyles } from "@/components/StatusTag";
+import { defaultStatusStyles } from "@/components/ui/StatusTag";
 import type { StatusStyleConfig, StatusTone } from "@/types/status.types";
 import type { DvirReport } from "@/types/dvir/dvir.types";
 

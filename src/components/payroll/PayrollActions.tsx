@@ -1,7 +1,7 @@
 /** Confirmation and normalized errors for the current payroll action matrix. */
 import { Alert, Space } from "antd";
 import { useTranslation } from "react-i18next";
-import { ConfirmActionModal } from "@/components/ConfirmActionModal";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ApiHttpError } from "@/lib/httpError";
 import type { PayrollActionsResult } from "@/hooks/payroll/usePayrollActions";
 export function PayrollActionError({ error }: { error: Error | null }) {
