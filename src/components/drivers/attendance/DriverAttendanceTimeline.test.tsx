@@ -20,7 +20,6 @@ const timelineFixture = (): DriverAttendanceTimelineView => ({
     totalNetWorkMinutes: 510,
     totalRegularMinutes: 480,
     totalOvertimeMinutes: 30,
-    pendingAdjustments: 0,
   },
   shifts: [
     {
@@ -95,6 +94,41 @@ describe("DriverAttendanceTimeline", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Hủy ca" }));
     expect(onVoidShift).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the edit history of a shift readable, with no review action on an old pending request", async () => {
+    const timeline = timelineFixture();
+    timeline.shifts[0]!.adjustments = [{
+      id: "adjustment-1",
+      shiftId: "shift-1",
+      driverId: "driver-1",
+      driverName: "Nguyễn Văn A",
+      shiftWorkDate: "2026-12-16",
+      requestType: "EDIT_TIME",
+      status: "PENDING",
+      previousCheckInAt: "2026-12-16T01:00:00Z",
+      previousCheckOutAt: "2026-12-16T10:30:00Z",
+      previousBreakMinutes: 60,
+      requestedCheckInAt: "2026-12-16T01:30:00Z",
+      requestedCheckOutAt: "2026-12-16T10:30:00Z",
+      requestedBreakMinutes: 60,
+      reason: "Quên check-in",
+      requestedBy: "driver-1",
+      requestedAt: "2026-12-16T11:00:00Z",
+      reviewedBy: null,
+      reviewedAt: null,
+      reviewNote: null,
+      createdAt: null,
+    }];
+    render(<DriverAttendanceTimeline canManage timeline={timeline} onEditShift={vi.fn()} onVoidShift={vi.fn()} />);
+
+    fireEvent.click(screen.getAllByRole("button", { name: /Làm việc/ })[0]!);
+
+    expect(await screen.findByText("Lịch sử điều chỉnh")).toBeInTheDocument();
+    expect(screen.getByText("Quên check-in")).toBeInTheDocument();
+    expect(screen.getByText("Chờ duyệt")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /yêu cầu/i })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Sửa ca" })).toHaveLength(2);
   });
 
   it("renders an empty state when there are no shifts", () => {

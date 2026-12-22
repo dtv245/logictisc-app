@@ -85,12 +85,12 @@ describe("verified handoff requests on the frontend transport", () => {
     for (const sample of handoffExamples) expect(schemas.paths[sample.path]?.[sample.method.toLowerCase()]).toBeDefined();
   });
 
-  it("RAW Payroll/Payslip reads preserve arrays, nullable results and zero-based Spring Page", async () => {
+  it("RAW Payroll reads preserve arrays, nullable results and zero-based Spring Page", async () => {
     const page = { content: [], totalElements: 31, number: 1, size: 25 };
-    const { provider } = wire((config) => config.url?.includes("reconciliation") ? page : [{ id: "payslip", snapshotJson: "{}" }]);
+    const { provider } = wire((config) => config.url?.includes("reconciliation") ? page : [{ id: "payment" }]);
     const result = await provider.custom!({ url: "/api/payroll/reconciliation-cases", method: "get", meta: RAW_RESPONSE_META, query: { page: 1, size: 25 } });
     expect(result.data).toEqual(page);
-    expect((await provider.custom!({ url: "/api/driver/me/payslips", method: "get", meta: RAW_RESPONSE_META })).data).toHaveLength(1);
+    expect((await provider.custom!({ url: "/api/payroll/items/item/payments", method: "get", meta: RAW_RESPONSE_META })).data).toHaveLength(1);
     await expect(provider.custom!({ url: "/api/payroll/runs/run", method: "get" })).rejects.toMatchObject({ code: "INVALID_API_RESPONSE" });
   });
 

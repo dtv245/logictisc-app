@@ -3,7 +3,6 @@ import dayjs, { type Dayjs } from "dayjs";
 import type {
   AttendanceAdjustmentStatus,
   AttendanceRangePreset,
-  AttendanceShiftSource,
   AttendanceShiftStatus,
   AttendanceShiftView,
   AttendanceBreakView,
@@ -255,12 +254,6 @@ export const buildShiftTimelineSegments = (
   return segments.sort((a, b) => a.startMinute - b.startMinute || a.endMinute - b.endMinute);
 };
 
-export const isActiveShiftStatus = (status: AttendanceShiftStatus): boolean =>
-  status === "OPEN" || status === "ON_BREAK";
-
-export const isNonVoidedShift = (shift: AttendanceShiftView): boolean =>
-  shift.status !== "VOIDED";
-
 export const shiftStatusTone = (
   status: AttendanceShiftStatus,
 ): "success" | "processing" | "warning" | "error" | "neutral" => {
@@ -291,9 +284,6 @@ export const adjustmentStatusTone = (
   }
 };
 
-export const shiftSourceLabelKey = (source: AttendanceShiftSource): string =>
-  `driverAttendance.source.${source}`;
-
 export const toZonedDayjs = (iso: string | null | undefined, timeZone: string): Dayjs | undefined => {
   if (!iso) return undefined;
   const date = new Date(iso);
@@ -321,8 +311,3 @@ export const toAttendanceApiInstant = (value: Dayjs, timeZone: string): string =
   timeZone === ATTENDANCE_TIME_ZONE
     ? value.format("YYYY-MM-DDTHH:mm:ss[+07:00]")
     : value.format("YYYY-MM-DDTHH:mm:ssZ");
-
-export const formatAttendanceMinutes = (value: number | null | undefined): string => {
-  const total = Math.max(0, Math.round(Number(value) || 0));
-  return `${Math.floor(total / 60)}h ${pad(total % 60)}m`;
-};
