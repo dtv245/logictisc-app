@@ -5,9 +5,9 @@
  * (spec §7 bước 1f, lỗi #12): backend trả 400 kèm `errors[].field` thì người dùng chỉ
  * thấy một thông báo chung và không biết phải sửa ô nào.
  *
- * Có **bốn** form dùng chung `resourceFormDefinitions` và chúng không chia sẻ abstraction
- * nào ở tầng gọi — mỗi nơi tự truyền `onMutationError`. Nên test phải phủ cả bốn: sửa
- * một nơi rồi quên ba nơi còn lại là đúng kiểu hỏng mà file này tồn tại để chặn.
+ * Có **ba** form dùng chung `resourceFormDefinitions` và chúng không chia sẻ abstraction
+ * nào ở tầng gọi — mỗi nơi tự truyền `onMutationError`. Nên test phải phủ cả ba: sửa
+ * một nơi rồi quên hai nơi còn lại là đúng kiểu hỏng mà file này tồn tại để chặn.
  *
  * Test đi qua đường thật: render form, bắt lấy `onMutationError` mà component truyền cho
  * Refine, gọi nó bằng một `ApiError` giống lỗi Spring trả về, rồi khẳng định antd hiện
@@ -19,7 +19,6 @@
  */
 
 import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
-import { ResourceCreateModal } from "@/components/ResourceCreateModal";
 import { ResourceCreatePage } from "@/components/ResourceCreatePage";
 import { ResourceEditModal } from "@/components/ResourceEditModal";
 import { ResourceEditPage } from "@/components/ResourceEditPage";
@@ -125,11 +124,6 @@ const forms: ReadonlyArray<{
   render: () => Promise<void>;
 }> = [
   {
-    name: "ResourceCreateModal",
-    render: () =>
-      renderInApp(<ResourceCreateModal resource="loads" trigger={() => null} />),
-  },
-  {
     name: "ResourceEditModal",
     render: () =>
       renderInApp(
@@ -208,7 +202,7 @@ describe.each(forms)("$name — lỗi field từ backend", ({ render: renderForm
   });
 });
 
-describe.each(forms.slice(0, 2))("$name — error notification callback", ({ render: renderForm }) => {
+describe.each(forms.slice(0, 1))("$name — error notification callback", ({ render: renderForm }) => {
   it("preserves a known business code's specific backend message", async () => {
     await renderForm();
     const message = "Invoice 401: amount 1500 exceeds remaining balance 1000.";

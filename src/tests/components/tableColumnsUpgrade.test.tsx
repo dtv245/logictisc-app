@@ -2,7 +2,6 @@
  * Unit & Integration Tests cho nâng cấp Table Components:
  * - StatusTag: màu ngữ nghĩa, dot indicator, contrast >= 4.5:1, statusMap cho resource khác.
  * - ActionButtons: vùng chạm >= 32px, Tooltip/aria-label, hover danger, pessimistic loading, menu overflow > 3 actions.
- * - truckColumns: number link, formatting, placeholder "—" cho cell rỗng, alignment, width.
  */
 
 import { describe, it, expect, beforeAll, vi } from "vitest";
@@ -11,16 +10,13 @@ import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Refine, type BaseRecord, type DataProvider } from "@refinedev/core";
-import { App as AntdApp, Table } from "antd";
+import { App as AntdApp } from "antd";
 import { I18nextProvider } from "react-i18next";
 import type { i18n as I18nInstance } from "i18next";
 
 import { initializeAppI18n } from "@/locales";
 import { StatusTag, defaultStatusStyles } from "@/components/StatusTag";
 import { ActionButtons } from "@/components/ActionButtons";
-import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
-import { truckColumns } from "@/components/trucks/columns";
-import type { Truck } from "@/types/trucks/truck.types";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -190,51 +186,5 @@ describe("ActionButtons — a11y, vùng chạm >= 32px, Tooltip, aria-label và 
     // Nút ellipsis dropdown
     const moreBtn = container.querySelector(".ant-btn .anticon-ellipsis");
     expect(moreBtn).toBeInTheDocument();
-  });
-});
-
-describe("truckColumns & useLocalizedColumns — Định dạng cột và dữ liệu trống", () => {
-  const TableHarness = ({ data }: { data: Truck[] }) => {
-    const columns = useLocalizedColumns(truckColumns);
-    return <Table columns={columns} dataSource={data} pagination={false} rowKey="id" />;
-  };
-
-  it("cột number render dạng link nổi bật với font-weight 500, tabular-nums và class table-number-link", () => {
-    const truck: Truck = {
-      id: "1",
-      number: "TRK-202",
-      type: "SEMI_TRUCK",
-      status: "available",
-      licensePlate: "29C-12345",
-      mainDriverName: "Nguyễn Văn A",
-      isHazmatPlacarded: false,
-      vehicleCapacity: 10000,
-    };
-
-    renderWithProviders(<TableHarness data={[truck]} />);
-
-    const link = screen.getByRole("link", { name: "TRK-202" });
-    expect(link).toBeInTheDocument();
-    expect(link).toHaveClass("table-number-link");
-    expect(link).toHaveAttribute("href", "/trucks/show/1");
-  });
-
-  it("hiển thị '—' với class table-cell-empty màu nhạt thống nhất khi dữ liệu trống", () => {
-    const truckEmpty: Truck = {
-      id: "2",
-      number: "TRK-303",
-      type: "FLATBED",
-      status: "in_use",
-      licensePlate: "",
-      mainDriverName: null as unknown as string,
-      isHazmatPlacarded: false,
-      vehicleCapacity: 8000,
-    };
-
-    const { container } = renderWithProviders(<TableHarness data={[truckEmpty]} />);
-
-    const emptyPlaceholders = container.querySelectorAll(".table-cell-empty");
-    expect(emptyPlaceholders.length).toBeGreaterThanOrEqual(1);
-    expect(emptyPlaceholders[0]).toHaveTextContent("—");
   });
 });

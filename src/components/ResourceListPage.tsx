@@ -130,7 +130,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
     isLoading: showQueryResult?.isFetching ?? false,
   });
 
-  // Đợt 3: Loại bỏ fallback ResourceCreateModal dùng chung.
+  // Không có popup tạo mới mặc định.
   // Mỗi màn CRUD truyền popup tạo mới riêng qua `headerButtons`, tôn trọng `canCreate`.
   const defaultCreateButton = null;
 

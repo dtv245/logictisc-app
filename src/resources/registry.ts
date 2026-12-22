@@ -150,7 +150,6 @@ const createResourcePageRoutes = (
 
 export const appResources: IResourceItem[] = [
   loadsResource,
-  loadsResource,
   trucksResource,
   tripsResource,
   driversResource,

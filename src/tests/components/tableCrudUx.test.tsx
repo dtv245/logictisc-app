@@ -1,7 +1,6 @@
 /**
  * Kiểm tra các tiêu chí chuẩn hoá Table CRUD với Modal và Thông báo (KAN-86).
  *
- * AC01: Create mở modal và không rời khỏi màn hình.
  * AC02: Edit mở modal và form nhận đúng record được chọn.
  * AC03: View mở modal và chỉ fetch detail khi được mở.
  * AC04: Delete luôn có popup xác nhận trước khi gọi API, nêu rõ tên record và cảnh báo không thể hoàn tác.
@@ -14,7 +13,6 @@
 import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
 import { ActionButtons } from "@/components/ActionButtons";
 import { ResourceActionContext } from "@/components/ResourceActionContext";
-import { ResourceCreateModal } from "@/components/ResourceCreateModal";
 import { ResourceEditModal } from "@/components/ResourceEditModal";
 import { initializeAppI18n } from "@/locales";
 import { Refine, type BaseRecord, type DataProvider } from "@refinedev/core";
@@ -179,31 +177,7 @@ describe("Table CRUD UX — ActionButtons & Delete Popconfirm (AC04, AC05, AC07,
   });
 });
 
-describe("Table CRUD UX — Create & Edit Modals (AC01, AC02, AC05, AC06, AC07)", () => {
-  it("ResourceCreateModal mở modal khi kích hoạt trigger mà không chuyển trang (AC01)", async () => {
-    renderWithProviders(
-      <ResourceCreateModal
-        resource="loads"
-        trigger={(show) => (
-          <button type="button" onClick={show}>
-            Mở tạo mới
-          </button>
-        )}
-      />,
-    );
-
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByText("Mở tạo mới"));
-
-    await waitFor(() => {
-      expect(screen.getByRole("dialog")).toBeInTheDocument();
-      expect(screen.getByText("Thêm Chuyến hàng")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /Thêm mới/i })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /Hủy/i })).toBeInTheDocument();
-    });
-  });
-
+describe("Table CRUD UX — Edit Modal (AC02, AC05, AC06, AC07)", () => {
   it("ResourceEditModal hiển thị modal sửa khi visible = true (AC02)", async () => {
     const onClose = vi.fn();
 
