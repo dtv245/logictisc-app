@@ -50,8 +50,10 @@ test("static KPI cards are not tab stops", async ({ page }) => {
 test("dashboard focus-visible style is present for keyboard controls", async ({ page }) => {
   await page.goto("/e2e/fixtures/dashboard-panels.html");
   const search = page.getByRole("button", { name: "Search loads and drivers", exact: true });
+  const pill = page.locator("button.ops-dashboard-header__pill");
+  // Tab order follows the header: search, then the AI monitoring pill.
   await page.keyboard.press("Tab");
-  await expect(page.locator("button.ops-dashboard-header__pill")).toBeFocused();
+  await expect(search).toBeFocused();
   const focusRing = await page.locator(":focus-visible").evaluate((element) => {
     const style = getComputedStyle(element);
     return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
@@ -60,7 +62,7 @@ test("dashboard focus-visible style is present for keyboard controls", async ({ 
   expect(focusRing.outlineWidth).toBe("2px");
 
   await page.keyboard.press("Tab");
-  await expect(search).toBeFocused();
-  const searchOutline = await search.evaluate((element) => getComputedStyle(element).outlineStyle);
-  expect(searchOutline).toBe("solid");
+  await expect(pill).toBeFocused();
+  const pillOutline = await pill.evaluate((element) => getComputedStyle(element).outlineStyle);
+  expect(pillOutline).toBe("solid");
 });
