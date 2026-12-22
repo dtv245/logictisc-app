@@ -435,7 +435,6 @@ export function DriverAttendancePage() {
       <AttendanceAdjustmentModal
         adjustment={reviewTarget}
         loading={adjustments.mutating}
-        mode="review"
         open={Boolean(reviewTarget)}
         timezone={timezone}
         onApprove={async (body) => {

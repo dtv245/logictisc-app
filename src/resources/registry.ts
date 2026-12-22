@@ -112,7 +112,7 @@ interface CrudPageComponents {
 }
 
 export interface ResourcePageRoute {
-  action: "create" | "edit" | "list" | "show" | "DRIVER_PROFILE_SELF_VIEW" | "DRIVER_PAYROLL_PROFILE_VIEW" | "ATTENDANCE_VIEW";
+  action: "create" | "edit" | "list" | "show" | "DRIVER_PAYROLL_PROFILE_VIEW" | "ATTENDANCE_VIEW";
   component: ComponentType;
   path: string;
   resource: string;
@@ -186,7 +186,6 @@ export const appResourcePageRoutes: ResourcePageRoute[] = [
   { action: "list", component: DriverExpiringPage, path: driverProfileRoutes.expiring, resource: "drivers" },
   { action: "ATTENDANCE_VIEW", component: DriverAttendancePage, path: driverProfileRoutes.attendance, resource: "drivers" },
   { action: "DRIVER_PAYROLL_PROFILE_VIEW", component: DriverPayrollProfilePage, path: driverProfileRoutes.payrollProfile, resource: "drivers" },
-  // D-02: DriverSelfProfilePage (/profile/driver) tạm ẩn, chờ chốt luồng tài xế tự đăng nhập.
   ...createResourcePageRoutes(routes.resources.customers, {
     Create: CustomerCreate, Edit: CustomerEdit, List: CustomerList, Show: CustomerShow,
   }),

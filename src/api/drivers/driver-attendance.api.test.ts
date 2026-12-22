@@ -21,40 +21,6 @@ describe("driverAttendanceApi", () => {
     transport.put.mockResolvedValue({ data: {} });
   });
 
-  it("uses the self-service routes for check-in, breaks, check-out and timeline", async () => {
-    await driverAttendanceApi.getCurrent();
-    expect(transport.get).toHaveBeenCalledWith("/api/driver/me/attendance/current", {
-      headers: { "Cache-Control": "no-store" },
-    });
-
-    await driverAttendanceApi.checkIn({ latitude: 10.7, longitude: 106.6, note: "start" });
-    expect(transport.post).toHaveBeenCalledWith(
-      "/api/driver/me/attendance/check-in",
-      { latitude: 10.7, longitude: 106.6, note: "start" },
-      { headers: { "Cache-Control": "no-store" } },
-    );
-
-    await driverAttendanceApi.startBreak({ breakType: "MEAL" });
-    expect(transport.post).toHaveBeenCalledWith(
-      "/api/driver/me/attendance/breaks/start",
-      { breakType: "MEAL" },
-      expect.anything(),
-    );
-
-    await driverAttendanceApi.endBreak();
-    expect(transport.post).toHaveBeenCalledWith(
-      "/api/driver/me/attendance/breaks/end",
-      {},
-      expect.anything(),
-    );
-
-    await driverAttendanceApi.getMyTimeline({ from: "2026-12-10", to: "2026-12-16", timezone: "Asia/Ho_Chi_Minh" });
-    expect(transport.get).toHaveBeenCalledWith("/api/driver/me/attendance/timeline", {
-      headers: { "Cache-Control": "no-store" },
-      params: { from: "2026-12-10", to: "2026-12-16", timezone: "Asia/Ho_Chi_Minh" },
-    });
-  });
-
   it("uses admin/dispatcher driver attendance routes and drops undefined query params", async () => {
     await driverAttendanceApi.getDriverTimeline("driver-1", { from: "2026-12-10", to: "2026-12-16" });
     expect(transport.get).toHaveBeenCalledWith("/api/drivers/driver-1/attendance/timeline", {

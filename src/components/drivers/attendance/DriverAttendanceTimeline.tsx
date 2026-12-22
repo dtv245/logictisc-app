@@ -23,12 +23,10 @@ import { formatDurationMinutes } from "@/utils/duration";
 export interface DriverAttendanceTimelineProps {
   timeline: DriverAttendanceTimelineView;
   canManage?: boolean;
-  canRequestAdjustment?: boolean;
   processing?: boolean;
   onEditShift?: (shift: AttendanceShiftView) => void;
   onVoidShift?: (shift: AttendanceShiftView) => void;
   onReviewAdjustment?: (adjustment: AttendanceAdjustmentView) => void;
-  onRequestAdjustment?: (shift: AttendanceShiftView) => void;
 }
 
 const AXIS_TICKS = ["00:00", "06:00", "12:00", "18:00", "24:00"] as const;
@@ -43,12 +41,10 @@ const isActiveStatus = (status: AttendanceShiftView["status"]): boolean =>
 export function DriverAttendanceTimeline({
   timeline,
   canManage = false,
-  canRequestAdjustment = false,
   processing = false,
   onEditShift,
   onVoidShift,
   onReviewAdjustment,
-  onRequestAdjustment,
 }: DriverAttendanceTimelineProps) {
   const { t, i18n } = useTranslation();
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -364,11 +360,6 @@ export function DriverAttendanceTimeline({
                   {canManage && shift.status !== "VOIDED" && onVoidShift ? (
                     <Button size="small" danger disabled={processing} onClick={() => onVoidShift(shift)}>
                       {t("driverAttendance.actions.voidShift")}
-                    </Button>
-                  ) : null}
-                  {canRequestAdjustment && shift.status === "COMPLETED" && onRequestAdjustment ? (
-                    <Button size="small" disabled={processing} onClick={() => onRequestAdjustment(shift)}>
-                      {t("driverAttendance.actions.requestAdjustment")}
                     </Button>
                   ) : null}
                 </div>

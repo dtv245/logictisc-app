@@ -1631,10 +1631,8 @@ export const viMessages = {
       "pay-policies": "Chính sách lương tài xế",
       payroll: "Bảng lương",
       "payroll-reconciliation": "Đối soát bảng lương",
-      "my-payslips": "Phiếu lương của tôi",
       drivers: "Tài xế",
       "driver-expiring": "Giấy tờ tài xế sắp hết hạn",
-      "my-driver-profile": "Hồ sơ tài xế của tôi",
       "driver-attendance": "Chấm công tài xế",
       employees: "Nhân viên",
       documents: "Hồ sơ & tài liệu",
@@ -2787,7 +2785,6 @@ export const viMessages = {
   },
   payslips: {
     "title": "Phiếu lương",
-    "mine": "Phiếu lương của tôi",
     "issuedAt": "Thời điểm phát hành",
     "immutable": "Phiếu lương đã phát hành — chỉ đọc",
     "unavailable": "Chưa có dữ liệu",

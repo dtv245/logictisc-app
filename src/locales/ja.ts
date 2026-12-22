@@ -1247,7 +1247,6 @@ export const jaMessages = {
 },
   payslips: {
     "title": "給与明細",
-    "mine": "自分の給与明細",
     "issuedAt": "発行日時",
     "immutable": "発行済み給与明細・読み取り専用",
     "unavailable": "利用不可",

@@ -15,7 +15,6 @@ import {
   Building2,
   Calculator,
   CalendarClock,
-  CircleUser,
   ClipboardCheck,
   Clock,
   Command,
@@ -31,7 +30,6 @@ import {
   MapPinned,
   Package,
   Receipt,
-  ReceiptText,
   Repeat2,
   Route,
   ScrollText,
@@ -97,7 +95,6 @@ export const TrucksNavIcon = createIcon(Truck);
 export const DriversNavIcon = createIcon(IdCard);
 export const DriverExpiringNavIcon = createIcon(CalendarClock);
 export const DriverAttendanceNavIcon = createIcon(Clock);
-export const MyDriverProfileNavIcon = createIcon(CircleUser);
 export const MaintenanceNavIcon = createIcon(Wrench);
 export const HosEldNavIcon = createIcon(Clock);
 export const DvirNavIcon = createIcon(ClipboardCheck);
@@ -119,7 +116,6 @@ export const SettlementsNavIcon = createIcon(HandCoins);
 export const PayPoliciesNavIcon = createIcon(ScrollText);
 export const PayrollNavIcon = createIcon(Calculator);
 export const PayrollReconciliationNavIcon = createIcon(ArrowLeftRight);
-export const MyPayslipsNavIcon = createIcon(ReceiptText);
 
 // Nhóm Quản trị & Tài liệu (Admin & Documents)
 export const DocumentsNavIcon = createIcon(FolderOpen);

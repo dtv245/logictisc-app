@@ -41,7 +41,6 @@ type ModalMode = "create" | "edit";
 interface DriverProfileSectionProps {
   definition: DriverProfileSectionDefinition;
   driverId?: string;
-  self?: boolean;
   canEdit?: boolean;
   isAdmin?: boolean;
 }
@@ -174,7 +173,7 @@ const renderFormField = (
   return <Form.Item key={field.key} name={field.key} label={label} rules={rules} valuePropName={field.kind === "boolean" ? "checked" : "value"}>{input}</Form.Item>;
 };
 
-export function DriverProfileSection({ definition, driverId, self = false, canEdit = false, isAdmin = false }: DriverProfileSectionProps) {
+export function DriverProfileSection({ definition, driverId, canEdit = false, isAdmin = false }: DriverProfileSectionProps) {
   const { t, i18n } = useTranslation();
   const [messageApi, messageContext] = message.useMessage();
   const [page, setPage] = useState(1);
@@ -190,20 +189,16 @@ export function DriverProfileSection({ definition, driverId, self = false, canEd
   const [form] = Form.useForm<Record<string, unknown>>();
   const loadData = useCallback((signal: AbortSignal) => {
     if (definition.isSingle) {
-      if (self) return definition.getSingleMine?.(signal) ?? Promise.reject(new Error("SELF_PROFILE_API_UNAVAILABLE"));
       return driverId && definition.getSingle
         ? definition.getSingle(driverId, signal)
         : Promise.reject(new Error("DRIVER_ID_REQUIRED"));
     }
-    if (self) {
-      return definition.listMine?.(page, pageSize, signal) ?? Promise.reject(new Error("SELF_LIST_API_UNAVAILABLE"));
-    }
     return driverId && definition.list
       ? definition.list(driverId, page, pageSize, signal)
       : Promise.reject(new Error("DRIVER_ID_REQUIRED"));
-  }, [definition, driverId, page, pageSize, self]);
+  }, [definition, driverId, page, pageSize]);
 
-  const request = useDriverProfileRequest<ProfileRow | PagedResponse<ProfileRow>>(loadData, Boolean(self || driverId));
+  const request = useDriverProfileRequest<ProfileRow | PagedResponse<ProfileRow>>(loadData, Boolean(driverId));
   const singleMissing = definition.isSingle && getErrorStatus(request.error) === 404;
   // The driver itself is loaded before its tabs render, so a 404 here means the
   // sub-resource has no data (or is not deployed) — not that the driver is missing.
@@ -235,7 +230,7 @@ export function DriverProfileSection({ definition, driverId, self = false, canEd
   };
 
   const openDetail = async (row: ProfileRow) => {
-    if (definition.isSingle || self || !driverId || !definition.getOne || typeof row.id !== "string") {
+    if (definition.isSingle || !driverId || !definition.getOne || typeof row.id !== "string") {
       detailRequest.show(row);
       return;
     }

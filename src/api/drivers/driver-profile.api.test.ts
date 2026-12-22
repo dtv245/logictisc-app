@@ -51,25 +51,6 @@ describe("driverProfileApi", () => {
     expect(result.currentPage).toBe(2);
   });
 
-  it("uses only the authenticated self route for driver profile records", async () => {
-    const page = {
-      items: [{ id: "license-1", licenseNumber: "****1234" }],
-      totalItems: 1,
-      totalPages: 1,
-      currentPage: 1,
-      pageSize: 20,
-      hasNext: false,
-    };
-    transport.get.mockResolvedValue({ data: page });
-
-    await driverProfileApi.listMyRecords("licenses", { page: 1, pageSize: 20 });
-
-    expect(transport.get).toHaveBeenCalledWith("/api/driver/me/licenses", {
-      headers: { "Cache-Control": "no-store" },
-      params: { page: 1, pageSize: 20 },
-    });
-  });
-
   it("sends expiration filters as documented and requests sensitive values without caching", async () => {
     transport.get.mockResolvedValue({ data: { items: [], totalItems: 0, totalPages: 0, currentPage: 1, pageSize: 20, hasNext: false } });
 

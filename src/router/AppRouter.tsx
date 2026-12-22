@@ -46,7 +46,6 @@ const LarkCallbackPage = lazy(() =>
 const ProfitabilityPage = lazy(() =>
   import("@/pages/profitability/ProfitabilityPage").then((module) => ({ default: module.ProfitabilityPage })),
 );
-// D-02: MyPayslipsPage (luồng tài xế tự đăng nhập) tạm ẩn khỏi router, chờ chốt spec.
 const PayslipShowPage = lazy(() => import("@/pages/payslips/PayslipShow").then((module) => ({ default: module.PayslipShow })));
 const PayrollEntryPage = lazy(() => import("@/pages/payroll/PayrollEntryPage").then((module) => ({ default: module.PayrollEntryPage })));
 const PayrollReconciliationPage = lazy(() => import("@/pages/payroll/PayrollReconciliationPage").then((module) => ({ default: module.PayrollReconciliationPage })));

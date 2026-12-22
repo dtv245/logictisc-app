@@ -64,8 +64,7 @@ const assignCategory = (key: string): CommandPaletteCategory => {
     key === "res:drivers" ||
     key === "res:terminals" ||
     key === "res:customers" ||
-    key === "app:driver-expiring" ||
-    key === "app:my-driver-profile"
+    key === "app:driver-expiring"
   ) {
     return "fleet";
   }
@@ -78,7 +77,6 @@ const assignCategory = (key: string): CommandPaletteCategory => {
     key === "app:pay-policies" ||
     key === "app:payroll" ||
     key === "app:payroll-reconciliation" ||
-    key === "app:my-payslips" ||
     key === "app:executive" ||
     key === "app:profitability" ||
     key === "app:fleet-report"

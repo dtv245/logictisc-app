@@ -112,39 +112,6 @@ export interface DriverAttendanceOverviewRowView {
   pendingAdjustments: number;
 }
 
-export interface CheckInRequest {
-  latitude?: number;
-  longitude?: number;
-  location?: string;
-  truckId?: string;
-  tripId?: string;
-  note?: string;
-  timezone?: string;
-}
-
-export interface StartBreakRequest {
-  breakType: AttendanceBreakType;
-  latitude?: number;
-  longitude?: number;
-  note?: string;
-}
-
-export interface CheckOutRequest {
-  latitude?: number;
-  longitude?: number;
-  location?: string;
-  note?: string;
-}
-
-export interface CreateAttendanceAdjustmentRequest {
-  shiftId?: string;
-  requestType: AttendanceAdjustmentType;
-  requestedCheckInAt?: string;
-  requestedCheckOutAt?: string;
-  requestedBreakMinutes?: number;
-  reason: string;
-}
-
 export interface ManualShiftRequest {
   checkInAt: string;
   checkOutAt: string;

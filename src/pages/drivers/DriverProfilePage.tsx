@@ -7,7 +7,6 @@ import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
 import { driverProfileSections, type DriverProfileSectionDefinition } from "@/components/drivers/profile/driverProfileSections";
 import { DriverProfileSection } from "@/components/drivers/profile/DriverProfileSection";
-import { DriverSelfAttendancePanel } from "@/components/drivers/attendance/DriverSelfAttendancePanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ErrorStates";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
@@ -15,7 +14,7 @@ import type { DriverComplianceStatusView, DriverDirectoryItem, DriverProfileCoun
 import { rolesCan } from "@/providers/access-control-provider/roleMatrix";
 import { ApiHttpError } from "@/lib/httpError";
 
-type WorkspaceMode = "operations" | "payroll" | "self";
+type WorkspaceMode = "operations" | "payroll";
 
 const can = (roles: readonly string[] | undefined, action: string): boolean => rolesCan(roles, "drivers", action);
 
@@ -75,9 +74,6 @@ function ProfileSummary({ summary }: { summary: DriverProfileSummaryView }) {
 }
 
 const displaySections = (mode: WorkspaceMode, roleList: readonly string[] | undefined): DriverProfileSectionDefinition[] => {
-  if (mode === "self") {
-    return driverProfileSections.filter((section) => section.key !== "violations" && section.key !== "accidents");
-  }
   if (mode === "payroll") return driverProfileSections.filter((section) => section.group === "hr");
   if (can(roleList, "DRIVER_FULL_PROFILE_VIEW")) return [...driverProfileSections];
   return driverProfileSections.filter((section) => section.group !== "hr");
@@ -90,7 +86,7 @@ function DriverProfileWorkspace({ driverId, mode, roles }: { driverId?: string; 
   const admin = can(roles, "DRIVER_FULL_PROFILE_VIEW");
   const canEditRecords = mode === "payroll"
     ? can(roles, "DRIVER_PAYROLL_PROFILE_VIEW")
-    : mode === "operations" && can(roles, "edit");
+    : can(roles, "edit");
   const canReadDirectory = mode === "operations";
 
   const loadDriver = useCallback((signal: AbortSignal) =>
@@ -100,7 +96,7 @@ function DriverProfileWorkspace({ driverId, mode, roles }: { driverId?: string; 
   const driver = useDriverProfileRequest<DriverDirectoryItem>(loadDriver, canReadDirectory && Boolean(driverId));
   const summary = useDriverProfileRequest<DriverProfileSummaryView>(loadSummary, canReadDirectory && Boolean(driverId));
 
-  if (mode !== "self" && !driverId) return <NotFoundState />;
+  if (!driverId) return <NotFoundState />;
   if (canReadDirectory && driver.loading) return <Spin aria-label={t("asyncState.loading")} />;
   if (canReadDirectory && driver.error) {
     if (getErrorStatus(driver.error) === 403) return <ForbiddenState />;
@@ -108,23 +104,20 @@ function DriverProfileWorkspace({ driverId, mode, roles }: { driverId?: string; 
     return <QueryErrorState description={errorMessage(driver.error)} onRetry={driver.reload} retrying={driver.loading} />;
   }
 
-  const heading = mode === "self"
-    ? t("driverProfile.mine.title")
-    : mode === "payroll"
-      ? t("driverProfile.payroll.title")
-      : `${driver.data?.firstName ?? ""} ${driver.data?.lastName ?? ""}`.trim();
+  const heading = mode === "payroll"
+    ? t("driverProfile.payroll.title")
+    : `${driver.data?.firstName ?? ""} ${driver.data?.lastName ?? ""}`.trim();
 
   const tabItems = sections.map((section) => ({
     key: section.key,
     label: t(section.labelKey),
     children: activeTab === section.key ? (
       <DriverProfileSection
-        key={`${driverId ?? "self"}-${section.key}`}
+        key={`${driverId}-${section.key}`}
         definition={section}
-        {...(driverId ? { driverId } : {})}
-        self={mode === "self"}
+        driverId={driverId}
         canEdit={canEditRecords}
-        isAdmin={admin && mode !== "self"}
+        isAdmin={admin}
       />
     ) : null,
   }));
@@ -183,17 +176,4 @@ export function DriverProfilePage() {
 
 export function DriverPayrollProfilePage() {
   return <DriverProfilePage />;
-}
-
-export function DriverSelfProfilePage() {
-  const { t } = useTranslation();
-  const currentUser = useCurrentUser();
-  if (currentUser.isLoading) return <Spin aria-label={t("asyncState.loading")} />;
-  if (!can(currentUser.data?.roles, "DRIVER_PROFILE_SELF_VIEW")) return <ForbiddenState />;
-  return (
-    <Space direction="vertical" size="large" style={{ width: "100%" }}>
-      <DriverSelfAttendancePanel />
-      <DriverProfileWorkspace mode="self" roles={currentUser.data?.roles} />
-    </Space>
-  );
 }
