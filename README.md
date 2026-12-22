@@ -3,35 +3,83 @@
 React 18 + TypeScript + Vite application using Refine v4, React Router 6,
 Ant Design 5, Axios, and TanStack Query 4.
 
-## Cấu trúc thư mục (Target Global Architecture)
+## Cấu trúc thư mục
 
-Dự án chuẩn hoá theo cấu trúc phân tầng theo loại file ở tầng global, loại bỏ hoàn toàn `src/features/` (chi tiết quy tắc tại `AGENTS.md`):
+Thư mục chia theo loại file, không theo tính năng. `src/features/` đã bị xóa và ESLint chặn import từ đó.
 
 ```
 src/
 ├── api/          # hàm gọi API: api/<domain>/<domain>.api.ts
-├── components/   # component dùng lại: components/<domain>/
+├── components/   # component chung và component riêng từng màn (xem bên dưới)
 ├── hooks/        # mọi hook: hooks/<domain>/use*.ts
 ├── pages/        # mỗi màn hình một file: pages/<domain>/
-├── resources/    # định nghĩa resource Refine
+├── resources/    # resource Refine; apiResources.ts là hợp đồng API của resource
+├── providers/    # data, auth, access-control, i18n, notification provider của Refine
+├── router/       # route, chặn quyền, chuyển hướng
 ├── types/        # chỉ type thuần: types/<domain>/*.types.ts
 ├── utils/        # hàm thuần dùng chung, chia theo chủ đề
+├── lib/          # axios client, lỗi HTTP, logger, mapbox, crud
+├── config/       # đọc biến môi trường và runtime config
 ├── constants/    # routes, enum
-├── lib/          # axios client, query client, i18n
+├── styles/       # SCSS toàn cục
 ├── locales/
+├── tests/        # test đi qua nhiều file và fixture
 ├── App.tsx
 └── main.tsx
 ```
 
-File test nằm cạnh file được test.
+```
+src/components/
+├── ui/        # hiển thị thuần: StatusTag, EmptyState, ErrorStates, PageHeader, BaseTable…
+├── forms/     # ô nhập dùng lại: AddressFields, EntityPicker, FormSection, FormGrid…
+├── crud/      # khung CRUD Refine: ResourceListPage, ResourceEditModal, FilterBar, ActionButtons…
+├── map/       # bản đồ: MapShell, VehicleLayer, TerminalLayer, TmsFlowMap…
+├── layout/    # khung app: AppLayout, AppSider, navConfig, CommandPalette, TmsContextBar…
+│
+├── loads/     # component riêng của màn Load
+│   ├── form/      # tạo và sửa đơn
+│   ├── show/      # chi tiết đơn
+│   ├── finance/   # tab tài chính
+│   └── ai/        # tab AI
+├── tms-flow/  # màn Điều phối
+└── <tên màn>/ # trùng tên với pages/<tên màn>/; tối đa một cấp con
+```
 
-### Nguyên tắc kiến trúc:
+### Đặt component ở đâu
+
+| Câu hỏi | Đặt ở |
+|---|---|
+| Không biết gì về nghiệp vụ, màn nào cũng dùng được? | `ui/`, `forms/`, `crud/`, `map/` hoặc `layout/` |
+| Chỉ một màn dùng? | `components/<tên màn>/`, trùng tên với `pages/<tên màn>/` |
+| Là component nghiệp vụ nhưng màn khác cũng cần? | Ở lại thư mục của màn sở hữu, khai báo import chéo trong `eslint.boundaries.js` |
+
+- Xếp theo nơi dùng, không theo tên. `DocumentUploadModal` chỉ có màn chi tiết Load dùng, nên thuộc `loads/show/`.
+- Thư mục con đặt tên theo màn con hoặc tab (`form`, `show`, `finance`). Không dùng `redesign`, `new`, `v2`.
+- Component chung không import component của màn. `forms` được dùng `ui`; `crud` được dùng `ui` và `forms`; `map` và `layout` chỉ dùng `ui`.
+- File `.ts` phụ trợ chỉ một component dùng thì nằm cạnh component đó. Từ nơi thứ hai trở đi thì chuyển vào `utils/`, `lib/` hoặc `hooks/`.
+
+`npm run lint` kiểm tra các quy tắc import này theo `eslint.boundaries.js`.
+
+### Đặt test ở đâu
+
+| Loại test | Đặt ở | Tên |
+|---|---|---|
+| Kiểm tra một file | Cạnh file đó | `LoadForm.test.tsx` |
+| Cùng file nhưng tách theo chủ đề | Cạnh file đó | `LoadForm.route.test.tsx` |
+| Đi qua nhiều component hoặc màn | `src/tests/integration/` | theo hành vi: `crudDiscardConfirm.test.tsx` |
+| Khớp hợp đồng backend | `src/tests/contracts/` | `*.contract.test.ts` |
+| Chạy trên trình duyệt | `e2e/` | `*.spec.ts` |
+
+Không đặt tên theo đợt (`Batch1`), theo ticket hay theo `new`.
+
+### Nguyên tắc kiến trúc
+
 1. **Loại file quyết định thư mục**: hook -> `hooks/`, API -> `api/`, type -> `types/`.
-2. **Chiều phụ thuộc một chiều (DAG)**: `App`/`resources` -> `pages` -> `components` -> `hooks` -> `api` -> `types`/`utils`/`lib`/`constants`. Tầng dưới không import tầng trên.
+2. **Phụ thuộc một chiều**: `App`/`resources` -> `pages` -> `components` -> `hooks` -> `api` -> `types`/`utils`/`lib`/`constants`. Tầng dưới không import tầng trên.
 3. **`types/` chỉ chứa type thuần**: không resource config, không endpoint, không hằng số.
-4. **Đường dẫn import tường minh**: Import bằng đường dẫn đầy đủ qua alias `@/`. Không tạo `index.ts` gom export.
-5. **Page mỏng**: Chỉ ghép component và hook; logic ở hooks, gọi API ở api.
-6. **`utils/` hàm thuần**: Không hook React, không gọi API, dùng từ 3 nơi trở lên.
+4. **Import bằng đường dẫn đầy đủ qua alias `@/`**: không tạo `index.ts` gom export.
+5. **Page mỏng**: chỉ ghép component và hook; logic ở hooks, gọi API ở api.
+6. **`utils/` là hàm thuần**: không hook React, không gọi API.
 
 ## Run locally
 
@@ -70,6 +118,7 @@ Quality checks:
 
 ```bash
 npm run lint
+npm test
 npm run build
 ```
 
@@ -82,9 +131,5 @@ come from `public/runtime-config.json`, which must not contain secrets.
 
 The production Refine composition lives in `src/App.tsx` (with routing declared
 in `src/router/AppRouter.tsx`). API resource contracts, filter/sort allowlists
-and update methods live in `src/pages/resourceRegistry.ts`; transport and envelope
-adaptation live in `src/providers/api/`.
-
-See [ADR-001](docs/adr/001-unified-runtime-foundation.md) for the architecture
-decision and the [foundation integration contract](docs/foundation-integration-contract.md)
-for current API, auth, tenant and resource assumptions.
+and update methods live in `src/resources/apiResources.ts`; transport and envelope
+adaptation live in `src/providers/data-provider/`.
