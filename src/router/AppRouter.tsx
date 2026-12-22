@@ -54,12 +54,12 @@ const ShippingConfirmationPage = lazy(() =>
   import("@/pages/loads/ShippingConfirmationPage").then((module) => ({ default: module.ShippingConfirmationPage })),
 );
 const TmsFlowRoot = lazy(() =>
-  import("@/pages/tms-flow/TmsFlowRoot").then((module) => ({
+  import("@/router/TmsFlowRoot").then((module) => ({
     default: module.TmsFlowRoot,
   })),
 );
 const TmsOperationsDashboardPage = lazy(() =>
-  import("@/pages/tms-flow/OperationsDashboardPage").then((module) => ({
+  import("@/pages/dashboard/OperationsDashboardPage").then((module) => ({
     default: module.OperationsDashboardPage,
   })),
 );
@@ -69,7 +69,7 @@ const TmsDispatchWorkspacePage = lazy(() =>
   })),
 );
 const TmsShipmentRedirectPage = lazy(() =>
-  import("@/pages/tms-flow/ShipmentRedirectPage").then((module) => ({
+  import("@/router/ShipmentRedirectPage").then((module) => ({
     default: module.ShipmentRedirectPage,
   })),
 );

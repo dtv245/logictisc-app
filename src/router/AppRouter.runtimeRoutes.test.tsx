@@ -17,7 +17,7 @@ vi.mock("@/components/layout/AppLayout", () => ({
 }));
 vi.mock("@/router/ProtectedRoute", () => ({ ProtectedRoute: () => <Outlet /> }));
 vi.mock("@/router/TenantGuard", () => ({ TenantGuard: () => <Outlet /> }));
-vi.mock("@/pages/tms-flow/OperationsDashboardPage", () => ({ OperationsDashboardPage: () => {
+vi.mock("@/pages/dashboard/OperationsDashboardPage", () => ({ OperationsDashboardPage: () => {
   tmsMounted();
   return <h1>TMS runtime</h1>;
 } }));

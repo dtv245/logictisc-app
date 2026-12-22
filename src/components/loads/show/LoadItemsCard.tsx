@@ -9,7 +9,7 @@ import type { ColumnsType } from "antd/es/table";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { LoadItemsFields } from "@/components/loads/show/LoadItemsFields";
+import { LoadItemsFields } from "@/components/loads/LoadItemsFields";
 import { useLoadItems } from "@/hooks/loads/useLoadItems";
 import type { Load } from "@/types/loads/load.types";
 import type { LoadItemFormRow, LoadItemView } from "@/types/loads/loadItems.types";

@@ -4,7 +4,7 @@ import { Alert, Button, Spin } from "antd";
 import { useState } from "react";
 
 import { tmsKeys } from "@/api/tms-flow/tmsFlow.api";
-import { LoadAiGapPanel } from "@/components/ai/LoadAiGapPanel";
+import { LoadAiGapPanel } from "@/components/loads/ai/LoadAiGapPanel";
 import { useLoadAiDispatch } from "@/hooks/ai/useLoadAiDispatch";
 import { describeTmsError } from "@/utils/tms-flow/presentation";
 

@@ -2,7 +2,7 @@ import { Alert } from "antd";
 
 import { DriverProfileSection } from "@/components/drivers/profile/DriverProfileSection";
 import { driverProfileSections } from "@/components/drivers/profile/driverProfileSections";
-import styles from "@/pages/drivers/DriverDetailPage.module.css";
+import styles from "@/components/drivers/profile/DriverDetailPage.module.css";
 
 const accidents = driverProfileSections.find((section) => section.key === "accidents");
 const violations = driverProfileSections.find((section) => section.key === "violations");

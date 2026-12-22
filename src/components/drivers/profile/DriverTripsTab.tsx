@@ -20,7 +20,7 @@ import { statusTone } from "@/utils/statusTone";
 import { routes } from "@/constants/routes";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import styles from "@/pages/drivers/DriverDetailPage.module.css";
+import styles from "@/components/drivers/profile/DriverDetailPage.module.css";
 import type { ApiError } from "@/types/api.types";
 import type { Trip } from "@/types/trips/trip.types";
 import type { TruckResponse } from "@/types/trucks/truck.dto";

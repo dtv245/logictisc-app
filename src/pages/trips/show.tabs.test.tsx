@@ -50,19 +50,19 @@ vi.mock("@refinedev/antd", () => ({
   TextField: ({ value }: { value: unknown }) => <span>{String(value)}</span>,
 }));
 
-vi.mock("@/components/trips/TripStopsTimeline", () => ({
+vi.mock("@/components/trips/show/TripStopsTimeline", () => ({
   TripStopsTimeline: ({ tripId }: { tripId: string }) => (
     <div data-testid="mock-stops-timeline">Stops Timeline for {tripId}</div>
   ),
 }));
 
-vi.mock("@/components/trips/TripRouteMapPanel", () => ({
+vi.mock("@/components/trips/show/TripRouteMapPanel", () => ({
   TripRouteMapPanel: ({ tripId }: { tripId: string }) => (
     <div data-testid="mock-trip-route-map">Route map for {tripId}</div>
   ),
 }));
 
-vi.mock("@/components/trips/TripDriverAssignments", () => ({
+vi.mock("@/components/trips/show/TripDriverAssignments", () => ({
   TripDriverAssignments: ({ tripId }: { tripId: string }) => (
     <div data-testid="mock-driver-assignments">Driver Assignments for {tripId}</div>
   ),

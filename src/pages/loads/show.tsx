@@ -2,7 +2,7 @@
  * LoadShow (/loads/show/:id) — hồ sơ chi tiết Load (TMS-05).
  * Trang chỉ ghép các khối trong components/loads/show; mỗi tab chỉ mount (và gọi API) khi được mở.
  */
-import { LoadLarkSyncPanel } from "@/components/lark-base/LoadLarkSyncPanel";
+import { LoadLarkSyncPanel } from "@/components/loads/show/LoadLarkSyncPanel";
 import { Show } from "@refinedev/antd";
 import { useCan, useShow } from "@refinedev/core";
 import { Alert, Button, Tabs } from "antd";
@@ -10,11 +10,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
 
-import { LoadAiPanel } from "@/components/ai/LoadAiPanel";
-import { LoadDocumentsPanel } from "@/components/loads/LoadDocumentsPanel";
-import { LoadExceptionsPanel } from "@/components/loads/LoadExceptionsPanel";
-import { LoadFinancialPanel } from "@/components/loads/LoadFinancialPanel";
-import { LoadTimelinePanel } from "@/components/loads/LoadTimelinePanel";
+import { LoadAiPanel } from "@/components/loads/ai/LoadAiPanel";
+import { LoadDocumentsPanel } from "@/components/loads/show/LoadDocumentsPanel";
+import { LoadExceptionsPanel } from "@/components/loads/show/LoadExceptionsPanel";
+import { LoadFinancialPanel } from "@/components/loads/finance/LoadFinancialPanel";
+import { LoadTimelinePanel } from "@/components/loads/show/LoadTimelinePanel";
 import { LoadDispatchTab } from "@/components/loads/show/LoadDispatchTab";
 import { LoadMetrics } from "@/components/loads/show/LoadMetrics";
 import { LoadOverviewTab } from "@/components/loads/show/LoadOverviewTab";

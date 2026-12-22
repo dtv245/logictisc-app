@@ -13,7 +13,7 @@ import {
   formatDriverRole,
   formatSalaryType,
 } from "@/utils/drivers/driverDetailFormatters";
-import styles from "@/pages/drivers/DriverDetailPage.module.css";
+import styles from "@/components/drivers/profile/DriverDetailPage.module.css";
 
 const profileSection = driverProfileSections.find((section) => section.key === "profile");
 

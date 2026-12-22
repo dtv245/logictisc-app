@@ -9,7 +9,7 @@ import { App, ConfigProvider } from "antd";
 import { initializeAppI18n } from "../../src/locales";
 import { createApiClient } from "../../src/providers/data-provider/apiClient";
 import { createLogisticsDataProvider } from "../../src/providers/data-provider";
-import { ResourceListPage } from "../../src/components/ResourceListPage";
+import { ResourceListPage } from "../../src/components/crud/ResourceListPage";
 
 const i18n=await initializeAppI18n({locale:"en",fallbackLocale:"en"});
 const apiClient=createApiClient({runtimeConfig:{apiBaseUrl:window.location.origin,healthPath:"/api/health",requestTimeoutMs:5000},

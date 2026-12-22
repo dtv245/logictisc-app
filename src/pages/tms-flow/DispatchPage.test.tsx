@@ -47,7 +47,7 @@ vi.mock("@/hooks/tms-flow/useMapboxRoute", () => ({
 vi.mock("@/components/map/TmsFlowMap", () => ({
   TmsFlowMap: () => <div data-testid="mock-tms-map" />,
 }));
-vi.mock("@/components/loads/LoadCreateModal", () => ({
+vi.mock("@/components/loads/form/LoadCreateModal", () => ({
   LoadCreateModal: ({ trigger }: { trigger: (show: () => void) => React.ReactNode }) =>
     trigger(() => {}),
 }));

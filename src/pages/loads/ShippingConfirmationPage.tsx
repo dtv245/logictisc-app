@@ -12,7 +12,7 @@ import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { routes } from "@/constants/routes";
 import type { CustomerView } from "@/types/handoff.generated";
 import type { Load } from "@/types/loads/load.types";
-import "@/styles/shipping-confirmation.scss";
+import "@/components/loads/shipping-confirmation.scss";
 
 export function ShippingConfirmationPage() {
   const { id } = useParams<{ id: string }>();
