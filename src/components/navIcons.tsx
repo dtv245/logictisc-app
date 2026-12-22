@@ -41,7 +41,6 @@ import {
   ShoppingBag,
   TrendingUp,
   Truck,
-  UserCog,
   Wallet,
   Warehouse,
   Workflow,
@@ -123,7 +122,6 @@ export const PayrollReconciliationNavIcon = createIcon(ArrowLeftRight);
 export const MyPayslipsNavIcon = createIcon(ReceiptText);
 
 // Nhóm Quản trị & Tài liệu (Admin & Documents)
-export const EmployeesNavIcon = createIcon(UserCog);
 export const DocumentsNavIcon = createIcon(FolderOpen);
 
 // Tiện ích tìm kiếm & Lệnh nhanh (Command & Search)
