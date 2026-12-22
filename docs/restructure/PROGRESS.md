@@ -58,6 +58,8 @@ Agent cập nhật cuối mỗi phiên. Mục [DUYỆT] do người dùng đánh
 - 2026-12-22 · Xóa giao diện `employees` (không có route) và `ResourceCreateModal` (DUP-03 đã xong). Giữ resource và type của employees cho ô chọn nhân viên.
 - 2026-12-22 · CLEAN_PLAN giai đoạn 6 (một phần): xóa 410 class CSS không còn nơi dùng; tách `integration/createModals.*` thành test cạnh từng popup, dùng chung `tests/fixtures/renderWithRefine`. Chưa làm: 32 file trên 400 dòng.
 - 2026-12-22 · `scripts/generate-handoff-types.py` đọc OpenAPI từ backend đang chạy (`--source`, `--out`, `--check`). `handoff.generated.ts` chưa sinh lại; `--check` ngày 22/12 báo 212 schema mới, 12 schema backend không còn, 113 mục khác nội dung.
+- 2026-12-22 · Sinh lại `handoff.generated.ts` theo backend có V68 và lưu bản chụp hợp đồng ở `src/tests/fixtures/handoff/openapi.json`. CI so type với bản chụp; `api-contract.yml` so bản chụp với backend trên Render mỗi ngày; `apiPaths.test.ts` chặn đường dẫn không có trong hợp đồng.
+- 2026-12-22 · Bỏ màn xem trước và nút tải chứng từ: chúng tự vẽ nội dung, dấu xác thực và chữ ký vì backend chưa có API trả nội dung tệp. Nút tải để khóa đến khi có API đó. Bỏ cột số dư hóa đơn, ngày nghiệp vụ và loại nguồn quyết toán vì backend không trả.
 - Số test hiện tại: 1781 (321 file). Trước đợt này 1830 (318 file); 49 test bớt đi đều thuộc code đã xóa.
 
 ## Vấn đề mở

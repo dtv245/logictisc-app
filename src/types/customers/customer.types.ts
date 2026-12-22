@@ -3,7 +3,7 @@
  */
 
 import type { CustomerResponse } from "@/types/customers/customer.dto";
-import type { AuditableEntity, OptionalAddress } from "@/types/common.types";
+import type { AuditableEntity } from "@/types/common.types";
 
 export type CustomerStatus = string;
 
@@ -27,31 +27,3 @@ export interface CustomerUser extends AuditableEntity {
   displayName?: string | null;
 }
 
-/** 
- * [COMPOSITION MODEL] 
- * Khách hàng kèm các tài khoản có quyền truy cập. Phục vụ màn hình chi tiết (Show Page).
- */
-export interface CustomerWithRelations extends Customer {
-  users?: CustomerUser[];
-}
-
-/**
- * [FORM MODEL]
- * Đại diện chính xác cho các fields mà User có thể nhập liệu trong form Tạo/Sửa.
- * Không chứa `id`, `createdAt`, `updatedAt` vì form không trực tiếp sửa chúng.
- */
-export interface CustomerFormValues {
-  name: string;
-  email?: string;
-  phone?: string;
-  status: CustomerStatus;
-  notes?: string;
-  taxId?: string;
-  isVatExempt: boolean;
-  paymentTermsDays?: number;
-  defaultCurrency?: string;
-  code?: string;
-  contactName?: string;
-  contactPhone?: string;
-  address?: OptionalAddress;
-}

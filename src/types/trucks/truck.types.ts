@@ -2,7 +2,6 @@
  * Chứa các kiểu dữ liệu xe tải và lịch sử bảo trì.
  */
 
-import type { Employee } from "@/types/employees/employee.types";
 import type {
   MaintenanceIntervalType,
   MaintenancePart,
@@ -39,6 +38,7 @@ export type TruckStatus =
 export interface Truck {
   adrEquipmentAllowedClasses?: string | null;
   adrEquipmentIsAdrCertified?: boolean | null;
+  adrEquipmentOrangePlateNumber?: string | null;
   currentLocationLatitude?: number | null;
   currentLocationLongitude?: number | null;
   id: string;
@@ -58,12 +58,6 @@ export interface Truck {
   version?: number | null;
   vin?: string | null;
   year?: number | null;
-}
-
-/** Xe tải kèm tài xế chính và tài xế phụ. */
-export interface TruckWithRelations extends Truck {
-  mainDriver?: Employee | null;
-  secondaryDriver?: Employee | null;
 }
 
 export type { CreateTruckRequest, UpdateTruckRequest } from "@/types/handoff.generated";

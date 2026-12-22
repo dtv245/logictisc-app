@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""Sinh `src/types/handoff.generated.ts` từ tài liệu OpenAPI của backend.
+"""Sinh `src/types/handoff.generated.ts` và bản chụp hợp đồng API từ OpenAPI của backend.
 
-    python3 scripts/generate-handoff-types.py --check            # so với file đang có, không ghi
-    python3 scripts/generate-handoff-types.py --out /tmp/new.ts  # ghi ra chỗ khác để xem trước
-    python3 scripts/generate-handoff-types.py                    # ghi đè file đang có
+    python3 scripts/generate-handoff-types.py          # cập nhật cả hai file theo backend ở máy
+    python3 scripts/generate-handoff-types.py --check  # chỉ so sánh, không ghi; thoát 1 nếu lệch
 
-`--source` nhận URL hoặc đường dẫn file JSON; mặc định là backend chạy ở máy.
+`--source` nhận URL hoặc đường dẫn file JSON. CI so type với bản chụp trong repo; workflow
+`api-contract.yml` so với backend đã deploy.
 """
 import argparse
 import copy
-import hashlib
 import json
 import re
 import sys
@@ -18,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "src/types/handoff.generated.ts"
+SNAPSHOT = ROOT / "src/tests/fixtures/handoff/openapi.json"
 DEFAULT_SOURCE = "http://localhost:8080/v3/api-docs"
 
 # Những điều backend làm nhưng OpenAPI không mô tả.
@@ -91,12 +91,19 @@ def mutation_contracts(schemas):
     return contracts
 
 
+def slim(api):
+    """Phần hợp đồng mà frontend dựa vào: đường dẫn, phương thức và schema."""
+    methods = ("get", "post", "put", "patch", "delete")
+    return {
+        "paths": {path: {m: {} for m in methods if m in item} for path, item in sorted(api["paths"].items())},
+        "components": {"schemas": dict(sorted(api["components"]["schemas"].items()))},
+    }
+
+
 def generate(api):
-    canonical = json.dumps(api, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     schemas = copy.deepcopy(api["components"]["schemas"])
     apply_overrides(schemas)
     lines = [f"/** Generated transport catalog: {len(schemas)} schemas. Run scripts/generate-handoff-types.py; do not edit.",
-             " * Source canonical SHA256: " + hashlib.sha256(canonical.encode()).hexdigest(),
              " * Required/optional follow OAS; optional alone does not prove response non-nullability.",
              " * Semantic notes apply to CurrentUserResponse and metadata clears; runtime validators remain separate. */"]
     for name, schema in schemas.items():
@@ -129,11 +136,14 @@ def declarations(text):
     return found
 
 
-def report_drift(current, generated):
-    old, new = declarations(current), declarations(generated)
+def operations(api):
+    return {f"{method.upper()} {path}": True for path, item in api["paths"].items() for method in item}
+
+
+def report_drift(old, new):
     groups = {
-        "Backend có, file chưa có": sorted(new.keys() - old.keys()),
-        "File có, backend không còn": sorted(old.keys() - new.keys()),
+        "Backend có, repo chưa có": sorted(new.keys() - old.keys()),
+        "Repo có, backend không có": sorted(old.keys() - new.keys()),
         "Khác nội dung": sorted(name for name in old.keys() & new.keys() if old[name] != new[name]),
     }
     for title, names in groups.items():
@@ -146,17 +156,22 @@ def report_drift(current, generated):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--source", default=DEFAULT_SOURCE, help=f"URL hoặc file OpenAPI JSON (mặc định {DEFAULT_SOURCE})")
-    parser.add_argument("--out", type=Path, default=TARGET, help="file ghi ra (mặc định src/types/handoff.generated.ts)")
-    parser.add_argument("--check", action="store_true", help="chỉ so với file --out; thoát 1 nếu khác")
+    parser.add_argument("--check", action="store_true", help="chỉ so sánh với hai file trong repo; thoát 1 nếu lệch")
     args = parser.parse_args()
-    generated = generate(load_openapi(args.source))
+    api = slim(load_openapi(args.source))
+    generated = generate(api)
     if not args.check:
-        args.out.write_text(generated)
-        print(f"Đã ghi {args.out}")
+        SNAPSHOT.write_text(json.dumps(api, indent=1, ensure_ascii=False) + "\n")
+        TARGET.write_text(generated)
+        print(f"Đã ghi {TARGET.relative_to(ROOT)} và {SNAPSHOT.relative_to(ROOT)}")
         return
-    if report_drift(args.out.read_text(), generated):
+    print("== API")
+    drift = report_drift(operations(json.loads(SNAPSHOT.read_text())), operations(api))
+    print("== Type")
+    drift = report_drift(declarations(TARGET.read_text()), declarations(generated)) or drift
+    if drift:
         sys.exit(1)
-    print("PASS: file khớp với OpenAPI")
+    print("PASS: repo khớp với OpenAPI")
 
 
 if __name__ == "__main__":
