@@ -60,7 +60,8 @@ Agent cập nhật cuối mỗi phiên. Mục [DUYỆT] do người dùng đánh
 - 2026-12-22 · `scripts/generate-handoff-types.py` đọc OpenAPI từ backend đang chạy (`--source`, `--out`, `--check`). `handoff.generated.ts` chưa sinh lại; `--check` ngày 22/12 báo 212 schema mới, 12 schema backend không còn, 113 mục khác nội dung.
 - 2026-12-22 · Sinh lại `handoff.generated.ts` theo backend có V68 và lưu bản chụp hợp đồng ở `src/tests/fixtures/handoff/openapi.json`. CI so type với bản chụp; `api-contract.yml` so bản chụp với backend trên Render mỗi ngày; `apiPaths.test.ts` chặn đường dẫn không có trong hợp đồng.
 - 2026-12-22 · Bỏ màn xem trước và nút tải chứng từ: chúng tự vẽ nội dung, dấu xác thực và chữ ký vì backend chưa có API trả nội dung tệp. Nút tải để khóa đến khi có API đó. Bỏ cột số dư hóa đơn, ngày nghiệp vụ và loại nguồn quyết toán vì backend không trả.
-- Số test hiện tại: 1781 (321 file). Trước đợt này 1830 (318 file); 49 test bớt đi đều thuộc code đã xóa.
+- 2026-12-22 · Gỡ luồng duyệt yêu cầu chỉnh sửa công (backend CLEAN_PLAN_API mục 1.1): `AttendanceAdjustmentModal`, tab và cột chờ duyệt ở `DriverAttendancePage`, nhãn chờ duyệt ở tab chấm công, 3 hàm gọi `/api/drivers/attendance/adjustments`. Giữ danh sách lịch sử sửa ca trên timeline. Phải lên trước khi backend gỡ route. `handoff.generated.ts` và `openapi.json` sinh lại sau khi backend đã triển khai.
+- Số test hiện tại: 1782 (322 file).
 
 ## Vấn đề mở
 - Khối Hiệu quả kinh tế (EconomicPerformanceSection): chủ dự án chốt 2026-12-18 dùng API thật. Đã nối `/reports/financials/monthly` (6 tháng, VND), `/reports/operations/on-time-delivery` theo tháng, `/reports/profitability/by-lane`, `/reports/drivers/ranking`; tách component (856 → 112 dòng). DISPATCHER không có quyền báo cáo tài chính nên thấy thông báo "không có quyền". Bỏ luôn dữ liệu mẫu của bản tin AI và lịch tài xế trên dashboard (chưa có API, hiện trạng thái trống).

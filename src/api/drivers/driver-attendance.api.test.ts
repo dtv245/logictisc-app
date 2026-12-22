@@ -65,26 +65,4 @@ describe("driverAttendanceApi", () => {
       params: { page: 1, pageSize: 20 },
     });
   });
-
-  it("approves and rejects adjustment requests through the moderation endpoints", async () => {
-    await driverAttendanceApi.approveAdjustment("adjustment-1", { reviewNote: "OK" });
-    expect(transport.post).toHaveBeenCalledWith(
-      "/api/drivers/attendance/adjustments/adjustment-1/approve",
-      { reviewNote: "OK" },
-      expect.anything(),
-    );
-
-    await driverAttendanceApi.rejectAdjustment("adjustment-1", { reviewNote: "Không hợp lệ" });
-    expect(transport.post).toHaveBeenCalledWith(
-      "/api/drivers/attendance/adjustments/adjustment-1/reject",
-      { reviewNote: "Không hợp lệ" },
-      expect.anything(),
-    );
-
-    await driverAttendanceApi.listAdjustments({ status: "PENDING", page: 1, pageSize: 20 });
-    expect(transport.get).toHaveBeenCalledWith("/api/drivers/attendance/adjustments", {
-      headers: { "Cache-Control": "no-store" },
-      params: { status: "PENDING", page: 1, pageSize: 20 },
-    });
-  });
 });

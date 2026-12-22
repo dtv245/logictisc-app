@@ -1,9 +1,6 @@
 import { getLogisticsApiClient } from "@/lib/apiClient";
 import type { PagedResponse } from "@/types/api.types";
 import type {
-  ApproveAdjustmentRequest,
-  AttendanceAdjustmentView,
-  AttendanceAdjustmentsQuery,
   AttendanceOverviewQuery,
   AttendanceRangeQuery,
   AttendanceShiftView,
@@ -11,7 +8,6 @@ import type {
   DriverAttendanceOverviewRowView,
   DriverAttendanceTimelineView,
   ManualShiftRequest,
-  RejectAdjustmentRequest,
   UpdateShiftRequest,
   VoidShiftRequest,
 } from "@/types/drivers/driver-attendance.types";
@@ -103,24 +99,5 @@ export const driverAttendanceApi = {
       "/api/drivers/attendance/overview",
       query,
       signal,
-    ),
-
-  listAdjustments: (query: AttendanceAdjustmentsQuery, signal?: AbortSignal) =>
-    getData<PagedResponse<AttendanceAdjustmentView>>(
-      "/api/drivers/attendance/adjustments",
-      query,
-      signal,
-    ),
-
-  approveAdjustment: (adjustmentId: string, body: ApproveAdjustmentRequest = {}) =>
-    postData<AttendanceAdjustmentView, ApproveAdjustmentRequest>(
-      `/api/drivers/attendance/adjustments/${encodeURIComponent(adjustmentId)}/approve`,
-      body,
-    ),
-
-  rejectAdjustment: (adjustmentId: string, body: RejectAdjustmentRequest) =>
-    postData<AttendanceAdjustmentView, RejectAdjustmentRequest>(
-      `/api/drivers/attendance/adjustments/${encodeURIComponent(adjustmentId)}/reject`,
-      body,
     ),
 };

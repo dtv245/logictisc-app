@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { Alert, Button, Form, Input, Modal, Space, Spin, Tag, message } from "antd";
+import { Alert, Button, Form, Input, Modal, Space, Spin, message } from "antd";
 import { PlusOutlined, ReloadOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
 import { QueryErrorState } from "@/components/ui/ErrorStates";
 import type {
-  AttendanceAdjustmentView,
   AttendanceRangePreset,
   AttendanceShiftView,
   ManualShiftRequest,
@@ -15,7 +14,6 @@ import { useDriverAttendanceTimeline } from "@/hooks/drivers/useDriverAttendance
 import { ApiHttpError, normalizeHttpError } from "@/lib/httpError";
 import { ATTENDANCE_TIME_ZONE, resolvePresetRange } from "@/utils/drivers/attendance";
 
-import { AttendanceAdjustmentModal } from "@/components/drivers/attendance/AttendanceAdjustmentModal";
 import { AttendanceManualShiftModal, type AttendanceManualShiftPayload } from "@/components/drivers/attendance/AttendanceManualShiftModal";
 import { AttendanceRangePicker } from "@/components/drivers/attendance/AttendanceRangePicker";
 import { DriverAttendanceSummaryCards } from "@/components/drivers/attendance/DriverAttendanceSummaryCards";
@@ -51,7 +49,6 @@ export function DriverAttendanceTab({
   const [editingShift, setEditingShift] = useState<AttendanceShiftView | null>(null);
   const [voidTarget, setVoidTarget] = useState<AttendanceShiftView | null>(null);
   const [voidError, setVoidError] = useState<unknown>();
-  const [reviewTarget, setReviewTarget] = useState<AttendanceAdjustmentView | null>(null);
   const [voidForm] = Form.useForm<VoidFormValues>();
 
   const timeline = useDriverAttendanceTimeline(driverId, range.from, range.to, timezone);
@@ -143,12 +140,6 @@ export function DriverAttendanceTab({
         </Space>
       </div>
 
-      {timeline.data.summary.pendingAdjustments > 0 ? (
-        <Tag color="orange">
-          {t("driverAttendance.overview.pendingBadge", { count: timeline.data.summary.pendingAdjustments })}
-        </Tag>
-      ) : null}
-
       <DriverAttendanceSummaryCards summary={timeline.data.summary} />
 
       {timeline.mutationError ? (
@@ -173,7 +164,6 @@ export function DriverAttendanceTab({
           voidForm.resetFields();
           setVoidTarget(shift);
         }}
-        onReviewAdjustment={setReviewTarget}
       />
 
       <AttendanceManualShiftModal
@@ -231,26 +221,6 @@ export function DriverAttendanceTab({
           </Form.Item>
         </Form>
       </Modal>
-
-      <AttendanceAdjustmentModal
-        adjustment={reviewTarget}
-        loading={timeline.mutating}
-        open={Boolean(reviewTarget)}
-        timezone={timezone}
-        onApprove={async (body) => {
-          if (!reviewTarget) return;
-          await timeline.approveAdjustment(reviewTarget.id, body);
-          messageApi.success(t("driverAttendance.review.approved"));
-          setReviewTarget(null);
-        }}
-        onCancel={() => setReviewTarget(null)}
-        onReject={async (body) => {
-          if (!reviewTarget) return;
-          await timeline.rejectAdjustment(reviewTarget.id, body);
-          messageApi.success(t("driverAttendance.review.rejected"));
-          setReviewTarget(null);
-        }}
-      />
     </div>
   );
 }
