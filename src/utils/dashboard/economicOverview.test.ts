@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import dayjs from "dayjs";
 
 import type { DriverRankingReport, MonthlyTrendPoint } from "@/types/dashboard/dashboard.types";
 import {
@@ -49,10 +50,51 @@ describe("economicOverview", () => {
     expect(partial.otdPercent).toBeNull();
   });
 
+  it("marks the in-progress month and does not calculate a partial-month -100% growth", () => {
+    const monthKey = dayjs().format("YYYY-MM");
+    const rows = buildEconomicSeries(
+      [
+        { ...point("previous", 100, 60), monthKey: dayjs().subtract(1, "month").format("YYYY-MM") },
+        { ...point("current", 0, null), monthKey },
+      ],
+      [],
+    );
+    expect(rows[1]?.growthRate).toBeNull();
+    expect(rows[1]?.label).toContain("Đang cập nhật");
+  });
+
+  it("reports the latest completed month's growth while the current month is in progress", () => {
+    const monthKey = (offset: number) => dayjs().subtract(offset, "month").format("YYYY-MM");
+    const summary = summarizeEconomicSeries(
+      buildEconomicSeries(
+        [
+          { ...point("m-2", 100, 60), monthKey: monthKey(2) },
+          { ...point("m-1", 125, 80), monthKey: monthKey(1) },
+          { ...point("current", 10, null), monthKey: monthKey(0) },
+        ],
+        [],
+      ),
+    );
+    expect(summary.growthRate).toBe(25);
+  });
+
+  it("has no growth when the latest completed month has no comparison month", () => {
+    const summary = summarizeEconomicSeries(
+      buildEconomicSeries(
+        [
+          { ...point("m-1", 125, 80), monthKey: dayjs().subtract(1, "month").format("YYYY-MM") },
+          { ...point("current", 10, null), monthKey: dayjs().format("YYYY-MM") },
+        ],
+        [],
+      ),
+    );
+    expect(summary.growthRate).toBeNull();
+  });
+
   it("ranks corridors by revenue in one currency and drops empty lanes", () => {
     const rows = toCorridorRows(
       [
-        { originState: "HCM", destinationState: "Đồng Nai", currency: "VND", loadCount: 4, totalRevenue: 50, averageMarginPercent: 12.34 },
+        { originState: "HCM", destinationState: "Đồng Nai", currency: "VND", loadCount: 4, totalRevenue: 50, totalCost: 0, averageMarginPercent: 12.34 },
         { originState: "Hà Nội", destinationState: "Hải Phòng", currency: "VND", loadCount: 8, totalRevenue: 200 },
         { originState: "X", destinationState: "Y", currency: "USD", loadCount: 1, totalRevenue: 999 },
         { originState: "", destinationState: "Z", currency: "VND", loadCount: 0, totalRevenue: 0 },
@@ -81,8 +123,8 @@ describe("economicOverview", () => {
     } satisfies DriverRankingReport;
 
     expect(toDriverRows(report)).toEqual([
-      { id: "d1", rank: 1, name: "Nguyễn Văn An", initials: "NA", completedLoads: 10, loadsPercent: 100, revenue: 1000, onTimePercent: 95.6, score: 91.3, exceptionsCount: 1 },
-      { id: "d2", rank: 2, name: "Bình", initials: "B", completedLoads: 4, loadsPercent: 40, revenue: 500, onTimePercent: 100, score: 80, exceptionsCount: 0 },
+      { id: "d1", rank: 1, name: "Nguyễn Văn An", initials: "NA", completedLoads: 10, totalMiles: 0, loadsPercent: 100, revenue: 1000, onTimePercent: 95.6, score: 91.3, exceptionsCount: 1 },
+      { id: "d2", rank: 2, name: "Bình", initials: "B", completedLoads: 4, totalMiles: 0, loadsPercent: 40, revenue: 500, onTimePercent: 100, score: 80, exceptionsCount: 0 },
     ]);
     expect(toDriverRows(undefined)).toEqual([]);
     expect(toDriverRows({ ...report, drivers: {} as never })).toEqual([]);

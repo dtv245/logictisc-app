@@ -14,7 +14,8 @@ const MUTATION_FIELD_EXTENSIONS: Record<
   { createFields: readonly string[]; updateFields: readonly string[] }
 > = {
   loads: {
-    createFields: ["weightLbs", "volumeCuft"],
+    // `pricing`: nguồn gốc giá khi tạo Load (báo giá máy chủ / nhập tay có lý do) — chỉ khi tạo.
+    createFields: ["weightLbs", "volumeCuft", "pricing"],
     updateFields: ["weightLbs", "volumeCuft"],
   },
   terminals: {
@@ -22,8 +23,8 @@ const MUTATION_FIELD_EXTENSIONS: Record<
     updateFields: ["latitude", "longitude", "workingHoursOpen", "workingHoursClose"],
   },
   customers: {
-    createFields: ["paymentTermsDays", "defaultCurrency"],
-    updateFields: ["paymentTermsDays", "defaultCurrency"],
+    createFields: ["paymentTermsDays", "defaultCurrency", "code", "contactName", "contactPhone"],
+    updateFields: ["paymentTermsDays", "defaultCurrency", "code", "contactName", "contactPhone"],
   },
 };
 

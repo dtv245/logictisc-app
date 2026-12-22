@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useTmsTimeline } from "@/hooks/tms-flow/useTmsQueries";
+import { useTmsLoad, useTmsTimeline } from "@/hooks/tms-flow/useTmsQueries";
 import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 import { useMapboxRoute } from "@/hooks/tms-flow/useMapboxRoute";
 import type { LoadResponse } from "@/types/loads/load.dto";
@@ -11,6 +11,7 @@ import { DispatchPage } from "@/pages/tms-flow/DispatchPage";
 
 vi.mock("@/hooks/tms-flow/useTmsQueries", () => ({
   useTmsTimeline: vi.fn(),
+  useTmsLoad: vi.fn(),
 }));
 vi.mock("@/hooks/tms-flow/useTmsWorkspace", () => ({
   useTmsWorkspace: vi.fn(),
@@ -115,8 +116,13 @@ describe("DispatchPage infinite load queue", () => {
       data: { events: [] },
       error: null,
       isLoading: false,
+      isInitialLoading: false,
       refetch: vi.fn(),
     } as unknown as ReturnType<typeof useTmsTimeline>);
+    vi.mocked(useTmsLoad).mockReturnValue({
+      data: undefined,
+      isInitialLoading: false,
+    } as unknown as ReturnType<typeof useTmsLoad>);
     vi.mocked(useMapboxRoute).mockReturnValue({
       estimate: null,
       distanceMeters: null,
@@ -585,6 +591,44 @@ describe("DispatchPage infinite load queue", () => {
     // Bottom panel load detail
     expect(screen.getAllByText(`#${approvalLoad.number} · ${approvalLoad.name}`).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(approvalLoad.customerName)).toBeInTheDocument();
+  });
+
+  it("fetches a proposal's load that the queue has not loaded instead of asking to pick a proposal", () => {
+    const outsideLoad = makeShipment(77);
+    vi.mocked(useTmsWorkspace).mockReturnValue(
+      approvalWorkspace(1, {
+        approvals: [
+          {
+            suggestion: {
+              decisionId: "decision-outside",
+              loadId: outsideLoad.id,
+              truckId: "truck-77",
+              truckNumber: "TRK-077",
+              driverId: "driver-77",
+              reasoning: "ETA 2026-11-20T17:59:18Z; chạy rỗng 118.1 mi; tổng tuyến 181.0 mi;",
+              status: "Suggested",
+            },
+          },
+        ],
+      }),
+    );
+    vi.mocked(useTmsLoad).mockReturnValue({
+      data: outsideLoad,
+      isInitialLoading: false,
+    } as unknown as ReturnType<typeof useTmsLoad>);
+
+    render(
+      <MemoryRouter initialEntries={["/tms/approvals?decision=decision-outside"]}>
+        <DispatchPage approvalsOnly />
+      </MemoryRouter>,
+    );
+
+    expect(vi.mocked(useTmsLoad)).toHaveBeenCalledWith(outsideLoad.id);
+    expect(screen.queryByText("Chọn một đề xuất đang chờ duyệt.")).not.toBeInTheDocument();
+    expect(screen.getByText(outsideLoad.customerName)).toBeInTheDocument();
+    // 3.2: reasoning in Vietnam time and km, no trailing separators.
+    expect(screen.getByText("ETA 00:59 · 21/11/2026")).toBeInTheDocument();
+    expect(screen.getByText("chạy rỗng 190,1 km")).toBeInTheDocument();
   });
 
   const approvalWorkspace = (count: number, overrides: Record<string, unknown> = {}) => {

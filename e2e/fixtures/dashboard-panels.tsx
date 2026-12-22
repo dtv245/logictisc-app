@@ -8,10 +8,11 @@ import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { KpiStrip } from "@/components/dashboard/KpiStrip";
 import { OperationsBrief } from "@/components/dashboard/OperationsBrief";
 import { DispatchTimeline } from "@/components/dashboard/DispatchTimeline";
-import { NetworkMiniMap } from "@/components/dashboard/NetworkMiniMap";
+import { FleetStatusCard } from "@/components/dashboard/FleetStatusCard";
 import { PriorityShipmentCard } from "@/components/dashboard/PriorityShipmentCard";
 import type { DriverTimelineRow, OperationsBriefProps } from "@/types/dashboard/operations-panels.types";
-import type { NetworkRouteLine, NetworkVehiclePoint } from "@/types/dashboard/network-map.types";
+import type { TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
+import type { TruckResponse } from "@/types/trucks/truck.dto";
 import { referenceShipment } from "./dashboard-reference.data";
 import "@/styles/global.scss";
 import "@/components/dashboard/OperationsDashboardView.scss";
@@ -46,22 +47,21 @@ const drivers: DriverTimelineRow[] = [
     { id: "b9", driverId: "d3", startAt: "13:30", endAt: "15:15", kind: "ai-suggested", label: "→ 49281" },
   ] },
 ];
-const vehicles: NetworkVehiclePoint[] = [
-  { id: "v1", plate: "V-204", longitude: -122.31, latitude: 37.98, status: "idle", loadReference: "SF-48291", delayMinutes: 47, roadLabel: "I-80 E" },
-  { id: "v2", plate: "V-205", longitude: -122.27, latitude: 37.80, status: "moving" },
-  { id: "v3", plate: "V-206", longitude: -122.09, latitude: 37.85, status: "delayed" },
-  { id: "v4", plate: "V-207", longitude: -122.35, latitude: 38.08, status: "moving" },
-];
-const networkRoutes: NetworkRouteLine[] = [
-  { id: "r1", coordinates: [[-122.35,38.08],[-122.34,38.01],[-122.31,37.98],[-122.33,37.88],[-122.27,37.80],[-122.09,37.85]] },
-  { id: "r2", status: "delayed", coordinates: [[-122.31,37.98],[-122.36,37.94],[-122.43,37.72]] },
-  { id: "r3", isProposed: true, coordinates: [[-122.20,38.14],[-122.22,38.03],[-122.29,37.91],[-122.20,37.83],[-122.25,37.72]] },
-];
+// Thẻ "Đội xe" thay bản đồ nhỏ: 4 xe, 3 đang chạy, 1 sẵn sàng, 1 lô có rủi ro.
+const trucks = [
+  { id: "v1", number: "V-204", status: "in_use", currentLocationLatitude: 37.98, currentLocationLongitude: -122.31 },
+  { id: "v2", number: "V-205", status: "in_use", currentLocationLatitude: 37.80, currentLocationLongitude: -122.27 },
+  { id: "v3", number: "V-206", status: "in_use", currentLocationLatitude: 37.85, currentLocationLongitude: -122.09 },
+  { id: "v4", number: "V-207", status: "available", currentLocationLatitude: 38.08, currentLocationLongitude: -122.35 },
+] as unknown as TruckResponse[];
+const shipments = [
+  { id: "s1", number: 48291, assignedTruckId: "v1", status: "in_transit", risk: "delayed" },
+] as unknown as TmsShipmentView[];
 const params = new URLSearchParams(window.location.search);
 const view = params.get("view");
 const empty = params.get("state") === "empty";
 const root = document.getElementById("root");
-const map = <NetworkMiniMap locale="en" isLive vehicles={empty ? [] : vehicles} routes={empty ? [] : networkRoutes} onRoadCount={empty ? undefined : 214} />;
+const map = <FleetStatusCard trucks={empty ? [] : trucks} shipments={empty ? [] : shipments} isLoading={false} onRetry={() => undefined} />;
 const briefCard = <OperationsBrief {...(empty ? { locale: "en" } : brief)} />;
 const timeline = <DispatchTimeline locale="en" drivers={empty ? [] : drivers} totalDriversCount={empty ? undefined : 214} now="11:58" />;
 if (root) createRoot(root).render(<I18nextProvider i18n={i18n}><ConfigProvider><AntdApp><MemoryRouter><Refine options={{ disableTelemetry: true }} authProvider={{ login: async () => ({ success: false }), logout: async () => ({ success: true }), check: async () => ({ authenticated: true }), onError: async () => ({}), getIdentity: async () => ({ name: "Sarah Bennett" }) }}>

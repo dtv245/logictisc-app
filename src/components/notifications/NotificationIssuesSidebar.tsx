@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 
 import { StatusTag } from "@/components/StatusTag";
 import { routes } from "@/constants/routes";
+import { buildTmsUrl } from "@/utils/tms-flow/navigation";
 import type { TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
 import { riskMeta } from "@/utils/tms-flow/presentation";
 
@@ -77,7 +78,7 @@ export function NotificationIssuesSidebar({
         <button
           type="button"
           className="notification-side-list__item"
-          onClick={() => navigate(routes.tmsFlow.approvals)}
+          onClick={() => navigate(buildTmsUrl("approvals"))}
         >
           <div className="notification-side-list__head">
             <span>Đề xuất điều phối AI chờ duyệt</span>

@@ -8,10 +8,12 @@ import { useTranslation } from "react-i18next";
 import { releaseMapboxContext } from "@/utils/mapboxContext";
 import { validateMapboxPublicToken } from "@/utils/tms-flow/mapbox";
 
-import { MapContext } from "@/components/map/MapContext";
+import { MapContext, MapInsetsContext, NO_MAP_INSETS, type MapInsets } from "@/components/map/MapContext";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "./MapShell.css";
 import { logger } from "@/lib/logger";
+import { env } from "@/config/env";
+import { detectMapTheme, installMapIcons } from "@/lib/mapbox/registerMapIcons";
 
 const DEFAULT_MAP_CENTER: [number, number] = [106.660172, 10.762622];
 const DEFAULT_MAP_ZOOM = 4;
@@ -130,6 +132,7 @@ export function MapShell({
   const webglLostRef = useRef(false);
   const lastPaddingRef = useRef<string>("");
   const [loadedMap, setLoadedMap] = useState<mapboxgl.Map | null>(null);
+  const [insets, setInsets] = useState<MapInsets>(NO_MAP_INSETS);
   const [mapError, setMapError] = useState<string>();
   const [mobilePanel, setMobilePanel] = useState<MobilePanel>(null);
   const [leftCollapsed, setLeftCollapsed] = useState(false);
@@ -143,11 +146,9 @@ export function MapShell({
     }
   });
 
-  const rawToken = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN;
+  const rawToken = env.mapboxAccessToken;
   const tokenValidation = useMemo(() => validateMapboxPublicToken(rawToken), [rawToken]);
-  const styleUrl =
-    import.meta.env.VITE_MAPBOX_STYLE_URL?.trim() ||
-    import.meta.env.VITE_MAP_STYLE_URL?.trim();
+  const styleUrl = env.mapboxStyleUrl;
 
   useEffect(() => {
     translateRef.current = t;
@@ -282,6 +283,11 @@ export function MapShell({
         setMapError(translateRef.current("tmsDashboard.mapUnavailable"));
       }
     };
+    // Shared icon set (registerMapIcons): loaded now if the style is ready and
+    // again after every style switch, which drops runtime images.
+    const uninstallMapIcons = installMapIcons(map, detectMapTheme, (error) => {
+      logger.warn("[MapShell] Map icons could not be loaded.", error);
+    });
     map.on("load", handleLoad);
     map.on("style.load", handleStyleLoad);
     map.on("error", handleError);
@@ -300,6 +306,7 @@ export function MapShell({
       map.off("load", handleLoad);
       map.off("style.load", handleStyleLoad);
       map.off("error", handleError);
+      uninstallMapIcons();
       canvas.removeEventListener("webglcontextlost", handleWebglContextLost);
       canvas.removeEventListener("webglcontextrestored", handleWebglContextRestored);
       // Keep the map alive for a few seconds so the next TMS map screen can
@@ -356,6 +363,12 @@ export function MapShell({
         const key = `${padding.top}:${padding.right}:${padding.bottom}:${padding.left}`;
         if (key !== lastPaddingRef.current) {
           lastPaddingRef.current = key;
+          setInsets({
+            top: Math.round(topHeight),
+            right: Math.round(rightWidth),
+            bottom: Math.round(bottomHeight),
+            left: Math.round(leftWidth),
+          });
           try {
             map.easeTo({ padding, duration: 220 });
           } catch {
@@ -390,7 +403,9 @@ export function MapShell({
   );
   const hasError = Boolean(fallbackMessage);
   const mapContent = loadedMap && !hasError ? (
-    <MapContext.Provider value={loadedMap}>{children}</MapContext.Provider>
+    <MapContext.Provider value={loadedMap}>
+      <MapInsetsContext.Provider value={insets}>{children}</MapInsetsContext.Provider>
+    </MapContext.Provider>
   ) : null;
 
   return (

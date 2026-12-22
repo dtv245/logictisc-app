@@ -2,7 +2,6 @@
 
 import type { TruckResponse } from "@/types/trucks/truck.dto";
 import type { TmsMapMarker, TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
-import type { NetworkVehiclePoint } from "@/types/dashboard/network-map.types";
 import type { NetworkRouteLine } from "@/types/dashboard/network-map.types";
 
 export const toShipmentMarkers = (
@@ -63,23 +62,4 @@ export const toTruckMarkers = (
   trucks.flatMap((truck) => {
     const marker = toTruckMarker(truck);
     return marker ? [marker] : [];
-  });
-
-export const toNetworkVehicles = (
-  trucks: readonly TruckResponse[],
-): NetworkVehiclePoint[] =>
-  trucks.flatMap((truck) => {
-    if (truck.currentLocationLatitude == null || truck.currentLocationLongitude == null) {
-      return [];
-    }
-    return [
-      {
-        id: truck.id,
-        plate: truck.number,
-        latitude: truck.currentLocationLatitude,
-        longitude: truck.currentLocationLongitude,
-        status: truck.status === "in_use" ? "moving" : "idle",
-        loadReference: truck.mainDriverName ?? undefined,
-      },
-    ];
   });

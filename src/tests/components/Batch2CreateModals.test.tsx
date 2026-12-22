@@ -291,9 +291,9 @@ describe("Đợt 2 — Popup Create riêng theo hợp đồng Swagger (Trips, Lo
 
     await waitFor(() => {
       expect(screen.getByRole("dialog")).toBeInTheDocument();
-      expect(screen.getByText("Thông tin chung")).toBeInTheDocument();
-      expect(screen.getByText("Điểm lấy hàng (Origin)")).toBeInTheDocument();
-      expect(screen.getByText("Điểm giao hàng (Destination)")).toBeInTheDocument();
+      expect(screen.getByText("Điểm giao hàng")).toBeInTheDocument();
+      expect(screen.getByText("Điểm lấy hàng")).toBeInTheDocument();
+      expect(screen.getByText("Hàng hóa")).toBeInTheDocument();
       expect(screen.queryByText("Mục lục biểu mẫu")).not.toBeInTheDocument();
     });
   });

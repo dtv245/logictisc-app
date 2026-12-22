@@ -21,6 +21,10 @@ const harness = vi.hoisted(() => ({
   refetches: [] as Array<{ url: string; fn: ReturnType<typeof vi.fn> }>,
 }));
 
+vi.mock("@/hooks/useCurrentTenant", () => ({
+  useCurrentTenant: () => ({ tenant: { id: "tenant-a", tenantKey: "tenant-a", tenantName: "Tenant A" } }),
+}));
+
 vi.mock("@refinedev/core", () => ({
   useCan: () => ({ data: { can: harness.can }, isLoading: false }),
   useCustom: (args: CustomCall) => {
@@ -157,5 +161,8 @@ describe("useDashboardData report permissions", () => {
     expect(result.current.otd.error).toBeNull();
     expect(result.current.exceptions.data).toBeUndefined();
     expect(result.current.exceptions.error).toBeNull();
+    // DASH-04: a missing grant is forbidden, never an endless skeleton.
+    expect(result.current.exceptions.isLoading).toBe(false);
+    expect(result.current.exceptions.isForbidden).toBe(true);
   });
 });

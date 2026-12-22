@@ -18,10 +18,21 @@ vi.mock("@/components/EntityPicker", () => ({
   ),
 }));
 
+vi.mock("@/hooks/loads/useLoadQuote", () => ({
+  useLoadQuote: () => ({ status: "incomplete", quote: null, previousQuote: null, missing: ["customer"], error: null, retry: vi.fn() }),
+}));
+vi.mock("@/components/loads/LoadCustomerCard", () => ({ LoadCustomerCard: () => null }));
+vi.mock("@/components/loads/LoadReviewSummary", () => ({ LoadReviewSummary: () => null }));
+vi.mock("@refinedev/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@refinedev/core")>()),
+  useCan: () => ({ data: { can: false } }),
+}));
+
 // Mock react-i18next
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, defaultValue?: string) => defaultValue ?? key,
+    i18n: { language: "vi" },
   }),
 }));
 
@@ -38,23 +49,21 @@ const Harness = ({ isEdit = false, onCancel }: { isEdit?: boolean; onCancel?: ()
 };
 
 describe("LoadForm — Tuân thủ bộ quy tắc giao diện", () => {
-  it("hiển thị đầy đủ 6 phân nhóm nghiệp vụ (Card sections) và mục lục", () => {
+  it("trang tạo là wizard 3 bước gom đủ các nhóm nghiệp vụ", () => {
     renderWithQuery(<Harness />);
 
-    // Kiểm tra 6 nhóm nghiệp vụ
-    expect(screen.getByText("Thông tin chung")).toBeInTheDocument();
-    expect(screen.getByText("Điểm lấy hàng (Origin)")).toBeInTheDocument();
-    expect(screen.getByText("Điểm giao hàng (Destination)")).toBeInTheDocument();
-    expect(screen.getByText("Hàng hóa & an toàn")).toBeInTheDocument();
-    expect(screen.getByText("Cước phí & phân công")).toBeInTheDocument();
-    expect(screen.getByText("Tham chiếu & tích hợp ngoài")).toBeInTheDocument();
-
-    // Kiểm tra tiêu đề mục lục
-    expect(screen.getByText("Mục lục biểu mẫu")).toBeInTheDocument();
+    for (const step of ["Thông tin vận chuyển", "Hàng hóa", "Cước & xác nhận"]) {
+      expect(screen.getAllByText(step).length).toBeGreaterThan(0);
+    }
+    expect(screen.getAllByText("Khách hàng").length).toBeGreaterThan(0);
+    expect(screen.getByText("Điểm lấy hàng")).toBeInTheDocument();
+    expect(screen.getByText("Điểm giao hàng")).toBeInTheDocument();
+    expect(screen.getByText("Cước vận chuyển")).toBeInTheDocument();
+    expect(screen.getByText("Phân công & tham chiếu ngoài (tùy chọn)")).toBeInTheDocument();
   });
 
   it("chỉ hiển thị ô nhập Hazmat khi bật công tắc hàng nguy hiểm", () => {
-    renderWithQuery(<Harness />);
+    renderWithQuery(<Harness isEdit />);
 
     // Mặc định Hazmat class và UN number không hiện diện
     expect(screen.queryByLabelText(/Hazmat Class/i)).not.toBeInTheDocument();
@@ -82,9 +91,9 @@ describe("LoadForm — Tuân thủ bộ quy tắc giao diện", () => {
 
   it("thanh thao tác dính đáy có 1 nút primary và nút Hủy tách biệt", () => {
     const handleCancel = vi.fn();
-    renderWithQuery(<Harness isEdit={false} onCancel={handleCancel} />);
+    renderWithQuery(<Harness isEdit={true} onCancel={handleCancel} />);
 
-    const createButton = screen.getByRole("button", { name: "Tạo đơn hàng" });
+    const createButton = screen.getByRole("button", { name: "Cập nhật đơn hàng" });
     expect(createButton).toHaveClass("ant-btn-primary");
 
     const cancelButton = screen.getByRole("button", { name: "Hủy" });

@@ -21,6 +21,8 @@ export interface TmsNavigationContext {
   readonly decisionId?: string | null;
   readonly filter?: string | null;
   readonly q?: string | null;
+  /** Bộ lọc đội xe của tab Theo dõi xe (`all|moving|risk|available`); `all` không ghi lên URL. */
+  readonly vehicleFilter?: string | null;
   readonly pageSize?: number | string | null;
   readonly current?: number | string | null;
   /**

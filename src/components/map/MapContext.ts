@@ -10,3 +10,20 @@ export function useMap(): MapboxMap {
   }
   return map;
 }
+
+/** Pixels each open MapShell panel covers on that side of the map (0 when closed or absent). */
+export interface MapInsets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+export const NO_MAP_INSETS: MapInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+
+export const MapInsetsContext = createContext<MapInsets>(NO_MAP_INSETS);
+
+/** Panel sizes measured by MapShell, for camera moves that must not hide targets under a panel. */
+export function useMapInsets(): MapInsets {
+  return useContext(MapInsetsContext);
+}

@@ -10,6 +10,7 @@ import { Outlet, useLocation } from "react-router-dom";
 
 import { AppSider } from "@/components/AppSider";
 import { AppTitle } from "@/components/AppTitle";
+import { NotificationHeaderIcon } from "@/components/notifications/NotificationHeaderIcon";
 import "./AppLayout.scss";
 
 export const AppLayout = () => {
@@ -18,7 +19,7 @@ export const AppLayout = () => {
   return (
     <div className="app-shell">
       <ThemedLayoutV2
-        Header={EmptyHeader}
+        Header={AppHeader}
         initialSiderCollapsed={true}
         Sider={AppSider}
         Title={AppTitle}
@@ -51,5 +52,8 @@ function MobileMenuTrigger() {
   );
 }
 
-// Refine sẽ tự dựng header mặc định nếu không truyền component thay thế.
-const EmptyHeader = () => null;
+const AppHeader = () => (
+  <header className="app-header" aria-label="Thanh công cụ">
+    <NotificationHeaderIcon placement="bottomRight" />
+  </header>
+);

@@ -20,9 +20,22 @@ export interface CustomerResponse {
   createdAt?: string | null;
   status: string;
   taxId?: string | null;
+  /** Mã khách hàng nội bộ (in hoa, duy nhất trong tenant). */
+  code?: string | null;
+  /** Người liên hệ phía khách hàng. */
+  contactName?: string | null;
+  contactPhone?: string | null;
+}
+
+/** Trường bổ sung của CustomerView/CreateCustomerRequest (V68) chưa có trong handoff đã sinh. */
+export interface CustomerContactFields {
+  code?: string | null;
+  contactName?: string | null;
+  contactPhone?: string | null;
 }
 
 export type ApiCustomerStatus = string;
-export type { CreateCustomerRequest } from "@/types/handoff.generated";
+import type { CreateCustomerRequest as GeneratedCreateCustomerRequest } from "@/types/handoff.generated";
+export type CreateCustomerRequest = GeneratedCreateCustomerRequest & CustomerContactFields;
 // Customer PUT is a full request, not Partial/PATCH.
-export type { CreateCustomerRequest as UpdateCustomerRequest } from "@/types/handoff.generated";
+export type UpdateCustomerRequest = CreateCustomerRequest;

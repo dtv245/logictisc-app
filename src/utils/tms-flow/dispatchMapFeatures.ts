@@ -2,6 +2,7 @@
  * SPLIT-02: pure data helpers for the dispatch map — GeoJSON sources, vehicle
  * status symbols/colours and HTML escaping for popups.
  */
+import { MAP_ICON_PALETTE, MAP_ICONS, vehicleIconId } from "@/lib/mapbox/mapIcons";
 import type { DispatchMapVehiclePoint, MapboxLngLat } from "@/types/tms-flow/mapbox.types";
 
 export function escapeHtml(text: string): string {
@@ -19,21 +20,17 @@ export function statusSymbol(status: DispatchMapVehiclePoint["displayStatus"]): 
   return "■";
 }
 
+/**
+ * Popup / legend colours of a vehicle status, taken from the map icon palette so they
+ * match the icon on the map. Popups are white, hence the light tone; `bg` is a tint of it.
+ */
 export function statusColors(status: DispatchMapVehiclePoint["displayStatus"]): {
   bg: string;
   border: string;
   text: string;
 } {
-  if (status === "available") {
-    return { bg: "#dcfce7", border: "#15803d", text: "#14532d" };
-  }
-  if (status === "in_use") {
-    return { bg: "#dbeafe", border: "#1d4ed8", text: "#1e3a8a" };
-  }
-  if (status === "signal_lost" || status === "maintenance") {
-    return { bg: "#fef3c7", border: "#b45309", text: "#78350f" };
-  }
-  return { bg: "#f1f5f9", border: "#475569", text: "#1e293b" };
+  const tone = MAP_ICON_PALETTE[MAP_ICONS[vehicleIconId(status)].color].light;
+  return { bg: `${tone}1F`, border: tone, text: tone };
 }
 
 export function buildRouteFeatureCollection(
@@ -74,6 +71,12 @@ export function buildVehiclesFeatureCollection(
         displayStatus: v.displayStatus,
         updatedAt: v.updatedAt ?? "",
         isAssigned: v.isAssignedToSelectedLoad ? 1 : 0,
+        // Read by the shared icon layers (vehicleIconLayer / vehicleHeadingLayer).
+        status: vehicleIconId(v.displayStatus).slice("vehicle-".length),
+        plate: v.licensePlate,
+        ...(typeof v.heading === "number" && Number.isFinite(v.heading)
+          ? { heading: ((v.heading % 360) + 360) % 360 }
+          : {}),
       },
       geometry: {
         type: "Point",

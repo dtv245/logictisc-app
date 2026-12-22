@@ -5,8 +5,8 @@
 import dayjs from "dayjs";
 
 import { isUsableCoordinate, type GeoCoordinate } from "@/utils/routeEstimate";
+import { env } from "@/config/env";
 
-const DEFAULT_GEOCODE_API_URL = "https://photon.komoot.io/api";
 const DEFAULT_TIMEOUT_MS = 2500;
 const MAX_CACHE_ENTRIES = 100;
 
@@ -159,8 +159,7 @@ export const geocodeAddressCoordinates = async (
     return geocodeCache.get(cacheKey) ?? null;
   }
 
-  const baseUrl =
-    options.baseUrl ?? import.meta.env.VITE_GEOCODE_API_URL ?? DEFAULT_GEOCODE_API_URL;
+  const baseUrl = options.baseUrl ?? env.geocodeApiUrl;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
   for (const query of candidates) {
@@ -229,14 +228,13 @@ export const prepareCreateLoadValues = async (
 
   const sanitized: Record<string, unknown> = {
     isInProximity: false,
-    deliveryCostCurrency: "USD",
+    deliveryCostCurrency: "VND",
     isHazmat: false,
     status: "draft",
     type: "STANDARD",
     source: "MANUAL",
-    deliveryCostAmount: 0,
-    originAddressCountry: "USA",
-    destinationAddressCountry: "USA",
+    originAddressCountry: "Việt Nam",
+    destinationAddressCountry: "Việt Nam",
     ...values,
   };
 

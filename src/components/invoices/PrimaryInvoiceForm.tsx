@@ -11,6 +11,7 @@ import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { normalizeHttpError, type ApiHttpError } from "@/lib/httpError";
 import type { AcceptedRatingSnapshot, BillingInvoice, GenerateInvoiceRequest, LineTax } from "@/types/handoff.generated";
 import { createInvoiceCommand, createPrimaryInvoice, BILLING_COMMANDS_RUNTIME_VERIFIED } from "@/api/invoices/billingCommands";
+import { InvoiceIssuedModal } from "@/components/invoices/InvoiceIssuedModal";
 
 type Values = Record<string, unknown> & { requirement: string; reasonCode: string; reason: string; sourceReference: string; assessmentId?: string; lineTaxes: { componentType: string; sourceId: string; taxAmount: string | number }[] };
 function readLineTaxes(rows: Values["lineTaxes"]): LineTax[] {
@@ -25,6 +26,7 @@ export function PrimaryInvoiceForm({ accepted, runtimeVerified = BILLING_COMMAND
   const issueIntent = useMemo(() => ({ scope: [tenant?.tenantKey, user.data?.id], command: createInvoiceCommand(provider().custom!, invoice?.invoiceId ?? "") }), [provider, invoice?.invoiceId, tenant?.tenantKey, user.data?.id]).command;
   const [form] = Form.useForm<Values>(); const requirement = Form.useWatch("requirement", form);
   const [pending, setPending] = useState(false); const [frozen, setFrozen] = useState<GenerateInvoiceRequest | null>(null); const [error, setError] = useState<ApiHttpError | null>(null);
+  const [issuedOpen, setIssuedOpen] = useState(false);
   if (!runtimeVerified) return null;
   const refresh = () => client.invalidateQueries({ predicate: ({ queryKey }) => queryKey[1] === tenant?.tenantKey && ["billing", "load-finance", "profitability", "settlements", "customer-balance"].includes(String(queryKey[0])), refetchType: "active" });
   const generate = async () => {
@@ -43,10 +45,11 @@ export function PrimaryInvoiceForm({ accepted, runtimeVerified = BILLING_COMMAND
   const issue = async () => {
     if (!issueAccess.data?.can || !user.data?.employeeId || invoice?.status !== "DRAFT") return;
     setPending(true); setError(null);
-    try { setInvoice(await issueIntent.execute({ action: "issue", payload: { idempotencyKey: issueKey } })); await refresh(); }
+    try { setInvoice(await issueIntent.execute({ action: "issue", payload: { idempotencyKey: issueKey } })); setIssuedOpen(true); await refresh(); }
     catch (cause) { setError(normalizeHttpError(cause)); } finally { setPending(false); }
   };
   return <Space direction="vertical" style={{ width: "100%" }}>{error && <Alert type="error" message={error.message} description={error.requestId ?? undefined} />}
+    <InvoiceIssuedModal invoice={invoice} open={issuedOpen} onClose={() => setIssuedOpen(false)} />
     {intent.canRevise() && <Button onClick={() => { intent.reviseRejected(); setFrozen(null); setError(null); }}>{t("paymentCommands.correctRejected")}</Button>}
     {invoice ? <><Alert type="success" message={invoice.invoiceId} description={invoice.status} /><Button loading={pending} disabled={pending || invoice.status !== "DRAFT" || !issueAccess.data?.can} onClick={() => void issue()}>{t("billingCommands.issue")}</Button></> : <>
       <Form form={form} disabled={pending || Boolean(frozen)} layout="vertical" initialValues={{ lineTaxes: [] }}>

@@ -8,6 +8,7 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 
 import { logger } from "@/lib/logger";
 import { DEFAULT_VIETNAM_CENTER, customizeMapboxStyleLayers } from "@/lib/mapbox/dispatchMapStyle";
+import { detectMapTheme, installMapIcons } from "@/lib/mapbox/registerMapIcons";
 import { releaseMapboxContext } from "@/utils/mapboxContext";
 
 interface UseDispatchMapInstanceOptions {
@@ -34,6 +35,8 @@ export function useDispatchMapInstance({
   const styleReadyRef = useRef<boolean>(false);
   const currentStyleUrlRef = useRef<string>("");
   const [mapReady, setMapReady] = useState(false);
+  // Bumped on every style load (light ↔ dark): DOM markers redraw for the new theme.
+  const [styleVersion, setStyleVersion] = useState(0);
 
   // Initialize ONE Mapbox GL instance on mount, remove on unmount
   useEffect(() => {
@@ -74,6 +77,10 @@ export function useDispatchMapInstance({
       });
 
       mapRef.current = map;
+      // Shared icon set: reloaded after each light/dark setStyle, which drops runtime images.
+      const uninstallMapIcons = installMapIcons(map, detectMapTheme, (error) => {
+        logger.warn("[MapboxDispatchMapCanvas] Map icons could not be loaded.", error);
+      });
 
       const handleLoad = () => {
         styleReadyRef.current = true;
@@ -84,6 +91,7 @@ export function useDispatchMapInstance({
       const handleStyleLoad = () => {
         styleReadyRef.current = true;
         customizeMapboxStyleLayers(map, primaryColor);
+        setStyleVersion((version) => version + 1);
       };
 
       const handleError = (event: { error?: Error }) => {
@@ -107,6 +115,7 @@ export function useDispatchMapInstance({
 
       return () => {
         resizeObserver?.disconnect();
+        uninstallMapIcons();
         onDispose?.();
         styleReadyRef.current = false;
         releaseMapboxContext(map);
@@ -137,5 +146,5 @@ export function useDispatchMapInstance({
     }
   }, [styleUrl]);
 
-  return { mapRef, mapReady };
+  return { mapRef, mapReady, styleVersion };
 }

@@ -38,24 +38,7 @@ test("Documents detail drawer supports keyboard focus, Escape and focus restorat
   await expectModalKeyboardFlow(page, trigger, page.getByRole("dialog", { name: "Chi tiết tài liệu" }));
 });
 
-test("Notification popover opens by keyboard, Escape closes and returns focus", async ({ page }) => {
-  await page.goto("/e2e/fixtures/sider-role-fixture.html?role=ADMIN&route=%2Foperations");
-  const trigger = page.locator(".app-sider__notifications button");
-  await expect(trigger).toBeVisible();
-  await trigger.focus();
-  await page.keyboard.press("Space");
-
-  const dialog = page.getByRole("dialog", { name: "Thông báo gần đây" });
-  await expect(dialog).toBeVisible();
-  await expect.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest('[role="dialog"]')))).toBe(true);
-  await page.keyboard.press("Tab");
-  await expect.poll(() => page.evaluate(() => !document.activeElement?.closest('[role="dialog"]'))).toBe(true);
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Xem tất cả thông báo" }).focus();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await expect(trigger).toBeFocused();
-});
+// Nút thông báo trong thanh bên đã bị gỡ ở lần thiết kế lại sidebar (2b3e4c6), nên không còn bài kiểm tra popover thông báo.
 
 test("Load detail tabs remain keyboard operable; no overlay exists to trap or restore focus", async ({ page }) => {
   await page.goto("/e2e/fixtures/sider-fixture.html?route=%2Floads%2Fshow%2F101");

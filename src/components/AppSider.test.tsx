@@ -69,7 +69,7 @@ beforeEach(() => {
   mockLiveBadges.mockReturnValue({});
 });
 
-const renderSider = (initialRoute = "/tms", collapsed = false) => {
+const renderSider = (initialRoute = "/tms", collapsed = true) => {
   return render(
     <MemoryRouter initialEntries={[initialRoute]}>
       <I18nextProvider i18n={i18n}>
@@ -95,8 +95,9 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Tổng quan")).toBeInTheDocument();
       expect(screen.getByLabelText("Điều phối")).toBeInTheDocument();
-      expect(screen.getByLabelText("Duyệt AI")).toBeInTheDocument();
-      expect(screen.getByLabelText("Theo dõi xe")).toBeInTheDocument();
+      // Duyệt AI và Theo dõi xe là tab của /tms/dispatch, không còn là mục menu riêng.
+      expect(screen.queryByLabelText("Duyệt AI")).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Theo dõi xe")).not.toBeInTheDocument();
       expect(screen.getByLabelText("Đơn hàng (Loads)")).toBeInTheDocument();
       expect(screen.getByLabelText("Chuyến xe")).toBeInTheDocument();
       expect(screen.getByLabelText("Xe tải")).toBeInTheDocument();
@@ -123,8 +124,8 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
 
     expect(routesInNavigation).toContain(routes.tmsFlow.dispatch);
     expect(routesInNavigation).toContain(routes.tmsFlow.root);
-    expect(routesInNavigation).toContain(routes.tmsFlow.approvals);
-    expect(routesInNavigation).toContain(routes.tmsFlow.liveTracking);
+    expect(routesInNavigation).not.toContain(routes.tmsFlow.approvals);
+    expect(routesInNavigation).not.toContain(routes.tmsFlow.liveTracking);
     expect(routesInNavigation).toContain(routes.resources.loads.list);
     expect(routesInNavigation).toContain(routes.resources.trips.list);
     expect(routesInNavigation).not.toContain(routes.resources.loadBoard.list);
@@ -173,8 +174,6 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
   it.each([
     ["/tms", "app:tms-dashboard", "Tổng quan"],
     [routes.tmsFlow.dispatch, "app:tms-dispatch", "Điều phối"],
-    [routes.tmsFlow.approvals, "app:tms-approvals", "Duyệt AI"],
-    [routes.tmsFlow.liveTracking, "app:tms-live-tracking", "Theo dõi xe"],
   ])("chọn đúng mục %s khi mở route trực tiếp", async (path, key, label) => {
     const { container } = renderSider(path);
     const item = await screen.findByLabelText(label);
@@ -184,27 +183,18 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
     );
   });
 
-  it("chỉ hiển thị Duyệt AI khi người dùng có cả quyền TMS cha và quyền AI", async () => {
-    mockCanFn.mockImplementation(async (permission?: { resource?: string }) => ({
-      can: permission?.resource !== "loads",
-    }));
-
-    renderSider(routes.tmsFlow.approvals);
-    await screen.findAllByRole("menuitem");
-    expect(screen.queryByLabelText("Duyệt AI")).not.toBeInTheDocument();
-  });
-
-  it("thông báo nằm trong app-sider__notifications, avatar mở menu tài khoản và không còn nút đăng xuất riêng ngoài rail", async () => {
+  it("không render thông báo trùng trong sidebar và toggle mở rộng, avatar mở menu tài khoản", async () => {
     const { container } = renderSider("/tms", true);
     expect(container.querySelector(".app-sider .app-sider__content--compact")).toBeInTheDocument();
     expect(container.querySelector(".anticon-menu-unfold")).not.toBeInTheDocument();
     expect(container.querySelector(".app-header button")).not.toBeInTheDocument();
     expect(container.querySelector(".app-header .ant-avatar")).not.toBeInTheDocument();
 
-    // Nút Thông báo nằm trong .app-sider__notifications
-    const notifBtn = screen.getByRole("button", { name: "Thông báo" });
-    expect(notifBtn).toBeInTheDocument();
-    expect(notifBtn.closest(".app-sider__notifications")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Thông báo" })).not.toBeInTheDocument();
+    const expandButton = screen.getByRole("button", { name: "Mở rộng thanh điều hướng" });
+    fireEvent.click(expandButton);
+    expect(screen.getByRole("button", { name: "Thu gọn thanh điều hướng" })).toHaveAttribute("aria-expanded", "true");
+    expect(container.querySelector(".app-sider")).toHaveStyle({ width: "224px" });
 
     // Không còn nút đăng xuất riêng ở ngoài rail (chỉ có trong dropdown avatar)
     expect(screen.queryByRole("button", { name: "Đăng xuất" })).toBeNull();
@@ -341,8 +331,6 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
     expect(NAV_RAIL_SECTIONS[0].entries.map((entry) => entry.key)).toEqual([
       "app:tms-dashboard",
       "app:tms-dispatch",
-      "app:tms-approvals",
-      "app:tms-live-tracking",
     ]);
     expect(NAV_RAIL_SECTIONS[1].entries.map((entry) => entry.key)).toEqual([
       "res:loads",
@@ -384,13 +372,13 @@ describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
 
   it("hiển thị Live Badge khi mục có dữ liệu liveBadges", async () => {
     mockLiveBadges.mockReturnValue({
-      "app:tms-approvals": { count: 3, status: "warning" },
+      "app:tms-dispatch": { count: 3, status: "warning" },
     });
 
     renderSider("/tms");
 
     await waitFor(() => {
-      const badge = screen.getByTestId("live-badge-app:tms-approvals");
+      const badge = screen.getByTestId("live-badge-app:tms-dispatch");
       expect(badge).toBeInTheDocument();
       expect(badge.textContent).toBe("3");
     });

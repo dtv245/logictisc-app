@@ -1,64 +1,393 @@
 /**
- * Compact, pill-shaped context strip. It sits in the existing top overlay, so
- * it must stay one line on desktop and wrap gracefully on narrow screens.
+ * TmsContextBar — Thanh ngữ cảnh nổi trên MapShell cho Điều phối, Duyệt AI, Theo dõi xe.
+ *
+ * - Tự phân biệt chế độ 1 nút (Điều phối / Duyệt AI: chỉ hiện "Chuyến xe") với chế độ
+ *   nhiều nút (Theo dõi xe / Chi tiết lô: bật rãnh Segmented).
+ * - Đồng bộ cụm .tms-page__lead (Tabs + Tạo lô hàng + Cập nhật lúc) cùng hàng trên MapShell
+ *   để không bị chìm vào nền bản đồ và không rớt dòng đè lên panel 2 bên (top: 84px).
  */
 
 .tms-context-bar {
-  display: flex;
+  --ctx-surface: rgba(255, 255, 255, 0.96);
+  --ctx-border: rgba(15, 23, 42, 0.1);
+  --ctx-divider: rgba(15, 23, 42, 0.12);
+  --ctx-ink: #111113;
+  --ctx-muted: #52525b;
+  --ctx-subtle: #71717a;
+  --ctx-chip-bg: #f4f4f6;
+  --ctx-chip-border: rgba(15, 23, 42, 0.07);
+  --ctx-track-bg: #f1f1f5;
+  --ctx-action-bg: #f3effe;
+  --ctx-action-border: #ded4fe;
+  --ctx-action-fg: #5b2be0;
+  --ctx-active-bg: #6735f0;
+  --ctx-active-fg: #ffffff;
+  --ctx-shadow: 0 6px 20px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(15, 23, 42, 0.06);
+
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   min-width: 0;
   max-width: 100%;
-  padding: 6px 8px 6px 12px;
-  border: 1px solid var(--color-border);
+  min-height: 40px;
+  padding: 4px 6px;
+  border: 1px solid var(--ctx-border);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-bg-container) 92%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: var(--shadow-sm);
+  background: var(--ctx-surface);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: var(--ctx-shadow);
+  box-sizing: border-box;
 
+  /* 1. Khối thông tin tĩnh (Lô #... / Xe ...) */
   &__summary {
-    display: flex;
+    position: relative;
+    display: inline-flex;
     align-items: center;
     gap: 6px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     min-width: 0;
+    padding-left: 4px;
+
+    /* Chỉ hiện vạch ngăn khi phía sau có cụm nút điều hướng */
+    &:not(:last-child) {
+      padding-right: 10px;
+
+      &::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 1px;
+        height: 18px;
+        background: var(--ctx-divider);
+        pointer-events: none;
+      }
+    }
   }
 
   &__chip {
-    padding: 2px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
     border-radius: 999px;
-    background: var(--color-bg-subtle);
-    color: var(--color-text-secondary);
-    font-size: 11px;
+    border: 1px solid var(--ctx-chip-border);
+    background: var(--ctx-chip-bg);
+    color: var(--ctx-ink);
+    font-size: 12px;
     font-weight: 600;
+    line-height: 1;
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 
+  /* Chip đầu tiên (mã Lô hàng) nhấn nhẹ để dễ quét mắt nhanh */
+  &__chip:first-child {
+    background: #18181b;
+    border-color: #18181b;
+    color: #ffffff;
+  }
+
+  &__chip-code {
+    margin-left: 2px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--ctx-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 2. Cụm điều hướng */
   .tms-context-nav {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 4px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     min-width: 0;
+
+    > span {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Chế độ 1 nút (Điều phối / Duyệt AI: chỉ còn nút "Chuyến xe") */
+    .ant-btn {
+      height: 30px;
+      padding: 0 13px;
+      border: 1px solid var(--ctx-action-border);
+      border-radius: 999px;
+      background: var(--ctx-action-bg);
+      color: var(--ctx-action-fg);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1;
+      box-shadow: none;
+      white-space: nowrap;
+      transition:
+        background-color 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease,
+        box-shadow 140ms ease;
+
+      &:hover:not(:disabled) {
+        background: var(--ctx-active-bg);
+        border-color: var(--ctx-active-bg);
+        color: var(--ctx-active-fg);
+        box-shadow: 0 2px 8px rgba(103, 53, 240, 0.28);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ctx-active-bg);
+        outline-offset: 2px;
+      }
+
+      /* Nút bị khóa (chưa gán xe / chưa có chuyến): viền nét đứt mảnh, tách hẳn nút hoạt động */
+      &:disabled,
+      &.ant-btn-disabled {
+        background: transparent;
+        border: 1px dashed var(--ctx-divider);
+        color: var(--ctx-subtle);
+        opacity: 0.72;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+    }
+
+    /* Chế độ nhiều nút (>= 2 nút ở màn Theo dõi xe / Chi tiết lô): bật rãnh Segmented */
+    &:has(> span:nth-child(2)) {
+      gap: 2px;
+      padding: 2px;
+      border-radius: 999px;
+      background: var(--ctx-track-bg);
+
+      .ant-btn {
+        height: 28px;
+        border-color: transparent;
+        background: transparent;
+        color: var(--ctx-muted);
+
+        &:hover:not(:disabled) {
+          background: #ffffff;
+          border-color: rgba(15, 23, 42, 0.06);
+          color: var(--ctx-ink);
+          box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+
+        &:disabled,
+        &.ant-btn-disabled {
+          border-color: transparent;
+          opacity: 0.45;
+        }
+
+        &.is-active,
+        &[aria-current="page"],
+        &.is-active:disabled,
+        &[aria-current="page"]:disabled {
+          background: var(--ctx-active-bg);
+          border-color: var(--ctx-active-bg);
+          color: var(--ctx-active-fg);
+          opacity: 1;
+          cursor: default;
+          box-shadow: 0 2px 8px rgba(103, 53, 240, 0.3);
+        }
+      }
+    }
   }
 
-  .ant-btn {
-    border-radius: 999px;
+  @media (max-width: 960px) {
+    flex-wrap: wrap;
+    border-radius: 16px;
+    padding: 5px 8px;
+    gap: 6px;
+
+    &__summary {
+      padding-left: 0;
+      padding-right: 0;
+      flex-wrap: wrap;
+
+      &:not(:last-child)::after {
+        display: none;
+      }
+    }
+
+    .tms-context-nav {
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
   }
 
-  @media (max-width: 768px) {
-    padding: 6px;
+  @media (max-width: 560px) {
+    width: 100%;
     border-radius: 14px;
+    padding: 6px;
+
+    .tms-context-nav .ant-btn {
+      height: 28px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
   }
 }
 
-// The bar shares MapShell's top overlay with the page lead (create/refresh
-// buttons). Let that row wrap instead of overflowing the viewport; the map
-// panels start below the top overlay, so the bar never covers them.
+/* =====================================================================
+   THANH ĐIỀU HÀNH TRÊN CÙNG CỦA MAPSHELL (2 TAB + TẠO LÔ + CONTEXT BAR)
+   ===================================================================== */
 .map-shell__top-content:has(> .tms-context-bar) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  row-gap: 8px;
+  gap: 8px 12px;
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
+
+  .tms-page__lead {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+  }
+
+  /* Nút "+ Tạo lô hàng" nổi bật dạng pill đồng bộ Dashboard */
+  .tms-dispatch-create-btn.ant-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 0;
+    background: #6735f0;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(103, 53, 240, 0.28);
+
+    &:hover,
+    &:focus {
+      background: #5827de !important;
+      color: #ffffff !important;
+    }
+  }
+
+  .tms-dispatch-secondary-btn.ant-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #3f3f46;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+
+    &:hover,
+    &:focus {
+      border-color: rgba(103, 53, 240, 0.35) !important;
+      background: #f7f4ff !important;
+      color: #5b2be0 !important;
+    }
+  }
+
+  /* Trạng thái "Cập nhật lúc HH:mm" có nền sáng tách khỏi bản đồ */
+  .tms-refresh-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: #52525b;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  > .tms-context-bar {
+    margin-left: auto;
+  }
+
+  @media (max-width: 1199.98px) {
+    > .tms-context-bar {
+      margin-left: 0;
+    }
+  }
+}
+
+html[data-theme="dark"] {
+  .tms-context-bar {
+    --ctx-surface: rgba(20, 20, 24, 0.94);
+    --ctx-border: rgba(255, 255, 255, 0.12);
+    --ctx-divider: rgba(255, 255, 255, 0.14);
+    --ctx-ink: rgba(255, 255, 255, 0.94);
+    --ctx-muted: rgba(255, 255, 255, 0.72);
+    --ctx-subtle: rgba(255, 255, 255, 0.48);
+    --ctx-chip-bg: rgba(255, 255, 255, 0.08);
+    --ctx-chip-border: rgba(255, 255, 255, 0.1);
+    --ctx-track-bg: rgba(255, 255, 255, 0.07);
+    --ctx-action-bg: rgba(124, 77, 255, 0.18);
+    --ctx-action-border: rgba(167, 139, 250, 0.35);
+    --ctx-action-fg: #c4b5fd;
+    --ctx-active-bg: #7c4dff;
+    --ctx-active-fg: #ffffff;
+    --ctx-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+    &__chip:first-child {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #111113;
+    }
+
+    &__chip-code {
+      background: rgba(255, 255, 255, 0.12);
+    }
+  }
+
+  .map-shell__top-content:has(> .tms-context-bar) .tms-refresh-state {
+    background: rgba(20, 20, 24, 0.9);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .map-shell__top-content:has(> .tms-context-bar) .tms-dispatch-secondary-btn.ant-btn {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(20, 20, 24, 0.92);
+    color: rgba(255, 255, 255, 0.88);
+
+    &:hover,
+    &:focus {
+      border-color: rgba(167, 139, 250, 0.45) !important;
+      background: rgba(124, 77, 255, 0.18) !important;
+      color: #ddd2ff !important;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tms-context-bar .tms-context-nav .ant-btn {
+    transition-duration: 0.01ms !important;
+  }
 }

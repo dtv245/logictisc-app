@@ -1,10 +1,11 @@
 import { Form, Tooltip, type FormInstance } from "antd";
 import dayjs from "dayjs";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 
 import { formatMoney } from "@/utils/formatters/money";
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";
 import { formatEstimatedDistance, METERS_PER_MILE } from "@/utils/loadPricing";
+import { LOAD_PRICING_CURRENCY } from "@/components/loads/loadFormConfig";
 import { estimateDeliveryAt } from "@/utils/loadSchedule";
 import { isUsableCoordinate } from "@/utils/routeEstimate";
 import "@/styles/load-summary.scss";
@@ -31,8 +32,8 @@ const formatCost = (value: unknown, currency: string): string => {
  * Panel tóm tắt tuyến bên phải form tạo Load.
  *
  * - Khoảng cách/thời gian lấy từ OSRM theo toạ độ thật của hai đầu (cache 10 phút).
- * - Tự điền `distance` khi người dùng chưa sửa field này và đang để 0.
- * - Không bịa giá cước/giá vốn: API tạo Load chưa có dữ liệu hợp đồng hay giá vốn.
+ * - Chỉ đọc: cự ly (`distanceKm`) và cước do khối "Cước vận chuyển" điền theo báo giá máy chủ.
+ * - Không bịa giá vốn: API tạo Load chưa có dữ liệu giá vốn.
  */
 export function LoadSummaryPanel({ form }: LoadSummaryPanelProps) {
   const originLatitude = Form.useWatch("originLocationLatitude", form);
@@ -45,7 +46,8 @@ export function LoadSummaryPanel({ form }: LoadSummaryPanelProps) {
   const destinationCity = Form.useWatch("destinationAddressCity", form) as string | undefined;
   const destinationState = Form.useWatch("destinationAddressState", form) as string | undefined;
   const destinationLine1 = Form.useWatch("destinationAddressLine1", form) as string | undefined;
-  const distance = Form.useWatch("distance", form);
+  const distanceKm = Form.useWatch("distanceKm", form);
+  const weightKg = Form.useWatch("weightKg", form);
   const cost = Form.useWatch("deliveryCostAmount", form);
   const currency = Form.useWatch("deliveryCostCurrency", form) as string | undefined;
   const pickupDate = Form.useWatch("requestedPickupDate", form);
@@ -60,19 +62,16 @@ export function LoadSummaryPanel({ form }: LoadSummaryPanelProps) {
   );
   const { estimate, isLoading, isError } = useRouteEstimate(origin, destination);
 
-  useEffect(() => {
-    if (!estimate) return;
-    if (form.isFieldTouched("distance")) return;
-    const current = Number(form.getFieldValue("distance") ?? 0);
-    if (Number.isFinite(current) && current > 0) return;
-    form.setFieldValue("distance", estimate.distanceMiles);
-  }, [estimate, form]);
 
   const suggestedEta = estimate
     ? estimateDeliveryAt(pickupDate as Date | string | number | null | undefined, estimate.durationMinutes)
     : null;
-  const shownDistance = Number(distance) > 0 ? Number(distance) : estimate?.distanceMiles;
-  const shownDistanceMeters = shownDistance ? Math.round(shownDistance * METERS_PER_MILE) : null;
+  const shownDistanceMeters =
+    Number(distanceKm) > 0
+      ? Math.round(Number(distanceKm) * 1000)
+      : estimate
+        ? Math.round(estimate.distanceMiles * METERS_PER_MILE)
+        : null;
 
   const rows: Array<{ label: string; value: string }> = [
     {
@@ -99,7 +98,11 @@ export function LoadSummaryPanel({ form }: LoadSummaryPanelProps) {
     },
     {
       label: "Cước phí",
-      value: formatCost(cost, currency || "USD"),
+      value: formatCost(cost, currency || LOAD_PRICING_CURRENCY),
+    },
+    {
+      label: "Trọng lượng",
+      value: Number(weightKg) > 0 ? `${Number(weightKg).toLocaleString("vi-VN")} kg` : "—",
     },
   ];
 

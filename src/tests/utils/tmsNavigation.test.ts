@@ -33,14 +33,19 @@ describe("buildTmsUrl", () => {
         decisionId: "decision-1",
       }),
     ).toBe(
-      "/tms/approvals?filter=at-risk&q=abc&shipment=load-1&decision=decision-1",
+      "/tms/dispatch?filter=at-risk&q=abc&shipment=load-1&decision=decision-1&tab=approvals",
     );
   });
 
   it("builds live tracking and trips URLs with stable ids only", () => {
     expect(
       buildTmsUrl("liveTracking", { truckId: "truck-1", shipmentId: "load-1" }),
-    ).toBe("/tms/live-tracking?truck=truck-1&shipment=load-1");
+    ).toBe("/tms/dispatch?tab=tracking&truck=truck-1&shipment=load-1");
+    expect(buildTmsUrl("liveTracking", { vehicleFilter: "risk" })).toBe(
+      "/tms/dispatch?tab=tracking&vehicleFilter=risk",
+    );
+    // "all" is the default filter, so it never reaches the URL.
+    expect(buildTmsUrl("liveTracking", { vehicleFilter: "all" })).toBe("/tms/dispatch?tab=tracking");
 
     expect(
       buildTmsUrl("trips", {
@@ -69,7 +74,7 @@ describe("buildTmsUrl", () => {
         shipmentId: "load-1",
         truckId: "truck-1",
       }),
-    ).toBe("/tms/shipments/load-1?truck=truck-1");
+    ).toBe("/loads/show/load-1?tab=dispatch");
 
     expect(buildTmsUrl("shipmentDetail", {})).toBe("/tms/dispatch");
   });

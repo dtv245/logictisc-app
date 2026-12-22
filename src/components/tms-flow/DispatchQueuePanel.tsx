@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import type { UIEvent, WheelEvent } from "react";
 import { useTranslation } from "react-i18next";
 
+import "@/components/tms-flow/DispatchControls.scss";
 import { DispatchQueueItem } from "@/components/tms-flow/DispatchQueueItem";
 import { DISPATCH_QUEUE_FILTERS } from "@/constants/tms-flow/dispatchQueue";
 import type {
@@ -50,29 +51,35 @@ export function DispatchQueuePanel({
 }: DispatchQueuePanelProps) {
   const { t } = useTranslation();
   return (
-    <>
+    <div className="tms-queue-panel">
+      <Input
+        allowClear
+        className="tms-queue-search"
+        onChange={(event) => onQueryChange(event.target.value)}
+        placeholder={t("tmsDispatch.queue.search")}
+        prefix={<Search size={15} aria-hidden="true" />}
+        value={query}
+      />
       <div className="tms-filters" role="group" aria-label={t("tmsDispatch.queue.filterLabel")}>
         {DISPATCH_QUEUE_FILTERS.map((item) => (
           <button
             aria-pressed={filter === item.value}
-            className={filter === item.value ? "is-active" : ""}
+            className={`tms-filter-chip${filter === item.value ? " is-active" : ""}`}
             data-testid={`dispatch-filter-${item.value}`}
             key={item.value}
             onClick={() => onFilterChange(item.value)}
             type="button"
           >
-            {t(`tmsDispatch.queue.filters.${item.labelKey}`)}
-            {item.countKey ? ` ${counts[item.countKey]}` : ""}
+            <span>{t(`tmsDispatch.queue.filters.${item.labelKey}`)}</span>
+            {item.countKey ? (
+              <>
+                {" "}
+                <span className="tms-filter-chip__count">{counts[item.countKey]}</span>
+              </>
+            ) : null}
           </button>
         ))}
       </div>
-      <Input
-        allowClear
-        onChange={(event) => onQueryChange(event.target.value)}
-        placeholder={t("tmsDispatch.queue.search")}
-        prefix={<Search size={14} aria-hidden="true" />}
-        value={query}
-      />
       <div
         className="tms-queue"
         data-testid="dispatch-load-queue"
@@ -115,6 +122,6 @@ export function DispatchQueuePanel({
           </button>
         ) : null}
       </div>
-    </>
+    </div>
   );
 }

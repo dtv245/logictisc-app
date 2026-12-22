@@ -22,6 +22,7 @@ import {
   type ResourcePageRoute,
 } from "@/resources/registry";
 import { FullPageLoader } from "@/router/FullPageLoader";
+import { LegacyDispatchTabRedirect } from "@/router/LegacyDispatchTabRedirect";
 import { ProtectedRoute } from "@/router/ProtectedRoute";
 import { TenantGuard } from "@/router/TenantGuard";
 
@@ -50,6 +51,9 @@ const PayslipShowPage = lazy(() => import("@/pages/payslips/PayslipShow").then((
 const PayrollEntryPage = lazy(() => import("@/pages/payroll/PayrollEntryPage").then((module) => ({ default: module.PayrollEntryPage })));
 const PayrollReconciliationPage = lazy(() => import("@/pages/payroll/PayrollReconciliationPage").then((module) => ({ default: module.PayrollReconciliationPage })));
 const PayrollRunShowPage = lazy(() => import("@/pages/payroll/PayrollRunShow").then((module) => ({ default: module.PayrollRunShow })));
+const ShippingConfirmationPage = lazy(() =>
+  import("@/pages/loads/ShippingConfirmationPage").then((module) => ({ default: module.ShippingConfirmationPage })),
+);
 const TmsFlowRoot = lazy(() =>
   import("@/pages/tms-flow/TmsFlowRoot").then((module) => ({
     default: module.TmsFlowRoot,
@@ -60,19 +64,14 @@ const TmsOperationsDashboardPage = lazy(() =>
     default: module.OperationsDashboardPage,
   })),
 );
-const TmsDispatchPage = lazy(() =>
-  import("@/pages/tms-flow/DispatchPage").then((module) => ({
-    default: module.DispatchPage,
+const TmsDispatchWorkspacePage = lazy(() =>
+  import("@/pages/tms-flow/DispatchWorkspacePage").then((module) => ({
+    default: module.DispatchWorkspacePage,
   })),
 );
-const TmsShipmentDetailPage = lazy(() =>
-  import("@/pages/tms-flow/ShipmentDetailPage").then((module) => ({
-    default: module.ShipmentDetailPage,
-  })),
-);
-const TmsLiveTrackingPage = lazy(() =>
-  import("@/pages/tms-flow/LiveTrackingPage").then((module) => ({
-    default: module.LiveTrackingPage,
+const TmsShipmentRedirectPage = lazy(() =>
+  import("@/pages/tms-flow/ShipmentRedirectPage").then((module) => ({
+    default: module.ShipmentRedirectPage,
   })),
 );
 const SettlementListPage = lazy(() =>
@@ -178,6 +177,14 @@ export const AppRouter = ({
         <Route path={routes.selectTenant} element={<SelectTenantPage />} />
 
         <Route element={<TenantGuard />}>
+          <Route
+            path={routes.resources.loads.shippingConfirmation}
+            element={
+              <ResourceAccessBoundary action="show" resource="loads">
+                <ShippingConfirmationPage />
+              </ResourceAccessBoundary>
+            }
+          />
           <Route element={<MainLayout />}>
             <Route path={routes.settings} element={<SettingsPage />} />
             {/* TMS là màn vận hành duy nhất; /dashboard và /operations cũ đã bỏ. */}
@@ -190,20 +197,11 @@ export const AppRouter = ({
               }
             >
               <Route index element={<TmsOperationsDashboardPage />} />
-              <Route path="dispatch" element={<TmsDispatchPage />} />
-              <Route
-                path="approvals"
-                element={
-                  <ResourceAccessBoundary
-                    action="AI_DISPATCH_VIEW"
-                    resource="ai-dispatch"
-                  >
-                    <TmsDispatchPage approvalsOnly />
-                  </ResourceAccessBoundary>
-                }
-              />
-              <Route path="live-tracking" element={<TmsLiveTrackingPage />} />
-              <Route path="shipments/:shipmentId" element={<TmsShipmentDetailPage />} />
+              <Route path="dispatch" element={<TmsDispatchWorkspacePage />} />
+              <Route path="approvals" element={<LegacyDispatchTabRedirect tab="approvals" />} />
+              <Route path="live-tracking" element={<LegacyDispatchTabRedirect tab="tracking" />} />
+              {/* Link cũ: chi tiết lô hàng đã gộp vào hồ sơ Load (tab Điều phối). */}
+              <Route path="shipments/:shipmentId" element={<TmsShipmentRedirectPage />} />
             </Route>
             <Route path={routes.profitability} element={
               <ResourceAccessBoundary resource="profitability" action="PROFITABILITY_VIEW">

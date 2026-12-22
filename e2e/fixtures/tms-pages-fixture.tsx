@@ -12,8 +12,8 @@ import viVN from "antd/locale/vi_VN";
 import { initializeAppI18n } from "../../src/locales";
 import { AppLayout } from "../../src/components/AppLayout";
 import { OperationsDashboardPage } from "../../src/pages/tms-flow/OperationsDashboardPage";
-import { DispatchPage } from "../../src/pages/tms-flow/DispatchPage";
-import { LiveTrackingPage } from "../../src/pages/tms-flow/LiveTrackingPage";
+import { DispatchWorkspacePage } from "../../src/pages/tms-flow/DispatchWorkspacePage";
+import { LegacyDispatchTabRedirect } from "../../src/router/LegacyDispatchTabRedirect";
 import { TmsFlowRoot } from "../../src/pages/tms-flow/TmsFlowRoot";
 import { canJwtRolesAccess } from "../../src/providers/access-control-provider/roleMatrix";
 import "../../src/styles/global.scss";
@@ -93,9 +93,9 @@ root.render(
                 <Route element={<AppLayout />}>
                   <Route path="/tms" element={<TmsFlowRoot />}>
                     <Route index element={<OperationsDashboardPage />} />
-                    <Route path="dispatch" element={<DispatchPage />} />
-                    <Route path="approvals" element={<DispatchPage approvalsOnly />} />
-                    <Route path="live-tracking" element={<LiveTrackingPage />} />
+                    <Route path="dispatch" element={<DispatchWorkspacePage />} />
+                    <Route path="approvals" element={<LegacyDispatchTabRedirect tab="approvals" />} />
+                    <Route path="live-tracking" element={<LegacyDispatchTabRedirect tab="tracking" />} />
                   </Route>
                 </Route>
               </Routes>

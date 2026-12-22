@@ -4,7 +4,8 @@
  */
 
 import type { StatusTone } from "@/types/status.types";
-import { routes } from "@/constants/routes";
+import { loadShowPath, routes } from "@/constants/routes";
+import { buildTmsUrl } from "@/utils/tms-flow/navigation";
 import type { Notification } from "@/types/notifications/notifications.types";
 import type {
   TmsApproval,
@@ -521,10 +522,10 @@ export function triageNotification(
     const decisionId =
       notification.decisionId?.trim() || linkedApproval?.suggestion.decisionId;
     const targetHref = decisionId
-      ? `${routes.tmsFlow.approvals}?decision=${encodeURIComponent(decisionId)}`
+      ? buildTmsUrl("approvals", { decisionId })
       : effectiveShipment
-        ? `${routes.tmsFlow.approvals}?load=${encodeURIComponent(effectiveShipment.id)}`
-        : routes.tmsFlow.approvals;
+        ? buildTmsUrl("approvals", { shipmentId: effectiveShipment.id })
+        : buildTmsUrl("approvals");
     return {
       notification,
       severity,
@@ -536,7 +537,7 @@ export function triageNotification(
       targetHref,
       ...(effectiveShipment
         ? {
-            secondaryHref: `/tms/shipments/${encodeURIComponent(effectiveShipment.id)}`,
+            secondaryHref: loadShowPath(effectiveShipment.id, "ai"),
             secondaryLabel: `Chi tiết lô #${effectiveShipment.number}`,
           }
         : {}),
@@ -622,7 +623,7 @@ export function triageNotification(
         category,
         categoryLabel: categoryMeta[category],
         targetHref: `${routes.tmsFlow.dispatch}?shipment=${encodeURIComponent(effectiveShipment.id)}`,
-        secondaryHref: routes.tmsFlow.liveTracking,
+        secondaryHref: buildTmsUrl("liveTracking", { shipmentId: effectiveShipment.id }),
         secondaryLabel: "Theo dõi xe trực tiếp",
         screenLabel: `Điều phối & Theo dõi xe · Lô #${effectiveShipment.number}`,
         actionLabel: `Xử lý lô #${effectiveShipment.number}`,
@@ -638,7 +639,7 @@ export function triageNotification(
       severityTone: meta.tone,
       category,
       categoryLabel: categoryMeta[category],
-      targetHref: routes.tmsFlow.liveTracking,
+      targetHref: buildTmsUrl("liveTracking"),
       screenLabel: "Màn Theo dõi xe trực tiếp",
       actionLabel: "Kiểm tra đội xe",
       issueSummary: "Kiểm tra vị trí phương tiện và trạng thái vận hành trên bản đồ",
@@ -655,7 +656,7 @@ export function triageNotification(
         severityTone: meta.tone,
         category,
         categoryLabel: categoryMeta[category],
-        targetHref: `/tms/shipments/${encodeURIComponent(effectiveShipment.id)}`,
+        targetHref: loadShowPath(effectiveShipment.id, "documents"),
         secondaryHref: `${routes.tmsFlow.dispatch}?shipment=${encodeURIComponent(effectiveShipment.id)}`,
         secondaryLabel: "Mở trong Điều phối",
         screenLabel: `Chi tiết lô hàng #${effectiveShipment.number}`,
@@ -695,7 +696,7 @@ export function triageNotification(
       category,
       categoryLabel: categoryMeta[category],
       targetHref: `${routes.tmsFlow.dispatch}?${filterParam}shipment=${encodeURIComponent(effectiveShipment.id)}`,
-      secondaryHref: `/tms/shipments/${encodeURIComponent(effectiveShipment.id)}`,
+      secondaryHref: loadShowPath(effectiveShipment.id, "dispatch"),
       secondaryLabel: `Chi tiết lô #${effectiveShipment.number}`,
       screenLabel: `Màn Điều phối · Lô #${effectiveShipment.number} (${effectiveShipment.originCity} → ${effectiveShipment.destinationCity})`,
       actionLabel: `Giải quyết lô #${effectiveShipment.number}`,
@@ -715,7 +716,7 @@ export function triageNotification(
       category,
       categoryLabel: categoryMeta[category],
       targetHref: `${routes.tmsFlow.dispatch}?shipment=${encodeURIComponent(explicitLoadId)}`,
-      secondaryHref: `/tms/shipments/${encodeURIComponent(explicitLoadId)}`,
+      secondaryHref: loadShowPath(explicitLoadId, "dispatch"),
       secondaryLabel: "Chi tiết lô hàng",
       screenLabel: "Màn Điều phối · Lô hàng cần xử lý",
       actionLabel: "Mở lô hàng đang gặp vấn đề",

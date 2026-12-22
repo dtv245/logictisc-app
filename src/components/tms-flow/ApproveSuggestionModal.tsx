@@ -1,8 +1,9 @@
 import { useCan } from "@refinedev/core";
-import { Alert, Button, Collapse, Input, Modal } from "antd";
+import { Alert, Button, Input, Modal } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { SuggestionTechnicalDetails } from "@/components/tms-flow/SuggestionTechnicalDetails";
 import {
   ApprovalAlreadyPendingError,
   PendingSuggestionChangedError,
@@ -194,14 +195,11 @@ export function ApproveSuggestionModal({
           ) : null}
           <div>
             <dt>{t("tmsDispatch.approval.fields.truck")}</dt>
-            <dd>
-              {suggestion.truckNumber ?? truck?.number ?? suggestion.truckId}
-              {truck?.mainDriverName ? ` · ${truck.mainDriverName}` : ""}
-            </dd>
+            <dd>{truckLabel ?? suggestion.truckId}</dd>
           </div>
           <div>
             <dt>{t("tmsDispatch.approval.fields.driver")}</dt>
-            <dd>{suggestion.driverName ?? suggestion.driverId}</dd>
+            <dd>{driverName ?? suggestion.driverId}</dd>
           </div>
           <div>
             <dt>{t("tmsDispatch.approval.fields.fit")}</dt>
@@ -225,21 +223,7 @@ export function ApproveSuggestionModal({
             <li key={`${index}-${sentence}`}>{sentence}</li>
           ))}
         </ul>
-        <Collapse
-          items={[{
-            key: "technical",
-            label: t("tmsDispatch.assessment.technicalDetails"),
-            children: (
-              <dl className="tms-technical-details">
-                <div><dt>{t("tmsDispatch.approval.fields.rank")}</dt><dd>{suggestion.rank ?? t("tmsDispatch.assessment.notAvailable")}</dd></div>
-                <div><dt>{t("tmsDispatch.approval.fields.rawScore")}</dt><dd>{suggestion.score ?? t("tmsDispatch.assessment.notAvailable")}</dd></div>
-                <div><dt>{t("tmsDispatch.approval.fields.rawConfidence")}</dt><dd>{suggestion.confidence ?? t("tmsDispatch.assessment.notAvailable")}</dd></div>
-                <div><dt>{t("tmsDispatch.approval.fields.metrics")}</dt><dd><pre>{JSON.stringify(suggestion.metrics ?? {}, null, 2)}</pre></dd></div>
-                <div className="tms-technical-details__note">{t("tmsDispatch.assessment.thresholdNote")}</div>
-              </dl>
-            ),
-          }]}
-        />
+        <SuggestionTechnicalDetails suggestion={suggestion} />
 
         <label className="tms-field">
           <span>{t("tmsDispatch.approval.notes")}</span>

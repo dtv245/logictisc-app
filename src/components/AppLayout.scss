@@ -59,6 +59,45 @@
     width: 100%;
   }
 
+  @media (min-width: 1200px) and (min-height: 700px) {
+    .app-content:has(.tms-dashboard-page) {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .ant-layout-content:has(.tms-dashboard-page) {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .ant-layout-content:has(.tms-dashboard-page) > div {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .app-route-transition:has(.tms-dashboard-page) {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .app-route-transition:has(.tms-dashboard-page) > .tms-dashboard-page {
+      flex: 1 1 auto;
+      height: 100%;
+      min-height: 0;
+    }
+  }
+
   @media (min-width: 768px) and (max-width: 991.98px) {
     .app-content,
     #main-content {
@@ -144,4 +183,13 @@
       box-shadow: 0 6px 20px rgb(15 23 42 / 14%);
     }
   }
+}
+
+.app-header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 18px;
+  background: transparent;
 }

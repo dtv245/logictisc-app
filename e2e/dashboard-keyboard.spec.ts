@@ -23,7 +23,8 @@ test("Operations search opens by click, Enter, Space and Ctrl+K", async ({ page 
   await expect(dialog).toBeVisible();
 });
 
-test("Operations brief, map controls and timeline expose keyboard access", async ({ page }) => {
+// Bản đồ Leaflet "Show proposed routes" (NetworkMiniMap) đã bị gỡ khỏi dashboard ở f0a642d nên không còn kiểm tra ở đây.
+test("Operations brief and timeline expose keyboard access", async ({ page }) => {
   await page.goto("/e2e/fixtures/dashboard-panels.html");
 
   const recommendation = page.getByRole("button", { name: "Reroute 5 drivers" });
@@ -33,12 +34,6 @@ test("Operations brief, map controls and timeline expose keyboard access", async
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(recommendation).toBeFocused();
-
-  const routeToggle = page.getByRole("button", { name: "Show proposed routes" });
-  const paths = page.locator(".leaflet-overlay-pane path");
-  await expect(paths).toHaveCount(3);
-  await routeToggle.press("Space");
-  await expect(paths).toHaveCount(2);
 
   const timelineBlock = page.getByRole("img", { name: /48117/ });
   await timelineBlock.focus();
@@ -55,8 +50,10 @@ test("static KPI cards are not tab stops", async ({ page }) => {
 test("dashboard focus-visible style is present for keyboard controls", async ({ page }) => {
   await page.goto("/e2e/fixtures/dashboard-panels.html");
   const search = page.getByRole("button", { name: "Search loads and drivers", exact: true });
+  const pill = page.locator("button.ops-dashboard-header__pill");
+  // Tab order follows the header: search, then the AI monitoring pill.
   await page.keyboard.press("Tab");
-  await expect(page.locator("button.ops-dashboard-header__pill")).toBeFocused();
+  await expect(search).toBeFocused();
   const focusRing = await page.locator(":focus-visible").evaluate((element) => {
     const style = getComputedStyle(element);
     return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth };
@@ -65,7 +62,7 @@ test("dashboard focus-visible style is present for keyboard controls", async ({ 
   expect(focusRing.outlineWidth).toBe("2px");
 
   await page.keyboard.press("Tab");
-  await expect(search).toBeFocused();
-  const searchOutline = await search.evaluate((element) => getComputedStyle(element).outlineStyle);
-  expect(searchOutline).toBe("solid");
+  await expect(pill).toBeFocused();
+  const pillOutline = await pill.evaluate((element) => getComputedStyle(element).outlineStyle);
+  expect(pillOutline).toBe("solid");
 });

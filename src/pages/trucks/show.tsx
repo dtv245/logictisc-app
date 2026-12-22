@@ -30,6 +30,7 @@ import { TruckGpsPanel } from "@/components/trucks/show/TruckGpsPanel";
 import { VehicleStatus } from "@/components/trucks/VehicleStatus";
 import { VehicleTypeImage } from "@/components/trucks/VehicleTypeImage";
 import { routes } from "@/constants/routes";
+import { buildTmsUrl } from "@/utils/tms-flow/navigation";
 import type { ApiError } from "@/types/api.types";
 import type { Truck } from "@/types/trucks/truck.types";
 import {
@@ -200,7 +201,7 @@ export const TruckShow = () => {
             </Button>
             <Button
               icon={<CompassOutlined />}
-              onClick={() => navigate(routes.tmsFlow.liveTracking)}
+              onClick={() => navigate(buildTmsUrl("liveTracking", { truckId: truck?.id }))}
             >
               Theo dõi trực tiếp
             </Button>
