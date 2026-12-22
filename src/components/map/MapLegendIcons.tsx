@@ -12,7 +12,7 @@ import { MAP_ICONS, MAP_ICON_SIZE, buildMapIconSvg, type MapIconId } from "@/lib
  * never shows; crop the viewBox to the drawing so it reads as large as the pins.
  */
 const CROPPED_BODY: Partial<Record<(typeof MAP_ICONS)[MapIconId]["shape"], number>> = {
-  vehicle: 30,
+  vehicle: 42,
   puck: 28,
 };
 

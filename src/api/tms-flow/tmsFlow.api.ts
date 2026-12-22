@@ -12,11 +12,13 @@ import { backendHttp, transportError } from "@/api/backendRequest";
 import {
   TMS_LOAD_PAGE_SIZE,
   TMS_MAX_LOAD_PAGES,
+  TMS_MAX_TERMINAL_PAGES,
   TMS_MAX_TRUCK_PAGES,
 } from "@/constants/tms";
 import type { EmployeeResponse } from "@/types/employees/employee.dto";
 import type { LoadResponse } from "@/types/loads/load.dto";
 import type { PagedResponse } from "@/types/api.types";
+import type { TerminalResponse } from "@/types/terminals/terminal.dto";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
 import type {
   TmsAiLoadStatus,
@@ -36,6 +38,7 @@ export const tmsEndpoints = {
     `/api/loads/${encodeURIComponent(loadId)}/timeline`,
   trips: "/api/trips",
   trucks: "/api/trucks",
+  terminals: "/api/terminals",
   truck: (truckId: string) => `/api/trucks/${encodeURIComponent(truckId)}`,
   driver: (driverId: string) => `/api/drivers/${encodeURIComponent(driverId)}`,
   pendingSuggestions: "/api/ai/dispatch/pending",
@@ -64,6 +67,7 @@ export const tmsKeys = {
     pageSize: number = 20,
   ) => ["tms", tenant ?? "tenant", "loads", "dispatch-board-unassigned", pageSize] as const,
   trucks: (tenant: string | undefined) => ["tms", tenant ?? "tenant", "trucks"] as const,
+  terminals: (tenant: string | undefined) => ["tms", tenant ?? "tenant", "terminals"] as const,
   pending: (tenant: string | undefined) =>
     ["tms", tenant ?? "tenant", "pending-suggestions"] as const,
   aiStatuses: (tenant: string | undefined, loadIds: readonly string[]) =>
@@ -215,6 +219,10 @@ export const fetchAllLoads = (): Promise<TmsLoadCollection> =>
 /** All trucks with their last known coordinates. */
 export const fetchAllTrucks = (): Promise<TmsTruckCollection> =>
   collectAllPages<TruckResponse>(tmsEndpoints.trucks, TMS_MAX_TRUCK_PAGES);
+
+/** All terminals (kho, cảng, ga…) with the coordinates entered on the terminal form. */
+export const fetchAllTerminals = (): Promise<{ items: TerminalResponse[]; truncated: boolean; totalItems: number }> =>
+  collectAllPages<TerminalResponse>(tmsEndpoints.terminals, TMS_MAX_TERMINAL_PAGES);
 
 /**
  * Safety cap (pages of 100) when resolving which truck a driver is assigned to.

@@ -46,6 +46,20 @@ describe("installMapIcons", () => {
     });
   });
 
+  it("loads trucks at a higher resolution so their details stay sharp", () => {
+    const { map, images, emit } = createMap();
+    installMapIcons(map as unknown as MapboxMap);
+
+    emit("styleimagemissing", { id: mapIconImageId("vehicle-in_use") });
+
+    const truck = buildMapIconSvg("vehicle-in_use", "light", 4);
+    expect(images.get(mapIconImageId("vehicle-in_use"))).toMatchObject({
+      width: truck.width,
+      height: truck.height,
+      options: { pixelRatio: 4, sdf: false },
+    });
+  });
+
   it("leaves images that are not part of the icon set alone", () => {
     const { map, emit } = createMap();
     installMapIcons(map as unknown as MapboxMap);
