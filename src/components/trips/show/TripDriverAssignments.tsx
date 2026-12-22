@@ -25,7 +25,7 @@ import type {
   TripDriverAssignment,
 } from "@/types/trips/trips.types";
 import { formatDistance } from "@/utils/distance";
-import { kmToMiles } from "@/utils/loadUnits";
+import { kmToMiles } from "@/utils/loads/loadUnits";
 
 import { TRIP_ASSIGNMENT_TYPES } from "@/api/trips/tripExecution.api";
 import { useTripDriverAssignments } from "@/hooks/trips/useTripDriverAssignments";

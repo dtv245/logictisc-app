@@ -5,7 +5,7 @@ import {
   LOAD_SERVICE_TYPES,
   formatEstimatedDistance,
   haversineDistanceMeters,
-} from "@/utils/loadPricing";
+} from "@/utils/loads/loadPricing";
 
 describe("loadPricing", () => {
   it("tính khoảng cách Haversine và ước lượng đường bộ giữa TP.HCM và Đà Nẵng", () => {

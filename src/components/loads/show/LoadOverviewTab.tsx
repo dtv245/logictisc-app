@@ -14,7 +14,7 @@ import { LoadCustomerCard } from "@/components/loads/LoadCustomerCard";
 import { routes } from "@/constants/routes";
 import type { Load } from "@/types/loads/load.types";
 import { formatDateTime } from "@/utils/formatters/dateTime";
-import { cubicFeetToCubicMeters, lbsToKg } from "@/utils/loadUnits";
+import { cubicFeetToCubicMeters, lbsToKg } from "@/utils/loads/loadUnits";
 import { formatNumberVN } from "@/utils/vehicle";
 import { LoadItemsCard } from "@/components/loads/show/LoadItemsCard";
 

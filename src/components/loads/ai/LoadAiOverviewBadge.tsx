@@ -5,7 +5,7 @@ import {
   ExclamationCircleOutlined,
   ThunderboltOutlined,
 } from "@ant-design/icons";
-import type { LoadAiOverviewItem } from "@/api/ai/ai.types";
+import type { LoadAiOverviewItem } from "@/types/ai/ai.types";
 
 export interface LoadAiOverviewBadgeProps {
   overview?: LoadAiOverviewItem;

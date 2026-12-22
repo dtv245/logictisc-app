@@ -6,7 +6,7 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 
-import type { AiDispatchCandidate } from "@/api/ai/ai.types";
+import type { AiDispatchCandidate } from "@/types/ai/ai.types";
 import { describeAiCandidate } from "@/utils/ai/aiCandidatePresentation";
 
 const { Text, Paragraph } = Typography;

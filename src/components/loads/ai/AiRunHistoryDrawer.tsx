@@ -12,7 +12,7 @@ import type { ColumnsType } from "antd/es/table";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { AiRun } from "@/api/ai/ai.types";
+import type { AiRun } from "@/types/ai/ai.types";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useAiRuns } from "@/hooks/ai/useAiRuns";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";

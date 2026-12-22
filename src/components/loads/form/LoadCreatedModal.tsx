@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 import { loadShippingConfirmationPath, routes } from "@/constants/routes";
 import type { LoadView } from "@/types/handoff.generated";
 import { formatMoney } from "@/utils/formatters/money";
-import { lbsToKg } from "@/utils/loadUnits";
+import { lbsToKg } from "@/utils/loads/loadUnits";
 
 const when = (value?: string) => (value && dayjs(value).isValid() ? dayjs(value).format("DD/MM/YYYY HH:mm") : "—");
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { AiDispatchCandidate } from "@/api/ai/ai.types";
+import type { AiDispatchCandidate } from "@/types/ai/ai.types";
 import { describeAiCandidate } from "@/utils/ai/aiCandidatePresentation";
 
 const candidate = (overrides: Partial<AiDispatchCandidate> = {}): AiDispatchCandidate => ({

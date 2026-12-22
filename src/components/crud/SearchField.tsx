@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
-import type { ResourceFilterControl } from "@/components/resources/resourceFilterControls";
+import type { ResourceFilterControl } from "@/lib/crud/resourceFilterControls";
 
 export interface SearchFieldProps {
   control: ResourceFilterControl;

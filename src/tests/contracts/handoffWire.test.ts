@@ -4,12 +4,12 @@ import { AxiosError, AxiosHeaders, type AxiosAdapter, type InternalAxiosRequestC
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createApiClient } from "@/providers/data-provider/apiClient";
 import { createLogisticsDataProvider } from "@/providers/data-provider";
-import { foundationApiResources } from "@/pages/resourceRegistry";
+import { foundationApiResources } from "@/resources/apiResources";
 import { RAW_RESPONSE_META } from "@/constants/api";
 import { createCommandIntent } from "@/utils/commandIntent";
 import { createPaymentCommands, createPaymentPayload, paymentMetadata, type PaymentCreateValues } from "@/api/payments/paymentCommands";
 import { createInvoiceCommand, createPrimaryInvoice, createRatingAcceptance, freezeRatingAcceptance } from "@/api/invoices/billingCommands";
-import { buildResourceMutation } from "@/components/resources/resourceMutation";
+import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { ApiHttpError } from "@/lib/httpError";
 import type { GenerateInvoiceRequest, RatingPreviewRequest } from "@/types/handoff.generated";
 import { handoffExamples, handoffExampleProvenance } from "@/tests/fixtures/handoffExamples";

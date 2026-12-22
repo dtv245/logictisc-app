@@ -8,8 +8,8 @@ import { EconomicTrendChart } from "@/components/dashboard/economic/EconomicTren
 import { TopDriversTable } from "@/components/dashboard/economic/TopDriversTable";
 import { useEconomicOverview, type EconomicPeriodPreset } from "@/hooks/dashboard/useEconomicOverview";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { useExecutiveReportData } from "@/features/reports/hooks/useExecutiveReportData";
-import { exportExecutiveReportXlsx } from "@/features/reports/utils/executiveReportXlsx";
+import { useExecutiveReportData } from "@/hooks/dashboard/useExecutiveReportData";
+import { exportExecutiveReportXlsx } from "@/utils/dashboard/executiveReportXlsx";
 import {
   exportCorridorsCsv,
   exportDriversLeaderboardCsv,

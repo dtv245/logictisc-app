@@ -22,7 +22,7 @@ import {
   createFoundationResources,
   foundationApiResources,
   foundationResourcePageRoutes,
-} from "@/pages/resourceRegistry";
+} from "@/resources/apiResources";
 import { type ReadyBootstrapState } from "@/pages/diagnostics/DiagnosticsPage";
 import { AppRouter } from "@/router/AppRouter";
 import { createApiClient } from "@/providers/data-provider/apiClient";

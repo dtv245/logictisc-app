@@ -22,7 +22,7 @@ import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
 
 import { EntityPicker } from "@/components/forms/EntityPicker";
-import type { ResourceFilterControl } from "@/components/resources/resourceFilterControls";
+import type { ResourceFilterControl } from "@/lib/crud/resourceFilterControls";
 import { SearchField } from "@/components/crud/SearchField";
 
 export interface FilterBarProps {

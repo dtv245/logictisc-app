@@ -4,7 +4,7 @@
 
 import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
 import { ResourceDetailView } from "@/components/crud/ResourceDetailView";
-import { resourceFormDefinitions } from "@/components/resources/resourceForms";
+import { resourceFormDefinitions } from "@/lib/crud/resourceForms";
 import { initializeAppI18n } from "@/locales";
 import { render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";

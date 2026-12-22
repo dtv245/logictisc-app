@@ -5,7 +5,7 @@
  */
 import type { MonthlyTrendPoint } from "@/types/dashboard/dashboard.types";
 import type { MonthlyFinancialSummary } from "@/types/handoff.generated";
-import { calculateProfit } from "@/utils/calculations";
+import { calculateProfit } from "@/utils/dashboard/calculations";
 
 export function buildMonthlyTrendPoint(
   month: { monthKey: string; label: string },

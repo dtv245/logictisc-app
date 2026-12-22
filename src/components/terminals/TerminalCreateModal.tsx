@@ -3,7 +3,7 @@ import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
-import { buildResourceMutation } from "@/components/resources/resourceMutation";
+import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { TerminalForm } from "@/components/terminals/TerminalForm";
 import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
 import type { CreateTerminalRequest, Terminal } from "@/types/terminals/terminal.types";

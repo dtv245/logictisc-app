@@ -16,7 +16,7 @@ import { CustomerRouteSuggestion } from "@/components/loads/form/CustomerRouteSu
 import { LoadCustomerCard } from "@/components/loads/LoadCustomerCard";
 import { TerminalAddressAutofill } from "@/components/loads/form/TerminalAddressAutofill";
 import { TerminalSelect } from "@/components/terminals/TerminalSelect";
-import { validateDeliveryAfterPickup } from "@/utils/loadSchedule";
+import { validateDeliveryAfterPickup } from "@/utils/loads/loadSchedule";
 
 
 export function LoadGeneralSection({ form }: { form: FormInstance }) {

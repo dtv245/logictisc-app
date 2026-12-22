@@ -22,7 +22,7 @@ import {
   formatEstimatedDistance,
   LOAD_SERVICE_TYPES,
   METERS_PER_MILE,
-} from "@/utils/loadPricing";
+} from "@/utils/loads/loadPricing";
 import { coordinatesDiffer, isUsableCoordinate } from "@/utils/routeEstimate";
 
 export interface LoadRoutePricingPanelProps {

@@ -9,7 +9,7 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import { logger } from "@/lib/logger";
 import { DEFAULT_VIETNAM_CENTER, customizeMapboxStyleLayers } from "@/lib/mapbox/dispatchMapStyle";
 import { detectMapTheme, installMapIcons } from "@/lib/mapbox/registerMapIcons";
-import { releaseMapboxContext } from "@/utils/mapboxContext";
+import { releaseMapboxContext } from "@/lib/mapbox/mapboxContext";
 
 interface UseDispatchMapInstanceOptions {
   containerRef: RefObject<HTMLDivElement | null>;

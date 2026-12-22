@@ -19,7 +19,7 @@ import type {
   AiGapSummary,
   LoadAiDispatchResponse,
   LoadAiOverviewItem,
-} from "@/api/ai/ai.types";
+} from "@/types/ai/ai.types";
 
 let currentMockTenant = "tenant-a";
 vi.mock("@/hooks/useCurrentTenant", () => ({
