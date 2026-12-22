@@ -134,72 +134,8 @@
   "/api/driver-settlements/{id}/submit-review": {
    "post": {}
   },
-  "/api/driver/me/attendance/adjustments": {
-   "get": {},
-   "post": {}
-  },
-  "/api/driver/me/attendance/breaks/end": {
-   "post": {}
-  },
-  "/api/driver/me/attendance/breaks/start": {
-   "post": {}
-  },
-  "/api/driver/me/attendance/check-in": {
-   "post": {}
-  },
-  "/api/driver/me/attendance/check-out": {
-   "post": {}
-  },
-  "/api/driver/me/attendance/current": {
-   "get": {}
-  },
-  "/api/driver/me/attendance/timeline": {
-   "get": {}
-  },
-  "/api/driver/me/bank-accounts": {
-   "get": {}
-  },
-  "/api/driver/me/certifications": {
-   "get": {}
-  },
-  "/api/driver/me/contracts": {
-   "get": {}
-  },
-  "/api/driver/me/dependents": {
-   "get": {}
-  },
-  "/api/driver/me/emergency-contacts": {
-   "get": {}
-  },
-  "/api/driver/me/health-checks": {
-   "get": {}
-  },
-  "/api/driver/me/insurances": {
-   "get": {}
-  },
-  "/api/driver/me/licenses": {
-   "get": {}
-  },
-  "/api/driver/me/operational-status": {
-   "get": {}
-  },
-  "/api/driver/me/payslips": {
-   "get": {}
-  },
-  "/api/driver/me/profile": {
-   "get": {}
-  },
   "/api/drivers": {
    "get": {},
-   "post": {}
-  },
-  "/api/drivers/attendance/adjustments": {
-   "get": {}
-  },
-  "/api/drivers/attendance/adjustments/{adjustmentId}/approve": {
-   "post": {}
-  },
-  "/api/drivers/attendance/adjustments/{adjustmentId}/reject": {
    "post": {}
   },
   "/api/drivers/attendance/overview": {
@@ -1593,50 +1529,6 @@
      },
      "data": {
       "$ref": "#/components/schemas/ApprovalResult",
-      "description": "Resource, resource list, or command result returned by the operation."
-     },
-     "errors": {
-      "type": "array",
-      "description": "Empty for successful responses; field-level details are used for errors.",
-      "items": {
-       "$ref": "#/components/schemas/ApiError"
-      }
-     },
-     "meta": {
-      "$ref": "#/components/schemas/ResponseMeta",
-      "description": "Timestamp, request path, request ID and optional pagination metadata."
-     },
-     "params": {
-      "type": [
-       "object",
-       "null"
-      ],
-      "additionalProperties": {},
-      "description": "Optional extension parameters; omitted for successful responses."
-     }
-    }
-   },
-   "ApiResponseAttendanceAdjustmentView": {
-    "type": "object",
-    "description": "Stable JSON envelope for successful operations. Paginated list items remain in data; pagination is in meta.pagination.",
-    "properties": {
-     "success": {
-      "type": "boolean",
-      "description": "True when the request completed successfully.",
-      "example": true
-     },
-     "code": {
-      "type": "string",
-      "description": "Stable application response code.",
-      "example": "OK"
-     },
-     "message": {
-      "type": "string",
-      "description": "Human-readable response message.",
-      "example": "Request completed successfully"
-     },
-     "data": {
-      "$ref": "#/components/schemas/AttendanceAdjustmentView",
       "description": "Resource, resource list, or command result returned by the operation."
      },
      "errors": {
@@ -4507,7 +4399,7 @@
      }
     }
    },
-   "ApiResponseListPayPeriod": {
+   "ApiResponseListPayPeriodView": {
     "type": "object",
     "description": "Stable JSON envelope for successful operations. Paginated list items remain in data; pagination is in meta.pagination.",
     "properties": {
@@ -4530,7 +4422,7 @@
       "type": "array",
       "description": "Resource, resource list, or command result returned by the operation.",
       "items": {
-       "$ref": "#/components/schemas/PayPeriod"
+       "$ref": "#/components/schemas/PayPeriodView"
       }
      },
      "errors": {
@@ -5617,50 +5509,6 @@
      },
      "data": {
       "$ref": "#/components/schemas/PagedResponseAiDispatchSession",
-      "description": "Resource, resource list, or command result returned by the operation."
-     },
-     "errors": {
-      "type": "array",
-      "description": "Empty for successful responses; field-level details are used for errors.",
-      "items": {
-       "$ref": "#/components/schemas/ApiError"
-      }
-     },
-     "meta": {
-      "$ref": "#/components/schemas/ResponseMeta",
-      "description": "Timestamp, request path, request ID and optional pagination metadata."
-     },
-     "params": {
-      "type": [
-       "object",
-       "null"
-      ],
-      "additionalProperties": {},
-      "description": "Optional extension parameters; omitted for successful responses."
-     }
-    }
-   },
-   "ApiResponsePagedResponseAttendanceAdjustmentView": {
-    "type": "object",
-    "description": "Stable JSON envelope for successful operations. Paginated list items remain in data; pagination is in meta.pagination.",
-    "properties": {
-     "success": {
-      "type": "boolean",
-      "description": "True when the request completed successfully.",
-      "example": true
-     },
-     "code": {
-      "type": "string",
-      "description": "Stable application response code.",
-      "example": "OK"
-     },
-     "message": {
-      "type": "string",
-      "description": "Human-readable response message.",
-      "example": "Request completed successfully"
-     },
-     "data": {
-      "$ref": "#/components/schemas/PagedResponseAttendanceAdjustmentView",
       "description": "Resource, resource list, or command result returned by the operation."
      },
      "errors": {
@@ -6872,7 +6720,7 @@
      }
     }
    },
-   "ApiResponsePayPeriod": {
+   "ApiResponsePayPeriodView": {
     "type": "object",
     "description": "Stable JSON envelope for successful operations. Paginated list items remain in data; pagination is in meta.pagination.",
     "properties": {
@@ -6892,7 +6740,7 @@
       "example": "Request completed successfully"
      },
      "data": {
-      "$ref": "#/components/schemas/PayPeriod",
+      "$ref": "#/components/schemas/PayPeriodView",
       "description": "Resource, resource list, or command result returned by the operation."
      },
      "errors": {
@@ -8126,16 +7974,6 @@
      }
     }
    },
-   "ApproveAdjustmentRequest": {
-    "type": "object",
-    "properties": {
-     "reviewNote": {
-      "type": "string",
-      "maxLength": 2000,
-      "minLength": 0
-     }
-    }
-   },
    "ApproveRequest": {
     "type": "object",
     "properties": {
@@ -8504,10 +8342,6 @@
       "format": "int64"
      },
      "totalOvertimeMinutes": {
-      "type": "integer",
-      "format": "int64"
-     },
-     "pendingAdjustments": {
       "type": "integer",
       "format": "int64"
      }
@@ -9133,69 +8967,6 @@
      }
     }
    },
-   "CheckInRequest": {
-    "type": "object",
-    "properties": {
-     "latitude": {
-      "type": "number",
-      "maximum": 90.0,
-      "minimum": -90.0
-     },
-     "longitude": {
-      "type": "number",
-      "maximum": 180.0,
-      "minimum": -180.0
-     },
-     "location": {
-      "type": "string",
-      "maxLength": 255,
-      "minLength": 0
-     },
-     "truckId": {
-      "type": "string",
-      "format": "uuid"
-     },
-     "tripId": {
-      "type": "string",
-      "format": "uuid"
-     },
-     "note": {
-      "type": "string",
-      "maxLength": 500,
-      "minLength": 0
-     },
-     "timezone": {
-      "type": "string",
-      "maxLength": 64,
-      "minLength": 0
-     }
-    }
-   },
-   "CheckOutRequest": {
-    "type": "object",
-    "properties": {
-     "latitude": {
-      "type": "number",
-      "maximum": 90.0,
-      "minimum": -90.0
-     },
-     "longitude": {
-      "type": "number",
-      "maximum": 180.0,
-      "minimum": -180.0
-     },
-     "location": {
-      "type": "string",
-      "maxLength": 255,
-      "minLength": 0
-     },
-     "note": {
-      "type": "string",
-      "maxLength": 500,
-      "minLength": 0
-     }
-    }
-   },
    "CheckRequest": {
     "type": "object",
     "properties": {
@@ -9773,42 +9544,6 @@
      "currency",
      "customerAmount",
      "type"
-    ]
-   },
-   "CreateAttendanceAdjustmentRequest": {
-    "type": "object",
-    "properties": {
-     "shiftId": {
-      "type": "string",
-      "format": "uuid"
-     },
-     "requestType": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "(?i)EDIT_TIME|MANUAL_SHIFT|VOID_SHIFT"
-     },
-     "requestedCheckInAt": {
-      "type": "string",
-      "format": "date-time"
-     },
-     "requestedCheckOutAt": {
-      "type": "string",
-      "format": "date-time"
-     },
-     "requestedBreakMinutes": {
-      "type": "integer",
-      "format": "int32",
-      "minimum": 0
-     },
-     "reason": {
-      "type": "string",
-      "maxLength": 2000,
-      "minLength": 0
-     }
-    },
-    "required": [
-     "reason",
-     "requestType"
     ]
    },
    "CreateCustomerRequest": {
@@ -11872,10 +11607,6 @@
      "activeShiftCheckInAt": {
       "type": "string",
       "format": "date-time"
-     },
-     "pendingAdjustments": {
-      "type": "integer",
-      "format": "int64"
      }
     }
    },
@@ -15926,36 +15657,6 @@
      }
     }
    },
-   "PagedResponseAttendanceAdjustmentView": {
-    "type": "object",
-    "properties": {
-     "items": {
-      "type": "array",
-      "items": {
-       "$ref": "#/components/schemas/AttendanceAdjustmentView"
-      }
-     },
-     "totalItems": {
-      "type": "integer",
-      "format": "int64"
-     },
-     "totalPages": {
-      "type": "integer",
-      "format": "int32"
-     },
-     "currentPage": {
-      "type": "integer",
-      "format": "int32"
-     },
-     "pageSize": {
-      "type": "integer",
-      "format": "int32"
-     },
-     "hasNext": {
-      "type": "boolean"
-     }
-    }
-   },
    "PagedResponseContainerView": {
     "type": "object",
     "properties": {
@@ -16766,7 +16467,7 @@
      }
     }
    },
-   "PayPeriod": {
+   "PayPeriodView": {
     "type": "object",
     "properties": {
      "id": {
@@ -18416,19 +18117,6 @@
      "generation"
     ]
    },
-   "RejectAdjustmentRequest": {
-    "type": "object",
-    "properties": {
-     "reviewNote": {
-      "type": "string",
-      "maxLength": 2000,
-      "minLength": 0
-     }
-    },
-    "required": [
-     "reviewNote"
-    ]
-   },
    "RejectExpenseRequest": {
     "type": "object",
     "properties": {
@@ -19563,34 +19251,6 @@
      "scope"
     ]
    },
-   "StartBreakRequest": {
-    "type": "object",
-    "properties": {
-     "breakType": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "(?i)MEAL|REST|FUEL|OTHER"
-     },
-     "latitude": {
-      "type": "number",
-      "maximum": 90.0,
-      "minimum": -90.0
-     },
-     "longitude": {
-      "type": "number",
-      "maximum": 180.0,
-      "minimum": -180.0
-     },
-     "note": {
-      "type": "string",
-      "maxLength": 500,
-      "minLength": 0
-     }
-    },
-    "required": [
-     "breakType"
-    ]
-   },
    "StopEta": {
     "type": "object",
     "properties": {
@@ -19888,7 +19548,7 @@
     "type": "object",
     "properties": {
      "assessment": {
-      "$ref": "#/components/schemas/TaxAssessmentRequest"
+      "$ref": "#/components/schemas/TaxEvidence"
      },
      "capturedBy": {
       "type": "string",
@@ -19998,6 +19658,51 @@
      "requirement",
      "sourceReference"
     ]
+   },
+   "TaxEvidence": {
+    "type": "object",
+    "properties": {
+     "assessmentId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "loadId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "customerId": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "sourceType": {
+      "type": "string"
+     },
+     "sourceReference": {
+      "type": "string"
+     },
+     "jurisdiction": {
+      "type": "string"
+     },
+     "taxableBasis": {
+      "type": "number"
+     },
+     "taxAmount": {
+      "type": "number"
+     },
+     "currency": {
+      "type": "string"
+     },
+     "policyVersion": {
+      "type": "string"
+     },
+     "assessedAt": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "assessedBy": {
+      "type": "string"
+     }
+    }
    },
    "TenantDefault": {
     "type": "object",
