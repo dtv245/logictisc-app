@@ -1,0 +1,571 @@
+.page {
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  background: var(--color-bg-layout, #f6f8fb);
+}
+
+.container {
+  width: 100%;
+  max-width: 1360px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 20px 24px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Top bar */
+.topBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topBarLeft {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-tertiary, #64748b);
+}
+
+.breadcrumbLink {
+  color: var(--color-text-tertiary, #64748b);
+  text-decoration: none;
+}
+
+.breadcrumbLink:hover {
+  color: var(--color-primary, #4f46e5);
+}
+
+.breadcrumbCurrent {
+  color: var(--color-text, #0f172a);
+  font-weight: 600;
+}
+
+.topBarActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Hero Card */
+.heroCard {
+  background: var(--color-bg-container, #ffffff);
+  border: 1px solid var(--color-border-secondary, #e8edf5);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 5%), 0 1px 2px rgb(15 23 42 / 3%);
+  overflow: hidden;
+}
+
+.heroMain {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px;
+}
+
+.heroIdentity {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  min-width: 0;
+  flex: 1;
+}
+
+.heroInfo {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.heroBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.statusPill {
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+.roleTag {
+  margin: 0;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.idPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--color-text, #0f172a);
+  word-break: break-word;
+}
+
+.heroSubtitle {
+  font-size: 13.5px;
+  color: var(--color-text-secondary, #475569);
+  line-height: 1.45;
+}
+
+.heroContactRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 2px;
+  font-size: 13.5px;
+  color: var(--color-text-secondary, #475569);
+}
+
+.contactItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.contactLink {
+  color: var(--color-primary, #4f46e5);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.contactLink:hover {
+  text-decoration: underline;
+}
+
+.copyBtn {
+  padding: 0 4px;
+  height: auto;
+  color: var(--color-text-tertiary, #64748b);
+}
+
+.copyBtn:hover {
+  color: var(--color-primary, #4f46e5);
+}
+
+/* Compliance KPI Strip inside Hero */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--color-border-light, #f1f5f9);
+  background: #fafbfd;
+}
+
+.kpiItem {
+  padding: 15px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-right: 1px solid var(--color-border-light, #f1f5f9);
+  min-width: 0;
+}
+
+.kpiItem:last-child {
+  border-right: none;
+}
+
+.kpiIcon {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.kpiIconGreen {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.kpiIconAmber {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.kpiIconRed {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.kpiIconNeutral {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.kpiBody {
+  min-width: 0;
+  flex: 1;
+}
+
+.kpiLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-tertiary, #64748b);
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.kpiValue {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--color-text, #0f172a);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiSubtext {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--color-text-tertiary, #64748b);
+  line-height: 1.35;
+}
+
+/* Expiry Alert */
+.expiryAlertList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.expiryChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 75%);
+  border: 1px solid rgb(15 23 42 / 8%);
+  font-size: 12.5px;
+  color: var(--color-text, #0f172a);
+}
+
+/* Tabs Workspace Card */
+.tabsPanel {
+  background: var(--color-bg-container, #ffffff);
+  border: 1px solid var(--color-border-secondary, #e8edf5);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 5%), 0 1px 2px rgb(15 23 42 / 3%);
+  padding: 8px 22px 24px;
+}
+
+.tabLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+}
+
+.tabCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabCountDanger {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Overview Tab Layout */
+.overviewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.sectionCard {
+  background: var(--color-bg-container, #ffffff);
+  border: 1px solid var(--color-border-secondary, #e8edf5);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--color-border-light, #f1f5f9);
+  background: #fafbfd;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text, #0f172a);
+  line-height: 1.35;
+}
+
+.sectionSubtitle {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--color-text-tertiary, #64748b);
+}
+
+.sectionBody {
+  padding: 18px;
+}
+
+/* Spec Key-Value Grid */
+.specGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+
+.specCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-light, #f1f5f9);
+  min-width: 0;
+}
+
+.specCellFull {
+  grid-column: 1 / -1;
+}
+
+.specCellNoBorder {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.specLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-tertiary, #64748b);
+  line-height: 1.35;
+}
+
+.specValue {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text, #0f172a);
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.specMuted {
+  color: var(--color-text-tertiary, #64748b);
+  font-weight: 400;
+}
+
+.monoValue {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compact 2x4 Profile Counts Grid */
+.countsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.countTile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border-light, #f1f5f9);
+  background: #f8fafc;
+}
+
+.countTileAlert {
+  border-color: var(--color-error-border, #fecaca);
+  background: var(--color-error-bg, #fef2f2);
+}
+
+.countTileLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary, #475569);
+}
+
+.countTileValue {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text, #0f172a);
+  font-variant-numeric: tabular-nums;
+}
+
+.countTileValueAlert {
+  color: var(--color-error-text, #b91c1c);
+}
+
+/* Trips Assigned Vehicle Banner */
+.assignedTruckBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--color-info-border, #bae6fd);
+  background: var(--color-info-bg, #f0f9ff);
+}
+
+.assignedTruckMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.assignedTruckTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-info-text, #0369a1);
+}
+
+.assignedTruckNote {
+  font-size: 12.5px;
+  color: var(--color-text-secondary, #475569);
+}
+
+/* Tab Content Stack */
+.tabStack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpiItem:nth-child(2) {
+    border-right: none;
+  }
+
+  .kpiItem:nth-child(1),
+  .kpiItem:nth-child(2) {
+    border-bottom: 1px solid var(--color-border-light, #f1f5f9);
+  }
+
+  .overviewGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 14px 14px 28px;
+    gap: 16px;
+  }
+
+  .heroMain {
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .heroIdentity {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tabsPanel {
+    padding: 8px 14px 18px;
+  }
+
+  .kpiGrid,
+  .specGrid,
+  .countsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kpiItem {
+    border-right: none;
+    border-bottom: 1px solid var(--color-border-light, #f1f5f9);
+  }
+
+  .kpiItem:last-child {
+    border-bottom: none;
+  }
+}

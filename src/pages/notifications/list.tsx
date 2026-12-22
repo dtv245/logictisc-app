@@ -24,7 +24,7 @@ import {
 } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import {
   DEFAULT_LIST_PAGE,
   DEFAULT_LIST_PAGE_SIZE,
@@ -33,7 +33,7 @@ import {
 import { routes } from "@/constants/routes";
 import { NotificationIssuesSidebar } from "@/components/notifications/NotificationIssuesSidebar";
 import { NotificationKpiBar } from "@/components/notifications/NotificationKpiBar";
-import { NotificationMarkAllRead } from "@/components/notifications/NotificationMarkAllRead";
+import { NotificationMarkAllRead } from "@/components/layout/NotificationMarkAllRead";
 import type { Notification } from "@/types/notifications/notifications.types";
 import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";

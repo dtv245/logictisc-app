@@ -10,22 +10,19 @@ import {
 } from "antd";
 import type { MenuProps } from "antd";
 import {
-  CloudDownloadOutlined,
   DeleteOutlined,
-  EyeOutlined,
   InfoCircleOutlined,
   MoreOutlined,
   LinkOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import type { Document } from "@/types/documents/document.types";
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { getFileVisual } from "@/components/documents/documentUtils";
 import { documentTypeLabelKey } from "@/utils/documents/documentType";
 import { formatFileSize } from "@/utils/documents/fileSize";
-import { downloadDocumentFile } from "@/lib/documents/documentDownload";
 
 const { Text } = Typography;
 
@@ -34,8 +31,6 @@ export interface DocumentDropboxCardProps {
   deleting?: boolean;
   onPreview: (doc: Document) => void;
   onDelete: (doc: Document) => void;
-  onViewDocument?: (doc: Document) => void;
-  onDownload?: (doc: Document) => void;
 }
 
 export const DocumentDropboxCard: React.FC<DocumentDropboxCardProps> = ({
@@ -43,41 +38,11 @@ export const DocumentDropboxCard: React.FC<DocumentDropboxCardProps> = ({
   deleting = false,
   onPreview,
   onDelete,
-  onViewDocument,
-  onDownload,
 }) => {
   const { t, i18n } = useTranslation();
   const visual = getFileVisual(doc.fileName, doc.contentType, doc.type);
 
-  const handleDownload = () => {
-    if (onDownload) {
-      onDownload(doc);
-    } else {
-      void downloadDocumentFile(doc);
-    }
-  };
-
-  const handleView = () => {
-    if (onViewDocument) {
-      onViewDocument(doc);
-    } else {
-      onPreview(doc);
-    }
-  };
-
   const menuItems: MenuProps["items"] = [
-    {
-      key: "view-online",
-      icon: <EyeOutlined style={{ color: "#0284c7" }} />,
-      label: <strong>Xem trực tiếp trên web</strong>,
-      onClick: handleView,
-    },
-    {
-      key: "download",
-      icon: <CloudDownloadOutlined style={{ color: "#16a34a" }} />,
-      label: t("documents.dropbox.download", { defaultValue: "Tải xuống máy tính" }),
-      onClick: handleDownload,
-    },
     {
       key: "details",
       icon: <InfoCircleOutlined />,
@@ -174,18 +139,18 @@ export const DocumentDropboxCard: React.FC<DocumentDropboxCardProps> = ({
         </div>
       </div>
 
-      {/* Biểu tượng file trung tâm - click mở xem trực tiếp */}
+      {/* Biểu tượng file trung tâm - click mở chi tiết */}
       <div
         role="button"
         tabIndex={0}
-        onClick={handleView}
+        onClick={() => onPreview(doc)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            handleView();
+            onPreview(doc);
           }
         }}
-        title="Nhấn để xem tài liệu trực tiếp"
+        title={t("documents.dropbox.viewDetails")}
         style={{
           display: "flex",
           alignItems: "center",
@@ -211,7 +176,7 @@ export const DocumentDropboxCard: React.FC<DocumentDropboxCardProps> = ({
       <Tooltip title={doc.fileName} placement="topLeft">
         <Button
           type="link"
-          onClick={handleView}
+          onClick={() => onPreview(doc)}
           style={{
             padding: 0,
             textAlign: "left",
@@ -281,7 +246,7 @@ export const DocumentDropboxCard: React.FC<DocumentDropboxCardProps> = ({
           {formatFileSize(doc.fileSizeBytes)}
         </Text>
         <Text type="secondary" style={{ fontSize: 11 }}>
-          {formatDateTime(doc.capturedAt ?? doc.createdAt, { locale: i18n.language })}
+          {formatDateTime(doc.capturedAt, { locale: i18n.language })}
         </Text>
       </div>
     </Card>

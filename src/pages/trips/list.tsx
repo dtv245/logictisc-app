@@ -6,7 +6,7 @@
 import { CreateButton } from "@refinedev/antd";
 import { useSearchParams } from "react-router-dom";
 
-import { ResourceListPage } from "@/components/ResourceListPage";
+import { ResourceListPage } from "@/components/crud/ResourceListPage";
 import { TripCreateModal } from "@/components/trips/TripCreateModal";
 import { tripColumns } from "@/components/trips/columns";
 import type { Trip } from "@/types/trips/trip.types";

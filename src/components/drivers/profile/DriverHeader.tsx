@@ -23,7 +23,7 @@ import {
   getDriverStatusMeta,
   type ComplianceDisplayMeta,
 } from "@/utils/drivers/driverDetailFormatters";
-import styles from "@/pages/drivers/DriverDetailPage.module.css";
+import styles from "@/components/drivers/profile/DriverDetailPage.module.css";
 
 const getInitials = (driver: DriverDirectoryItem): string =>
   `${driver.firstName.trim().charAt(0)}${driver.lastName.trim().charAt(0)}`

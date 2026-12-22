@@ -10,7 +10,7 @@ import type {
   SupportedCurrency,
 } from "@/types/dashboard/dashboard.types";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { buildMonthlyTrendPoint } from "@/utils/monthlyTrend";
+import { buildMonthlyTrendPoint } from "@/utils/dashboard/monthlyTrend";
 
 interface UseMonthlyFinancialTrendOptions {
   /** Inclusive date window used to select monthly summaries. */

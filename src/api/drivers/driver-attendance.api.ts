@@ -8,14 +8,10 @@ import type {
   AttendanceRangeQuery,
   AttendanceShiftView,
   AttendanceSummaryView,
-  CheckInRequest,
-  CheckOutRequest,
-  CreateAttendanceAdjustmentRequest,
   DriverAttendanceOverviewRowView,
   DriverAttendanceTimelineView,
   ManualShiftRequest,
   RejectAdjustmentRequest,
-  StartBreakRequest,
   UpdateShiftRequest,
   VoidShiftRequest,
 } from "@/types/drivers/driver-attendance.types";
@@ -70,37 +66,6 @@ const driverPath = (driverId: string): string =>
   `/api/drivers/${encodeURIComponent(driverId)}`;
 
 export const driverAttendanceApi = {
-  getCurrent: (signal?: AbortSignal) =>
-    getData<AttendanceShiftView | null>("/api/driver/me/attendance/current", undefined, signal),
-
-  checkIn: (body: CheckInRequest = {}) =>
-    postData<AttendanceShiftView, CheckInRequest>("/api/driver/me/attendance/check-in", body),
-
-  startBreak: (body: StartBreakRequest) =>
-    postData<AttendanceShiftView, StartBreakRequest>("/api/driver/me/attendance/breaks/start", body),
-
-  endBreak: () =>
-    postData<AttendanceShiftView, Record<string, never>>("/api/driver/me/attendance/breaks/end", {}),
-
-  checkOut: (body: CheckOutRequest = {}) =>
-    postData<AttendanceShiftView, CheckOutRequest>("/api/driver/me/attendance/check-out", body),
-
-  getMyTimeline: (query: AttendanceRangeQuery, signal?: AbortSignal) =>
-    getData<DriverAttendanceTimelineView>("/api/driver/me/attendance/timeline", query, signal),
-
-  submitMyAdjustment: (body: CreateAttendanceAdjustmentRequest) =>
-    postData<AttendanceAdjustmentView, CreateAttendanceAdjustmentRequest>(
-      "/api/driver/me/attendance/adjustments",
-      body,
-    ),
-
-  listMyAdjustments: (query: { page?: number; pageSize?: number }, signal?: AbortSignal) =>
-    getData<PagedResponse<AttendanceAdjustmentView>>(
-      "/api/driver/me/attendance/adjustments",
-      query,
-      signal,
-    ),
-
   getDriverTimeline: (driverId: string, query: AttendanceRangeQuery, signal?: AbortSignal) =>
     getData<DriverAttendanceTimelineView>(
       `${driverPath(driverId)}/attendance/timeline`,

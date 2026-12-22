@@ -5,8 +5,8 @@
 import type { Load } from "@/types/loads/load.types";
 import type { CustomerView } from "@/types/handoff.generated";
 import { formatMoney } from "@/utils/formatters/money";
-import { cubicFeetToCubicMeters, lbsToKg, milesToKm } from "@/utils/loadUnits";
-import { LOAD_SERVICE_TYPES } from "@/utils/loadPricing";
+import { cubicFeetToCubicMeters, lbsToKg, milesToKm } from "@/utils/loads/loadUnits";
+import { LOAD_SERVICE_TYPES } from "@/utils/loads/loadPricing";
 import dayjs from "dayjs";
 
 export interface ShippingConfirmationDocumentProps {

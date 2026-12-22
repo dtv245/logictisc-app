@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchAiFeatures, aiQueryKeys } from "@/api/ai/ai.api";
-import type { AiFeatures } from "@/api/ai/ai.types";
+import type { AiFeatures } from "@/types/ai/ai.types";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 
 /**

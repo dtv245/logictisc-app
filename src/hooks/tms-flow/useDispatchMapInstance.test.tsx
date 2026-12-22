@@ -26,7 +26,7 @@ const mapbox = vi.hoisted(() => {
 vi.mock("mapbox-gl", () => ({
   default: { Map: mapbox.MapCtor, supported: mapbox.supported, accessToken: "" },
 }));
-vi.mock("@/utils/mapboxContext", () => ({ releaseMapboxContext: vi.fn() }));
+vi.mock("@/lib/mapbox/mapboxContext", () => ({ releaseMapboxContext: vi.fn() }));
 // jsdom never decodes images, so the icon loader is replaced by a spy.
 const icons = vi.hoisted(() => {
   const uninstall = vi.fn();

@@ -40,8 +40,6 @@ import { DocumentDropboxDropzone } from "@/components/documents/DocumentDropboxD
 import { DocumentDropboxCard } from "@/components/documents/DocumentDropboxCard";
 import { DocumentDropboxTable } from "@/components/documents/DocumentDropboxTable";
 import { DocumentDropboxDrawer } from "@/components/documents/DocumentDropboxDrawer";
-import { DocumentViewerModal } from "@/components/documents/DocumentViewerModal";
-import { downloadDocumentFile } from "@/lib/documents/documentDownload";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { createListPaginationConfig } from "@/constants/pagination";
@@ -72,8 +70,6 @@ export const DocumentDropboxView: React.FC = () => {
   const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(null);
 
   // File đang mở trong Modal xem trực tiếp trên web
-  const [viewerDoc, setViewerDoc] = useState<Document | null>(null);
-  const [viewerOpen, setViewerOpen] = useState(false);
 
   // Hook Refine useTable đồng bộ URL (?pageSize=10&current=1)
   const {
@@ -135,17 +131,6 @@ export const DocumentDropboxView: React.FC = () => {
   const handlePreview = useCallback((doc: Document) => {
     setSelectedDoc(doc);
     setDrawerOpen(true);
-  }, []);
-
-  // Hành động xem trực tiếp trên web
-  const handleViewOnline = useCallback((doc: Document) => {
-    setViewerDoc(doc);
-    setViewerOpen(true);
-  }, []);
-
-  // Hành động tải tài liệu về máy
-  const handleDownloadDoc = useCallback((doc: Document) => {
-    void downloadDocumentFile(doc);
   }, []);
 
   // Hành động xóa tài liệu
@@ -457,8 +442,6 @@ export const DocumentDropboxView: React.FC = () => {
                 deleting={deletingDocumentId === doc.id}
                 onPreview={handlePreview}
                 onDelete={handleDelete}
-                onViewDocument={handleViewOnline}
-                onDownload={handleDownloadDoc}
               />
             </Col>
           ))}
@@ -470,8 +453,6 @@ export const DocumentDropboxView: React.FC = () => {
           deletingDocumentId={deletingDocumentId}
           onPreview={handlePreview}
           onDelete={handleDelete}
-          onViewDocument={handleViewOnline}
-          onDownload={handleDownloadDoc}
         />
       )}
 
@@ -512,19 +493,6 @@ export const DocumentDropboxView: React.FC = () => {
         }}
         onDelete={handleDelete}
         deletePending={Boolean(selectedDoc && deletingDocumentId === selectedDoc.id)}
-        onViewDocument={handleViewOnline}
-        onDownload={handleDownloadDoc}
-      />
-
-      {/* 9. Modal xem trước tài liệu trực tiếp trên web (Document Viewer Modal) */}
-      <DocumentViewerModal
-        open={viewerOpen}
-        document={viewerDoc}
-        onClose={() => {
-          setViewerOpen(false);
-          setViewerDoc(null);
-        }}
-        onDownload={handleDownloadDoc}
       />
     </div>
   );

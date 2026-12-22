@@ -2,10 +2,10 @@
 import { Link } from "react-router-dom";
 import { Tooltip } from "antd";
 import { routes } from "@/constants/routes";
-import { createCrudColumns } from "@/components/crudColumns";
+import { createCrudColumns } from "@/components/crud/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
 import type { Load } from "@/types/loads/load.types";
-import { LoadAiOverviewCell } from "@/components/ai/LoadAiOverviewCell";
+import { LoadAiOverviewCell } from "@/components/loads/ai/LoadAiOverviewCell";
 
 export const loadColumns = createCrudColumns<Load>(
   "loads",

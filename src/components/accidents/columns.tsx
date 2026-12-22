@@ -1,7 +1,7 @@
 /** Định nghĩa columns cho Accident resource với chuẩn UX/a11y và Design Tokens. */
 import { Link } from "react-router-dom";
 import { routes } from "@/constants/routes";
-import { createCrudColumns } from "@/components/crudColumns";
+import { createCrudColumns } from "@/components/crud/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import type { StatusStyleConfig, StatusTone } from "@/types/status.types";

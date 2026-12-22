@@ -1,4 +1,4 @@
-import { getResourceCapabilities } from "@/components/resources/resourceCapabilities";
+import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/api/payroll/payroll.api";
 import type { PayslipDownloader } from "@/api/payslips/payslip.api";
 /**
@@ -29,7 +29,7 @@ import { TenantGuard } from "@/router/TenantGuard";
 // Lazy-load các page lớn để auth/diagnostics shell không phải tải toàn bộ CRUD
 // bundle trước khi biết người dùng được phép vào phần nghiệp vụ hay không.
 const MainLayout = lazy(() =>
-  import("@/components/AppLayout").then((module) => ({
+  import("@/components/layout/AppLayout").then((module) => ({
     default: module.AppLayout,
   })),
 );
@@ -46,7 +46,6 @@ const LarkCallbackPage = lazy(() =>
 const ProfitabilityPage = lazy(() =>
   import("@/pages/profitability/ProfitabilityPage").then((module) => ({ default: module.ProfitabilityPage })),
 );
-// D-02: MyPayslipsPage (luồng tài xế tự đăng nhập) tạm ẩn khỏi router, chờ chốt spec.
 const PayslipShowPage = lazy(() => import("@/pages/payslips/PayslipShow").then((module) => ({ default: module.PayslipShow })));
 const PayrollEntryPage = lazy(() => import("@/pages/payroll/PayrollEntryPage").then((module) => ({ default: module.PayrollEntryPage })));
 const PayrollReconciliationPage = lazy(() => import("@/pages/payroll/PayrollReconciliationPage").then((module) => ({ default: module.PayrollReconciliationPage })));
@@ -55,12 +54,12 @@ const ShippingConfirmationPage = lazy(() =>
   import("@/pages/loads/ShippingConfirmationPage").then((module) => ({ default: module.ShippingConfirmationPage })),
 );
 const TmsFlowRoot = lazy(() =>
-  import("@/pages/tms-flow/TmsFlowRoot").then((module) => ({
+  import("@/router/TmsFlowRoot").then((module) => ({
     default: module.TmsFlowRoot,
   })),
 );
 const TmsOperationsDashboardPage = lazy(() =>
-  import("@/pages/tms-flow/OperationsDashboardPage").then((module) => ({
+  import("@/pages/dashboard/OperationsDashboardPage").then((module) => ({
     default: module.OperationsDashboardPage,
   })),
 );
@@ -70,7 +69,7 @@ const TmsDispatchWorkspacePage = lazy(() =>
   })),
 );
 const TmsShipmentRedirectPage = lazy(() =>
-  import("@/pages/tms-flow/ShipmentRedirectPage").then((module) => ({
+  import("@/router/ShipmentRedirectPage").then((module) => ({
     default: module.ShipmentRedirectPage,
   })),
 );

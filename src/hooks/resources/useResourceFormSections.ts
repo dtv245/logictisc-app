@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import {
   findSectionKeyForField,
   type ResourceFormDefinition,
-} from "@/components/resources/resourceForms";
+} from "@/lib/crud/resourceForms";
 
 /** Which sections of a resource form are expanded, and helpers to open them. */
 export function useResourceFormSections(

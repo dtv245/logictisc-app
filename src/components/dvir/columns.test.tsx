@@ -16,7 +16,7 @@ import {
   dvirStatusMap,
 } from "@/components/dvir/columns";
 import type { DvirReport } from "@/types/dvir/dvir.types";
-import { defaultStatusStyles } from "@/components/StatusTag";
+import { defaultStatusStyles } from "@/components/ui/StatusTag";
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -1,5 +1,5 @@
 /** SPLIT-05: display values of one AI dispatch candidate (pure, no React). */
-import type { AiDispatchCandidate, AiDispatchUtilities } from "@/api/ai/ai.types";
+import type { AiDispatchCandidate, AiDispatchUtilities } from "@/types/ai/ai.types";
 
 export interface AiCandidateUtilityRow {
   key: keyof AiDispatchUtilities;

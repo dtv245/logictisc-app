@@ -3,7 +3,7 @@ import { Tooltip } from "antd";
 import { ArrowRight, Clock, MapPin, Truck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import type { TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
 import { formatTmsOverdueDuration, getTmsOverdue } from "@/utils/tms-flow/overdue";
 import {

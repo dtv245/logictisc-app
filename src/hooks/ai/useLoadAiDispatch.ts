@@ -11,7 +11,7 @@ import type {
   AiDispatchCandidate,
   DispatchState,
   LoadAiDispatchResponse,
-} from "@/api/ai/ai.types";
+} from "@/types/ai/ai.types";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 
 export interface UseLoadAiDispatchOptions {

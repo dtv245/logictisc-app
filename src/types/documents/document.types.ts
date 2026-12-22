@@ -2,7 +2,7 @@
  * Chứa các kiểu dữ liệu tài liệu và liên kết theo dõi chuyến hàng.
  */
 
-import type { AuditableEntity, GeoLocation } from "@/types/common.types";
+import type { AuditableEntity } from "@/types/common.types";
 import type { Load } from "@/types/loads/load.types";
 
 // Backend lưu trường này dạng String tự do (không có enum Java); các giá trị là danh sách UI đưa ra, backend không kiểm tra.
@@ -30,7 +30,7 @@ export type DocumentType =
 export type DocumentStatus = "active" | "archived" | "deleted";
 
 /** Tệp tài liệu được gắn với một hoặc nhiều nghiệp vụ. */
-export interface Document extends AuditableEntity {
+export interface Document {
   id: string;
   ownerType: DocumentOwnerType;
   fileName: string;
@@ -46,19 +46,12 @@ export interface Document extends AuditableEntity {
   uploadedByName?: string | null;
   employeeId?: string | null;
   loadId?: string | null;
-  loadConditionReportId?: string | null;
   recipientName?: string | null;
-  recipientSignature?: string | null;
   captureLatitude?: number | null;
   captureLongitude?: number | null;
-  captureLocation?: GeoLocation | null;
   capturedAt?: string | null;
-  tripStopId?: string | null;
   notes?: string | null;
   truckId?: string | null;
-  accidentReportId?: string | null;
-  dvirReportId?: string | null;
-  maintenanceRecordId?: string | null;
 }
 
 /** Liên kết công khai có thời hạn để theo dõi chuyến hàng. */

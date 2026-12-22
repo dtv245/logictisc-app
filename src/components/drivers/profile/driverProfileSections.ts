@@ -3,7 +3,6 @@ import type {
   DriverProfileRecordKey,
   DriverRecordCreateRequestMap,
   DriverRecordUpdateRequestMap,
-  DriverSelfRecordKey,
   UpsertDriverProfileRequest,
   UpdateDriverOperationalStatusRequest,
   DriverRecordViewMap,
@@ -32,14 +31,11 @@ export interface DriverProfileSectionDefinition {
   labelKey: string;
   group: "personal" | "operations" | "hr";
   recordKey?: DriverProfileRecordKey;
-  selfRecordKey?: DriverSelfRecordKey;
   isSingle?: boolean;
   fields: readonly DriverProfileField[];
   columns: readonly string[];
   list?: (driverId: string, page: number, pageSize: number, signal: AbortSignal) => Promise<PagedResponse<ProfileRow>>;
-  listMine?: (page: number, pageSize: number, signal: AbortSignal) => Promise<PagedResponse<ProfileRow>>;
   getSingle?: (driverId: string, signal: AbortSignal) => Promise<ProfileRow>;
-  getSingleMine?: (signal: AbortSignal) => Promise<ProfileRow>;
   getOne?: (driverId: string, recordId: string, signal: AbortSignal) => Promise<ProfileRow>;
   create?: (driverId: string, body: Record<string, unknown>) => Promise<unknown>;
   update?: (driverId: string, recordId: string, body: Record<string, unknown>) => Promise<unknown>;
@@ -62,10 +58,6 @@ const asPage = <TData extends object>(value: PagedResponse<TData>): PagedRespons
 const getRecordPage = <TKey extends DriverProfileRecordKey>(resource: TKey) =>
   async (driverId: string, page: number, pageSize: number, signal: AbortSignal): Promise<PagedResponse<ProfileRow>> =>
     asPage(await driverProfileApi.listRecords(driverId, resource, { page, pageSize }, signal));
-
-const getMinePage = <TKey extends DriverSelfRecordKey>(resource: TKey) =>
-  async (page: number, pageSize: number, signal: AbortSignal): Promise<PagedResponse<ProfileRow>> =>
-    asPage(await driverProfileApi.listMyRecords(resource, { page, pageSize }, signal));
 
 const getRecord = <TKey extends DriverProfileRecordKey>(resource: TKey) =>
   async (driverId: string, recordId: string, signal: AbortSignal): Promise<ProfileRow> =>
@@ -100,23 +92,22 @@ const sections: readonly DriverProfileSectionDefinition[] = [
     key: "profile", labelKey: "driverProfile.tabs.personal", group: "personal", isSingle: true,
     fields: profileFields, columns: ["dateOfBirth", "gender", "nationality", "nationalIdNumber"],
     getSingle: async (driverId, signal) => asRow(await driverProfileApi.getProfile(driverId, signal)),
-    getSingleMine: async (signal) => asRow(await driverProfileApi.getMyProfile(signal)),
     saveSingle: (driverId, body) => driverProfileApi.saveProfile(driverId, body as UpsertDriverProfileRequest),
     sensitive: async (driverId, _recordId, signal) => asRow(await driverProfileApi.getSensitiveProfile(driverId, signal)),
   },
   {
-    key: "emergency-contacts", labelKey: "driverProfile.tabs.emergencyContacts", group: "personal", recordKey: "emergency-contacts", selfRecordKey: "emergency-contacts",
+    key: "emergency-contacts", labelKey: "driverProfile.tabs.emergencyContacts", group: "personal", recordKey: "emergency-contacts",
     fields: [
       { key: "fullName", required: true, maxLength: 255 }, { key: "relationship", required: true, maxLength: 64 },
       { key: "phoneNumber", required: true, maxLength: 24, pattern: /^\+?[0-9().\-\s]{8,24}$/ },
       { key: "address", kind: "textarea", maxLength: 1000 }, { key: "primary", kind: "boolean", required: true }, { key: "active", kind: "boolean", editOnly: true },
     ],
     columns: ["fullName", "relationship", "phoneNumber", "primary", "active"],
-    list: getRecordPage("emergency-contacts"), listMine: getMinePage("emergency-contacts"), getOne: getRecord("emergency-contacts"),
+    list: getRecordPage("emergency-contacts"), getOne: getRecord("emergency-contacts"),
     create: createRecord("emergency-contacts"), update: updateRecord("emergency-contacts"), deactivate: (id, record) => driverProfileApi.deactivateRecord(id, "emergency-contacts", record),
   },
   {
-    key: "licenses", labelKey: "driverProfile.tabs.licenses", group: "operations", recordKey: "licenses", selfRecordKey: "licenses",
+    key: "licenses", labelKey: "driverProfile.tabs.licenses", group: "operations", recordKey: "licenses",
     fields: [
       { key: "licenseNumber", required: true, maxLength: 64 }, { key: "licenseClass", required: true, maxLength: 64 },
       { key: "endorsements", kind: "textarea", maxLength: 1000 }, { key: "issuingCountry", required: true, maxLength: 2, pattern: /^[A-Za-z]{2}$/ },
@@ -125,34 +116,34 @@ const sections: readonly DriverProfileSectionDefinition[] = [
       { key: "documentId", pattern: UUID_PATTERN }, { key: "frontImageDocumentId", pattern: UUID_PATTERN }, { key: "backImageDocumentId", pattern: UUID_PATTERN }, { key: "active", kind: "boolean", editOnly: true },
     ],
     columns: ["licenseNumber", "licenseClass", "expiryDate", "expiryStatus", "active"],
-    list: getRecordPage("licenses"), listMine: getMinePage("licenses"), getOne: getRecord("licenses"),
+    list: getRecordPage("licenses"), getOne: getRecord("licenses"),
     create: createRecord("licenses"), update: updateRecord("licenses"), deactivate: (id, record) => driverProfileApi.deactivateRecord(id, "licenses", record),
     sensitive: async (driverId, recordId, signal) => recordId ? asRow(await driverProfileApi.getSensitiveRecord(driverId, "licenses", recordId, signal)) : {},
   },
   {
-    key: "health-checks", labelKey: "driverProfile.tabs.healthChecks", group: "operations", recordKey: "health-checks", selfRecordKey: "health-checks",
+    key: "health-checks", labelKey: "driverProfile.tabs.healthChecks", group: "operations", recordKey: "health-checks",
     fields: [
       { key: "checkedDate", kind: "date", required: true, pastOrPresent: true }, { key: "expiryDate", kind: "date", required: true },
       { key: "facility", required: true, maxLength: 255 }, { key: "conclusion", kind: "select", required: true, options: ["FIT", "UNFIT"] },
       { key: "documentId", pattern: UUID_PATTERN }, { key: "active", kind: "boolean", editOnly: true },
     ],
     columns: ["checkedDate", "expiryDate", "facility", "conclusion", "expiryStatus", "active"],
-    list: getRecordPage("health-checks"), listMine: getMinePage("health-checks"), getOne: getRecord("health-checks"),
+    list: getRecordPage("health-checks"), getOne: getRecord("health-checks"),
     create: createRecord("health-checks"), update: updateRecord("health-checks"), deactivate: (id, record) => driverProfileApi.deactivateRecord(id, "health-checks", record),
   },
   {
-    key: "certifications", labelKey: "driverProfile.tabs.certifications", group: "operations", recordKey: "certifications", selfRecordKey: "certifications",
+    key: "certifications", labelKey: "driverProfile.tabs.certifications", group: "operations", recordKey: "certifications",
     fields: [
       { key: "type", kind: "select", required: true, options: ["TRANSPORT_OPERATIONS", "SAFETY", "DANGEROUS_GOODS", "OTHER"] },
       { key: "name", required: true, maxLength: 255 }, { key: "issuedDate", kind: "date", required: true, pastOrPresent: true },
       { key: "expiryDate", kind: "date" }, { key: "issuer", maxLength: 255 }, { key: "documentId", pattern: UUID_PATTERN }, { key: "active", kind: "boolean", editOnly: true },
     ],
     columns: ["name", "type", "issuedDate", "expiryDate", "expiryStatus", "active"],
-    list: getRecordPage("certifications"), listMine: getMinePage("certifications"), getOne: getRecord("certifications"),
+    list: getRecordPage("certifications"), getOne: getRecord("certifications"),
     create: createRecord("certifications"), update: updateRecord("certifications"), deactivate: (id, record) => driverProfileApi.deactivateRecord(id, "certifications", record),
   },
   {
-    key: "contracts", labelKey: "driverProfile.tabs.contracts", group: "hr", recordKey: "contracts", selfRecordKey: "contracts",
+    key: "contracts", labelKey: "driverProfile.tabs.contracts", group: "hr", recordKey: "contracts",
     fields: [
       { key: "contractNumber", required: true, maxLength: 100 }, { key: "contractType", kind: "select", required: true, options: ["PROBATION", "FIXED_TERM", "INDEFINITE"] },
       { key: "signedDate", kind: "date", required: true }, { key: "effectiveDate", kind: "date", required: true }, { key: "expiryDate", kind: "date" },
@@ -160,12 +151,12 @@ const sections: readonly DriverProfileSectionDefinition[] = [
       { key: "active", kind: "boolean", editOnly: true },
     ],
     columns: ["contractNumber", "contractType", "effectiveDate", "expiryDate", "expiryStatus", "active"],
-    list: getRecordPage("contracts"), listMine: getMinePage("contracts"), getOne: getRecord("contracts"),
+    list: getRecordPage("contracts"), getOne: getRecord("contracts"),
     create: createRecord("contracts"), update: updateRecord("contracts"), deactivate: (id, record) => driverProfileApi.deactivateRecord(id, "contracts", record),
     deactivateLabelKey: "driverProfile.actions.endContract",
   },
   {
-    key: "insurances", labelKey: "driverProfile.tabs.insurances", group: "hr", recordKey: "insurances", selfRecordKey: "insurances",
+    key: "insurances", labelKey: "driverProfile.tabs.insurances", group: "hr", recordKey: "insurances",
     fields: [
       { key: "socialInsuranceNumber", maxLength: 20, pattern: /^(?:[A-Za-z0-9 -]{8,20}|\*{4}[A-Za-z0-9]{4})$/ },
       { key: "healthInsuranceCardNumber", maxLength: 20, pattern: /^(?:[A-Za-z0-9 -]{8,20}|\*{4}[A-Za-z0-9]{4})$/ },
@@ -176,12 +167,12 @@ const sections: readonly DriverProfileSectionDefinition[] = [
       { key: "note", kind: "textarea", maxLength: 1000 }, { key: "active", kind: "boolean", editOnly: true },
     ],
     columns: ["healthInsuranceCardNumber", "participationStartDate", "healthInsuranceExpiryDate", "expiryStatus", "active"],
-    list: getRecordPage("insurances"), listMine: getMinePage("insurances"), getOne: getRecord("insurances"),
+    list: getRecordPage("insurances"), getOne: getRecord("insurances"),
     create: createRecord("insurances"), update: updateRecord("insurances"), deactivate: (id, record) => driverProfileApi.deactivateRecord(id, "insurances", record),
     sensitive: async (driverId, recordId, signal) => recordId ? asRow(await driverProfileApi.getSensitiveRecord(driverId, "insurances", recordId, signal)) : {},
   },
   {
-    key: "dependents", labelKey: "driverProfile.tabs.dependents", group: "hr", recordKey: "dependents", selfRecordKey: "dependents",
+    key: "dependents", labelKey: "driverProfile.tabs.dependents", group: "hr", recordKey: "dependents",
     fields: [
       { key: "fullName", required: true, maxLength: 255 }, { key: "relationship", required: true, maxLength: 64 }, { key: "dateOfBirth", kind: "date", pastOrPresent: true },
       { key: "nationalIdNumber", maxLength: 12, pattern: /^(?:[0-9]{9}|[0-9]{12}|\*{4}[0-9]{4})$/ },
@@ -189,19 +180,19 @@ const sections: readonly DriverProfileSectionDefinition[] = [
       { key: "deductionStartDate", kind: "date" }, { key: "deductionEndDate", kind: "date" }, { key: "active", kind: "boolean", editOnly: true },
     ],
     columns: ["fullName", "relationship", "dateOfBirth", "nationalIdNumber", "active"],
-    list: getRecordPage("dependents"), listMine: getMinePage("dependents"), getOne: getRecord("dependents"),
+    list: getRecordPage("dependents"), getOne: getRecord("dependents"),
     create: createRecord("dependents"), update: updateRecord("dependents"), deactivate: (id, record) => driverProfileApi.deactivateRecord(id, "dependents", record),
     sensitive: async (driverId, recordId, signal) => recordId ? asRow(await driverProfileApi.getSensitiveRecord(driverId, "dependents", recordId, signal)) : {},
   },
   {
-    key: "bank-accounts", labelKey: "driverProfile.tabs.bankAccounts", group: "hr", recordKey: "bank-accounts", selfRecordKey: "bank-accounts",
+    key: "bank-accounts", labelKey: "driverProfile.tabs.bankAccounts", group: "hr", recordKey: "bank-accounts",
     fields: [
       { key: "bankName", required: true, maxLength: 128 },
       { key: "accountNumber", required: true, maxLength: 34, pattern: /^(?:[A-Za-z0-9 -]{8,34}|\*{4}[A-Za-z0-9]{4})$/ },
       { key: "accountHolderName", required: true, maxLength: 255 }, { key: "primary", kind: "boolean", required: true }, { key: "active", kind: "boolean", editOnly: true },
     ],
     columns: ["bankName", "accountNumber", "accountHolderName", "primary", "active"],
-    list: getRecordPage("bank-accounts"), listMine: getMinePage("bank-accounts"), getOne: getRecord("bank-accounts"),
+    list: getRecordPage("bank-accounts"), getOne: getRecord("bank-accounts"),
     create: createRecord("bank-accounts"), update: updateRecord("bank-accounts"), deactivate: (id, record) => driverProfileApi.deactivateRecord(id, "bank-accounts", record),
     sensitive: async (driverId, recordId, signal) => recordId ? asRow(await driverProfileApi.getSensitiveRecord(driverId, "bank-accounts", recordId, signal)) : {},
   },
@@ -214,7 +205,6 @@ const sections: readonly DriverProfileSectionDefinition[] = [
     ],
     columns: ["availability", "defaultVehicleId", "currentTripId", "leaveBalanceDays"],
     getSingle: async (driverId, signal) => asRow(await driverProfileApi.getOperationalStatus(driverId, signal)),
-    getSingleMine: async (signal) => asRow(await driverProfileApi.getMyOperationalStatus(signal)),
     saveSingle: (driverId, body) => driverProfileApi.saveOperationalStatus(driverId, body as unknown as UpdateDriverOperationalStatusRequest),
   },
   {

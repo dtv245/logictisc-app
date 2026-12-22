@@ -1,7 +1,7 @@
 /**
  * Unit & Integration Tests cho invoiceColumns sau khi chuẩn hóa UI:
  * - number dạng Link tới /invoices/show/:id, font-weight 500, tabular-nums
- * - totalAmount & balance: align right, tabular-nums, format tiền tệ
+ * - totalAmount: align right, tabular-nums, format tiền tệ
  * - dueDate: hiển thị cảnh báo kèm chữ khi quá hạn và chưa thanh toán đủ
  * - status: bọc trong StatusTag với màu ngữ nghĩa chính xác
  */
@@ -86,7 +86,6 @@ describe("invoiceColumns — Chuẩn hóa UI bảng Hóa đơn (Invoices List)",
     employeeName: "Nguyễn Văn A",
     totalAmount: 15000000,
     totalCurrency: "VND",
-    balance: 15000000,
     dueDate: "2026-10-25",
   };
 
@@ -99,22 +98,13 @@ describe("invoiceColumns — Chuẩn hóa UI bảng Hóa đơn (Invoices List)",
     expect(link).toHaveAttribute("href", "/invoices/show/inv-001");
   });
 
-  it("cột totalAmount và balance được format tiền tệ, align right và dùng tabular-nums", () => {
+  it("cột totalAmount được format tiền tệ, align right và dùng tabular-nums; không có cột số dư vì InvoiceView không trả", () => {
     renderWithProviders(<InvoiceTableHarness data={[sampleInvoice]} />);
 
-    // Kiểm tra tiền tệ 15.000.000 ₫
-    const formattedAmounts = screen.getAllByText(/15\.000\.000/);
-    expect(formattedAmounts.length).toBeGreaterThanOrEqual(2);
-
-    // Cả 2 span đều có class tabular-nums
-    expect(formattedAmounts[0]).toHaveClass("tabular-nums");
-    expect(formattedAmounts[1]).toHaveClass("tabular-nums");
-
-    // Kiểm tra cấu hình align: right trong column definition
-    const totalCol = invoiceColumns.find((col) => col.key === "totalAmount" || ("dataIndex" in col && col.dataIndex === "totalAmount"));
-    const balanceCol = invoiceColumns.find((col) => col.key === "balance" || ("dataIndex" in col && col.dataIndex === "balance"));
-    expect(totalCol?.align).toBe("right");
-    expect(balanceCol?.align).toBe("right");
+    expect(screen.getByText(/15\.000\.000/)).toHaveClass("tabular-nums");
+    const byIndex = (name: string) => invoiceColumns.find((col) => "dataIndex" in col && col.dataIndex === name);
+    expect(byIndex("totalAmount")?.align).toBe("right");
+    expect(byIndex("balance")).toBeUndefined();
   });
 
   it("dữ liệu rỗng / null hiển thị '—' với class table-cell-empty", () => {
@@ -127,7 +117,6 @@ describe("invoiceColumns — Chuẩn hóa UI bảng Hóa đơn (Invoices List)",
       employeeName: null,
       totalAmount: null,
       totalCurrency: null,
-      balance: null,
       dueDate: null,
     };
 
@@ -168,14 +157,13 @@ describe("invoiceColumns — Chuẩn hóa UI bảng Hóa đơn (Invoices List)",
     const overdueDays = calculateOverdueDays("2026-10-07", refDate, "Asia/Ho_Chi_Minh");
     expect(overdueDays).toBe(5);
 
-    // Hóa đơn quá hạn 5 ngày và chưa thanh toán (issued, balance: 5000000)
+    // Hóa đơn quá hạn 5 ngày và chưa thanh toán (issued)
     const overdueInvoice: Invoice = {
       id: "inv-overdue",
       number: 1005,
       type: "customer",
       status: "issued",
       totalAmount: 5000000,
-      balance: 5000000,
       dueDate: "2026-10-07",
     };
 
@@ -188,7 +176,7 @@ describe("invoiceColumns — Chuẩn hóa UI bảng Hóa đơn (Invoices List)",
     expect(overdueTag).toHaveTextContent(/Quá hạn \d+ ngày/);
   });
 
-  it("cột dueDate: nếu đã thanh toán đủ (status = paid hoặc balance = 0) thì KHÔNG hiển thị tag quá hạn", () => {
+  it("cột dueDate: nếu đã thanh toán đủ (status = paid) thì KHÔNG hiển thị tag quá hạn", () => {
     // Hóa đơn ngày đến hạn trong quá khứ nhưng status = paid
     const paidInvoice: Invoice = {
       id: "inv-paid",
@@ -196,7 +184,6 @@ describe("invoiceColumns — Chuẩn hóa UI bảng Hóa đơn (Invoices List)",
       type: "customer",
       status: "paid",
       totalAmount: 5000000,
-      balance: 0,
       dueDate: "2026-10-07",
     };
 

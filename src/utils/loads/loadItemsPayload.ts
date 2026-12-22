@@ -1,6 +1,6 @@
 /** Chuyển dòng hàng giữa form (kg, m³) và API (lbs, ft³), và so tổng với số đo của Load. */
 import type { LoadItemFormRow, LoadItemRequest, LoadItemView } from "@/types/loads/loadItems.types";
-import { cubicFeetToCubicMeters, cubicMetersToCubicFeet, kgToLbs, lbsToKg } from "@/utils/loadUnits";
+import { cubicFeetToCubicMeters, cubicMetersToCubicFeet, kgToLbs, lbsToKg } from "@/utils/loads/loadUnits";
 
 const positive = (value: number | null | undefined): value is number =>
   typeof value === "number" && Number.isFinite(value) && value > 0;

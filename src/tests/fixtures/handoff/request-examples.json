@@ -122,27 +122,6 @@
       "note": "Lần đầu chưa có lịch sử dùng null; các lần sau dùng LoadView.pickupBusinessDateChangeId hiện tại."
     },
     {
-      "name": "Create private conversation",
-      "method": "POST",
-      "path": "/api/messages/conversations",
-      "body": {
-        "name": "Trao đổi về Load mẫu",
-        "loadId": "00000001-1111-4111-8111-111111111111",
-        "isTenantChat": false
-      },
-      "note": "API tự thêm creator; body không có participantIds. Không suy API thêm participant."
-    },
-    {
-      "name": "Send message",
-      "method": "POST",
-      "path": "/api/messages",
-      "body": {
-        "conversationId": "00000007-1111-4111-8111-111111111111",
-        "content": "Nội dung mẫu"
-      },
-      "note": "Omit senderId; server dùng employee hiện tại."
-    },
-    {
       "name": "Create Payment",
       "method": "POST",
       "path": "/api/payments",

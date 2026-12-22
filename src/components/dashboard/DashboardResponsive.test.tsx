@@ -83,7 +83,7 @@ vi.mock("@/hooks/useCurrentTenant", () => ({
   }),
 }));
 
-vi.mock("@/features/reports/hooks/useExecutiveReportData", () => ({
+vi.mock("@/hooks/dashboard/useExecutiveReportData", () => ({
   useExecutiveReportData: () => ({
     data: {
       companyName: "LogisticsX",

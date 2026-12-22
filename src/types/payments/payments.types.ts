@@ -1,4 +1,3 @@
-import type { Invoice } from "@/types/invoices/invoice.types";
 import type { PaymentResponse } from "@/types/payments/payment.dto";
 import type { ISODateTime } from "@/types/api.types";
 
@@ -19,6 +18,3 @@ export interface PaymentLink {
   lastModifiedBy?: string | null;
 }
 
-export interface PaymentWithRelations extends Payment {
-  invoice?: Invoice | null;
-}

@@ -4,6 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
+import { boundaries } from './eslint.boundaries.js'
 
 export default defineConfig([
   // Bỏ qua thư mục sinh tự động (khớp với .gitignore) để `npm run lint` không
@@ -21,4 +22,5 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  ...boundaries,
 ])

@@ -5,7 +5,7 @@ import type { PropsWithChildren } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createApiClient } from "@/providers/data-provider/apiClient";
 import { createLogisticsDataProvider } from "@/providers/data-provider";
-import { foundationApiResources } from "@/pages/resourceRegistry";
+import { foundationApiResources } from "@/resources/apiResources";
 import { usePriorityShipments } from "@/hooks/dashboard/usePriorityShipments";
 
 describe("priority shipments through the real Refine data provider", () => {

@@ -4,12 +4,12 @@ import { AxiosError, AxiosHeaders, type AxiosAdapter, type InternalAxiosRequestC
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createApiClient } from "@/providers/data-provider/apiClient";
 import { createLogisticsDataProvider } from "@/providers/data-provider";
-import { foundationApiResources } from "@/pages/resourceRegistry";
+import { foundationApiResources } from "@/resources/apiResources";
 import { RAW_RESPONSE_META } from "@/constants/api";
 import { createCommandIntent } from "@/utils/commandIntent";
 import { createPaymentCommands, createPaymentPayload, paymentMetadata, type PaymentCreateValues } from "@/api/payments/paymentCommands";
 import { createInvoiceCommand, createPrimaryInvoice, createRatingAcceptance, freezeRatingAcceptance } from "@/api/invoices/billingCommands";
-import { buildResourceMutation } from "@/components/resources/resourceMutation";
+import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { ApiHttpError } from "@/lib/httpError";
 import type { GenerateInvoiceRequest, RatingPreviewRequest } from "@/types/handoff.generated";
 import { handoffExamples, handoffExampleProvenance } from "@/tests/fixtures/handoffExamples";
@@ -78,10 +78,10 @@ describe("verified handoff requests on the frontend transport", () => {
     });
   });
 
-  it("keeps the example provenance and all 20 operations independently traceable", () => {
+  it("keeps the example provenance and all 18 operations independently traceable", () => {
     expect(handoffExampleProvenance.scope).toBe("SCHEMA_EXAMPLES_ONLY_NOT_LIVE_COMMANDS");
-    expect(handoffExamples).toHaveLength(20);
-    const schemas = JSON.parse(readFileSync("src/tests/fixtures/handoff/openapi-operations.json", "utf8"));
+    expect(handoffExamples).toHaveLength(18);
+    const schemas = JSON.parse(readFileSync("src/tests/fixtures/handoff/openapi.json", "utf8"));
     for (const sample of handoffExamples) expect(schemas.paths[sample.path]?.[sample.method.toLowerCase()]).toBeDefined();
   });
 

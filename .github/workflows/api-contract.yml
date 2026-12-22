@@ -1,0 +1,29 @@
+name: API contract
+
+# So hợp đồng API trong repo với backend đang chạy trên Render: mỗi ngày một lần, hoặc chạy tay.
+# Hỏng nghĩa là backend đã deploy thiếu API/field mà frontend dựa vào, hoặc type trong repo đã cũ.
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    name: Compare with the deployed backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # Render có thể đang ngủ: cho nó thời gian khởi động trước khi so sánh.
+      - name: Download OpenAPI document
+        run: >-
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 20 --max-time 120
+          --output "$RUNNER_TEMP/openapi.json" https://logictics-api.onrender.com/v3/api-docs
+
+      - name: Compare
+        run: python3 scripts/generate-handoff-types.py --check --source "$RUNNER_TEMP/openapi.json"

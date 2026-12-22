@@ -8,7 +8,7 @@ import {
   useCalculateSettlement,
   usePayPeriods,
 } from "@/hooks/settlements/settlement.query";
-import { EntityPicker } from "@/components/EntityPicker";
+import { EntityPicker } from "@/components/forms/EntityPicker";
 
 export interface CalculateSettlementModalProps {
   open: boolean;

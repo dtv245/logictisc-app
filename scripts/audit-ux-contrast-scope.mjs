@@ -7,7 +7,6 @@ const roots = [
   "src/styles",
   "src/components",
   "src/components/dashboard",
-  "src/components/loads/redesign",
 ];
 const palette = new Map();
 const variables = await readFile(path.join(root, "src/styles/_variables.scss"), "utf8");

@@ -39,6 +39,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: API types match the contract snapshot
+        run: python3 scripts/generate-handoff-types.py --check --source src/tests/fixtures/handoff/openapi.json
+
       - name: Unit tests
         run: npm test
 

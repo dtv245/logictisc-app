@@ -3,7 +3,7 @@ import { Alert, Button, Form, Input, Modal, Space, Spin, Tag, message } from "an
 import { PlusOutlined, ReloadOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
-import { QueryErrorState } from "@/components/ErrorStates";
+import { QueryErrorState } from "@/components/ui/ErrorStates";
 import type {
   AttendanceAdjustmentView,
   AttendanceRangePreset,
@@ -235,7 +235,6 @@ export function DriverAttendanceTab({
       <AttendanceAdjustmentModal
         adjustment={reviewTarget}
         loading={timeline.mutating}
-        mode="review"
         open={Boolean(reviewTarget)}
         timezone={timezone}
         onApprove={async (body) => {

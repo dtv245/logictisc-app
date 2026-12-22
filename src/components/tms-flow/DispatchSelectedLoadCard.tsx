@@ -10,7 +10,7 @@ import {
 import { useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { LegendPin } from "@/components/map/MapLegendIcons";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
 import type { TmsApproval, TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";

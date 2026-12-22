@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { aiQueryKeys, fetchAiRuns } from "@/api/ai/ai.api";
-import type { AiRunPage } from "@/api/ai/ai.types";
+import type { AiRunPage } from "@/types/ai/ai.types";
 import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 
