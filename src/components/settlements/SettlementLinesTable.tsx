@@ -4,7 +4,6 @@ import type { ColumnsType } from "antd/es/table";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
-import { formatDateOnly } from "@/utils/formatters/dateTime";
 import type { SettlementLineView } from "@/types/settlements/settlement.dto";
 
 export function SettlementLinesTable({ lines, sourceOnly = false }: { lines: SettlementLineView[]; sourceOnly?: boolean }) {
@@ -42,19 +41,19 @@ export function SettlementLinesTable({ lines, sourceOnly = false }: { lines: Set
     },
     {
       title: t("finance.source"),
+      dataIndex: "sourceId",
       width: 180,
       minWidth: 150,
       ellipsis: true,
-      render: (_, row) => {
-        const text = `${row.sourceType ?? "—"} / ${row.sourceId ?? "—"}`;
-        return (
-          <Tooltip title={text}>
-            <span className="table-cell-ellipsis">{text}</span>
+      render: (value: string | null) =>
+        value ? (
+          <Tooltip title={value}>
+            <span className="table-cell-ellipsis">{value}</span>
           </Tooltip>
-        );
-      },
+        ) : (
+          <span>—</span>
+        ),
     },
-    { title: t("settlements.workflow.businessDate"), dataIndex: "businessDate", width: 150, minWidth: 130, render: (value: string | null) => <span className="tabular-nums">{formatDateOnly(value, { locale: i18n.language })}</span> },
   ] : [
     {
       title: t("settlements.workflow.lineClass"),
@@ -107,7 +106,7 @@ export function SettlementLinesTable({ lines, sourceOnly = false }: { lines: Set
   ];
   return (
     <div className="settlement-table-wrapper">
-      <Table rowKey="id" dataSource={lines} columns={columns} pagination={false} scroll={{ x: sourceOnly ? 680 : 890 }} locale={{ emptyText: <EmptyState /> }} size="middle" />
+      <Table rowKey="id" dataSource={lines} columns={columns} pagination={false} scroll={{ x: sourceOnly ? 520 : 890 }} locale={{ emptyText: <EmptyState /> }} size="middle" />
     </div>
   );
 }

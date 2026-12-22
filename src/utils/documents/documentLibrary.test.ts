@@ -7,9 +7,9 @@ const doc = (id: string, overrides: Partial<Document> = {}): Document =>
   ({ id, fileName: `${id}.pdf`, status: "active", ...overrides }) as Document;
 
 const docs = [
-  doc("b", { type: "BILL_OF_LADING", fileSizeBytes: 300, createdAt: "2026-01-02T00:00:00Z" }),
-  doc("a", { type: "inspection", fileSizeBytes: 100, createdAt: "2026-01-03T00:00:00Z", loadId: "LOAD-77" }),
-  doc("c", { type: "receipt", status: "archived", createdAt: "2026-01-01T00:00:00Z", description: "Hóa đơn tháng" }),
+  doc("b", { type: "BILL_OF_LADING", fileSizeBytes: 300, capturedAt: "2026-01-02T00:00:00Z" }),
+  doc("a", { type: "inspection", fileSizeBytes: 100, capturedAt: "2026-01-03T00:00:00Z", loadId: "LOAD-77" }),
+  doc("c", { type: "receipt", status: "archived", capturedAt: "2026-01-01T00:00:00Z", description: "Hóa đơn tháng" }),
 ];
 
 describe("summarizeDocuments", () => {

@@ -25,7 +25,6 @@ const mockDocuments: Document[] = [
     truckId: "truck-uuid-1",
     employeeId: null,
     capturedAt: "2026-10-05T09:10:00Z",
-    createdAt: "2026-10-05T09:10:00Z",
   },
   {
     id: "doc-2",
@@ -45,7 +44,6 @@ const mockDocuments: Document[] = [
     truckId: null,
     employeeId: "emp-uuid-2",
     capturedAt: "2026-10-06T14:30:00Z",
-    createdAt: "2026-10-06T14:30:00Z",
   },
 ];
 

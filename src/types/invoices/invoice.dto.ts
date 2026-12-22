@@ -1,5 +1,3 @@
-import type { Money } from "@/types/common.types";
-
 export type InvoiceType = string;
 /**
  * Backend **không** có enum cho trạng thái hoà đơn — `Invoice.status` là cột `text` tự do
@@ -13,7 +11,6 @@ export type InvoiceType = string;
  */
 export type InvoiceStatus = string;
 export type TaxBehavior = string;
-export type InvoiceLineItemType = string;
 
 /** Flat InvoiceView projection from the verified handoff; UI presentation does not add wire fields. */
 export interface InvoiceResponse {
@@ -47,16 +44,3 @@ export interface InvoiceResponse {
   type: string;
 }
 
-export interface InvoiceLineItemResponse {
-  id: string;
-  invoiceId: string;
-  description: string;
-  type: InvoiceLineItemType;
-  quantity: number;
-  order: number;
-  notes?: string | null;
-  taxRatePercent: number;
-  taxAmount: number;
-  taxCode?: string | null;
-  amount: Money;
-}
