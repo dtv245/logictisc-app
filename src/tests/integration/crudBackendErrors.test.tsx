@@ -15,7 +15,7 @@
  * nên `setFields` chạy thật.
  *
  * Việc tách `originAddress.line1` thành name path là hành vi của chính helper, đã có
- * test riêng ở `src/tests/forms/backendFieldErrors.test.ts`; ở đây chỉ kiểm việc nối dây.
+ * test riêng ở `src/utils/forms/backendFieldErrors.test.ts`; ở đây chỉ kiểm việc nối dây.
  */
 
 import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";

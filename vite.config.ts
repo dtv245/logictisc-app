@@ -86,7 +86,7 @@ export default defineConfig(({ command, mode }) => {
   test: {
     environment: 'jsdom',
     testTimeout: 20000,
-    include: ['src/tests/**/*.test.{ts,tsx}', 'src/**/*.{test,spec}.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}'],
     exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
     setupFiles: ['./src/tests/setup.ts'],
     // Tests must not depend on a developer's gitignored `.env`. CI only sees
