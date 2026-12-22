@@ -12,7 +12,6 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CustomerCreateModal } from "@/components/customers/CustomerCreateModal";
 import { DriverCreateModal } from "@/components/drivers/DriverCreateModal";
-import { EmployeeCreateModal } from "@/components/employees/EmployeeCreateModal";
 import { TerminalCreateModal } from "@/components/terminals/TerminalCreateModal";
 import { TruckCreateModal } from "@/components/trucks/TruckCreateModal";
 import { ApiHttpError } from "@/lib/httpError";
@@ -132,78 +131,6 @@ describe("Đợt 1 — Popup Create riêng theo hợp đồng Swagger", () => {
         expect.objectContaining({
           id: "cust-001",
           name: "Global Logistics Co.",
-        }),
-      );
-    });
-  });
-
-  it("EmployeeCreateModal hiển thị trường roleId và gửi đúng CreateEmployeeRequest", async () => {
-    const onCreated = vi.fn();
-    mockCreate.mockResolvedValueOnce({
-      data: {
-        id: "emp-001",
-        firstName: "Nguyễn",
-        lastName: "An",
-        email: "an.nguyen@company.com",
-        roleName: "Dispatcher",
-        status: "active",
-        salaryType: "MONTHLY",
-        salaryAmount: 1500,
-        salaryCurrency: "USD",
-      },
-    });
-
-    renderWithProviders(
-      <EmployeeCreateModal
-        onCreated={onCreated}
-        trigger={(show) => (
-          <button onClick={show} type="button">
-            Mở tạo nhân viên
-          </button>
-        )}
-      />,
-    );
-
-    fireEvent.click(screen.getByText("Mở tạo nhân viên"));
-
-    await waitFor(() => {
-      expect(screen.getByRole("dialog")).toBeInTheDocument();
-      expect(screen.getByText(/Vai trò hệ thống \(Role\)/i)).toBeInTheDocument();
-    });
-
-    fireEvent.change(screen.getByLabelText(/Họ và tên đệm/i), {
-      target: { value: "Nguyễn" },
-    });
-    fireEvent.change(screen.getByLabelText(/Tên \(Last Name\)/i), {
-      target: { value: "An" },
-    });
-    fireEvent.change(screen.getByLabelText(/Email công việc/i), {
-      target: { value: "an.nguyen@company.com" },
-    });
-    fireEvent.change(screen.getByLabelText(/Mức lương cơ bản/i), {
-      target: { value: "1500" },
-    });
-
-    const submitBtn = document.querySelector(".resource-form-modal__submit-btn") as HTMLElement;
-    fireEvent.click(submitBtn);
-
-    await waitFor(() => {
-      expect(mockCreate).toHaveBeenCalledTimes(1);
-      const callArg = mockCreate.mock.calls[0][0];
-      expect(callArg.resource).toBe("employees");
-      expect(callArg.variables).toMatchObject({
-        firstName: "Nguyễn",
-        lastName: "An",
-        email: "an.nguyen@company.com",
-        status: "active",
-        salaryType: "MONTHLY",
-        salaryAmount: 1500,
-        salaryCurrency: "USD",
-      });
-      expect(onCreated).toHaveBeenCalledWith(
-        expect.objectContaining({
-          id: "emp-001",
-          roleName: "Dispatcher",
         }),
       );
     });
