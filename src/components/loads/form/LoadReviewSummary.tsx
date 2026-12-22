@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 
 import type { CustomerView } from "@/types/handoff.generated";
 import { formatMoney } from "@/utils/formatters/money";
-import { LOAD_SERVICE_TYPES } from "@/utils/loadPricing";
+import { LOAD_SERVICE_TYPES } from "@/utils/loads/loadPricing";
 
 const place = (line1?: string, city?: string, state?: string, country?: string) =>
   [line1, city, state, country].filter((part) => typeof part === "string" && part.trim()).join(", ") || "—";

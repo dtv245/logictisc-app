@@ -23,7 +23,7 @@ import { statusTone } from "@/utils/statusTone";
 import {
   isEditableResourceName,
   resourceFormDefinitions,
-} from "@/components/resources/resourceForms";
+} from "@/lib/crud/resourceForms";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import { DEFAULT_LIST_PAGE, DEFAULT_LIST_PAGE_SIZE, normalizePage, normalizePageSize } from "@/utils/querySerializer";
 import { TableDataContext } from "@/components/crud/TableDataContext";

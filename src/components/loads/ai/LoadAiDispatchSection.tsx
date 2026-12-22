@@ -19,7 +19,7 @@ import {
 } from "@ant-design/icons";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { AiDispatchCandidate } from "@/api/ai/ai.types";
+import type { AiDispatchCandidate } from "@/types/ai/ai.types";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useLoadAiDispatch } from "@/hooks/ai/useLoadAiDispatch";
 import { AiDispatchApproveModal } from "@/components/loads/ai/AiDispatchApproveModal";

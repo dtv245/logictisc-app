@@ -1,7 +1,7 @@
 import { Alert, Modal, Space, Typography } from "antd";
 import { CheckCircleOutlined } from "@ant-design/icons";
 
-import type { AiDispatchCandidate } from "@/api/ai/ai.types";
+import type { AiDispatchCandidate } from "@/types/ai/ai.types";
 
 const { Paragraph } = Typography;
 

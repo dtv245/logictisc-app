@@ -4,9 +4,9 @@ import { useMemo } from "react";
 
 import { formatMoney } from "@/utils/formatters/money";
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";
-import { formatEstimatedDistance, METERS_PER_MILE } from "@/utils/loadPricing";
+import { formatEstimatedDistance, METERS_PER_MILE } from "@/utils/loads/loadPricing";
 import { LOAD_PRICING_CURRENCY } from "@/components/loads/form/loadFormConfig";
-import { estimateDeliveryAt } from "@/utils/loadSchedule";
+import { estimateDeliveryAt } from "@/utils/loads/loadSchedule";
 import { isUsableCoordinate } from "@/utils/routeEstimate";
 import "@/components/loads/form/load-summary.scss";
 import { formatDurationMinutes } from "@/utils/duration";

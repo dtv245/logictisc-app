@@ -5,7 +5,7 @@ import { Alert, Button, Form, Input, Space, Spin } from "antd";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ResourceFormFields } from "@/components/crud/ResourceFormFields";
-import { resourceFormDefinitions } from "@/components/resources/resourceForms";
+import { resourceFormDefinitions } from "@/lib/crud/resourceForms";
 import { ForbiddenState } from "@/components/ui/ErrorStates";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";

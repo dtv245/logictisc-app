@@ -12,7 +12,7 @@ import type { TruckResponse } from "@/types/trucks/truck.dto";
 import { formatDistance } from "@/utils/distance";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { statusTone } from "@/utils/statusTone";
-import { lbsToKg } from "@/utils/loadUnits";
+import { lbsToKg } from "@/utils/loads/loadUnits";
 import { formatNumberVN, getVehicleTypeLabel } from "@/utils/vehicle";
 
 export interface LoadTripInfoProps {

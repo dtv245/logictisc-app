@@ -15,7 +15,7 @@
 
 import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
 import { FilterBar } from "@/components/crud/FilterBar";
-import { resolveFilterControls } from "@/components/resources/resourceFilterControls";
+import { resolveFilterControls } from "@/lib/crud/resourceFilterControls";
 import { initializeAppI18n } from "@/locales";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { i18n as I18nInstance } from "i18next";

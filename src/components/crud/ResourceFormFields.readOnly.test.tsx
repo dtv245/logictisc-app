@@ -22,8 +22,8 @@ import type { i18n as I18nInstance } from "i18next";
 import {
   createResourceFormInitialValues,
   resourceFormDefinitions,
-} from "@/components/resources/resourceForms";
-import type { ResourceFormField } from "@/components/resources/resourceForms";
+} from "@/lib/crud/resourceForms";
+import type { ResourceFormField } from "@/lib/crud/resourceForms";
 import { ResourceFormFields } from "@/components/crud/ResourceFormFields";
 import { initializeAppI18n } from "@/locales";
 import { Button, Form } from "antd";

@@ -30,7 +30,7 @@ import { translateOptional } from "@/locales";
 
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { EntityPicker } from "@/components/forms/EntityPicker";
-import type { ResourceFilterControl } from "@/components/resources/resourceFilterControls";
+import type { ResourceFilterControl } from "@/lib/crud/resourceFilterControls";
 import { SearchField } from "@/components/crud/SearchField";
 
 export interface ResourceListToolbarProps {

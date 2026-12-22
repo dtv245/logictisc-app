@@ -6,7 +6,7 @@ import { I18nextProvider } from "react-i18next";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { routes } from "@/constants/routes";
 import { initializeAppI18n } from "@/locales";
-import { createFoundationResources, foundationApiResources, foundationResourcePageRoutes } from "@/pages/resourceRegistry";
+import { createFoundationResources, foundationApiResources, foundationResourcePageRoutes } from "@/resources/apiResources";
 import { createAccessControlProvider } from "@/providers/access-control-provider";
 import { normalizeJwtRoles } from "@/providers/access-control-provider/jwtRoles";
 import { AppRouter } from "@/router/AppRouter";

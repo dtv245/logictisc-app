@@ -10,7 +10,7 @@ import {
 import { canJwtRolesAccess } from "@/providers/access-control-provider/roleMatrix";
 import { type JwtRole } from "@/types/roles/roles.types";
 import { JWT_ROLES } from "@/constants/roles";
-import { foundationResourcePageRoutes } from "@/pages/resourceRegistry";
+import { foundationResourcePageRoutes } from "@/resources/apiResources";
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/api/payroll/payroll.api";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
 import { routes } from "@/constants/routes";

@@ -19,7 +19,7 @@ vi.mock("@/hooks/useCurrentTenant", () => ({
   useCurrentTenant: () => ({ tenant: { tenantName: "Logistics Hub" } }),
 }));
 
-vi.mock("@/features/reports/hooks/useExecutiveReportData", () => ({
+vi.mock("@/hooks/dashboard/useExecutiveReportData", () => ({
   useExecutiveReportData: () => ({
     data: {
       companyName: "LogisticsX",

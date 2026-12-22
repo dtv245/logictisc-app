@@ -3,7 +3,7 @@ import {
   addMinutes,
   estimateDeliveryAt,
   validateDeliveryAfterPickup,
-} from "@/utils/loadSchedule";
+} from "@/utils/loads/loadSchedule";
 
 describe("load schedule", () => {
   it("chặn giờ giao trước hoặc bằng giờ lấy", () => {

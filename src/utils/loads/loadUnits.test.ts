@@ -8,7 +8,7 @@ import {
   lbsToKg,
   milesToKm,
   toLoadApiUnits,
-} from "@/utils/loadUnits";
+} from "@/utils/loads/loadUnits";
 
 describe("loadUnits", () => {
   it("converts each unit both ways", () => {

@@ -7,9 +7,9 @@
  */
 import dayjs from "dayjs";
 
-import { buildResourceMutation } from "@/components/resources/resourceMutation";
+import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import type { LoadQuote } from "@/types/loads/loadQuote.types";
-import { toLoadApiUnits } from "@/utils/loadUnits";
+import { toLoadApiUnits } from "@/utils/loads/loadUnits";
 
 export type LoadPricingProvenance =
   | { source: "QUOTE"; quoteResultHash: string; quoteInputHash: string; pricingDate: string }

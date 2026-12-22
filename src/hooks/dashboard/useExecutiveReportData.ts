@@ -9,7 +9,7 @@ import type {
   ExecutiveReportWorkbookData,
   ExecutiveSummaryReport,
   ReceivablesAgingReport,
-} from "@/features/reports/types/executiveReport.types";
+} from "@/types/dashboard/executiveReport.types";
 
 const ENDPOINTS = {
   executive: "/api/reports/executive-summary",

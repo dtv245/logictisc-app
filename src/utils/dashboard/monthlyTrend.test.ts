@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMonthlyTrendPoint } from "@/utils/monthlyTrend";
+import { buildMonthlyTrendPoint } from "@/utils/dashboard/monthlyTrend";
 
 const month = { monthKey: "2026-11", label: "Thg 11" };
 

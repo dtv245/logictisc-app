@@ -11,10 +11,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
-import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
+import { useResourceEditContract } from "@/hooks/resources/useResourceEditContract";
 import { LoadForm } from "@/components/loads/form/LoadForm";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
-import { fromLoadApiUnits, toLoadApiUnits } from "@/utils/loadUnits";
+import { fromLoadApiUnits, toLoadApiUnits } from "@/utils/loads/loadUnits";
 import { useEffect, useMemo } from "react";
 import { isLoadEditable } from "@/utils/loads/loadMutability";
 

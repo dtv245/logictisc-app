@@ -17,7 +17,7 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import type { AiGap } from "@/api/ai/ai.types";
+import type { AiGap } from "@/types/ai/ai.types";
 import { routes } from "@/constants/routes";
 import { useLoadAiGaps } from "@/hooks/ai/useLoadAiGaps";
 import { ApiHttpError } from "@/lib/httpError";

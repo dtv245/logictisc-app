@@ -14,7 +14,7 @@ import {
   isFullWidthControl,
   type ResourceFormField,
   type ResourceFormSection,
-} from "@/components/resources/resourceForms";
+} from "@/lib/crud/resourceForms";
 import { FieldRenderer } from "@/components/crud/FieldRenderer";
 
 interface ConditionalFieldColProps {

@@ -8,7 +8,7 @@ import { translateOptional } from "@/locales";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 
-import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
+import { useResourceEditContract } from "@/hooks/resources/useResourceEditContract";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
@@ -23,7 +23,7 @@ import {
   findSectionKeyForField,
   isEditableResourceName,
   resourceFormDefinitions,
-} from "@/components/resources/resourceForms";
+} from "@/lib/crud/resourceForms";
 import { statusOptionKey } from "@/utils/statusMatch";
 
 interface ResourceEditModalProps {

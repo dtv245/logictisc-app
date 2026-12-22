@@ -2,11 +2,11 @@ import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
 import {
   ResourceFormFields,
 } from "@/components/crud/ResourceFormFields";
-import { focusFirstFormErrorWithSections } from "@/components/resources/resourceForms";
+import { focusFirstFormErrorWithSections } from "@/lib/crud/resourceForms";
 import {
   findSectionKeyForField,
   resourceFormDefinitions,
-} from "@/components/resources/resourceForms";
+} from "@/lib/crud/resourceForms";
 import { initializeAppI18n } from "@/locales";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Button, Form } from "antd";

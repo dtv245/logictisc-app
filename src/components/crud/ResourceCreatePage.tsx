@@ -6,7 +6,7 @@ import { Create, useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { Form } from "antd";
 
-import { buildResourceMutation } from "@/components/resources/resourceMutation";
+import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import { ResourceFormFields } from "@/components/crud/ResourceFormFields";
@@ -15,7 +15,7 @@ import {
   isEditableResourceName,
   resourceFormDefinitions,
   type EditableResourceName,
-} from "@/components/resources/resourceForms";
+} from "@/lib/crud/resourceForms";
 
 interface ResourceCreatePageProps {
   resource?: EditableResourceName;

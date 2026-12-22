@@ -2,7 +2,7 @@ import { Form, Input, Modal, Space, Typography } from "antd";
 import { CloseCircleOutlined } from "@ant-design/icons";
 import { useLayoutEffect } from "react";
 
-import type { AiDispatchCandidate } from "@/api/ai/ai.types";
+import type { AiDispatchCandidate } from "@/types/ai/ai.types";
 
 const { Paragraph, Text } = Typography;
 

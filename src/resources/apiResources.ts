@@ -8,7 +8,7 @@ import type { TFunction } from "i18next";
 
 import { isLegacyDraftInvoice } from "@/utils/invoices/invoiceMutability";
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
-import { extendResourceMutationContract } from "@/components/resources/resourceMutation";
+import { extendResourceMutationContract } from "@/lib/crud/resourceMutation";
 import { resourceMutationContracts } from "@/types/handoff.generated";
 import type { ApiResourceDefinition } from "@/types/dataProvider.types";
 import {

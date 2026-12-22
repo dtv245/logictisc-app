@@ -15,8 +15,8 @@ import {
   declaredFilterFields,
   declaredFilterResources,
   resolveFilterControls,
-} from "@/components/resources/resourceFilterControls";
-import { foundationApiResources } from "@/pages/resourceRegistry";
+} from "@/lib/crud/resourceFilterControls";
+import { foundationApiResources } from "@/resources/apiResources";
 import { initializeAppI18n } from "@/locales";
 import type { i18n as I18nInstance } from "i18next";
 import { beforeAll, describe, expect, it } from "vitest";

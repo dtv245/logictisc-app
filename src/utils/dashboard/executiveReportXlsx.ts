@@ -2,7 +2,7 @@ import type {
   ExecutiveReportWorkbookData,
   MetricDto,
   ReportCompleteness,
-} from "@/features/reports/types/executiveReport.types";
+} from "@/types/dashboard/executiveReport.types";
 
 type CellValue = string | number | null | undefined;
 type SheetRow = CellValue[];
