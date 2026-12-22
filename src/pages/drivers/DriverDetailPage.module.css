@@ -234,22 +234,22 @@
 
 .kpiIconGreen {
   background: #ecfdf5;
-  color: #059669;
+  color: #047857;
 }
 
 .kpiIconAmber {
   background: #fffbeb;
-  color: #d97706;
+  color: #b45309;
 }
 
 .kpiIconRed {
   background: #fef2f2;
-  color: #dc2626;
+  color: #b91c1c;
 }
 
 .kpiIconNeutral {
   background: #f1f5f9;
-  color: #64748b;
+  color: #475569;
 }
 
 .kpiBody {
@@ -333,7 +333,7 @@
 
 .tabCountDanger {
   background: #fef2f2;
-  color: #dc2626;
+  color: #b91c1c;
 }
 
 /* Overview Tab Layout */
