@@ -1,7 +1,8 @@
 /**
  * Hook cung cấp Live Badges (chỉ số thời gian thực) cho thanh điều hướng AppSider.
  * Cung cấp:
- * 1. Số lượng đề xuất điều phối AI chờ duyệt (`app:tms-approvals`).
+ * 1. Số lượng đề xuất điều phối AI chờ duyệt, gắn vào mục menu Điều phối (`app:tms-dispatch`)
+ *    vì tab Chờ duyệt nằm trong màn Điều phối.
  * 2. Số lượng tài xế sắp hết hạn giấy phép lái xe/chứng chỉ (`app:driver-expiring`).
  */
 
@@ -49,7 +50,7 @@ export const useNavLiveBadges = (
   const queryContext = hasClient ? undefined : DummyQueryContext;
 
   const isApprovalsAllowed = allowedKeys
-    ? allowedKeys.has("app:tms-approvals")
+    ? allowedKeys.has("app:tms-dispatch")
     : true;
   const isExpiringAllowed = allowedKeys
     ? allowedKeys.has("app:driver-expiring")
@@ -86,7 +87,7 @@ export const useNavLiveBadges = (
 
   const pendingCount = pendingQuery.data?.length ?? 0;
   if (pendingCount > 0) {
-    badges["app:tms-approvals"] = {
+    badges["app:tms-dispatch"] = {
       count: pendingCount,
       status: "warning",
       tooltip: `${pendingCount} đề xuất AI chờ duyệt`,

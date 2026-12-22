@@ -61,5 +61,7 @@ describe("TmsContextNav", () => {
   it("disables the current screen", () => {
     renderNav({ active: "dispatch" });
     expect(screen.getByTestId("tms-nav-dispatch")).toBeDisabled();
+    expect(screen.getByTestId("tms-nav-dispatch")).toHaveAttribute("aria-current", "page");
+    expect(screen.getByTestId("tms-nav-dispatch")).toHaveClass("is-active");
   });
 });

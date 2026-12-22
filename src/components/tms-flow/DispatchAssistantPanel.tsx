@@ -47,37 +47,42 @@ export function DispatchAssistantPanel({
         </div>
       ) : (
         <div className="tms-stack">
-          {approvals.map((approval) => (
-            <div
-              className="tms-agent-card"
-              key={approval.suggestion.decisionId}
-            >
-              <span className="tms-agent-card__kicker">
-                <Sparkles size={14} aria-hidden="true" /> {t("tmsDispatch.assistant.recommendation")}
-              </span>
-              <Tooltip
-                title={approval.suggestion.truckNumber ?? approval.suggestion.truckId}
-              >
-                <h3 className="tms-agent-card__title table-cell-ellipsis">
-                  {approval.suggestion.truckNumber ?? approval.suggestion.truckId}
-                </h3>
-              </Tooltip>
-              <SuggestionAssessmentTags suggestion={approval.suggestion} />
-              <ul className="tms-approval-reason tms-agent-card__body">
-                {summarizeSuggestionReasoning(approval.suggestion.reasoning).map((sentence, index) => (
-                  <li key={`${index}-${sentence}`}>{sentence}</li>
-                ))}
-              </ul>
-              <div className="tms-agent-card__actions">
-                <Button
-                  onClick={() => onReview(approval.load ? approval : { ...approval, load: focusedShipment })}
-                  type="primary"
-                >
-                  Xem và quyết định
-                </Button>
+          {approvals.map((approval) => {
+            const { suggestion, truck } = approval;
+            const truckLabel = truck?.licensePlate
+              ?? suggestion.truckNumber
+              ?? truck?.number
+              ?? suggestion.truckId;
+            const title = suggestion.driverName
+              ? `${truckLabel} · ${suggestion.driverName}`
+              : truckLabel;
+
+            return (
+              <div className="tms-agent-card" key={suggestion.decisionId}>
+                <span className="tms-agent-card__kicker">
+                  <Sparkles size={14} aria-hidden="true" /> {t("tmsDispatch.assistant.recommendation")}
+                </span>
+                <Tooltip title={title}>
+                  <h3 className="tms-agent-card__title table-cell-ellipsis">{title}</h3>
+                </Tooltip>
+                <SuggestionAssessmentTags suggestion={suggestion} />
+                <ul className="tms-approval-reason tms-agent-card__body">
+                  {summarizeSuggestionReasoning(suggestion.reasoning).map((sentence, index) => (
+                    <li key={`${index}-${sentence}`}>{sentence}</li>
+                  ))}
+                </ul>
+                <div className="tms-agent-card__actions">
+                  <Button
+                    block
+                    onClick={() => onReview(approval.load ? approval : { ...approval, load: focusedShipment })}
+                    type="primary"
+                  >
+                    Xem và quyết định
+                  </Button>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </FlowPanel>

@@ -1,5 +1,6 @@
 import { Alert, Button, Spin, } from "antd";
 import {
+  Plus,
   RefreshCw,
 } from "lucide-react";
 import {
@@ -17,6 +18,7 @@ import { ApproveSuggestionModal } from "@/components/tms-flow/ApproveSuggestionM
 import { DispatchMapLayers } from "@/components/map/DispatchMapLayers";
 import { DispatchSelectedLoadCard } from "@/components/tms-flow/DispatchSelectedLoadCard";
 import { MapShell } from "@/components/map/MapShell";
+import { MapTerminals } from "@/components/map/TerminalLayer";
 import { ApproveSelectedSuggestionsModal } from "@/components/tms-flow/ApproveSelectedSuggestionsModal";
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
 import { LoadCreateModal } from "@/components/loads/LoadCreateModal";
@@ -40,6 +42,7 @@ import { useDispatchApprovals } from "@/hooks/tms-flow/useDispatchApprovals";
 import { useDispatchQueue } from "@/hooks/tms-flow/useDispatchQueue";
 import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 import { useMapboxRoute } from "@/hooks/tms-flow/useMapboxRoute";
+import { isValidCoordinatePair } from "@/utils/tms-flow/mapbox";
 import type {
   TmsApproval,
   TmsQueueFilter,
@@ -154,16 +157,34 @@ export function DispatchPage({ approvalsOnly = false, renderTabs }: DispatchPage
       ? selectedDecision.suggestion.loadId
       : undefined;
   const decisionLoad = useTmsLoad(decisionLoadId);
+  const enrichedSelectedDecision = useMemo(() => {
+    if (!selectedDecision || selectedDecision.load || !decisionLoad.data) {
+      return selectedDecision;
+    }
+    return { ...selectedDecision, load: decisionLoad.data };
+  }, [decisionLoad.data, selectedDecision]);
   const selectedLoad = approvalsOnly
-    ? (selectedDecision?.load ?? decisionLoad.data)
+    ? (enrichedSelectedDecision?.load ?? decisionLoad.data)
     : selected;
+  const originLatitude = selectedLoad?.originLatitude;
+  const originLongitude = selectedLoad?.originLongitude;
+  const destinationLatitude = selectedLoad?.destinationLatitude;
+  const destinationLongitude = selectedLoad?.destinationLongitude;
+  const routeOrigin = useMemo(
+    () => originLatitude != null && originLongitude != null
+      ? { latitude: originLatitude, longitude: originLongitude }
+      : null,
+    [originLatitude, originLongitude],
+  );
+  const routeDestination = useMemo(
+    () => destinationLatitude != null && destinationLongitude != null
+      ? { latitude: destinationLatitude, longitude: destinationLongitude }
+      : null,
+    [destinationLatitude, destinationLongitude],
+  );
   const shipmentRoute = useMapboxRoute(
-    selectedLoad?.originLatitude != null && selectedLoad.originLongitude != null
-      ? { latitude: selectedLoad.originLatitude, longitude: selectedLoad.originLongitude }
-      : null,
-    selectedLoad?.destinationLatitude != null && selectedLoad.destinationLongitude != null
-      ? { latitude: selectedLoad.destinationLatitude, longitude: selectedLoad.destinationLongitude }
-      : null,
+    routeOrigin,
+    routeDestination,
     { enabled: Boolean(selectedLoad) },
   );
   const selectedTruck = workspace.trucks.data?.items.find(
@@ -216,8 +237,10 @@ export function DispatchPage({ approvalsOnly = false, renderTabs }: DispatchPage
     () =>
       (trucks.data?.items ?? []).filter(
         (truck) =>
-          truck.currentLocationLatitude != null &&
-          truck.currentLocationLongitude != null,
+          isValidCoordinatePair(
+            truck.currentLocationLatitude,
+            truck.currentLocationLongitude,
+          ),
       ),
     [trucks.data?.items],
   );
@@ -325,7 +348,14 @@ export function DispatchPage({ approvalsOnly = false, renderTabs }: DispatchPage
               void workspace.unassignedLoads?.refetch();
             }}
             trigger={(show) => (
-              <Button onClick={show}>Tạo lô hàng</Button>
+              <Button
+                className="tms-dispatch-create-btn"
+                icon={<Plus size={15} aria-hidden="true" />}
+                onClick={show}
+                type="primary"
+              >
+                Tạo lô hàng
+              </Button>
             )}
           />
         </div>
@@ -349,11 +379,11 @@ export function DispatchPage({ approvalsOnly = false, renderTabs }: DispatchPage
                 ...tms,
                 shipmentId: selectedLoad?.id ?? null,
                 truckId: contextTruckId ?? null,
-                decisionId: selectedDecision?.suggestion.decisionId,
+                decisionId: enrichedSelectedDecision?.suggestion.decisionId,
               }}
               hasApproval={
                 approvalsOnly
-                  ? Boolean(selectedDecision)
+                  ? Boolean(enrichedSelectedDecision)
                   : focusApprovals.length > 0
               }
               shipmentLabel={
@@ -413,6 +443,9 @@ export function DispatchPage({ approvalsOnly = false, renderTabs }: DispatchPage
               Duyệt {selectedApprovals.length} đề xuất
             </Button>
           ) : null}
+          subtitle={approvalsOnly
+            ? undefined
+            : `${queue.length.toLocaleString("vi-VN")} lô trong danh sách`}
           testId={approvalsOnly ? "approvals-list" : "dispatch-queue"}
           title={approvalsOnly ? t("tmsDispatch.approval.queueTitle") : t("tmsDispatch.queue.title")}
         >
@@ -454,7 +487,7 @@ export function DispatchPage({ approvalsOnly = false, renderTabs }: DispatchPage
 <div className="tms-stack tms-dispatch__agent">
           {approvalsOnly ? (
             <DispatchDecisionDetailPanel
-              decision={selectedDecision}
+              decision={enrichedSelectedDecision}
               hasRequestedDecision={Boolean(decisionParam || loadParam)}
               onOpenShipment={(shipmentId) => navigate(loadShowPath(shipmentId, "dispatch"))}
               onReview={setReviewed}
@@ -480,7 +513,7 @@ export function DispatchPage({ approvalsOnly = false, renderTabs }: DispatchPage
             approvalsOnly={approvalsOnly}
             loading={selection.status === "loading" || decisionLoad.isInitialLoading}
             onOpenShipment={(shipmentId) => navigate(loadShowPath(shipmentId, "dispatch"))}
-            selectedDecision={selectedDecision}
+            selectedDecision={enrichedSelectedDecision}
             selectedLoad={selectedLoad}
             selectedTruck={contextTruck}
             routeNote={
@@ -491,6 +524,8 @@ export function DispatchPage({ approvalsOnly = false, renderTabs }: DispatchPage
           />
         )}
       >
+        {/* Kho trước để icon kho nằm dưới tuyến đường và xe. */}
+        <MapTerminals />
         <DispatchMapLayers
           otherVehicles={approvalsOnly ? "dim" : "hide"}
           distanceMeters={shipmentRoute.distanceMeters}

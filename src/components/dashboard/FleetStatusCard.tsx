@@ -50,7 +50,7 @@ export const FleetStatusCard = ({ trucks, shipments, isLoading, error, onRetry }
                 type="text"
                 style={{ height: "auto", padding: 8, textAlign: "left" }}
                 data-testid={`fleet-status-${f}`}
-                onClick={() => navigate(buildTmsUrl("liveTracking") + (f === "all" ? "" : "&vehicleFilter=" + f))}
+                onClick={() => navigate(buildTmsUrl("liveTracking", { vehicleFilter: f }))}
               >
                 <Statistic title={label} value={counts[f]} />
               </Button>

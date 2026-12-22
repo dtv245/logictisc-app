@@ -1,8 +1,11 @@
 import { useCan } from "@refinedev/core";
 import { Alert, Button, Modal, Tag } from "antd";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { useAiDecisionActions } from "@/hooks/tms-flow/useAiDecisionActions";
+import {
+  PendingSuggestionChangedError,
+  useAiDecisionActions,
+} from "@/hooks/tms-flow/useAiDecisionActions";
 import type { TmsApproval } from "@/types/tms-flow/tmsFlow.types";
 import { describeSuggestionMetrics } from "@/utils/tms-flow/presentation";
 
@@ -26,55 +29,105 @@ export function ApproveSelectedSuggestionsModal({
   const [completed, setCompleted] = useState(0);
   const [localError, setLocalError] = useState<string | null>(null);
   const canDecide = Boolean(access.data?.can) && !actions.pending;
+  const clearErrorRef = useRef(actions.clearError);
+
+  useEffect(() => {
+    clearErrorRef.current = actions.clearError;
+  });
+
+  // Parent-controlled closes must reset transient state even when the cancel handler did not run.
+  /* eslint-disable react-hooks/set-state-in-effect -- synchronize transient state when the controlled modal closes */
+  useEffect(() => {
+    if (!open) {
+      setCompleted(0);
+      setLocalError(null);
+      clearErrorRef.current();
+    }
+  }, [open]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  const approvalsWithEvidence = approvals.map((approval) => {
+    const { suggestion, load, truck } = approval;
+    const truckLabel = truck?.licensePlate ?? suggestion.truckNumber ?? truck?.number;
+    const driverName = suggestion.driverName
+      ?? ([approval.driver?.firstName, approval.driver?.lastName].filter(Boolean).join(" ") || undefined)
+      ?? (truck?.mainDriverId === suggestion.driverId ? truck.mainDriverName ?? undefined : undefined);
+    const evidenceUnavailable = [suggestion.status, approval.dispatchStatus]
+      .some((value) => value?.toLowerCase() === "evidence_unavailable");
+
+    return {
+      approval,
+      hasEvidence: Boolean(load && truckLabel && driverName && suggestion.decisionId)
+        && !evidenceUnavailable,
+      truckLabel,
+      driverName,
+    };
+  });
+  const eligibleApprovals = approvalsWithEvidence.filter(({ hasEvidence }) => hasEvidence);
+  const missingEvidenceCount = approvalsWithEvidence.length - eligibleApprovals.length;
+
+  const handleClose = () => {
+    setCompleted(0);
+    setLocalError(null);
+    actions.clearError();
+    onClose();
+  };
 
   const approveSelected = async () => {
-    if (!canDecide || approvals.length === 0) return;
+    if (!canDecide || eligibleApprovals.length === 0) return;
     setCompleted(0);
     setLocalError(null);
     actions.clearError();
     let successCount = 0;
 
-    for (const approval of approvals) {
+    for (const { approval } of eligibleApprovals) {
       try {
-        await actions.approve({
+        await actions.approveIfCurrent({
           decisionId: approval.suggestion.decisionId,
           notes: "Đã xác nhận từ danh sách duyệt AI.",
+          suggestion: approval.suggestion,
         });
         successCount += 1;
         setCompleted(successCount);
       } catch (error) {
+        if (error instanceof PendingSuggestionChangedError) {
+          setLocalError(
+            `Đề xuất ${approval.suggestion.decisionId.slice(0, 8)} đã thay đổi trên hệ thống. Đã duyệt ${successCount} trên ${eligibleApprovals.length} đề xuất; lượt duyệt đã dừng. Hãy tải lại danh sách trước khi tiếp tục.`,
+          );
+          return;
+        }
         const detail = error instanceof Error ? error.message : "Lỗi không xác định.";
         setLocalError(
-          `Đã áp dụng ${successCount} trên ${approvals.length} đề xuất. Dừng tại đề xuất tiếp theo: ${detail}`,
+          `Đã áp dụng ${successCount} trên ${eligibleApprovals.length} đề xuất. Dừng tại đề xuất tiếp theo: ${detail}`,
         );
         return;
       }
     }
 
-    onClose();
+    handleClose();
   };
 
   return (
     <Modal
-      destroyOnClose
+      destroyOnHidden
       footer={[
-        <Button disabled={actions.pending} key="cancel" onClick={onClose}>
+        <Button disabled={actions.pending} key="cancel" onClick={handleClose}>
           Hủy
         </Button>,
         <Button
-          disabled={!canDecide || approvals.length === 0}
+          disabled={!canDecide || eligibleApprovals.length === 0}
           key="confirm"
           loading={actions.pending}
           onClick={() => void approveSelected()}
           type="primary"
         >
-          Xác nhận gán {approvals.length} chuyến
+          Xác nhận gán {eligibleApprovals.length} chuyến
         </Button>,
       ]}
       keyboard={!actions.pending}
       maskClosable={!actions.pending}
       onCancel={() => {
-        if (!actions.pending) onClose();
+        if (!actions.pending) handleClose();
       }}
       open={open}
       title="Xác nhận đề xuất điều phối AI"
@@ -87,15 +140,22 @@ export function ApproveSelectedSuggestionsModal({
           showIcon
           type="info"
         />
+        {missingEvidenceCount > 0 ? (
+          <Alert
+            description={`${missingEvidenceCount} đề xuất thiếu lô hàng, xe, tài xế hoặc bằng chứng duyệt hợp lệ nên sẽ bị bỏ qua và không gửi API duyệt.`}
+            message="Một số đề xuất chưa đủ bằng chứng để duyệt"
+            showIcon
+            type="warning"
+          />
+        ) : null}
         {localError ? <Alert message={localError} showIcon type="error" /> : null}
         {!access.isLoading && !access.data?.can ? (
           <Alert message="Bạn không có quyền duyệt điều phối AI." showIcon type="warning" />
         ) : null}
         <div className="tms-bulk-approval-list">
-          {approvals.map((approval) => {
-            const { suggestion, load, truck } = approval;
-            const driver = suggestion.driverName ?? truck?.mainDriverName;
-            const truckName = suggestion.truckNumber ?? truck?.number ?? suggestion.truckId;
+          {approvalsWithEvidence.map(({ approval, hasEvidence, truckLabel, driverName }) => {
+            const { suggestion, load } = approval;
+            const truckName = truckLabel ?? suggestion.truckId;
             const metrics = describeSuggestionMetrics(suggestion.metrics);
 
             return (
@@ -111,9 +171,10 @@ export function ApproveSelectedSuggestionsModal({
                       ? "Chưa đủ dữ liệu đánh giá"
                       : `Điểm ${Number(suggestion.score).toFixed(1)}`}
                   </Tag>
+                  {!hasEvidence ? <Tag color="orange">Bỏ qua · thiếu bằng chứng</Tag> : null}
                 </div>
                 <div className="tms-muted">
-                  Xe {truckName}{driver ? ` · Tài xế ${driver}` : ""} · {suggestion.rank == null ? "Chưa xếp hạng" : `Hạng #${suggestion.rank}`}
+                  Xe {truckName}{driverName ? ` · Tài xế ${driverName}` : ""} · {suggestion.rank == null ? "Chưa xếp hạng" : `Hạng #${suggestion.rank}`}
                 </div>
                 <p>{suggestion.reasoning}</p>
                 {metrics.length > 0 ? (

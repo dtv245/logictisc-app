@@ -1,10 +1,12 @@
 import { Alert, Button, Input, Spin } from "antd";
-import { ArrowRight, Crosshair, MapPin, Navigation as NavIcon, Search, Truck as TruckIcon } from "lucide-react";
+import { ArrowRight, Crosshair, MapPin, Navigation as NavIcon, RefreshCw, Search, Truck as TruckIcon } from "lucide-react";
 import { memo, type ReactNode, useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { DispatchMapLayers } from "@/components/map/DispatchMapLayers";
 import { MapShell } from "@/components/map/MapShell";
+import { MapTerminals } from "@/components/map/TerminalLayer";
+import "@/components/tms-flow/DispatchControls.scss";
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
 import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
 import { StatusTag } from "@/components/StatusTag";
@@ -98,6 +100,7 @@ interface LiveTrackingMapContentProps {
   selectedTruck?: TruckResponse;
   onVehicleSelect: (id: string) => void;
   autoFitVehicle?: boolean;
+  anchorOriginToPickup: boolean;
 }
 
 const LiveTrackingMapContent = memo(function LiveTrackingMapContent({
@@ -109,10 +112,12 @@ const LiveTrackingMapContent = memo(function LiveTrackingMapContent({
   selectedTruck,
   onVehicleSelect,
   autoFitVehicle = true,
+  anchorOriginToPickup,
 }: LiveTrackingMapContentProps) {
   return (
     <DispatchMapLayers
       autoFitVehicle={autoFitVehicle}
+      anchorOriginToPickup={anchorOriginToPickup}
       focusVehicleId={selectedTruck?.id}
       isRouteError={routeError}
       isRouteLoading={routeLoading}
@@ -212,27 +217,33 @@ export function LiveTrackingPage({ renderTabs }: LiveTrackingPageProps = {}) {
   ]);
 
   const isEnRoute = selectedLoad?.status === "in_transit";
+  const truckLatitude = selectedTruck?.currentLocationLatitude;
+  const truckLongitude = selectedTruck?.currentLocationLongitude;
+  const originLatitude = selectedLoad?.originLatitude;
+  const originLongitude = selectedLoad?.originLongitude;
+  const destinationLatitude = selectedLoad?.destinationLatitude;
+  const destinationLongitude = selectedLoad?.destinationLongitude;
   const routeOrigin = useMemo(() => {
     if (
       isEnRoute &&
-      selectedTruck?.currentLocationLatitude != null &&
-      selectedTruck.currentLocationLongitude != null
+      truckLatitude != null &&
+      truckLongitude != null
     ) {
       return {
-        latitude: selectedTruck.currentLocationLatitude,
-        longitude: selectedTruck.currentLocationLongitude,
+        latitude: truckLatitude,
+        longitude: truckLongitude,
       };
     }
-    return selectedLoad?.originLatitude != null && selectedLoad.originLongitude != null
-      ? { latitude: selectedLoad.originLatitude, longitude: selectedLoad.originLongitude }
+    return originLatitude != null && originLongitude != null
+      ? { latitude: originLatitude, longitude: originLongitude }
       : null;
-  }, [isEnRoute, selectedLoad, selectedTruck]);
+  }, [isEnRoute, originLatitude, originLongitude, truckLatitude, truckLongitude]);
   const routeDestination = useMemo(
     () =>
-      selectedLoad?.destinationLatitude != null && selectedLoad.destinationLongitude != null
-        ? { latitude: selectedLoad.destinationLatitude, longitude: selectedLoad.destinationLongitude }
+      destinationLatitude != null && destinationLongitude != null
+        ? { latitude: destinationLatitude, longitude: destinationLongitude }
         : null,
-    [selectedLoad],
+    [destinationLatitude, destinationLongitude],
   );
   const routeOptions = useMemo(() => ({ includeGeometry: true }), []);
   const routeQuery = useRouteEstimate(routeOrigin, routeDestination, routeOptions);
@@ -314,25 +325,32 @@ export function LiveTrackingPage({ renderTabs }: LiveTrackingPageProps = {}) {
         leftTitle="Xe có vị trí"
         rightTitle="Chi tiết xe đang chọn"
         top={(
-          <div className="tms-live-tracking__top">
-            {renderTabs?.(workspace.approvals?.length)}
-            <Button onClick={() => void workspace.trucks.refetch()} loading={workspace.trucks.isFetching}>
-              Làm mới vị trí
-            </Button>
-            {workspace.trucks.isLoading ? (
-              <div className="tms-refresh-state" role="status" aria-live="polite">
-                <Spin size="small" aria-hidden="true" /> Đang tải vị trí xe…
-              </div>
-            ) : (
-              <span className="tms-refresh-state">
-                {locatedTrucks.length} xe · vị trí theo tọa độ đã ghi nhận
-              </span>
-            )}
-            {!workspace.trucks.isLoading && locatedTrucks.length === 0 ? (
-              <span className="map-shell__no-vehicles" role="status">
-                <MapPin size={16} aria-hidden="true" /> Chưa có vị trí xe nào
-              </span>
-            ) : null}
+          <>
+            <div className="tms-page__lead">
+              {renderTabs?.(workspace.approvals?.length)}
+              <Button
+                className="tms-dispatch-secondary-btn"
+                icon={<RefreshCw size={14} aria-hidden="true" />}
+                loading={workspace.trucks.isFetching}
+                onClick={() => void workspace.trucks.refetch()}
+              >
+                Làm mới vị trí
+              </Button>
+              {workspace.trucks.isLoading ? (
+                <div className="tms-refresh-state" role="status" aria-live="polite">
+                  <Spin size="small" aria-hidden="true" /> Đang tải vị trí xe…
+                </div>
+              ) : (
+                <span className="tms-refresh-state">
+                  {locatedTrucks.length} xe · vị trí theo tọa độ đã ghi nhận
+                </span>
+              )}
+              {!workspace.trucks.isLoading && locatedTrucks.length === 0 ? (
+                <span className="map-shell__no-vehicles" role="status">
+                  <MapPin size={16} aria-hidden="true" /> Chưa có vị trí xe nào
+                </span>
+              ) : null}
+            </div>
             <TmsContextBar
               active="liveTracking"
               buildUrl={tms.buildUrl}
@@ -353,7 +371,7 @@ export function LiveTrackingPage({ renderTabs }: LiveTrackingPageProps = {}) {
                 selectedTruck?.licensePlate ?? selectedTruck?.number ?? null
               }
             />
-          </div>
+          </>
         )}
         left={(
           <div className="tms-live-tracking__left">
@@ -384,30 +402,35 @@ export function LiveTrackingPage({ renderTabs }: LiveTrackingPageProps = {}) {
           title="Xe có vị trí"
           testId="live-tracking-list"
         >
-          <Input
-            allowClear
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Tìm xe, tài xế hoặc lô hàng"
-            prefix={<Search size={15} aria-hidden="true" />}
-            value={query}
-          />
-          <div className="tms-filters tms-live-tracking__filters" role="group" aria-label="Lọc xe">
-            {([
-              ["all", "Tất cả", counts.all],
-              ["moving", "Đang vận hành", counts.moving],
-              ["risk", "Có rủi ro", counts.risk],
-              ["available", "Sẵn sàng", counts.available],
-            ] as const).map(([value, label, count]) => (
-              <button
-                aria-pressed={filter === value}
-                className={filter === value ? "is-active" : ""}
-                key={value}
-                onClick={() => setFilter(value)}
-                type="button"
-              >
-                {label} {count}
-              </button>
-            ))}
+          <div className="tms-queue-panel">
+            <Input
+              allowClear
+              className="tms-queue-search"
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Tìm xe, tài xế hoặc lô hàng"
+              prefix={<Search size={15} aria-hidden="true" />}
+              value={query}
+            />
+            <div className="tms-filters tms-live-tracking__filters" role="group" aria-label="Lọc xe">
+              {([
+                ["all", "Tất cả", counts.all],
+                ["moving", "Đang vận hành", counts.moving],
+                ["risk", "Có rủi ro", counts.risk],
+                ["available", "Sẵn sàng", counts.available],
+              ] as const).map(([value, label, count]) => (
+                <button
+                  aria-pressed={filter === value}
+                  className={`tms-filter-chip${filter === value ? " is-active" : ""}`}
+                  key={value}
+                  onClick={() => setFilter(value)}
+                  type="button"
+                >
+                  <span>{label}</span>
+                  {" "}
+                  <span className="tms-filter-chip__count">{count}</span>
+                </button>
+              ))}
+            </div>
           </div>
           <div className="tms-live-tracking__vehicles">
             {workspace.trucks.isLoading ? (
@@ -523,7 +546,7 @@ export function LiveTrackingPage({ renderTabs }: LiveTrackingPageProps = {}) {
               )}
               <p className="tms-live-detail__note">
                 {routeLines.length > 0
-                  ? "Đường tím là tuyến tham khảo giữa điểm lấy và giao đã lưu; vị trí xe hiển thị riêng theo tọa độ gần nhất."
+                  ? "Đường xanh là tuyến tham khảo giữa điểm lấy và giao đã lưu; vị trí xe hiển thị riêng theo tọa độ gần nhất."
                   : "Tốc độ, ETA trực tiếp, nhiên liệu và nhiệt độ chưa có trong dữ liệu xe hiện tại."}
               </p>
             </div>
@@ -533,8 +556,11 @@ export function LiveTrackingPage({ renderTabs }: LiveTrackingPageProps = {}) {
           </FlowPanel>
         )}
       >
+        {/* Kho trước để icon kho nằm dưới tuyến đường và xe. */}
+        <MapTerminals />
         <LiveTrackingMapContent
           autoFitVehicle={viewMode === "truck"}
+          anchorOriginToPickup={!isEnRoute}
           load={selectedLoad}
           onVehicleSelect={handleMapVehicleSelect}
           routeCoordinates={activeRouteCoordinates}

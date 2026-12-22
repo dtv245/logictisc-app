@@ -404,6 +404,32 @@ describe("Dashboard & Operations Responsive Verification", () => {
       expect(screen.getByText(/Chỉ tải được 2\/50 đơn/)).toBeInTheDocument();
     });
 
+    it("counts economic load figures over the loaded sample when the collection is truncated", () => {
+      const sample = tmsLoadsState.data!.shipments;
+      tmsLoadsState.data = {
+        collection: { items: sample, totalItems: 100, truncated: true },
+        shipments: sample,
+        generatedAt: Date.now(),
+      };
+      renderWithProviders(<OperationsDashboardView />);
+      fireEvent.click(screen.getByRole("tab", { name: "Phân tích Kinh tế & Hiệu suất" }));
+
+      // 24 loaded: 8 delivered, 7 in transit, 9 other; the 76 unloaded rows are not "other".
+      expect(screen.getByText("24 lô")).toBeInTheDocument();
+      expect(screen.getByText("8 đã giao")).toBeInTheDocument();
+      expect(screen.getByText("7 đang vận chuyển")).toBeInTheDocument();
+      expect(screen.getByText("9 chờ điều phối/khác")).toBeInTheDocument();
+      expect(screen.getByTestId("economic-loads-scope")).toHaveTextContent("Chỉ tải được 24/100 đơn");
+    });
+
+    it("shows the exceptions KPI as unavailable, not loading, without the operations report grant", () => {
+      dashboardDataState.exceptions = { data: undefined, isLoading: true, error: null, isForbidden: true } as typeof dashboardDataState.exceptions;
+      renderWithProviders(<OperationsDashboardView />);
+
+      const exceptions = screen.getByText("Ngoại lệ phát sinh").closest(".ops-kpi-item");
+      expect(exceptions).toHaveClass("ops-kpi-item--unavailable");
+    });
+
     it("localizes dashboard KPI labels and search controls", async () => {
       await act(async () => {
         await testI18n.changeLanguage("ja");

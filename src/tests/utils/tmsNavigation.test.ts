@@ -41,6 +41,11 @@ describe("buildTmsUrl", () => {
     expect(
       buildTmsUrl("liveTracking", { truckId: "truck-1", shipmentId: "load-1" }),
     ).toBe("/tms/dispatch?tab=tracking&truck=truck-1&shipment=load-1");
+    expect(buildTmsUrl("liveTracking", { vehicleFilter: "risk" })).toBe(
+      "/tms/dispatch?tab=tracking&vehicleFilter=risk",
+    );
+    // "all" is the default filter, so it never reaches the URL.
+    expect(buildTmsUrl("liveTracking", { vehicleFilter: "all" })).toBe("/tms/dispatch?tab=tracking");
 
     expect(
       buildTmsUrl("trips", {

@@ -70,6 +70,8 @@ export const TmsContextNav = ({
 
     const button = (
       <Button
+        aria-current={isActive ? "page" : undefined}
+        className={isActive ? "is-active" : undefined}
         data-testid={`${testIdPrefix}-${target}`}
         disabled={disabled}
         onClick={() => go(target)}

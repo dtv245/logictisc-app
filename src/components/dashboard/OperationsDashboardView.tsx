@@ -78,18 +78,26 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
   );
 
   // Live counts for the economic overview; unknown stays null, never a sample number.
+  // Delivered/in-transit can only be counted over the loads that were fetched, so when
+  // the collection is truncated every figure uses that same sample and the card says so;
+  // the server total is never mixed in (it would push unloaded rows into "other").
   const economicLoadCounts = useMemo(
     () => {
-      const total = loads.data?.collection.totalItems ?? null;
-      const delivered = loads.data ? loads.data.shipments.filter((shipment) => shipment.status === "delivered").length : null;
-      const inTransit = loadSummary?.inTransit ?? null;
+      if (!loads.data || !loadSummary) {
+        return { total: null, delivered: null, inTransit: null, other: null };
+      }
+      const { shipments, collection } = loads.data;
+      const truncated = collection.truncated === true;
+      const total = truncated ? shipments.length : collection.totalItems;
+      const delivered = shipments.filter((shipment) => shipment.status === "delivered").length;
+      const inTransit = loadSummary.inTransit;
       return {
         total,
         delivered,
         inTransit,
-        other: total === null || delivered === null || inTransit === null
-          ? null
-          : Math.max(0, total - delivered - inTransit),
+        other: Math.max(0, total - delivered - inTransit),
+        truncated,
+        serverTotal: collection.totalItems,
       };
     },
     [loads.data, loadSummary],
@@ -139,7 +147,10 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
         label: t("dashboard.opsView.kpi.exceptions"),
         value: exceptionsCount,
         context: t("dashboard.opsView.kpi.exceptionsContext"),
-        state: getKpiState(exceptions.isLoading, exceptions.error, exceptionsCount),
+        // Không có quyền reports:OPERATIONS_VIEW → "chưa có dữ liệu", không quay skeleton mãi.
+        state: exceptions.isForbidden
+          ? "unavailable"
+          : getKpiState(exceptions.isLoading, exceptions.error, exceptionsCount),
         href: exceptionsCount !== null && exceptionsCount > 0 ? routes.resources.loads.list : undefined,
       },
     ];

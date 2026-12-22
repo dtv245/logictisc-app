@@ -107,25 +107,62 @@ export const describeTmsError = (error: unknown): string =>
     ? error.message
     : "Không thể hoàn tất yêu cầu.";
 
-export const describeSuggestionMetrics = (
+export interface SuggestionMetricItem {
+  key: keyof TmsAiSuggestionMetric;
+  label: string;
+  value: string;
+}
+
+const hoursVi = new Intl.NumberFormat("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** Các chỉ số của gợi ý dưới dạng nhãn + giá trị đã định dạng (km, %, giờ). */
+export const suggestionMetricItems = (
   metrics?: TmsAiSuggestionMetric,
-): string[] => {
+): SuggestionMetricItem[] => {
   if (!metrics) return [];
-  const rows: string[] = [];
-  if (metrics.deadheadMiles != null) rows.push(`Quãng đường rỗng ${formatTmsDistance(metrics.deadheadMiles)}`);
+  const items: SuggestionMetricItem[] = [];
+  if (metrics.deadheadMiles != null) {
+    items.push({ key: "deadheadMiles", label: "Quãng đường rỗng", value: formatTmsDistance(metrics.deadheadMiles) });
+  }
   if (metrics.totalDistanceMiles != null) {
-    rows.push(`Tổng quãng đường ${formatTmsDistance(metrics.totalDistanceMiles)}`);
+    items.push({ key: "totalDistanceMiles", label: "Tổng quãng đường", value: formatTmsDistance(metrics.totalDistanceMiles) });
   }
   if (metrics.onTimeProbability != null) {
-    rows.push(`Đúng khung giờ ${formatTmsPercent(metrics.onTimeProbability)}`);
+    items.push({ key: "onTimeProbability", label: "Đúng khung giờ", value: formatTmsPercent(metrics.onTimeProbability) });
   }
   if (metrics.expectedMarginRatio != null) {
-    rows.push(`Biên lợi nhuận ${formatTmsPercent(metrics.expectedMarginRatio)}`);
+    items.push({ key: "expectedMarginRatio", label: "Biên lợi nhuận", value: formatTmsPercent(metrics.expectedMarginRatio) });
   }
   if (metrics.hosRemainingHours != null) {
-    rows.push(`Giờ lái còn lại ${metrics.hosRemainingHours.toFixed(1)} giờ`);
+    items.push({ key: "hosRemainingHours", label: "Giờ lái còn lại", value: `${hoursVi.format(metrics.hosRemainingHours)} giờ` });
   }
-  return rows;
+  return items;
+};
+
+export const describeSuggestionMetrics = (
+  metrics?: TmsAiSuggestionMetric,
+): string[] => suggestionMetricItems(metrics).map(({ label, value }) => `${label} ${value}`);
+
+const numberVi = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+
+/** Điểm gốc của gợi ý; trả null khi backend không gửi hoặc không phải số. */
+export const formatSuggestionScore = (score?: number | string | null): string | null => {
+  if (score == null || score === "") return null;
+  const numeric = Number(score);
+  return Number.isFinite(numeric) ? numberVi.format(numeric) : String(score);
+};
+
+const CONFIDENCE_LABELS: Record<string, string> = { HIGH: "Cao", MEDIUM: "Trung bình", LOW: "Thấp" };
+
+/** Độ tin cậy gốc: tỉ lệ 0–1 → %, mã HIGH/MEDIUM/LOW → tiếng Việt. */
+export const formatSuggestionConfidence = (confidence?: number | string | null): string | null => {
+  if (confidence == null || confidence === "") return null;
+  const text = String(confidence).trim();
+  const label = CONFIDENCE_LABELS[text.toUpperCase()];
+  if (label) return label;
+  const numeric = Number(text);
+  if (!Number.isFinite(numeric)) return text;
+  return numeric >= 0 && numeric <= 1 ? formatTmsPercent(numeric) : numberVi.format(numeric);
 };
 
 export const formatTmsRiskReason = (reason: TmsLoadRiskReason): string => {

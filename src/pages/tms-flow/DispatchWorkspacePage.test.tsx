@@ -45,7 +45,7 @@ describe("DispatchWorkspacePage", () => {
   it("renders the queue tab without ?tab=", () => {
     renderAt("/tms/dispatch");
     expect(screen.getByTestId("queue-page")).toBeInTheDocument();
-    expect(screen.getByText("Chờ duyệt (3)")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Chờ duyệt (3)" })).toBeInTheDocument();
   });
 
   it("renders LiveTrackingPage for ?tab=tracking", () => {
@@ -65,7 +65,7 @@ describe("DispatchWorkspacePage", () => {
     renderAt("/tms/dispatch");
     fireEvent.click(screen.getByText("Theo dõi xe"));
     expect(state.navigate).toHaveBeenCalledWith("/tms/dispatch?tab=tracking");
-    fireEvent.click(screen.getByText("Chờ duyệt (3)"));
+    fireEvent.click(screen.getByRole("radio", { name: "Chờ duyệt (3)" }));
     expect(state.navigate).toHaveBeenCalledWith("/tms/dispatch?tab=approvals");
   });
 });
