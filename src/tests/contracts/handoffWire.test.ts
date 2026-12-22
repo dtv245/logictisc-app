@@ -78,10 +78,10 @@ describe("verified handoff requests on the frontend transport", () => {
     });
   });
 
-  it("keeps the example provenance and all 20 operations independently traceable", () => {
+  it("keeps the example provenance and all 18 operations independently traceable", () => {
     expect(handoffExampleProvenance.scope).toBe("SCHEMA_EXAMPLES_ONLY_NOT_LIVE_COMMANDS");
-    expect(handoffExamples).toHaveLength(20);
-    const schemas = JSON.parse(readFileSync("src/tests/fixtures/handoff/openapi-operations.json", "utf8"));
+    expect(handoffExamples).toHaveLength(18);
+    const schemas = JSON.parse(readFileSync("src/tests/fixtures/handoff/openapi.json", "utf8"));
     for (const sample of handoffExamples) expect(schemas.paths[sample.path]?.[sample.method.toLowerCase()]).toBeDefined();
   });
 

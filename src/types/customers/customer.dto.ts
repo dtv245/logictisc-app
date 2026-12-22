@@ -27,15 +27,5 @@ export interface CustomerResponse {
   contactPhone?: string | null;
 }
 
-/** Trường bổ sung của CustomerView/CreateCustomerRequest (V68) chưa có trong handoff đã sinh. */
-export interface CustomerContactFields {
-  code?: string | null;
-  contactName?: string | null;
-  contactPhone?: string | null;
-}
-
 export type ApiCustomerStatus = string;
-import type { CreateCustomerRequest as GeneratedCreateCustomerRequest } from "@/types/handoff.generated";
-export type CreateCustomerRequest = GeneratedCreateCustomerRequest & CustomerContactFields;
-// Customer PUT is a full request, not Partial/PATCH.
-export type UpdateCustomerRequest = CreateCustomerRequest;
+export type { CreateCustomerRequest } from "@/types/handoff.generated";

@@ -1,335 +1,544 @@
-/** Generated transport catalog: 297 schemas. Run scripts/generate-handoff-types.py; do not edit.
- * Source canonical SHA256: 2d10d31b8c7a013fa10aca92b5cf3411cadf8dcd5a1ca88f540201b3771e7774
+/** Generated transport catalog: 497 schemas. Run scripts/generate-handoff-types.py; do not edit.
  * Required/optional follow OAS; optional alone does not prove response non-nullability.
  * Semantic notes apply to CurrentUserResponse and metadata clears; runtime validators remain separate. */
-export type AcceptRequest = { "expectedInputFingerprint": string; "idempotencyKey": string; };
-export type Accepted = { "acceptedAt"?: string; "acceptedBy"?: string; "candidateId"?: string; "driverAssignmentId"?: string; "driverId"?: string; "id"?: string; "loadId"?: string; "originalInputFingerprint"?: string; "revalidationSnapshot"?: Explanation; "runId"?: string; "tripId"?: string; "truckId"?: string; };
-export type AcceptedRatingSnapshot = { "acceptedAt"?: string; "acceptedBy"?: string; "calculation"?: RatingPreview; "commandHash"?: string; "idempotencyKey"?: string; "reason"?: string; "reasonCode"?: string; "snapshotId"?: string; "supersedesSnapshotId"?: string; };
-export type AccessorialChargeView = { "approvedAt"?: string; "approvedBy"?: string; "companyCostAmount"?: number; "currency"?: string; "customerAmount"?: number; "documentId"?: string; "driverPayAmount"?: number; "freeQuantity"?: number; "id"?: string; "loadId"?: string; "note"?: string; "occurredAt"?: string; "quantity"?: number; "rate"?: number; "status"?: string; "tripId"?: string; "tripStopId"?: string; "type"?: string; "unit"?: string; "version"?: number; };
-export type Adjustment = { "affectedDocumentId": string; "idempotencyKey": string; "reason": string; "reasonCode": string; };
-export type ApiError = { "code"?: string; "field"?: string; "message"?: string; };
-export type ApiResponseAccepted = { "code"?: string; "data"?: Accepted; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseAcceptedRatingSnapshot = { "code"?: string; "data"?: AcceptedRatingSnapshot; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseAccessorialChargeView = { "code"?: string; "data"?: AccessorialChargeView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseApprovalResult = { "code"?: string; "data"?: ApprovalResult; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseBillingInvoice = { "code"?: string; "data"?: BillingInvoice; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseCaptured = { "code"?: string; "data"?: Captured; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseContractMileageEvidence = { "code"?: string; "data"?: ContractMileageEvidence; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseConversationView = { "code"?: string; "data"?: ConversationView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseCurrentUserResponse = { "code"?: string; "data"?: CurrentUserResponse; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseCustomerBalanceReport = { "code"?: string; "data"?: CustomerBalanceReport; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseCustomerView = { "code"?: string; "data"?: CustomerView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseDeliveryDelayReport = { "code"?: string; "data"?: DeliveryDelayReport; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseDetentionCalculationResult = { "code"?: string; "data"?: DetentionCalculationResult; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseDocumentView = { "code"?: string; "data"?: DocumentView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseDriverPayPolicyView = { "code"?: string; "data"?: DriverPayPolicyView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseDriverSettlementView = { "code"?: string; "data"?: DriverSettlementView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseEmployeeView = { "code"?: string; "data"?: EmployeeView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseEvent = { "code"?: string; "data"?: Event; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseExceptionSummaryReport = { "code"?: string; "data"?: ExceptionSummaryReport; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseExpenseSummaryReport = { "code"?: string; "data"?: ExpenseSummaryReport; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseFuelReport = { "code"?: string; "data"?: FuelReport; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseIdentity = { "code"?: string; "data"?: Identity; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseImpact = { "code"?: string; "data"?: Impact; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseInspectionView = { "code"?: string; "data"?: InspectionView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseInteger = { "code"?: string; "data"?: number; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseInvoiceView = { "code"?: string; "data"?: InvoiceView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseKnownOperatingCpmReport = { "code"?: string; "data"?: KnownOperatingCpmReport; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseLarkBaseRecord = { "code"?: string; "data"?: LarkBaseRecord; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseLarkLoginResult = { "code"?: string; "data"?: LarkLoginResult; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseListAccessorialChargeView = { "code"?: string; "data"?: Array<AccessorialChargeView>; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseListDriverPayPolicyView = { "code"?: string; "data"?: Array<DriverPayPolicyView>; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseListDriverSettlementView = { "code"?: string; "data"?: Array<DriverSettlementView>; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseListLaneProfitabilityReport = { "code"?: string; "data"?: Array<LaneProfitabilityReport>; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseListLarkBaseRecord = { "code"?: string; "data"?: Array<LarkBaseRecord>; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseListLoadFinancialSummary = { "code"?: string; "data"?: Array<LoadFinancialSummary>; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseListPayPeriod = { "code"?: string; "data"?: Array<PayPeriod>; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseListShipmentCostView = { "code"?: string; "data"?: Array<ShipmentCostView>; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseListTripDriverAssignmentView = { "code"?: string; "data"?: Array<TripDriverAssignmentView>; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseListTripStopView = { "code"?: string; "data"?: Array<TripStopView>; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseListTruckProfitabilityReport = { "code"?: string; "data"?: Array<TruckProfitabilityReport>; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseLoadProfitabilityReport = { "code"?: string; "data"?: LoadProfitabilityReport; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseLoadRevenueSummary = { "code"?: string; "data"?: LoadRevenueSummary; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseLoadTimelineResponse = { "code"?: string; "data"?: LoadTimelineResponse; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseLoadView = { "code"?: string; "data"?: LoadView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseLong = { "code"?: string; "data"?: number; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseMaintenanceSummaryReport = { "code"?: string; "data"?: MaintenanceSummaryReport; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseMapStringString = { "code"?: string; "data"?: { [key: string]: string; }; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseMessageView = { "code"?: string; "data"?: MessageView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseMileage = { "code"?: string; "data"?: Mileage; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseMonthlyFinancialSummary = { "code"?: string; "data"?: MonthlyFinancialSummary; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseNotificationView = { "code"?: string; "data"?: NotificationView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseOtdReport = { "code"?: string; "data"?: OtdReport; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseOutcome = { "code"?: string; "data"?: Outcome; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePagedResponseConversationView = { "code"?: string; "data"?: PagedResponseConversationView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePagedResponseCustomerView = { "code"?: string; "data"?: PagedResponseCustomerView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePagedResponseDocumentView = { "code"?: string; "data"?: PagedResponseDocumentView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePagedResponseEmployeeView = { "code"?: string; "data"?: PagedResponseEmployeeView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePagedResponseInspectionView = { "code"?: string; "data"?: PagedResponseInspectionView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePagedResponseInvoiceView = { "code"?: string; "data"?: PagedResponseInvoiceView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePagedResponseLoadView = { "code"?: string; "data"?: PagedResponseLoadView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePagedResponseMessageView = { "code"?: string; "data"?: PagedResponseMessageView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePagedResponseNotificationView = { "code"?: string; "data"?: PagedResponseNotificationView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePagedResponsePaymentView = { "code"?: string; "data"?: PagedResponsePaymentView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePagedResponseRoleView = { "code"?: string; "data"?: PagedResponseRoleView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePagedResponseTripView = { "code"?: string; "data"?: PagedResponseTripView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePagedResponseTruckView = { "code"?: string; "data"?: PagedResponseTruckView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePayPeriod = { "code"?: string; "data"?: PayPeriod; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePaymentView = { "code"?: string; "data"?: PaymentView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePolicy = { "code"?: string; "data"?: Policy; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponsePublishedPolicy = { "code"?: string; "data"?: PublishedPolicy; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseRateRule = { "code"?: string; "data"?: RateRule; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseRatingContract = { "code"?: string; "data"?: RatingContract; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseRatingPreview = { "code"?: string; "data"?: RatingPreview; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseReport = { "code"?: string; "data"?: Report; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseRoleView = { "code"?: string; "data"?: RoleView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseShipmentCostView = { "code"?: string; "data"?: ShipmentCostView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseTaxAssessment = { "code"?: string; "data"?: TaxAssessment; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseTransitTimeReport = { "code"?: string; "data"?: TransitTimeReport; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseTripDriverAssignmentView = { "code"?: string; "data"?: TripDriverAssignmentView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseTripStopView = { "code"?: string; "data"?: TripStopView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseTripView = { "code"?: string; "data"?: TripView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseTruckView = { "code"?: string; "data"?: TruckView; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApiResponseVoid = { "code"?: string; "data"?: unknown; "errors"?: Array<ApiError>; "message"?: string; "meta"?: ResponseMeta; "success"?: boolean; };
-export type ApprovalResult = { "approvedAt"?: string; "approvedBy"?: string; "expenseId"?: string; "shipmentCostId"?: string; "status"?: string; };
-export type Assessment = { "breakFeasible"?: boolean; "cycleFeasible"?: boolean; "driveFeasible"?: boolean; "dutyFeasible"?: boolean; "minimumHosHeadroomRatio"?: number; "nextAvailableFeasible"?: boolean; "ruleSetCode"?: string; "ruleSetVersion"?: string; "serviceFeasible"?: boolean; "simulatedRoutePlanReference"?: string; "simulatedRoutePlanVersion"?: string; };
-export type AssignDriverRequest = { "assignmentType"?: string; "driverId": string; "effectiveFrom"?: string; "plannedMiles"?: number; };
-export type Attribute = { "actualMiles": number; "completedAt": string; "emptyMiles"?: number; "loadedMiles"?: number; "policyId"?: string; "reason"?: string; "reasonCode"?: string; "source": Source; "sourceEventId"?: string; "supersedesId"?: string; "tripId": string; "truckId": string; };
+export type AcceptRequest = { "idempotencyKey": string; "expectedInputFingerprint": string; };
+export type Accepted = { "id"?: string; "runId"?: string; "candidateId"?: string; "loadId"?: string; "tripId"?: string; "driverId"?: string; "truckId"?: string; "driverAssignmentId"?: string; "originalInputFingerprint"?: string; "revalidationSnapshot"?: Explanation; "acceptedBy"?: string; "acceptedAt"?: string; };
+export type AcceptedRatingSnapshot = { "snapshotId"?: string; "calculation"?: RatingPreview; "acceptedBy"?: string; "acceptedAt"?: string; "supersedesSnapshotId"?: string; "reasonCode"?: string; "reason"?: string; "idempotencyKey"?: string; "commandHash"?: string; };
+export type AccessorialChargeView = { "id"?: string; "loadId"?: string; "tripId"?: string; "tripStopId"?: string; "type"?: string; "status"?: string; "quantity"?: number; "unit"?: string; "rate"?: number; "freeQuantity"?: number; "customerAmount"?: number; "companyCostAmount"?: number; "driverPayAmount"?: number; "currency"?: string; "occurredAt"?: string; "approvedAt"?: string; "approvedBy"?: string; "documentId"?: string; "note"?: string; "version"?: number; };
+export type Adjustment = { "idempotencyKey": string; "affectedDocumentId": string; "reasonCode": string; "reason": string; };
+export type AgingBucket = { "id"?: string; "amount"?: MetricDto; "shareOfOutstanding"?: MetricDto; "invoiceCount"?: number; };
+export type AiDispatchDecision = { "id"?: string; "session"?: AiDispatchSession; "tenantId"?: string; "type"?: string; "status"?: string; "reasoning"?: string; "toolName"?: string; "toolInput"?: string; "toolOutput"?: string; "loadId"?: string; "truckId"?: string; "tripId"?: string; "createdAt"?: string; "executedAt"?: string; "version"?: number; "expiresAt"?: string; "approvedByUserId"?: string; "rejectionReason"?: string; };
+export type AiDispatchSession = { "createdAt"?: string; "createdBy"?: string; "lastModifiedAt"?: string; "lastModifiedBy"?: string; "id"?: string; "number"?: number; "mode"?: string; "status"?: string; "tenantId"?: string; "triggeredByUserId"?: string; "startedAt"?: string; "completedAt"?: string; "instructions"?: string; "inputTokensUsed"?: number; "outputTokensUsed"?: number; "cacheReadTokens"?: number; "cacheCreationTokens"?: number; "estimatedCostUsd"?: number; "modelUsed"?: string; "decisionCount"?: number; "summary"?: string; "errorMessage"?: string; "requestCost"?: number; "isOverage"?: boolean; "decisions"?: Array<AiDispatchDecision>; };
+export type AiGapView = { "id"?: string; "loadId"?: string; "ruleCode"?: string; "fieldName"?: string; "severity"?: string; "status"?: string; "questionTemplate"?: string; "questionNatural"?: string; "proposedValue"?: string; "askCount"?: number; "maxAsks"?: number; "lastAskedAt"?: string; "resolvedAt"?: string; "dismissedAt"?: string; "dismissReason"?: string; "createdAt"?: string; };
+export type AnswerRequest = { "value"?: string; "confirmProposed"?: boolean; "notes"?: string; };
+export type ApiError = { "field"?: string | null; "code"?: string; "message"?: string; "params"?: Record<string, unknown>; };
+export type ApiProblemResponse = { "type": string; "title": string; "status": number; "detail": string; "instance": string; "success": "false"; "code": string; "message": string; "data": null; "errors": Array<ApiError>; "meta": ResponseMeta; "params": Record<string, unknown>; };
+export type ApiResponseAccepted = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Accepted; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseAcceptedRatingSnapshot = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: AcceptedRatingSnapshot; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseAccessorialChargeView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: AccessorialChargeView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseAiGapView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: AiGapView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseApprovalResult = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: ApprovalResult; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseAttendanceAdjustmentView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: AttendanceAdjustmentView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseAttendanceShiftView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: AttendanceShiftView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseAttendanceSummaryView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: AttendanceSummaryView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseBackfill = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Backfill; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseBillingInvoice = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: BillingInvoice; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseCaptured = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Captured; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseCheckResult = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: CheckResult; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseConfigView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: ConfigView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseContractMileageEvidence = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: ContractMileageEvidence; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseCostBreakdownReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: CostBreakdownReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseCurrentUserResponse = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: CurrentUserResponse; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseCustomerBalanceReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: CustomerBalanceReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseCustomerConcentrationReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: CustomerConcentrationReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseCustomerView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: CustomerView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDeliveryDelayReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DeliveryDelayReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDetentionCalculationResult = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DetentionCalculationResult; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDocumentView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DocumentView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverAccidentView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverAccidentView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverAttendanceTimelineView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverAttendanceTimelineView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverBankAccountSensitiveView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverBankAccountSensitiveView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverBankAccountView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverBankAccountView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverCertificationView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverCertificationView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverDependentSensitiveView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverDependentSensitiveView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverDependentView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverDependentView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverEmergencyContactView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverEmergencyContactView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverHealthCheckView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverHealthCheckView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverInsuranceSensitiveView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverInsuranceSensitiveView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverInsuranceView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverInsuranceView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverLicenseSensitiveView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverLicenseSensitiveView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverLicenseView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverLicenseView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverOperationalStatusView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverOperationalStatusView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverPayPolicyView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverPayPolicyView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverProfileSensitiveView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverProfileSensitiveView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverProfileSummaryView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverProfileSummaryView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverProfileView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverProfileView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverRankingReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverRankingReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverSettlementView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverSettlementView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseDriverViolationView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: DriverViolationView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseEmployeeView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: EmployeeView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseEmploymentContractView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: EmploymentContractView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseEvent = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Event; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseExceptionSummaryReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: ExceptionSummaryReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseExecutiveSummaryReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: ExecutiveSummaryReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseExpenseSummaryReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: ExpenseSummaryReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseFeaturesView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: FeaturesView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseFuelReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: FuelReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseIdentity = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Identity; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseImpact = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Impact; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseInspectionView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: InspectionView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseInteger = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: number; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseInvoiceView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: InvoiceView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseKnownOperatingCpmReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: KnownOperatingCpmReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseLarkBaseRecord = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: LarkBaseRecord; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseLarkLoginResult = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: LarkLoginResult; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseLarkSyncView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: LarkSyncView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListAccessorialChargeView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<AccessorialChargeView>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListDriverPayPolicyView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<DriverPayPolicyView>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListDriverSettlementView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<DriverSettlementView>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListInvoiceLineView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<InvoiceLineView>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListLaneProfitabilityReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<LaneProfitabilityReport>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListLarkBaseRecord = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<LarkBaseRecord>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListLarkSyncView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<LarkSyncView>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListLoadExceptionView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<LoadExceptionView>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListLoadFinancialSummary = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<LoadFinancialSummary>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListLoadStatusView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<LoadStatusView>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListPayPeriod = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<PayPeriod>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListPolicy = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<Policy>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListShipmentCostView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<ShipmentCostView>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListSuggestion = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<Suggestion>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListTaxAssessment = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<TaxAssessment>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListTripDriverAssignmentView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<TripDriverAssignmentView>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListTripStopView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<TripStopView>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseListTruckProfitabilityReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<TruckProfitabilityReport>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseLoadEtaView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: LoadEtaView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseLoadExceptionView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: LoadExceptionView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseLoadItemsView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: LoadItemsView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseLoadProfitabilityReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: LoadProfitabilityReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseLoadRevenueSummary = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: LoadRevenueSummary; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseLoadStatusView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: LoadStatusView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseLoadTimelineResponse = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: LoadTimelineResponse; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseLoadView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: LoadView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseMaintenanceSummaryReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: MaintenanceSummaryReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseMapStringListString = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: { [key: string]: Array<string>; }; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseMapStringString = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: { [key: string]: string; }; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseMileage = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Mileage; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseMonthlyFinancialSummary = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: MonthlyFinancialSummary; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseNotificationView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: NotificationView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseOtdReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: OtdReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseOutcome = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Outcome; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseAiDispatchSession = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseAiDispatchSession; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseAttendanceAdjustmentView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseAttendanceAdjustmentView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseContainerView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseContainerView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseCustomerView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseCustomerView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseDocumentView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseDocumentView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseDriverAccidentView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseDriverAccidentView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseDriverAttendanceOverviewRowView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseDriverAttendanceOverviewRowView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseDriverBankAccountView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseDriverBankAccountView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseDriverCertificationView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseDriverCertificationView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseDriverDependentView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseDriverDependentView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseDriverEmergencyContactView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseDriverEmergencyContactView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseDriverExpiringItemView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseDriverExpiringItemView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseDriverHealthCheckView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseDriverHealthCheckView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseDriverInsuranceView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseDriverInsuranceView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseDriverLicenseView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseDriverLicenseView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseDriverViolationView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseDriverViolationView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseEmployeeView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseEmployeeView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseEmploymentContractView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseEmploymentContractView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseInspectionView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseInspectionView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseInvoiceView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseInvoiceView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseLoadOperationalRiskView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseLoadOperationalRiskView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseLoadView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseLoadView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseNotificationView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseNotificationView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponsePaymentView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponsePaymentView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseRoleView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseRoleView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseRunAuditView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseRunAuditView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseTerminalView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseTerminalView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseTripView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseTripView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePagedResponseTruckView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PagedResponseTruckView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePayPeriod = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PayPeriod; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePaymentView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PaymentView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePolicy = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Policy; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponsePublishedPolicy = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: PublishedPolicy; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseRateRule = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: RateRule; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseRatingContract = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: RatingContract; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseRatingPreview = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: RatingPreview; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseRatingQuote = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: RatingQuote; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseReceivablesAgingReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: ReceivablesAgingReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Report; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseRerunResult = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: RerunResult; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseRoleView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: RoleView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseRoutePreviewView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: RoutePreviewView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseRunResult = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: RunResult; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseSessionDetail = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: SessionDetail; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseShipmentCostView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: ShipmentCostView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseSuggestion = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Suggestion; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseSummary = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Summary; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseTaxAssessment = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TaxAssessment; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseTerminalView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TerminalView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseTransitTimeReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TransitTimeReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseTripDriverAssignmentView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TripDriverAssignmentView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseTripEtaView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TripEtaView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseTripStopPlanView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TripStopPlanView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseTripStopView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TripStopView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseTripView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TripView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseTruckView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TruckView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseVoid = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: unknown; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApprovalResult = { "expenseId"?: string; "status"?: string; "approvedAt"?: string; "approvedBy"?: string; "shipmentCostId"?: string; };
+export type ApproveAdjustmentRequest = { "reviewNote"?: string; };
+export type ApproveRequest = { "notes"?: string; };
+export type Assessment = { "ruleSetCode"?: string; "ruleSetVersion"?: string; "simulatedRoutePlanReference"?: string; "simulatedRoutePlanVersion"?: string; "driveFeasible"?: boolean; "dutyFeasible"?: boolean; "breakFeasible"?: boolean; "cycleFeasible"?: boolean; "serviceFeasible"?: boolean; "nextAvailableFeasible"?: boolean; "minimumHosHeadroomRatio"?: number; };
+export type AssignDriverRequest = { "driverId": string; "assignmentType"?: string; "effectiveFrom"?: string; "plannedMiles"?: number; };
+export type AttachLoadToTripRequest = { "loadId": string; "pickupAppointmentStart"?: string; "pickupAppointmentEnd"?: string; "deliveryAppointmentStart"?: string; "deliveryAppointmentEnd"?: string; "expectedVersion": number; };
+export type AttendanceAdjustmentView = { "id"?: string; "shiftId"?: string; "driverId"?: string; "driverName"?: string; "shiftWorkDate"?: string; "requestType"?: string; "status"?: string; "previousCheckInAt"?: string; "previousCheckOutAt"?: string; "previousBreakMinutes"?: number; "requestedCheckInAt"?: string; "requestedCheckOutAt"?: string; "requestedBreakMinutes"?: number; "reason"?: string; "requestedBy"?: string; "requestedAt"?: string; "reviewedBy"?: string; "reviewedAt"?: string; "reviewNote"?: string; "createdAt"?: string; };
+export type AttendanceBreakView = { "id"?: string; "breakType"?: string; "startedAt"?: string; "endedAt"?: string; "durationMinutes"?: number; "latitude"?: number; "longitude"?: number; "note"?: string; "open"?: boolean; };
+export type AttendanceShiftView = { "id"?: string; "driverId"?: string; "workDate"?: string; "status"?: string; "source"?: string; "checkInAt"?: string; "checkInLatitude"?: number; "checkInLongitude"?: number; "checkInLocation"?: string; "checkInNote"?: string; "checkOutAt"?: string; "checkOutLatitude"?: number; "checkOutLongitude"?: number; "checkOutLocation"?: string; "checkOutNote"?: string; "truckId"?: string; "truckNumber"?: string; "tripId"?: string; "grossMinutes"?: number; "breakMinutes"?: number; "netWorkMinutes"?: number; "regularMinutes"?: number; "overtimeMinutes"?: number; "standardShiftMinutes"?: number; "elapsedMinutes"?: number; "isAdjusted"?: boolean; "version"?: number; "breaks"?: Array<AttendanceBreakView>; "adjustments"?: Array<AttendanceAdjustmentView>; };
+export type AttendanceSummaryView = { "totalShifts"?: number; "completedShifts"?: number; "activeShifts"?: number; "totalGrossMinutes"?: number; "totalBreakMinutes"?: number; "totalNetWorkMinutes"?: number; "totalRegularMinutes"?: number; "totalOvertimeMinutes"?: number; "pendingAdjustments"?: number; };
+export type Attribute = { "policyId"?: string; "truckId": string; "tripId": string; "completedAt": string; "loadedMiles"?: number; "emptyMiles"?: number; "actualMiles": number; "source": Source; "sourceEventId"?: string; "supersedesId"?: string; "reasonCode"?: string; "reason"?: string; };
 export type Availability = { "available"?: boolean; "coversFrom"?: string; "coversUntil"?: string; };
-export type BillingInvoice = { "actor"?: string; "billingChainId"?: string; "capturedAt"?: string; "commandId"?: string; "currency"?: string; "customerId"?: string; "economicSign"?: number; "invoiceId"?: string; "lines"?: Array<Line>; "loadId"?: string; "parentInvoiceId"?: string; "purpose"?: string; "snapshotId"?: string; "status"?: string; "subtotal"?: number; "tax"?: number; "total"?: number; };
-export type Bundle = { "capacity"?: InputCapacity; "driverAvailability"?: InputAvailability; "location"?: InputLocation; "qualification"?: InputQualification; "route"?: InputRoute; "truckAvailability"?: InputAvailability; };
-export type CalculatePayrollRequest = { "currency": string; "effectiveDate": string; "idempotencyKey": string; "jurisdictionOverrides"?: { [key: string]: PayrollJurisdiction; }; "payPeriodId": string; "settlementIds": Array<string>; "supplements"?: Array<Supplement>; "taxInputs"?: { [key: string]: { [key: string]: string; }; }; };
+export type Backfill = { "entityId"?: string; "recordId"?: string; "dryRun"?: boolean; "eligible"?: boolean; "reason"?: string; };
+export type BackfillRequest = { "entityId": string; "recordId": string; "dryRun"?: boolean; };
+export type BillingInvoice = { "invoiceId"?: string; "loadId"?: string; "customerId"?: string; "currency"?: string; "purpose"?: string; "economicSign"?: number; "status"?: string; "snapshotId"?: string; "parentInvoiceId"?: string; "billingChainId"?: string; "subtotal"?: number; "tax"?: number; "total"?: number; "lines"?: Array<Line>; "commandId"?: string; "actor"?: string; "capturedAt"?: string; };
+export type Bundle = { "location"?: InputLocation; "driverAvailability"?: InputAvailability; "truckAvailability"?: InputAvailability; "capacity"?: InputCapacity; "qualification"?: InputQualification; "route"?: InputRoute; };
+export type CalculatePayrollRequest = { "idempotencyKey": string; "payPeriodId": string; "currency": string; "effectiveDate": string; "settlementIds": Array<string>; "jurisdictionOverrides"?: { [key: string]: PayrollJurisdiction; }; "taxInputs"?: { [key: string]: { [key: string]: string; }; }; "supplements"?: Array<Supplement>; };
 export type CalculateSettlementRequest = { "driverId": string; "payPeriodId": string; };
-export type Candidate = { "driverId"?: string; "explanation"?: Explanation; "feasible"?: boolean; "finalScore"?: number; "id"?: string; "inputFingerprint"?: string; "loadId"?: string; "rank"?: number; "ratingSnapshotId"?: string; "rejectionCodes"?: Array<string>; "runId"?: string; "tripId"?: string; "truckId"?: string; };
-export type CandidateContext = { "driverId"?: string; "loadId"?: string; "planningEnd"?: string; "planningStart"?: string; "tripId"?: string; "truckId"?: string; };
+export type Candidate = { "id"?: string; "runId"?: string; "loadId"?: string; "tripId"?: string; "driverId"?: string; "truckId"?: string; "ratingSnapshotId"?: string; "feasible"?: boolean; "rejectionCodes"?: Array<string>; "finalScore"?: number; "rank"?: number; "inputFingerprint"?: string; "explanation"?: Explanation; };
+export type CandidateContext = { "loadId"?: string; "tripId"?: string; "driverId"?: string; "truckId"?: string; "planningStart"?: string; "planningEnd"?: string; };
 export type Capacity = { "cargo"?: Weight; "truck"?: Weight; };
 export type CapacityRequest = { "cargo": WeightRequest; "truck": WeightRequest; };
-export type Capture = { "executionReference"?: string; "kind": "MEMBERSHIP" | "CAPACITY" | "ACTIVITY"; "loadId"?: string; "occurredAt": string; "policyId"?: string; "reason"?: string; "reasonCode"?: string; "source": Source; "sourceEventId"?: string; "status": string; "supersedesEventId"?: string; "tripId"?: string; "truckId": string; "validUntil": string; };
-export type CaptureRequest = { "approvalReference": string; "capacity"?: CapacityRequest; "expiresAt"?: string; "forecast"?: ForecastRequest; "id": string; "kind": "VEHICLE_LOCATION" | "DRIVER_AVAILABILITY" | "TRUCK_AVAILABILITY" | "ROUTE" | "CAPACITY" | "QUALIFICATION" | "HOS" | "FORECAST_COST"; "maxAgeSeconds"?: number; "observedAt": string; "policyId": string; "qualification"?: QualificationRequest; "reason": string; "reasonCode": string; "scope": Scope; "source": Source; "supersedesInputId"?: string; "unit": string; };
-export type Captured = { "approvalReference"?: string; "capturedAt"?: string; "capturedBy"?: string; "evidenceVersion"?: number; "expiresAt"?: string; "id"?: string; "kind"?: "VEHICLE_LOCATION" | "DRIVER_AVAILABILITY" | "TRUCK_AVAILABILITY" | "ROUTE" | "CAPACITY" | "QUALIFICATION" | "HOS" | "FORECAST_COST"; "maxAgeSeconds"?: number; "normalizedInputHash"?: string; "observedAt"?: string; "payload"?: Payload; "policyId"?: string; "reason"?: string; "reasonCode"?: string; "scope"?: Scope; "source"?: Source; "supersedesInputId"?: string; "unit"?: string; };
+export type Capture = { "policyId"?: string; "truckId": string; "kind": "MEMBERSHIP" | "CAPACITY" | "ACTIVITY"; "status": string; "occurredAt": string; "validUntil": string; "source": Source; "sourceEventId"?: string; "tripId"?: string; "loadId"?: string; "executionReference"?: string; "supersedesEventId"?: string; "reasonCode"?: string; "reason"?: string; };
+export type CaptureRequest = { "id": string; "policyId": string; "kind": "VEHICLE_LOCATION" | "DRIVER_AVAILABILITY" | "TRUCK_AVAILABILITY" | "ROUTE" | "CAPACITY" | "QUALIFICATION" | "HOS" | "FORECAST_COST"; "scope": Scope; "source": Source; "unit": string; "observedAt": string; "expiresAt"?: string; "maxAgeSeconds"?: number; "supersedesInputId"?: string; "capacity"?: CapacityRequest; "qualification"?: QualificationRequest; "forecast"?: ForecastRequest; "approvalReference": string; "reasonCode": string; "reason": string; };
+export type Captured = { "id"?: string; "policyId"?: string; "kind"?: "VEHICLE_LOCATION" | "DRIVER_AVAILABILITY" | "TRUCK_AVAILABILITY" | "ROUTE" | "CAPACITY" | "QUALIFICATION" | "HOS" | "FORECAST_COST"; "scope"?: Scope; "source"?: Source; "unit"?: string; "observedAt"?: string; "expiresAt"?: string; "maxAgeSeconds"?: number; "evidenceVersion"?: number; "supersedesInputId"?: string; "payload"?: Payload; "approvalReference"?: string; "reasonCode"?: string; "reason"?: string; "capturedBy"?: string; "capturedAt"?: string; "normalizedInputHash"?: string; };
+export type CheckInRequest = { "latitude"?: number; "longitude"?: number; "location"?: string; "truckId"?: string; "tripId"?: string; "note"?: string; "timezone"?: string; };
+export type CheckOutRequest = { "latitude"?: number; "longitude"?: number; "location"?: string; "note"?: string; };
+export type CheckRequest = { "loadIds"?: Array<string>; };
+export type CheckResult = { "analyzedLoadCount"?: number; "totalGapsFound"?: number; "newGapsCount"?: number; "autoResolvedCount"?: number; };
 export type ClaimRequest = { "claimType": string; "claimValue": string; };
-export type ClaimView = { "claimType"?: string; "claimValue"?: string; "id"?: string; };
-export type ComponentResult = { "contribution"?: number; "normalizedUtility"?: number; "rawUnit"?: string; "rawValue"?: number; "weight"?: number; };
-export type ContractMileageEvidence = { "capturedAt"?: string; "capturedBy"?: string; "componentType"?: "LINEHAUL" | "FSC" | "RATE_TIER" | "MINIMUM_CHARGE"; "contractId"?: string; "contractVersion"?: number; "currency"?: string; "id"?: string; "loadId"?: string; "normalizedMiles"?: number; "originalUnit"?: string; "originalValue"?: number; "provenance"?: string; };
-export type ContractMileageRequest = { "componentType": "LINEHAUL" | "FSC" | "RATE_TIER" | "MINIMUM_CHARGE"; "contractId"?: string; "contractVersion"?: number; "originalUnit": string; "originalValue": number; "provenance": string; };
-export type ConversationView = { "createdAt"?: string; "id"?: string; "isTenantChat"?: boolean; "lastMessageAt"?: string; "loadId"?: string; "name"?: string; };
-export type Cost = { "amount"?: number; "approvedAt"?: string; "approvedBy"?: string; "category"?: "FUEL" | "DRIVER" | "TOLL" | "ACCESSORIAL" | "PERMIT"; "costBasis"?: string; "costId"?: string; "currency"?: string; "forecastPolicyCode"?: string; "forecastPolicyVersion"?: number; "ledgerVersion"?: number; "status"?: string; "zeroEvidence"?: ZeroCostEvidence; };
-export type CostClassificationSummary = { "allocatedFixedCost"?: number; "allocatedMarginPercent"?: MetricDto; "allocatedProfit"?: MetricDto; "contributionMargin"?: MetricDto; "contributionMarginPercent"?: MetricDto; "costs"?: Array<CostDetail>; "currency"?: string; "excludedCost"?: number; "policyName"?: string; "policyVersion"?: string; "revenue"?: number; "unallocatedTripCosts"?: Array<CostDetail>; "unclassifiedCost"?: number; "variableCost"?: number; };
-export type CostDetail = { "allocationMethod"?: string; "amount"?: number; "behavior"?: "VARIABLE" | "FIXED_ALLOCATABLE" | "EXCLUDED" | "UNCLASSIFIED"; "category"?: string; "costBasis"?: string; "costId"?: string; "currency"?: string; "reason"?: string; "sourceId"?: string; "sourceType"?: string; "tripId"?: string; };
+export type ClaimView = { "id"?: string; "claimType"?: string; "claimValue"?: string; };
+export type ComponentResult = { "rawValue"?: number; "rawUnit"?: string; "normalizedUtility"?: number; "weight"?: number; "contribution"?: number; };
+export type ConfigView = { "gapEnabled"?: boolean; "dispatchEnabled"?: boolean; "dryRun"?: boolean; "defaultProvider"?: string; "activeModel"?: string; "maxTokens"?: number; "cooldownMinutes"?: number; "maxAsks"?: number; };
+export type ContainerView = { "id"?: string; "number"?: string; "isoType"?: string; "sealNumber"?: string; "bookingReference"?: string; "billOfLadingNumber"?: string; "isLaden"?: boolean; "grossWeight"?: number; "status"?: string; "currentTerminalId"?: string; "notes"?: string; "loadedAt"?: string; "deliveredAt"?: string; "returnedAt"?: string; "createdAt"?: string; "createdBy"?: string; "lastModifiedAt"?: string; "lastModifiedBy"?: string; };
+export type ContractMileageEvidence = { "id"?: string; "loadId"?: string; "componentType"?: "LINEHAUL" | "FSC" | "RATE_TIER" | "MINIMUM_CHARGE"; "contractId"?: string; "contractVersion"?: number; "currency"?: string; "originalValue"?: number; "originalUnit"?: string; "normalizedMiles"?: number; "provenance"?: string; "capturedBy"?: string; "capturedAt"?: string; };
+export type ContractMileageRequest = { "componentType": "LINEHAUL" | "FSC" | "RATE_TIER" | "MINIMUM_CHARGE"; "contractId"?: string; "contractVersion"?: number; "originalValue": number; "originalUnit": string; "provenance": string; };
+export type Cost = { "costId"?: string; "ledgerVersion"?: number; "category"?: "FUEL" | "DRIVER" | "TOLL" | "ACCESSORIAL" | "PERMIT"; "costBasis"?: string; "status"?: string; "currency"?: string; "amount"?: number; "approvedBy"?: string; "approvedAt"?: string; "forecastPolicyCode"?: string; "forecastPolicyVersion"?: number; "zeroEvidence"?: ZeroCostEvidence; };
+export type CostBreakdownReport = { "currency"?: string; "period"?: ReportPeriodDto; "previousPeriod"?: ReportPeriodDto; "totalCost"?: MetricDto; "maintenanceCost"?: MetricDto; "maintenanceRecordCount"?: number; "ambiguousTruckLinkCount"?: number; "categories"?: Array<CostCategoryItem>; "completeness"?: ReportCompleteness; };
+export type CostCategoryItem = { "category"?: string; "currentTotal"?: MetricDto; "previousTotal"?: MetricDto; "shareOfTotal"?: MetricDto; "currentRowCount"?: number; "previousRowCount"?: number; };
+export type CostClassificationSummary = { "policyName"?: string; "policyVersion"?: string; "currency"?: string; "revenue"?: number; "variableCost"?: number; "allocatedFixedCost"?: number; "excludedCost"?: number; "unclassifiedCost"?: number; "contributionMargin"?: MetricDto; "contributionMarginPercent"?: MetricDto; "allocatedProfit"?: MetricDto; "allocatedMarginPercent"?: MetricDto; "costs"?: Array<CostDetail>; "unallocatedTripCosts"?: Array<CostDetail>; };
+export type CostDetail = { "costId"?: string; "tripId"?: string; "category"?: string; "sourceType"?: string; "sourceId"?: string; "costBasis"?: string; "allocationMethod"?: string; "amount"?: number; "currency"?: string; "behavior"?: "VARIABLE" | "FIXED_ALLOCATABLE" | "EXCLUDED" | "UNCLASSIFIED"; "reason"?: string; };
 export type CostRequest = { "costId": string; "forecastPolicyCode": string; "forecastPolicyVersion"?: number; "zeroCostReason"?: string; };
-export type CreateAccessorialChargeRequest = { "companyCostAmount"?: number; "currency": string; "customerAmount": number; "documentId"?: string; "driverPayAmount"?: number; "freeQuantity"?: number; "note"?: string; "occurredAt"?: string; "quantity"?: number; "rate"?: number; "tripId"?: string; "tripStopId"?: string; "type": string; "unit"?: string; };
-export type CreateConversationRequest = { "isTenantChat": boolean; "loadId"?: string; "name"?: string; };
-export type CreateCustomerRequest = { "addressCity"?: string; "addressCountry"?: string; "addressLine1"?: string; "addressLine2"?: string; "addressState"?: string; "addressZipCode"?: string; "email"?: string; "isVatExempt": boolean; "name": string; "notes"?: string; "phone"?: string; "status": string; "taxId"?: string; };
-export type CreateEmployeeRequest = { "addressCity"?: string; "addressCountry"?: string; "addressLine1"?: string; "addressLine2"?: string; "addressState"?: string; "addressZipCode"?: string; "email": string; "firstName": string; "joinedDate": string; "lastName": string; "phoneNumber"?: string; "roleId"?: string; "salaryAmount": number; "salaryCurrency": string; "salaryType": string; "status": string; };
-export type CreateInspectionRequest = { "containerNumber"?: string; "inspectedAt": string; "inspectedById": string; "inspectorSignature"?: string; "latitude"?: number; "loadId": string; "longitude"?: number; "notes"?: string; "sealNumber"?: string; "type": string; "vehicleBodyClass"?: string; "vehicleMake"?: string; "vehicleModel"?: string; "vehicleYear"?: number; "vin"?: string; };
-export type CreateInvoiceRequest = { "customerId"?: string; "dueDate"?: string; "employeeId"?: string; "loadId"?: string; "notes"?: string; "periodEnd"?: string; "periodStart"?: string; "status": string; "subtotalAmount": number; "subtotalCurrency": string; "taxBehavior"?: string; "taxTotalAmount": number; "taxTotalCurrency": string; "totalAmount": number; "totalCurrency": string; "totalDistanceDriven"?: number; "type": string; };
-export type CreateLoadRequest = { "assignedDispatcherId"?: string; "assignedTruckId"?: string; "containerId"?: string; "customerId": string; "deliveryCostAmount": number; "deliveryCostCurrency": string; "destinationAddressCity": string; "destinationAddressCountry": string; "destinationAddressLine1": string; "destinationAddressLine2"?: string; "destinationAddressState": string; "destinationAddressZipCode": string; "destinationLocationLatitude": number; "destinationLocationLongitude": number; "destinationTerminalId"?: string; "distance": number; "externalBrokerReference"?: string; "externalSourceId"?: string; "externalSourceProvider"?: string; "hazmatClass"?: string; "isHazmat": boolean; "isInProximity": boolean; "name": string; "notes"?: string; "originAddressCity": string; "originAddressCountry": string; "originAddressLine1": string; "originAddressLine2"?: string; "originAddressState": string; "originAddressZipCode": string; "originLocationLatitude": number; "originLocationLongitude": number; "originTerminalId"?: string; "requestedDeliveryDate"?: string; "requestedPickupBusinessDate"?: string; "requestedPickupDate"?: string; "requestedPickupDateProvenance"?: PickupBusinessDateProvenance; "source": string; "status": string; "type": string; "unNumber"?: string; };
-export type CreatePaymentRequest = { "amountAmount": number; "amountCurrency": string; "billingAddressCity": string; "billingAddressCountry": string; "billingAddressLine1": string; "billingAddressLine2"?: string; "billingAddressState": string; "billingAddressZipCode": string; "description"?: string; "idempotencyKey": string; "invoiceId": string; "recordedAt"?: string; "referenceNumber"?: string; "status": string; "stripePaymentIntentId"?: string; "stripePaymentMethodId"?: string; };
-export type CreateRequest = { "driverIds": Array<string>; "idempotencyKey": string; "policyId": string; "sourceSelections": Array<SourceSelection>; "targets": Array<Target>; "truckIds": Array<string>; };
-export type CreateRoleRequest = { "claims": Array<ClaimRequest>; "displayName"?: string; "name": string; };
-export type CreateShipmentCostRequest = { "allocationMethod"?: string; "amount": number; "category": string; "costBasis": string; "currency": string; "driverId"?: string; "incurredAt"?: string; "note"?: string; "quantity"?: number; "sourceId"?: string; "sourceType": string; "status"?: string; "tripId"?: string; "truckId"?: string; "unit"?: string; "unitRate"?: number; };
-export type CreateTripRequest = { "name": string; "status": string; "totalDistance": number; "truckId"?: string; };
-export type CreateTruckRequest = { "adrEquipmentAllowedClasses"?: string; "adrEquipmentIsAdrCertified"?: boolean; "adrEquipmentOrangePlateNumber"?: string; "isHazmatPlacarded": boolean; "licensePlate"?: string; "licensePlateState"?: string; "mainDriverId"?: string; "make"?: string; "model"?: string; "number": string; "secondaryDriverId"?: string; "status": string; "type": string; "vehicleCapacity": number; "vin"?: string; "year"?: number; };
-export type Credit = { "idempotencyKey": string; "lines": Array<CreditLine>; "reason": string; "reasonCode": string; "taxDecision": TaxDecision; };
-export type CreditLine = { "amount": number; "originalLineId": string; "quantity"?: number; "taxAmount": number; };
-export type CurrentUserResponse = { "email": string | null; "employeeId": string | null; "roles": Array<string>; "subject": string; "tenantId": string; };
-export type CustomerBalanceReport = { "currency"?: string; "customerId"?: string; "invoiceCount"?: number; "openBalance"?: number; "totalInvoiced"?: number; "totalPaid"?: number; };
-export type CustomerView = { "addressCity"?: string; "addressCountry"?: string; "addressLine1"?: string; "addressLine2"?: string; "addressState"?: string; "addressZipCode"?: string; "createdAt"?: string; "email"?: string; "id"?: string; "isVatExempt"?: boolean; "name"?: string; "notes"?: string; "phone"?: string; "status"?: string; "taxId"?: string; };
-export type DeliveryDelayReport = { "averageDelayMinutes"?: number; "eligibleLoads"?: number; "lateDeliveryPercentage"?: number; "maxDelayMinutes"?: number; "totalLateLoads"?: number; };
-export type DetentionCalculationRequest = { "blockMinutes"?: number; "currency": string; "driverHourlyRate"?: number; "freeMinutes"?: number; "hourlyRate": number; };
-export type DetentionCalculationResult = { "billableUnits"?: number; "currency"?: string; "customerAmount"?: number; "driverPayAmount"?: number; "dwellMinutes"?: number; "dwellSeconds"?: number; "excessMinutes"?: number; "excessSeconds"?: number; "stopId"?: string; };
-export type Distance = { "normalizedMiles"?: number; "originalUnit"?: string; "originalValue"?: number; };
-export type DocumentView = { "blobContainer"?: string; "blobPath"?: string; "captureLatitude"?: number; "captureLongitude"?: number; "capturedAt"?: string; "contentType"?: string; "description"?: string; "employeeId"?: string; "fileName"?: string; "fileSizeBytes"?: number; "id"?: string; "loadId"?: string; "notes"?: string; "originalFileName"?: string; "ownerType"?: string; "recipientName"?: string; "status"?: string; "truckId"?: string; "type"?: string; "uploadedById"?: string; "uploadedByName"?: string; };
-export type DriverPayPolicyRequest = { "currency": string; "dailyRate"?: number; "detentionBlockMinutes"?: number; "detentionFreeMinutes"?: number; "detentionRate"?: number; "driverId"?: string; "effectiveFrom": string; "effectiveTo"?: string; "flatRate"?: number; "hourlyRate"?: number; "layoverRate"?: number; "mileageBasis"?: string; "name": string; "payMethod": string; "perLoadRate"?: number; "perMileRate"?: number; "policyCode": string; "revenueBasis"?: string; "revenuePercentage"?: number; "stopPayRate"?: number; };
-export type DriverPayPolicyView = { "active"?: boolean; "currency"?: string; "dailyRate"?: number; "detentionBlockMinutes"?: number; "detentionFreeMinutes"?: number; "detentionRate"?: number; "driverId"?: string; "effectiveFrom"?: string; "effectiveTo"?: string; "flatRate"?: number; "hourlyRate"?: number; "id"?: string; "layoverRate"?: number; "mileageBasis"?: string; "name"?: string; "payMethod"?: string; "perLoadRate"?: number; "perMileRate"?: number; "policyCode"?: string; "policyVersion"?: number; "revenueBasis"?: string; "revenuePercentage"?: number; "stopPayRate"?: number; };
-export type DriverSettlementView = { "approvedAt"?: string; "calculatedAt"?: string; "currency"?: string; "deductionAmount"?: number; "driverId"?: string; "driverName"?: string; "grossEarnings"?: number; "id"?: string; "lines"?: Array<SettlementLineView>; "lockedAt"?: string; "parentSettlementId"?: string; "payPeriodCode"?: string; "payPeriodId"?: string; "policyId"?: string; "policyVersion"?: number; "reimbursementAmount"?: number; "sequenceNumber"?: number; "settlementNet"?: number; "settlementNumber"?: string; "settlementType"?: string; "status"?: string; "validationReason"?: string; };
-export type Durations = { "capacitySeconds"?: number; "conflictSeconds"?: number; "eventCount"?: number; "gapSeconds"?: number; "membershipSeconds"?: number; "productiveSeconds"?: number; "scopeSeconds"?: number; "truckId"?: string; };
-export type EmployeeView = { "addressCity"?: string; "addressCountry"?: string; "addressLine1"?: string; "addressLine2"?: string; "addressState"?: string; "addressZipCode"?: string; "email"?: string; "firstName"?: string; "id"?: string; "joinedDate"?: string; "lastName"?: string; "phoneNumber"?: string; "roleId"?: string; "roleName"?: string; "salaryAmount"?: number; "salaryCurrency"?: string; "salaryType"?: string; "status"?: string; };
-export type Event = { "capturedAt"?: string; "capturedBy"?: string; "classification"?: string; "executionReference"?: string; "id"?: string; "kind"?: "MEMBERSHIP" | "CAPACITY" | "ACTIVITY"; "loadId"?: string; "normalizedInputHash"?: string; "occurredAt"?: string; "policyId"?: string; "reason"?: string; "reasonCode"?: string; "source"?: Source; "sourceEventId"?: string; "status"?: string; "supersedesEventId"?: string; "tripId"?: string; "truckId"?: string; "validUntil"?: string; };
-export type ExceptionSummaryReport = { "averageResolutionMinutes"?: number; "countByType"?: { [key: string]: number; }; "resolvedExceptions"?: number; "totalExceptions"?: number; "unresolvedExceptions"?: number; };
-export type ExpenseSummaryReport = { "byCategory"?: { [key: string]: number; }; "count"?: number; "currency"?: string; "totalApprovedAmount"?: number; };
-export type Explanation = { "context"?: CandidateContext; "databaseStateFingerprint"?: string; "evidence"?: Bundle; "facts"?: Facts; "feasible"?: boolean; "forecast"?: Result; "hos"?: InputAssessment; "rejectionCodes"?: Array<string>; "score"?: Score; };
-export type Facts = { "acceptedRatingSnapshotId"?: string; "conflictingActiveAssignment"?: boolean; "loadPreDispatch"?: boolean; "requestedPickupBusinessDate"?: string; "routingLocationsAvailable"?: boolean; "sameTenantAndTripLoadContext"?: boolean; "statuses"?: { [key: string]: string; }; "tripPreDispatch"?: boolean; };
-export type Forecast = { "accessorialApplicable"?: boolean; "costs"?: Array<Cost>; "permitApplicable"?: boolean; };
-export type ForecastRequest = { "accessorialApplicable": boolean; "costs": Array<CostRequest>; "permitApplicable": boolean; };
-export type FuelIndexObservation = { "contentHash"?: string; "currency"?: string; "frequency"?: string; "fuelType"?: string; "includingTaxes"?: boolean; "observationDate"?: string; "provider"?: string; "providerVersion"?: string; "region"?: string; "retrievedAt"?: string; "seriesIdentifier"?: string; "unit"?: string; "value"?: number; };
-export type FuelReport = { "averageCostPerGallon"?: number; "currency"?: string; "mpg"?: MetricDto; "totalFuelCost"?: number; "totalGallons"?: number; };
-export type FuelSurchargeResult = { "currency"?: string; "index"?: FuelIndexObservation; "mileage"?: ResolvedRatingMileage; "perMile"?: number; "policy"?: IndexBasedFscPolicy; "rawPerMile"?: number; "roundingPolicyCode"?: string; "roundingPolicyVersion"?: number; "total"?: number; "unroundedTotal"?: number; };
-export type GenerateInvoiceRequest = { "idempotencyKey": string; "lineTaxes": Array<LineTax>; "snapshotId": string; "taxDecision": TaxDecision; };
-export type Identity = { "buildId"?: string; "builtAt"?: string; "dirty"?: boolean; "sourceCommit"?: string; "sourceHash"?: string; "version"?: string; };
-export type Impact = { "adjustmentSettlementId"?: string; "affectedDocumentId"?: string; "commandId"?: string; "economicDelta"?: number; "originalSettlementId"?: string; "outcome"?: string; "payDelta"?: number; };
-export type IndexBasedFscPolicy = { "baseFuelPrice"?: number; "contractMpg"?: number; "indexProvider"?: string; "indexRegion"?: string; "maxIndexAgeDays"?: number; "mileageBasis"?: "CONTRACT_MILES" | "PLANNED_LOAD_MILES" | "ACTUAL_LOADED_MILES" | "ACTUAL_ALL_MILES"; "priceCurrency"?: string; "priceUnit"?: string; };
-export type InputAssessment = { "provenance"?: Provenance; "value"?: Assessment; };
-export type InputAvailability = { "provenance"?: Provenance; "value"?: Availability; };
-export type InputCapacity = { "provenance"?: Provenance; "value"?: Capacity; };
-export type InputCost = { "provenance"?: Provenance; "value"?: Cost; };
-export type InputLocation = { "provenance"?: Provenance; "value"?: Location; };
-export type InputQualification = { "provenance"?: Provenance; "value"?: Qualification; };
-export type InputRoute = { "provenance"?: Provenance; "value"?: Route; };
-export type InspectionView = { "containerNumber"?: string; "id"?: string; "inspectedAt"?: string; "inspectedById"?: string; "inspectedByName"?: string; "latitude"?: number; "loadId"?: string; "longitude"?: number; "notes"?: string; "sealNumber"?: string; "type"?: string; "vehicleBodyClass"?: string; "vehicleMake"?: string; "vehicleModel"?: string; "vehicleYear"?: number; "vin"?: string; };
-export type InvoiceView = { "billingChainId"?: string; "customerId"?: string; "customerName"?: string; "dueDate"?: string; "economicSign"?: number; "employeeId"?: string; "employeeName"?: string; "id"?: string; "invoicePurpose"?: string; "loadId"?: string; "notes"?: string; "number"?: number; "parentInvoiceId"?: string; "periodEnd"?: string; "periodStart"?: string; "ratingSnapshotId"?: string; "sentAt"?: string; "sentToEmail"?: string; "status"?: string; "subtotalAmount"?: number; "subtotalCurrency"?: string; "taxBehavior"?: string; "taxTotalAmount"?: number; "taxTotalCurrency"?: string; "totalAmount"?: number; "totalCurrency"?: string; "totalDistanceDriven"?: number; "type"?: string; };
+export type CreateAccessorialChargeRequest = { "tripId"?: string; "tripStopId"?: string; "type": string; "quantity"?: number; "unit"?: string; "rate"?: number; "freeQuantity"?: number; "customerAmount": number; "companyCostAmount"?: number; "driverPayAmount"?: number; "currency": string; "occurredAt"?: string; "documentId"?: string; "note"?: string; };
+export type CreateAttendanceAdjustmentRequest = { "shiftId"?: string; "requestType": string; "requestedCheckInAt"?: string; "requestedCheckOutAt"?: string; "requestedBreakMinutes"?: number; "reason": string; };
+export type CreateCustomerRequest = { "name": string; "email"?: string; "phone"?: string; "status": string; "notes"?: string; "taxId"?: string; "isVatExempt": boolean; "addressLine1"?: string; "addressLine2"?: string; "addressCity"?: string; "addressState"?: string; "addressZipCode"?: string; "addressCountry"?: string; "paymentTermsDays"?: number; "defaultCurrency"?: string; "code"?: string; "contactName"?: string; "contactPhone"?: string; };
+export type CreateDriverAccidentRequest = { "truckId": string; "tripId"?: string; "accidentType": string; "severity": string; "accidentDateTime": string; "latitude": number; "longitude": number; "address"?: string; "description"?: string; "weatherConditions"?: string; "roadConditions"?: string; "anyInjuries": boolean; "numberOfInjuries"?: number; "injuryDescription"?: string; "vehicleDamaged": boolean; "vehicleDamageDescription"?: string; "estimatedDamageCost"?: number; "vehicleDrivable": boolean; "policeReportFiled": boolean; "policeReportNumber"?: string; "insuranceNotified": boolean; "insuranceNotifiedAt"?: string; "insuranceClaimNumber"?: string; "status"?: string; "documentId"?: string; };
+export type CreateDriverBankAccountRequest = { "bankName": string; "accountNumber": string; "accountHolderName": string; "primary": boolean; };
+export type CreateDriverCertificationRequest = { "type": string; "name": string; "issuedDate": string; "expiryDate"?: string; "issuer"?: string; "documentId"?: string; };
+export type CreateDriverDependentRequest = { "fullName": string; "relationship": string; "dateOfBirth"?: string; "nationalIdNumber"?: string; "taxCode"?: string; "deductionStartDate"?: string; "deductionEndDate"?: string; };
+export type CreateDriverEmergencyContactRequest = { "fullName": string; "relationship": string; "phoneNumber": string; "address"?: string; "primary": boolean; };
+export type CreateDriverHealthCheckRequest = { "checkedDate": string; "expiryDate": string; "facility": string; "conclusion": string; "documentId"?: string; };
+export type CreateDriverInsuranceRequest = { "socialInsuranceNumber"?: string; "healthInsuranceCardNumber"?: string; "registeredClinic"?: string; "participationStartDate": string; "participationEndDate"?: string; "socialInsuranceStatus"?: string; "healthInsuranceStatus"?: string; "unemploymentInsuranceStatus"?: string; "insuredSalary"?: number; "healthInsuranceExpiryDate"?: string; "note"?: string; };
+export type CreateDriverLicenseRequest = { "licenseNumber": string; "licenseClass": string; "endorsements"?: string; "issuingCountry": string; "issuingRegion"?: string; "issuedDate": string; "expiryDate": string; "issuedPlace"?: string; "remainingPoints"?: number; "medicalCertificateExpiryDate"?: string; "documentId"?: string; "frontImageDocumentId"?: string; "backImageDocumentId"?: string; };
+export type CreateDriverViolationRequest = { "violationDate": string; "violationType": string; "description": string; "fineAmount"?: number; "fineCurrency"?: string; "tripId"?: string; "documentId"?: string; "resolutionStatus"?: string; };
+export type CreateEmployeeRequest = { "email": string; "firstName": string; "lastName": string; "phoneNumber"?: string; "salaryType": string; "status": string; "joinedDate": string; "roleId"?: string; "salaryAmount": number; "salaryCurrency": string; "addressLine1"?: string; "addressLine2"?: string; "addressCity"?: string; "addressState"?: string; "addressZipCode"?: string; "addressCountry"?: string; };
+export type CreateEmploymentContractRequest = { "contractNumber": string; "contractType": string; "signedDate": string; "effectiveDate": string; "expiryDate"?: string; "documentId"?: string; "terminationDate"?: string; "terminationReason"?: string; };
+export type CreateInspectionRequest = { "loadId": string; "type": string; "vin"?: string; "vehicleYear"?: number; "vehicleMake"?: string; "vehicleModel"?: string; "vehicleBodyClass"?: string; "containerNumber"?: string; "sealNumber"?: string; "notes"?: string; "inspectorSignature"?: string; "latitude"?: number; "longitude"?: number; "inspectedAt": string; "inspectedById": string; };
+export type CreateInvoiceRequest = { "type": string; "status": string; "taxBehavior"?: string; "notes"?: string; "dueDate"?: string; "loadId"?: string; "customerId"?: string; "employeeId"?: string; "subtotalAmount": number; "subtotalCurrency": string; "taxTotalAmount": number; "taxTotalCurrency": string; "totalAmount"?: number; "totalCurrency"?: string; "periodStart"?: string; "periodEnd"?: string; "totalDistanceDriven"?: number; };
+export type CreateLoadExceptionRequest = { "type": string; "reason": string; "occurredAt"?: string; };
+export type CreateLoadRequest = { "name": string; "type": string; "status": string; "distance": number; "isInProximity": boolean; "customerId": string; "assignedTruckId"?: string; "assignedDispatcherId"?: string; "source": string; "requestedPickupDate"?: string; "requestedDeliveryDate"?: string; "notes"?: string; "isHazmat": boolean; "hazmatClass"?: string; "unNumber"?: string; "containerId"?: string; "originTerminalId"?: string; "destinationTerminalId"?: string; "externalSourceProvider"?: string; "externalSourceId"?: string; "externalBrokerReference"?: string; "deliveryCostAmount": number; "deliveryCostCurrency": string; "originAddressLine1": string; "originAddressLine2"?: string; "originAddressCity": string; "originAddressState": string; "originAddressZipCode": string; "originAddressCountry": string; "originLocationLatitude": number; "originLocationLongitude": number; "destinationAddressLine1": string; "destinationAddressLine2"?: string; "destinationAddressCity": string; "destinationAddressState": string; "destinationAddressZipCode": string; "destinationAddressCountry": string; "destinationLocationLatitude": number; "destinationLocationLongitude": number; "requestedPickupBusinessDate"?: string; "requestedPickupDateProvenance"?: PickupBusinessDateProvenance; "weightLbs"?: number; "volumeCuft"?: number; "pricing"?: LoadPricingProvenance; };
+export type CreatePaymentRequest = { "status": string; "invoiceId": string; "amountAmount": number; "amountCurrency": string; "description"?: string; "referenceNumber"?: string; "idempotencyKey": string; "stripePaymentMethodId"?: string; "stripePaymentIntentId"?: string; "recordedAt"?: string; "billingAddressLine1": string; "billingAddressLine2"?: string; "billingAddressCity": string; "billingAddressState": string; "billingAddressZipCode": string; "billingAddressCountry": string; };
+export type CreateRequest = { "idempotencyKey": string; "policyId": string; "targets": Array<Target>; "driverIds": Array<string>; "truckIds": Array<string>; "sourceSelections": Array<SourceSelection>; };
+export type CreateRoleRequest = { "name": string; "displayName"?: string; "claims": Array<ClaimRequest>; };
+export type CreateShipmentCostRequest = { "tripId"?: string; "truckId"?: string; "driverId"?: string; "category": string; "costBasis": string; "status"?: string; "sourceType": string; "sourceId"?: string; "allocationMethod"?: string; "quantity"?: number; "unit"?: string; "unitRate"?: number; "amount": number; "currency": string; "incurredAt"?: string; "note"?: string; };
+export type CreateTerminalRequest = { "name": string; "code": string; "countryCode": string; "type": string; "notes"?: string; "addressCity": string; "addressCountry": string; "addressLine1": string; "addressLine2"?: string; "addressState": string; "addressZipCode": string; "latitude"?: number; "longitude"?: number; "workingHoursOpen"?: string; "workingHoursClose"?: string; };
+export type CreateTripRequest = { "name": string; "totalDistance": number; "status": string; "truckId"?: string; };
+export type CreateTruckRequest = { "number": string; "type": string; "vehicleCapacity": number; "status": string; "make"?: string; "model"?: string; "year"?: number; "vin"?: string; "licensePlate"?: string; "licensePlateState"?: string; "isHazmatPlacarded": boolean; "mainDriverId"?: string; "secondaryDriverId"?: string; "adrEquipmentIsAdrCertified"?: boolean; "adrEquipmentAllowedClasses"?: string; "adrEquipmentOrangePlateNumber"?: string; };
+export type Credit = { "idempotencyKey": string; "lines": Array<CreditLine>; "taxDecision": TaxDecision; "reasonCode": string; "reason": string; };
+export type CreditLine = { "originalLineId": string; "amount": number; "taxAmount": number; "quantity"?: number; };
+export type CurrentUserResponse = { "subject": string; "email": string | null; "tenantId": string; "roles": Array<string>; "employeeId": string | null; };
+export type CustomerBalanceReport = { "customerId"?: string; "totalInvoiced"?: number; "totalPaid"?: number; "openBalance"?: number; "currency"?: string; "invoiceCount"?: number; };
+export type CustomerConcentrationReport = { "currency"?: string; "period"?: ReportPeriodDto; "totalRevenue"?: MetricDto; "attributedRevenue"?: MetricDto; "unlinkedRevenue"?: MetricDto; "top1Share"?: MetricDto; "top3Share"?: MetricDto; "top5Share"?: MetricDto; "hhi"?: MetricDto; "customersConsidered"?: number; "customersReturned"?: number; "customersWithoutRevenue"?: number; "invoicesWithoutCustomer"?: number; "limit"?: number; "rows"?: Array<CustomerConcentrationRow>; "completeness"?: ReportCompleteness; };
+export type CustomerConcentrationRow = { "customerId"?: string; "customerName"?: string; "revenue"?: MetricDto; "shareOfRevenue"?: MetricDto; "invoiceCount"?: number; };
+export type CustomerView = { "id"?: string; "name"?: string; "email"?: string; "phone"?: string; "status"?: string; "notes"?: string; "taxId"?: string; "isVatExempt"?: boolean; "addressLine1"?: string; "addressLine2"?: string; "addressCity"?: string; "addressState"?: string; "addressZipCode"?: string; "addressCountry"?: string; "paymentTermsDays"?: number; "defaultCurrency"?: string; "createdAt"?: string; "code"?: string; "contactName"?: string; "contactPhone"?: string; };
+export type DeliveryDelayReport = { "eligibleLoads"?: number; "totalLateLoads"?: number; "lateDeliveryPercentage"?: number; "averageDelayMinutes"?: number; "maxDelayMinutes"?: number; };
+export type DetentionCalculationRequest = { "freeMinutes"?: number; "blockMinutes"?: number; "hourlyRate": number; "driverHourlyRate"?: number; "currency": string; };
+export type DetentionCalculationResult = { "stopId"?: string; "dwellMinutes"?: number; "excessMinutes"?: number; "billableUnits"?: number; "customerAmount"?: number; "driverPayAmount"?: number; "currency"?: string; "dwellSeconds"?: number; "excessSeconds"?: number; };
+export type DismissRequest = { "reason": string; };
+export type DocumentView = { "id"?: string; "ownerType"?: string; "fileName"?: string; "originalFileName"?: string; "contentType"?: string; "fileSizeBytes"?: number; "blobPath"?: string; "blobContainer"?: string; "type"?: string; "status"?: string; "description"?: string; "uploadedById"?: string; "uploadedByName"?: string; "loadId"?: string; "truckId"?: string; "employeeId"?: string; "recipientName"?: string; "capturedAt"?: string; "captureLatitude"?: number; "captureLongitude"?: number; "notes"?: string; "expiryDate"?: string; "expiryStatus"?: "VALID" | "EXPIRING_SOON" | "EXPIRED"; };
+export type DriverAccidentView = { "id"?: string; "driverId"?: string; "truckId"?: string; "tripId"?: string; "accidentType"?: string; "severity"?: string; "accidentDateTime"?: string; "latitude"?: number; "longitude"?: number; "address"?: string; "description"?: string; "weatherConditions"?: string; "roadConditions"?: string; "anyInjuries"?: boolean; "numberOfInjuries"?: number; "injuryDescription"?: string; "vehicleDamaged"?: boolean; "vehicleDamageDescription"?: string; "estimatedDamageCost"?: number; "vehicleDrivable"?: boolean; "policeReportFiled"?: boolean; "policeReportNumber"?: string; "insuranceNotified"?: boolean; "insuranceNotifiedAt"?: string; "insuranceClaimNumber"?: string; "status"?: string; "documentIds"?: Array<string>; };
+export type DriverAttendanceOverviewRowView = { "driverId"?: string; "driverName"?: string; "totalShifts"?: number; "completedShifts"?: number; "activeShifts"?: number; "totalGrossMinutes"?: number; "totalBreakMinutes"?: number; "totalNetWorkMinutes"?: number; "totalRegularMinutes"?: number; "totalOvertimeMinutes"?: number; "activeShiftStatus"?: string; "activeShiftCheckInAt"?: string; "pendingAdjustments"?: number; };
+export type DriverAttendanceTimelineView = { "driverId"?: string; "driverName"?: string; "fromDate"?: string; "toDate"?: string; "timezone"?: string; "activeShift"?: AttendanceShiftView; "summary"?: AttendanceSummaryView; "shifts"?: Array<AttendanceShiftView>; };
+export type DriverBankAccountSensitiveView = { "id"?: string; "driverId"?: string; "bankName"?: string; "accountNumber"?: string; "accountHolderName"?: string; "primary"?: boolean; "active"?: boolean; "createdAt"?: string; "lastModifiedAt"?: string; };
+export type DriverBankAccountView = { "id"?: string; "driverId"?: string; "bankName"?: string; "accountNumber"?: string; "accountHolderName"?: string; "primary"?: boolean; "active"?: boolean; "createdAt"?: string; "lastModifiedAt"?: string; };
+export type DriverCertificationView = { "id"?: string; "driverId"?: string; "type"?: string; "name"?: string; "issuedDate"?: string; "expiryDate"?: string; "issuer"?: string; "documentId"?: string; "active"?: boolean; "createdAt"?: string; "lastModifiedAt"?: string; "expiryStatus"?: "VALID" | "EXPIRING_SOON" | "EXPIRED"; };
+export type DriverComplianceStatusView = { "hasActiveRecord"?: boolean; "expiryStatus"?: "VALID" | "EXPIRING_SOON" | "EXPIRED"; };
+export type DriverDependentSensitiveView = { "id"?: string; "driverId"?: string; "fullName"?: string; "relationship"?: string; "dateOfBirth"?: string; "nationalIdNumber"?: string; "taxCode"?: string; "deductionStartDate"?: string; "deductionEndDate"?: string; "active"?: boolean; "createdAt"?: string; "lastModifiedAt"?: string; };
+export type DriverDependentView = { "id"?: string; "driverId"?: string; "fullName"?: string; "relationship"?: string; "dateOfBirth"?: string; "nationalIdNumber"?: string; "taxCode"?: string; "deductionStartDate"?: string; "deductionEndDate"?: string; "active"?: boolean; "createdAt"?: string; "lastModifiedAt"?: string; };
+export type DriverEmergencyContactView = { "id"?: string; "driverId"?: string; "fullName"?: string; "relationship"?: string; "phoneNumber"?: string; "address"?: string; "primary"?: boolean; "active"?: boolean; "createdAt"?: string; "lastModifiedAt"?: string; };
+export type DriverExpiringItemView = { "itemId"?: string; "driverId"?: string; "driverName"?: string; "type"?: string; "itemName"?: string; "expiryDate"?: string; "daysUntilExpiry"?: number; "expiryStatus"?: "VALID" | "EXPIRING_SOON" | "EXPIRED"; };
+export type DriverHealthCheckView = { "id"?: string; "driverId"?: string; "checkedDate"?: string; "expiryDate"?: string; "facility"?: string; "conclusion"?: string; "documentId"?: string; "active"?: boolean; "createdAt"?: string; "lastModifiedAt"?: string; "expiryStatus"?: "VALID" | "EXPIRING_SOON" | "EXPIRED"; };
+export type DriverInsuranceSensitiveView = { "id"?: string; "driverId"?: string; "socialInsuranceNumber"?: string; "healthInsuranceCardNumber"?: string; "registeredClinic"?: string; "participationStartDate"?: string; "participationEndDate"?: string; "socialInsuranceStatus"?: string; "healthInsuranceStatus"?: string; "unemploymentInsuranceStatus"?: string; "insuredSalary"?: number; "healthInsuranceExpiryDate"?: string; "note"?: string; "active"?: boolean; "createdAt"?: string; "lastModifiedAt"?: string; "expiryStatus"?: "VALID" | "EXPIRING_SOON" | "EXPIRED"; };
+export type DriverInsuranceView = { "id"?: string; "driverId"?: string; "socialInsuranceNumber"?: string; "healthInsuranceCardNumber"?: string; "registeredClinic"?: string; "participationStartDate"?: string; "participationEndDate"?: string; "socialInsuranceStatus"?: string; "healthInsuranceStatus"?: string; "unemploymentInsuranceStatus"?: string; "insuredSalary"?: number; "healthInsuranceExpiryDate"?: string; "note"?: string; "active"?: boolean; "createdAt"?: string; "lastModifiedAt"?: string; "expiryStatus"?: "VALID" | "EXPIRING_SOON" | "EXPIRED"; };
+export type DriverLicenseSensitiveView = { "id"?: string; "driverId"?: string; "licenseNumber"?: string; };
+export type DriverLicenseView = { "id"?: string; "driverId"?: string; "licenseNumber"?: string; "licenseClass"?: string; "endorsements"?: string; "issuingCountry"?: string; "issuingRegion"?: string; "issuedDate"?: string; "expiryDate"?: string; "medicalCertificateExpiryDate"?: string; "issuedPlace"?: string; "remainingPoints"?: number; "documentId"?: string; "frontImageDocumentId"?: string; "backImageDocumentId"?: string; "active"?: boolean; "createdAt"?: string; "lastModifiedAt"?: string; "expiryStatus"?: "VALID" | "EXPIRING_SOON" | "EXPIRED"; "medicalCertificateExpiryStatus"?: "VALID" | "EXPIRING_SOON" | "EXPIRED"; };
+export type DriverOperationalStatusView = { "driverId"?: string; "availability"?: string; "defaultVehicleId"?: string; "currentTripId"?: string; "lastKnownLatitude"?: number; "lastKnownLongitude"?: number; "lastKnownAt"?: string; "leaveBalanceDays"?: number; "createdAt"?: string; "lastModifiedAt"?: string; };
+export type DriverPayPolicyRequest = { "policyCode": string; "name": string; "driverId"?: string; "payMethod": string; "perMileRate"?: number; "perLoadRate"?: number; "hourlyRate"?: number; "dailyRate"?: number; "flatRate"?: number; "revenuePercentage"?: number; "mileageBasis"?: string; "revenueBasis"?: string; "detentionRate"?: number; "detentionFreeMinutes"?: number; "detentionBlockMinutes"?: number; "layoverRate"?: number; "stopPayRate"?: number; "currency": string; "effectiveFrom": string; "effectiveTo"?: string; };
+export type DriverPayPolicyView = { "id"?: string; "policyCode"?: string; "name"?: string; "driverId"?: string; "payMethod"?: string; "perMileRate"?: number; "perLoadRate"?: number; "hourlyRate"?: number; "dailyRate"?: number; "flatRate"?: number; "revenuePercentage"?: number; "mileageBasis"?: string; "revenueBasis"?: string; "detentionRate"?: number; "detentionFreeMinutes"?: number; "detentionBlockMinutes"?: number; "layoverRate"?: number; "stopPayRate"?: number; "currency"?: string; "effectiveFrom"?: string; "effectiveTo"?: string; "policyVersion"?: number; "active"?: boolean; };
+export type DriverProfileCounts = { "personalProfiles"?: number; "licenses"?: number; "healthChecks"?: number; "certifications"?: number; "emergencyContacts"?: number; "contracts"?: number; "insurances"?: number; "dependents"?: number; "bankAccounts"?: number; "operationalStatuses"?: number; "violations"?: number; "accidents"?: number; "documents"?: number; };
+export type DriverProfileSensitiveView = { "id"?: string; "driverId"?: string; "dateOfBirth"?: string; "gender"?: string; "nationality"?: string; "maritalStatus"?: string; "educationLevel"?: string; "nationalIdNumber"?: string; "nationalIdIssuedDate"?: string; "nationalIdIssuedPlace"?: string; "personalTaxCode"?: string; "avatarUrl"?: string; "permanentAddress"?: string; "temporaryAddress"?: string; "hometown"?: string; "createdAt"?: string; "lastModifiedAt"?: string; };
+export type DriverProfileSummaryView = { "driverId"?: string; "counts"?: DriverProfileCounts; "license"?: DriverComplianceStatusView; "healthCheck"?: DriverComplianceStatusView; "contract"?: DriverComplianceStatusView; "healthInsurance"?: DriverComplianceStatusView; "upcomingExpirations"?: Array<DriverExpiringItemView>; "upcomingExpirationsTruncated"?: boolean; };
+export type DriverProfileView = { "id"?: string; "driverId"?: string; "dateOfBirth"?: string; "gender"?: string; "nationality"?: string; "maritalStatus"?: string; "educationLevel"?: string; "nationalIdNumber"?: string; "nationalIdIssuedDate"?: string; "nationalIdIssuedPlace"?: string; "personalTaxCode"?: string; "avatarUrl"?: string; "permanentAddress"?: string; "temporaryAddress"?: string; "hometown"?: string; "createdAt"?: string; "lastModifiedAt"?: string; };
+export type DriverRankingItem = { "driverId"?: string; "driverName"?: string; "avatarUrl"?: string; "rank"?: number; "score"?: number; "completedLoads"?: number; "totalMiles"?: number; "onTimePercent"?: number; "revenue"?: number; "driverPay"?: number; "revenuePerMile"?: number; "exceptionsCount"?: number; "isMock"?: boolean; };
+export type DriverRankingReport = { "period"?: ReportPeriodDto; "currency"?: string; "sortBy"?: string; "drivers"?: Array<DriverRankingItem>; "weights"?: DriverRankingWeights; "isMock"?: boolean; };
+export type DriverRankingWeights = { "onTimeWeight"?: number; "productivityWeight"?: number; "revenueWeight"?: number; };
+export type DriverSettlementView = { "id"?: string; "settlementNumber"?: string; "driverId"?: string; "payPeriodId"?: string; "settlementType"?: string; "status"?: string; "currency"?: string; "grossEarnings"?: number; "reimbursementAmount"?: number; "deductionAmount"?: number; "settlementNet"?: number; "calculatedAt"?: string; "approvedAt"?: string; "lockedAt"?: string; "lines"?: Array<SettlementLineView>; "parentSettlementId"?: string; "sequenceNumber"?: number; "policyId"?: string; "policyVersion"?: number; "validationReason"?: string; "driverName"?: string; "payPeriodCode"?: string; "allowedActions"?: Array<string>; };
+export type DriverViolationView = { "id"?: string; "driverId"?: string; "violationDate"?: string; "violationType"?: string; "description"?: string; "fineAmount"?: number; "fineCurrency"?: string; "tripId"?: string; "documentId"?: string; "resolutionStatus"?: string; "active"?: boolean; };
+export type Durations = { "truckId"?: string; "scopeSeconds"?: number; "membershipSeconds"?: number; "capacitySeconds"?: number; "productiveSeconds"?: number; "gapSeconds"?: number; "conflictSeconds"?: number; "eventCount"?: number; };
+export type EmployeeView = { "id"?: string; "email"?: string; "firstName"?: string; "lastName"?: string; "phoneNumber"?: string; "salaryType"?: string; "status"?: string; "joinedDate"?: string; "roleId"?: string; "roleName"?: string; "salaryAmount"?: number; "salaryCurrency"?: string; "addressLine1"?: string; "addressLine2"?: string; "addressCity"?: string; "addressState"?: string; "addressZipCode"?: string; "addressCountry"?: string; };
+export type EmploymentContractView = { "id"?: string; "driverId"?: string; "contractNumber"?: string; "contractType"?: string; "signedDate"?: string; "effectiveDate"?: string; "expiryDate"?: string; "documentId"?: string; "terminationDate"?: string; "terminationReason"?: string; "active"?: boolean; "createdAt"?: string; "lastModifiedAt"?: string; "expiryStatus"?: "VALID" | "EXPIRING_SOON" | "EXPIRED"; };
+export type Event = { "id"?: string; "policyId"?: string; "truckId"?: string; "kind"?: "MEMBERSHIP" | "CAPACITY" | "ACTIVITY"; "status"?: string; "classification"?: string; "occurredAt"?: string; "validUntil"?: string; "source"?: Source; "sourceEventId"?: string; "tripId"?: string; "loadId"?: string; "executionReference"?: string; "supersedesEventId"?: string; "reasonCode"?: string; "reason"?: string; "capturedBy"?: string; "capturedAt"?: string; "normalizedInputHash"?: string; };
+export type ExceptionSummaryReport = { "totalExceptions"?: number; "resolvedExceptions"?: number; "unresolvedExceptions"?: number; "averageResolutionMinutes"?: number; "countByType"?: { [key: string]: number; }; };
+export type ExecutiveSummaryReport = { "period"?: ReportPeriodDto; "generatedAt"?: string; "fleetSize"?: MetricDto; "activeCustomers"?: MetricDto; "onTimeDeliveryPct"?: MetricDto; "trucksWithLoadsPct"?: MetricDto; "loadedMilesPct"?: MetricDto; "fleetUtilizationPct"?: MetricDto; "difotPct"?: MetricDto; "completeness"?: ReportCompleteness; };
+export type ExpenseSummaryReport = { "totalApprovedAmount"?: number; "currency"?: string; "byCategory"?: { [key: string]: number; }; "count"?: number; };
+export type Explanation = { "context"?: CandidateContext; "facts"?: Facts; "evidence"?: Bundle; "hos"?: InputAssessment; "forecast"?: Result; "feasible"?: boolean; "rejectionCodes"?: Array<string>; "score"?: Score; "databaseStateFingerprint"?: string; };
+export type Facts = { "statuses"?: { [key: string]: string; }; "requestedPickupBusinessDate"?: string; "acceptedRatingSnapshotId"?: string; "sameTenantAndTripLoadContext"?: boolean; "loadPreDispatch"?: boolean; "tripPreDispatch"?: boolean; "routingLocationsAvailable"?: boolean; "conflictingActiveAssignment"?: boolean; };
+export type FeaturesView = { "gapDetection"?: boolean; "dispatchOptimization"?: boolean; "dryRun"?: boolean; "autonomousModeLocked"?: boolean; "llmProvider"?: string; "activeModel"?: string; "maxTokens"?: number; "cooldownMinutes"?: number; "maxAsks"?: number; };
+export type Forecast = { "accessorialApplicable"?: boolean; "permitApplicable"?: boolean; "costs"?: Array<Cost>; };
+export type ForecastRequest = { "accessorialApplicable": boolean; "permitApplicable": boolean; "costs": Array<CostRequest>; };
+export type FuelIndexObservation = { "provider"?: string; "region"?: string; "seriesIdentifier"?: string; "observationDate"?: string; "value"?: number; "currency"?: string; "unit"?: string; "frequency"?: string; "fuelType"?: string; "includingTaxes"?: boolean; "retrievedAt"?: string; "providerVersion"?: string; "contentHash"?: string; };
+export type FuelReport = { "totalFuelCost"?: number; "totalGallons"?: number; "averageCostPerGallon"?: number; "currency"?: string; "mpg"?: MetricDto; };
+export type FuelSurchargeResult = { "policy"?: IndexBasedFscPolicy; "index"?: FuelIndexObservation; "mileage"?: ResolvedRatingMileage; "rawPerMile"?: number; "perMile"?: number; "unroundedTotal"?: number; "total"?: number; "currency"?: string; "roundingPolicyCode"?: string; "roundingPolicyVersion"?: number; };
+export type GenerateInvoiceRequest = { "idempotencyKey": string; "snapshotId": string; "taxDecision": TaxDecision; "lineTaxes": Array<LineTax>; };
+export type Identity = { "version"?: string; "sourceCommit"?: string; "sourceHash"?: string; "buildId"?: string; "dirty"?: boolean; "builtAt"?: string; };
+export type Impact = { "originalSettlementId"?: string; "affectedDocumentId"?: string; "adjustmentSettlementId"?: string; "economicDelta"?: number; "payDelta"?: number; "outcome"?: string; "commandId"?: string; };
+export type IndexBasedFscPolicy = { "mileageBasis"?: "CONTRACT_MILES" | "PLANNED_LOAD_MILES" | "ACTUAL_LOADED_MILES" | "ACTUAL_ALL_MILES"; "indexProvider"?: string; "indexRegion"?: string; "maxIndexAgeDays"?: number; "contractMpg"?: number; "baseFuelPrice"?: number; "priceCurrency"?: string; "priceUnit"?: string; };
+export type InputAssessment = { "value"?: Assessment; "provenance"?: Provenance; };
+export type InputAvailability = { "value"?: Availability; "provenance"?: Provenance; };
+export type InputCapacity = { "value"?: Capacity; "provenance"?: Provenance; };
+export type InputCost = { "value"?: Cost; "provenance"?: Provenance; };
+export type InputLocation = { "value"?: Location; "provenance"?: Provenance; };
+export type InputQualification = { "value"?: Qualification; "provenance"?: Provenance; };
+export type InputRoute = { "value"?: Route; "provenance"?: Provenance; };
+export type InspectionView = { "id"?: string; "loadId"?: string; "type"?: string; "vin"?: string; "vehicleYear"?: number; "vehicleMake"?: string; "vehicleModel"?: string; "vehicleBodyClass"?: string; "containerNumber"?: string; "sealNumber"?: string; "notes"?: string; "latitude"?: number; "longitude"?: number; "inspectedAt"?: string; "inspectedById"?: string; "inspectedByName"?: string; };
+export type InvoiceLineView = { "id"?: string; "invoiceId"?: string; "description"?: string; "type"?: string; "quantity"?: number; "order"?: number; "notes"?: string; "taxRatePercent"?: number; "taxAmount"?: number; "taxCode"?: string; "amountAmount"?: number; "amountCurrency"?: string; "ratingSourceId"?: string; "creditedLineId"?: string; "creditedQuantity"?: number; };
+export type InvoiceView = { "id"?: string; "number"?: number; "type"?: string; "status"?: string; "taxBehavior"?: string; "notes"?: string; "dueDate"?: string; "loadId"?: string; "customerId"?: string; "customerName"?: string; "employeeId"?: string; "employeeName"?: string; "subtotalAmount"?: number; "subtotalCurrency"?: string; "taxTotalAmount"?: number; "taxTotalCurrency"?: string; "totalAmount"?: number; "totalCurrency"?: string; "sentAt"?: string; "sentToEmail"?: string; "periodStart"?: string; "periodEnd"?: string; "totalDistanceDriven"?: number; "invoicePurpose"?: string; "economicSign"?: number; "ratingSnapshotId"?: string; "parentInvoiceId"?: string; "billingChainId"?: string; };
 export type Issue = { "idempotencyKey": string; };
-export type Item = { "calculationSnapshotJson"?: string; "currency"?: string; "driverId"?: string; "effectiveDate"?: string; "grossAmount"?: number; "id"?: string; "incomeTaxAmount"?: number; "insuranceAmount"?: number; "jurisdiction"?: PayrollJurisdiction; "netAmount"?: number; "noPaymentReason"?: string; "noPaymentReasonCode"?: string; "noPaymentRequiredAt"?: string; "noPaymentRequiredBy"?: string; "otherDeductionAmount"?: number; "policyId"?: string; "policyVersion"?: number; "reimbursementAmount"?: number; "settlementIds"?: Array<string>; "status"?: string; "taxAvailability"?: string; "validationReason"?: string; "workerClassification"?: "EMPLOYEE" | "CONTRACTOR"; };
+export type Item = { "id"?: string; "driverId"?: string; "status"?: string; "currency"?: string; "grossAmount"?: number; "incomeTaxAmount"?: number; "insuranceAmount"?: number; "otherDeductionAmount"?: number; "reimbursementAmount"?: number; "netAmount"?: number; "taxAvailability"?: string; "validationReason"?: string; "jurisdiction"?: PayrollJurisdiction; "workerClassification"?: "EMPLOYEE" | "CONTRACTOR"; "policyId"?: string; "policyVersion"?: number; "effectiveDate"?: string; "settlementIds"?: Array<string>; "calculationSnapshotJson"?: string; "noPaymentRequiredAt"?: string; "noPaymentRequiredBy"?: string; "noPaymentReasonCode"?: string; "noPaymentReason"?: string; };
 export type Knot = { "raw"?: number; "utility"?: number; };
-export type KnownOperatingCpmReport = { "allocationComplete"?: boolean; "currency"?: string; "driverCostIncluded"?: boolean; "eligibleRecordedMiles"?: number; "expenseOperatingCost"?: number; "fixedCostIncluded"?: boolean; "knownOperatingCost"?: number; "knownOperatingCostMetric"?: MetricDto; "knownOperatingCostPerMile"?: MetricDto; "maintenanceCost"?: number; "maintenanceCurrencyReason"?: string; };
-export type LaneProfitabilityReport = { "averageMarginMetric"?: MetricDto; "averageMarginPercent"?: number; "averageRpm"?: number; "averageRpmMetric"?: MetricDto; "costClassification"?: CostClassificationSummary; "currency"?: string; "destinationState"?: string; "loadCount"?: number; "originState"?: string; "totalCost"?: number; "totalMiles"?: number; "totalMilesMetric"?: MetricDto; "totalProfit"?: number; "totalProfitMetric"?: MetricDto; "totalRevenue"?: number; };
-export type LarkBaseRecord = { "fields"?: Record<string, unknown>; "record_id"?: string; };
-export type LarkCallbackRequest = { "code"?: string; "error"?: string; "errorDescription"?: string; "returnTo"?: string; "state"?: string; };
-export type LarkLoginResult = { "accessToken"?: string; "email"?: string; "employeeId"?: string; "expiresIn"?: number; "name"?: string; "returnTo"?: string; "roles"?: Array<string>; "subject"?: string; "tenantId"?: string; "tokenType"?: string; };
-export type Line = { "amount"?: number; "componentType"?: string; "creditedLineId"?: string; "creditedQuantity"?: number; "description"?: string; "lineId"?: string; "sourceId"?: string; "taxAmount"?: number; };
+export type KnownOperatingCpmReport = { "knownOperatingCost"?: number; "eligibleRecordedMiles"?: number; "knownOperatingCostPerMile"?: MetricDto; "currency"?: string; "driverCostIncluded"?: boolean; "fixedCostIncluded"?: boolean; "allocationComplete"?: boolean; "expenseOperatingCost"?: number; "maintenanceCost"?: number; "knownOperatingCostMetric"?: MetricDto; "maintenanceCurrencyReason"?: string; };
+export type LaneProfitabilityReport = { "originState"?: string; "destinationState"?: string; "currency"?: string; "loadCount"?: number; "totalRevenue"?: number; "totalCost"?: number; "totalProfit"?: number; "averageMarginPercent"?: number; "totalMiles"?: number; "averageRpm"?: number; "totalMilesMetric"?: MetricDto; "averageRpmMetric"?: MetricDto; "totalProfitMetric"?: MetricDto; "averageMarginMetric"?: MetricDto; "costClassification"?: CostClassificationSummary; };
+export type LarkBaseRecord = { "record_id"?: string; "fields"?: Record<string, unknown>; };
+export type LarkCallbackRequest = { "code"?: string; "state"?: string; "error"?: string; "errorDescription"?: string; "returnTo"?: string; };
+export type LarkLoginResult = { "accessToken"?: string; "tokenType"?: string; "expiresIn"?: number; "subject"?: string; "email"?: string; "tenantId"?: string; "roles"?: Array<string>; "returnTo"?: string; "name"?: string; "employeeId"?: string; };
+export type LarkSyncView = { "entityId": string; "domain": string; "state": string; "recordId"?: string; "lastSyncedAt"?: string; "lastError"?: string; "unchanged"?: boolean; };
+export type Line = { "lineId"?: string; "componentType"?: string; "sourceId"?: string; "description"?: string; "amount"?: number; "taxAmount"?: number; "creditedLineId"?: string; "creditedQuantity"?: number; };
 export type LineTax = { "componentType": string; "sourceId": string; "taxAmount": number; };
-export type LoadEventView = { "actorId"?: string; "documentId"?: string; "eventType"?: string; "id"?: string; "latitude"?: number; "loadId"?: string; "longitude"?: number; "newStatus"?: string; "note"?: string; "occurredAt"?: string; "previousStatus"?: string; "source"?: string; "tripId"?: string; "tripStopId"?: string; };
-export type LoadFinancialSummary = { "accessorials"?: Array<AccessorialChargeView>; "actualCost"?: number; "actualInvoicedRevenue"?: number; "allocatedProfit"?: number; "allocatedProfitMetric"?: MetricDto; "breakEvenLoadedRate"?: number; "contributionMargin"?: number; "contributionMarginMetric"?: MetricDto; "costClassification"?: CostClassificationSummary; "costPerTotalMile"?: number; "costVariance"?: number; "costVarianceMetric"?: MetricDto; "costs"?: Array<ShipmentCostView>; "currency"?: string; "emptyMiles"?: number; "estimatedCost"?: number; "loadId"?: string; "loadNumber"?: string; "loadedMiles"?: number; "marginPercent"?: number; "marginPercentMetric"?: MetricDto; "mileageMetrics"?: ProfitabilityMileageMetrics; "quotedRevenue"?: number; "revenuePerTotalMile"?: number; "totalMiles"?: number; };
-export type LoadProfitabilityReport = { "actualCost"?: number; "actualRevenue"?: number; "allocatedProfit"?: number; "allocatedProfitMetric"?: MetricDto; "breakEvenLoadedRate"?: MetricDto; "contributionMargin"?: number; "contributionMarginMetric"?: MetricDto; "costClassification"?: CostClassificationSummary; "costPerTotalMile"?: MetricDto; "costVariance"?: MetricDto; "currency"?: string; "estimatedCost"?: number; "loadId"?: string; "marginPercent"?: MetricDto; "revenuePerTotalMile"?: MetricDto; };
-export type LoadRevenueSummary = { "currency"?: string; "distanceBasis"?: string; "loadId"?: string; "openBalance"?: number; "paidAmount"?: number; "revenuePerMile"?: number; "subtotalRevenue"?: number; "taxAmount"?: number; "totalInvoiceAmount"?: number; };
-export type LoadTimelineResponse = { "currentStatus"?: string; "events"?: Array<LoadEventView>; "loadId"?: string; "loadNumber"?: string; };
-export type LoadView = { "assignedDispatcherId"?: string; "assignedDispatcherName"?: string; "assignedTruckId"?: string; "assignedTruckNumber"?: string; "cancelledAt"?: string; "customerId"?: string; "customerName"?: string; "deliveredAt"?: string; "deliveryCostAmount"?: number; "deliveryCostCurrency"?: string; "destinationAddressCity"?: string; "destinationAddressCountry"?: string; "destinationAddressLine1"?: string; "destinationAddressLine2"?: string; "destinationAddressState"?: string; "destinationAddressZipCode"?: string; "destinationLocationLatitude"?: number; "destinationLocationLongitude"?: number; "dispatchedAt"?: string; "distance"?: number; "hazmatClass"?: string; "id"?: string; "isHazmat"?: boolean; "isInProximity"?: boolean; "name"?: string; "notes"?: string; "number"?: number; "originAddressCity"?: string; "originAddressCountry"?: string; "originAddressLine1"?: string; "originAddressLine2"?: string; "originAddressState"?: string; "originAddressZipCode"?: string; "originLocationLatitude"?: number; "originLocationLongitude"?: number; "pickedUpAt"?: string; "pickupBusinessDateChangeId"?: string; "requestedDeliveryDate"?: string; "requestedPickupBusinessDate"?: string; "requestedPickupDate"?: string; "source"?: string; "status"?: string; "type"?: string; "unNumber"?: string; "version"?: number; };
+export type LoadCapabilities = { "canApprove"?: boolean; "canReject"?: boolean; "canRerun"?: boolean; "canViewRuns"?: boolean; };
+export type LoadEtaView = { "loadId"?: string; "tripId"?: string; "available"?: boolean; "unavailableReason"?: string; "computedAt"?: string; "pickupEta"?: string; "pickupEtaSource"?: string; "deliveryEta"?: string; "deliveryEtaSource"?: string; "deliveryLateMinutes"?: number; "limitations"?: Array<string>; };
+export type LoadEventView = { "id"?: string; "loadId"?: string; "tripId"?: string; "tripStopId"?: string; "eventType"?: string; "previousStatus"?: string; "newStatus"?: string; "occurredAt"?: string; "latitude"?: number; "longitude"?: number; "source"?: string; "actorId"?: string; "documentId"?: string; "note"?: string; };
+export type LoadExceptionView = { "id"?: string; "loadId"?: string; "type"?: string; "reason"?: string; "occurredAt"?: string; "resolved"?: boolean; "resolvedAt"?: string; "resolution"?: string; "reportedById"?: string; "reportedByName"?: string; "createdAt"?: string; };
+export type LoadFinancialSummary = { "loadId"?: string; "loadNumber"?: string; "currency"?: string; "quotedRevenue"?: number; "actualInvoicedRevenue"?: number; "actualCost"?: number; "estimatedCost"?: number; "costVariance"?: number; "contributionMargin"?: number; "allocatedProfit"?: number; "marginPercent"?: number; "totalMiles"?: number; "loadedMiles"?: number; "emptyMiles"?: number; "revenuePerTotalMile"?: number; "costPerTotalMile"?: number; "breakEvenLoadedRate"?: number; "costs"?: Array<ShipmentCostView>; "accessorials"?: Array<AccessorialChargeView>; "mileageMetrics"?: ProfitabilityMileageMetrics; "contributionMarginMetric"?: MetricDto; "allocatedProfitMetric"?: MetricDto; "marginPercentMetric"?: MetricDto; "costVarianceMetric"?: MetricDto; "costClassification"?: CostClassificationSummary; };
+export type LoadItemRequest = { "description": string; "sku"?: string; "quantity": number; "unit": string; "weightLbs"?: number; "volumeCuft"?: number; };
+export type LoadItemView = { "id"?: string; "lineNo"?: number; "description"?: string; "sku"?: string; "quantity"?: number; "unit"?: string; "weightLbs"?: number; "volumeCuft"?: number; };
+export type LoadItemsView = { "loadId"?: string; "items"?: Array<LoadItemView>; "totalWeightLbs"?: number; "totalVolumeCuft"?: number; "loadWeightLbs"?: number; "loadVolumeCuft"?: number; };
+export type LoadOperationalRiskView = { "load"?: LoadView; "unassignedTruck"?: boolean; "riskReasons"?: Array<RiskReason>; };
+export type LoadPricingProvenance = { "source": string; "quoteInputHash"?: string; "quoteResultHash"?: string; "reason"?: string; "pricingDate"?: string; };
+export type LoadProfitabilityReport = { "loadId"?: string; "currency"?: string; "actualRevenue"?: number; "actualCost"?: number; "contributionMargin"?: number; "allocatedProfit"?: number; "marginPercent"?: MetricDto; "revenuePerTotalMile"?: MetricDto; "costPerTotalMile"?: MetricDto; "breakEvenLoadedRate"?: MetricDto; "estimatedCost"?: number; "costVariance"?: MetricDto; "contributionMarginMetric"?: MetricDto; "allocatedProfitMetric"?: MetricDto; "costClassification"?: CostClassificationSummary; };
+export type LoadRevenueSummary = { "loadId"?: string; "subtotalRevenue"?: number; "taxAmount"?: number; "totalInvoiceAmount"?: number; "paidAmount"?: number; "openBalance"?: number; "currency"?: string; "distanceBasis"?: string; "revenuePerMile"?: number; };
+export type LoadStatusView = { "loadId"?: string; "gapStatus"?: string; "blockingGapsCount"?: number; "warningGapsCount"?: number; "dispatchStatus"?: string; "latestSessionId"?: string; "latestDecisionId"?: string; "suggestedTruckId"?: string; "suggestedTruckNumber"?: string; "capabilities"?: LoadCapabilities; "latestRunId"?: string; "latestRunStatus"?: string; "latestRunResultCode"?: string; "latestRunSummary"?: string; "latestRunAt"?: string; };
+export type LoadTimelineResponse = { "loadId"?: string; "loadNumber"?: string; "currentStatus"?: string; "events"?: Array<LoadEventView>; "pagination"?: PageInfo; };
+export type LoadView = { "id"?: string; "version"?: number; "number"?: number; "name"?: string; "type"?: string; "status"?: string; "distance"?: number; "weightLbs"?: number; "volumeCuft"?: number; "isInProximity"?: boolean; "dispatchedAt"?: string; "pickedUpAt"?: string; "deliveredAt"?: string; "cancelledAt"?: string; "customerId"?: string; "customerName"?: string; "assignedTruckId"?: string; "assignedTruckNumber"?: string; "assignedDispatcherId"?: string; "assignedDispatcherName"?: string; "source"?: string; "requestedPickupDate"?: string; "requestedDeliveryDate"?: string; "notes"?: string; "isHazmat"?: boolean; "hazmatClass"?: string; "unNumber"?: string; "deliveryCostAmount"?: number; "deliveryCostCurrency"?: string; "originAddressLine1"?: string; "originAddressLine2"?: string; "originAddressCity"?: string; "originAddressState"?: string; "originAddressZipCode"?: string; "originAddressCountry"?: string; "originLocationLatitude"?: number; "originLocationLongitude"?: number; "destinationAddressLine1"?: string; "destinationAddressLine2"?: string; "destinationAddressCity"?: string; "destinationAddressState"?: string; "destinationAddressZipCode"?: string; "destinationAddressCountry"?: string; "destinationLocationLatitude"?: number; "destinationLocationLongitude"?: number; "requestedPickupBusinessDate"?: string; "pickupBusinessDateChangeId"?: string; };
 export type Location = { "latitude"?: number; "longitude"?: number; };
-export type MaintenanceSummaryReport = { "currency"?: string; "currencyAvailability"?: "AVAILABLE" | "PARTIAL" | "UNAVAILABLE" | "NOT_APPLICABLE"; "currencyAvailabilityReason"?: string; "recordCount"?: number; "totalCost"?: number; "totalLaborCost"?: number; "totalPartsCost"?: number; };
-export type ManualPayrollBankReconciliationRequest = { "amount": number; "bankSource": string; "caseEventId": string; "counterpartyReference": string; "currency": string; "evidenceReference": string; "idempotencyKey": string; "occurredAt": string; "outcome": string; "reason": string; "transactionReference": string; };
-export type MessageView = { "content"?: string; "conversationId"?: string; "id"?: string; "isDeleted"?: boolean; "senderId"?: string; "senderName"?: string; "sentAt"?: string; };
-export type MetricDto = { "availability"?: "AVAILABLE" | "PARTIAL" | "UNAVAILABLE" | "NOT_APPLICABLE"; "basis"?: string; "code"?: string; "denominator"?: number; "numerator"?: number; "reason"?: string; "unit"?: string; "value"?: number; };
-export type Mileage = { "actualMiles"?: number; "capturedAt"?: string; "capturedBy"?: string; "completedAt"?: string; "emptyMiles"?: number; "id"?: string; "loadedMiles"?: number; "normalizedInputHash"?: string; "policyId"?: string; "reason"?: string; "reasonCode"?: string; "source"?: Source; "sourceEventId"?: string; "supersedesId"?: string; "tripId"?: string; "truckId"?: string; };
-export type MonthlyFinancialSummary = { "approvedExpenses"?: number; "currency"?: string; "knownOperatingCost"?: number; "knownOperatingCostAvailability"?: "AVAILABLE" | "PARTIAL" | "UNAVAILABLE" | "NOT_APPLICABLE"; "knownOperatingCostAvailabilityReason"?: string; "maintenanceCost"?: number; "maintenanceCurrency"?: string; "maintenanceCurrencyAvailability"?: "AVAILABLE" | "PARTIAL" | "UNAVAILABLE" | "NOT_APPLICABLE"; "maintenanceCurrencyReason"?: string; "month"?: number; "totalRevenue"?: number; "year"?: number; };
-export type NoPaymentRequiredRequest = { "reason": string; "reasonCode": string; };
-export type NotificationView = { "createdDate"?: string; "id"?: string; "isRead"?: boolean; "message"?: string; "title"?: string; };
-export type NumericPolicy = { "contributionScale"?: number; "intermediatePrecision"?: number; "roundingMode"?: "UP" | "DOWN" | "CEILING" | "FLOOR" | "HALF_UP" | "HALF_DOWN" | "HALF_EVEN" | "UNNECESSARY"; "scoreScale"?: number; "utilityScale"?: number; "weightScale"?: number; };
-export type OptimizationScoringPolicy = { "curves"?: { [key: string]: Array<Knot>; }; "numeric"?: NumericPolicy; "numericPolicy"?: PolicyReference; "utilityPolicy"?: PolicyReference; "weightPolicy"?: PolicyReference; "weights"?: { [key: string]: number; }; };
-export type OtdReport = { "averageDelayMinutes"?: number; "onTimeLoads"?: number; "otdPercentage"?: number; "totalEligibleLoads"?: number; };
-export type Outcome = { "candidates"?: Array<Candidate>; "run"?: Run; };
-export type PagePayrollReconciliationCaseView = { "content"?: Array<PayrollReconciliationCaseView>; "empty"?: boolean; "first"?: boolean; "last"?: boolean; "number"?: number; "numberOfElements"?: number; "pageable"?: PageableObject; "size"?: number; "sort"?: SortObject; "totalElements"?: number; "totalPages"?: number; };
-export type PageableObject = { "offset"?: number; "pageNumber"?: number; "pageSize"?: number; "paged"?: boolean; "sort"?: SortObject; "unpaged"?: boolean; };
-export type PagedResponseConversationView = { "currentPage"?: number; "items"?: Array<ConversationView>; "pageSize"?: number; "totalItems"?: number; "totalPages"?: number; };
-export type PagedResponseCustomerView = { "currentPage"?: number; "items"?: Array<CustomerView>; "pageSize"?: number; "totalItems"?: number; "totalPages"?: number; };
-export type PagedResponseDocumentView = { "currentPage"?: number; "items"?: Array<DocumentView>; "pageSize"?: number; "totalItems"?: number; "totalPages"?: number; };
-export type PagedResponseEmployeeView = { "currentPage"?: number; "items"?: Array<EmployeeView>; "pageSize"?: number; "totalItems"?: number; "totalPages"?: number; };
-export type PagedResponseInspectionView = { "currentPage"?: number; "items"?: Array<InspectionView>; "pageSize"?: number; "totalItems"?: number; "totalPages"?: number; };
-export type PagedResponseInvoiceView = { "currentPage"?: number; "items"?: Array<InvoiceView>; "pageSize"?: number; "totalItems"?: number; "totalPages"?: number; };
-export type PagedResponseLoadView = { "currentPage"?: number; "items"?: Array<LoadView>; "pageSize"?: number; "totalItems"?: number; "totalPages"?: number; };
-export type PagedResponseMessageView = { "currentPage"?: number; "items"?: Array<MessageView>; "pageSize"?: number; "totalItems"?: number; "totalPages"?: number; };
-export type PagedResponseNotificationView = { "currentPage"?: number; "items"?: Array<NotificationView>; "pageSize"?: number; "totalItems"?: number; "totalPages"?: number; };
-export type PagedResponsePaymentView = { "currentPage"?: number; "items"?: Array<PaymentView>; "pageSize"?: number; "totalItems"?: number; "totalPages"?: number; };
-export type PagedResponseRoleView = { "currentPage"?: number; "items"?: Array<RoleView>; "pageSize"?: number; "totalItems"?: number; "totalPages"?: number; };
-export type PagedResponseTripView = { "currentPage"?: number; "items"?: Array<TripView>; "pageSize"?: number; "totalItems"?: number; "totalPages"?: number; };
-export type PagedResponseTruckView = { "currentPage"?: number; "items"?: Array<TruckView>; "pageSize"?: number; "totalItems"?: number; "totalPages"?: number; };
-export type PayPeriod = { "endDate"?: string; "id"?: string; "paymentDate"?: string; "periodCode"?: string; "startDate"?: string; "status"?: string; };
-export type Payload = { "capacity"?: Capacity; "forecast"?: Forecast; "qualification"?: Qualification; };
-export type PaymentView = { "amountAmount"?: number; "amountCurrency"?: string; "billingAddressCity"?: string; "billingAddressCountry"?: string; "billingAddressLine1"?: string; "billingAddressLine2"?: string; "billingAddressState"?: string; "billingAddressZipCode"?: string; "description"?: string; "id"?: string; "invoiceId"?: string; "invoiceNumber"?: number; "recordedAt"?: string; "referenceNumber"?: string; "status"?: string; };
-export type PayrollJurisdiction = { "countryCode"?: string; "localityCode"?: string; "subdivisionCode"?: string; };
-export type PayrollPaymentEventView = { "eventId"?: string; "payment"?: PayrollPaymentView; "reason"?: string; "sourceKey"?: string; "status"?: string; };
-export type PayrollPaymentView = { "amount"?: number; "attemptNumber"?: number; "currency"?: string; "failureCode"?: string; "failureMessage"?: string; "id"?: string; "idempotencyKey"?: string; "paymentMethod"?: string; "payrollItemId"?: string; "providerKey"?: string; "providerReference"?: string; "reconciledAt"?: string; "scheduledAt"?: string; "status"?: string; "submittedAt"?: string; "succeededAt"?: string; };
-export type PayrollPolicy = { "active"?: boolean; "authoritativeSource"?: string; "calculatorKey"?: string; "configurationJson"?: string; "currency"?: string; "effectiveFrom"?: string; "effectiveTo"?: string; "id"?: string; "jurisdiction"?: PayrollJurisdiction; "policyCode"?: string; "version"?: number; "workerClassification"?: "EMPLOYEE" | "CONTRACTOR"; };
-export type PayrollReconciliationCaseView = { "amount"?: number; "caseEventId"?: string; "currency"?: string; "occurredAt"?: string; "outcome"?: string; "paymentId"?: string; "paymentStatus"?: string; "providerKey"?: string; "providerReference"?: string; "reason"?: string; "sourceKey"?: string; };
-export type PayrollRunView = { "approvedAt"?: string; "calculatedAt"?: string; "completedAt"?: string; "completedBy"?: string; "completionSource"?: string; "currency"?: string; "effectiveDate"?: string; "id"?: string; "items"?: Array<Item>; "lockedAt"?: string; "payPeriodId"?: string; "runNumber"?: string; "status"?: string; "validationReason"?: string; };
-export type PayslipView = { "driverId"?: string; "id"?: string; "issuedAt"?: string; "issuedBy"?: string; "payrollItemId"?: string; "pdfSha256"?: string; "pdfUri"?: string; "rendererVersion"?: string; "snapshotJson"?: string; };
-export type Period = { "businessZoneId"?: string; "from"?: string; "to"?: string; };
-export type PickupBusinessDateProvenance = { "reason": string; "reasonCode": string; "source": string; };
-export type Policy = { "active"?: boolean; "authoritativeSource": string; "calculatorKey": string; "configurationJson": string; "currency": string; "effectiveFrom": string; "effectiveTo"?: string; "jurisdiction": PayrollJurisdiction; "policyCode": string; "workerClassification": "EMPLOYEE" | "CONTRACTOR"; };
+export type MaintenanceSummaryReport = { "totalLaborCost"?: number; "totalPartsCost"?: number; "totalCost"?: number; "currency"?: string; "recordCount"?: number; "currencyAvailability"?: "AVAILABLE" | "PARTIAL" | "UNAVAILABLE" | "NOT_APPLICABLE"; "currencyAvailabilityReason"?: string; };
+export type ManualPayrollBankReconciliationRequest = { "idempotencyKey": string; "caseEventId": string; "bankSource": string; "transactionReference": string; "amount": number; "currency": string; "outcome": string; "counterpartyReference": string; "evidenceReference": string; "reason": string; "occurredAt": string; };
+export type ManualShiftRequest = { "checkInAt": string; "checkOutAt": string; "breakMinutes"?: number; "truckId"?: string; "tripId"?: string; "checkInLocation"?: string; "checkOutLocation"?: string; "note"?: string; "timezone"?: string; "reason": string; };
+export type MetricDto = { "code"?: string; "value"?: number; "unit"?: string; "numerator"?: number; "denominator"?: number; "availability"?: "AVAILABLE" | "PARTIAL" | "UNAVAILABLE" | "NOT_APPLICABLE"; "basis"?: string; "reason"?: string; };
+export type Mileage = { "id"?: string; "policyId"?: string; "truckId"?: string; "tripId"?: string; "completedAt"?: string; "loadedMiles"?: number; "emptyMiles"?: number; "actualMiles"?: number; "source"?: Source; "sourceEventId"?: string; "supersedesId"?: string; "reasonCode"?: string; "reason"?: string; "capturedBy"?: string; "capturedAt"?: string; "normalizedInputHash"?: string; };
+export type MonthlyFinancialSummary = { "year"?: number; "month"?: number; "totalRevenue"?: number; "approvedExpenses"?: number; "maintenanceCost"?: number; "knownOperatingCost"?: number; "currency"?: string; "knownOperatingCostAvailability"?: "AVAILABLE" | "PARTIAL" | "UNAVAILABLE" | "NOT_APPLICABLE"; "knownOperatingCostAvailabilityReason"?: string; "maintenanceCurrency"?: string; "maintenanceCurrencyAvailability"?: "AVAILABLE" | "PARTIAL" | "UNAVAILABLE" | "NOT_APPLICABLE"; "maintenanceCurrencyReason"?: string; "mileage"?: MonthlyMileageSummary; };
+export type MonthlyMileageSummary = { "loadedMiles"?: number; "deadheadMiles"?: number; "totalMiles"?: number; "completedTripCount"?: number; "excludedTripCount"?: number; "availability"?: "AVAILABLE" | "PARTIAL" | "UNAVAILABLE" | "NOT_APPLICABLE"; "reason"?: string; "basis"?: string; };
+export type NoPaymentRequiredRequest = { "reasonCode": string; "reason": string; };
+export type NotificationView = { "id"?: string; "title"?: string; "message"?: string; "isRead"?: boolean; "createdDate"?: string; "severity"?: string; "eventType"?: string; };
+export type NumericPolicy = { "intermediatePrecision"?: number; "roundingMode"?: "UP" | "DOWN" | "CEILING" | "FLOOR" | "HALF_UP" | "HALF_DOWN" | "HALF_EVEN" | "UNNECESSARY"; "utilityScale"?: number; "weightScale"?: number; "contributionScale"?: number; "scoreScale"?: number; };
+export type OptimizationScoringPolicy = { "utilityPolicy"?: PolicyReference; "weightPolicy"?: PolicyReference; "numericPolicy"?: PolicyReference; "curves"?: { [key: string]: Array<Knot>; }; "weights"?: { [key: string]: number; }; "numeric"?: NumericPolicy; };
+export type OtdReport = { "totalEligibleLoads"?: number; "onTimeLoads"?: number; "otdPercentage"?: number; "averageDelayMinutes"?: number; };
+export type Outcome = { "run"?: Run; "candidates"?: Array<Candidate>; };
+export type OverviewRequest = { "loadIds": Array<string>; };
+export type PageInfo = { "page"?: number; "size"?: number; "total"?: number; "totalPages"?: number; "hasNext"?: boolean; "hasPrevious"?: boolean; };
+export type PagePayrollReconciliationCaseView = { "totalPages"?: number; "totalElements"?: number; "size"?: number; "content"?: Array<PayrollReconciliationCaseView>; "number"?: number; "sort"?: SortObject; "pageable"?: PageableObject; "numberOfElements"?: number; "first"?: boolean; "last"?: boolean; "empty"?: boolean; };
+export type PageableObject = { "offset"?: number; "paged"?: boolean; "pageNumber"?: number; "pageSize"?: number; "sort"?: SortObject; "unpaged"?: boolean; };
+export type PagedResponseAiDispatchSession = { "items"?: Array<AiDispatchSession>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseAttendanceAdjustmentView = { "items"?: Array<AttendanceAdjustmentView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseContainerView = { "items"?: Array<ContainerView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseCustomerView = { "items"?: Array<CustomerView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseDocumentView = { "items"?: Array<DocumentView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseDriverAccidentView = { "items"?: Array<DriverAccidentView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseDriverAttendanceOverviewRowView = { "items"?: Array<DriverAttendanceOverviewRowView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseDriverBankAccountView = { "items"?: Array<DriverBankAccountView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseDriverCertificationView = { "items"?: Array<DriverCertificationView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseDriverDependentView = { "items"?: Array<DriverDependentView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseDriverEmergencyContactView = { "items"?: Array<DriverEmergencyContactView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseDriverExpiringItemView = { "items"?: Array<DriverExpiringItemView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseDriverHealthCheckView = { "items"?: Array<DriverHealthCheckView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseDriverInsuranceView = { "items"?: Array<DriverInsuranceView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseDriverLicenseView = { "items"?: Array<DriverLicenseView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseDriverViolationView = { "items"?: Array<DriverViolationView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseEmployeeView = { "items"?: Array<EmployeeView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseEmploymentContractView = { "items"?: Array<EmploymentContractView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseInspectionView = { "items"?: Array<InspectionView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseInvoiceView = { "items"?: Array<InvoiceView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseLoadOperationalRiskView = { "items"?: Array<LoadOperationalRiskView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseLoadView = { "items"?: Array<LoadView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseNotificationView = { "items"?: Array<NotificationView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponsePaymentView = { "items"?: Array<PaymentView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseRoleView = { "items"?: Array<RoleView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseRunAuditView = { "items"?: Array<RunAuditView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseTerminalView = { "items"?: Array<TerminalView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseTripView = { "items"?: Array<TripView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PagedResponseTruckView = { "items"?: Array<TruckView>; "totalItems"?: number; "totalPages"?: number; "currentPage"?: number; "pageSize"?: number; "hasNext"?: boolean; };
+export type PayPeriod = { "id"?: string; "periodCode"?: string; "startDate"?: string; "endDate"?: string; "paymentDate"?: string; "status"?: string; };
+export type Payload = { "capacity"?: Capacity; "qualification"?: Qualification; "forecast"?: Forecast; };
+export type PaymentView = { "id"?: string; "status"?: string; "invoiceId"?: string; "invoiceNumber"?: number; "amountAmount"?: number; "amountCurrency"?: string; "description"?: string; "referenceNumber"?: string; "recordedAt"?: string; "billingAddressLine1"?: string; "billingAddressLine2"?: string; "billingAddressCity"?: string; "billingAddressState"?: string; "billingAddressZipCode"?: string; "billingAddressCountry"?: string; };
+export type PayrollJurisdiction = { "countryCode"?: string; "subdivisionCode"?: string; "localityCode"?: string; };
+export type PayrollPaymentEventView = { "eventId"?: string; "sourceKey"?: string; "status"?: string; "reason"?: string; "payment"?: PayrollPaymentView; };
+export type PayrollPaymentView = { "id"?: string; "payrollItemId"?: string; "attemptNumber"?: number; "idempotencyKey"?: string; "paymentMethod"?: string; "status"?: string; "amount"?: number; "currency"?: string; "providerKey"?: string; "providerReference"?: string; "failureCode"?: string; "failureMessage"?: string; "scheduledAt"?: string; "submittedAt"?: string; "succeededAt"?: string; "reconciledAt"?: string; };
+export type PayrollPolicy = { "id"?: string; "policyCode"?: string; "jurisdiction"?: PayrollJurisdiction; "workerClassification"?: "EMPLOYEE" | "CONTRACTOR"; "effectiveFrom"?: string; "effectiveTo"?: string; "version"?: number; "active"?: boolean; "currency"?: string; "calculatorKey"?: string; "authoritativeSource"?: string; "configurationJson"?: string; };
+export type PayrollReconciliationCaseView = { "caseEventId"?: string; "paymentId"?: string; "paymentStatus"?: string; "sourceKey"?: string; "providerKey"?: string; "outcome"?: string; "amount"?: number; "currency"?: string; "providerReference"?: string; "occurredAt"?: string; "reason"?: string; };
+export type PayrollRunView = { "id"?: string; "runNumber"?: string; "payPeriodId"?: string; "currency"?: string; "status"?: string; "validationReason"?: string; "effectiveDate"?: string; "calculatedAt"?: string; "approvedAt"?: string; "lockedAt"?: string; "completedAt"?: string; "completedBy"?: string; "completionSource"?: string; "items"?: Array<Item>; };
+export type PayslipView = { "id"?: string; "payrollItemId"?: string; "driverId"?: string; "issuedAt"?: string; "issuedBy"?: string; "snapshotJson"?: string; "pdfUri"?: string; "rendererVersion"?: string; "pdfSha256"?: string; };
+export type Period = { "from"?: string; "to"?: string; "businessZoneId"?: string; };
+export type PickupBusinessDateProvenance = { "reasonCode": string; "reason": string; "source": string; };
+export type Policy = { "policyCode": string; "jurisdiction": PayrollJurisdiction; "workerClassification": "EMPLOYEE" | "CONTRACTOR"; "effectiveFrom": string; "effectiveTo"?: string; "active"?: boolean; "currency": string; "calculatorKey": string; "authoritativeSource": string; "configurationJson": string; };
 export type PolicyReference = { "code"?: string; "version"?: number; };
 export type PolicySnapshot = { "eligibilitySourcePolicy"?: Policy; "scoringPolicy"?: OptimizationScoringPolicy; };
-export type Profile = { "active"?: boolean; "effectiveFrom": string; "effectiveTo"?: string; "jurisdiction"?: PayrollJurisdiction; "workerClassification": "EMPLOYEE" | "CONTRACTOR"; };
-export type ProfileView = { "active"?: boolean; "effectiveFrom"?: string; "effectiveTo"?: string; "employeeId"?: string; "id"?: string; "jurisdiction"?: PayrollJurisdiction; "version"?: number; "workerClassification"?: "EMPLOYEE" | "CONTRACTOR"; };
-export type ProfitabilityMileageMetrics = { "breakEvenLoadedRate"?: MetricDto; "costPerTotalMile"?: MetricDto; "emptyMiles"?: MetricDto; "loadedMiles"?: MetricDto; "revenuePerTotalMile"?: MetricDto; "totalMiles"?: MetricDto; };
-export type Provenance = { "context"?: CandidateContext; "evidenceReference"?: string; "evidenceVersion"?: string; "expiresAt"?: string; "maxAgeSeconds"?: number; "observedAt"?: string; "source"?: Source; "unit"?: string; };
-export type Publish = { "activityStates": { [key: string]: "PRODUCTIVE" | "NON_PRODUCTIVE" | "EXCLUDED" | "UNAVAILABLE"; }; "approvalReference": string; "capacityStates": { [key: string]: boolean; }; "code": string; "membershipStates": { [key: string]: boolean; }; "sources": Array<Source>; "version"?: number; };
-export type PublishRequest = { "approvalReference": string; "code": string; "eligibilitySourcePolicy": Policy; "scoringPolicy": OptimizationScoringPolicy; "version"?: number; };
-export type PublishedPolicy = { "approvalReference"?: string; "code"?: string; "eligibilitySourcePolicy"?: Policy; "id"?: string; "publishedAt"?: string; "publishedBy"?: string; "scoringPolicy"?: OptimizationScoringPolicy; "version"?: number; };
-export type Qualification = { "effectiveFrom"?: string; "effectiveUntil"?: string; "equipmentMatches"?: boolean; "hazmatDriver"?: boolean; "hazmatRequired"?: boolean; "hazmatTruck"?: boolean; "maintenanceClear"?: boolean; "operational"?: boolean; "qualifiedDriver"?: boolean; "validLicense"?: boolean; };
-export type QualificationRequest = { "effectiveFrom": string; "effectiveUntil": string; "equipmentMatches": boolean; "hazmatDriver": boolean; "hazmatRequired": boolean; "hazmatTruck": boolean; "maintenanceClear": boolean; "operational": boolean; "qualifiedDriver": boolean; "validLicense": boolean; };
-export type RateMatchContext = { "contractId"?: string; "contractVersion"?: number; "currency"?: string; "customerId"?: string; "equipment"?: string; "lane"?: string; "pricingDate"?: string; "service"?: string; "tier"?: string; };
-export type RateRule = { "baseRate"?: number; "contractId"?: string; "contractVersion"?: number; "createdAt"?: string; "createdBy"?: string; "currency"?: string; "customerId"?: string; "effectiveFrom"?: string; "effectiveTo"?: string; "equipment"?: string; "fsc"?: IndexBasedFscPolicy; "lane"?: string; "linehaulMileageBasis"?: "CONTRACT_MILES" | "PLANNED_LOAD_MILES" | "ACTUAL_LOADED_MILES" | "ACTUAL_ALL_MILES"; "maximumCharge"?: number; "method"?: "FLAT" | "PER_MILE"; "minimumCharge"?: number; "priority"?: number; "roundingPolicyCode"?: string; "roundingPolicyVersion"?: number; "ruleId"?: string; "service"?: string; "tier"?: string; "version"?: number; };
-export type RateRuleRequest = { "baseRate": number; "contractId"?: string; "contractVersion"?: number; "currency": string; "customerId"?: string; "effectiveFrom": string; "effectiveTo"?: string; "equipment"?: string; "fsc"?: IndexBasedFscPolicy; "lane"?: string; "linehaulMileageBasis"?: "CONTRACT_MILES" | "PLANNED_LOAD_MILES" | "ACTUAL_LOADED_MILES" | "ACTUAL_ALL_MILES"; "maximumCharge"?: number; "method": "FLAT" | "PER_MILE"; "minimumCharge"?: number; "priority": number; "service"?: string; "tier"?: string; };
-export type RatingAcceptRequest = { "expectedInputHash": string; "expectedResultHash": string; "idempotencyKey": string; "rating": RatingPreviewRequest; "reason"?: string; "reasonCode"?: string; "supersedesSnapshotId"?: string; };
-export type RatingAccessorialInput = { "approvedAt"?: string; "approvedBy"?: string; "chargeId"?: string; "currency"?: string; "customerAmount"?: number; "loadId"?: string; "quantity"?: number; "rate"?: number; "sourceVersion"?: number; "status"?: string; "type"?: string; "unit"?: string; };
-export type RatingContract = { "contractId"?: string; "createdAt"?: string; "createdBy"?: string; "currency"?: string; "customerId"?: string; "effectiveFrom"?: string; "effectiveTo"?: string; "version"?: number; };
-export type RatingContractRequest = { "currency": string; "customerId": string; "effectiveFrom": string; "effectiveTo"?: string; };
-export type RatingInputs = { "accessorials"?: Array<RatingAccessorialInput>; "contextSource"?: string; "fscMileage"?: ResolvedRatingMileage; "linehaulMileage"?: ResolvedRatingMileage; "loadId"?: string; "matchContext"?: RateMatchContext; "pricingDate"?: RatingPricingDate; "rule"?: RateRule; };
-export type RatingLine = { "amount"?: number; "componentType"?: string; "currency"?: string; "description"?: string; "sourceId"?: string; "unroundedAmount"?: number; };
-export type RatingPreview = { "boundedLinehaul"?: number; "calculatedAt"?: string; "correlationId"?: string; "currency"?: string; "currencyScale"?: number; "fuelSurcharge"?: FuelSurchargeResult; "inputHash"?: string; "inputs"?: RatingInputs; "lines"?: Array<RatingLine>; "rawLinehaul"?: number; "resultHash"?: string; "roundingPolicyCode"?: string; "roundingPolicyVersion"?: number; "subtotal"?: number; "taxAvailability"?: string; };
-export type RatingPreviewRequest = { "accessorialIds": Array<string>; "contextSource": string; "contractId"?: string; "contractVersion"?: number; "currency": string; "equipment"?: string; "fscMileageEvidenceId"?: string; "lane"?: string; "linehaulMileageEvidenceId"?: string; "service"?: string; "tier"?: string; };
+export type Profile = { "jurisdiction"?: PayrollJurisdiction; "workerClassification": "EMPLOYEE" | "CONTRACTOR"; "effectiveFrom": string; "effectiveTo"?: string; "active"?: boolean; };
+export type ProfileView = { "id"?: string; "employeeId"?: string; "jurisdiction"?: PayrollJurisdiction; "workerClassification"?: "EMPLOYEE" | "CONTRACTOR"; "effectiveFrom"?: string; "effectiveTo"?: string; "version"?: number; "active"?: boolean; };
+export type ProfitabilityMileageMetrics = { "totalMiles"?: MetricDto; "loadedMiles"?: MetricDto; "emptyMiles"?: MetricDto; "revenuePerTotalMile"?: MetricDto; "costPerTotalMile"?: MetricDto; "breakEvenLoadedRate"?: MetricDto; };
+export type Provenance = { "source"?: Source; "context"?: CandidateContext; "evidenceReference"?: string; "evidenceVersion"?: string; "unit"?: string; "observedAt"?: string; "expiresAt"?: string; "maxAgeSeconds"?: number; };
+export type Publish = { "code": string; "version"?: number; "membershipStates": { [key: string]: boolean; }; "capacityStates": { [key: string]: boolean; }; "activityStates": { [key: string]: "PRODUCTIVE" | "NON_PRODUCTIVE" | "EXCLUDED" | "UNAVAILABLE"; }; "sources": Array<Source>; "approvalReference": string; };
+export type PublishRequest = { "code": string; "version"?: number; "eligibilitySourcePolicy": Policy; "scoringPolicy": OptimizationScoringPolicy; "approvalReference": string; };
+export type PublishedPolicy = { "id"?: string; "code"?: string; "version"?: number; "eligibilitySourcePolicy"?: Policy; "scoringPolicy"?: OptimizationScoringPolicy; "approvalReference"?: string; "publishedBy"?: string; "publishedAt"?: string; };
+export type Qualification = { "qualifiedDriver"?: boolean; "validLicense"?: boolean; "hazmatDriver"?: boolean; "equipmentMatches"?: boolean; "hazmatTruck"?: boolean; "operational"?: boolean; "maintenanceClear"?: boolean; "hazmatRequired"?: boolean; "effectiveFrom"?: string; "effectiveUntil"?: string; };
+export type QualificationRequest = { "qualifiedDriver": boolean; "validLicense": boolean; "hazmatDriver": boolean; "equipmentMatches": boolean; "hazmatTruck": boolean; "operational": boolean; "maintenanceClear": boolean; "hazmatRequired": boolean; "effectiveFrom": string; "effectiveUntil": string; };
+export type RateMatchContext = { "customerId"?: string; "contractId"?: string; "contractVersion"?: number; "lane"?: string; "equipment"?: string; "service"?: string; "tier"?: string; "currency"?: string; "pricingDate"?: string; };
+export type RateRule = { "ruleId"?: string; "version"?: number; "priority"?: number; "customerId"?: string; "contractId"?: string; "contractVersion"?: number; "lane"?: string; "equipment"?: string; "service"?: string; "tier"?: string; "currency"?: string; "effectiveFrom"?: string; "effectiveTo"?: string; "method"?: "FLAT" | "PER_MILE"; "baseRate"?: number; "linehaulMileageBasis"?: "CONTRACT_MILES" | "PLANNED_LOAD_MILES" | "ACTUAL_LOADED_MILES" | "ACTUAL_ALL_MILES"; "minimumCharge"?: number; "maximumCharge"?: number; "fsc"?: IndexBasedFscPolicy; "roundingPolicyCode"?: string; "roundingPolicyVersion"?: number; "createdBy"?: string; "createdAt"?: string; };
+export type RateRuleRequest = { "priority": number; "customerId"?: string; "contractId"?: string; "contractVersion"?: number; "lane"?: string; "equipment"?: string; "service"?: string; "tier"?: string; "currency": string; "effectiveFrom": string; "effectiveTo"?: string; "method": "FLAT" | "PER_MILE"; "baseRate": number; "linehaulMileageBasis"?: "CONTRACT_MILES" | "PLANNED_LOAD_MILES" | "ACTUAL_LOADED_MILES" | "ACTUAL_ALL_MILES"; "minimumCharge"?: number; "maximumCharge"?: number; "fsc"?: IndexBasedFscPolicy; };
+export type RatingAcceptRequest = { "idempotencyKey": string; "rating": RatingPreviewRequest; "expectedInputHash": string; "expectedResultHash": string; "supersedesSnapshotId"?: string; "reasonCode"?: string; "reason"?: string; };
+export type RatingAccessorialInput = { "chargeId"?: string; "loadId"?: string; "type"?: string; "status"?: string; "quantity"?: number; "unit"?: string; "rate"?: number; "customerAmount"?: number; "currency"?: string; "approvedBy"?: string; "approvedAt"?: string; "sourceVersion"?: number; };
+export type RatingContract = { "contractId"?: string; "version"?: number; "customerId"?: string; "currency"?: string; "effectiveFrom"?: string; "effectiveTo"?: string; "createdBy"?: string; "createdAt"?: string; };
+export type RatingContractRequest = { "customerId": string; "currency": string; "effectiveFrom": string; "effectiveTo"?: string; };
+export type RatingInputs = { "loadId"?: string; "pricingDate"?: RatingPricingDate; "matchContext"?: RateMatchContext; "contextSource"?: string; "rule"?: RateRule; "linehaulMileage"?: ResolvedRatingMileage; "fscMileage"?: ResolvedRatingMileage; "accessorials"?: Array<RatingAccessorialInput>; };
+export type RatingLine = { "componentType"?: string; "sourceId"?: string; "description"?: string; "unroundedAmount"?: number; "amount"?: number; "currency"?: string; };
+export type RatingPreview = { "inputs"?: RatingInputs; "rawLinehaul"?: number; "boundedLinehaul"?: number; "fuelSurcharge"?: FuelSurchargeResult; "lines"?: Array<RatingLine>; "subtotal"?: number; "currency"?: string; "currencyScale"?: number; "taxAvailability"?: string; "roundingPolicyCode"?: string; "roundingPolicyVersion"?: number; "calculatedAt"?: string; "correlationId"?: string; "inputHash"?: string; "resultHash"?: string; };
+export type RatingPreviewRequest = { "contractId"?: string; "contractVersion"?: number; "lane"?: string; "equipment"?: string; "service"?: string; "tier"?: string; "currency": string; "contextSource": string; "linehaulMileageEvidenceId"?: string; "fscMileageEvidenceId"?: string; "accessorialIds": Array<string>; };
 export type RatingPricingDate = { "pricingDate"?: string; "pricingDateSource"?: string; "sourceChangeId"?: string; };
-export type Rebill = { "creditEvidenceIds": Array<string>; "generation": GenerateInvoiceRequest; "reason": string; "reasonCode": string; };
-export type Recalculate = { "expectedSnapshotId": string; "idempotencyKey": string; "reason": string; "reasonCode": string; };
+export type RatingQuote = { "quoteKind"?: string; "ruleId"?: string; "ruleVersion"?: number; "method"?: "FLAT" | "PER_MILE"; "baseRate"?: number; "minimumCharge"?: number; "maximumCharge"?: number; "pricingDate"?: string; "route"?: Route; "lines"?: Array<RatingLine>; "subtotal"?: number; "currency"?: string; "currencyScale"?: number; "taxAvailability"?: string; "roundingPolicyCode"?: string; "roundingPolicyVersion"?: number; "calculatedAt"?: string; "inputHash"?: string; "resultHash"?: string; };
+export type RatingQuoteRequest = { "customerId": string; "pickupDate": string; "currency": string; "contractId"?: string; "contractVersion"?: number; "lane"?: string; "equipment"?: string; "service"?: string; "tier"?: string; "originLatitude": number; "originLongitude": number; "destinationLatitude": number; "destinationLongitude": number; };
+export type Rebill = { "generation": GenerateInvoiceRequest; "creditEvidenceIds": Array<string>; "reasonCode": string; "reason": string; };
+export type Recalculate = { "idempotencyKey": string; "expectedSnapshotId": string; "reasonCode": string; "reason": string; };
+export type ReceivablesAgingReport = { "currency"?: string; "asOf"?: string; "revenueWindow"?: ReportPeriodDto; "outstandingTotal"?: MetricDto; "overdueTotal"?: MetricDto; "dsoDays"?: MetricDto; "buckets"?: Array<AgingBucket>; "invoiceCount"?: number; "invoicesWithoutDueDate"?: number; "invoicesWithStatusPaymentMismatch"?: number; "unresolvedPaymentStatusCount"?: number; "overpaidInvoiceCount"?: number; "completeness"?: ReportCompleteness; };
 export type Regenerate = { "expectedSnapshotId": string; "generation": GenerateInvoiceRequest; };
-export type Report = { "calculatedAt"?: string; "coverage"?: Array<Durations>; "deadheadPercent"?: MetricDto; "health"?: Array<MetricDto>; "loadedMilesPercent"?: MetricDto; "period"?: Period; "policyCode"?: string; "policyId"?: string; "policyVersion"?: number; "reportingPolicyCode"?: string; "reportingPolicyVersion"?: number; "truckIds"?: Array<string>; "utilization"?: MetricDto; };
-export type Request = { "endDate": string; "paymentDate"?: string; "periodCode": string; "startDate": string; };
-export type ResolvedRatingMileage = { "capturedAt"?: string; "capturedBy"?: string; "componentType"?: "LINEHAUL" | "FSC" | "RATE_TIER" | "MINIMUM_CHARGE"; "eligibleMiles"?: number; "evidenceId"?: string; "mileageBasis"?: string; "mileageSourceType"?: string; "originalUnit"?: string; "originalValue"?: number; "provenance"?: string; "sourceReference"?: string; "sourceVersion"?: number; };
-export type ResponseMeta = { "path"?: string; "requestId"?: string; "timestamp"?: string; };
-export type Result = { "costEvidence"?: Array<InputCost>; "currency"?: string; "expectedContributionMargin"?: number; "expectedRevenue"?: number; "expectedVariableCost"?: number; "forecastCostIds"?: Array<string>; "ratingSnapshotId"?: string; "requiredCategories"?: Array<"FUEL" | "DRIVER" | "TOLL" | "ACCESSORIAL" | "PERMIT">; };
-export type RoleView = { "claims"?: Array<ClaimView>; "displayName"?: string; "id"?: string; "name"?: string; "normalizedName"?: string; };
-export type Route = { "appointmentStart"?: string; "deadhead"?: Distance; "loadAttributedLoadedMiles"?: Distance; "pickupReachable"?: boolean; "predictedArrivalAtPickup"?: string; "simulatedRoutePlanReference"?: string; "simulatedRoutePlanVersion"?: string; };
-export type Run = { "calculatedAt"?: string; "correlationId"?: string; "createdAt"?: string; "createdBy"?: string; "durationMillis"?: number; "id"?: string; "idempotencyKey"?: string; "normalizedInputHash"?: string; "planningUntil"?: string; "policyId"?: string; "policySnapshot"?: PolicySnapshot; "requestSnapshot"?: RunRequest; };
-export type RunRequest = { "driverIds"?: Array<string>; "idempotencyKey"?: string; "policyId"?: string; "sourceSelections"?: Array<SourceSelection>; "targets"?: Array<Target>; "tenantScope"?: string; "truckIds"?: Array<string>; };
-export type SchedulePayrollPaymentRequest = { "destinationReference"?: string; "idempotencyKey": string; "paymentMethod": string; "providerKey"?: string; };
-export type Scope = { "driverId": string; "loadId": string; "tripId": string; "truckId": string; };
-export type Score = { "components"?: { [key: string]: ComponentResult; }; "finalScore"?: number; "policy"?: OptimizationScoringPolicy; };
-export type SendMessageRequest = { "content": string; "conversationId": string; "senderId"?: string; };
-export type SetPickupBusinessDateRequest = { "expectedChangeId"?: string; "provenance": PickupBusinessDateProvenance; "requestedPickupBusinessDate": string; };
-export type SettlementAdjustmentRequest = { "idempotencyKey": string; "lines": Array<Line>; "reason": string; };
-export type SettlementLineView = { "amount"?: number; "currency"?: string; "description"?: string; "id"?: string; "lineClass"?: string; "lineType"?: string; "loadId"?: string; "quantity"?: number; "rate"?: number; "sourceId"?: string; "tripId"?: string; "unit"?: string; };
+export type RejectAdjustmentRequest = { "reviewNote": string; };
+export type RejectExpenseRequest = { "reason": string; };
+export type RejectRequest = { "reason": string; };
+export type ReorderTripStopsRequest = { "stopIds": Array<string>; "expectedVersion": number; };
+export type ReplaceLoadItemsRequest = { "items": Array<LoadItemRequest>; };
+export type Report = { "policyId"?: string; "policyCode"?: string; "policyVersion"?: number; "reportingPolicyCode"?: string; "reportingPolicyVersion"?: number; "period"?: Period; "truckIds"?: Array<string>; "coverage"?: Array<Durations>; "utilization"?: MetricDto; "loadedMilesPercent"?: MetricDto; "deadheadPercent"?: MetricDto; "health"?: Array<MetricDto>; "calculatedAt"?: string; };
+export type ReportCompleteness = { "sourceRowCounts"?: { [key: string]: number; }; "unavailableMetrics"?: Array<string>; "limitations"?: Array<string>; };
+export type ReportPeriodDto = { "from"?: string; "to"?: string; };
+export type Request = { "periodCode": string; "startDate": string; "endDate": string; "paymentDate"?: string; };
+export type RerunRequest = { "target": string; };
+export type RerunResult = { "loadId"?: string; "target"?: string; "gapResult"?: unknown; "dispatchResult"?: RunResult; };
+export type ResolveLoadExceptionRequest = { "resolution": string; };
+export type ResolvedRatingMileage = { "componentType"?: "LINEHAUL" | "FSC" | "RATE_TIER" | "MINIMUM_CHARGE"; "mileageBasis"?: string; "mileageSourceType"?: string; "sourceReference"?: string; "sourceVersion"?: number; "originalValue"?: number; "originalUnit"?: string; "eligibleMiles"?: number; "evidenceId"?: string; "provenance"?: string; "capturedBy"?: string; "capturedAt"?: string; };
+export type ResponseMeta = { "timestamp"?: string; "path"?: string; "requestId"?: string; "pagination"?: PageInfo; };
+export type Result = { "ratingSnapshotId"?: string; "forecastCostIds"?: Array<string>; "requiredCategories"?: Array<"FUEL" | "DRIVER" | "TOLL" | "ACCESSORIAL" | "PERMIT">; "costEvidence"?: Array<InputCost>; "currency"?: string; "expectedRevenue"?: number; "expectedVariableCost"?: number; "expectedContributionMargin"?: number; };
+export type RiskReason = { "code"?: string; "message"?: string; "exceptionId"?: string; "exceptionType"?: string; "exceptionReason"?: string; "detectedAt"?: string; "dueAt"?: string; };
+export type RoleView = { "id"?: string; "name"?: string; "displayName"?: string; "normalizedName"?: string; "claims"?: Array<ClaimView>; };
+export type Route = { "provider"?: string; "distanceMeters"?: number; "durationSeconds"?: number; "eligibleMiles"?: number; };
+export type RoutePreviewRequest = { "objective"?: "MIN_DURATION" | "MIN_DISTANCE"; "departureAt"?: string; "serviceMinutesPerStop"?: number; "respectTimeWindows"?: boolean; };
+export type RoutePreviewView = { "previewFingerprint"?: string; "tripId"?: string; "tripVersion"?: number; "tripStatus"?: string; "status"?: string; "feasible"?: boolean; "optimal"?: boolean; "searchComplete"?: boolean; "solverStatus"?: string; "objective"?: string; "provider"?: string; "providerProfile"?: string; "startSource"?: string; "matrixPoints"?: number; "planningStart"?: string; "capacityLbs"?: number; "capacityEvaluated"?: boolean; "timeWindowsEvaluated"?: boolean; "limitations"?: Array<string>; "currentOrder"?: Array<StopPlan>; "proposedOrder"?: Array<StopPlan>; "totals"?: Totals; "violations"?: Array<ViolationView>; };
+export type Run = { "id"?: string; "policyId"?: string; "createdAt"?: string; "planningUntil"?: string; "createdBy"?: string; "idempotencyKey"?: string; "normalizedInputHash"?: string; "requestSnapshot"?: RunRequest; "policySnapshot"?: PolicySnapshot; "calculatedAt"?: string; "durationMillis"?: number; "correlationId"?: string; };
+export type RunAuditView = { "id"?: string; "runType"?: string; "status"?: string; "loadId"?: string; "modelName"?: string; "promptVersion"?: string; "inputTokens"?: number; "outputTokens"?: number; "totalTokens"?: number; "estimatedCostUsd"?: number; "latencyMs"?: number; "errorMessage"?: string; "resultSummary"?: string; "createdAt"?: string; };
+export type RunRequest = { "idempotencyKey"?: string; "policyId"?: string; "targets"?: Array<Target>; "driverIds"?: Array<string>; "truckIds"?: Array<string>; "sourceSelections"?: Array<SourceSelection>; "tenantScope"?: string; };
+export type RunResult = { "sessionId"?: string; "sessionNumber"?: number; "status"?: string; "runStatus"?: string; "resultCode"?: string; "mode"?: string; "rankingSource"?: string; "modelUsed"?: string; "tokensUsed"?: TokenUsage; "estimatedCostUsd"?: number; "summary"?: string; "suggestions"?: Array<Suggestion>; };
+export type SchedulePayrollPaymentRequest = { "idempotencyKey": string; "paymentMethod": string; "providerKey"?: string; "destinationReference"?: string; };
+export type Scope = { "loadId": string; "tripId": string; "driverId": string; "truckId": string; };
+export type Score = { "policy"?: OptimizationScoringPolicy; "components"?: { [key: string]: ComponentResult; }; "finalScore"?: number; };
+export type SessionDetail = { "id"?: string; "number"?: number; "mode"?: string; "status"?: string; "triggeredByUserId"?: string; "startedAt"?: string; "completedAt"?: string; "modelUsed"?: string; "decisionCount"?: number; "estimatedCostUsd"?: number; "summary"?: string; "errorMessage"?: string; "decisions"?: Array<Suggestion>; "decisionsPagination"?: PageInfo; };
+export type SetPickupBusinessDateRequest = { "requestedPickupBusinessDate": string; "provenance": PickupBusinessDateProvenance; "expectedChangeId"?: string; };
+export type SettlementAdjustmentRequest = { "idempotencyKey": string; "reason": string; "lines": Array<Line>; };
+export type SettlementLineView = { "id"?: string; "lineType"?: string; "lineClass"?: string; "loadId"?: string; "tripId"?: string; "description"?: string; "quantity"?: number; "unit"?: string; "rate"?: number; "amount"?: number; "currency"?: string; "sourceId"?: string; };
 export type SettlementReversalRequest = { "reason": string; };
-export type ShipmentCostView = { "allocationMethod"?: string; "amount"?: number; "approvedAt"?: string; "category"?: string; "costBasis"?: string; "currency"?: string; "driverId"?: string; "id"?: string; "incurredAt"?: string; "loadId"?: string; "note"?: string; "postedAt"?: string; "quantity"?: number; "sourceId"?: string; "sourceType"?: string; "status"?: string; "tripId"?: string; "truckId"?: string; "unit"?: string; "unitRate"?: number; "verifiedAt"?: string; "version"?: number; };
+export type ShipmentCostView = { "id"?: string; "loadId"?: string; "tripId"?: string; "truckId"?: string; "driverId"?: string; "category"?: string; "costBasis"?: string; "status"?: string; "sourceType"?: string; "sourceId"?: string; "allocationMethod"?: string; "quantity"?: number; "unit"?: string; "unitRate"?: number; "amount"?: number; "currency"?: string; "incurredAt"?: string; "verifiedAt"?: string; "verifiedBy"?: string; "approvedAt"?: string; "approvedBy"?: string; "postedAt"?: string; "voidedAt"?: string; "voidedBy"?: string; "voidReason"?: string; "note"?: string; "version"?: number; };
 export type SortObject = { "empty"?: boolean; "sorted"?: boolean; "unsorted"?: boolean; };
-export type Source = { "classification": "AUTHORITATIVE_DB" | "TRUSTED_ADAPTER"; "reference": string; "type": string; "version": string; };
-export type SourceSelection = { "capacityInputId": string; "forecastInputId": string; "qualificationInputId": string; "scope": Scope; };
-export type Supplement = { "amount": number; "description": string; "driverId": string; "lineClass": string; "sourceId": string; };
-export type Supplemental = { "chargeIds": Array<string>; "generation": GenerateInvoiceRequest; "reason": string; "reasonCode": string; };
-export type Target = { "loadId": string; "pickupStopId": string; "ratingSnapshotId": string; "tripId": string; };
-export type TaxAssessment = { "assessment"?: TaxAssessmentRequest; "capturedAt"?: string; "capturedBy"?: string; "inputHash"?: string; };
-export type TaxAssessmentRequest = { "assessedAt"?: string; "assessedBy"?: string; "assessmentId"?: string; "currency": string; "customerId": string; "jurisdiction": string; "loadId": string; "policyVersion"?: string; "sourceReference": string; "sourceType": string; "taxAmount": number; "taxableBasis": number; };
-export type TaxDecision = { "assessmentId"?: string; "reason": string; "reasonCode": string; "requirement": string; "sourceReference": string; };
+export type Source = { "type": string; "reference": string; "version": string; "classification": "AUTHORITATIVE_DB" | "TRUSTED_ADAPTER"; };
+export type SourceSelection = { "scope": Scope; "capacityInputId": string; "qualificationInputId": string; "forecastInputId": string; };
+export type StartBreakRequest = { "breakType": string; "latitude"?: number; "longitude"?: number; "note"?: string; };
+export type StopEta = { "stopId"?: string; "loadId"?: string; "type"?: string; "order"?: number; "status"?: string; "etaSource"?: string; "eta"?: string; "appointmentStart"?: string; "appointmentEnd"?: string; "lateMinutes"?: number; "travelSecondsFromPrevious"?: number; "distanceMetersFromPrevious"?: number; };
+export type StopPlan = { "stopId"?: string; "type"?: string; "loadId"?: string; "currentStatus"?: string; "currentOrder"?: number; "proposedSequence"?: number; "locked"?: boolean; "eta"?: string; "windowStart"?: string; "windowEnd"?: string; "travelSecondsFromPrevious"?: number; "distanceMetersFromPrevious"?: number; };
+export type Suggestion = { "decisionId"?: string; "loadId"?: string; "rank"?: number; "truckId"?: string; "truckNumber"?: string; "driverId"?: string; "driverName"?: string; "score"?: number; "confidence"?: string; "reasoning"?: string; "metrics"?: SuggestionMetric; "status"?: string; };
+export type SuggestionMetric = { "deadheadMiles"?: number; "expectedMarginRatio"?: number; "hosRemainingHours"?: number; "onTimeProbability"?: number; };
+export type Summary = { "loadId"?: string; "loadNumber"?: number; "hasBlockingGaps"?: boolean; "blockingCount"?: number; "warningCount"?: number; "gaps"?: Array<AiGapView>; "pagination"?: PageInfo; };
+export type Supplement = { "sourceId": string; "driverId": string; "lineClass": string; "description": string; "amount": number; };
+export type Supplemental = { "generation": GenerateInvoiceRequest; "chargeIds": Array<string>; "reasonCode": string; "reason": string; };
+export type Target = { "loadId": string; "tripId": string; "ratingSnapshotId": string; "pickupStopId": string; };
+export type TaxAssessment = { "assessment"?: TaxAssessmentRequest; "capturedBy"?: string; "capturedAt"?: string; "inputHash"?: string; };
+export type TaxAssessmentRequest = { "assessmentId"?: string; "loadId": string; "customerId": string; "sourceType": string; "sourceReference": string; "jurisdiction": string; "taxableBasis": number; "taxAmount": number; "currency": string; "policyVersion"?: string; "assessedAt"?: string; "assessedBy"?: string; };
+export type TaxDecision = { "requirement": string; "reasonCode": string; "reason": string; "sourceReference": string; "assessmentId"?: string; };
 export type TenantDefault = { "jurisdiction": PayrollJurisdiction; };
-export type TransitTimeReport = { "averageTransitMinutes"?: number; "eligibleLoadCount"?: number; };
-export type TripDriverAssignmentView = { "actualMiles"?: number; "assignedAt"?: string; "assignmentType"?: string; "driverId"?: string; "driverName"?: string; "effectiveFrom"?: string; "effectiveTo"?: string; "id"?: string; "isActive"?: boolean; "plannedMiles"?: number; "tripId"?: string; };
-export type TripStopView = { "addressCity"?: string; "addressState"?: string; "appointmentEnd"?: string; "appointmentStart"?: string; "arrivedAt"?: string; "departedAt"?: string; "dwellMinutes"?: number; "id"?: string; "latitude"?: number; "loadId"?: string; "longitude"?: number; "order"?: number; "serviceCompletedAt"?: string; "serviceStartedAt"?: string; "status"?: string; "tripId"?: string; "type"?: string; };
-export type TripView = { "cancelledAt"?: string; "completedAt"?: string; "dispatchedAt"?: string; "id"?: string; "name"?: string; "number"?: number; "status"?: string; "totalDistance"?: number; "truckId"?: string; "truckNumber"?: string; "version"?: number; };
-export type TruckProfitabilityReport = { "averageMarginMetric"?: MetricDto; "averageMarginPercent"?: number; "costClassification"?: CostClassificationSummary; "costPerMile"?: number; "costPerMileMetric"?: MetricDto; "currency"?: string; "loadCount"?: number; "totalCost"?: number; "totalMiles"?: number; "totalMilesMetric"?: MetricDto; "totalProfit"?: number; "totalProfitMetric"?: MetricDto; "totalRevenue"?: number; "truckAttributionMetric"?: MetricDto; "truckId"?: string; "truckNumber"?: string; };
-export type TruckView = { "adrEquipmentAllowedClasses"?: string; "adrEquipmentIsAdrCertified"?: boolean; "currentLocationLatitude"?: number; "currentLocationLongitude"?: number; "id"?: string; "isHazmatPlacarded"?: boolean; "licensePlate"?: string; "licensePlateState"?: string; "mainDriverId"?: string; "mainDriverName"?: string; "make"?: string; "model"?: string; "number"?: string; "secondaryDriverId"?: string; "secondaryDriverName"?: string; "status"?: string; "type"?: string; "vehicleCapacity"?: number; "version"?: number; "vin"?: string; "year"?: number; };
-export type UpdateLoadRequest = { "assignedDispatcherId"?: string; "assignedTruckId"?: string; "containerId"?: string; "customerId": string; "deliveryCostAmount": number; "deliveryCostCurrency": string; "destinationAddressCity": string; "destinationAddressCountry": string; "destinationAddressLine1": string; "destinationAddressLine2"?: string; "destinationAddressState": string; "destinationAddressZipCode": string; "destinationLocationLatitude": number; "destinationLocationLongitude": number; "destinationTerminalId"?: string; "distance": number; "expectedVersion": number; "externalBrokerReference"?: string; "externalSourceId"?: string; "externalSourceProvider"?: string; "hazmatClass"?: string; "isHazmat": boolean; "isInProximity": boolean; "name": string; "notes"?: string; "originAddressCity": string; "originAddressCountry": string; "originAddressLine1": string; "originAddressLine2"?: string; "originAddressState": string; "originAddressZipCode": string; "originLocationLatitude": number; "originLocationLongitude": number; "originTerminalId"?: string; "requestedDeliveryDate"?: string; "requestedPickupBusinessDate"?: string; "requestedPickupDate"?: string; "requestedPickupDateProvenance"?: PickupBusinessDateProvenance; "source": string; "status": string; "type": string; "unNumber"?: string; };
+export type TerminalView = { "id"?: string; "name"?: string; "code"?: string; "countryCode"?: string; "type"?: string; "notes"?: string; "addressCity"?: string; "addressCountry"?: string; "addressLine1"?: string; "addressLine2"?: string; "addressState"?: string; "addressZipCode"?: string; "latitude"?: number; "longitude"?: number; "workingHoursOpen"?: string; "workingHoursClose"?: string; "createdAt"?: string; "lastModifiedAt"?: string; };
+export type TokenUsage = { "input"?: number; "output"?: number; "total"?: number; "measured"?: boolean; };
+export type Totals = { "distanceMeters"?: number; "travelSeconds"?: number; "waitSeconds"?: number; "serviceSeconds"?: number; "estimatedCompletion"?: string; };
+export type TransitTimeReport = { "eligibleLoadCount"?: number; "averageTransitMinutes"?: number; };
+export type TripDriverAssignmentView = { "id"?: string; "tripId"?: string; "driverId"?: string; "driverName"?: string; "assignmentType"?: string; "assignedAt"?: string; "effectiveFrom"?: string; "effectiveTo"?: string; "plannedMiles"?: number; "actualMiles"?: number; "isActive"?: boolean; };
+export type TripEtaView = { "tripId"?: string; "tripStatus"?: string; "computedAt"?: string; "provider"?: string; "providerProfile"?: string; "startSource"?: string; "serviceMinutesPerStop"?: number; "limitations"?: Array<string>; "stops"?: Array<StopEta>; };
+export type TripStopPlanView = { "tripId"?: string; "tripVersion"?: number; "stops"?: Array<TripStopView>; };
+export type TripStopView = { "id"?: string; "tripId"?: string; "loadId"?: string; "order"?: number; "type"?: string; "status"?: string; "appointmentStart"?: string; "appointmentEnd"?: string; "arrivedAt"?: string; "serviceStartedAt"?: string; "serviceCompletedAt"?: string; "departedAt"?: string; "dwellMinutes"?: number; "addressLine1"?: string; "addressLine2"?: string; "addressCity"?: string; "addressState"?: string; "latitude"?: number; "longitude"?: number; };
+export type TripView = { "id"?: string; "version"?: number; "number"?: number; "name"?: string; "totalDistance"?: number; "plannedDistanceMiles"?: number; "actualDistanceMiles"?: number; "loadedMiles"?: number; "emptyMiles"?: number; "status"?: string; "dispatchedAt"?: string; "completedAt"?: string; "cancelledAt"?: string; "createdAt"?: string; "truckId"?: string; "truckNumber"?: string; };
+export type TruckProfitabilityReport = { "truckId"?: string; "truckNumber"?: string; "currency"?: string; "loadCount"?: number; "totalRevenue"?: number; "totalCost"?: number; "totalProfit"?: number; "averageMarginPercent"?: number; "totalMiles"?: number; "costPerMile"?: number; "totalMilesMetric"?: MetricDto; "costPerMileMetric"?: MetricDto; "totalProfitMetric"?: MetricDto; "averageMarginMetric"?: MetricDto; "truckAttributionMetric"?: MetricDto; "costClassification"?: CostClassificationSummary; };
+export type TruckView = { "id"?: string; "version"?: number; "number"?: string; "type"?: string; "vehicleCapacity"?: number; "status"?: string; "make"?: string; "model"?: string; "year"?: number; "vin"?: string; "licensePlate"?: string; "licensePlateState"?: string; "isHazmatPlacarded"?: boolean; "mainDriverId"?: string; "mainDriverName"?: string; "secondaryDriverId"?: string; "secondaryDriverName"?: string; "adrEquipmentIsAdrCertified"?: boolean; "adrEquipmentAllowedClasses"?: string; "adrEquipmentOrangePlateNumber"?: string; "currentLocationLatitude"?: number; "currentLocationLongitude"?: number; };
+export type UpdateDriverAccidentRequest = { "truckId": string; "tripId"?: string; "accidentType": string; "severity": string; "accidentDateTime": string; "latitude": number; "longitude": number; "address"?: string; "description"?: string; "weatherConditions"?: string; "roadConditions"?: string; "anyInjuries": boolean; "numberOfInjuries"?: number; "injuryDescription"?: string; "vehicleDamaged": boolean; "vehicleDamageDescription"?: string; "estimatedDamageCost"?: number; "vehicleDrivable": boolean; "policeReportFiled": boolean; "policeReportNumber"?: string; "insuranceNotified": boolean; "insuranceNotifiedAt"?: string; "insuranceClaimNumber"?: string; "status": string; "documentId"?: string; };
+export type UpdateDriverBankAccountRequest = { "bankName": string; "accountNumber": string; "accountHolderName": string; "primary": boolean; "active": boolean; };
+export type UpdateDriverCertificationRequest = { "type": string; "name": string; "issuedDate": string; "expiryDate"?: string; "issuer"?: string; "documentId"?: string; "active": boolean; };
+export type UpdateDriverDependentRequest = { "fullName": string; "relationship": string; "dateOfBirth"?: string; "nationalIdNumber"?: string; "taxCode"?: string; "deductionStartDate"?: string; "deductionEndDate"?: string; "active": boolean; };
+export type UpdateDriverEmergencyContactRequest = { "fullName": string; "relationship": string; "phoneNumber": string; "address"?: string; "primary": boolean; "active": boolean; };
+export type UpdateDriverHealthCheckRequest = { "checkedDate": string; "expiryDate": string; "facility": string; "conclusion": string; "documentId"?: string; "active": boolean; };
+export type UpdateDriverInsuranceRequest = { "socialInsuranceNumber"?: string; "healthInsuranceCardNumber"?: string; "registeredClinic"?: string; "participationStartDate": string; "participationEndDate"?: string; "socialInsuranceStatus"?: string; "healthInsuranceStatus"?: string; "unemploymentInsuranceStatus"?: string; "insuredSalary"?: number; "healthInsuranceExpiryDate"?: string; "note"?: string; "active": boolean; };
+export type UpdateDriverLicenseRequest = { "licenseNumber"?: string; "licenseClass": string; "endorsements"?: string; "issuingCountry": string; "issuingRegion"?: string; "issuedDate": string; "expiryDate": string; "issuedPlace"?: string; "remainingPoints"?: number; "medicalCertificateExpiryDate"?: string; "documentId"?: string; "frontImageDocumentId"?: string; "backImageDocumentId"?: string; "active": boolean; };
+export type UpdateDriverOperationalStatusRequest = { "availability": string; "defaultVehicleId"?: string; "lastKnownLatitude"?: number; "lastKnownLongitude"?: number; "lastKnownAt"?: string; "leaveBalanceDays"?: number; };
+export type UpdateDriverViolationRequest = { "violationDate": string; "violationType": string; "description": string; "fineAmount"?: number; "fineCurrency"?: string; "tripId"?: string; "documentId"?: string; "resolutionStatus": string; "active": boolean; };
+export type UpdateEmploymentContractRequest = { "contractNumber": string; "contractType": string; "signedDate": string; "effectiveDate": string; "expiryDate"?: string; "documentId"?: string; "terminationDate"?: string; "terminationReason"?: string; "active": boolean; };
+export type UpdateLoadRequest = { "expectedVersion": number; "name": string; "type": string; "status": string; "distance": number; "isInProximity": boolean; "customerId": string; "assignedTruckId"?: string; "assignedDispatcherId"?: string; "source": string; "requestedPickupDate"?: string; "requestedDeliveryDate"?: string; "notes"?: string; "isHazmat": boolean; "hazmatClass"?: string; "unNumber"?: string; "containerId"?: string; "originTerminalId"?: string; "destinationTerminalId"?: string; "externalSourceProvider"?: string; "externalSourceId"?: string; "externalBrokerReference"?: string; "deliveryCostAmount": number; "deliveryCostCurrency": string; "originAddressLine1": string; "originAddressLine2"?: string; "originAddressCity": string; "originAddressState": string; "originAddressZipCode": string; "originAddressCountry": string; "originLocationLatitude": number; "originLocationLongitude": number; "destinationAddressLine1": string; "destinationAddressLine2"?: string; "destinationAddressCity": string; "destinationAddressState": string; "destinationAddressZipCode": string; "destinationAddressCountry": string; "destinationLocationLatitude": number; "destinationLocationLongitude": number; "requestedPickupBusinessDate"?: string; "requestedPickupDateProvenance"?: PickupBusinessDateProvenance; "weightLbs"?: number; "volumeCuft"?: number; };
 export type UpdatePaymentRequest = { "description"?: string | null; "referenceNumber"?: string | null; };
-export type UpdateTripRequest = { "expectedVersion": number; "name": string; "status": string; "totalDistance": number; "truckId"?: string; };
-export type UpdateTruckRequest = { "adrEquipmentAllowedClasses"?: string; "adrEquipmentIsAdrCertified"?: boolean; "adrEquipmentOrangePlateNumber"?: string; "expectedVersion": number; "isHazmatPlacarded": boolean; "licensePlate"?: string; "licensePlateState"?: string; "mainDriverId"?: string; "make"?: string; "model"?: string; "number": string; "secondaryDriverId"?: string; "status": string; "type": string; "vehicleCapacity": number; "vin"?: string; "year"?: number; };
+export type UpdateShiftRequest = { "checkInAt": string; "checkOutAt": string; "breakMinutes"?: number; "truckId"?: string; "tripId"?: string; "checkInLocation"?: string; "checkOutLocation"?: string; "note"?: string; "timezone"?: string; "reason": string; "expectedVersion": number; };
+export type UpdateTripRequest = { "expectedVersion": number; "name": string; "totalDistance": number; "status": string; "truckId"?: string; };
+export type UpdateTruckRequest = { "expectedVersion": number; "number": string; "type": string; "vehicleCapacity": number; "status": string; "make"?: string; "model"?: string; "year"?: number; "vin"?: string; "licensePlate"?: string; "licensePlateState"?: string; "isHazmatPlacarded": boolean; "mainDriverId"?: string; "secondaryDriverId"?: string; "adrEquipmentIsAdrCertified"?: boolean; "adrEquipmentAllowedClasses"?: string; "adrEquipmentOrangePlateNumber"?: string; };
+export type UpsertDriverProfileRequest = { "dateOfBirth"?: string; "gender"?: string; "nationality"?: string; "maritalStatus"?: string; "educationLevel"?: string; "nationalIdNumber"?: string; "nationalIdIssuedDate"?: string; "nationalIdIssuedPlace"?: string; "personalTaxCode"?: string; "avatarUrl"?: string; "permanentAddress"?: string; "temporaryAddress"?: string; "hometown"?: string; };
 export type ValidationRequest = { "reason": string; };
-export type Weight = { "normalizedPounds"?: number; "originalUnit"?: string; "originalValue"?: number; };
-export type WeightRequest = { "unit": string; "value": number; };
-export type ZeroCostEvidence = { "confirmedAt"?: string; "confirmedBy"?: string; "reason"?: string; "reasonCode"?: string; };
-export type BackfillRequest = { "entityId": string; "recordId": string; "dryRun"?: boolean; };
-export type ApiResponseBackfill = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Backfill; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown>; };
-export type ApiResponseLarkSyncView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: LarkSyncView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown>; };
-export type ApiResponseListLarkSyncView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Array<LarkSyncView>; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown>; };
-export type Backfill = { "entityId"?: string; "recordId"?: string; "dryRun"?: boolean; "eligible"?: boolean; "reason"?: string; };
-export type LarkSyncView = { "entityId": string; "domain": string; "state": string; "recordId"?: string; "lastSyncedAt"?: string; "lastError"?: string; "unchanged"?: boolean; };
+export type ViolationView = { "code"?: string; "stopId"?: string; "message"?: string; };
+export type VoidShiftRequest = { "reason": string; };
+export type Weight = { "originalValue"?: number; "originalUnit"?: string; "normalizedPounds"?: number; };
+export type WeightRequest = { "value": number; "unit": string; };
+export type ZeroCostEvidence = { "reasonCode"?: string; "reason"?: string; "confirmedBy"?: string; "confirmedAt"?: string; };
 export const resourceMutationContracts = {
   "customers": {
     "createFields": [
-      "addressCity",
-      "addressCountry",
-      "addressLine1",
-      "addressLine2",
-      "addressState",
-      "addressZipCode",
-      "email",
-      "isVatExempt",
       "name",
-      "notes",
+      "email",
       "phone",
       "status",
-      "taxId"
+      "notes",
+      "taxId",
+      "isVatExempt",
+      "addressLine1",
+      "addressLine2",
+      "addressCity",
+      "addressState",
+      "addressZipCode",
+      "addressCountry",
+      "paymentTermsDays",
+      "defaultCurrency",
+      "code",
+      "contactName",
+      "contactPhone"
     ],
     "updateFields": [
-      "addressCity",
-      "addressCountry",
-      "addressLine1",
-      "addressLine2",
-      "addressState",
-      "addressZipCode",
-      "email",
-      "isVatExempt",
       "name",
-      "notes",
+      "email",
       "phone",
       "status",
-      "taxId"
+      "notes",
+      "taxId",
+      "isVatExempt",
+      "addressLine1",
+      "addressLine2",
+      "addressCity",
+      "addressState",
+      "addressZipCode",
+      "addressCountry",
+      "paymentTermsDays",
+      "defaultCurrency",
+      "code",
+      "contactName",
+      "contactPhone"
     ],
     "requiredCreate": [
       "isVatExempt",
@@ -345,40 +554,40 @@ export const resourceMutationContracts = {
   },
   "employees": {
     "createFields": [
-      "addressCity",
-      "addressCountry",
-      "addressLine1",
-      "addressLine2",
-      "addressState",
-      "addressZipCode",
       "email",
       "firstName",
-      "joinedDate",
       "lastName",
       "phoneNumber",
+      "salaryType",
+      "status",
+      "joinedDate",
       "roleId",
       "salaryAmount",
       "salaryCurrency",
-      "salaryType",
-      "status"
+      "addressLine1",
+      "addressLine2",
+      "addressCity",
+      "addressState",
+      "addressZipCode",
+      "addressCountry"
     ],
     "updateFields": [
-      "addressCity",
-      "addressCountry",
-      "addressLine1",
-      "addressLine2",
-      "addressState",
-      "addressZipCode",
       "email",
       "firstName",
-      "joinedDate",
       "lastName",
       "phoneNumber",
+      "salaryType",
+      "status",
+      "joinedDate",
       "roleId",
       "salaryAmount",
       "salaryCurrency",
-      "salaryType",
-      "status"
+      "addressLine1",
+      "addressLine2",
+      "addressCity",
+      "addressState",
+      "addressZipCode",
+      "addressCountry"
     ],
     "requiredCreate": [
       "email",
@@ -404,41 +613,41 @@ export const resourceMutationContracts = {
   },
   "trucks": {
     "createFields": [
-      "adrEquipmentAllowedClasses",
-      "adrEquipmentIsAdrCertified",
-      "adrEquipmentOrangePlateNumber",
-      "isHazmatPlacarded",
-      "licensePlate",
-      "licensePlateState",
-      "mainDriverId",
-      "make",
-      "model",
       "number",
-      "secondaryDriverId",
-      "status",
       "type",
       "vehicleCapacity",
+      "status",
+      "make",
+      "model",
+      "year",
       "vin",
-      "year"
+      "licensePlate",
+      "licensePlateState",
+      "isHazmatPlacarded",
+      "mainDriverId",
+      "secondaryDriverId",
+      "adrEquipmentIsAdrCertified",
+      "adrEquipmentAllowedClasses",
+      "adrEquipmentOrangePlateNumber"
     ],
     "updateFields": [
-      "adrEquipmentAllowedClasses",
-      "adrEquipmentIsAdrCertified",
-      "adrEquipmentOrangePlateNumber",
       "expectedVersion",
-      "isHazmatPlacarded",
-      "licensePlate",
-      "licensePlateState",
-      "mainDriverId",
-      "make",
-      "model",
       "number",
-      "secondaryDriverId",
-      "status",
       "type",
       "vehicleCapacity",
+      "status",
+      "make",
+      "model",
+      "year",
       "vin",
-      "year"
+      "licensePlate",
+      "licensePlateState",
+      "isHazmatPlacarded",
+      "mainDriverId",
+      "secondaryDriverId",
+      "adrEquipmentIsAdrCertified",
+      "adrEquipmentAllowedClasses",
+      "adrEquipmentOrangePlateNumber"
     ],
     "requiredCreate": [
       "isHazmatPlacarded",
@@ -459,91 +668,96 @@ export const resourceMutationContracts = {
   },
   "loads": {
     "createFields": [
-      "assignedDispatcherId",
-      "assignedTruckId",
-      "containerId",
+      "name",
+      "type",
+      "status",
+      "distance",
+      "isInProximity",
       "customerId",
+      "assignedTruckId",
+      "assignedDispatcherId",
+      "source",
+      "requestedPickupDate",
+      "requestedDeliveryDate",
+      "notes",
+      "isHazmat",
+      "hazmatClass",
+      "unNumber",
+      "containerId",
+      "originTerminalId",
+      "destinationTerminalId",
+      "externalSourceProvider",
+      "externalSourceId",
+      "externalBrokerReference",
       "deliveryCostAmount",
       "deliveryCostCurrency",
-      "destinationAddressCity",
-      "destinationAddressCountry",
-      "destinationAddressLine1",
-      "destinationAddressLine2",
-      "destinationAddressState",
-      "destinationAddressZipCode",
-      "destinationLocationLatitude",
-      "destinationLocationLongitude",
-      "destinationTerminalId",
-      "distance",
-      "externalBrokerReference",
-      "externalSourceId",
-      "externalSourceProvider",
-      "hazmatClass",
-      "isHazmat",
-      "isInProximity",
-      "name",
-      "notes",
-      "originAddressCity",
-      "originAddressCountry",
       "originAddressLine1",
       "originAddressLine2",
+      "originAddressCity",
       "originAddressState",
       "originAddressZipCode",
+      "originAddressCountry",
       "originLocationLatitude",
       "originLocationLongitude",
-      "originTerminalId",
-      "requestedDeliveryDate",
+      "destinationAddressLine1",
+      "destinationAddressLine2",
+      "destinationAddressCity",
+      "destinationAddressState",
+      "destinationAddressZipCode",
+      "destinationAddressCountry",
+      "destinationLocationLatitude",
+      "destinationLocationLongitude",
       "requestedPickupBusinessDate",
-      "requestedPickupDate",
       "requestedPickupDateProvenance",
-      "source",
-      "status",
-      "type",
-      "unNumber"
+      "weightLbs",
+      "volumeCuft",
+      "pricing"
     ],
     "updateFields": [
-      "assignedDispatcherId",
-      "assignedTruckId",
-      "containerId",
+      "expectedVersion",
+      "name",
+      "type",
+      "status",
+      "distance",
+      "isInProximity",
       "customerId",
+      "assignedTruckId",
+      "assignedDispatcherId",
+      "source",
+      "requestedPickupDate",
+      "requestedDeliveryDate",
+      "notes",
+      "isHazmat",
+      "hazmatClass",
+      "unNumber",
+      "containerId",
+      "originTerminalId",
+      "destinationTerminalId",
+      "externalSourceProvider",
+      "externalSourceId",
+      "externalBrokerReference",
       "deliveryCostAmount",
       "deliveryCostCurrency",
-      "destinationAddressCity",
-      "destinationAddressCountry",
-      "destinationAddressLine1",
-      "destinationAddressLine2",
-      "destinationAddressState",
-      "destinationAddressZipCode",
-      "destinationLocationLatitude",
-      "destinationLocationLongitude",
-      "destinationTerminalId",
-      "distance",
-      "expectedVersion",
-      "externalBrokerReference",
-      "externalSourceId",
-      "externalSourceProvider",
-      "hazmatClass",
-      "isHazmat",
-      "isInProximity",
-      "name",
-      "notes",
-      "originAddressCity",
-      "originAddressCountry",
       "originAddressLine1",
       "originAddressLine2",
+      "originAddressCity",
       "originAddressState",
       "originAddressZipCode",
+      "originAddressCountry",
       "originLocationLatitude",
       "originLocationLongitude",
-      "originTerminalId",
-      "requestedDeliveryDate",
+      "destinationAddressLine1",
+      "destinationAddressLine2",
+      "destinationAddressCity",
+      "destinationAddressState",
+      "destinationAddressZipCode",
+      "destinationAddressCountry",
+      "destinationLocationLatitude",
+      "destinationLocationLongitude",
       "requestedPickupBusinessDate",
-      "requestedPickupDate",
       "requestedPickupDateProvenance",
-      "source",
-      "status",
-      "type",
-      "unNumber"
+      "weightLbs",
+      "volumeCuft"
     ],
     "requiredCreate": [
       "customerId",
@@ -603,15 +817,15 @@ export const resourceMutationContracts = {
   "trips": {
     "createFields": [
       "name",
-      "status",
       "totalDistance",
+      "status",
       "truckId"
     ],
     "updateFields": [
       "expectedVersion",
       "name",
-      "status",
       "totalDistance",
+      "status",
       "truckId"
     ],
     "requiredCreate": [
@@ -629,34 +843,34 @@ export const resourceMutationContracts = {
   },
   "invoices": {
     "createFields": [
-      "customerId",
+      "type",
+      "status",
+      "taxBehavior",
+      "notes",
       "dueDate",
       "loadId",
-      "notes",
-      "status",
+      "customerId",
       "subtotalAmount",
       "subtotalCurrency",
-      "taxBehavior",
       "taxTotalAmount",
       "taxTotalCurrency",
       "totalAmount",
-      "totalCurrency",
-      "type"
+      "totalCurrency"
     ],
     "updateFields": [
-      "customerId",
+      "type",
+      "status",
+      "taxBehavior",
+      "notes",
       "dueDate",
       "loadId",
-      "notes",
-      "status",
+      "customerId",
       "subtotalAmount",
       "subtotalCurrency",
-      "taxBehavior",
       "taxTotalAmount",
       "taxTotalCurrency",
       "totalAmount",
-      "totalCurrency",
-      "type"
+      "totalCurrency"
     ],
     "requiredCreate": [
       "status",
@@ -664,8 +878,6 @@ export const resourceMutationContracts = {
       "subtotalCurrency",
       "taxTotalAmount",
       "taxTotalCurrency",
-      "totalAmount",
-      "totalCurrency",
       "type"
     ],
     "requiredUpdate": [
@@ -674,22 +886,20 @@ export const resourceMutationContracts = {
       "subtotalCurrency",
       "taxTotalAmount",
       "taxTotalCurrency",
-      "totalAmount",
-      "totalCurrency",
       "type"
     ],
     "versioned": false
   },
   "roles": {
     "createFields": [
-      "claims",
+      "name",
       "displayName",
-      "name"
+      "claims"
     ],
     "updateFields": [
-      "claims",
+      "name",
       "displayName",
-      "name"
+      "claims"
     ],
     "requiredCreate": [
       "claims",
