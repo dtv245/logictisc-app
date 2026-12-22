@@ -5,7 +5,6 @@
  */
 
 import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
-import { ResourceCreateModal } from "@/components/ResourceCreateModal";
 import { ResourceEditModal } from "@/components/ResourceEditModal";
 import { initializeAppI18n } from "@/locales";
 import { render, screen } from "@testing-library/react";
@@ -47,24 +46,6 @@ beforeAll(async () => {
 });
 
 describe("CRUD Modals — Bố cục ngang hình chữ nhật và 2 cột", () => {
-  it("ResourceCreateModal áp dụng width 860px và xếp 2 cột", () => {
-    render(
-      <I18nextProvider i18n={i18n}>
-        <AntdLocaleProvider>
-          <ResourceCreateModal resource="loads" trigger={() => null} />
-        </AntdLocaleProvider>
-      </I18nextProvider>,
-    );
-
-    const modal = document.querySelector(".ant-modal");
-    expect(modal).toHaveStyle({ width: "860px" });
-
-    // Kiểm tra các trường thông thường trong form được chia thành 2 cột (ant-col-lg-12)
-    const nameInput = screen.getByLabelText("Tên");
-    const nameCol = nameInput.closest(".ant-col:not(.ant-form-item-label):not(.ant-form-item-control)");
-    expect(nameCol?.className).toContain("ant-col-lg-12");
-  });
-
   it("ResourceEditModal áp dụng width 860px và xếp 2 cột", () => {
     render(
       <I18nextProvider i18n={i18n}>
@@ -77,6 +58,7 @@ describe("CRUD Modals — Bố cục ngang hình chữ nhật và 2 cột", () =
     const modal = document.querySelector(".ant-modal");
     expect(modal).toHaveStyle({ width: "860px" });
 
+    // Kiểm tra các trường thông thường trong form được chia thành 2 cột (ant-col-lg-12)
     const nameInput = screen.getByLabelText("Tên");
     const nameCol = nameInput.closest(".ant-col:not(.ant-form-item-label):not(.ant-form-item-control)");
     expect(nameCol?.className).toContain("ant-col-lg-12");

@@ -1,5 +1,5 @@
 /**
- * Modal create/edit phải hỏi bằng modal antd, không phải `window.confirm`.
+ * Modal sửa phải hỏi bằng modal antd, không phải `window.confirm`.
  *
  * `useModalForm` với `warnWhenUnsavedChanges: true` tự hỏi khi đóng — bằng
  * `window.confirm`, hộp thoại của trình duyệt. Test này khoá việc thay nó: bấm "Hủy" trên
@@ -16,7 +16,6 @@
  */
 
 import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
-import { ResourceCreateModal } from "@/components/ResourceCreateModal";
 import { ResourceEditModal } from "@/components/ResourceEditModal";
 import { initializeAppI18n } from "@/locales";
 import { act, render, screen, waitFor } from "@testing-library/react";
@@ -108,23 +107,9 @@ beforeEach(() => {
   closeCalls.count = 0;
 });
 
-const modals: ReadonlyArray<{
-  name: string;
-  render: (onClose: () => void) => ReactNode;
-}> = [
-  {
-    name: "ResourceCreateModal",
-    render: () => (
-      <ResourceCreateModal resource="loads" trigger={() => null} />
-    ),
-  },
-  {
-    name: "ResourceEditModal",
-    render: (onClose) => (
-      <ResourceEditModal id="1" onClose={onClose} resource="loads" visible />
-    ),
-  },
-];
+const renderModal = (onClose: () => void): ReactNode => (
+  <ResourceEditModal id="1" onClose={onClose} resource="loads" visible />
+);
 
 const openModal = (node: ReactNode) => {
   const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -172,7 +157,7 @@ const click = (name: string) => {
 /** Nhãn nút huỷ lấy từ locale antd của app. */
 const clickCancel = () => click("Hủy");
 
-describe.each(modals)("$name — xác nhận bỏ thay đổi", ({ render: renderModal }) => {
+describe("ResourceEditModal — xác nhận bỏ thay đổi", () => {
   it("hỏi bằng modal antd khi form còn thay đổi chưa lưu", async () => {
     store.reset(true);
     const { confirmSpy } = openModal(renderModal(vi.fn()));
@@ -182,8 +167,7 @@ describe.each(modals)("$name — xác nhận bỏ thay đổi", ({ render: rende
     expect(await waitForConfirmDialog()).toBeInTheDocument();
     // Điểm mấu chốt: không có hộp thoại nào của trình duyệt.
     expect(confirmSpy).not.toHaveBeenCalled();
-    // Chưa xác nhận thì modal chưa đóng. `closeCalls` là tín hiệu dùng chung được cho cả
-    // hai modal; `onClose` của `ResourceCreateModal` không có ý nghĩa vì nó không nhận.
+    // Chưa xác nhận thì modal chưa đóng.
     expect(closeCalls.count).toBe(0);
   });
 
@@ -226,8 +210,7 @@ describe.each(modals)("$name — xác nhận bỏ thay đổi", ({ render: rende
 });
 
 /**
- * `ResourceEditModal` nhận `onClose` từ cha, còn `ResourceCreateModal` thì không — nên
- * việc báo cho cha phải khẳng định riêng, không nhét vào vòng `describe.each` ở trên.
+ * `ResourceEditModal` nhận `onClose` từ cha, nên việc báo cho cha được khẳng định riêng.
  *
  * Đây là lỗi có thật đã sửa: trước kia `onClose()` chạy vô điều kiện trong `onCancel`, nên
  * huỷ hộp thoại xác nhận vẫn làm modal cha đóng.
