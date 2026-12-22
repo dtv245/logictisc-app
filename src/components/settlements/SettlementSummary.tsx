@@ -1,7 +1,7 @@
 /** Read-only settlement amounts and immutable policy/parent references returned by the backend. */
 import { Alert, Descriptions } from "antd";
 import { useTranslation } from "react-i18next";
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";

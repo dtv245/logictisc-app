@@ -4,7 +4,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { useNotificationActions } from "@/hooks/notifications/useNotificationActions";
-import { NotificationMarkAllRead } from "@/components/notifications/NotificationMarkAllRead";
+import { NotificationMarkAllRead } from "@/components/layout/NotificationMarkAllRead";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { ApiHttpError } from "@/lib/httpError";
 vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));

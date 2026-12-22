@@ -12,7 +12,7 @@ import { normalizeJwtRoles } from "@/providers/access-control-provider/jwtRoles"
 import { AppRouter } from "@/router/AppRouter";
 
 const { tmsMounted } = vi.hoisted(() => ({ tmsMounted: vi.fn() }));
-vi.mock("@/components/AppLayout", () => ({
+vi.mock("@/components/layout/AppLayout", () => ({
   AppLayout: () => <Outlet />,
 }));
 vi.mock("@/router/ProtectedRoute", () => ({ ProtectedRoute: () => <Outlet /> }));

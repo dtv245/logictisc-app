@@ -7,8 +7,8 @@ import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
 import { driverProfileSections, type DriverProfileSectionDefinition } from "@/components/drivers/profile/driverProfileSections";
 import { DriverProfileSection } from "@/components/drivers/profile/DriverProfileSection";
-import { PageHeader } from "@/components/PageHeader";
-import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ErrorStates";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ui/ErrorStates";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import type { DriverComplianceStatusView, DriverDirectoryItem, DriverProfileCounts, DriverProfileSummaryView } from "@/types/drivers/driver-profile.types";
 import { rolesCan } from "@/providers/access-control-provider/roleMatrix";

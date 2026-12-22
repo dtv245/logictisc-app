@@ -5,7 +5,7 @@ import { Tag, Tooltip } from "antd";
 import { ClockCircleOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { routes } from "@/constants/routes";
-import { createCrudColumns } from "@/components/crudColumns";
+import { createCrudColumns } from "@/components/crud/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
 import { formatMoney } from "@/utils/formatters/money";
 import { formatDateOnly, getBrowserTimeZone } from "@/utils/formatters/dateTime";

@@ -23,7 +23,7 @@ import {
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import { EmptyState } from "@/components/EmptyState";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { CalculateSettlementModal } from "@/components/settlements/CalculateSettlementModal";
 import {
   createSettlementColumns,

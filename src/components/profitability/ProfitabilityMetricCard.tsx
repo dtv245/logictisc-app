@@ -1,7 +1,7 @@
 /** Preserves authoritative metric availability, reason and basis in the presentation. */
 import { Card, Space, Statistic, Typography } from "antd";
 import { useTranslation } from "react-i18next";
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import type { ProfitabilityMetricDto } from "@/types/profitability/profitability.dto";
 import { financialMetricValue } from "@/utils/formatters/financialDisplay";
 

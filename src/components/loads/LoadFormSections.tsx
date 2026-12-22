@@ -6,7 +6,7 @@
 import { Col, Collapse, Form, type FormInstance, type FormItemProps, Input, InputNumber, Row, Select, Switch } from "antd";
 import { useState } from "react";
 
-import { EntityPicker } from "@/components/EntityPicker";
+import { EntityPicker } from "@/components/forms/EntityPicker";
 import { CustomerQuickCreateLink } from "@/components/customers/CustomerQuickCreateLink";
 import { AddressFields } from "@/components/forms/AddressFields";
 import { FormSection } from "@/components/forms/FormSection";

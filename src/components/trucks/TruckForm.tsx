@@ -10,7 +10,7 @@ import {
   type ButtonProps,
 } from "antd";
 import { useTranslation } from "react-i18next";
-import { EntityPicker } from "@/components/EntityPicker";
+import { EntityPicker } from "@/components/forms/EntityPicker";
 import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
 

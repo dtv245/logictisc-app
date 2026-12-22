@@ -8,7 +8,7 @@ import { Alert, Button, Empty, Space, Spin, Tag, Timeline, Typography } from "an
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import type { TripStopExecution } from "@/types/trips/trips.types";

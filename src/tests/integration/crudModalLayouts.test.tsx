@@ -4,8 +4,8 @@
  * - Các trường form được chia 2 cột (columns={2}).
  */
 
-import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
-import { ResourceEditModal } from "@/components/ResourceEditModal";
+import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
+import { ResourceEditModal } from "@/components/crud/ResourceEditModal";
 import { initializeAppI18n } from "@/locales";
 import { render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";

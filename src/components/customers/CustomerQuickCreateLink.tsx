@@ -1,7 +1,7 @@
 import { Button } from "antd";
 import { useState } from "react";
 
-import { AutoOpen } from "@/components/AutoOpen";
+import { AutoOpen } from "@/components/ui/AutoOpen";
 import { CustomerCreateModal } from "@/components/customers/CustomerCreateModal";
 import type { CustomerView } from "@/types/handoff.generated";
 

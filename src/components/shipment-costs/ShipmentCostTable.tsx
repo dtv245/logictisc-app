@@ -4,9 +4,9 @@ import { Button, Input, Modal, Space, Spin, Table, Tooltip, Typography } from "a
 import type { ColumnsType } from "antd/es/table";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { EmptyState } from "@/components/EmptyState";
-import { QueryErrorState } from "@/components/ErrorStates";
-import { StatusTag } from "@/components/StatusTag";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { QueryErrorState } from "@/components/ui/ErrorStates";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { DEFAULT_LIST_PAGE, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { formatDateTime } from "@/utils/formatters/dateTime";

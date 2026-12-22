@@ -15,8 +15,8 @@ import { I18nextProvider, useTranslation } from "react-i18next";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { CustomerLandingPage } from "@/pages/customer/CustomerLandingPage";
 
-import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
-import { AppBootstrap, type AppBootstrapProps } from "@/config/AppBootstrap";
+import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
+import { AppBootstrap, type AppBootstrapProps } from "@/components/layout/AppBootstrap";
 import { resolveLarkLoginUrl } from "@/config/apiBaseUrl";
 import {
   createFoundationResources,

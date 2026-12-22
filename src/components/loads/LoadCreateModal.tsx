@@ -5,7 +5,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { prepareCreateLoadValues } from "@/api/loads/geocode.api";
-import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { buildLoadCreatePayload } from "@/components/loads/loadCreatePayload";
 import { LoadForm } from "@/components/loads/LoadForm";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";

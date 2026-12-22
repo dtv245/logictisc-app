@@ -18,7 +18,7 @@ import type { ColumnsType } from "antd/es/table";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import type {
   AssignDriverPayload,

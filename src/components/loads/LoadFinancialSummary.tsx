@@ -1,8 +1,8 @@
 /** Displays the authoritative load report; never derives missing financial values. */
 import { useCan, useCustom } from "@refinedev/core";
 import { Spin } from "antd";
-import { EmptyState } from "@/components/EmptyState";
-import { QueryErrorState } from "@/components/ErrorStates";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { QueryErrorState } from "@/components/ui/ErrorStates";
 import { financialQueryKeys, PROFITABILITY_ENDPOINTS } from "@/api/profitability/profitability.api";
 import { ProfitabilitySummary } from "@/components/profitability/ProfitabilitySummary";
 import type { LoadProfitabilityReportDto } from "@/types/profitability/profitability.dto";

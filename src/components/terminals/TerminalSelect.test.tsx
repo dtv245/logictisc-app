@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { TerminalSelect } from "@/components/terminals/TerminalSelect";
 
-vi.mock("@/components/EntityPicker", () => ({
+vi.mock("@/components/forms/EntityPicker", () => ({
   EntityPicker: vi.fn((props: {
     resource: string;
     pageSize?: number;

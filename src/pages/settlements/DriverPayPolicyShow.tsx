@@ -16,7 +16,7 @@ import { ArrowLeftOutlined, PlusOutlined, HistoryOutlined } from "@ant-design/ic
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import { ForbiddenState, QueryErrorState } from "@/components/ErrorStates";
+import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
 import {
   useDriverPayPolicies,
   useDriverPayPolicy,

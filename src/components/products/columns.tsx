@@ -14,8 +14,8 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { routes } from "@/constants/routes";
-import { createCrudColumns } from "@/components/crudColumns";
-import { StatusTag } from "@/components/StatusTag";
+import { createCrudColumns } from "@/components/crud/crudColumns";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { formatMoney } from "@/utils/formatters/money";
 import type { Product } from "@/types/products/products.types";
 

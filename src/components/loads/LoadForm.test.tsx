@@ -10,7 +10,7 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false 
 const renderWithQuery = (ui: React.ReactElement) =>
   render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
 
-vi.mock("@/components/EntityPicker", () => ({
+vi.mock("@/components/forms/EntityPicker", () => ({
   EntityPicker: ({ resource, value, onChange }: { resource: string; value?: string; onChange?: (next: string) => void }) => (
     <input data-testid={`picker-${resource}`} value={value ?? ""} onChange={(event) => onChange?.(event.target.value)} />
   ),

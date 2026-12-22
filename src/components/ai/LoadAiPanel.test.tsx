@@ -12,7 +12,7 @@ import { aiQueryKeys } from "@/api/ai/ai.api";
 import { LoadAiPanel } from "@/components/ai/LoadAiPanel";
 import { LoadAiDispatchSection } from "@/components/ai/LoadAiDispatchSection";
 import { LoadAiOverviewCell } from "@/components/ai/LoadAiOverviewCell";
-import { TableDataContext } from "@/components/TableDataContext";
+import { TableDataContext } from "@/components/crud/TableDataContext";
 import type {
   AiDispatchCandidate,
   AiFeatures,

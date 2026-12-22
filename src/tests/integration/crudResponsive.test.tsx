@@ -12,15 +12,15 @@
  * 5. ResourceDetailView: Descriptions column adaptation (1 column mobile, 2 columns desktop).
  */
 
-import { AntdLocaleProvider } from "@/components/AntdLocaleProvider";
-import { ResourceDetailView } from "@/components/resources/ResourceDetailView";
-import { ResourceFormFields } from "@/components/resources/ResourceFormFields";
-import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
+import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
+import { ResourceDetailView } from "@/components/crud/ResourceDetailView";
+import { ResourceFormFields } from "@/components/crud/ResourceFormFields";
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { resourceFormDefinitions } from "@/components/resources/resourceForms";
-import { ResourceListToolbar } from "@/components/ResourceListToolbar";
+import { ResourceListToolbar } from "@/components/crud/ResourceListToolbar";
 import { resolveFilterControls } from "@/components/resources/resourceFilterControls";
 import { initializeAppI18n } from "@/locales";
-import { BaseTable } from "@/components/table/BaseTable";
+import { BaseTable } from "@/components/ui/BaseTable";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Form, Grid } from "antd";
 import type { ColumnsType } from "antd/es/table";

@@ -13,9 +13,9 @@ import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { statusTone } from "@/utils/statusTone";
-import { TmsContextBar } from "@/components/tms-flow/TmsContextBar";
+import { TmsContextBar } from "@/components/layout/TmsContextBar";
 import { TripDetailHeader } from "@/components/trips/redesign/TripDetailHeader";
 import { TripOverviewPanel } from "@/components/trips/redesign/TripOverviewPanel";
 import styles from "@/components/trips/redesign/TripShowPage.module.css";

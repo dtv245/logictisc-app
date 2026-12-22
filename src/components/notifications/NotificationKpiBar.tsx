@@ -5,7 +5,7 @@ import {
 } from "@ant-design/icons";
 import type { Dispatch, SetStateAction } from "react";
 
-import { StatusTag } from "@/components/StatusTag";
+import { StatusTag } from "@/components/ui/StatusTag";
 import {
   summarizeTriagedNotifications,
   type NotificationFilterMode,

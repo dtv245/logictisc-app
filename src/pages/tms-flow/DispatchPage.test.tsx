@@ -44,7 +44,7 @@ vi.mock("@/hooks/tms-flow/useDispatchSelection", async (importOriginal) => {
 vi.mock("@/hooks/tms-flow/useMapboxRoute", () => ({
   useMapboxRoute: vi.fn(),
 }));
-vi.mock("@/components/tms-flow/TmsFlowMap", () => ({
+vi.mock("@/components/map/TmsFlowMap", () => ({
   TmsFlowMap: () => <div data-testid="mock-tms-map" />,
 }));
 vi.mock("@/components/loads/LoadCreateModal", () => ({

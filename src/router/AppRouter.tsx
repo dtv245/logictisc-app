@@ -1,4 +1,4 @@
-import { getResourceCapabilities } from "@/components/resources/resourceCapabilities";
+import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/api/payroll/payroll.api";
 import type { PayslipDownloader } from "@/api/payslips/payslip.api";
 /**
@@ -29,7 +29,7 @@ import { TenantGuard } from "@/router/TenantGuard";
 // Lazy-load các page lớn để auth/diagnostics shell không phải tải toàn bộ CRUD
 // bundle trước khi biết người dùng được phép vào phần nghiệp vụ hay không.
 const MainLayout = lazy(() =>
-  import("@/components/AppLayout").then((module) => ({
+  import("@/components/layout/AppLayout").then((module) => ({
     default: module.AppLayout,
   })),
 );

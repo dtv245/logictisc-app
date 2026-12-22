@@ -6,10 +6,10 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
-import { EmptyState } from "@/components/EmptyState";
-import { ForbiddenState, QueryErrorState } from "@/components/ErrorStates";
-import { PageHeader } from "@/components/PageHeader";
-import { StatusTag } from "@/components/StatusTag";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { AttendanceAdjustmentModal } from "@/components/drivers/attendance/AttendanceAdjustmentModal";
 import { AttendanceRangePicker } from "@/components/drivers/attendance/AttendanceRangePicker";
 import styles from "@/components/drivers/attendance/attendance.module.css";

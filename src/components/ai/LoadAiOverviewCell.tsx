@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useAiFeatures } from "@/hooks/ai/useAiFeatures";
 import { useLoadsAiOverview } from "@/hooks/ai/useLoadsAiOverview";
-import { useTableData } from "@/components/TableDataContext";
+import { useTableData } from "@/components/crud/TableDataContext";
 import { LoadAiOverviewBadge } from "@/components/ai/LoadAiOverviewBadge";
 
 export interface LoadAiOverviewCellProps {

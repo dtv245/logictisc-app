@@ -1,7 +1,7 @@
 /** Bản đồ tuyến nhỏ trong tab "Lộ trình & Điểm dừng" của chi tiết chuyến. */
 import { Alert, Empty, Skeleton } from "antd";
 
-import { TmsFlowMap } from "@/components/tms-flow/TmsFlowMap";
+import { TmsFlowMap } from "@/components/map/TmsFlowMap";
 import { useTripRoute } from "@/hooks/trips/useTripRoute";
 
 export const TripRouteMapPanel = ({ tripId }: { tripId: string }) => {

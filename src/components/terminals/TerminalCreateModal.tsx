@@ -2,7 +2,7 @@ import type { BaseRecord } from "@refinedev/core";
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ResourceModalFrame } from "@/components/resources/ResourceModalFrame";
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { buildResourceMutation } from "@/components/resources/resourceMutation";
 import { TerminalForm } from "@/components/terminals/TerminalForm";
 import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
