@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import type {
-  AttendanceAdjustmentView,
   AttendanceShiftView,
   DriverAttendanceTimelineView,
 } from "@/types/drivers/driver-attendance.types";
@@ -26,7 +25,6 @@ export interface DriverAttendanceTimelineProps {
   processing?: boolean;
   onEditShift?: (shift: AttendanceShiftView) => void;
   onVoidShift?: (shift: AttendanceShiftView) => void;
-  onReviewAdjustment?: (adjustment: AttendanceAdjustmentView) => void;
 }
 
 const AXIS_TICKS = ["00:00", "06:00", "12:00", "18:00", "24:00"] as const;
@@ -44,7 +42,6 @@ export function DriverAttendanceTimeline({
   processing = false,
   onEditShift,
   onVoidShift,
-  onReviewAdjustment,
 }: DriverAttendanceTimelineProps) {
   const { t, i18n } = useTranslation();
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -65,7 +62,6 @@ export function DriverAttendanceTimeline({
   };
 
   const renderShiftDetails = (shift: AttendanceShiftView) => {
-    const pendingAdjustments = shift.adjustments.filter((item) => item.status === "PENDING");
     return (
       <div className={styles.popoverContent}>
         <div className={styles.popoverHeader}>
@@ -169,23 +165,13 @@ export function DriverAttendanceTimeline({
                     {adjustment.reason}
                     {adjustment.reviewNote ? ` · ${adjustment.reviewNote}` : ""}
                   </div>
-                  {canManage && adjustment.status === "PENDING" ? (
-                    <Button
-                      size="small"
-                      type="link"
-                      disabled={processing}
-                      onClick={() => onReviewAdjustment?.(adjustment)}
-                    >
-                      {t("driverAttendance.timeline.reviewAdjustment")}
-                    </Button>
-                  ) : null}
                 </div>
               ))}
             </Space>
           )}
         </div>
 
-        {canManage && pendingAdjustments.length === 0 ? (
+        {canManage ? (
           <Space wrap size={6}>
             {shift.status === "COMPLETED" ? (
               <Button
@@ -268,7 +254,6 @@ export function DriverAttendanceTimeline({
         {timeline.shifts.map((shift) => {
           const segments = buildShiftTimelineSegments(shift, timeline.timezone, now);
           const active = isActiveStatus(shift.status);
-          const pendingCount = shift.adjustments.filter((item) => item.status === "PENDING").length;
           const rangeEnd = shift.checkOutAt ?? nowIso;
           return (
             <div className={styles.row} key={shift.id} data-testid={`attendance-shift-row-${shift.id}`}>
@@ -280,9 +265,6 @@ export function DriverAttendanceTimeline({
                     tone={shiftStatusTone(shift.status)}
                   />
                   {shift.isAdjusted ? <Tag color="blue">{t("driverAttendance.timeline.adjustedYes")}</Tag> : null}
-                  {pendingCount > 0 ? (
-                    <Tag color="orange">{t("driverAttendance.overview.pendingBadge", { count: pendingCount })}</Tag>
-                  ) : null}
                 </div>
                 <span className={styles.rowTimes}>
                   {formatTimeInZone(shift.checkInAt, timeline.timezone, i18n.language)}

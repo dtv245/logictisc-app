@@ -82,7 +82,6 @@ export interface AttendanceSummaryView {
   totalNetWorkMinutes: number;
   totalRegularMinutes: number;
   totalOvertimeMinutes: number;
-  pendingAdjustments: number;
 }
 
 export interface DriverAttendanceTimelineView {
@@ -109,7 +108,6 @@ export interface DriverAttendanceOverviewRowView {
   totalOvertimeMinutes: number;
   activeShiftStatus: AttendanceShiftStatus | null;
   activeShiftCheckInAt: string | null;
-  pendingAdjustments: number;
 }
 
 export interface ManualShiftRequest {
@@ -133,14 +131,6 @@ export interface VoidShiftRequest {
   reason: string;
 }
 
-export interface ApproveAdjustmentRequest {
-  reviewNote?: string;
-}
-
-export interface RejectAdjustmentRequest {
-  reviewNote: string;
-}
-
 export interface AttendanceRangeQuery {
   from?: string;
   to?: string;
@@ -150,13 +140,6 @@ export interface AttendanceRangeQuery {
 export interface AttendanceOverviewQuery extends AttendanceRangeQuery {
   driverId?: string;
   status?: AttendanceShiftStatus;
-  page?: number;
-  pageSize?: number;
-}
-
-export interface AttendanceAdjustmentsQuery {
-  status?: AttendanceAdjustmentStatus;
-  driverId?: string;
   page?: number;
   pageSize?: number;
 }
