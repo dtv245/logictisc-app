@@ -10,11 +10,11 @@ import { App as AntdApp, ConfigProvider } from "antd";
 import viVN from "antd/locale/vi_VN";
 
 import { initializeAppI18n } from "../../src/locales";
-import { AppLayout } from "../../src/components/AppLayout";
-import { OperationsDashboardPage } from "../../src/pages/tms-flow/OperationsDashboardPage";
+import { AppLayout } from "../../src/components/layout/AppLayout";
+import { OperationsDashboardPage } from "../../src/pages/dashboard/OperationsDashboardPage";
 import { DispatchWorkspacePage } from "../../src/pages/tms-flow/DispatchWorkspacePage";
 import { LegacyDispatchTabRedirect } from "../../src/router/LegacyDispatchTabRedirect";
-import { TmsFlowRoot } from "../../src/pages/tms-flow/TmsFlowRoot";
+import { TmsFlowRoot } from "../../src/router/TmsFlowRoot";
 import { canJwtRolesAccess } from "../../src/providers/access-control-provider/roleMatrix";
 import "../../src/styles/global.scss";
 import "../../src/styles/app.scss";

@@ -5,7 +5,7 @@ import { I18nextProvider } from "react-i18next";
 import { App as AntdApp, Button, ConfigProvider } from "antd";
 
 import { initializeAppI18n } from "../../src/locales";
-import { ConfirmActionModal } from "../../src/components/ConfirmActionModal";
+import { ConfirmActionModal } from "../../src/components/ui/ConfirmActionModal";
 import { DocumentDropboxDrawer } from "../../src/components/documents/DocumentDropboxDrawer";
 import type { Document } from "../../src/types/documents/document.types";
 import "../../src/styles/global.scss";

@@ -16,12 +16,12 @@ import { useNavigate } from "react-router-dom";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { TmsContextBar } from "@/components/layout/TmsContextBar";
-import { TripDetailHeader } from "@/components/trips/redesign/TripDetailHeader";
-import { TripOverviewPanel } from "@/components/trips/redesign/TripOverviewPanel";
-import styles from "@/components/trips/redesign/TripShowPage.module.css";
-import { TripDriverAssignments } from "@/components/trips/TripDriverAssignments";
-import { TripRouteMapPanel } from "@/components/trips/TripRouteMapPanel";
-import { TripStopsTimeline } from "@/components/trips/TripStopsTimeline";
+import { TripDetailHeader } from "@/components/trips/show/TripDetailHeader";
+import { TripOverviewPanel } from "@/components/trips/show/TripOverviewPanel";
+import styles from "@/components/trips/show/TripShowPage.module.css";
+import { TripDriverAssignments } from "@/components/trips/show/TripDriverAssignments";
+import { TripRouteMapPanel } from "@/components/trips/show/TripRouteMapPanel";
+import { TripStopsTimeline } from "@/components/trips/show/TripStopsTimeline";
 import {
   formatMilesWithKmHint,
   formatTripTitle,

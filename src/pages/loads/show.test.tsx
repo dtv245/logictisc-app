@@ -47,9 +47,9 @@ vi.mock("@refinedev/antd", () => ({
   Show: ({ children }: { children: ReactNode }) => (state.query.isLoading ? <div role="status">Loading load details</div> : <div>{children}</div>),
 }));
 vi.mock("@/hooks/ai/useAiFeatures", () => ({ useAiFeatures: () => ({ enabled: false }) }));
-vi.mock("@/components/loads/LoadTimelinePanel", () => ({ LoadTimelinePanel: ({ loadId }: { loadId: string }) => <div data-testid="mock-timeline-panel">{loadId}</div> }));
-vi.mock("@/components/loads/LoadFinancialPanel", () => ({ LoadFinancialPanel: ({ loadId }: { loadId: string }) => <div data-testid="mock-financial-panel">{loadId}</div> }));
-vi.mock("@/components/loads/LoadDocumentsPanel", () => ({ LoadDocumentsPanel: ({ loadId }: { loadId: string }) => <div data-testid="mock-documents-panel">{loadId}</div> }));
+vi.mock("@/components/loads/show/LoadTimelinePanel", () => ({ LoadTimelinePanel: ({ loadId }: { loadId: string }) => <div data-testid="mock-timeline-panel">{loadId}</div> }));
+vi.mock("@/components/loads/finance/LoadFinancialPanel", () => ({ LoadFinancialPanel: ({ loadId }: { loadId: string }) => <div data-testid="mock-financial-panel">{loadId}</div> }));
+vi.mock("@/components/loads/show/LoadDocumentsPanel", () => ({ LoadDocumentsPanel: ({ loadId }: { loadId: string }) => <div data-testid="mock-documents-panel">{loadId}</div> }));
 vi.mock("@/components/loads/LoadCustomerCard", () => ({ LoadCustomerCard: () => <div data-testid="mock-customer-card" /> }));
 vi.mock("@/components/map/TmsFlowMap", () => ({
   TmsFlowMap: ({ selectedLoad }: { selectedLoad: { assignedTruckId?: string } }) => <div data-testid="mock-map">{selectedLoad.assignedTruckId ?? "no-truck"}</div>,

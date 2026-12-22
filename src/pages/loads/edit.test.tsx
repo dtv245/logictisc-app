@@ -27,7 +27,7 @@ vi.mock("@refinedev/antd", () => ({
 vi.mock("@/components/resources/useResourceEditContract", () => ({
   useResourceEditContract: () => ({ feedback: null, prepare: (values: unknown) => values, reportError: vi.fn() }),
 }));
-vi.mock("@/components/loads/LoadForm", () => ({
+vi.mock("@/components/loads/form/LoadForm", () => ({
   LoadForm: () => <form data-testid="load-form" />,
 }));
 

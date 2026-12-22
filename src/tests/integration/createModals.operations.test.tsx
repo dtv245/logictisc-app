@@ -11,7 +11,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { InvoiceCreateModal } from "@/components/invoices/InvoiceCreateModal";
-import { LoadCreateModal } from "@/components/loads/LoadCreateModal";
+import { LoadCreateModal } from "@/components/loads/form/LoadCreateModal";
 import { PaymentCreateModal } from "@/components/payments/PaymentCreateModal";
 import { TripCreateModal } from "@/components/trips/TripCreateModal";
 import { ApiHttpError } from "@/lib/httpError";

@@ -25,7 +25,7 @@ import { DriverHosTab } from "@/components/drivers/profile/DriverHosTab";
 import { DriverTripsTab } from "@/components/drivers/profile/DriverTripsTab";
 import { DriverSafetyTab } from "@/components/drivers/profile/DriverSafetyTab";
 import { DriverAttendanceTab } from "@/components/drivers/attendance/DriverAttendanceTab";
-import "@/components/loads/redesign/ShipmentDetail.scss";
+import "@/components/drivers/profile/ShipmentDetail.scss";
 import { routes } from "@/constants/routes";
 import { ApiHttpError } from "@/lib/httpError";
 import {
@@ -36,7 +36,7 @@ import {
 import type { DriverProfileSummaryView } from "@/types/drivers/driver-profile.types";
 
 import { rolesCan } from "@/providers/access-control-provider/roleMatrix";
-import styles from "./DriverDetailPage.module.css";
+import styles from "@/components/drivers/profile/DriverDetailPage.module.css";
 
 
 const getErrorStatus = (error: unknown): number | undefined =>

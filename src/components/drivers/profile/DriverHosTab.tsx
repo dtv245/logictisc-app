@@ -2,7 +2,7 @@ import { Alert } from "antd";
 
 import { DriverProfileSection } from "@/components/drivers/profile/DriverProfileSection";
 import { driverProfileSections } from "@/components/drivers/profile/driverProfileSections";
-import styles from "@/pages/drivers/DriverDetailPage.module.css";
+import styles from "@/components/drivers/profile/DriverDetailPage.module.css";
 
 const operationalStatus = driverProfileSections.find(
   (section) => section.key === "operational-status",

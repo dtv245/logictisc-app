@@ -12,7 +12,7 @@ import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/ba
 import type { ApiError } from "@/types/api.types";
 import { routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
-import { LoadForm } from "@/components/loads/LoadForm";
+import { LoadForm } from "@/components/loads/form/LoadForm";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { fromLoadApiUnits, toLoadApiUnits } from "@/utils/loadUnits";
 import { useEffect, useMemo } from "react";

@@ -13,10 +13,10 @@ import { useNavigate } from "react-router-dom";
 
 import { prepareCreateLoadValues } from "@/api/loads/geocode.api";
 import { routes } from "@/constants/routes";
-import { LoadCreatedModal, type LoadCreatedItemsNotice } from "@/components/loads/LoadCreatedModal";
-import { LoadForm } from "@/components/loads/LoadForm";
-import { LOAD_FORM_DEFAULTS } from "@/components/loads/loadFormConfig";
-import { buildLoadCreatePayload } from "@/components/loads/loadCreatePayload";
+import { LoadCreatedModal, type LoadCreatedItemsNotice } from "@/components/loads/form/LoadCreatedModal";
+import { LoadForm } from "@/components/loads/form/LoadForm";
+import { LOAD_FORM_DEFAULTS } from "@/components/loads/form/loadFormConfig";
+import { buildLoadCreatePayload } from "@/components/loads/form/loadCreatePayload";
 import { useLoadDraft, restoreLoadDraftValues } from "@/hooks/loads/useLoadDraft";
 import { useReplaceLoadItems } from "@/hooks/loads/useLoadItems";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";

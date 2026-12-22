@@ -16,7 +16,7 @@ import { LoadAttachTripCard } from "@/components/loads/show/LoadAttachTripCard";
 import { LoadRouteMap } from "@/components/loads/show/LoadRouteMap";
 import { LoadTripInfo } from "@/components/loads/show/LoadTripInfo";
 import { LoadTripStopsTable } from "@/components/loads/show/LoadTripStopsTable";
-import { TripDriverAssignments } from "@/components/trips/TripDriverAssignments";
+import { TripDriverAssignments } from "@/components/trips/show/TripDriverAssignments";
 import { routes } from "@/constants/routes";
 import { useTripCandidatesForLoad } from "@/hooks/tms-flow/useTripsForLoad";
 import { useLoadEta } from "@/hooks/loads/useLoadTracking";
