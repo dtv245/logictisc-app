@@ -14,6 +14,8 @@ import { routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/components/resources/useResourceEditContract";
 import { LoadForm } from "@/components/loads/LoadForm";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
+import { fromLoadApiUnits, toLoadApiUnits } from "@/utils/loadUnits";
+import { useEffect, useMemo } from "react";
 import { isLoadEditable } from "@/utils/loads/loadMutability";
 
 export const LoadEdit = () => {
@@ -45,6 +47,13 @@ export const LoadEdit = () => {
 
   const loadData = queryResult?.data?.data as Record<string, unknown> | undefined;
   const contract = useResourceEditContract("loads", form, loadData);
+  // Form hiển thị km/kg/m³; bản ghi và payload PUT giữ dặm/lbs/ft³ của backend.
+  const formValues = useMemo(() => fromLoadApiUnits(loadData), [loadData]);
+  useEffect(() => {
+    if (!formValues) return;
+    const { distanceKm, weightKg, volumeM3 } = formValues;
+    form.setFieldsValue({ distanceKm, weightKg, volumeM3 } as Record<string, unknown> as never);
+  }, [form, formValues]);
 
   // Backend từ chối sửa Load ở trạng thái cuối (422 LOAD_IMMUTABLE_STATUS);
   // URL sửa vẫn mở được trực tiếp nên chặn ngay tại trang thay vì chờ lỗi khi lưu.
@@ -80,11 +89,11 @@ export const LoadEdit = () => {
       <LoadForm
         isEdit={true}
         form={form}
-        initialValues={loadData}
+        initialValues={formValues}
         saveButtonProps={saveButtonProps}
         onCancel={() => navigate(routes.resources.loads.list)}
         onFinish={(values) =>
-          formProps.onFinish?.(contract.prepare(values))
+          formProps.onFinish?.(contract.prepare(toLoadApiUnits(values)))
         }
       />
     </Edit>

@@ -260,6 +260,7 @@ exports[`useDashboardData requests > issues the same report, count and monthly q
       "enabled": true,
       "queryKey": [
         "dashboard",
+        "tenant-a",
         "financials",
         "monthly",
         2026,
@@ -274,6 +275,7 @@ exports[`useDashboardData requests > issues the same report, count and monthly q
       "enabled": true,
       "queryKey": [
         "dashboard",
+        "tenant-a",
         "financials",
         "monthly",
         2026,
@@ -288,6 +290,7 @@ exports[`useDashboardData requests > issues the same report, count and monthly q
       "enabled": true,
       "queryKey": [
         "dashboard",
+        "tenant-a",
         "financials",
         "monthly",
         2026,
@@ -302,6 +305,7 @@ exports[`useDashboardData requests > issues the same report, count and monthly q
       "enabled": true,
       "queryKey": [
         "dashboard",
+        "tenant-a",
         "financials",
         "monthly",
         2026,
@@ -316,6 +320,7 @@ exports[`useDashboardData requests > issues the same report, count and monthly q
       "enabled": true,
       "queryKey": [
         "dashboard",
+        "tenant-a",
         "financials",
         "monthly",
         2026,
@@ -330,6 +335,7 @@ exports[`useDashboardData requests > issues the same report, count and monthly q
       "enabled": true,
       "queryKey": [
         "dashboard",
+        "tenant-a",
         "financials",
         "monthly",
         2026,

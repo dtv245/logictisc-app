@@ -1,6 +1,7 @@
 import { Checkbox, Tooltip } from "antd";
 import { MapPin, Truck } from "lucide-react";
 
+import "@/components/tms-flow/DispatchControls.scss";
 import { SuggestionAssessmentTags } from "@/components/tms-flow/SuggestionAssessmentTags";
 import type { TmsApproval } from "@/types/tms-flow/tmsFlow.types";
 
@@ -38,13 +39,22 @@ export function DispatchDecisionList({
           >
             Chọn tất cả ({approvals.length})
           </Checkbox>
+          {selectedCount > 0 ? (
+            <span className="tms-decision-list__selected-pill">
+              Đã chọn {selectedCount}/{approvals.length}
+            </span>
+          ) : null}
         </div>
       ) : null}
       {approvals.map((approval) => {
-        const isSelected = approval.suggestion.decisionId === focusedDecisionId;
+        const { suggestion, truck } = approval;
+        const isSelected = suggestion.decisionId === focusedDecisionId;
+        const truckLabel = truck?.licensePlate ?? suggestion.truckNumber ?? truck?.number ?? suggestion.truckId;
         return (
           <div
-            className={`tms-decision-row-wrap${isSelected ? " is-focused" : ""}`}
+            className={`tms-decision-row-wrap${isSelected ? " is-focused" : ""}${
+              isDecisionSelected(approval.suggestion.decisionId) ? " is-checked" : ""
+            }`}
             key={approval.suggestion.decisionId}
           >
             <Checkbox
@@ -54,6 +64,7 @@ export function DispatchDecisionList({
             />
             <button
               className={`tms-decision-row tms-decision-row--approval${isSelected ? " is-selected" : ""}`}
+              aria-pressed={isSelected}
               data-testid={`decision-row-${approval.suggestion.decisionId}`}
               onClick={() => onOpenDecision(approval.suggestion.decisionId)}
               type="button"
@@ -82,12 +93,12 @@ export function DispatchDecisionList({
               <div className="tms-decision-row__sub table-cell-ellipsis">
                 <Truck size={12} aria-hidden="true" />
                 <Tooltip
-                  title={`${approval.suggestion.truckNumber ?? approval.suggestion.truckId}${approval.suggestion.driverName ? ` · ${approval.suggestion.driverName}` : ""}`}
+                  title={`${truckLabel}${suggestion.driverName ? ` · ${suggestion.driverName}` : ""}`}
                 >
                   <span className="table-cell-ellipsis">
-                    {approval.suggestion.truckNumber ?? approval.suggestion.truckId}
-                    {approval.suggestion.driverName
-                      ? ` · ${approval.suggestion.driverName}`
+                    {truckLabel}
+                    {suggestion.driverName
+                      ? ` · ${suggestion.driverName}`
                       : ""}
                   </span>
                 </Tooltip>

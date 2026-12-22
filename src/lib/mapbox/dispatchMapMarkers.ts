@@ -3,46 +3,88 @@
  * Moved from components/tms-flow/MapboxDispatchMapCanvas.tsx; markup unchanged.
  * Every value placed in HTML goes through escapeHtml.
  */
-import type { DispatchMapStopInfo, DispatchMapVehiclePoint } from "@/types/tms-flow/mapbox.types";
+import {
+  MAP_ICON_HALO,
+  MAP_ICON_PALETTE,
+  MAP_ICON_SIZE,
+  MAP_ICONS,
+  buildMapIconSvg,
+  buildVehicleHeadingSvg,
+  vehicleIconId,
+  vehicleLocationIconId,
+  type MapIconId,
+  type MapTheme,
+} from "@/lib/mapbox/mapIcons";
+import type { DispatchMapStopInfo, DispatchMapVehiclePoint, DispatchMapWaypoint } from "@/types/tms-flow/mapbox.types";
 import { escapeHtml } from "@/utils/tms-flow/dispatchMapFeatures";
 
-/** Pickup pins are green, delivery pins red. */
+/** Pin colour of a stop, from the shared icon palette (popups sit on white, so the light tone). */
 export const stopPinColor = (kind: DispatchMapStopInfo["kind"]): string =>
-  kind === "pickup" ? "#188038" : "#ea4335";
+  MAP_ICON_PALETTE[kind === "pickup" ? "pickup" : "delivery"].light;
 
-/** Teardrop A/B pin; its tip sits on the stop coordinate (anchor bottom, offset [0, 5]). */
-export function createStopMarkerElement(stop: DispatchMapStopInfo, title: string): HTMLButtonElement {
+/** A/B pin, or the check-mark pin once the stop is done. */
+export const stopIconId = (kind: DispatchMapStopInfo["kind"], done = false): MapIconId =>
+  kind === "pickup"
+    ? done ? "stop-pickup-done" : "stop-pickup"
+    : done ? "stop-delivery-done" : "stop-delivery";
+
+/**
+ * Marker options for a stop pin. The pin's tip is the bottom edge of its frame, so with
+ * anchor "bottom" and no offset it touches [lng, lat] at every zoom.
+ */
+export const STOP_MARKER_OPTIONS = { anchor: "bottom", offset: [0, 0] } as const;
+
+/**
+ * Popup offsets for a stop pin, per popup anchor: a popup above the pin clears its full
+ * height, one below starts at the tip, side popups line up with the pin's head.
+ */
+export function stopPopupOffset(): Record<
+  "top" | "top-left" | "top-right" | "bottom" | "bottom-left" | "bottom-right" | "left" | "right",
+  [number, number]
+> {
+  const { width, height } = MAP_ICON_SIZE.pin;
+  const head = -Math.round(height * 0.66);
+  return {
+    top: [0, 0],
+    "top-left": [0, 0],
+    "top-right": [0, 0],
+    bottom: [0, -height],
+    "bottom-left": [0, -height],
+    "bottom-right": [0, -height],
+    left: [Math.round(width / 2), head],
+    right: [-Math.round(width / 2), head],
+  };
+}
+
+/** A/B pin from the shared icon set (stop-pickup / stop-delivery). */
+export function createStopMarkerElement(
+  stop: DispatchMapStopInfo,
+  title: string,
+  theme: MapTheme = "light",
+): HTMLButtonElement {
   const el = document.createElement("button");
   el.type = "button";
-  const pinColor = stopPinColor(stop.kind);
-  el.className = `tms-mapbox-stop-marker tms-mapbox-stop-marker--${stop.kind}`;
+  el.className = `tms-mapbox-stop-marker tms-mapbox-stop-marker--${stop.kind}${stop.done ? " tms-mapbox-stop-marker--done" : ""}`;
   el.setAttribute(
     "aria-label",
     `${stop.badge}: ${title} - ${stop.address}`,
   );
+  const { svg, width, height } = buildMapIconSvg(stopIconId(stop.kind, stop.done), theme);
   el.style.cssText = [
-    "position:relative",
-    "display:flex",
-    "flex-direction:column",
-    "align-items:center",
+    "display:block",
     "padding:0",
     "margin:0",
     "border:none",
     "background:transparent",
     "cursor:pointer",
-    "width:36px",
-    "height:46px",
+    "line-height:0",
+    `width:${width}px`,
+    `height:${height}px`,
     "z-index:4",
   ].join(";");
-
-  // Mũi ghim chạm chính xác tâm chấm tròn 10px ở đáy (offset [0, 5] khóa tâm chấm tròn tại [lng, lat])
-  el.innerHTML = `
-    <svg width="34" height="42" viewBox="0 0 34 42" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 2px 4px rgba(15,23,42,0.35));" aria-hidden="true">
-      <path d="M17 1.5C8.44 1.5 1.5 8.44 1.5 17C1.5 27.9 14.55 38.65 16.28 40.02C16.7 40.35 17.3 40.35 17.72 40.02C19.45 38.65 32.5 27.9 32.5 17C32.5 8.44 25.56 1.5 17 1.5Z" fill="${pinColor}" stroke="#ffffff" stroke-width="2.5"/>
-      <text x="17" y="21.5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800" font-family="system-ui, -apple-system, sans-serif">${escapeHtml(stop.badge)}</text>
-    </svg>
-    <span aria-hidden="true" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:#ffffff;border:2.5px solid ${pinColor};box-shadow:0 1px 3px rgba(15,23,42,0.35);"></span>
-  `;
+  // The SVG comes from buildMapIconSvg (static markup, no caller text).
+  el.innerHTML = svg;
+  el.querySelector("svg")?.setAttribute("aria-hidden", "true");
   return el;
 }
 
@@ -62,6 +104,43 @@ export function buildStopPopupHtml(stop: DispatchMapStopInfo, title: string): st
   `;
 }
 
+/** Numbered dot for a trip stop that is not the selected load's A/B pin. */
+export function createWaypointMarkerElement(waypoint: DispatchMapWaypoint, title: string): HTMLButtonElement {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = `tms-mapbox-waypoint-marker${waypoint.done ? " tms-mapbox-waypoint-marker--done" : ""}`;
+  el.setAttribute("data-testid", "mapbox-waypoint-marker");
+  el.setAttribute("aria-label", `${waypoint.sequence}: ${title} - ${waypoint.address}`);
+  el.textContent = String(waypoint.sequence);
+  const color = stopPinColor(waypoint.kind);
+  el.style.cssText = [
+    "width:22px",
+    "height:22px",
+    "padding:0",
+    "border-radius:50%",
+    `border:2px solid ${color}`,
+    `background:${waypoint.done ? color : "#ffffff"}`,
+    `color:${waypoint.done ? "#ffffff" : color}`,
+    "font:700 11px/18px system-ui,sans-serif",
+    "text-align:center",
+    "cursor:pointer",
+    "box-shadow:0 1px 3px rgba(15,23,42,.35)",
+  ].join(";");
+  return el;
+}
+
+export function buildWaypointPopupHtml(waypoint: DispatchMapWaypoint, title: string): string {
+  return `
+    <div style="font-size:13px;line-height:1.45;color:#0f172a;max-width:240px;">
+      <div style="font-weight:700;margin-bottom:2px;color:${stopPinColor(waypoint.kind)};">
+        #${escapeHtml(String(waypoint.sequence))} · ${escapeHtml(title)}
+      </div>
+      <div style="font-weight:600;color:#1e293b;">${escapeHtml(waypoint.label)}</div>
+      <div style="color:#475569;margin-top:2px;">${escapeHtml(waypoint.address)}</div>
+    </div>
+  `;
+}
+
 /** Distance / duration label shown at the middle of the route. */
 export function createRouteBadgeElement(text: string): HTMLDivElement {
   const badgeEl = document.createElement("div");
@@ -73,7 +152,6 @@ export function createRouteBadgeElement(text: string): HTMLDivElement {
     "background:rgba(15, 23, 42, 0.88)",
     "color:#ffffff",
     "border:1.5px solid #ffffff",
-    "box-shadow:0 2px 8px rgba(15,23,42,0.22)",
     "font-size:12px",
     "font-weight:600",
     "white-space:nowrap",
@@ -127,14 +205,39 @@ export function buildVehiclePopupHtml(
   `;
 }
 
-/** Large labelled marker for the assigned vehicle, small dot for the others. */
-export function createVehicleMarkerElement(
+export interface VehicleMarkerOptions {
+  licensePlateLabel: string;
+  statusText: string;
+  symbol: string;
+  theme: MapTheme;
+}
+
+/** Status colour of a vehicle icon for the given map theme. */
+export function vehicleIconColor(status: DispatchMapVehiclePoint["displayStatus"], theme: MapTheme): string {
+  return MAP_ICON_PALETTE[MAP_ICONS[vehicleIconId(status)].color][theme];
+}
+
+const hasHeading = (vehicle: DispatchMapVehiclePoint): vehicle is DispatchMapVehiclePoint & { heading: number } =>
+  typeof vehicle.heading === "number" && Number.isFinite(vehicle.heading);
+
+/**
+ * Fills a vehicle marker element. The vehicle of the selected load is its GPS location: a blue
+ * puck (grey once the signal is lost) with a heading arrow and the plate below. Every other
+ * vehicle is a top-down truck in its status colour, rotated by heading. Called again on an
+ * existing marker when the vehicle or the theme changes, so its popup stays attached.
+ *
+ * The root element is positioned by mapboxgl.Marker through its own `transform`; rotation
+ * is therefore applied to a child, and the root carries no transform or transition. The plate
+ * label hangs below the frame, so the frame's centre stays on [lng, lat].
+ */
+export function renderVehicleMarkerElement(
+  el: HTMLElement,
   vehicle: DispatchMapVehiclePoint,
-  { licensePlateLabel, statusText, symbol, borderColor }: { licensePlateLabel: string; statusText: string; symbol: string; borderColor: string },
-): HTMLButtonElement {
-  const el = document.createElement("button");
-  el.type = "button";
-  el.className = vehicle.isAssignedToSelectedLoad
+  { licensePlateLabel, statusText, symbol, theme }: VehicleMarkerOptions,
+): void {
+  const assigned = vehicle.isAssignedToSelectedLoad;
+  const signalLost = vehicle.displayStatus === "signal_lost";
+  el.className = assigned
     ? "tms-mapbox-vehicle-marker tms-mapbox-vehicle-marker--assigned"
     : "tms-mapbox-vehicle-marker tms-mapbox-vehicle-marker--secondary";
   el.setAttribute("data-testid", `mapbox-vehicle-marker-${vehicle.id}`);
@@ -144,53 +247,59 @@ export function createVehicleMarkerElement(
   );
   el.title = `${vehicle.licensePlate} · ${symbol} ${statusText}`;
 
-  // KHÔNG gắn `transition: transform` lên root element của mapboxgl.Marker
-  // vì Mapbox dùng transform để neo marker khi pan/zoom (gắn transition sẽ làm marker bị trôi lệch tọa độ).
-  const dotColor = vehicle.isAssignedToSelectedLoad ? "#1a73e8" : borderColor;
-  const rotationStyle =
-    typeof vehicle.heading === "number" ? `transform:rotate(${Math.round(vehicle.heading)}deg);` : "";
+  const icon = buildMapIconSvg(assigned ? vehicleLocationIconId(signalLost) : vehicleIconId(vehicle.displayStatus), theme);
+  el.style.cssText = [
+    "position:relative",
+    "display:block",
+    `width:${icon.width}px`,
+    `height:${icon.height}px`,
+    "padding:0",
+    "margin:0",
+    "border:none",
+    "background:transparent",
+    "cursor:pointer",
+    "line-height:0",
+    `z-index:${assigned ? 6 : 5}`,
+  ].join(";");
 
-  if (vehicle.isAssignedToSelectedLoad) {
-    el.style.cssText = [
-      "position:relative",
-      "display:flex",
-      "align-items:center",
-      "justify-content:center",
-      "width:22px",
-      "height:22px",
-      "padding:0",
-      "margin:0",
-      "border:none",
-      "background:transparent",
-      "cursor:pointer",
-      "z-index:6",
-    ].join(";");
-
-    el.innerHTML = `
-      <span aria-hidden="true" style="position:absolute;inset:-9px;border-radius:50%;background:rgba(26,115,232,0.20);border:1.5px solid rgba(26,115,232,0.45);pointer-events:none;"></span>
-      <span aria-hidden="true" style="position:relative;width:16px;height:16px;border-radius:50%;background:${dotColor};border:3px solid #ffffff;box-shadow:0 2px 6px rgba(15,23,42,0.4);display:inline-flex;align-items:center;justify-content:center;${rotationStyle}"></span>
-      <span style="position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#0f172a;color:#ffffff;border:2px solid #ffffff;box-shadow:0 3px 10px rgba(15,23,42,0.35);font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none;">
-        <span aria-hidden="true">🚛</span>
-        <span>${escapeHtml(vehicle.licensePlate)}</span>
-      </span>
-    `;
+  const parts: string[] = [];
+  if (assigned) {
+    parts.push(`<span aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;">${icon.svg}</span>`);
+    if (hasHeading(vehicle) && !signalLost) {
+      // buildVehicleHeadingSvg draws the arrow in black (it is an SDF image on map layers); recolour it here.
+      const arrow = buildVehicleHeadingSvg().svg.replace('fill="#000000"', `fill="${MAP_ICON_PALETTE.location[theme]}"`);
+      parts.push(
+        `<span aria-hidden="true" data-role="heading" style="position:absolute;inset:0;` +
+          `transform:rotate(${Math.round(vehicle.heading)}deg);pointer-events:none;">${arrow}</span>`,
+      );
+    }
+    // The label border follows the puck: blue, or grey once the GPS signal is lost.
+    const tone = MAP_ICON_PALETTE[signalLost ? "inactive" : "location"][theme];
+    parts.push(
+      `<span style="position:absolute;top:${icon.height - 4}px;left:50%;transform:translateX(-50%);` +
+        `padding:1px 6px;border-radius:999px;background:${MAP_ICON_HALO[theme]};` +
+        `border:1px solid ${tone};color:${theme === "light" ? "#1F2933" : "#E4E9EE"};` +
+        `font-size:11px;font-weight:600;line-height:16px;white-space:nowrap;pointer-events:none;">` +
+        `${escapeHtml(vehicle.licensePlate)}</span>`,
+    );
   } else {
-    el.style.cssText = [
-      "display:inline-flex",
-      "align-items:center",
-      "justify-content:center",
-      "width:16px",
-      "height:16px",
-      "padding:0",
-      "border-radius:50%",
-      `background:${dotColor}`,
-      "border:2.5px solid #ffffff",
-      "box-shadow:0 2px 6px rgba(15,23,42,0.30)",
-      "cursor:pointer",
-      "opacity:0.92",
-    ].join(";");
-
-    el.innerHTML = "";
+    // The truck itself shows the direction; a lost signal means the heading is no longer true.
+    const rotation = hasHeading(vehicle) && !signalLost ? Math.round(vehicle.heading) : 0;
+    parts.push(
+      `<span aria-hidden="true" data-role="truck" style="position:absolute;inset:0;` +
+        `transform:rotate(${rotation}deg);pointer-events:none;">${icon.svg}</span>`,
+    );
   }
+  el.innerHTML = parts.join("");
+}
+
+/** Vehicle marker from the shared icon set; see renderVehicleMarkerElement. */
+export function createVehicleMarkerElement(
+  vehicle: DispatchMapVehiclePoint,
+  options: VehicleMarkerOptions,
+): HTMLButtonElement {
+  const el = document.createElement("button");
+  el.type = "button";
+  renderVehicleMarkerElement(el, vehicle, options);
   return el;
 }

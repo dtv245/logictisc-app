@@ -30,11 +30,27 @@ export interface UseTripsForLoadResult {
   isError: boolean;
 }
 
-export const useTripsForLoad = (
+export interface UseTripCandidatesForLoadResult {
+  /** Trips the server returned for `?loadId=` (not yet verified against their stops). */
+  trips: Trip[];
+  isLoading: boolean;
+  isError: boolean;
+  error: ApiError | null;
+  refetch: () => void;
+}
+
+/**
+ * The `GET /api/trips?loadId=` list on its own. Shares its query key with
+ * `useTripsForLoad`, so screens that only need the count or the list do not
+ * fetch twice. Callers must still verify a trip against its stops before
+ * showing assignment data for it.
+ */
+export const useTripCandidatesForLoad = (
   loadId?: string | null,
-): UseTripsForLoadResult => {
+  options: { enabled?: boolean } = {},
+): UseTripCandidatesForLoadResult => {
   const { tenant } = useCurrentTenant();
-  const enabled = Boolean(loadId && tenant?.tenantKey);
+  const enabled = Boolean(loadId && tenant?.tenantKey) && options.enabled !== false;
   const listQuery = useCustom<TripCollection, ApiError>({
     url: tmsEndpoints.trips,
     method: "get",
@@ -55,8 +71,23 @@ export const useTripsForLoad = (
     },
     errorNotification: false,
   });
+  return {
+    trips: listQuery.data?.data?.items ?? [],
+    isLoading: enabled && listQuery.isLoading,
+    isError: listQuery.isError,
+    error: (listQuery.error as ApiError | null) ?? null,
+    refetch: () => void listQuery.refetch(),
+  };
+};
 
-  const trips = listQuery.data?.data?.items ?? [];
+export const useTripsForLoad = (
+  loadId?: string | null,
+): UseTripsForLoadResult => {
+  const { tenant } = useCurrentTenant();
+  const enabled = Boolean(loadId && tenant?.tenantKey);
+  const listQuery = useTripCandidatesForLoad(loadId);
+
+  const trips = listQuery.trips;
   const candidate = selectTripForLoad(trips);
 
   const stopsQuery = useCustom<TripStopExecution[], ApiError>({

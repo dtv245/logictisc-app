@@ -367,6 +367,8 @@ export type DispatchLoadStopSource = Partial<
     | "destinationLongitude"
     | "assignedTruckId"
     | "assignedTruckNumber"
+    | "status"
+    | "deliveredAt"
   >
 > & {
   origin?: string;
@@ -400,6 +402,9 @@ export function extractLoadStopInfo(load?: DispatchLoadStopSource | null): {
 
   const originLabel = load.originCity || load.origin || "Điểm lấy hàng";
   const destinationLabel = load.destinationCity || load.destination || "Điểm giao hàng";
+  // Display only: a delivered load has both stops done; a load in transit has been picked up.
+  const delivered = load.status === "delivered" || Boolean(load.deliveredAt);
+  const pickedUp = delivered || load.status === "in_transit";
 
   return {
     pickup: {
@@ -410,6 +415,7 @@ export function extractLoadStopInfo(load?: DispatchLoadStopSource | null): {
       lat: pickupHasCoords ? (rawPickupLat as number) : null,
       lng: pickupHasCoords ? (rawPickupLng as number) : null,
       hasValidCoordinates: pickupHasCoords,
+      ...(pickedUp ? { done: true } : {}),
     },
     delivery: {
       kind: "delivery",
@@ -419,6 +425,7 @@ export function extractLoadStopInfo(load?: DispatchLoadStopSource | null): {
       lat: deliveryHasCoords ? (rawDeliveryLat as number) : null,
       lng: deliveryHasCoords ? (rawDeliveryLng as number) : null,
       hasValidCoordinates: deliveryHasCoords,
+      ...(delivered ? { done: true } : {}),
     },
   };
 }

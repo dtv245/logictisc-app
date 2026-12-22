@@ -5,8 +5,10 @@
  */
 import type { DriverRankingReport, MonthlyTrendPoint } from "@/types/dashboard/dashboard.types";
 import type { LaneProfitabilityReport, OtdReport } from "@/types/handoff.generated";
+import dayjs from "dayjs";
 
 export interface EconomicPeriodRow {
+  monthKey?: string;
   label: string;
   revenue: number;
   /** Null when the backend could not reconcile the month's operating cost. */
@@ -17,6 +19,7 @@ export interface EconomicPeriodRow {
   eligibleLoads: number;
   /** Revenue change against the previous month, in percent. */
   growthRate: number | null;
+  hasData?: boolean;
 }
 
 export interface EconomicSummary {
@@ -45,6 +48,7 @@ export interface DriverRow {
   name: string;
   initials: string;
   completedLoads: number;
+  totalMiles: number;
   /** Completed loads relative to the busiest listed driver, 0..100. */
   loadsPercent: number;
   revenue: number;
@@ -70,17 +74,31 @@ export function buildEconomicSeries(
     const eligibleLoads = otd?.totalEligibleLoads ?? 0;
     const previous = index > 0 ? points[index - 1] : undefined;
     return {
-      label: point.label,
+      monthKey: point.monthKey,
+      label: point.monthKey === dayjs().format("YYYY-MM") ? `${point.label} (Đang cập nhật)` : point.label,
       revenue: point.revenue,
       operatingCost: point.cost,
       netProfit: point.profit,
       otdPercent: eligibleLoads > 0 && finite(otd?.otdPercentage) ? round1(otd.otdPercentage) : null,
       onTimeLoads: otd?.onTimeLoads ?? 0,
       eligibleLoads,
-      growthRate: previous ? percentChange(point.revenue, previous.revenue) : null,
+      growthRate: previous && point.monthKey !== dayjs().format("YYYY-MM") ? percentChange(point.revenue, previous.revenue) : null,
+      hasData: point.hasData,
     };
   });
 }
+
+/**
+ * Growth of the latest completed month over the month before it. The
+ * in-progress month never has a growth rate (a partial month would read as a
+ * drop), so it is skipped; an older month is never used in its place, since
+ * the caption names the latest completed month.
+ */
+const latestCompletedGrowth = (series: EconomicPeriodRow[]): number | null => {
+  const currentMonthKey = dayjs().format("YYYY-MM");
+  const completed = series.filter((row) => row.monthKey !== currentMonthKey);
+  return completed[completed.length - 1]?.growthRate ?? null;
+};
 
 export function summarizeEconomicSeries(series: EconomicPeriodRow[]): EconomicSummary {
   const totalRevenue = series.reduce((sum, row) => sum + row.revenue, 0);
@@ -94,7 +112,7 @@ export function summarizeEconomicSeries(series: EconomicPeriodRow[]): EconomicSu
     totalCost,
     netProfit,
     marginPercent: netProfit !== null && totalRevenue > 0 ? round1((netProfit / totalRevenue) * 100) : null,
-    growthRate: series[series.length - 1]?.growthRate ?? null,
+    growthRate: latestCompletedGrowth(series),
     otdPercent: eligibleLoads > 0 ? round1((onTimeLoads / eligibleLoads) * 100) : null,
     onTimeLoads,
     eligibleLoads,
@@ -120,7 +138,9 @@ export function toCorridorRows(
     name: `${laneEnd(lane.originState)} ⇄ ${laneEnd(lane.destinationState)}`,
     loadCount: lane.loadCount ?? 0,
     revenue: lane.totalRevenue ?? 0,
-    marginPercent: finite(lane.averageMarginPercent) ? round1(lane.averageMarginPercent) : null,
+    marginPercent: finite(lane.totalCost) && finite(lane.averageMarginPercent)
+      ? round1(lane.averageMarginPercent)
+      : null,
     share: maxRevenue > 0 ? (lane.totalRevenue ?? 0) / maxRevenue : 0,
   }));
 }
@@ -142,6 +162,7 @@ export function toDriverRows(report: DriverRankingReport | undefined): DriverRow
     name: driver.driverName,
     initials: driverInitials(driver.driverName),
     completedLoads: driver.completedLoads,
+    totalMiles: driver.totalMiles,
     loadsPercent: maxLoads > 0 ? Math.round((driver.completedLoads / maxLoads) * 100) : 0,
     revenue: driver.revenue,
     onTimePercent: round1(driver.onTimePercent),

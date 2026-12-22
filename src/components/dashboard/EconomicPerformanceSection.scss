@@ -73,6 +73,8 @@
     }
   }
 
+  &__period-note { color: #64748b; font-size: 11px; }
+
   // 4 Top Metric Cards
   &__kpis {
     display: grid;
@@ -166,6 +168,8 @@
       }
     }
   }
+
+  .ops-econ-kpi-card--loads .ops-econ-kpi-card__footer { flex-wrap: wrap; justify-content: flex-start; gap: 4px 10px; }
 
   // Middle Section: Charts + Side Summary
   &__charts-grid {
@@ -387,6 +391,8 @@
 
     .ops-drivers-table {
       width: 100%;
+      min-width: 1080px;
+      table-layout: fixed;
       border-collapse: collapse;
       text-align: left;
       font-size: 13px;
@@ -415,6 +421,12 @@
       tr:hover td {
         background: #f8fafc;
       }
+
+      .ops-drivers-table__driver-row { cursor: pointer; }
+      .ops-drivers-table__driver-row:focus-visible { outline: 2px solid #1677e8; outline-offset: -2px; }
+      .ops-drivers-table__numeric { text-align: right; font-variant-numeric: tabular-nums; }
+      .ops-drivers-score-heading { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
+      .ops-drivers-score-heading svg { flex: 0 0 auto; color: #64748b; cursor: help; }
 
       .ops-rank-badge {
         display: inline-flex;
@@ -485,6 +497,7 @@
       .ops-progress-mini {
         display: flex;
         align-items: center;
+        justify-content: flex-end;
         gap: 8px;
 
         &__bar {
@@ -602,10 +615,18 @@
   font-weight: 600;
 }
 
+.ops-corridors-period-note { margin: -8px 0 10px; color: #64748b; font-size: 11px; }
+.ops-corridor-item__margin--unknown { color: #64748b; font-weight: 500; cursor: help; }
+.ops-econ-kpi-card__help { display: inline-flex; margin-left: 5px; color: #64748b; vertical-align: -2px; cursor: help; }
+.ops-chart-data-availability { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 18px 12px; color: #94a3b8; font-size: 12px; }
+.ops-economic-section__controls .ant-select { min-width: 112px; }
+
 .ops-drivers-table__rank {
   width: 60px;
   text-align: center;
 }
+
+.ops-drivers-table-wrapper { min-width: 0; }
 
 @media (max-width: 640px) {
   .ops-economic-section__kpis {

@@ -7,14 +7,18 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { initializeAppI18n } from "@/locales";
 
-const state = vi.hoisted(() => ({ record: undefined as Record<string, unknown> | undefined }));
+const state = vi.hoisted(() => ({
+  record: undefined as Record<string, unknown> | undefined,
+  // LoadEdit đổi dặm/lbs/ft³ của bản ghi sang km/kg/m³ qua form.setFieldsValue.
+  form: { setFieldsValue: () => undefined },
+}));
 
 vi.mock("@refinedev/antd", () => ({
   Edit: ({ children, title }: { children: ReactNode; title: ReactNode }) => (
     <section><h1>{title}</h1>{children}</section>
   ),
   useForm: () => ({
-    form: {},
+    form: state.form,
     formProps: {},
     saveButtonProps: {},
     queryResult: { isLoading: false, data: { data: state.record } },

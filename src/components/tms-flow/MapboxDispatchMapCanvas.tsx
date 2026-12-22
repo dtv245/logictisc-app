@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useRef, } from "react";
 import mapboxgl from "mapbox-gl";
 import type {
   DispatchMapStopInfo,
+  DispatchMapWaypoint,
   DispatchMapVehiclePoint,
   DispatchMapVehicleStatus,
   MapboxLngLat,
@@ -34,10 +35,16 @@ import {
 import {
   buildStopPopupHtml,
   buildVehiclePopupHtml,
+  buildWaypointPopupHtml,
   createRouteBadgeElement,
   createStopMarkerElement,
+  createWaypointMarkerElement,
   createVehicleMarkerElement,
+  renderVehicleMarkerElement,
+  STOP_MARKER_OPTIONS,
+  stopPopupOffset,
 } from "@/lib/mapbox/dispatchMapMarkers";
+import { detectMapTheme } from "@/lib/mapbox/registerMapIcons";
 
 export interface MapboxDispatchMapCanvasProps {
   accessToken: string;
@@ -48,6 +55,8 @@ export interface MapboxDispatchMapCanvasProps {
   selectedLoadId?: string | null;
   pickup?: DispatchMapStopInfo | null;
   delivery?: DispatchMapStopInfo | null;
+  /** Điểm dừng khác của chuyến (đánh số); không có thì chỉ vẽ A/B như trước. */
+  waypoints?: DispatchMapWaypoint[];
   routeCoordinates?: MapboxLngLat[];
   isFallbackStraightLine?: boolean;
   routeBadgeText?: string | null;
@@ -67,6 +76,8 @@ export interface MapboxDispatchMapCanvasProps {
   onMapUnavailable?: (reason: string) => void;
 }
 
+const EMPTY_WAYPOINTS: DispatchMapWaypoint[] = [];
+
 export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = ({
   accessToken,
   overviewMode = false,
@@ -76,6 +87,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
   selectedLoadId,
   pickup,
   delivery,
+  waypoints = EMPTY_WAYPOINTS,
   routeCoordinates = [],
   isFallbackStraightLine = false,
   routeBadgeText,
@@ -104,7 +116,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
     ? "mapbox://styles/mapbox/dark-v11"
     : "mapbox://styles/mapbox/light-v11";
 
-  const { mapRef, mapReady } = useDispatchMapInstance({
+  const { mapRef, mapReady, styleVersion } = useDispatchMapInstance({
     containerRef,
     accessToken,
     overviewMode,
@@ -141,11 +153,13 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
           delivery && delivery.hasValidCoordinates && delivery.lat !== null && delivery.lng !== null
             ? { lat: delivery.lat, lng: delivery.lng }
             : null,
-        routeCoordinates,
+        routeCoordinates: waypoints.length
+          ? [...routeCoordinates, ...waypoints.map((waypoint): MapboxLngLat => [waypoint.lng, waypoint.lat])]
+          : routeCoordinates,
         assignedVehicle: assignedVehicle ? { lat: assignedVehicle.lat, lng: assignedVehicle.lng } : null,
         fallbackVehicles: vehicles.map((v) => ({ lat: v.lat, lng: v.lng })),
       }),
-    [assignedVehicle, delivery, pickup, routeCoordinates, vehicles],
+    [assignedVehicle, delivery, pickup, routeCoordinates, vehicles, waypoints],
   );
 
   const fitMapToCurrentBounds = useCallback(
@@ -200,7 +214,8 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       routeSource.setData(buildRouteFeatureCollection(anchoredRoute, isFallbackStraightLine));
     }
 
-    // Update A / B stop markers (ghim giọt nước chuẩn Google Maps + chấm tâm chính xác tại [lng, lat])
+    // Update A / B stop markers (ghim dùng chung trong mapIcons, mũi ghim chạm đúng [lng, lat])
+    const theme = detectMapTheme(map);
     for (const marker of stopMarkersRef.current) {
       marker.remove();
     }
@@ -216,15 +231,30 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
 
     for (const stop of stops) {
       const title = stop.kind === "pickup" ? pickupTitle : deliveryTitle;
-      const el = createStopMarkerElement(stop, title);
+      const el = createStopMarkerElement(stop, title, theme);
       const popupHtml = buildStopPopupHtml(stop, title);
 
-      const popup = new mapboxgl.Popup({ offset: [0, -38], closeButton: true }).setHTML(popupHtml);
-      const marker = new mapboxgl.Marker({ element: el, anchor: "bottom", offset: [0, 5] })
+      const popup = new mapboxgl.Popup({ offset: stopPopupOffset(), closeButton: true }).setHTML(popupHtml);
+      const marker = new mapboxgl.Marker({
+        element: el,
+        anchor: STOP_MARKER_OPTIONS.anchor,
+        offset: [...STOP_MARKER_OPTIONS.offset],
+      })
         .setLngLat([stop.lng as number, stop.lat as number])
         .setPopup(popup)
         .addTo(map);
 
+      stopMarkersRef.current.push(marker);
+    }
+
+    for (const waypoint of waypoints) {
+      if (!isValidCoordinatePair(waypoint.lat, waypoint.lng)) continue;
+      const title = waypoint.kind === "pickup" ? pickupTitle : deliveryTitle;
+      const marker = new mapboxgl.Marker({ element: createWaypointMarkerElement(waypoint, title), anchor: "center" })
+        .setLngLat([waypoint.lng, waypoint.lat])
+        .setPopup(new mapboxgl.Popup({ offset: 14, closeButton: true }).setHTML(buildWaypointPopupHtml(waypoint, title)))
+        .addTo(map);
+      // Cùng vòng đời với ghim A/B: được gỡ ở lần cập nhật sau và khi unmount.
       stopMarkersRef.current.push(marker);
     }
 
@@ -259,6 +289,9 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
     pickupTitle,
     routeBadgeText,
     routeCoordinates,
+    waypoints,
+    // A style switch changes the theme of the pins.
+    styleVersion,
   ]);
 
   // Update vehicles (clustered GeoJSON source for large fleets + rich markers for focused/assigned vehicles)
@@ -283,6 +316,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       clusterSource.setData(buildVehiclesFeatureCollection(backgroundVehicles));
     }
 
+    const theme = detectMapTheme(map);
     const activeIds = new Set(domMarkerVehicles.map((v) => v.id));
     for (const [id, marker] of vehicleMarkersRef.current.entries()) {
       if (!activeIds.has(id)) {
@@ -304,14 +338,17 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
         { statusText, symbol, textColor: colors.text, updatedLine },
       );
 
+      const markerOptions = { licensePlateLabel, statusText, symbol, theme };
       const existingMarker = vehicleMarkersRef.current.get(vehicle.id);
       if (existingMarker) {
         existingMarker.setLngLat([vehicle.lng, vehicle.lat]);
+        // Heading, status, assignment and theme change in place; the open popup stays attached.
+        renderVehicleMarkerElement(existingMarker.getElement(), vehicle, markerOptions);
         existingMarker.getPopup()?.setHTML(popupHtml);
         continue;
       }
 
-      const el = createVehicleMarkerElement(vehicle, { licensePlateLabel, statusText, symbol, borderColor: colors.border });
+      const el = createVehicleMarkerElement(vehicle, markerOptions);
 
       const popup = new mapboxgl.Popup({ offset: 14, closeButton: true }).setHTML(popupHtml);
       const marker = new mapboxgl.Marker({ element: el, anchor: "center" })
@@ -332,6 +369,8 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
     focusedVehicleId,
     statusLabel,
     statusTextMap,
+    // A style switch changes the theme of the vehicle icons.
+    styleVersion,
     vehicles,
   ]);
 

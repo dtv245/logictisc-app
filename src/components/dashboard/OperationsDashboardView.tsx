@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useState } from "react";
+import { Tabs } from "antd";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -6,15 +7,15 @@ import { useDashboardData } from "@/hooks/dashboard/useDashboardData";
 import { usePriorityShipments } from "@/hooks/dashboard/usePriorityShipments";
 import { useTmsLoads, useTmsTrucks } from "@/hooks/tms-flow/useTmsQueries";
 import { countTmsRiskQueue, summarizeTmsLoads } from "@/utils/tms-flow/status";
-import { toNetworkVehicles } from "@/utils/tms-flow/map";
 import { describeTmsError } from "@/utils/tms-flow/presentation";
 import { DEFAULT_CURRENCY, INITIAL_DASHBOARD_FILTERS } from "@/constants/dashboard";
+import { loadShowPath, routes } from "@/constants/routes";
 import type { DashboardFilters } from "@/types/dashboard/dashboard.types";
 import type { KpiItemProps } from "@/types/dashboard/primitives.types";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { KpiStrip } from "@/components/dashboard/KpiStrip";
 import { OperationsBrief } from "@/components/dashboard/OperationsBrief";
-import { NetworkMiniMap } from "@/components/dashboard/NetworkMiniMap";
+import { FleetStatusCard } from "@/components/dashboard/FleetStatusCard";
 import { DispatchTimeline } from "@/components/dashboard/DispatchTimeline";
 import { PriorityShipmentCard } from "@/components/dashboard/PriorityShipmentCard";
 import { EconomicPerformanceSection } from "@/components/dashboard/EconomicPerformanceSection";
@@ -41,6 +42,7 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("realtime");
   const filters: DashboardFilters = useMemo(
     () => {
       const today = dayjs();
@@ -57,21 +59,13 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
 
   // Fetch real queries using existing useDashboardData
   const dashboardData = useDashboardData(filters, { enableFinancials: false });
-  const { otd, exceptions, refetchAll } = dashboardData;
+  const { exceptions, refetchAll } = dashboardData;
   // Priority panel has a real load source; the other panels stay unavailable.
   const priorityShipments = usePriorityShipments();
   // Dispatch and the operations KPIs must read the same load queue so a load
   // counted as at risk on Dispatch is counted here too.
   const loads = useTmsLoads();
   const trucks = useTmsTrucks();
-  const networkVehicles = useMemo(
-    () => toNetworkVehicles(trucks.data?.items ?? []),
-    [trucks.data?.items],
-  );
-  const onRoadCount = useMemo(
-    () => networkVehicles.filter((vehicle) => vehicle.status === "moving").length,
-    [networkVehicles],
-  );
   const loadSummary = useMemo(
     () =>
       loads.data
@@ -84,20 +78,33 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
   );
 
   // Live counts for the economic overview; unknown stays null, never a sample number.
+  // Delivered/in-transit can only be counted over the loads that were fetched, so when
+  // the collection is truncated every figure uses that same sample and the card says so;
+  // the server total is never mixed in (it would push unloaded rows into "other").
   const economicLoadCounts = useMemo(
-    () => ({
-      total: loads.data?.collection.totalItems ?? null,
-      delivered: loads.data ? loads.data.shipments.filter((shipment) => shipment.status === "delivered").length : null,
-      inTransit: loadSummary?.inTransit ?? null,
-    }),
+    () => {
+      if (!loads.data || !loadSummary) {
+        return { total: null, delivered: null, inTransit: null, other: null };
+      }
+      const { shipments, collection } = loads.data;
+      const truncated = collection.truncated === true;
+      const total = truncated ? shipments.length : collection.totalItems;
+      const delivered = shipments.filter((shipment) => shipment.status === "delivered").length;
+      const inTransit = loadSummary.inTransit;
+      return {
+        total,
+        delivered,
+        inTransit,
+        other: Math.max(0, total - delivered - inTransit),
+        truncated,
+        serverTotal: collection.totalItems,
+      };
+    },
     [loads.data, loadSummary],
   );
 
   // KPI chỉ dùng field có trong response hiện tại; thiếu field không được thay bằng số mẫu.
   const kpiItems: KpiItemProps[] = useMemo(() => {
-    const otdValue = typeof otd.data?.otdPercentage === "number" && Number.isFinite(otd.data.otdPercentage)
-      ? Math.round(otd.data.otdPercentage)
-      : null;
     const exceptionsCount = typeof exceptions.data?.totalExceptions === "number" && Number.isFinite(exceptions.data.totalExceptions)
       ? exceptions.data.totalExceptions
       : null;
@@ -121,12 +128,7 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
         value: atRisk,
         context: t("dashboard.opsView.kpi.atRiskContext"),
         state: liveState(atRisk),
-      },
-      {
-        label: t("dashboard.opsView.kpi.onTime"),
-        value: otdValue,
-        context: t("dashboard.opsView.kpi.periodContext"),
-        state: getKpiState(otd.isLoading, otd.error, otdValue),
+        href: atRisk !== null && atRisk > 0 ? routes.resources.loads.list : undefined,
       },
       {
         label: t("dashboard.opsView.kpi.deliveredToday"),
@@ -139,15 +141,20 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
         label: t("dashboard.opsView.kpi.assignableVehicles"),
         value: null,
         state: "unavailable",
+        href: routes.resources.trucks.list,
       },
       {
         label: t("dashboard.opsView.kpi.exceptions"),
         value: exceptionsCount,
         context: t("dashboard.opsView.kpi.exceptionsContext"),
-        state: getKpiState(exceptions.isLoading, exceptions.error, exceptionsCount),
+        // Không có quyền reports:OPERATIONS_VIEW → "chưa có dữ liệu", không quay skeleton mãi.
+        state: exceptions.isForbidden
+          ? "unavailable"
+          : getKpiState(exceptions.isLoading, exceptions.error, exceptionsCount),
+        href: exceptionsCount !== null && exceptionsCount > 0 ? routes.resources.loads.list : undefined,
       },
     ];
-  }, [otd, exceptions, loadSummary, loads.isLoading, loads.error, t]);
+  }, [exceptions, loadSummary, loads.isLoading, loads.error, t]);
 
   const retryAll = useCallback(() => {
     void loads.refetch();
@@ -156,7 +163,7 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
 
   const handleSelectShipment = useCallback(
     (shipmentId: string) => {
-      navigate(`/tms/shipments/${shipmentId}`);
+      navigate(loadShowPath(shipmentId));
     },
     [navigate],
   );
@@ -173,6 +180,11 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
       </div>
 
       {/* 2. Summary: current operating metrics before the actionable detail. */}
+      <Tabs activeKey={activeTab} className="ops-dashboard-tabs" onChange={setActiveTab} items={[
+        { key: "realtime", label: "Vận hành Realtime" },
+        { key: "economics", label: "Phân tích Kinh tế & Hiệu suất" },
+      ]} />
+      {activeTab === "realtime" ? <>
       <div className="ops-grid-area-kpi">
         <KpiStrip items={kpiItems} onRetry={retryAll} />
         {loads.data ? (
@@ -190,10 +202,6 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
       </div>
 
       {/* 3. Economic & Performance Overview: Revenue, Trips, Top Drivers */}
-      <div className="ops-grid-area-economic">
-        <EconomicPerformanceSection loads={economicLoadCounts} />
-      </div>
-
       {/* 4. Action: highlight the load that should be handled first. */}
       <div className="ops-grid-area-priority">
         <PriorityShipmentCard
@@ -207,19 +215,19 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
         />
       </div>
 
-      {/* 5. Context: operational analysis beside the network map. */}
+      {/* 5. Context: operational analysis beside the fleet status card. */}
       <div className="ops-grid-area-brief">
         {/* No backend endpoint produces this analysis yet; the panel shows its empty state. */}
         <OperationsBrief />
       </div>
 
       <div className="ops-grid-area-map">
-        <NetworkMiniMap
-          error={!trucks.data && trucks.error ? describeTmsError(trucks.error) : undefined}
+        <FleetStatusCard
+          trucks={trucks.data?.items ?? []}
+          shipments={loads.data?.shipments ?? []}
           isLoading={trucks.isLoading}
+          error={!trucks.data && trucks.error ? describeTmsError(trucks.error) : undefined}
           onRetry={handleTrucksRetry}
-          onRoadCount={onRoadCount}
-          vehicles={networkVehicles}
         />
       </div>
 
@@ -228,6 +236,7 @@ export const OperationsDashboardView: React.FC<OperationsDashboardViewProps> = (
         {/* No backend endpoint returns a per-driver day schedule yet; empty state until it does. */}
         <DispatchTimeline />
       </div>
+      </> : <div className="ops-grid-area-economic"><EconomicPerformanceSection loads={economicLoadCounts} /></div>}
     </div>
   );
 };

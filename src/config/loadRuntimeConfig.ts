@@ -10,6 +10,7 @@ import {
   RuntimeConfigError,
   type RuntimeConfig,
 } from "@/config/types";
+import { env } from "@/config/env";
 
 interface LoadRuntimeConfigOptions {
   fetcher?: typeof fetch;
@@ -28,8 +29,9 @@ function mergeEnvConfig(raw: unknown): unknown {
   }
   const merged: Record<string, unknown> = { ...(raw as Record<string, unknown>) };
 
-  if (import.meta.env?.VITE_APP_NAME && typeof import.meta.env.VITE_APP_NAME === "string") {
-    merged.appName = import.meta.env.VITE_APP_NAME.trim();
+  // VITE_APP_NAME, when set, wins over the appName in runtime-config.json.
+  if (env.appNameFromEnv) {
+    merged.appName = env.appName;
   }
 
   // The backend URL comes only from VITE_API_BASE_URL (see apiBaseUrl.ts);

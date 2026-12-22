@@ -8,6 +8,7 @@ import {
   Truck,
 } from "lucide-react";
 import { useState, type FC } from "react";
+import { useTranslation } from "react-i18next";
 
 import { StatusTag } from "@/components/StatusTag";
 import { LegendPin } from "@/components/map/MapLegendIcons";
@@ -33,6 +34,8 @@ export interface DispatchSelectedLoadCardProps {
   loading?: boolean;
   onOpenShipment?: (shipmentId: string) => void;
   className?: string;
+  /** Small grey note under "Tuyến đường" (e.g. the drawn route is a reference, not the driven path). */
+  routeNote?: string | null;
 }
 
 function getDriverInitial(name?: string | null): string {
@@ -67,8 +70,10 @@ export const DispatchSelectedLoadCard: FC<DispatchSelectedLoadCardProps> = ({
   loading = false,
   onOpenShipment,
   className,
+  routeNote,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const { t } = useTranslation();
 
   if (loading) {
     return (
@@ -81,23 +86,31 @@ export const DispatchSelectedLoadCard: FC<DispatchSelectedLoadCardProps> = ({
   if (!selectedLoad) {
     return (
       <div className={`dispatch-selected-load ${className ?? ""}`} style={{ padding: "16px 20px" }}>
-        <p className="tms-empty" style={{ margin: 0 }}>
-          {approvalsOnly
-            ? "Chọn một đề xuất đang chờ duyệt."
-            : "Chọn một lô hàng trong hàng đợi."}
+        <p className="tms-empty" style={{ margin: 0 }} data-testid="selected-load-empty">
+          {approvalsOnly && selectedDecision
+            ? t("tmsDispatch.approval.decisionLoadUnavailable")
+            : approvalsOnly
+              ? "Chọn một đề xuất đang chờ duyệt."
+              : "Chọn một lô hàng trong hàng đợi."}
         </p>
       </div>
     );
   }
 
   // Tên xe & Tài xế
-  const truckValue = approvalsOnly
-    ? selectedDecision?.suggestion.truckNumber ??
+  // Plate first, fleet code small beside it, as on the tab bar and the map tooltip.
+  // On Duyệt AI selectedTruck is the suggested truck (DispatchPage passes it).
+  const truckCode = approvalsOnly
+    ? selectedTruck?.number ??
+      selectedDecision?.suggestion.truckNumber ??
       selectedDecision?.truck?.number ??
-      "Chưa gán"
-    : selectedLoad.assignedTruckNumber ??
-      selectedTruck?.number ??
-      "Chưa gán";
+      null
+    : selectedLoad.assignedTruckNumber ?? selectedTruck?.number ?? null;
+  const truckPlate =
+    (approvalsOnly ? selectedTruck?.licensePlate ?? selectedDecision?.truck?.licensePlate : selectedTruck?.licensePlate) ??
+    null;
+  const truckValue = truckPlate ?? truckCode ?? "Chưa gán";
+  const truckValueCode = truckPlate && truckCode && truckCode !== truckPlate ? truckCode : null;
 
   const driverName = approvalsOnly
     ? selectedDecision?.suggestion.driverName ??
@@ -227,6 +240,15 @@ export const DispatchSelectedLoadCard: FC<DispatchSelectedLoadCardProps> = ({
                     <span className="dispatch-selected-load__stop-name">{selectedLoad.destinationCity || "—"}</span>
                   </span>
                 </div>
+                {routeNote ? (
+                  <span
+                    className="dispatch-selected-load__route-note"
+                    data-testid="selected-load-route-note"
+                    style={{ color: "var(--color-text-tertiary, #8c8c8c)", fontSize: 12 }}
+                  >
+                    {routeNote}
+                  </span>
+                ) : null}
               </div>
 
               <div className="dispatch-selected-load__sub-row">
@@ -283,6 +305,14 @@ export const DispatchSelectedLoadCard: FC<DispatchSelectedLoadCardProps> = ({
                   </span>
                   <span className="dispatch-selected-load__value">
                     {truckValue}
+                    {truckValueCode ? (
+                      <small
+                        className="dispatch-selected-load__truck-code"
+                        style={{ marginLeft: 6, color: "var(--color-text-tertiary, #8c8c8c)", fontWeight: 500 }}
+                      >
+                        {truckValueCode}
+                      </small>
+                    ) : null}
                   </span>
                 </div>
               </div>

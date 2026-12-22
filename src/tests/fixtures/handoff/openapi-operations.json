@@ -1,0 +1,461 @@
+{
+ "source": "docs/frontend-backend-handoff/docs/frontend/openapi-backend-remediation.json @ c64744d^ (paths and methods only)",
+ "paths": {
+  "/actuator/health": {
+   "get": {}
+  },
+  "/api/accessorial-charges/{id}/approve": {
+   "put": {}
+  },
+  "/api/auth/lark/authorize": {
+   "get": {}
+  },
+  "/api/auth/lark/callback": {
+   "post": {}
+  },
+  "/api/auth/lark/login": {
+   "get": {}
+  },
+  "/api/customers": {
+   "get": {},
+   "post": {}
+  },
+  "/api/customers/{customerId}/balance": {
+   "get": {}
+  },
+  "/api/customers/{id}": {
+   "delete": {},
+   "get": {},
+   "put": {}
+  },
+  "/api/documents": {
+   "get": {}
+  },
+  "/api/documents/{id}": {
+   "delete": {},
+   "get": {}
+  },
+  "/api/driver-pay-policies": {
+   "get": {},
+   "post": {}
+  },
+  "/api/driver-pay-policies/{id}": {
+   "get": {}
+  },
+  "/api/driver-pay-policies/{id}/new-version": {
+   "post": {}
+  },
+  "/api/driver-settlements": {
+   "get": {}
+  },
+  "/api/driver-settlements/calculate": {
+   "post": {}
+  },
+  "/api/driver-settlements/{id}": {
+   "get": {}
+  },
+  "/api/driver-settlements/{id}/adjustments": {
+   "post": {}
+  },
+  "/api/driver-settlements/{id}/approve": {
+   "post": {}
+  },
+  "/api/driver-settlements/{id}/billing-adjustments": {
+   "post": {}
+  },
+  "/api/driver-settlements/{id}/lock": {
+   "post": {}
+  },
+  "/api/driver-settlements/{id}/recalculate-revenue": {
+   "post": {}
+  },
+  "/api/driver-settlements/{id}/require-validation": {
+   "post": {}
+  },
+  "/api/driver-settlements/{id}/resolve-validation": {
+   "post": {}
+  },
+  "/api/driver-settlements/{id}/reversal": {
+   "post": {}
+  },
+  "/api/driver-settlements/{id}/submit-review": {
+   "post": {}
+  },
+  "/api/driver/me/payslips": {
+   "get": {}
+  },
+  "/api/drivers": {
+   "get": {}
+  },
+  "/api/drivers/{id}": {
+   "get": {}
+  },
+  "/api/employees": {
+   "get": {},
+   "post": {}
+  },
+  "/api/employees/{id}": {
+   "delete": {},
+   "get": {},
+   "put": {}
+  },
+  "/api/expenses/{id}/approve": {
+   "post": {}
+  },
+  "/api/fleet/mileage-attributions": {
+   "post": {}
+  },
+  "/api/fleet/policies": {
+   "post": {}
+  },
+  "/api/fleet/policies/{id}": {
+   "get": {}
+  },
+  "/api/fleet/status-events": {
+   "post": {}
+  },
+  "/api/health": {
+   "get": {}
+  },
+  "/api/inspections": {
+   "get": {},
+   "post": {}
+  },
+  "/api/inspections/{id}": {
+   "delete": {},
+   "get": {},
+   "put": {}
+  },
+  "/api/internal/build": {
+   "get": {}
+  },
+  "/api/invoices": {
+   "get": {},
+   "post": {}
+  },
+  "/api/invoices/billing/primary": {
+   "post": {}
+  },
+  "/api/invoices/billing/{id}": {
+   "get": {}
+  },
+  "/api/invoices/billing/{id}/credit": {
+   "post": {}
+  },
+  "/api/invoices/billing/{id}/issue": {
+   "post": {}
+  },
+  "/api/invoices/billing/{id}/rebill": {
+   "post": {}
+  },
+  "/api/invoices/billing/{id}/regenerate": {
+   "post": {}
+  },
+  "/api/invoices/billing/{id}/supplemental": {
+   "post": {}
+  },
+  "/api/invoices/tax-assessments": {
+   "post": {}
+  },
+  "/api/invoices/tax-assessments/{id}": {
+   "get": {}
+  },
+  "/api/invoices/{id}": {
+   "delete": {},
+   "get": {},
+   "put": {}
+  },
+  "/api/lark/base/loads": {
+   "get": {}
+  },
+  "/api/lark/base/sync/driver/{employeeId}": {
+   "post": {}
+  },
+  "/api/lark/base/sync/load/{loadId}": {
+   "post": {}
+  },
+  "/api/loads": {
+   "get": {},
+   "post": {}
+  },
+  "/api/loads/{id}": {
+   "delete": {},
+   "get": {},
+   "put": {}
+  },
+  "/api/loads/{id}/rating/accept": {
+   "post": {}
+  },
+  "/api/loads/{id}/rating/contract-mileage": {
+   "post": {}
+  },
+  "/api/loads/{id}/rating/preview": {
+   "post": {}
+  },
+  "/api/loads/{id}/requested-pickup-business-date": {
+   "post": {}
+  },
+  "/api/loads/{loadId}/accessorials": {
+   "get": {},
+   "post": {}
+  },
+  "/api/loads/{loadId}/costs": {
+   "get": {},
+   "post": {}
+  },
+  "/api/loads/{loadId}/costs/allocate-maintenance": {
+   "post": {}
+  },
+  "/api/loads/{loadId}/costs/sync-expenses": {
+   "post": {}
+  },
+  "/api/loads/{loadId}/financial-summary": {
+   "get": {}
+  },
+  "/api/loads/{loadId}/timeline": {
+   "get": {}
+  },
+  "/api/me": {
+   "get": {}
+  },
+  "/api/messages": {
+   "get": {},
+   "post": {}
+  },
+  "/api/messages/conversations": {
+   "get": {},
+   "post": {}
+  },
+  "/api/messages/conversations/{id}": {
+   "get": {}
+  },
+  "/api/messages/unread-count": {
+   "get": {}
+  },
+  "/api/notifications": {
+   "get": {}
+  },
+  "/api/notifications/mark-all-read": {
+   "post": {}
+  },
+  "/api/notifications/{id}": {
+   "get": {}
+  },
+  "/api/optimization/policies": {
+   "post": {}
+  },
+  "/api/optimization/policies/{id}": {
+   "get": {}
+  },
+  "/api/optimization/qualified-inputs": {
+   "post": {}
+  },
+  "/api/optimization/qualified-inputs/forecasts": {
+   "post": {}
+  },
+  "/api/optimization/qualified-inputs/{id}": {
+   "get": {}
+  },
+  "/api/optimization/runs": {
+   "post": {}
+  },
+  "/api/optimization/runs/{id}": {
+   "get": {}
+  },
+  "/api/optimization/runs/{id}/assignments/{candidateId}/accept": {
+   "post": {}
+  },
+  "/api/pay-periods": {
+   "get": {},
+   "post": {}
+  },
+  "/api/payments": {
+   "get": {},
+   "post": {}
+  },
+  "/api/payments/{id}": {
+   "delete": {},
+   "get": {},
+   "put": {}
+  },
+  "/api/payments/{id}/cancel": {
+   "post": {}
+  },
+  "/api/payroll/configuration/employees/{id}/profiles": {
+   "post": {}
+  },
+  "/api/payroll/configuration/policy-versions": {
+   "post": {}
+  },
+  "/api/payroll/configuration/tenant-default": {
+   "put": {}
+  },
+  "/api/payroll/items/{id}/no-payment-required": {
+   "post": {}
+  },
+  "/api/payroll/items/{id}/payments": {
+   "get": {},
+   "post": {}
+  },
+  "/api/payroll/payments/{id}/dispatch": {
+   "post": {}
+  },
+  "/api/payroll/payments/{id}/reconcile-bank": {
+   "post": {}
+  },
+  "/api/payroll/provider-callbacks/{provider}": {
+   "post": {}
+  },
+  "/api/payroll/reconciliation-cases": {
+   "get": {}
+  },
+  "/api/payroll/runs/calculate": {
+   "post": {}
+  },
+  "/api/payroll/runs/{id}": {
+   "get": {}
+  },
+  "/api/payroll/runs/{id}/approve": {
+   "post": {}
+  },
+  "/api/payroll/runs/{id}/lock": {
+   "post": {}
+  },
+  "/api/payroll/runs/{id}/payslips": {
+   "post": {}
+  },
+  "/api/payroll/runs/{id}/recalculate": {
+   "post": {}
+  },
+  "/api/payroll/runs/{id}/submit-review": {
+   "post": {}
+  },
+  "/api/payslips/{id}": {
+   "get": {}
+  },
+  "/api/payslips/{id}/pdf": {
+   "get": {}
+  },
+  "/api/rating/contracts": {
+   "post": {}
+  },
+  "/api/rating/contracts/{id}/versions": {
+   "post": {}
+  },
+  "/api/rating/contracts/{id}/versions/{version}": {
+   "get": {}
+  },
+  "/api/rating/rules": {
+   "post": {}
+  },
+  "/api/rating/rules/{id}/versions": {
+   "post": {}
+  },
+  "/api/rating/rules/{id}/versions/{version}": {
+   "get": {}
+  },
+  "/api/rating/snapshots/{id}": {
+   "get": {}
+  },
+  "/api/reports/costs/known-operating-cpm": {
+   "get": {}
+  },
+  "/api/reports/expenses": {
+   "get": {}
+  },
+  "/api/reports/financials/monthly": {
+   "get": {}
+  },
+  "/api/reports/fleet/fuel": {
+   "get": {}
+  },
+  "/api/reports/fleet/health": {
+   "get": {}
+  },
+  "/api/reports/fleet/maintenance": {
+   "get": {}
+  },
+  "/api/reports/fleet/utilization-history": {
+   "get": {}
+  },
+  "/api/reports/operations/delays": {
+   "get": {}
+  },
+  "/api/reports/operations/exceptions-summary": {
+   "get": {}
+  },
+  "/api/reports/operations/on-time-delivery": {
+   "get": {}
+  },
+  "/api/reports/operations/transit-time": {
+   "get": {}
+  },
+  "/api/reports/profitability/by-lane": {
+   "get": {}
+  },
+  "/api/reports/profitability/by-load": {
+   "get": {}
+  },
+  "/api/reports/profitability/by-truck": {
+   "get": {}
+  },
+  "/api/reports/revenue": {
+   "get": {}
+  },
+  "/api/roles": {
+   "get": {},
+   "post": {}
+  },
+  "/api/roles/{id}": {
+   "delete": {},
+   "get": {},
+   "put": {}
+  },
+  "/api/trip-stops/{id}/arrive": {
+   "post": {}
+  },
+  "/api/trip-stops/{id}/complete-service": {
+   "post": {}
+  },
+  "/api/trip-stops/{id}/depart": {
+   "post": {}
+  },
+  "/api/trip-stops/{id}/start-service": {
+   "post": {}
+  },
+  "/api/trip-stops/{stopId}/calculate-detention": {
+   "post": {}
+  },
+  "/api/trips": {
+   "get": {},
+   "post": {}
+  },
+  "/api/trips/{id}": {
+   "delete": {},
+   "get": {},
+   "put": {}
+  },
+  "/api/trips/{tripId}/drivers": {
+   "get": {},
+   "post": {}
+  },
+  "/api/trips/{tripId}/drivers/{assignmentId}/unassign": {
+   "post": {}
+  },
+  "/api/trips/{tripId}/stops": {
+   "get": {}
+  },
+  "/api/trucks": {
+   "get": {},
+   "post": {}
+  },
+  "/api/trucks/{id}": {
+   "delete": {},
+   "get": {},
+   "put": {}
+  },
+  "/health": {
+   "get": {}
+  }
+ }
+}

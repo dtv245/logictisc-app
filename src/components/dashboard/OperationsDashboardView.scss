@@ -1,175 +1,168 @@
 .ops-dashboard-layout {
-  --ops-surface: #fff;
-  --ops-surface-soft: #f7f9fc;
-  --ops-border: #e5eaf1;
-  --ops-ink: #172b4d;
-  --ops-muted: #5e6f85;
-  --ops-blue: #1677e8;
-  --ops-blue-strong: #0d62c7;
-  --ops-blue-soft: #edf5ff;
-  --ops-ai: #7046e8;
-  --ops-ai-soft: #f3efff;
-  --ops-danger: #d94355;
-  --ops-warning: #a96b12;
-  --ops-success: #218253;
-  --ops-shadow: 0 2px 10px rgb(23 43 77 / 5%);
-
-  container: operations-dashboard / inline-size;
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(24, minmax(0, 1fr));
   gap: 14px;
   width: 100%;
-  min-width: 0;
-  padding: clamp(14px, 2vw, 24px);
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 14px 24px 20px;
+  background: var(--color-bg-container, #ffffff);
   box-sizing: border-box;
-  border: 1px solid var(--ops-border);
-  border-radius: 18px;
-  background: var(--ops-surface-soft);
-  color: var(--ops-ink);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  -webkit-font-smoothing: antialiased;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
 
-  .ops-grid-area-header,
-  .ops-grid-area-kpi,
-  .ops-grid-area-economic,
+.ops-grid-area-header,
+.ops-dashboard-tabs,
+.ops-grid-area-kpi,
+.ops-grid-area-economic {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.ops-dashboard-tabs {
+  margin: -6px 0 -4px;
+
+  .ant-tabs-nav {
+    margin-bottom: 0;
+
+    &::before {
+      border-bottom-color: #ececf0;
+    }
+  }
+
+  .ant-tabs-tab {
+    padding: 5px 0;
+    font-size: 12.5px;
+  }
+}
+
+.ops-kpi-scope {
+  margin: -6px 0 0;
+  font-size: 11px;
+  color: #8a8a93;
+}
+
+/* Hàng 3: Priority (62.5%) | Brief (37.5%) */
+.ops-grid-area-priority {
+  grid-column: 1 / span 15;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+
+  > * {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+.ops-grid-area-brief {
+  grid-column: 16 / span 9;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+
+  > * {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+/* Hàng 4: Map/Fleet (33.3%) | Dispatch Timeline (66.7%) */
+.ops-grid-area-map {
+  grid-column: 1 / span 8;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+
+  > * {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+}
+
+.ops-grid-area-timeline {
+  grid-column: 9 / span 16;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+
+  > * {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+/* Fit 1 khung hình đúng tỷ lệ ảnh mẫu trên desktop */
+@media (min-width: 1200px) and (min-height: 700px) {
+  .tms-dashboard-page:has(.ops-grid-area-priority) {
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .ops-dashboard-layout:has(.ops-grid-area-priority) {
+    height: 100%;
+    min-height: 0;
+    /* Header | Tabs | KPI | Row 3 (Priority+Brief ~1.95x) | Row 4 (Map+Timeline ~1x) */
+    grid-template-rows: auto auto auto minmax(0, 1.95fr) minmax(0, 1fr);
+    gap: 12px 14px;
+    padding: 12px 24px 14px;
+    overflow: hidden;
+
+    .ops-dashboard-header {
+      padding: 0 0 2px;
+    }
+
+    .ops-kpi-strip {
+      padding: 4px 0 8px;
+    }
+
+    .ops-priority-truck-stage {
+      min-height: 0;
+    }
+
+    .ops-brief-card {
+      padding: 16px 20px;
+      gap: 10px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .ops-timeline-card {
+      padding: 14px 20px;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .ops-timeline-scrollable {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: auto;
+      scrollbar-width: thin;
+    }
+  }
+}
+
+@media (max-width: 1199.98px) {
   .ops-grid-area-priority,
   .ops-grid-area-brief,
   .ops-grid-area-map,
   .ops-grid-area-timeline {
-    min-width: 0;
-  }
-
-  .ops-grid-area-header,
-  .ops-grid-area-kpi,
-  .ops-grid-area-economic,
-  .ops-grid-area-priority,
-  .ops-grid-area-timeline {
     grid-column: 1 / -1;
   }
-
-  .ops-grid-area-priority { min-height: 390px; }
-  .ops-grid-area-brief { grid-column: span 5; min-height: 350px; }
-  .ops-grid-area-map { grid-column: span 7; min-height: 350px; }
-  .ops-grid-area-timeline { min-height: 290px; }
-
-  .ops-grid-area-priority > *,
-  .ops-grid-area-brief > *,
-  .ops-grid-area-map > *,
-  .ops-grid-area-timeline > * {
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
-  }
-
-  :where(button, a, [tabindex="0"]):focus-visible {
-    outline: 3px solid #80b7f5;
-    outline-offset: 2px;
-  }
 }
 
-@container operations-dashboard (max-width: 1100px) {
-  .ops-dashboard-layout .ops-kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-@container operations-dashboard (max-width: 760px) {
-  .ops-dashboard-layout .ops-grid-area-brief,
-  .ops-dashboard-layout .ops-grid-area-map {
-    grid-column: 1 / -1;
-    min-height: 310px;
-  }
-}
-
-@media (max-width: 640px) {
+@media (max-width: 560px) {
   .ops-dashboard-layout {
-    gap: 10px;
-    padding: 10px;
-    border-radius: 12px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ops-dashboard-layout *,
-  .ops-dashboard-layout *::before,
-  .ops-dashboard-layout *::after {
-    scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
-    animation-duration: .01ms !important;
-  }
-}
-
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 8mm 6mm;
-  }
-
-  // Hide application sider rails, top navigation, search triggers, buttons, popups
-  .app-sider,
-  .ant-layout-sider,
-  .app-sider-rail,
-  .ops-dashboard-header__center,
-  .ops-dashboard-header__actions,
-  .ops-economic-section__controls,
-  .ops-chart-panel__view-segmented,
-  .ant-segmented,
-  .ant-btn,
-  .ant-tooltip,
-  .ant-modal-root {
-    display: none !important;
-  }
-
-  // Disable nested scroll locks so browser print engine prints all pages cleanly
-  html,
-  body,
-  #root,
-  .app-shell,
-  .app-shell > .ant-layout,
-  .app-shell > .ant-layout > .ant-layout,
-  .ant-layout-content,
-  #main-content,
-  .app-content {
-    height: auto !important;
-    min-height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    background: #ffffff !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    border: none !important;
-    border-radius: 0 !important;
-  }
-
-  .ops-dashboard-layout {
-    background: #ffffff !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    gap: 14px !important;
-  }
-
-  * {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  .ops-grid-area-header {
-    break-after: avoid;
-    page-break-after: avoid;
-  }
-
-  .ops-grid-area-kpi {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .ops-grid-area-economic {
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  .ops-grid-area-priority {
-    break-inside: avoid;
-    page-break-inside: avoid;
+    padding: 12px 12px 20px;
+    gap: 12px;
   }
 }

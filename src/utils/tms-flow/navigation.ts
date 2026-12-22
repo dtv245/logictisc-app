@@ -2,6 +2,8 @@
  * Build cross-screen TMS URLs from one context.
  *
  * Contract:
+ *   - `approvals` and `liveTracking` are tabs of `/tms/dispatch`
+ *     (`?tab=approvals`, `?tab=tracking`); their old paths only redirect;
  *   - `shipment` = load id, `truck` = truck id, `trip` = trip id;
  *   - `decision`, `filter`, `q`, `pageSize`, `current` are carried through;
  *   - the legacy `load` param is read as an alias of `shipment`, never written;
@@ -10,7 +12,7 @@
  *     round trip through approvals/live tracking/trips.
  */
 
-import { routes } from "@/constants/routes";
+import { loadShowPath, routes } from "@/constants/routes";
 import type {
   TmsNavigationContext,
   TmsNavigationTarget,
@@ -89,13 +91,16 @@ export const buildTmsUrl = (
       // previously selected dispatch load unless the caller supplied one.
       append(base, "shipment", ctx.shipmentId);
       append(base, "decision", ctx.decisionId);
-      return withQuery(routes.tmsFlow.approvals, base);
+      base.set("tab", "approvals");
+      return withQuery(routes.tmsFlow.dispatch, base);
     }
 
     case "liveTracking": {
+      params.set("tab", "tracking");
       append(params, "truck", ctx.truckId);
       append(params, "shipment", ctx.shipmentId);
-      return withQuery(routes.tmsFlow.liveTracking, params);
+      if (ctx.vehicleFilter !== "all") append(params, "vehicleFilter", ctx.vehicleFilter);
+      return withQuery(routes.tmsFlow.dispatch, params);
     }
 
     case "trips": {
@@ -119,16 +124,10 @@ export const buildTmsUrl = (
     }
 
     case "shipmentDetail": {
+      // Màn chi tiết duy nhất của Load là hồ sơ Load, mở ở tab Điều phối.
       const shipmentId = asString(ctx.shipmentId);
       if (!shipmentId) return buildTmsUrl("dispatch", ctx);
-      append(params, "truck", ctx.truckId);
-      return withQuery(
-        routes.tmsFlow.shipment.replace(
-          ":shipmentId",
-          encodeURIComponent(shipmentId),
-        ),
-        params,
-      );
+      return loadShowPath(shipmentId, "dispatch");
     }
 
     default: {

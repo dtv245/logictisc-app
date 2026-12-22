@@ -56,6 +56,12 @@ vi.mock("@/components/trips/TripStopsTimeline", () => ({
   ),
 }));
 
+vi.mock("@/components/trips/TripRouteMapPanel", () => ({
+  TripRouteMapPanel: ({ tripId }: { tripId: string }) => (
+    <div data-testid="mock-trip-route-map">Route map for {tripId}</div>
+  ),
+}));
+
 vi.mock("@/components/trips/TripDriverAssignments", () => ({
   TripDriverAssignments: ({ tripId }: { tripId: string }) => (
     <div data-testid="mock-driver-assignments">Driver Assignments for {tripId}</div>
@@ -111,10 +117,12 @@ describe("TripShow Page", () => {
     // Cùng màn đơn hàng: tab Tổng quan mở trước.
     expect(screen.getByTestId("trip-overview-panel")).toBeInTheDocument();
     expect(screen.queryByTestId("mock-stops-timeline")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("mock-trip-route-map")).not.toBeInTheDocument();
     expect(screen.queryByTestId("mock-driver-assignments")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", { name: "Lộ trình & Điểm dừng" }));
     expect(screen.getByTestId("mock-stops-timeline")).toHaveTextContent("trip-789");
+    expect(screen.getByTestId("mock-trip-route-map")).toHaveTextContent("trip-789");
 
     fireEvent.click(screen.getByRole("tab", { name: "Phân công tài xế" }));
     expect(screen.getByTestId("mock-driver-assignments")).toHaveTextContent(

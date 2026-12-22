@@ -1,9 +1,10 @@
-import { Button, Collapse, Tooltip } from "antd";
+import { Button, Tooltip } from "antd";
 import { ExternalLink, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { FlowPanel } from "@/components/tms-flow/FlowPanel";
 import { SuggestionAssessmentTags } from "@/components/tms-flow/SuggestionAssessmentTags";
+import { SuggestionTechnicalDetails } from "@/components/tms-flow/SuggestionTechnicalDetails";
 import type { TmsApproval } from "@/types/tms-flow/tmsFlow.types";
 import { summarizeSuggestionReasoning } from "@/utils/tms-flow/suggestionAssessment";
 
@@ -24,6 +25,10 @@ export function DispatchDecisionDetailPanel({
   onReview,
 }: DispatchDecisionDetailPanelProps) {
   const { t } = useTranslation();
+  const truckLabel = decision?.truck?.licensePlate
+    ?? decision?.suggestion.truckNumber
+    ?? decision?.truck?.number
+    ?? decision?.suggestion.truckId;
   return (
     <FlowPanel
       action={
@@ -50,16 +55,10 @@ export function DispatchDecisionDetailPanel({
               <Sparkles size={14} aria-hidden="true" /> {t("tmsDispatch.assistant.recommendation")}
             </span>
             <Tooltip
-              title={
-                decision.suggestion.truckNumber ??
-                decision.truck?.number ??
-                decision.suggestion.truckId
-              }
+              title={truckLabel}
             >
               <h3 className="tms-agent-card__title table-cell-ellipsis">
-                {decision.suggestion.truckNumber ??
-                  decision.truck?.number ??
-                  decision.suggestion.truckId}
+                {truckLabel}
                 {decision.suggestion.driverName
                   ? ` · ${decision.suggestion.driverName}`
                   : ""}
@@ -71,21 +70,7 @@ export function DispatchDecisionDetailPanel({
                 <li key={`${index}-${sentence}`}>{sentence}</li>
               ))}
             </ul>
-            <Collapse
-              items={[{
-                key: "technical",
-                label: t("tmsDispatch.assessment.technicalDetails"),
-                children: (
-                  <dl className="tms-technical-details">
-                    <div><dt>{t("tmsDispatch.approval.fields.rank")}</dt><dd>{decision.suggestion.rank ?? t("tmsDispatch.assessment.notAvailable")}</dd></div>
-                    <div><dt>{t("tmsDispatch.approval.fields.rawScore")}</dt><dd>{decision.suggestion.score ?? t("tmsDispatch.assessment.notAvailable")}</dd></div>
-                    <div><dt>{t("tmsDispatch.approval.fields.rawConfidence")}</dt><dd>{decision.suggestion.confidence ?? t("tmsDispatch.assessment.notAvailable")}</dd></div>
-                    <div><dt>{t("tmsDispatch.approval.fields.metrics")}</dt><dd><pre>{JSON.stringify(decision.suggestion.metrics ?? {}, null, 2)}</pre></dd></div>
-                    <div className="tms-technical-details__note">{t("tmsDispatch.assessment.thresholdNote")}</div>
-                  </dl>
-                ),
-              }]}
-            />
+            <SuggestionTechnicalDetails suggestion={decision.suggestion} />
             <div className="tms-agent-card__actions">
               <Button
                 block

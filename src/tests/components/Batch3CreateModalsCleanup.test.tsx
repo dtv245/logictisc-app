@@ -49,8 +49,10 @@ vi.mock("@/hooks/tms-flow/useTmsQueries", () => ({
     data: { events: [] },
     error: null,
     isLoading: false,
+    isInitialLoading: false,
     refetch: vi.fn(),
   }),
+  useTmsLoad: () => ({ data: undefined, isInitialLoading: false }),
 }));
 
 vi.mock("@/components/tms-flow/TmsFlowMap", () => ({
@@ -190,8 +192,8 @@ describe("Đợt 3 — Dọn dẹp fallback ResourceCreateModal & tích hợp Po
     fireEvent.click(newShipmentBtn);
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText("Thông tin chung")).toBeInTheDocument();
-    expect(screen.getByText("Điểm lấy hàng (Origin)")).toBeInTheDocument();
+    expect(screen.getByText("Điểm giao hàng")).toBeInTheDocument();
+    expect(screen.getByText("Điểm lấy hàng")).toBeInTheDocument();
   });
 
   it("DriverDirectoryPage mở DriverCreateModal khi bấm 'Thêm mới' và reload danh bạ khi tạo tài xế thành công", async () => {

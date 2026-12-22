@@ -9,7 +9,7 @@ import { initializeAppI18n } from "@/locales";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { KpiStrip } from "@/components/dashboard/KpiStrip";
 import { OperationsBrief } from "@/components/dashboard/OperationsBrief";
-import { NetworkMiniMap } from "@/components/dashboard/NetworkMiniMap";
+import { FleetStatusCard } from "@/components/dashboard/FleetStatusCard";
 import { DispatchTimeline } from "@/components/dashboard/DispatchTimeline";
 import { OperationsDashboardView } from "@/components/dashboard/OperationsDashboardView";
 import type { KpiItemProps } from "@/types/dashboard/primitives.types";
@@ -83,6 +83,26 @@ vi.mock("@/hooks/useCurrentTenant", () => ({
   }),
 }));
 
+vi.mock("@/features/reports/hooks/useExecutiveReportData", () => ({
+  useExecutiveReportData: () => ({
+    data: {
+      companyName: "LogisticsX",
+      from: "2026-07-01",
+      to: "2026-12-18",
+      exportedAt: "2026-12-20 00:00:00",
+      executive: { data: null, error: null },
+      revenue: { data: null, error: null },
+      costs: { data: null, error: null },
+      receivables: { data: null, error: null },
+    },
+    isLoading: false,
+    isFetching: false,
+    isForbidden: false,
+    refetch: vi.fn(),
+  }),
+}));
+
+
 beforeAll(async () => {
   testI18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" });
 });
@@ -96,6 +116,7 @@ vi.mock("@/hooks/dashboard/useEconomicOverview", () => {
   return {
     useEconomicOverview: () => ({
       period: { from: "2026-07-01", to: "2026-12-18" },
+      preset: "6m",
       series: [],
       summary: {
         totalRevenue: 0,
@@ -265,15 +286,36 @@ describe("Dashboard & Operations Responsive Verification", () => {
     });
   });
 
-  describe("5. NetworkMiniMap network status", () => {
-    it("renders live status badge, map canvas and legend", () => {
-      renderWithProviders(<NetworkMiniMap isLive vehicles={[{
-        id: "truck-test", plate: "TEST-001", latitude: 10.7769, longitude: 106.7009, status: "moving",
-      }]} />);
+  describe("5. FleetStatusCard instead of the network map", () => {
+    const FleetLocationProbe = () => {
+      const location = useLocation();
+      return <div data-testid="fleet-location">{`${location.pathname}${location.search}`}</div>;
+    };
 
-      expect(screen.getByText("Mạng lưới xe trực tiếp")).toBeInTheDocument();
-      expect(screen.getByText(/Trực tuyến/)).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Chi tiết bản đồ" })).not.toBeInTheDocument();
+    it("shows the four fleet counts and opens the tracking tab with the matching filter", () => {
+      const trucks = [
+        { id: "t1", number: "T1", status: "in_use", currentLocationLatitude: 10.7, currentLocationLongitude: 106.7 },
+        { id: "t2", number: "T2", status: "available", currentLocationLatitude: 10.8, currentLocationLongitude: 106.8 },
+      ] as unknown as React.ComponentProps<typeof FleetStatusCard>["trucks"];
+      const shipments = [
+        { id: "s1", number: 1, assignedTruckId: "t1", status: "in_transit", risk: "delayed" },
+      ] as unknown as React.ComponentProps<typeof FleetStatusCard>["shipments"];
+      renderWithProviders(
+        <>
+          <FleetStatusCard trucks={trucks} shipments={shipments} isLoading={false} onRetry={vi.fn()} />
+          <FleetLocationProbe />
+        </>,
+      );
+
+      expect(screen.getByText("Đội xe")).toBeInTheDocument();
+      expect(screen.getByTestId("fleet-status-all")).toHaveTextContent("2");
+      expect(screen.getByTestId("fleet-status-moving")).toHaveTextContent("1");
+      expect(screen.getByTestId("fleet-status-risk")).toHaveTextContent("1");
+      expect(screen.getByTestId("fleet-status-available")).toHaveTextContent("1");
+      expect(screen.queryByTestId("maplibre-map")).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId("fleet-status-risk"));
+      expect(screen.getByTestId("fleet-location")).toHaveTextContent("/tms/dispatch?tab=tracking&vehicleFilter=risk");
     });
   });
 
@@ -299,7 +341,8 @@ describe("Dashboard & Operations Responsive Verification", () => {
       expect(screen.getByText("Nguồn dữ liệu hiện tại chưa cung cấp thông tin chuyến để hiển thị.")).toBeInTheDocument();
       expect(screen.queryByText("LD-84920")).not.toBeInTheDocument();
       expect(screen.getByRole("region", { name: "Bản tin điều phối" })).toBeInTheDocument();
-      expect(screen.getByText("94")).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Vận hành Realtime" })).toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Phân tích Kinh tế & Hiệu suất" })).toBeInTheDocument();
       expect(screen.getByText("7")).toBeInTheDocument();
       expect(screen.getByText("9")).toBeInTheDocument();
       expect(screen.getByText("8")).toBeInTheDocument();
@@ -333,7 +376,7 @@ describe("Dashboard & Operations Responsive Verification", () => {
 
       renderWithProviders(<OperationsDashboardView />);
 
-      expect(document.querySelectorAll(".ops-kpi-item--loading")).toHaveLength(5);
+      expect(document.querySelectorAll(".ops-kpi-item--loading")).toHaveLength(4);
       expect(document.querySelectorAll(".ops-kpi-item--error")).toHaveLength(0);
       expect(document.querySelectorAll(".ops-kpi-item--unavailable")).toHaveLength(1);
     });
@@ -359,6 +402,32 @@ describe("Dashboard & Operations Responsive Verification", () => {
       };
       renderWithProviders(<OperationsDashboardView />);
       expect(screen.getByText(/Chỉ tải được 2\/50 đơn/)).toBeInTheDocument();
+    });
+
+    it("counts economic load figures over the loaded sample when the collection is truncated", () => {
+      const sample = tmsLoadsState.data!.shipments;
+      tmsLoadsState.data = {
+        collection: { items: sample, totalItems: 100, truncated: true },
+        shipments: sample,
+        generatedAt: Date.now(),
+      };
+      renderWithProviders(<OperationsDashboardView />);
+      fireEvent.click(screen.getByRole("tab", { name: "Phân tích Kinh tế & Hiệu suất" }));
+
+      // 24 loaded: 8 delivered, 7 in transit, 9 other; the 76 unloaded rows are not "other".
+      expect(screen.getByText("24 lô")).toBeInTheDocument();
+      expect(screen.getByText("8 đã giao")).toBeInTheDocument();
+      expect(screen.getByText("7 đang vận chuyển")).toBeInTheDocument();
+      expect(screen.getByText("9 chờ điều phối/khác")).toBeInTheDocument();
+      expect(screen.getByTestId("economic-loads-scope")).toHaveTextContent("Chỉ tải được 24/100 đơn");
+    });
+
+    it("shows the exceptions KPI as unavailable, not loading, without the operations report grant", () => {
+      dashboardDataState.exceptions = { data: undefined, isLoading: true, error: null, isForbidden: true } as typeof dashboardDataState.exceptions;
+      renderWithProviders(<OperationsDashboardView />);
+
+      const exceptions = screen.getByText("Ngoại lệ phát sinh").closest(".ops-kpi-item");
+      expect(exceptions).toHaveClass("ops-kpi-item--unavailable");
     });
 
     it("localizes dashboard KPI labels and search controls", async () => {

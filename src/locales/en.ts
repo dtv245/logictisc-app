@@ -1,3 +1,4 @@
+import { loadShowEn } from "@/locales/loadShow";
 import { apiErrorMessages } from "@/locales/apiErrors";
 import { driverProfileEn } from "@/locales/driverProfile";
 import { driverAttendanceEn } from "@/locales/driverAttendance";
@@ -217,6 +218,7 @@ export const enMessages = {
       failed: "Could not update. Retrying.",
     },
     approval: {
+      decisionLoadUnavailable: "Could not load the shipment for this proposal. The proposed truck and driver are still in the right panel.",
       queueTitle: "Suggestions to review",
       detailTitle: "Suggestion details",
       title: "Confirm truck suggestion for load {{number}}",
@@ -305,7 +307,13 @@ export const enMessages = {
         outOfService: "Out of service",
         unknown: "Unknown status",
         signalLost: "Signal lost",
+        moving: "Moving",
+        idle: "Stopped / Waiting",
+        delayed: "Delayed",
       },
+      locationUpdatedAt: "Position updated at {{time}}",
+      staleLocation: "Old position: the load is delivered but the truck is still shown at the pickup point",
+      staleLocationShort: "Old position",
       updatedAtTime: "Updated at {{time}}",
       updatedAtUnavailable: "No GPS timestamp available",
       licensePlateLabel: "License plate",
@@ -316,10 +324,12 @@ export const enMessages = {
       distanceDurationUnavailable: "No distance estimate available",
       assignedVehicleLabel: "Assigned truck",
       assignedVehicleBadge: "Assigned to this load",
+      terminalWorkingHours: "Working hours",
     },
     timeline: {
       title: "Load history",
       empty: "No operational events have been recorded.",
+      noLoad: "No history yet",
       loadError: "Could not load load history",
       seeMore: "Show more",
       collapse: "Show less",
@@ -386,6 +396,7 @@ export const enMessages = {
 
   ...shared,
   driverProfile: driverProfileEn,
+  loadShow: loadShowEn,
   driverAttendance: driverAttendanceEn,
   fleet: {
     "title": "Fleet Reports",
@@ -1207,9 +1218,8 @@ export const enMessages = {
       help: "Help",
       panels: { state: { empty: "No data available", error: "Data is temporarily unavailable", errorDescription: "Please try again later.", retry: "Retry", unavailable: "Source data is unavailable", unavailableDescription: "This feature will appear when system data becomes available." },
         brief: { title: "Operations brief", causes: "WHY · CONTRIBUTING CAUSES", proposed: "PROPOSED · NEEDS YOUR APPROVAL", review: "Review recommendations", activity: "View AI activity", empty: "No operations brief available.", noCauses: "No contributing causes available.", noActions: "No new recommendations.", pending: "Analyzing operations…", retry: "Retry", confidence: "confidence", noAnalysis: "No analysis available", more: "Brief options", modal: "Review dispatch recommendation", approve: "Approve", reject: "Reject", failed: "Unable to process this recommendation. Please try again.", noHandler: "Open dispatch to act on this recommendation." },
-        map: { srLabel: "Live vehicle network", live: "Live network", lastKnown: "Last known", noPositions: "No positions", onRoad: "on road", vehicles: "vehicles", openFullMap: "Open full map", mapStatus: "Map status", empty: "No vehicle positions or routes available.", canvas: "Map of vehicle positions and operational routes", loading: "Loading map…", initError: "Could not initialize the map.", retry: "Retry", tilesError: "Map tiles could not load. Vehicle positions and routes are still available.", reloadTiles: "Reload map tiles", fitVehicles: "Fit vehicles and routes", showProposed: "Show proposed routes" , attribution: "OpenStreetMap contributors"},
         timeline: { label: "Dispatch timeline", title: "Dispatch timeline", aiSuggestions: "AI suggestions are dashed", driversCount: "{{shown}} of {{total}} drivers", drivers: "{{count}} drivers", loading: "Loading dispatch schedule…", invalidRange: "Invalid timeline time range.", noDrivers: "No driver schedules available.", retry: "Retry", driver: "Driver", schedule: "Driver schedule", currentTime: "Current time" },
-        priority: { title: "Priority shipment", empty: "No shipments in transit", emptyHint: "Active shipments will appear here.", unavailable: "Live shipment data unavailable", unavailableHint: "The current data source did not provide shipment records.", permissionError: "You do not have permission to view shipments.", loadError: "Unable to load shipments. Please try again.", window: "Window", scheduled: "Scheduled delivery", eta: "ETA now", detour: "With detour", noDetour: "No detour proposal", inside: "inside window", ahead: "min ahead of plan", late: "min vs plan", onTime: "on schedule", speed: "Speed", fuel: "Fuel · range", reefer: "Reefer", load: "Load", pallets: "pallets", set: "set", driver: "Driver data unavailable", noTelemetry: "No data available", route: "Route progress", noRoute: "No route milestones available", speedChange: "speed", loading: "Loading shipment", retry: "Retry", previous: "Previous shipment", next: "Next shipment", current: "Current truck position", roadConnector: "on", etaPrefix: "ETA ", truckAlt: "Delivery truck", riskCount: "{{shown}} of {{total}} at-risk shipments" },
+        priority: { title: "Priority shipment", empty: "No shipments in transit", emptyHint: "Active shipments will appear here.", unavailable: "Live shipment data unavailable", unavailableHint: "The current data source did not provide shipment records.", permissionError: "You do not have permission to view shipments.", loadError: "Unable to load shipments. Please try again.", window: "Window", scheduled: "Scheduled delivery", eta: "ETA now", detour: "With detour", noDetour: "No detour proposal", inside: "inside window", ahead: "min ahead of plan", late: "min vs plan", onTime: "on schedule", speed: "Speed", fuel: "Fuel · range", reefer: "Reefer", load: "Load", pallets: "pallets", set: "set", driver: "Driver data unavailable", noTelemetry: "No data available", route: "Route progress", noRoute: "No route milestones available", speedChange: "speed", loading: "Loading shipment", retry: "Retry", previous: "Previous shipment", next: "Next shipment", current: "Current truck position", roadConnector: "on", etaPrefix: "ETA ", truckAlt: "Delivery truck", riskCount: "{{shown}} of {{total}} at-risk shipments", viewDetail: "View details" },
         preview: { activeTag: "Active", allRoutes: "All routes", interventionTag: "Needs intervention", target: "Target: 95.0%", comparedYesterday: "Compared with yesterday", fleetTag: "Fleet", assignableContext: "Cat Lai & Binh Duong", warningTag: "Warning", deliveryIssues: "Delivery and pickup issues", customerColdStorage: "Southern Cold Storage", customerFoods: "An Phu Foods", sampleData: "sample data", routeRecommendation: "Suggested QL13 detour", detourRoute: "Detour via My Phuoc – Tan Van", drivingDuration: "Driven for {{duration}}", expressway: "Ho Chi Minh City – Trung Luong Expressway", congestionCause: "Traffic on QL13 near Lai Thieu", portCause: "Waiting to load at Cat Lai Port", scheduleCause: "Driver schedule overlaps the delivery window", summary: "3 shipments may miss their delivery windows. Other routes are operating as planned.", updatedAt: "15:20 · sample data", rerouteTitle: "Reroute LD-84920", rerouteHint: "Save 55 minutes via My Phuoc – Tan Van", reassignTitle: "Reassign 1 shipment to an available driver", reassignHint: "Pham Minh Tuan can take a shipment at 15:30", notifyTitle: "Notify 2 customers about their ETA", notifyHint: "Sample notification text is ready", readyDriver: "Ready for assignment", reassignBlock: "Suggested reassignment" },
       },
     },
@@ -1555,6 +1565,8 @@ export const enMessages = {
     tripChip: "Trip {{label}}",
   },
   navigation: {
+    collapseSider: "Collapse navigation",
+    expandSider: "Expand navigation",
     zones: {
       operations: "Operations",
       transport: "Transport",
@@ -1585,6 +1597,7 @@ export const enMessages = {
       mine: "Personal",
     },
     items: {
+      notifications: "Notifications",
       operations: "Control center",
       "tms-flow": "Overview",
       "tms-dashboard": "TMS dashboard",
@@ -2576,8 +2589,8 @@ export const enMessages = {
       effectiveFrom: "Effective From",
       effectiveTo: "Effective To",
       nowDefault: "Default: Now",
-      plannedMiles: "Planned Miles",
-      actualMiles: "Actual Miles",
+      plannedMiles: "Planned distance (km)",
+      actualMiles: "Actual distance (km)",
       unassign: "Unassign",
       unassignConfirm: "Are you sure you want to unassign this driver?",
       assignSuccess: "Driver assigned successfully",

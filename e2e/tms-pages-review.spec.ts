@@ -167,9 +167,15 @@ const suggestion = {
 const routes = [
   { path: "/tms", title: "Tổng quan", marker: "tms-dashboard", slug: "overview" },
   { path: "/tms/dispatch", title: "Điều phối", marker: "dispatch-queue", slug: "dispatch" },
-  { path: "/tms/approvals", title: "Duyệt điều phối AI", marker: "approvals-list", slug: "approvals" },
-  { path: "/tms/live-tracking", title: "Theo dõi xe", marker: "live-tracking-list", slug: "live-tracking" },
+  { path: "/tms/dispatch?tab=approvals", title: "Duyệt điều phối AI", marker: "approvals-list", slug: "approvals" },
+  { path: "/tms/dispatch?tab=tracking", title: "Theo dõi xe", marker: "live-tracking-list", slug: "live-tracking" },
 ] as const;
+
+/** Duyệt AI và Theo dõi xe là tab `?tab=` của /tms/dispatch. */
+const isDispatchWorkspace = (path: string) => path.startsWith("/tms/dispatch");
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+const dispatchTab = (page: Page, label: RegExp) =>
+  page.getByTestId("dispatch-tabs").locator(".ant-segmented-item").filter({ hasText: label });
 
 const testViewports = [320, 375, 768, 1024, 1440, 1920] as const;
 
@@ -360,9 +366,7 @@ async function expectResponsiveRouteMarker(
   route: (typeof routes)[number],
   width: number,
 ): Promise<void> {
-  const isMapRoute = route.path === "/tms/dispatch"
-    || route.path === "/tms/approvals"
-    || route.path === "/tms/live-tracking";
+  const isMapRoute = isDispatchWorkspace(route.path);
   if (isMapRoute && width < 1200) {
     await expect(page.locator(".map-shell__mobile-controls")).toBeVisible();
     return;
@@ -385,13 +389,13 @@ test("TMS deep links render after refresh and have no unauthenticated API failur
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(route.path);
     await expectPageMarker(page, route.marker);
-    if (["/tms/dispatch", "/tms/approvals", "/tms/live-tracking"].includes(route.path)) {
+    if (isDispatchWorkspace(route.path)) {
       await expectMapWorkspaceFilled(page);
     }
-    await expect(page).toHaveURL(new RegExp(`${route.path.replaceAll("/", "\\/")}(?:\\?.*)?$`));
+    await expect(page).toHaveURL(new RegExp(`${escapeRegExp(route.path)}(?:[?&].*)?$`));
     await page.reload();
     await expectPageMarker(page, route.marker);
-    if (["/tms/dispatch", "/tms/approvals", "/tms/live-tracking"].includes(route.path)) {
+    if (isDispatchWorkspace(route.path)) {
       await expectMapWorkspaceFilled(page);
     }
   }
@@ -414,14 +418,16 @@ test("keeps one active map canvas and valid loading markup across TMS navigation
   await page.goto("/tms");
   await expectPageMarker(page, "tms-dashboard");
   await expect(page.locator("canvas.mapboxgl-canvas")).toHaveCount(0);
-  for (const [label, path, canvases] of [
-    ["Điều phối", "/tms/dispatch", 1],
-    ["Theo dõi xe", "/tms/live-tracking", 1],
-    ["Điều phối", "/tms/dispatch", 1],
-    ["Tổng quan", "/tms", 0],
+  // "Theo dõi xe" là tab trong /tms/dispatch, không còn là mục sidebar.
+  for (const [kind, label, url, canvases] of [
+    ["sider", "Điều phối", /\/tms\/dispatch(?:\?.*)?$/, 1],
+    ["tab", "Theo dõi xe", /\/tms\/dispatch\?(?:.*&)?tab=tracking/, 1],
+    ["sider", "Điều phối", /\/tms\/dispatch(?:\?.*)?$/, 1],
+    ["sider", "Tổng quan", /\/tms(?:\?.*)?$/, 0],
   ] as const) {
-    await page.getByLabel(label, { exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`${path.replaceAll("/", "\\/")}(?:\\?.*)?$`));
+    if (kind === "tab") await dispatchTab(page, new RegExp(`^${label}$`)).click();
+    else await page.getByLabel(label, { exact: true }).click();
+    await expect(page).toHaveURL(url);
     await expect(page.locator("canvas.mapboxgl-canvas")).toHaveCount(canvases);
   }
   expect(invalidNestingWarnings).toEqual([]);
@@ -460,18 +466,19 @@ test("sidebar navigation preserves browser history and query-only updates do not
     return w.__tmsTransitionNode === document.querySelector(".app-route-transition");
   })).toBe(true);
 
-  await page.getByLabel("Duyệt AI", { exact: true }).click();
-  await expect(page).toHaveURL(/\/tms\/approvals$/);
-  await page.getByLabel("Theo dõi xe", { exact: true }).click();
+  // Duyệt AI và Theo dõi xe là tab của /tms/dispatch (`?tab=`).
+  await dispatchTab(page, /^Chờ duyệt/).click();
+  await expect(page).toHaveURL(/\/tms\/dispatch\?(?:.*&)?tab=approvals/);
+  await dispatchTab(page, /^Theo dõi xe$/).click();
   // Live tracking persists the focused truck as ?truck=<id> (URL is the
   // source of truth for selection).
-  await expect(page).toHaveURL(/\/tms\/live-tracking(?:\?.*)?$/);
+  await expect(page).toHaveURL(/\/tms\/dispatch\?(?:.*&)?tab=tracking/);
 
   await page.goBack();
-  await expect(page).toHaveURL(/\/tms\/approvals$/);
+  await expect(page).toHaveURL(/\/tms\/dispatch\?(?:.*&)?tab=approvals/);
   await expectPageMarker(page, "approvals-list");
   await page.goForward();
-  await expect(page).toHaveURL(/\/tms\/live-tracking(?:\?.*)?$/);
+  await expect(page).toHaveURL(/\/tms\/dispatch\?(?:.*&)?tab=tracking/);
   await expectPageMarker(page, "live-tracking-list");
 });
 

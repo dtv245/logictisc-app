@@ -20,6 +20,7 @@ export const EconomicCorridorsCard: React.FC<EconomicCorridorsCardProps> = ({ co
         <Route size={16} color="#64748b" />
       </Tooltip>
     </div>
+    <div className="ops-corridors-period-note">Toàn thời gian · API tuyến hiện chưa hỗ trợ lọc kỳ</div>
 
     <EconomicBlockNotice state={state} isEmpty={corridors.length === 0} emptyText="Chưa có lô hàng nào có doanh thu theo tuyến.">
       <ul className="ops-summary-card__corridor-list">
@@ -34,9 +35,13 @@ export const EconomicCorridorsCard: React.FC<EconomicCorridorsCardProps> = ({ co
             </div>
             <div className="ops-corridor-item__stats">
               <span>{corridor.loadCount} lô hàng</span>
-              <span className="ops-corridor-item__margin">
-                Biên LN: {corridor.marginPercent === null ? "—" : `${corridor.marginPercent}%`}
-              </span>
+              {corridor.marginPercent === null ? (
+                <Tooltip title="Chưa có dữ liệu chi phí">
+                  <span className="ops-corridor-item__margin ops-corridor-item__margin--unknown">Biên LN: —</span>
+                </Tooltip>
+              ) : (
+                <span className="ops-corridor-item__margin">Biên LN: {corridor.marginPercent}%</span>
+              )}
             </div>
           </li>
         ))}

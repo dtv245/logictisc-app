@@ -82,10 +82,13 @@ const authProvider = {
 };
 
 const dataProvider = {
-  getList: async ({ resource }: { resource: string }) =>
-    resource === "trips"
-      ? { data: [tripA, tripB], total: 2 }
-      : { data: [], total: 0 },
+  // `/trips` là bảng phân trang; `?truck=` đến dưới dạng filter `truckId`.
+  getList: async ({ resource, filters }: { resource: string; filters?: Array<{ field?: string; value?: unknown }> }) => {
+    if (resource !== "trips") return { data: [], total: 0 };
+    const truckId = filters?.find((filter) => filter.field === "truckId")?.value;
+    const data = [tripA, tripB].filter((trip) => !truckId || trip.truckId === truckId);
+    return { data, total: data.length };
+  },
   getOne: async ({ id }: { id: string }) => ({
     data: id === tripB.id ? tripB : tripA,
   }),

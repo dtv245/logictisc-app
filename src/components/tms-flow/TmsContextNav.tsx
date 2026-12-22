@@ -25,6 +25,8 @@ export interface TmsContextNavProps {
   hasApproval?: boolean;
   /** Target represented by the current screen; rendered disabled. */
   active?: TmsNavigationTarget;
+  /** Targets not rendered at all, e.g. ones already shown as tabs of `/tms/dispatch`. */
+  hide?: readonly TmsNavigationTarget[];
   size?: "small" | "middle";
   testIdPrefix?: string;
 }
@@ -34,6 +36,7 @@ export const TmsContextNav = ({
   context,
   hasApproval = false,
   active,
+  hide,
   size = "small",
   testIdPrefix = "tms-nav",
 }: TmsContextNavProps) => {
@@ -55,6 +58,8 @@ export const TmsContextNav = ({
     label: string,
     options: { disabled?: boolean; reason?: string } = {},
   ) => {
+    // The trips button is rendered with `tripsTarget`, so it is checked against that target.
+    if (hide?.includes(target)) return null;
     const isActive = active === target;
     const disabled = isActive || options.disabled === true;
     const reason = isActive
@@ -65,6 +70,8 @@ export const TmsContextNav = ({
 
     const button = (
       <Button
+        aria-current={isActive ? "page" : undefined}
+        className={isActive ? "is-active" : undefined}
         data-testid={`${testIdPrefix}-${target}`}
         disabled={disabled}
         onClick={() => go(target)}

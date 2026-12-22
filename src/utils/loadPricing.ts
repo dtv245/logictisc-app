@@ -1,5 +1,6 @@
 /**
- * Tính toán ước lượng khoảng cách (mét / km) và cước phí vận chuyển theo gói dịch vụ.
+ * Ước lượng khoảng cách (mét / km) và danh mục loại dịch vụ của Load.
+ * Không tính tiền: cước phí do backend tính (POST /api/rating/quote).
  *
  * Hàm thuần, không gọi mạng hay React hook để dễ test và tái sử dụng giữa
  * LoadForm, LoadRoutePricingPanel và LoadSummaryPanel.
@@ -10,62 +11,18 @@ export const METERS_PER_MILE = 1609.344;
 export const EARTH_RADIUS_METERS = 6_371_000;
 /** Hệ số đường bộ so với đường chim bay khi không gọi được OSRM. */
 export const ROAD_CIRCUITY_FACTOR = 1.25;
-/** Phụ phí hàng nguy hiểm (Hazmat): +20% trên tổng phí cơ bản + phí quãng đường. */
-export const HAZMAT_SURCHARGE_RATE = 0.2;
+/**
+ * Loại dịch vụ của Load (`type`, chuỗi tự do ở backend). Frontend KHÔNG giữ đơn giá:
+ * giá do backend tính qua POST /api/rating/quote theo bảng giá (rate rule) của tenant.
+ */
+export type LoadServiceType = "STANDARD" | "EXPEDITED" | "REEFER" | "FLATBED";
 
-export type LoadPackageType = "STANDARD" | "EXPEDITED" | "REEFER" | "FLATBED";
-export type SupportedPricingCurrency = "USD" | "VND";
-
-export interface PackageRateTier {
-  baseFee: number;
-  ratePerKm: number;
-}
-
-export interface LoadPackageRateConfig {
-  code: LoadPackageType;
-  label: string;
-  description: string;
-  rates: Record<SupportedPricingCurrency, PackageRateTier>;
-}
-
-export const LOAD_PACKAGE_RATES: Record<LoadPackageType, LoadPackageRateConfig> = {
-  STANDARD: {
-    code: "STANDARD",
-    label: "Tiêu chuẩn (Standard)",
-    description: "Vận chuyển hàng khô tiêu chuẩn",
-    rates: {
-      USD: { baseFee: 45, ratePerKm: 1.5 },
-      VND: { baseFee: 500_000, ratePerKm: 18_000 },
-    },
-  },
-  EXPEDITED: {
-    code: "EXPEDITED",
-    label: "Hỏa tốc (Expedited)",
-    description: "Ưu tiên giao nhanh, chạy thẳng",
-    rates: {
-      USD: { baseFee: 85, ratePerKm: 2.4 },
-      VND: { baseFee: 950_000, ratePerKm: 29_000 },
-    },
-  },
-  REEFER: {
-    code: "REEFER",
-    label: "Hàng lạnh (Reefer)",
-    description: "Container bảo ôn / kiểm soát nhiệt độ",
-    rates: {
-      USD: { baseFee: 75, ratePerKm: 2.1 },
-      VND: { baseFee: 850_000, ratePerKm: 25_000 },
-    },
-  },
-  FLATBED: {
-    code: "FLATBED",
-    label: "Xe sàn phẳng (Flatbed)",
-    description: "Hàng quá khổ, vật liệu, thiết bị",
-    rates: {
-      USD: { baseFee: 65, ratePerKm: 1.9 },
-      VND: { baseFee: 750_000, ratePerKm: 23_000 },
-    },
-  },
-};
+export const LOAD_SERVICE_TYPES: ReadonlyArray<{ code: LoadServiceType; label: string; description: string }> = [
+  { code: "STANDARD", label: "Tiêu chuẩn", description: "Vận chuyển hàng khô tiêu chuẩn" },
+  { code: "EXPEDITED", label: "Hỏa tốc", description: "Ưu tiên giao nhanh, chạy thẳng" },
+  { code: "REEFER", label: "Hàng lạnh", description: "Container bảo ôn / kiểm soát nhiệt độ" },
+  { code: "FLATBED", label: "Xe sàn phẳng", description: "Hàng quá khổ, vật liệu, thiết bị" },
+];
 
 export interface DistanceEstimateDetails {
   distanceMeters: number;
@@ -75,19 +32,6 @@ export interface DistanceEstimateDetails {
   source: "osrm" | "fallback";
 }
 
-export interface LoadPriceEstimate {
-  currency: SupportedPricingCurrency;
-  packageType: LoadPackageType;
-  packageLabel: string;
-  distanceMeters: number;
-  distanceKm: number;
-  distanceMiles: number;
-  baseFee: number;
-  ratePerKm: number;
-  distanceFee: number;
-  hazmatSurcharge: number;
-  totalAmount: number;
-}
 
 const toRadians = (degrees: number): number => (degrees * Math.PI) / 180;
 
@@ -155,75 +99,4 @@ export const formatEstimatedDistance = (distanceMeters: number): string => {
     maximumFractionDigits: km < 10 ? 2 : 1,
   });
   return `${formattedKm} km (${safeMeters.toLocaleString("vi-VN")} m)`;
-};
-
-export const resolvePackageConfig = (packageType?: unknown): LoadPackageRateConfig => {
-  const normalized = typeof packageType === "string" ? packageType.trim().toUpperCase() : "";
-  if (normalized in LOAD_PACKAGE_RATES) {
-    return LOAD_PACKAGE_RATES[normalized as LoadPackageType];
-  }
-  return LOAD_PACKAGE_RATES.STANDARD;
-};
-
-export const resolvePricingCurrency = (currency?: unknown): SupportedPricingCurrency => {
-  const normalized = typeof currency === "string" ? currency.trim().toUpperCase() : "";
-  return normalized === "VND" ? "VND" : "USD";
-};
-
-const roundMoney = (amount: number, currency: SupportedPricingCurrency): number => {
-  if (currency === "VND") {
-    return Math.round(amount / 1000) * 1000;
-  }
-  return Math.round(amount * 100) / 100;
-};
-
-export const formatPricingMoney = (
-  amount: number,
-  currency: SupportedPricingCurrency,
-): string => {
-  if (currency === "VND") {
-    return `${Math.round(amount).toLocaleString("vi-VN")} VND`;
-  }
-  return `${amount.toLocaleString("vi-VN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })} USD`;
-};
-
-/** Tính giá cước ước lượng dựa trên khoảng cách (mét), gói dịch vụ và cờ hàng nguy hiểm. */
-export const calculateLoadPriceEstimate = (params: {
-  distanceMeters: number;
-  packageType?: unknown;
-  isHazmat?: boolean;
-  currency?: unknown;
-}): LoadPriceEstimate => {
-  const currency = resolvePricingCurrency(params.currency);
-  const pkg = resolvePackageConfig(params.packageType);
-  const tier = pkg.rates[currency];
-  const safeMeters = Math.max(0, Math.round(params.distanceMeters));
-  const distanceKm = Math.round((safeMeters / 1000) * 100) / 100;
-  const rawMiles = Math.round((safeMeters / METERS_PER_MILE) * 10) / 10;
-  const distanceMiles = safeMeters > 0 ? Math.max(0.1, rawMiles) : 0;
-
-  const baseFee = tier.baseFee;
-  const distanceFee = roundMoney(distanceKm * tier.ratePerKm, currency);
-  const subtotal = baseFee + distanceFee;
-  const hazmatSurcharge = params.isHazmat
-    ? roundMoney(subtotal * HAZMAT_SURCHARGE_RATE, currency)
-    : 0;
-  const totalAmount = roundMoney(subtotal + hazmatSurcharge, currency);
-
-  return {
-    currency,
-    packageType: pkg.code,
-    packageLabel: pkg.label,
-    distanceMeters: safeMeters,
-    distanceKm,
-    distanceMiles,
-    baseFee,
-    ratePerKm: tier.ratePerKm,
-    distanceFee,
-    hazmatSurcharge,
-    totalAmount,
-  };
 };

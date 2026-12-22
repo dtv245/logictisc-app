@@ -4,6 +4,9 @@
  */
 import type { Map as MapboxMap } from "mapbox-gl";
 
+import { MAP_ICON_HALO, MAP_ICON_PALETTE } from "@/lib/mapbox/mapIcons";
+import { detectMapTheme, vehicleIconLayer } from "@/lib/mapbox/registerMapIcons";
+
 export const ROUTE_SOURCE_ID = "dispatch-route-source";
 export const ROUTE_CASING_LAYER_ID = "dispatch-route-casing";
 export const ROUTE_LINE_LAYER_ID = "dispatch-route-line";
@@ -26,6 +29,8 @@ export function prefersReducedMotion(): boolean {
 export function customizeMapboxStyleLayers(map: MapboxMap, primaryColor: string): void {
   const style = map.getStyle?.();
   const layers = style?.layers ?? [];
+  // Runs on every style.load, so a light ↔ dark switch rebuilds these layers in the new theme.
+  const theme = detectMapTheme(map);
 
   for (const layer of layers) {
     const id = layer.id.toLowerCase();
@@ -130,10 +135,10 @@ export function customizeMapboxStyleLayers(map: MapboxMap, primaryColor: string)
       source: VEHICLES_CLUSTER_SOURCE_ID,
       filter: ["has", "point_count"],
       paint: {
-        "circle-color": "#1e40af",
+        "circle-color": MAP_ICON_PALETTE.logistics.light,
         "circle-radius": ["step", ["get", "point_count"], 18, 10, 22, 30, 26],
         "circle-stroke-width": 2,
-        "circle-stroke-color": "#ffffff",
+        "circle-stroke-color": MAP_ICON_HALO[theme],
       },
     });
   }
@@ -154,32 +159,9 @@ export function customizeMapboxStyleLayers(map: MapboxMap, primaryColor: string)
     });
   }
 
+  // Vehicles outside a cluster are fleet trucks from the shared icon set (ceta-vehicle-<status>),
+  // rotated by heading. The selected/assigned vehicle is a DOM marker (dispatchMapMarkers), never here.
   if (!map.getLayer(VEHICLES_UNCLUSTERED_LAYER_ID)) {
-    map.addLayer({
-      id: VEHICLES_UNCLUSTERED_LAYER_ID,
-      type: "circle",
-      source: VEHICLES_CLUSTER_SOURCE_ID,
-      filter: ["!", ["has", "point_count"]],
-      paint: {
-        "circle-color": [
-          "match",
-          ["get", "displayStatus"],
-          "available",
-          "#15803d",
-          "in_use",
-          "#1d4ed8",
-          "maintenance",
-          "#b45309",
-          "signal_lost",
-          "#b45309",
-          "out_of_service",
-          "#475569",
-          "#475569",
-        ],
-        "circle-radius": 7,
-        "circle-stroke-width": 2,
-        "circle-stroke-color": "#ffffff",
-      },
-    });
+    map.addLayer(vehicleIconLayer(VEHICLES_UNCLUSTERED_LAYER_ID, VEHICLES_CLUSTER_SOURCE_ID));
   }
 }

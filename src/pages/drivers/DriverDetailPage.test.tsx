@@ -42,6 +42,10 @@ vi.mock("@/components/drivers/profile/DriverProfileSection", () => ({
   ),
 }));
 
+vi.mock("@/components/drivers/profile/DriverTripsTab", () => ({
+  DriverTripsTab: () => <div data-testid="driver-trips-tab">Trip history</div>,
+}));
+
 import { DriverDetailPage } from "@/pages/drivers/DriverDetailPage";
 
 const sampleDriver: DriverDirectoryItem = {
@@ -152,6 +156,12 @@ describe("DriverDetailPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Kiểm tra giấy tờ" }));
     expect(screen.getByTestId("profile-section-licenses")).toBeInTheDocument();
+  });
+
+  it("opens the trip-history tab from the driver's tab query parameter", () => {
+    renderPage(`/drivers/show/${sampleDriver.id}?tab=trips`);
+    expect(screen.getByTestId("driver-trips-tab")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Chuyến đi/ })).toHaveAttribute("aria-selected", "true");
   });
 
   it("renders 403 when user lacks ADMIN/DISPATCHER role", () => {

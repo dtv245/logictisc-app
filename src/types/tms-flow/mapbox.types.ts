@@ -69,6 +69,20 @@ export interface DispatchMapStopInfo {
   lat: number | null;
   lng: number | null;
   hasValidCoordinates: boolean;
+  /** The stop is done (picked up / delivered): its pin shows a check mark. Absent = not done. */
+  done?: boolean;
+}
+
+/** Điểm dừng khác của chuyến (không phải điểm A/B của Load đang xem), đánh số theo thứ tự chuyến. */
+export interface DispatchMapWaypoint {
+  id: string;
+  sequence: number;
+  kind: "pickup" | "delivery";
+  label: string;
+  address: string;
+  lat: number;
+  lng: number;
+  done?: boolean;
 }
 
 export interface MapboxBoundsBox {

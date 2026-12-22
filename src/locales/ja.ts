@@ -4,6 +4,7 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { loadShowEn } from "@/locales/loadShow";
 import { driverProfileJa } from "@/locales/driverProfile";
 
 const shared = {
@@ -135,6 +136,7 @@ export const jaMessages = {
 
   ...shared,
   driverProfile: driverProfileJa,
+  loadShow: loadShowEn,
   fleet: {
     "title": "車両レポート",
     "scopeHelp": "公開済みポリシー、対象車両ID、集計期間を指定してください。履歴が不足する指標は利用不可のまま表示されます。",
@@ -810,9 +812,8 @@ export const jaMessages = {
       help: "ヘルプ",
       panels: { state: { empty: "データがありません", error: "データを一時的に利用できません", errorDescription: "時間をおいて再試行してください。", retry: "再試行", unavailable: "ソースデータを利用できません", unavailableDescription: "システムデータが利用可能になると、この機能が表示されます。" },
         brief: { title: "運行概要", causes: "原因 · 主な要因", proposed: "提案 · 承認が必要です", review: "提案を確認", activity: "AIの活動を表示", empty: "運行概要はありません。", noCauses: "原因分析はありません。", noActions: "新しい提案はありません。", pending: "運行状況を分析しています…", retry: "再試行", confidence: "信頼度", noAnalysis: "分析結果はありません", more: "概要のオプション", modal: "配車提案を確認", approve: "承認", reject: "却下", failed: "提案を処理できませんでした。再試行してください。", noHandler: "配車画面を開いてこの提案を実行してください。" },
-        map: { srLabel: "車両ネットワーク", live: "ライブネットワーク", lastKnown: "最新位置", noPositions: "位置情報なし", onRoad: "走行中", vehicles: "台", openFullMap: "地図全体を開く", mapStatus: "地図の状態", empty: "車両位置またはルート情報はありません。", canvas: "車両位置と運行ルートの地図", loading: "地図を読み込んでいます…", initError: "地図を初期化できませんでした。", retry: "再試行", tilesError: "地図タイルを読み込めませんでした。車両位置とルートは表示されています。", reloadTiles: "地図タイルを再読み込み", fitVehicles: "車両とルートを表示", showProposed: "提案ルートを表示" , attribution: "OpenStreetMap contributors"},
         timeline: { label: "配車タイムライン", title: "配車タイムライン", aiSuggestions: "AI提案は破線で表示", driversCount: "{{total}}人中{{shown}}人のドライバー", drivers: "ドライバー {{count}}人", loading: "配車スケジュールを読み込んでいます…", invalidRange: "タイムラインの時間範囲が無効です。", noDrivers: "ドライバーの予定はありません。", retry: "再試行", driver: "ドライバー", schedule: "ドライバーの予定", currentTime: "現在時刻" },
-        priority: { title: "優先貨物", empty: "輸送中の貨物はありません", emptyHint: "輸送中の貨物がここに表示されます。", unavailable: "ライブ貨物データを利用できません", unavailableHint: "現在のデータソースに貨物レコードがありません。", permissionError: "貨物を表示する権限がありません。", loadError: "貨物を読み込めませんでした。再試行してください。", window: "配達時間枠", scheduled: "配達予定", eta: "現在のETA", detour: "迂回時", noDetour: "迂回案はありません", inside: "時間枠内", ahead: "分予定より早い", late: "分予定との差", onTime: "予定通り", speed: "速度", fuel: "燃料・航続距離", reefer: "冷蔵設備", load: "貨物", pallets: "パレット", set: "設定", driver: "ドライバー情報なし", noTelemetry: "データなし", route: "ルート進捗", noRoute: "ルートの経由地情報なし", speedChange: "速度", loading: "貨物を読み込んでいます", retry: "再試行", previous: "前の貨物", next: "次の貨物", current: "現在の車両位置", roadConnector: "沿い", etaPrefix: "ETA ", truckAlt: "配送トラック", riskCount: "リスクのある貨物 {{shown}} / {{total}} 件" },
+        priority: { title: "優先貨物", empty: "輸送中の貨物はありません", emptyHint: "輸送中の貨物がここに表示されます。", unavailable: "ライブ貨物データを利用できません", unavailableHint: "現在のデータソースに貨物レコードがありません。", permissionError: "貨物を表示する権限がありません。", loadError: "貨物を読み込めませんでした。再試行してください。", window: "配達時間枠", scheduled: "配達予定", eta: "現在のETA", detour: "迂回時", noDetour: "迂回案はありません", inside: "時間枠内", ahead: "分予定より早い", late: "分予定との差", onTime: "予定通り", speed: "速度", fuel: "燃料・航続距離", reefer: "冷蔵設備", load: "貨物", pallets: "パレット", set: "設定", driver: "ドライバー情報なし", noTelemetry: "データなし", route: "ルート進捗", noRoute: "ルートの経由地情報なし", speedChange: "速度", loading: "貨物を読み込んでいます", retry: "再試行", previous: "前の貨物", next: "次の貨物", current: "現在の車両位置", roadConnector: "沿い", etaPrefix: "ETA ", truckAlt: "配送トラック", riskCount: "リスクのある貨物 {{shown}} / {{total}} 件", viewDetail: "詳細を見る" },
         preview: { activeTag: "稼働中", allRoutes: "すべてのルート", interventionTag: "対応が必要", target: "目標: 95.0%", comparedYesterday: "前日比", fleetTag: "車両", assignableContext: "カトライ・ビンズオン", warningTag: "警告", deliveryIssues: "配達・集荷の問題", customerColdStorage: "南部冷蔵倉庫", customerFoods: "アンフー食品", sampleData: "サンプルデータ", routeRecommendation: "QL13の迂回を提案", detourRoute: "ミーフオック – タンバン経由の迂回", drivingDuration: "運転時間 {{duration}}", expressway: "ホーチミン市 – チュンルオン高速道路", congestionCause: "ライティエウ付近のQL13で渋滞", portCause: "カトライ港で積み込み待ち", scheduleCause: "ドライバーの予定が配達時間枠と重複", summary: "3件の貨物が配達時間枠に間に合わない可能性があります。他のルートは予定通りです。", updatedAt: "15:20 · サンプルデータ", rerouteTitle: "LD-84920のルートを変更", rerouteHint: "ミーフオック – タンバン経由で55分短縮", reassignTitle: "空きドライバーに貨物1件を再割り当て", reassignHint: "ファム・ミン・トゥアンは15:30に貨物を担当できます", notifyTitle: "2社にETAを通知", notifyHint: "通知メッセージのサンプルを準備しました", readyDriver: "割り当て可能", reassignBlock: "再割り当て案" },
       },
     },
@@ -888,8 +889,8 @@ export const jaMessages = {
       effectiveFrom: "有効開始日",
       effectiveTo: "有効終了日",
       nowDefault: "デフォルト: 現在時刻",
-      plannedMiles: "予定マイル",
-      actualMiles: "実績マイル",
+      plannedMiles: "予定距離 (km)",
+      actualMiles: "実績距離 (km)",
       unassign: "割り当て解除",
       unassignConfirm: "このドライバーの割り当てを解除してもよろしいですか？",
       assignSuccess: "ドライバーを正常に割り当てました",

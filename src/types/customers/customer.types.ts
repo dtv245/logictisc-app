@@ -50,5 +50,8 @@ export interface CustomerFormValues {
   isVatExempt: boolean;
   paymentTermsDays?: number;
   defaultCurrency?: string;
+  code?: string;
+  contactName?: string;
+  contactPhone?: string;
   address?: OptionalAddress;
 }

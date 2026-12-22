@@ -104,6 +104,35 @@ export const CustomerForm = ({
           </Col>
 
           <Col xs={24} sm={12}>
+            <Form.Item
+              label="Mã khách hàng"
+              name="code"
+              normalize={(val: unknown) => (typeof val === "string" ? val.toUpperCase().replace(/\s+/g, "") : val)}
+              rules={[
+                {
+                  pattern: /^[A-Z0-9][A-Z0-9_-]{0,31}$/,
+                  message: "Tối đa 32 ký tự gồm chữ, số, '-' hoặc '_'",
+                },
+              ]}
+              extra="Mã viết tắt dùng khi điều phối, ví dụ MINHPHAT; không trùng với khách khác"
+            >
+              <Input maxLength={32} placeholder="Ví dụ: MINHPHAT" />
+            </Form.Item>
+          </Col>
+
+          <Col xs={24} sm={12}>
+            <Form.Item label="Người liên hệ" name="contactName" rules={[{ max: 200, message: "Tối đa 200 ký tự" }]}>
+              <Input placeholder="Ví dụ: Nguyễn Văn A (Kế toán)" />
+            </Form.Item>
+          </Col>
+
+          <Col xs={24} sm={12}>
+            <Form.Item label="SĐT người liên hệ" name="contactPhone" rules={[{ max: 50, message: "Tối đa 50 ký tự" }]}>
+              <Input placeholder="Ví dụ: 0901 234 567" />
+            </Form.Item>
+          </Col>
+
+          <Col xs={24} sm={12}>
             <Form.Item label="Mã số thuế / Tax ID" name="taxId">
               <Input placeholder="Ví dụ: TX-98234-9" />
             </Form.Item>

@@ -5,6 +5,7 @@ import { useMemo } from "react";
 
 import { DASHBOARD_ENDPOINTS, normalizeWidgetError } from "@/api/dashboard/dashboard.api";
 import { useMonthlyFinancialTrend } from "@/hooks/dashboard/useMonthlyFinancialTrend";
+import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import type { DriverRankingReport, WidgetError } from "@/types/dashboard/dashboard.types";
 import type { LaneProfitabilityReport, OtdReport } from "@/types/handoff.generated";
 import {
@@ -19,6 +20,7 @@ export const ECONOMIC_CURRENCY = "VND";
 const TREND_MONTHS = 6;
 const TOP_LIMIT = 6;
 const STALE_MS = 5 * 60_000;
+export type EconomicPeriodPreset = "30d" | "3m" | "6m" | "ytd";
 
 export interface EconomicBlockState {
   isLoading: boolean;
@@ -46,8 +48,10 @@ const blockState = (
  * profitability by lane and the driver ranking. Financial reports are gated by
  * `reports:FINANCIAL_VIEW`, on-time delivery by `reports:OPERATIONS_VIEW`.
  */
-export function useEconomicOverview() {
+export function useEconomicOverview(preset: EconomicPeriodPreset = "6m") {
   const dataProvider = useDataProvider();
+  // Mọi query key đều kèm tenant để cache không lẫn số liệu giữa các tenant.
+  const tenantKey = useCurrentTenant().tenant?.tenantKey ?? "anonymous";
   const financialAccess = useCan({ resource: "reports", action: "FINANCIAL_VIEW" });
   const operationsAccess = useCan({ resource: "reports", action: "OPERATIONS_VIEW" });
   const canFinancial = financialAccess.data?.can === true;
@@ -55,22 +59,29 @@ export function useEconomicOverview() {
 
   const range = useMemo(() => {
     const today = dayjs();
-    const months = Array.from({ length: TREND_MONTHS }, (_, i) => {
-      const month = today.subtract(TREND_MONTHS - 1 - i, "month");
+    const from = preset === "30d"
+      ? today.subtract(29, "day")
+      : preset === "3m"
+        ? today.subtract(2, "month").startOf("month")
+        : preset === "ytd"
+          ? today.startOf("year")
+          : today.subtract(TREND_MONTHS - 1, "month").startOf("month");
+    const months = [];
+    for (let month = from.startOf("month"); !month.isAfter(today, "month"); month = month.add(1, "month")) {
       const end = month.endOf("month");
-      return {
-        from: month.startOf("month").format("YYYY-MM-DD"),
+      months.push({
+        from: month.isSame(from, "month") ? from.format("YYYY-MM-DD") : month.startOf("month").format("YYYY-MM-DD"),
         to: (end.isAfter(today) ? today : end).format("YYYY-MM-DD"),
-      };
-    });
-    return { from: months[0]?.from ?? today.format("YYYY-MM-DD"), to: today.format("YYYY-MM-DD"), months };
-  }, []);
+      });
+    }
+    return { from: from.format("YYYY-MM-DD"), to: today.format("YYYY-MM-DD"), months };
+  }, [preset]);
 
-  const trend = useMonthlyFinancialTrend({ to: range.to, currency: ECONOMIC_CURRENCY, enabled: canFinancial });
+  const trend = useMonthlyFinancialTrend({ from: range.from, to: range.to, currency: ECONOMIC_CURRENCY, enabled: canFinancial });
 
   const otdQueries = useQueries({
     queries: range.months.map((month) => ({
-      queryKey: ["dashboard", "economic", "otd", month.from, month.to],
+      queryKey: ["dashboard", tenantKey, "economic", "otd", month.from, month.to],
       queryFn: async (): Promise<OtdReport | undefined> => {
         const provider = dataProvider();
         if (!provider?.custom) return undefined;
@@ -90,7 +101,12 @@ export function useEconomicOverview() {
   const lanesQuery = useCustom<LaneProfitabilityReport[]>({
     url: DASHBOARD_ENDPOINTS.profitabilityByLane,
     method: "get",
-    queryOptions: { enabled: canFinancial, staleTime: STALE_MS, retry: false },
+    queryOptions: {
+      queryKey: ["dashboard", tenantKey, "economic", "lanes"],
+      enabled: canFinancial,
+      staleTime: STALE_MS,
+      retry: false,
+    },
   });
 
   const rankingQuery = useCustom<DriverRankingReport>({
@@ -99,7 +115,12 @@ export function useEconomicOverview() {
     config: {
       query: { from: range.from, to: range.to, currency: ECONOMIC_CURRENCY, sortBy: "score", limit: TOP_LIMIT },
     },
-    queryOptions: { enabled: canFinancial, staleTime: STALE_MS, retry: false },
+    queryOptions: {
+      queryKey: ["dashboard", tenantKey, "economic", "ranking", range.from, range.to, TOP_LIMIT],
+      enabled: canFinancial,
+      staleTime: STALE_MS,
+      retry: false,
+    },
   });
 
   // useQueries returns a new array every render (no `combine` in v4), so the
@@ -119,6 +140,7 @@ export function useEconomicOverview() {
 
   return {
     period: { from: range.from, to: range.to },
+    preset,
     series,
     summary,
     corridors,

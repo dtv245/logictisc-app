@@ -41,6 +41,7 @@ export function useDashboardData(
   // predictable 403 (and never gets a zero-filled KPI instead of "forbidden").
   const reportsAccess = useCan({ resource: "reports", action: "OPERATIONS_VIEW" });
   const canReadOperationsReports = reportsAccess.data?.can === true;
+  const operationsAccess = { pending: reportsAccess.isLoading, allowed: canReadOperationsReports };
 
   // Polling pauses while the tab is hidden.
   const opsPollInterval: number | false = useDocumentVisible() ? OPERATIONS_POLL_MS : false;
@@ -133,11 +134,11 @@ export function useDashboardData(
     prevOperatingCpm: toWidgetState(prevOperatingCpmQuery),
     fuel: toWidgetState(fuelQuery),
     maintenance: toWidgetState(maintenanceQuery),
-    otd: toWidgetState(otdQuery),
-    prevOtd: toWidgetState(prevOtdQuery),
-    delays: toWidgetState(delaysQuery),
-    transitTime: toWidgetState(transitTimeQuery),
-    exceptions: toWidgetState(exceptionsQuery),
+    otd: toWidgetState(otdQuery, operationsAccess),
+    prevOtd: toWidgetState(prevOtdQuery, operationsAccess),
+    delays: toWidgetState(delaysQuery, operationsAccess),
+    transitTime: toWidgetState(transitTimeQuery, operationsAccess),
+    exceptions: toWidgetState(exceptionsQuery, operationsAccess),
     laneProfitability: toWidgetState(laneProfitabilityQuery),
     truckProfitability: toWidgetState(truckProfitabilityQuery),
     counts: {
