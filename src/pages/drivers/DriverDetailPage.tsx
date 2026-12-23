@@ -28,6 +28,7 @@ import { DriverAttendanceTab } from "@/components/drivers/attendance/DriverAtten
 import { routes } from "@/constants/routes";
 import { ApiHttpError } from "@/lib/httpError";
 import { daysUntil } from "@/utils/drivers/driverDetailFormatters";
+import { formatDriverSalary } from "@/utils/drivers/driverSalary";
 import type { DriverProfileSummaryView } from "@/types/drivers/driver-profile.types";
 import { rolesCan } from "@/providers/access-control-provider/roleMatrix";
 import styles from "@/components/drivers/profile/DriverDetailPage.module.css";
@@ -37,17 +38,6 @@ import "@/components/drivers/profile/ShipmentDetail.scss";
 
 const getErrorStatus = (error: unknown): number | undefined =>
   error instanceof ApiHttpError ? error.statusCode : undefined;
-
-const formatSalaryAmount = (
-  amount: number | string | null | undefined,
-  currency: string | null | undefined,
-): string | null => {
-  if (amount === null || amount === undefined || amount === "") return null;
-  const numeric = Number(amount);
-  if (!Number.isFinite(numeric)) return null;
-  const formatted = new Intl.NumberFormat("vi-VN").format(numeric);
-  return currency?.trim() ? `${formatted} ${currency.trim().toUpperCase()}` : formatted;
-};
 
 export function DriverDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -168,10 +158,7 @@ export function DriverDetailPage() {
   const safetyCount = summary.data
     ? summary.data.counts.violations + summary.data.counts.accidents
     : null;
-  const formattedSalaryAmount = formatSalaryAmount(
-    driver.data.salaryAmount,
-    driver.data.salaryCurrency,
-  );
+  const formattedSalaryAmount = formatDriverSalary(driver.data);
 
   const tabItems = [
     {

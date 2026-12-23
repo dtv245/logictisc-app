@@ -3,11 +3,10 @@ import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
-import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { TruckForm } from "@/components/trucks/TruckForm";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
-import type { CreateTruckRequest, TruckView } from "@/types/handoff.generated";
+import type { TruckView } from "@/types/handoff.generated";
 
 const ADR_DEPENDENT_FIELDS = new Set([
   "adrEquipmentAllowedClasses",
@@ -29,7 +28,7 @@ export const TruckCreateModal = ({ trigger, onCreated }: TruckCreateModalProps) 
   const { t } = useTranslation();
   const resourceLabel = t("resources.trucks", { defaultValue: "Xe tải" });
 
-  const { form, formProps, formId, show, frameProps } = useResourceCreateModal<TruckView & BaseRecord>({
+  const { form, formProps, formId, show, submit, frameProps } = useResourceCreateModal<TruckView & BaseRecord>({
     resource: "trucks",
     resourceLabel,
     onCreated,
@@ -68,22 +67,8 @@ export const TruckCreateModal = ({ trigger, onCreated }: TruckCreateModalProps) 
           form={form}
           formId={formId}
           isModal={true}
-          onFinish={async (values) => {
-            try {
-              const sanitized: Record<string, unknown> = { ...values };
-              if (!sanitized.adrEquipmentIsAdrCertified) {
-                delete sanitized.adrEquipmentAllowedClasses;
-                delete sanitized.adrEquipmentOrangePlateNumber;
-              }
-              const payload: CreateTruckRequest = buildResourceMutation(
-                "trucks",
-                sanitized,
-              ) as unknown as CreateTruckRequest;
-              await formProps.onFinish?.(payload as unknown as Record<string, unknown>);
-            } catch {
-              // Đã được xử lý bởi onMutationError và errorNotification của Refine
-            }
-          }}
+          onFinish={submit}
+          onValuesChange={formProps.onValuesChange}
         />
       </ResourceModalFrame>
     </>

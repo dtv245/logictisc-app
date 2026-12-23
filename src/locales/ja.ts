@@ -91,6 +91,20 @@ const shared = {
     title: "操作",
     close: "閉じる",
   },
+  /** Nhãn mặc định của các nút Refine (Refresh, Create, Save...). */
+  buttons: {
+    create: "新規作成",
+    edit: "編集",
+    show: "表示",
+    delete: "削除",
+    save: "保存",
+    refresh: "更新",
+    confirm: "よろしいですか？",
+    cancel: "キャンセル",
+    clear: "フィルターをクリア",
+    filter: "絞り込み",
+    notAccessTitle: "この操作を行う権限がありません",
+  },
   confirm: {
     pendingAnnouncement: "処理を実行中です。",
   },

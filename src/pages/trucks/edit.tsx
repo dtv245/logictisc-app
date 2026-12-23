@@ -41,14 +41,16 @@ export const TruckEdit = () => {
     >
       {contract.feedback}
       <TruckForm
-        isEdit={true}
+        isEdit
         form={form}
         initialValues={truckData}
         saveButtonProps={saveButtonProps}
         onCancel={() => navigate(routes.resources.trucks.list)}
-        onFinish={(values) =>
-          formProps.onFinish?.(contract.prepare(values))
-        }
+        onFinish={(values) => void formProps.onFinish?.(contract.prepare(values))}
+        onValuesChange={(changed, values) => {
+          contract.onValuesChange(changed, values);
+          formProps.onValuesChange?.(changed, values);
+        }}
       />
     </Edit>
   );

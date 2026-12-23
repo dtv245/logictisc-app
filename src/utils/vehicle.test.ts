@@ -6,7 +6,6 @@ import {
 } from "@/constants/vehicle";
 import {
   formatCapacity,
-  formatCapacityAlt,
   formatDriver,
   formatLocation,
   getVehicleImage,
@@ -37,8 +36,8 @@ describe("vehicle display helpers", () => {
   });
 
   it("formats capacity, drivers, and missing locations without null output", () => {
-    expect(formatCapacity(46_000)).toBe("46.000 lbs");
-    expect(formatCapacityAlt(46_000)).toBe("≈ 20.865 kg");
+    expect(formatCapacity(20_000)).toBe("20.000 kg");
+    expect(formatCapacity(null)).toBe("—");
     expect(formatDriver(null, null)).toBe("Chưa gán");
     expect(formatLocation(null, null)).toBe("Chưa cập nhật vị trí");
   });

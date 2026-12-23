@@ -15,6 +15,7 @@ describe("DriverCreateModal", () => {
     fillField(/Họ và tên đệm/i, "Trần");
     fillField(/Tên tài xế/i, "Bình");
     fillField(/Email tài xế/i, "binh.tran@company.com");
+    fillField(/Đơn giá theo km/i, "3000");
     submitPopup();
 
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
@@ -24,9 +25,11 @@ describe("DriverCreateModal", () => {
       firstName: "Trần",
       lastName: "Bình",
       email: "binh.tran@company.com",
-      status: "active",
+      status: "ACTIVE",
       salaryType: "PER_MILE",
-      salaryCurrency: "USD",
+      // 3.000 đ/km gửi thành tiền trên một dặm.
+      salaryAmount: 4828.03,
+      salaryCurrency: "VND",
     });
     expect(variables.roleId).toBeUndefined();
   });

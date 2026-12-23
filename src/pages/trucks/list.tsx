@@ -22,7 +22,7 @@ import { VehicleList } from "@/components/trucks/VehicleList";
 import { VehicleStatus } from "@/components/trucks/VehicleStatus";
 import type { ApiError } from "@/types/api.types";
 import type { Vehicle } from "@/types/trucks/vehicle.types";
-import { formatCapacity, formatCapacityAlt, formatLocation, getVehicleImage, getVehicleTypeLabel, normalizeVi } from "@/utils/vehicle";
+import { formatCapacity, formatLocation, getVehicleImage, getVehicleTypeLabel, normalizeVi } from "@/utils/vehicle";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 
 import styles from "./VehicleListPage.module.css";
@@ -190,7 +190,6 @@ export const TruckList = () => {
 
   const descriptions = useMemo<DescriptionsProps["items"]>(() => {
     if (!selected) return [];
-    const capacityAlt = formatCapacityAlt(selected.vehicleCapacity);
     return [
       { key: "number", label: "Mã xe", children: selected.number },
       {
@@ -215,7 +214,7 @@ export const TruckList = () => {
       {
         key: "capacity",
         label: "Sức chở",
-        children: `${formatCapacity(selected.vehicleCapacity)}${capacityAlt ? ` (${capacityAlt})` : ""}`,
+        children: formatCapacity(selected.vehicleCapacity),
       },
       { key: "driver", label: "Tài xế chính", children: selected.mainDriverName ?? "Chưa gán" },
       { key: "driver2", label: "Tài xế phụ", children: selected.secondaryDriverName ?? "—" },

@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  currencyFractionDigits,
   formatMoney,
   toMoneyDecimal,
 } from "@/utils/formatters/money";
@@ -37,5 +38,11 @@ describe("money formatter", () => {
         currencySign: "accounting",
       }),
     ).toBe("($12.30)");
+  });
+
+  it("knows how many decimals a currency has", () => {
+    expect(currencyFractionDigits("VND")).toBe(0);
+    expect(currencyFractionDigits("USD")).toBe(2);
+    expect(currencyFractionDigits("không phải mã tiền")).toBe(2);
   });
 });

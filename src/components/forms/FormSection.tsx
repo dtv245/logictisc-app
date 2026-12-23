@@ -30,6 +30,7 @@ export const FormSection = ({
       <Card
         className={`form-section-card ${className ?? ""}`}
         extra={extra}
+        styles={{ header: { paddingBlock: 12 }, title: { whiteSpace: "normal" } }}
         style={{
           marginBottom: 24,
           borderRadius: 8,

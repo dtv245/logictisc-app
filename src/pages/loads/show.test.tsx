@@ -163,6 +163,7 @@ describe("LoadShow page", () => {
 
     expect(screen.getByTestId("load-trip-info")).toHaveTextContent("#77");
     expect(screen.getByTestId("load-trip-info")).toHaveTextContent("51C-123.45");
+    expect(screen.getByTestId("load-trip-info")).toHaveTextContent("15.000 kg");
     expect(screen.getByText("Nguyễn Văn A")).toBeInTheDocument();
     expect(screen.getByText("Trần Văn B")).toBeInTheDocument();
     const rows = within(screen.getByTestId("load-trip-stops")).getAllByRole("row").slice(1);
