@@ -186,10 +186,12 @@ Còn lại một import ngược tầng: `hooks/useLocalizedColumns` dùng `ui/S
 
 Không nằm trong đợt di chuyển vì có sửa nội dung:
 
-- [ ] `ShipmentDetail.scss`: 716 dòng nhưng chỉ còn class `.shipment-tabs-modern` được dùng, ở màn chi tiết tài xế. Giữ khối đó, xóa phần còn lại.
-- [ ] `styles/tms-flow.scss` (3.242 dòng): khoảng 190/301 class không thấy trong code. `_utilities.scss`: khoảng 109/113. Đây là ước lượng theo tên class; cần xem lại trên màn trước khi xóa.
-- [ ] Tách ba file `integration/createModals.*` thành test cạnh từng popup (`CustomerCreateModal.test.tsx`…).
-- [ ] 32 file trên 400 dòng. Nên bắt đầu với `AppSider` (712 dòng), `DispatchMapLayers` (616), `ResourceDetailView` (606), `NotificationHeaderIcon` (598).
+- [x] `ShipmentDetail.scss`: 716 dòng nhưng chỉ còn class `.shipment-tabs-modern` được dùng, ở màn chi tiết tài xế. Giữ khối đó, xóa phần còn lại.
+- [x] `styles/tms-flow.scss` (3.242 dòng): khoảng 190/301 class không thấy trong code. `_utilities.scss`: khoảng 109/113. Đây là ước lượng theo tên class; cần xem lại trên màn trước khi xóa.
+- [x] Tách ba file `integration/createModals.*` thành test cạnh từng popup (`CustomerCreateModal.test.tsx`…).
+- [x] Tách 4 file lớn: `AppSider` (712 → 259 dòng), `DispatchMapLayers` (616 → 109), `ResourceDetailView` (606 → 119), `NotificationHeaderIcon` (598 → 86).
+- [x] Tách tiếp 25 trong 27 file còn trên 400 dòng (không tính test, locales và file sinh tự động).
+- [ ] `pages/trips/show.tsx` và `components/trips/show/TripOverviewPanel.tsx`: chờ phần gắn đơn hàng và sắp xếp điểm dừng của màn chuyến xe được commit, rồi mới tách. Phần đó cũng đang đưa `TripStopsTimeline.tsx` lên trên 400 dòng.
 
 ## 5. Cần bạn chốt
 
