@@ -1,42 +1,51 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import dayjs, { type Dayjs } from "dayjs";
-import type { TFunction } from "i18next";
 import {
   Alert,
   Button,
-  DatePicker,
   Descriptions,
   Drawer,
   Empty,
   Form,
-  Input,
-  InputNumber,
   Modal,
   Popconfirm,
-  Select,
   Space,
   Spin,
-  Switch,
   Table,
-  Tag,
-  Typography,
   message,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { PlusOutlined, EyeOutlined, EditOutlined, StopOutlined } from "@ant-design/icons";
+
 import { ApiHttpError } from "@/lib/httpError";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ui/ErrorStates";
 import { useAbortableRequest } from "@/hooks/drivers/useAbortableRequest";
 import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest";
-import type { DriverProfileField, DriverProfileSectionDefinition, ProfileRow } from "@/components/drivers/profile/driverProfileSections";
+import type {
+  DriverProfileSectionDefinition,
+  ProfileRow,
+} from "@/components/drivers/profile/driverProfileSections";
 import type { PagedResponse } from "@/types/drivers/driver-profile.types";
-
-type ModalMode = "create" | "edit";
+import {
+  buildRequestBody,
+  fieldName,
+  formatFieldValue,
+  getErrorMessage,
+  getErrorStatus,
+  type ModalMode,
+  normalizeInitialValues,
+  stringValue,
+  visibleFields,
+} from "@/components/drivers/profile/driverProfileFields";
+import {
+  FormModal,
+  FormModalBody,
+  MutationError,
+} from "@/components/drivers/profile/DriverProfileFormModal";
+import { SensitiveDrawer } from "@/components/drivers/profile/DriverSensitiveDrawer";
 
 interface DriverProfileSectionProps {
   definition: DriverProfileSectionDefinition;
@@ -45,133 +54,8 @@ interface DriverProfileSectionProps {
   isAdmin?: boolean;
 }
 
-const isDayjsValue = (value: unknown): value is Dayjs => dayjs.isDayjs(value);
 const isPagedProfileData = (value: ProfileRow | PagedResponse<ProfileRow>): value is PagedResponse<ProfileRow> =>
   Array.isArray(value.items) && typeof value.totalItems === "number" && typeof value.currentPage === "number";
-const getErrorStatus = (error: unknown): number | undefined => error instanceof ApiHttpError ? error.statusCode : undefined;
-const getErrorMessage = (error: unknown): string => error instanceof Error ? error.message : "";
-const stringValue = (value: unknown): string => {
-  if (typeof value === "string") return value;
-  if (typeof value === "number" || typeof value === "boolean") return String(value);
-  return "";
-};
-
-const dateTimeInHoChiMinh = (value: string): Dayjs | undefined => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return undefined;
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Ho_Chi_Minh",
-    year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
-  }).formatToParts(date);
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "00";
-  const parsed = dayjs(`${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}:${part("second")}`);
-  return parsed.isValid() ? parsed : undefined;
-};
-
-const fieldName = (field: DriverProfileField, t: TFunction): string =>
-  t(`driverProfile.fields.${field.key}`, { defaultValue: field.key });
-
-const formatFieldValue = (
-  fieldKey: string,
-  value: unknown,
-  definition: DriverProfileSectionDefinition,
-  locale: string,
-  t: TFunction,
-) => {
-  if (value === null || value === undefined || value === "") return "—";
-  if (fieldKey === "expiryStatus" || fieldKey === "medicalCertificateExpiryStatus") {
-    const status = stringValue(value);
-    const color = status === "EXPIRED" ? "red" : status === "EXPIRING_SOON" ? "orange" : "green";
-    return <Tag color={color}>{t(`driverProfile.expiryStatuses.${status}`, { defaultValue: status })}</Tag>;
-  }
-  const field = definition.fields.find((item) => item.key === fieldKey);
-  if (field?.kind === "date") return formatDateOnly(stringValue(value), { locale, timeZone: "Asia/Ho_Chi_Minh" });
-  if (field?.kind === "datetime") return formatDateTime(stringValue(value), { locale, timeZone: "Asia/Ho_Chi_Minh" });
-  if (typeof value === "boolean") return t(value ? "driverProfile.values.yes" : "driverProfile.values.no");
-  if (["availability", "conclusion", "contractType", "type", "status", "resolutionStatus", "gender", "maritalStatus"].includes(fieldKey)) {
-    const text = stringValue(value);
-    return t(`driverProfile.values.${text}`, { defaultValue: text });
-  }
-  if (Array.isArray(value)) return value.map(stringValue).join(", ") || "—";
-  return stringValue(value) || "—";
-};
-
-const visibleFields = (definition: DriverProfileSectionDefinition, mode: ModalMode): DriverProfileField[] =>
-  definition.fields.filter((field) => !(mode === "create" && field.editOnly) && !(mode === "edit" && field.createOnly));
-
-const normalizeInitialValues = (
-  row: ProfileRow | undefined,
-  fields: readonly DriverProfileField[],
-): Record<string, unknown> => Object.fromEntries(fields.flatMap((field) => {
-  const value = row?.[field.key];
-  if (value === undefined || value === null) return [];
-  if ((field.kind === "date" || field.kind === "datetime") && typeof value === "string") {
-    const parsed = field.kind === "datetime" ? dateTimeInHoChiMinh(value) : dayjs(value);
-    return parsed?.isValid() ? [[field.key, parsed]] : [];
-  }
-  return [[field.key, value]];
-}));
-
-const buildRequestBody = (
-  values: Record<string, unknown>,
-  fields: readonly DriverProfileField[],
-): Record<string, unknown> => fields.reduce<Record<string, unknown>>((body, field) => {
-  const value = values[field.key];
-  if (value === undefined || value === "" || value === null) {
-    body[field.key] = null;
-    return body;
-  }
-  if ((field.kind === "date" || field.kind === "datetime") && isDayjsValue(value)) {
-    body[field.key] = field.kind === "date" ? value.format("YYYY-MM-DD") : value.format("YYYY-MM-DDTHH:mm:ss[+07:00]");
-    return body;
-  }
-  body[field.key] = value;
-  return body;
-}, {});
-
-const renderFormField = (
-  field: DriverProfileField,
-  t: TFunction,
-) => {
-  const rules = [
-    ...(field.required ? [{ required: true, message: t("driverProfile.validation.required", { field: fieldName(field, t) }) }] : []),
-    ...(field.pattern ? [{ pattern: field.pattern, message: t("driverProfile.validation.invalid", { field: fieldName(field, t) }) }] : []),
-    ...(field.kind === "number" && (field.min !== undefined || field.max !== undefined) ? [{
-      type: "number" as const,
-      ...(field.min !== undefined ? { min: field.min } : {}),
-      ...(field.max !== undefined ? { max: field.max } : {}),
-      message: t("driverProfile.validation.invalid", { field: fieldName(field, t) }),
-    }] : []),
-    ...(field.pastOrPresent ? [{
-      validator: (_rule: unknown, value: unknown) => {
-        if (!isDayjsValue(value)) return Promise.resolve();
-        const now = dateTimeInHoChiMinh(new Date().toISOString());
-        const candidate = field.kind === "date" ? value.startOf("day") : value;
-        const latest = field.kind === "date" ? now?.startOf("day") : now;
-        return latest && candidate.isAfter(latest)
-          ? Promise.reject(new Error(t("driverProfile.validation.pastOrPresent", { field: fieldName(field, t) })))
-          : Promise.resolve();
-      },
-    }] : []),
-  ];
-  const label = fieldName(field, t);
-  const commonInputProps = field.maxLength ? { maxLength: field.maxLength } : {};
-  const todayHcm = field.pastOrPresent ? dateTimeInHoChiMinh(new Date().toISOString()) : undefined;
-
-  let input: ReactNode;
-  switch (field.kind) {
-    case "textarea": input = <Input.TextArea rows={3} {...commonInputProps} />; break;
-    case "date": input = <DatePicker disabledDate={todayHcm ? (current) => current.isAfter(todayHcm, "day") : undefined} style={{ width: "100%" }} format="DD/MM/YYYY" />; break;
-    case "datetime": input = <DatePicker showTime={{ use12Hours: false }} disabledDate={todayHcm ? (current) => current.isAfter(todayHcm, "day") : undefined} format="DD/MM/YYYY HH:mm" style={{ width: "100%" }} />; break;
-    case "number": input = <InputNumber min={field.min} max={field.max} precision={field.precision} style={{ width: "100%" }} />; break;
-    case "boolean": input = <Switch aria-label={label} />; break;
-    case "select": input = <Select options={(field.options ?? []).map((value) => ({ value, label: t(`driverProfile.values.${value}`, { defaultValue: value }) }))} />; break;
-    default: input = <Input {...commonInputProps} />;
-  }
-
-  return <Form.Item key={field.key} name={field.key} label={label} rules={rules} valuePropName={field.kind === "boolean" ? "checked" : "value"}>{input}</Form.Item>;
-};
 
 export function DriverProfileSection({ definition, driverId, canEdit = false, isAdmin = false }: DriverProfileSectionProps) {
   const { t, i18n } = useTranslation();
@@ -438,81 +322,5 @@ export function DriverProfileSection({ definition, driverId, canEdit = false, is
         definition={definition} locale={i18n.language} t={t} onClose={closeSensitive}
       />
     </Space>
-  );
-}
-
-interface FormBodyProps {
-  fields: readonly DriverProfileField[];
-  form: ReturnType<typeof Form.useForm<Record<string, unknown>>>[0];
-  loading: boolean;
-  mode: ModalMode;
-  onCancel: () => void;
-  onFinish: (values: Record<string, unknown>) => void;
-  error: unknown;
-  t: TFunction;
-}
-
-function FormModalBody({ fields, form, loading, mode, onCancel, onFinish, error, t }: FormBodyProps) {
-  return (
-    <>
-      {error ? <MutationError error={error} /> : null}
-      <Form form={form} layout="vertical" onFinish={onFinish} scrollToFirstError={{ block: "center" }}>
-        {fields.map((field) => renderFormField(field, t))}
-        <Space style={{ display: "flex", justifyContent: "flex-end" }}>
-          <Button onClick={onCancel} disabled={loading}>{t("common.cancel")}</Button>
-          <Button type="primary" htmlType="submit" loading={loading}>{t(mode === "create" ? "driverProfile.actions.add" : "actions.save")}</Button>
-        </Space>
-      </Form>
-    </>
-  );
-}
-
-function FormModal(props: FormBodyProps & { open: boolean }) {
-  const { form, fields, loading, mode, open, t, onCancel, onFinish, error } = props;
-  return (
-    <Modal open={open} title={t(mode === "create" ? "driverProfile.actions.add" : "actions.edit")} onCancel={onCancel} footer={null} destroyOnHidden width={720}>
-      <FormModalBody form={form} fields={fields} loading={loading} mode={mode} t={t} onCancel={onCancel} onFinish={onFinish} error={error} />
-    </Modal>
-  );
-}
-
-function MutationError({ error }: { error: unknown }) {
-  const { t } = useTranslation();
-  if (getErrorStatus(error) === 403) return <ForbiddenState />;
-  return <Alert type="error" showIcon message={t("driverProfile.errors.saveFailed")} description={getErrorMessage(error)} />;
-}
-
-function SensitiveDrawer({
-  data,
-  error,
-  loading,
-  open,
-  definition,
-  locale,
-  t,
-  onClose,
-}: {
-  data: Record<string, unknown> | undefined;
-  error: unknown;
-  loading: boolean;
-  open: boolean;
-  definition: DriverProfileSectionDefinition;
-  locale: string;
-  t: TFunction;
-  onClose: () => void;
-}) {
-  return (
-    <Drawer open={open} title={t("driverProfile.actions.sensitiveTitle")} onClose={onClose} width={Math.min(480, typeof window === "undefined" ? 480 : window.innerWidth - 24)} destroyOnHidden>
-      <Alert type="warning" showIcon message={t("driverProfile.sensitiveNotice")} style={{ marginBottom: 16 }} />
-      {loading ? <Spin /> : null}
-      {getErrorStatus(error) === 403 ? <ForbiddenState /> : null}
-      {getErrorStatus(error) === 404 ? <NotFoundState /> : null}
-      {error && ![403, 404].includes(getErrorStatus(error) ?? 0) ? <QueryErrorState description={getErrorMessage(error)} /> : null}
-      {data ? <Descriptions bordered size="small" column={1} items={Object.entries(data).filter(([key]) => ["nationalIdNumber", "personalTaxCode", "licenseNumber", "socialInsuranceNumber", "healthInsuranceCardNumber", "taxCode", "accountNumber"].includes(key)).map(([key, value]) => ({
-        key,
-        label: fieldName({ key }, t),
-        children: typeof value === "string" ? <Typography.Text copyable>{value}</Typography.Text> : formatFieldValue(key, value, definition, locale, t),
-      }))} /> : null}
-    </Drawer>
   );
 }

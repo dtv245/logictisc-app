@@ -24,8 +24,8 @@
 import {
   isEditableResourceName,
   resourceFormDefinitions,
-  type ResourceFormField,
 } from "@/lib/crud/resourceForms";
+import type { ResourceFormField } from "@/types/crud/resourceForm.types";
 
 export type ResourceFilterKind = "search" | "text" | "select" | "relation";
 

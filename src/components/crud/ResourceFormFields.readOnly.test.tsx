@@ -23,7 +23,7 @@ import {
   createResourceFormInitialValues,
   resourceFormDefinitions,
 } from "@/lib/crud/resourceForms";
-import type { ResourceFormField } from "@/lib/crud/resourceForms";
+import type { ResourceFormField } from "@/types/crud/resourceForm.types";
 import { ResourceFormFields } from "@/components/crud/ResourceFormFields";
 import { initializeAppI18n } from "@/locales";
 import { Button, Form } from "antd";

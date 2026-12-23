@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { CustomerList, type CustomerListRecord } from "@/components/customers/CustomerList";
+import { CustomerList } from "@/components/customers/CustomerList";
+import type { CustomerListRecord } from "@/components/customers/CustomerListItem";
 
 const customerNames = [
   "An Phát Logistics",

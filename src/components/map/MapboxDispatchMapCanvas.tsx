@@ -18,11 +18,11 @@ import {
 import {
   VEHICLE_CLUSTER_THRESHOLD,
   anchorRouteToStops,
-  computeDispatchMapBounds,
-  formatVehicleUpdatedTimeLabel,
   getRouteMidpointLngLat,
   isValidCoordinatePair,
 } from "@/utils/tms-flow/mapbox";
+import { computeDispatchMapBounds } from "@/utils/tms-flow/mapboxLoadStops";
+import { formatVehicleUpdatedTimeLabel } from "@/utils/tms-flow/mapboxFormat";
 import { logger } from "@/lib/logger";
 import { useDispatchMapInstance } from "@/hooks/tms-flow/useDispatchMapInstance";
 import {

@@ -4,7 +4,7 @@ import type { i18n as I18n, TFunction } from "i18next";
 import type { ReactNode } from "react";
 
 import { StatusTag } from "@/components/ui/StatusTag";
-import type { ResourceFormDefinition } from "@/lib/crud/resourceForms";
+import type { ResourceFormDefinition } from "@/types/crud/resourceForm.types";
 import { translateOptional } from "@/locales";
 import { formatDateOnly, formatInstant } from "@/utils/formatters/dateTime";
 import { formatMoney } from "@/utils/formatters/money";

@@ -6,15 +6,17 @@ import type {
   DriverExpiringQuery,
   DriverProfileRecordKey,
   DriverProfileSummaryView,
-  DriverRecordCreateRequestMap,
-  DriverRecordUpdateRequestMap,
   DriverRecordViewMap,
   PagedResponse,
-  UpsertDriverProfileRequest,
-  UpdateDriverOperationalStatusRequest,
   DriverOperationalStatusView,
   DriverProfileView,
 } from "@/types/drivers/driver-profile.types";
+import type {
+  DriverRecordCreateRequestMap,
+  DriverRecordUpdateRequestMap,
+  UpsertDriverProfileRequest,
+  UpdateDriverOperationalStatusRequest,
+} from "@/types/drivers/driver-profile-requests.types";
 
 const RECORD_PATHS: Record<DriverProfileRecordKey, string> = {
   "emergency-contacts": "emergency-contacts",

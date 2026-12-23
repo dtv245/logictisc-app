@@ -1,5 +1,5 @@
 import type { DispatchMapVehicleInput, MapboxLngLat } from "@/types/tms-flow/mapbox.types";
-import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapbox";
+import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapboxLoadStops";
 
 export interface DispatchMapLayersProps {
   load?: DispatchLoadStopSource | null;
