@@ -9,7 +9,8 @@ import { VehicleLayer } from "@/components/map/VehicleLayer";
 import type { VehicleLayerItem } from "@/components/map/vehicleLayer.types";
 import { isStalePositionForLoad, resolveFocusVehicle } from "@/components/map/vehicleLayer.utils";
 import type { DispatchMapVehicleInput } from "@/types/tms-flow/mapbox.types";
-import { extractLoadStopInfo, normalizeDispatchMapVehicles } from "@/utils/tms-flow/mapbox";
+import { extractLoadStopInfo } from "@/utils/tms-flow/mapboxLoadStops";
+import { normalizeDispatchMapVehicles } from "@/utils/tms-flow/mapbox";
 
 function createVehicleItems(vehicles: readonly DispatchMapVehicleInput[]): VehicleLayerItem[] {
   return normalizeDispatchMapVehicles([...vehicles]).map((vehicle) => ({

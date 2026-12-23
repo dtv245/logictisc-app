@@ -6,8 +6,8 @@ import { ROUTE_FEATURE_ID, type DispatchLayerIds } from "@/components/map/dispat
 import { safelyGetLayer, safelyGetSource } from "@/components/map/mapStyleSafety";
 import { buildStopPopupHtml, stopPopupOffset } from "@/lib/mapbox/dispatchMapMarkers";
 import type { DispatchMapStopInfo } from "@/types/tms-flow/mapbox.types";
-import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapbox";
-import { extractLoadStopInfo } from "@/utils/tms-flow/mapbox";
+import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapboxLoadStops";
+import { extractLoadStopInfo } from "@/utils/tms-flow/mapboxLoadStops";
 
 /**
  * Clicking a stop pin opens its pickup / delivery details; clicking the route highlights it, and

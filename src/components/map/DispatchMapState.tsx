@@ -2,11 +2,9 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { DispatchMapLayersProps } from "@/components/map/dispatchMapLayers.types";
-import {
-  extractLoadStopInfo,
-  formatVietnameseRouteBadge,
-  isValidCoordinatePair,
-} from "@/utils/tms-flow/mapbox";
+import { extractLoadStopInfo } from "@/utils/tms-flow/mapboxLoadStops";
+import { formatVietnameseRouteBadge } from "@/utils/tms-flow/mapboxFormat";
+import { isValidCoordinatePair } from "@/utils/tms-flow/mapbox";
 
 /** Dòng trạng thái trên bản đồ: thiếu tọa độ, lỗi tính tuyến, chưa có xe, quãng đường. */
 export function DispatchMapState({

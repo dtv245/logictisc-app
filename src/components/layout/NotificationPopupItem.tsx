@@ -6,7 +6,7 @@ import { StatusTag } from "@/components/ui/StatusTag";
 import type {
   NotificationSeverity,
   TriagedNotification,
-} from "@/utils/notifications/notificationTriage";
+} from "@/types/notifications/notificationTriage.types";
 import { formatTmsDateTime } from "@/utils/tms-flow/presentation";
 
 const POPUP_SEVERITY_STYLES: Record<

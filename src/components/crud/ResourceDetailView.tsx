@@ -17,7 +17,7 @@ import {
   emptyDetailValue,
   type DetailItem,
 } from "@/components/crud/resourceDetailItems";
-import type { ResourceFormDefinition } from "@/lib/crud/resourceForms";
+import type { ResourceFormDefinition } from "@/types/crud/resourceForm.types";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 
 export interface ResourceDetailViewProps {

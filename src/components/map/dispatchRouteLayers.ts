@@ -5,8 +5,9 @@ import { safelyRemoveImage } from "@/components/map/mapStyleSafety";
 import { MAP_ICON_ANCHOR, MAP_ICON_PALETTE } from "@/lib/mapbox/mapIcons";
 import { detectMapTheme, mapIconImageId } from "@/lib/mapbox/registerMapIcons";
 import type { MapboxLngLat } from "@/types/tms-flow/mapbox.types";
-import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapbox";
-import { anchorRouteToStops, extractLoadStopInfo } from "@/utils/tms-flow/mapbox";
+import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapboxLoadStops";
+import { anchorRouteToStops } from "@/utils/tms-flow/mapbox";
+import { extractLoadStopInfo } from "@/utils/tms-flow/mapboxLoadStops";
 
 /**
  * Different screens can share one Mapbox instance (see MapShell), so each

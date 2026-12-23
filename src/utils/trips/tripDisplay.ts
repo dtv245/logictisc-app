@@ -274,6 +274,32 @@ export const computeTripDurationMinutes = (
   return Math.round((end - start) / 60000);
 };
 
+export const isClosedTripStatus = (status?: string | null): boolean => {
+  const key = normalizeKey(status);
+  return key === "COMPLETED" || key === "DELIVERED" || key === "CANCELLED" || key === "CANCELED";
+};
+
+/** Đổi km nhập trên form sang dặm để gửi backend (giữ 3 số lẻ tránh trôi khi đổi ngược). */
+export const tripKmToMiles = (km: number): number => {
+  const miles = convertDistance(km, "km", "mi");
+  return Math.round(miles * 1000) / 1000;
+};
+
+/** Định dạng khoảng cách backend (dặm) sang km đồng bộ với màn Load và Tài xế. */
+export const formatTripDistanceKm = (
+  miles: number | null | undefined,
+  locale = "vi-VN",
+): string => {
+  if (miles === null || miles === undefined || !Number.isFinite(Number(miles))) {
+    return "—";
+  }
+  return formatDistance(Number(miles), "mi", {
+    displayUnit: "km",
+    locale,
+    maximumFractionDigits: 1,
+  });
+};
+
 export const formatMilesWithKmHint = (
   miles: number | null | undefined,
   locale = "vi-VN",

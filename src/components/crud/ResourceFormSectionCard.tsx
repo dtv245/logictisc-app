@@ -10,11 +10,11 @@ import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FormGridColumns } from "@/components/forms/FormGrid";
-import {
-  isFullWidthControl,
-  type ResourceFormField,
-  type ResourceFormSection,
-} from "@/lib/crud/resourceForms";
+import { isFullWidthControl } from "@/lib/crud/resourceForms";
+import type {
+  ResourceFormField,
+  ResourceFormSection,
+} from "@/types/crud/resourceForm.types";
 import { FieldRenderer } from "@/components/crud/FieldRenderer";
 
 interface ConditionalFieldColProps {

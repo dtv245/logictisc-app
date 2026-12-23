@@ -40,11 +40,13 @@ import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import {
   summarizeTriagedNotifications,
   triageNotification,
-  type NotificationFilterMode,
-  type NotificationRecord,
-  type NotificationSeverity,
-  type TriagedNotification,
 } from "@/utils/notifications/notificationTriage";
+import type {
+  NotificationFilterMode,
+  NotificationRecord,
+  NotificationSeverity,
+  TriagedNotification,
+} from "@/types/notifications/notificationTriage.types";
 import { formatTmsDateTime } from "@/utils/tms-flow/presentation";
 
 import "./NotificationList.scss";

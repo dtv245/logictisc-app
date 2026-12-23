@@ -1,13 +1,15 @@
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
 import type {
   DriverProfileRecordKey,
+  DriverRecordViewMap,
+  PagedResponse,
+} from "@/types/drivers/driver-profile.types";
+import type {
   DriverRecordCreateRequestMap,
   DriverRecordUpdateRequestMap,
   UpsertDriverProfileRequest,
   UpdateDriverOperationalStatusRequest,
-  DriverRecordViewMap,
-  PagedResponse,
-} from "@/types/drivers/driver-profile.types";
+} from "@/types/drivers/driver-profile-requests.types";
 
 export type DriverProfileFieldKind = "text" | "textarea" | "date" | "datetime" | "number" | "boolean" | "select";
 

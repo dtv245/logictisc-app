@@ -16,7 +16,7 @@
 import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
 import { ResourceFormFields } from "@/components/crud/ResourceFormFields";
 import { resourceFormDefinitions } from "@/lib/crud/resourceForms";
-import type { EditableResourceName } from "@/lib/crud/resourceForms";
+import type { EditableResourceName } from "@/types/crud/resourceForm.types";
 import { initializeAppI18n } from "@/locales";
 import { render, screen } from "@testing-library/react";
 import { Form } from "antd";

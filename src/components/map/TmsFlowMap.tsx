@@ -13,7 +13,9 @@ import type {
 import {
   type DispatchLoadStopSource,
   extractLoadStopInfo,
-  formatVietnameseRouteBadge,
+} from "@/utils/tms-flow/mapboxLoadStops";
+import { formatVietnameseRouteBadge } from "@/utils/tms-flow/mapboxFormat";
+import {
   normalizeDispatchMapVehicles,
   validateMapboxPublicToken,
 } from "@/utils/tms-flow/mapbox";

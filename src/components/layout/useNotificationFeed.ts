@@ -10,9 +10,11 @@ import { playNotificationSound } from "@/utils/notifications/notificationSound";
 import {
   summarizeTriagedNotifications,
   triageNotification,
-  type NotificationRecord,
-  type TriagedNotification,
 } from "@/utils/notifications/notificationTriage";
+import type {
+  NotificationRecord,
+  TriagedNotification,
+} from "@/types/notifications/notificationTriage.types";
 
 const PAGE_SIZE = 10;
 

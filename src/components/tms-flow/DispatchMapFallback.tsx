@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 
 import { LegendPin } from "@/components/map/MapLegendIcons";
-import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapbox";
-import { extractLoadStopInfo } from "@/utils/tms-flow/mapbox";
+import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapboxLoadStops";
+import { extractLoadStopInfo } from "@/utils/tms-flow/mapboxLoadStops";
 
 /** Text route (A → B) shown when the map cannot render. */
 export function DispatchMapFallback({ load }: { load?: DispatchLoadStopSource | null }) {

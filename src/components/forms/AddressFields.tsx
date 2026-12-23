@@ -11,11 +11,8 @@ import {
 } from "antd";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { TerminalSelect } from "@/components/terminals/TerminalSelect";
-import {
-  loadAddressCatalog,
-  normalizeLocationText,
-  type AddressCatalog,
-} from "@/utils/addressCatalog";
+import { loadAddressCatalog, normalizeLocationText } from "@/utils/addressCatalog";
+import type { AddressCatalog } from "@/types/address/addressCatalog.types";
 import { isUsableCoordinate } from "@/utils/routeEstimate";
 
 export interface AddressFieldsProps {

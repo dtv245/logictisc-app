@@ -1,8 +1,6 @@
-import mapboxgl, { type GeoJSONSource, type MapLayerMouseEvent, type Map as MapboxMap } from "mapbox-gl";
+import mapboxgl, { type GeoJSONSource, type MapLayerMouseEvent } from "mapbox-gl";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-
-import { VEHICLE_CLUSTER_THRESHOLD } from "@/utils/tms-flow/mapbox";
 
 import { useMap } from "@/components/map/MapContext";
 import {
@@ -13,158 +11,37 @@ import {
   safelyRemoveLayer,
   safelyRemoveSource,
 } from "@/components/map/mapStyleSafety";
-import { DEFAULT_VEHICLE_MODEL_URI, buildVehicleFeatureCollection } from "@/components/map/vehicleLayer.utils";
+import { buildVehicleFeatureCollection } from "@/components/map/vehicleLayer.utils";
 import type {
-  VehicleFeatureCollection,
   VehicleIconStatus,
   VehicleLayerItem,
   VehiclePosition,
 } from "@/components/map/vehicleLayer.types";
 import { buildVehicleTooltipElement, type VehicleTooltipLabels } from "@/components/map/vehicleTooltip";
 import { logger } from "@/lib/logger";
-import { env } from "@/config/env";
 import {
-  detectMapTheme,
-  vehicleClusterCountLayer,
-  vehicleClusterLayer,
-  vehicleHeadingLayer,
-  vehicleIconLayer,
-  vehicleLocationLayer,
-} from "@/lib/mapbox/registerMapIcons";
-
-const VEHICLE_SOURCE_ID = "vehicles";
-const CLUSTER_LAYER_ID = "vehicle-clusters";
-const CLUSTER_COUNT_LAYER_ID = "vehicle-cluster-count";
-/** The selected vehicle is now drawn as a location puck; the id is kept so an older halo is still removed. */
-const LEGACY_HALO_LAYER_ID = "vehicle-selected-halo";
-const HEADING_LAYER_ID = "vehicle-heading";
-/** Fleet trucks (every vehicle except the selected one), rotated by heading. */
-const ICON_LAYER_ID = "vehicle-icons";
-/** The selected vehicle: GPS puck at the exact coordinate plus its plate label. */
-const LOCATION_LAYER_ID = "vehicle-location";
-/** Plate labels now come from the location layer; the id is kept so an older layer is still removed. */
-const LEGACY_LABEL_LAYER_ID = "vehicle-labels";
-/** Layers a vehicle can be clicked or hovered on. */
-const VEHICLE_HIT_LAYER_IDS = [ICON_LAYER_ID, LOCATION_LAYER_ID] as const;
-const MODEL_LAYER_ID = "vehicle-models";
-const MODEL_URI = DEFAULT_VEHICLE_MODEL_URI;
-const MODEL_ZOOM = 15.5;
+  CLUSTER_COUNT_LAYER_ID,
+  CLUSTER_LAYER_ID,
+  createVehicleLayer,
+  enable3dLayer,
+  getFeatureCollectionPositions,
+  HEADING_LAYER_ID,
+  ICON_LAYER_ID,
+  LEGACY_HALO_LAYER_ID,
+  LEGACY_ICON_IDS,
+  LEGACY_LABEL_LAYER_ID,
+  LOCATION_LAYER_ID,
+  MODEL_LAYER_ID,
+  resolveVehicleId,
+  VEHICLE_HIT_LAYER_IDS,
+  VEHICLE_SOURCE_ID,
+} from "@/components/map/vehicleLayerSetup";
 const ANIMATION_DURATION_MS = 1200;
 
 export interface VehicleLayerProps {
   vehicles: VehicleLayerItem[];
   selectedId?: string;
   onSelect?: (id: string) => void;
-}
-
-
-/** Canvas-drawn truck images of the previous icon set; removed if an older layer left them behind. */
-const LEGACY_ICON_IDS = ["vehicle-truck-moving", "vehicle-truck-idle", "vehicle-truck-unknown"];
-const VEHICLE_TEXT_FONT = ["DIN Offc Pro Medium", "Arial Unicode MS Bold"];
-
-function createVehicleLayer(map: MapboxMap, vehicles: VehicleLayerItem[], selectedId?: string) {
-  LEGACY_ICON_IDS.forEach((id) => safelyRemoveImage(map, id));
-
-  if (!map.getSource(VEHICLE_SOURCE_ID)) {
-    map.addSource(VEHICLE_SOURCE_ID, {
-      type: "geojson",
-      data: buildVehicleFeatureCollection(vehicles, selectedId) as never,
-      cluster: true,
-      clusterRadius: 50,
-      clusterMaxZoom: 13,
-      clusterMinPoints: VEHICLE_CLUSTER_THRESHOLD,
-      promoteId: "id",
-    });
-  }
-
-  const standardStyle = map.getStyle().name?.toLowerCase().includes("standard") ?? false;
-  const standardSlot = standardStyle ? { slot: "top" as const } : {};
-  // Icon images are loaded per theme by installMapIcons; paint colours follow the same theme.
-  const theme = detectMapTheme(map);
-
-  if (!map.getLayer(CLUSTER_LAYER_ID)) {
-    map.addLayer({ ...vehicleClusterLayer(CLUSTER_LAYER_ID, VEHICLE_SOURCE_ID, theme), ...standardSlot });
-  }
-
-  if (!map.getLayer(CLUSTER_COUNT_LAYER_ID)) {
-    try {
-      const countLayer = vehicleClusterCountLayer(CLUSTER_COUNT_LAYER_ID, VEHICLE_SOURCE_ID);
-      map.addLayer({
-        ...countLayer,
-        ...standardSlot,
-        layout: { ...countLayer.layout, "text-font": VEHICLE_TEXT_FONT },
-      });
-    } catch {
-      // Font fallback or layer add failure
-    }
-  }
-
-  safelyRemoveLayer(map, LEGACY_HALO_LAYER_ID);
-
-  // Draw order: fleet trucks, then the selected vehicle's puck, then its heading arrow on top.
-  if (!map.getLayer(ICON_LAYER_ID)) {
-    map.addLayer({ ...vehicleIconLayer(ICON_LAYER_ID, VEHICLE_SOURCE_ID), ...standardSlot });
-  }
-
-  if (!map.getLayer(LOCATION_LAYER_ID)) {
-    try {
-      const locationLayer = vehicleLocationLayer(LOCATION_LAYER_ID, VEHICLE_SOURCE_ID, theme);
-      map.addLayer({
-        ...locationLayer,
-        ...standardSlot,
-        layout: { ...locationLayer.layout, "text-font": VEHICLE_TEXT_FONT },
-      });
-    } catch {
-      // Font fallback or layer add failure
-    }
-  }
-
-  if (!map.getLayer(HEADING_LAYER_ID)) {
-    map.addLayer({ ...vehicleHeadingLayer(HEADING_LAYER_ID, VEHICLE_SOURCE_ID, theme), ...standardSlot });
-  }
-
-  const source = map.getSource(VEHICLE_SOURCE_ID) as GeoJSONSource | undefined;
-  source?.setData(buildVehicleFeatureCollection(vehicles, selectedId) as never);
-}
-
-function resolveVehicleId(event: MapLayerMouseEvent): string | null {
-  const feature = event.features?.[0];
-  const id = feature?.properties?.id ?? feature?.id;
-  return typeof id === "string" || typeof id === "number" ? String(id) : null;
-}
-
-function isMapboxStandard(map: MapboxMap): boolean {
-  return map.getStyle().name?.toLowerCase().includes("standard") ?? false;
-}
-
-async function enable3dLayer(map: MapboxMap, signal: AbortSignal) {
-  if (!env.vehicle3d) return;
-
-  try {
-    if (signal.aborted || !isMapStyleReady(map) || !map.getSource(VEHICLE_SOURCE_ID)) return;
-    const response = await fetch(MODEL_URI, { method: "HEAD", signal });
-    if (!response.ok || signal.aborted || !isMapStyleReady(map) || !map.getSource(VEHICLE_SOURCE_ID)) return;
-    if (!map.getLayer(MODEL_LAYER_ID)) {
-      map.addLayer({
-        id: MODEL_LAYER_ID,
-        type: "model",
-        source: VEHICLE_SOURCE_ID,
-        minzoom: MODEL_ZOOM,
-        filter: ["!", ["has", "point_count"]],
-        ...(isMapboxStandard(map) ? { slot: "top" } : {}),
-        layout: { "model-id": ["get", "modelUri"] },
-        paint: {
-          "model-rotation": ["get", "modelRotation"],
-        "model-scale": [1, 1, 1],
-          "model-type": "location-indicator",
-        },
-      });
-      // The 3D model replaces the fleet trucks up close; the selected vehicle keeps its GPS puck.
-      map.setLayerZoomRange(ICON_LAYER_ID, 0, MODEL_ZOOM);
-    }
-  } catch {
-    // GLB is optional: Mapbox keeps rendering the 2D GeoJSON symbols.
-  }
 }
 
 const STATUS_LABEL_KEYS: Record<VehicleIconStatus, string> = {
@@ -176,15 +53,6 @@ const STATUS_LABEL_KEYS: Record<VehicleIconStatus, string> = {
   signal_lost: "tmsDispatch.map.vehicleStatus.signalLost",
   unknown: "tmsDispatch.map.vehicleStatus.unknown",
 };
-
-function getFeatureCollectionPositions(collection: VehicleFeatureCollection) {
-  return new Map(
-    collection.features.map((feature) => [feature.id, {
-      lng: feature.geometry.coordinates[0],
-      lat: feature.geometry.coordinates[1],
-    }]),
-  );
-}
 
 export function VehicleLayer({ vehicles, selectedId, onSelect }: VehicleLayerProps) {
   const map = useMap();

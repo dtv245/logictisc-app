@@ -17,7 +17,7 @@ import type { TripStopExecution } from "@/types/trips/trips.types";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
 import { resolveApiErrorMessage } from "@/utils/errorMessages";
 import { formatDateTime } from "@/utils/formatters/dateTime";
-import { formatVietnameseDistanceKm } from "@/utils/tms-flow/mapbox";
+import { formatVietnameseDistanceKm } from "@/utils/tms-flow/mapboxFormat";
 import { tripStopsToWaypoints } from "@/utils/loads/loadMapWaypoints";
 import { shipmentForTrip } from "@/utils/loads/loadShipmentView";
 

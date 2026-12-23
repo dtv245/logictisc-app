@@ -4,7 +4,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 
-import { createLatestRequestCoordinator } from "@/providers/data-provider";
+import { createLatestRequestCoordinator } from "@/providers/data-provider/requestHelpers";
 
 describe("createLatestRequestCoordinator", () => {
   it("aborts the previous request for the same key", () => {
