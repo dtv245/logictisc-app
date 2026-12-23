@@ -1,5 +1,4 @@
 import {
-  CloseOutlined,
   FilterOutlined,
   ReloadOutlined,
   SearchOutlined,
@@ -7,7 +6,6 @@ import {
 import {
   Badge,
   Button,
-  Drawer,
   Grid,
   Input,
   Select,
@@ -31,6 +29,8 @@ import { translateOptional } from "@/locales";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { EntityPicker } from "@/components/forms/EntityPicker";
 import type { ResourceFilterControl } from "@/lib/crud/resourceFilterControls";
+import { ResourceFilterChips } from "@/components/crud/ResourceFilterChips";
+import { ResourceFilterDrawer } from "@/components/crud/ResourceFilterDrawer";
 import { SearchField } from "@/components/crud/SearchField";
 
 export interface ResourceListToolbarProps {
@@ -138,45 +138,6 @@ export const ResourceListToolbar = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Tính toán danh sách chip lọc đang áp dụng
-  const activeChips = useMemo(() => {
-    const chips: Array<{
-      field: string;
-      label: string;
-      displayValue: string;
-    }> = [];
-
-    // Chip tìm kiếm
-    if (searchControl && filterValues[searchControl.field]) {
-      const val = filterValues[searchControl.field];
-      if (val && val.trim() !== "") {
-        chips.push({
-          field: searchControl.field,
-          label: t(searchControl.labelKey, { defaultValue: t("filters.search") }),
-          displayValue: `"${val}"`,
-        });
-      }
-    }
-
-    // Các chip lọc khác
-    for (const control of otherControls) {
-      const val = filterValues[control.field];
-      if (val !== undefined && val !== "") {
-        let displayValue = val;
-        if (control.kind === "select") {
-          displayValue = translateOptional(i18n, (key) => t(key), `forms.options.${val}`, val);
-        }
-        chips.push({
-          field: control.field,
-          label: t(control.labelKey),
-          displayValue,
-        });
-      }
-    }
-
-    return chips;
-  }, [searchControl, filterValues, otherControls, t, i18n]);
-
   // Số lượng bộ lọc non-search đang active (để hiện badge trên nút Mobile Filter)
   const activeOtherCount = useMemo(() => {
     return otherControls.filter((c) => {
@@ -283,81 +244,6 @@ export const ResourceListToolbar = ({
     [otherControls, filterValues, onFilterChange, t, i18n],
   );
 
-  // Render các control lọc dạng dọc bên trong Drawer Mobile
-  const renderDrawerFilterControls = useCallback(() => {
-    return otherControls.map((control) => {
-      const label = t(control.labelKey);
-      const currentValue = drawerDraftValues[control.field];
-
-      if (control.kind === "text") {
-        return (
-          <div key={control.field} style={{ width: "100%" }}>
-            <div style={{ marginBottom: 6, fontSize: 13, fontWeight: 500 }}>
-              {label}
-            </div>
-            <SearchField
-              control={control}
-              onChange={(next) =>
-                setDrawerDraftValues((prev) => ({
-                  ...prev,
-                  [control.field]: next,
-                }))
-              }
-              value={currentValue}
-            />
-          </div>
-        );
-      }
-
-      if (control.kind === "select") {
-        return (
-          <div key={control.field} style={{ width: "100%" }}>
-            <div style={{ marginBottom: 6, fontSize: 13, fontWeight: 500 }}>
-              {label}
-            </div>
-            <Select
-              allowClear
-              aria-label={label}
-              onChange={(next: string | undefined) =>
-                setDrawerDraftValues((prev) => ({
-                  ...prev,
-                  [control.field]: next,
-                }))
-              }
-              options={(control.options ?? []).map((option) => ({
-                label: translateOptional(i18n, (key) => t(key), `forms.options.${option}`, option),
-                value: option,
-              }))}
-              placeholder={label}
-              style={{ width: "100%" }}
-              value={currentValue}
-            />
-          </div>
-        );
-      }
-
-      return (
-        <div key={control.field} style={{ width: "100%" }}>
-          <div style={{ marginBottom: 6, fontSize: 13, fontWeight: 500 }}>
-            {label}
-          </div>
-          <EntityPicker
-            infiniteScroll
-            onChange={(next) =>
-              setDrawerDraftValues((prev) => ({
-                ...prev,
-                [control.field]: next,
-              }))
-            }
-            placeholder={label}
-            resource={control.relationResource ?? ""}
-            value={currentValue}
-          />
-        </div>
-      );
-    });
-  }, [otherControls, drawerDraftValues, t, i18n]);
-
   return (
     <div
       aria-label={t("filters.ariaLabel")}
@@ -458,95 +344,26 @@ export const ResourceListToolbar = ({
       </div>
 
       {/* DẢI CHIP BỘ LỌC ĐANG ÁP DỤNG (Ẩn hoàn toàn khi không có filter nào active) */}
-      {activeChips.length > 0 ? (
-        <div className="resource-list-toolbar__chips-bar">
-          <span className="resource-list-toolbar__chips-label">
-            {t("filters.activeFilters", { defaultValue: "Đang lọc:" })}
-          </span>
-          <div className="resource-list-toolbar__chips-list">
-            {activeChips.map((chip) => (
-              <Tooltip key={chip.field} title={`${chip.label}: ${chip.displayValue}`}>
-                <Tag
-                  className="resource-list-toolbar__chip"
-                  closable
-                  closeIcon={<CloseOutlined aria-label={t("actions.delete")} />}
-                  onClose={(e) => {
-                    e.preventDefault();
-                    onFilterChange(chip.field, undefined);
-                  }}
-                >
-                  <span className="resource-list-toolbar__chip-key">{chip.label}:</span>
-                  <span className="resource-list-toolbar__chip-value">{chip.displayValue}</span>
-                </Tag>
-              </Tooltip>
-            ))}
-
-            {/* Nút Xoá tất cả bộ lọc */}
-            <Button
-              aria-label={t("filters.clear")}
-              className="resource-list-toolbar__clear-all"
-              onClick={onFilterReset}
-              size="small"
-              type="link"
-            >
-              {t("filters.clear")}
-            </Button>
-          </div>
-        </div>
-      ) : null}
+      <ResourceFilterChips
+        filterValues={filterValues}
+        onFilterChange={onFilterChange}
+        onFilterReset={onFilterReset}
+        otherControls={otherControls}
+        searchControl={searchControl}
+      />
 
       {/* DRAWER BỘ LỌC TRÊN MOBILE */}
       {otherControls.length > 0 ? (
-        <Drawer
-          className="resource-list-toolbar__drawer"
-          destroyOnClose
-          extra={
-            <Button
-              aria-label={t("actions.close", { defaultValue: "Đóng" })}
-              icon={<CloseOutlined />}
-              onClick={handleDrawerClose}
-              type="text"
-            />
-          }
-          footer={
-            <div className="resource-list-toolbar__drawer-footer">
-              <Button
-                className="resource-list-toolbar__drawer-reset-btn"
-                disabled={activeOtherCount === 0 && Object.values(drawerDraftValues).every((v) => !v)}
-                onClick={handleDrawerReset}
-              >
-                {t("filters.clear", { defaultValue: "Xóa bộ lọc" })}
-              </Button>
-              <Button
-                className="resource-list-toolbar__drawer-apply-btn"
-                onClick={handleDrawerApply}
-                type="primary"
-              >
-                {t("filters.apply", { defaultValue: "Áp dụng" })}
-              </Button>
-            </div>
-          }
-          onClose={handleDrawerClose}
+        <ResourceFilterDrawer
+          activeOtherCount={activeOtherCount}
+          drawerDraftValues={drawerDraftValues}
+          handleDrawerApply={handleDrawerApply}
+          handleDrawerClose={handleDrawerClose}
+          handleDrawerReset={handleDrawerReset}
           open={mobileFilterOpen}
-          placement="bottom"
-          styles={{
-            body: { padding: "16px 20px" },
-            footer: { padding: "12px 16px" },
-          }}
-          title={
-            <Space align="center" size={8}>
-              <FilterOutlined />
-              <span>{t("filters.filterButton", { defaultValue: "Bộ lọc" })}</span>
-              {activeOtherCount > 0 ? (
-                <Tag color="blue">{activeOtherCount}</Tag>
-              ) : null}
-            </Space>
-          }
-        >
-          <Space direction="vertical" size={16} style={{ width: "100%" }}>
-            {renderDrawerFilterControls()}
-          </Space>
-        </Drawer>
+          otherControls={otherControls}
+          setDrawerDraftValues={setDrawerDraftValues}
+        />
       ) : null}
     </div>
   );
