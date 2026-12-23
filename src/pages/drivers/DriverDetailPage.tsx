@@ -11,7 +11,7 @@ import {
   SafetyCertificateOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { Alert, Button, Empty, Result, Skeleton, Tabs, Tag } from "antd";
+import { Alert, Button, Empty, Result, Skeleton, Tabs } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -25,19 +25,15 @@ import { DriverHosTab } from "@/components/drivers/profile/DriverHosTab";
 import { DriverTripsTab } from "@/components/drivers/profile/DriverTripsTab";
 import { DriverSafetyTab } from "@/components/drivers/profile/DriverSafetyTab";
 import { DriverAttendanceTab } from "@/components/drivers/attendance/DriverAttendanceTab";
-import "@/components/drivers/profile/ShipmentDetail.scss";
 import { routes } from "@/constants/routes";
 import { ApiHttpError } from "@/lib/httpError";
-import {
-  daysUntil,
-  formatSalaryType,
-  getExpiryTagColor,
-} from "@/utils/drivers/driverDetailFormatters";
+import { daysUntil } from "@/utils/drivers/driverDetailFormatters";
 import type { DriverProfileSummaryView } from "@/types/drivers/driver-profile.types";
-
 import { rolesCan } from "@/providers/access-control-provider/roleMatrix";
 import styles from "@/components/drivers/profile/DriverDetailPage.module.css";
-
+import { DriverPayrollTab } from "@/components/drivers/profile/DriverPayrollTab";
+import { DriverExpiryAlert } from "@/components/drivers/profile/DriverExpiryAlert";
+import "@/components/drivers/profile/ShipmentDetail.scss";
 
 const getErrorStatus = (error: unknown): number | undefined =>
   error instanceof ApiHttpError ? error.statusCode : undefined;
@@ -272,41 +268,10 @@ export function DriverDetailPage() {
               </span>
             ),
             children: (
-              <div className={styles.tabStack}>
-                <section className={styles.sectionCard}>
-                  <div className={styles.sectionHeader}>
-                    <div>
-                      <h2 className={styles.sectionTitle}>Chế độ & Hình thức lương</h2>
-                      <p className={styles.sectionSubtitle}>
-                        Thông tin định mức lương đang áp dụng trong hồ sơ nhân sự
-                      </p>
-                    </div>
-                  </div>
-                  <div className={styles.sectionBody}>
-                    <div className={styles.specGrid}>
-                      <div className={`${styles.specCell} ${styles.specCellNoBorder}`}>
-                        <span className={styles.specLabel}>Hình thức tính lương</span>
-                        <span className={styles.specValue}>
-                          {formatSalaryType(driver.data.salaryType)}
-                        </span>
-                      </div>
-                      <div className={`${styles.specCell} ${styles.specCellNoBorder}`}>
-                        <span className={styles.specLabel}>Mức lương định mức</span>
-                        <span className={`${styles.specValue} ${styles.monoValue}`}>
-                          {formattedSalaryAmount ?? (
-                            <span className={styles.specMuted}>Chưa cập nhật</span>
-                          )}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </section>
-                <Alert
-                  message="API lịch sử quyết toán theo tài xế chưa được cung cấp; hệ thống không hiển thị số liệu ước tính."
-                  showIcon
-                  type="info"
-                />
-              </div>
+              <DriverPayrollTab
+                salaryType={driver.data.salaryType}
+                formattedSalaryAmount={formattedSalaryAmount}
+              />
             ),
           },
         ]
@@ -377,49 +342,11 @@ export function DriverDetailPage() {
         ) : null}
 
         {expiryAlerts.length > 0 ? (
-          <Alert
-            action={
-              <Button onClick={() => setActiveTab("licenses")} size="small">
-                Kiểm tra giấy tờ
-              </Button>
-            }
-            description={
-              <div className={styles.expiryAlertList}>
-                {expiryAlerts.map((item) => {
-                  const formattedDate = new Intl.DateTimeFormat(i18n.language, {
-                    dateStyle: "short",
-                    timeZone: timezone,
-                  }).format(new Date(item.expiryDate));
-                  const daysLabel =
-                    item.daysUntilExpiry < 0
-                      ? `Quá hạn ${Math.abs(item.daysUntilExpiry)} ngày`
-                      : item.daysUntilExpiry === 0
-                        ? "Hết hạn hôm nay"
-                        : `Còn ${item.daysUntilExpiry} ngày`;
-                  return (
-                    <span
-                      className={styles.expiryChip}
-                      key={`${item.type}-${item.itemId}`}
-                    >
-                      <strong>{item.itemName}</strong>
-                      <Tag
-                        color={getExpiryTagColor(item.expiryStatus)}
-                        style={{ margin: 0 }}
-                      >
-                        {formattedDate} · {daysLabel}
-                      </Tag>
-                    </span>
-                  );
-                })}
-              </div>
-            }
-            message={
-              expired
-                ? "Có giấy tờ đã hết hạn cần xử lý ngay"
-                : "Giấy tờ sắp hết hạn trong 30 ngày tới"
-            }
-            showIcon
-            type={expired ? "error" : "warning"}
+          <DriverExpiryAlert
+            expired={expired}
+            expiryAlerts={expiryAlerts}
+            setActiveTab={setActiveTab}
+            timezone={timezone}
           />
         ) : null}
 
