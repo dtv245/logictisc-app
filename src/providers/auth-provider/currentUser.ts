@@ -5,7 +5,7 @@
 
 import type { LogisticsApiClient } from "@/types/apiClient.types";
 import { ApiHttpError } from "@/lib/httpError";
-import { AuthSessionExpiredError } from "@/providers/auth-provider/sessionManager";
+import { AuthSessionExpiredError } from "@/providers/auth-provider/sessionIdentity";
 import type { AuthIdentity } from "@/types/authSession.types";
 import { normalizeJwtRoles } from "@/providers/access-control-provider/jwtRoles";
 import type { CurrentUser } from "@/types/auth.types";

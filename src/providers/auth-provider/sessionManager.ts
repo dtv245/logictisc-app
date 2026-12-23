@@ -18,35 +18,14 @@ import type {
   OidcUserSnapshot,
 } from "@/types/authSession.types";
 import type { LarkGateway, LarkLoginResult } from "@/providers/auth-provider/larkGateway";
+import type {
+  AuthSessionListener,
+  AuthSessionManagerOptions,
+} from "@/providers/auth-provider/sessionManager.types";
+import { AuthSessionExpiredError, chooseIdentityName } from "@/providers/auth-provider/sessionIdentity";
 
 const DEFAULT_REFRESH_SKEW_SECONDS = 60;
 const LARK_SESSION_STORAGE_KEY = "logistics_lark_session";
-
-export class AuthSessionExpiredError extends Error {
-  constructor() {
-    super("AUTH_SESSION_EXPIRED");
-    this.name = "AuthSessionExpiredError";
-  }
-}
-
-export interface AuthSessionManagerOptions {
-  readonly oidc: OidcGateway;
-  readonly lark?: LarkGateway;
-  readonly tokenVerifier: AccessTokenVerifier;
-  readonly refreshSkewSeconds?: number;
-  readonly nowEpochSeconds?: () => number;
-  readonly storage?: Storage;
-}
-
-export type AuthSessionListener = (
-  session: AuthSessionSnapshot | null,
-) => void;
-
-const chooseIdentityName = (user: OidcUserSnapshot): string =>
-  user.profile.name ??
-  user.profile.preferredUsername ??
-  user.profile.email ??
-  user.profile.subject;
 
 export class AuthSessionManager {
   private readonly oidc: OidcGateway;
