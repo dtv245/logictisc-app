@@ -74,7 +74,7 @@ describe("TruckShow page", () => {
     );
     expect(screen.getAllByText("Đang vận hành").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Xe đầu kéo").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("46.000 lbs").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("46.000 kg").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Có biển Hazmat").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Đạt chuẩn ADR").length).toBeGreaterThan(0);
     expect(screen.getByText("Lớp 3")).toBeInTheDocument();

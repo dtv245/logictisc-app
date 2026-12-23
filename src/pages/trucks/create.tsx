@@ -38,9 +38,8 @@ export const TruckCreate = () => {
         form={form}
         saveButtonProps={saveButtonProps}
         onCancel={() => navigate(routes.resources.trucks.list)}
-        onFinish={(values) =>
-          formProps.onFinish?.(buildResourceMutation("trucks", values))
-        }
+        onFinish={(values) => void formProps.onFinish?.(buildResourceMutation("trucks", values))}
+        onValuesChange={formProps.onValuesChange}
       />
     </Create>
   );

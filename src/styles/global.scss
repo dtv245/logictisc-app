@@ -216,7 +216,8 @@ a {
 .ant-form-item-explain,
 .ant-select-selection-placeholder,
 .ant-input::placeholder,
-.ant-picker-input > input::placeholder {
+.ant-picker-input > input::placeholder,
+.ant-input-number-input::placeholder {
   color: var(--color-text-secondary) !important;
   opacity: 1;
 }
@@ -245,6 +246,8 @@ a {
 .ant-input:not([disabled]),
 .ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled),
 .ant-select:not(.ant-select-disabled) .ant-select-selector,
+.ant-input-number-outlined:not(.ant-input-number-disabled),
+.ant-input-number-outlined + .ant-space-addon,
 .ant-picker:not(.ant-picker-disabled) {
   border-color: var(--color-control-boundary) !important;
 }

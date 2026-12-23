@@ -59,6 +59,20 @@ const shared = {
     close: "Đóng",
     list: "Danh sách",
   },
+  /** Nhãn mặc định của các nút Refine (Refresh, Create, Save...). */
+  buttons: {
+    create: "Thêm mới",
+    edit: "Sửa",
+    show: "Xem",
+    delete: "Xóa",
+    save: "Lưu",
+    refresh: "Làm mới",
+    confirm: "Bạn có chắc không?",
+    cancel: "Hủy",
+    clear: "Xóa bộ lọc",
+    filter: "Lọc",
+    notAccessTitle: "Bạn không có quyền thực hiện thao tác này",
+  },
   confirm: {
     pendingAnnouncement: "Thao tác đang được xử lý.",
   },

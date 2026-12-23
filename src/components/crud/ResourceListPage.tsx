@@ -37,6 +37,8 @@ interface ResourceListPageProps<TData extends BaseRecord> {
   headerButtons?: ReactNode | ((props: { defaultButtons: ReactNode }) => ReactNode);
   /** Bộ lọc khởi tạo của bảng (ví dụ lọc chuyến theo xe từ `?truck=`). */
   initialFilters?: CrudFilter[];
+  /** Màn có form riêng thì mở trang sửa ở đây thay cho popup sửa dựng từ định nghĩa trường. */
+  onEdit?: (id: string | number) => void;
 }
 
 export const ResourceListPage = <TData extends BaseRecord>({
@@ -44,6 +46,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
   resource,
   headerButtons,
   initialFilters,
+  onEdit,
 }: ResourceListPageProps<TData>) => {
   const { i18n, t } = useTranslation();
   const localizedColumns = useLocalizedColumns(columns);
@@ -109,7 +112,10 @@ export const ResourceListPage = <TData extends BaseRecord>({
 
   const resourceLabel = t(`resources.${resource}`);
 
-  const showEdit = useCallback((id: string | number) => setEditId(id), []);
+  const showEdit = useCallback(
+    (id: string | number) => (onEdit ? onEdit(id) : setEditId(id)),
+    [onEdit],
+  );
   const showView = useCallback((id: string | number) => setShowId(id), [setShowId]);
   const actionContext = useMemo(
     () => ({ showEdit, showView }),
@@ -212,7 +218,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
         </div>
       </List>
 
-      {isEditable && capabilities.edit && (
+      {isEditable && capabilities.edit && !onEdit && (
         <ResourceEditModal
           id={editId}
           onClose={() => setEditId(null)}

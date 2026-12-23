@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
+import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import type { ApiError } from "@/types/api.types";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 
@@ -93,10 +94,20 @@ export function useResourceCreateModal<TData extends BaseRecord>({
     show();
   };
 
+  /** Sends the form. A failure is already shown in the form or as a toast, so it is not thrown again. */
+  const submit = async (values: Record<string, unknown>) => {
+    try {
+      await formProps.onFinish?.(buildResourceMutation(resource, values));
+    } catch {
+      // Handled by onMutationError and errorNotification above.
+    }
+  };
+
   return {
     form,
     formProps,
     formLoading,
+    submit,
     formId: `create-${resource}-form`,
     show: handleShow,
     /** Props for ResourceModalFrame that every create modal shares. */

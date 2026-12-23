@@ -24,6 +24,16 @@ export function toMoneyDecimal(value: MoneyValue): Decimal {
   return new Decimal(value);
 }
 
+/** Số chữ số thập phân của một loại tiền (VND 0, USD 2); mã tiền lạ thì coi như 2. */
+export function currencyFractionDigits(currency: string): number {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions()
+      .maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
 const localizedDecimalSeparator = (locale: string): string => {
   const decimalPart = new Intl.NumberFormat(locale, {
     minimumFractionDigits: 1,
