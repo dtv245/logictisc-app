@@ -6,11 +6,14 @@ import { createCrudColumns } from "@/components/crud/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
 import type { StatusTone } from "@/types/status.types";
 import type { Trip } from "@/types/trips/trip.types";
-import { formatDistance } from "@/utils/distance";
+import { formatTripDistanceKm } from "@/utils/trips/tripDisplay";
 
 export const tripStatusMap: Record<string, StatusTone> = {
+  draft: "neutral",
   planned: "neutral",
+  dispatched: "processing",
   active: "processing",
+  in_transit: "processing",
   completed: "success",
   cancelled: "error",
 };
@@ -106,7 +109,7 @@ export const tripColumns = createCrudColumns<Trip>(
         }
         return (
           <span className="tabular-nums">
-            {formatDistance(Number(value), "mi", { locale: "vi-VN" })}
+            {formatTripDistanceKm(Number(value), "vi-VN")}
           </span>
         );
       },

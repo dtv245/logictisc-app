@@ -1,9 +1,9 @@
 /**
- * Tab "Tổng quan" của chuyến xe — tổ chức bố cục theo chuẩn TMS hiện đại:
- * 1. Thanh KPI 4 cột rõ ràng (Trạng thái, Quãng đường, Xe phụ trách, Hoàn thành / Thời lượng)
+ * Tab "Tổng quan" của chuyến xe:
+ * 1. Thanh KPI 4 cột thống nhất đơn vị km (Trạng thái, Quãng đường, Xe phụ trách, Tiến độ thời gian)
  * 2. Lưới 2 cột:
- *    - Trái: Thông tin chuyến xe + Phân tích quãng đường (dự kiến / thực tế / có tải / chạy rỗng)
- *    - Phải: Mốc thời gian hành trình dạng stepper dọc dễ theo dõi
+ *    - Trái: Phân tích quãng đường (km) + Thông tin định danh & kỹ thuật (đã gộp UUID và phiên bản từ tab Chi tiết)
+ *    - Phải: Mốc thời gian hành trình dạng stepper dọc
  */
 
 import {
@@ -13,30 +13,32 @@ import {
   ClockCircleOutlined,
   CloseOutlined,
   CompassOutlined,
+  CopyOutlined,
   DashboardOutlined,
   ExportOutlined,
   FileTextOutlined,
 } from "@ant-design/icons";
-import { Button, Tag } from "antd";
+import { Button, Tag, Tooltip } from "antd";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { TripMileageSummary } from "@/components/trips/show/TripMileageSummary";
 import { StatusTag } from "@/components/ui/StatusTag";
-import { statusTone } from "@/utils/statusTone";
 import { routes } from "@/constants/routes";
-import { formatDateTime } from "@/utils/formatters/dateTime";
 import type { Trip } from "@/types/trips/trip.types";
-
+import { formatDateTime } from "@/utils/formatters/dateTime";
+import { isStatus } from "@/utils/statusMatch";
+import { statusTone } from "@/utils/statusTone";
 import {
   computeTripDurationMinutes,
+  formatTripDistanceKm,
   formatTripDuration,
-  formatMilesWithKmHint,
   formatTripTitle,
   getTripStatusHint,
   getTripStatusLabel,
 } from "@/utils/trips/tripDisplay";
-import { TripMileageSummary } from "@/components/trips/show/TripMileageSummary";
+
 import styles from "./TripShowPage.module.css";
-import { isStatus } from "@/utils/statusMatch";
 
 export interface TripOverviewPanelProps {
   trip: Trip;
@@ -52,11 +54,22 @@ export const TripOverviewPanel = ({
 }: TripOverviewPanelProps) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith("en") ? "en-US" : "vi-VN";
+  const [copiedId, setCopiedId] = useState(false);
 
+  const tripId = trip.id ? String(trip.id) : "";
+
+  const hasActual = trip.actualDistanceMiles != null && Number.isFinite(Number(trip.actualDistanceMiles));
+  const hasPlanned = trip.plannedDistanceMiles != null && Number.isFinite(Number(trip.plannedDistanceMiles));
   const primaryDistanceRaw =
     trip.actualDistanceMiles ?? trip.totalDistance ?? trip.plannedDistanceMiles;
-  const { primary: distanceText, kmHint: distanceKmHint } =
-    formatMilesWithKmHint(primaryDistanceRaw, locale);
+  const distanceText = formatTripDistanceKm(primaryDistanceRaw, locale);
+  const distanceSourceHint = hasActual
+    ? t("trips.detail.distanceSourceActual", { defaultValue: "Theo quãng đường thực tế" })
+    : trip.totalDistance != null && Number.isFinite(Number(trip.totalDistance))
+      ? t("trips.detail.distanceSourceRecorded", { defaultValue: "Theo quãng đường ghi nhận" })
+      : hasPlanned
+        ? t("trips.detail.distanceSourcePlanned", { defaultValue: "Theo quãng đường dự kiến" })
+        : t("trips.mileage.unavailable", { defaultValue: "Chưa có dữ liệu" });
 
   const truckLabel =
     trip.truckNumber?.trim() ||
@@ -82,6 +95,15 @@ export const TripOverviewPanel = ({
   const completedAtInconsistent = Boolean(
     trip.completedAt && !isStatus(trip.status, "completed"),
   );
+
+  const handleCopyId = useCallback(() => {
+    if (!tripId) return;
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(tripId);
+    }
+    setCopiedId(true);
+    window.setTimeout(() => setCopiedId(false), 1800);
+  }, [tripId]);
 
   const goToTruck = () => {
     if (!trip.truckId) return;
@@ -142,7 +164,7 @@ export const TripOverviewPanel = ({
 
   return (
     <div className={styles.overviewStack} data-testid="trip-overview-panel">
-      {/* 1. Thanh KPI 4 cột rõ ràng */}
+      {/* 1. Thanh KPI 4 cột rõ ràng (đơn vị km) */}
       <section className={styles.kpiStripCard} data-testid="trip-hero-card">
         <div className={styles.kpiGrid}>
           <div className={styles.kpiItem}>
@@ -173,12 +195,7 @@ export const TripOverviewPanel = ({
                 })}
               </span>
               <span className={styles.kpiValue}>{distanceText}</span>
-              <span className={styles.kpiHint}>
-                {distanceKmHint ??
-                  t("trips.mileage.unavailable", {
-                    defaultValue: "Chưa có dữ liệu",
-                  })}
-              </span>
+              <span className={styles.kpiHint}>{distanceSourceHint}</span>
             </div>
           </div>
 
@@ -191,15 +208,24 @@ export const TripOverviewPanel = ({
                 {t("trips.fields.truckNumber", { defaultValue: "Xe tải" })}
               </span>
               <span className={styles.kpiValue}>{truckLabel}</span>
-              <span className={styles.kpiHint}>
-                {trip.truckId
-                  ? t("trips.detail.viewTruck", {
-                      defaultValue: "Xem chi tiết xe",
-                    })
-                  : t("trips.detail.unassignedTruck", {
-                      defaultValue: "Chưa gán xe",
-                    })}
-              </span>
+              {trip.truckId ? (
+                <button
+                  type="button"
+                  className={styles.kpiActionLink}
+                  onClick={goToTruck}
+                >
+                  <span>
+                    {t("trips.detail.openVehicle", { defaultValue: "Mở hồ sơ xe" })}
+                  </span>
+                  <ExportOutlined aria-hidden="true" />
+                </button>
+              ) : (
+                <span className={styles.kpiHint}>
+                  {t("trips.detail.unassignedTruck", {
+                    defaultValue: "Chưa gán xe",
+                  })}
+                </span>
+              )}
             </div>
           </div>
 
@@ -235,6 +261,14 @@ export const TripOverviewPanel = ({
       {/* 2. Lưới nội dung 2 cột */}
       <div className={styles.contentGrid}>
         <div className={styles.columnStack}>
+          <TripMileageSummary
+            plannedDistanceMiles={trip.plannedDistanceMiles}
+            actualDistanceMiles={trip.actualDistanceMiles}
+            loadedMiles={trip.loadedMiles}
+            emptyMiles={trip.emptyMiles}
+            legacyTotalDistance={trip.totalDistance}
+          />
+
           <section className={styles.sectionCard} data-testid="trip-info-card">
             <div className={styles.sectionHeader}>
               <div className={styles.sectionHeading}>
@@ -252,7 +286,7 @@ export const TripOverviewPanel = ({
                 <span className={styles.sectionDesc}>
                   {t("trips.detail.infoDesc", {
                     defaultValue:
-                      "Định danh, phương tiện phụ trách và thông số quãng đường của chuyến",
+                      "Định danh, phương tiện phụ trách và thông số bản ghi của chuyến",
                   })}
                 </span>
               </div>
@@ -271,13 +305,12 @@ export const TripOverviewPanel = ({
 
                 <div className={styles.fieldItem}>
                   <span className={styles.fieldLabel}>
-                    {t("trips.fields.status", { defaultValue: "Trạng thái" })}
+                    {t("trips.detail.version", { defaultValue: "Phiên bản bản ghi" })}
                   </span>
-                  <span className={styles.fieldValue}>
-                    <StatusTag
-                      label={statusLabel}
-                      tone={statusTone(trip.status)}
-                    />
+                  <span className={`${styles.fieldValue} ${styles.monoText}`}>
+                    {trip.version !== null && trip.version !== undefined
+                      ? `v${trip.version}`
+                      : "—"}
                   </span>
                 </div>
 
@@ -326,17 +359,35 @@ export const TripOverviewPanel = ({
                     {displayDateTime(trip.createdAt)}
                   </span>
                 </div>
+
+                <div className={`${styles.fieldItem} ${styles.fieldItemFull}`}>
+                  <span className={styles.fieldLabel}>
+                    {t("trips.detail.recordId", { defaultValue: "Mã định danh (UUID)" })}
+                  </span>
+                  <span className={`${styles.fieldValue} ${styles.monoText}`}>
+                    <span>{tripId || "—"}</span>
+                    {tripId ? (
+                      <Tooltip
+                        title={
+                          copiedId
+                            ? t("trips.detail.copied", "Đã sao chép")
+                            : t("trips.detail.copyId", "Sao chép mã ID")
+                        }
+                      >
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={copiedId ? <CheckOutlined /> : <CopyOutlined />}
+                          onClick={handleCopyId}
+                          aria-label={t("trips.detail.copyId", "Sao chép mã ID")}
+                        />
+                      </Tooltip>
+                    ) : null}
+                  </span>
+                </div>
               </div>
             </div>
           </section>
-
-          <TripMileageSummary
-            plannedDistanceMiles={trip.plannedDistanceMiles}
-            actualDistanceMiles={trip.actualDistanceMiles}
-            loadedMiles={trip.loadedMiles}
-            emptyMiles={trip.emptyMiles}
-            legacyTotalDistance={trip.totalDistance}
-          />
         </div>
 
         <div className={styles.columnStack}>
