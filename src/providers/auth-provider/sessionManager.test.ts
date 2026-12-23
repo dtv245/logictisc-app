@@ -10,10 +10,8 @@ import type {
   OidcGateway,
   OidcUserSnapshot,
 } from "@/types/authSession.types";
-import {
-  AuthSessionExpiredError,
-  AuthSessionManager,
-} from "@/providers/auth-provider/sessionManager";
+import { AuthSessionExpiredError } from "@/providers/auth-provider/sessionIdentity";
+import { AuthSessionManager } from "@/providers/auth-provider/sessionManager";
 
 const createUser = (
   accessToken: string,
