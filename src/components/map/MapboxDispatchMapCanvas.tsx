@@ -1,6 +1,6 @@
-import "mapbox-gl/dist/mapbox-gl.css";
 import React, { useCallback, useEffect, useMemo, useRef, } from "react";
 import mapboxgl from "mapbox-gl";
+
 import type {
   DispatchMapStopInfo,
   DispatchMapWaypoint,
@@ -9,42 +9,29 @@ import type {
   MapboxLngLat,
 } from "@/types/tms-flow/mapbox.types";
 import {
-  buildRouteFeatureCollection,
   buildVehiclesFeatureCollection,
-  escapeHtml,
   statusColors,
   statusSymbol,
 } from "@/utils/tms-flow/dispatchMapFeatures";
-import {
-  VEHICLE_CLUSTER_THRESHOLD,
-  anchorRouteToStops,
-  getRouteMidpointLngLat,
-  isValidCoordinatePair,
-} from "@/utils/tms-flow/mapbox";
+import { VEHICLE_CLUSTER_THRESHOLD } from "@/utils/tms-flow/mapbox";
 import { computeDispatchMapBounds } from "@/utils/tms-flow/mapboxLoadStops";
 import { formatVehicleUpdatedTimeLabel } from "@/utils/tms-flow/mapboxFormat";
 import { logger } from "@/lib/logger";
 import { useDispatchMapInstance } from "@/hooks/tms-flow/useDispatchMapInstance";
 import {
-  ROUTE_SOURCE_ID,
   VEHICLES_CLUSTER_SOURCE_ID,
-  VEHICLES_CLUSTER_CIRCLE_LAYER_ID,
-  VEHICLES_UNCLUSTERED_LAYER_ID,
   prefersReducedMotion,
 } from "@/lib/mapbox/dispatchMapStyle";
 import {
-  buildStopPopupHtml,
   buildVehiclePopupHtml,
-  buildWaypointPopupHtml,
-  createRouteBadgeElement,
-  createStopMarkerElement,
-  createWaypointMarkerElement,
   createVehicleMarkerElement,
   renderVehicleMarkerElement,
-  STOP_MARKER_OPTIONS,
-  stopPopupOffset,
 } from "@/lib/mapbox/dispatchMapMarkers";
 import { detectMapTheme } from "@/lib/mapbox/registerMapIcons";
+import { useDispatchStopMarkers } from "@/components/map/useDispatchStopMarkers";
+import { useVehicleClusterEvents } from "@/components/map/useVehicleClusterEvents";
+import { MapZoomControls } from "@/components/map/MapZoomControls";
+import "mapbox-gl/dist/mapbox-gl.css";
 
 export interface MapboxDispatchMapCanvasProps {
   accessToken: string;
@@ -197,102 +184,22 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
     [boundsBox, mapRef, selectedLoadId],
   );
 
-
-  // Update route GeoJSON source & midpoint badge when selected load or route changes
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) {
-      return;
-    }
-
-    const anchoredRoute = isFallbackStraightLine
-      ? routeCoordinates
-      : anchorRouteToStops(routeCoordinates, pickup, delivery);
-
-    const routeSource = map.getSource(ROUTE_SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
-    if (routeSource && typeof routeSource.setData === "function") {
-      routeSource.setData(buildRouteFeatureCollection(anchoredRoute, isFallbackStraightLine));
-    }
-
-    // Update A / B stop markers (ghim dùng chung trong mapIcons, mũi ghim chạm đúng [lng, lat])
-    const theme = detectMapTheme(map);
-    for (const marker of stopMarkersRef.current) {
-      marker.remove();
-    }
-    stopMarkersRef.current = [];
-
-    const stops: DispatchMapStopInfo[] = [];
-    if (pickup && pickup.hasValidCoordinates && isValidCoordinatePair(pickup.lat, pickup.lng)) {
-      stops.push(pickup);
-    }
-    if (delivery && delivery.hasValidCoordinates && isValidCoordinatePair(delivery.lat, delivery.lng)) {
-      stops.push(delivery);
-    }
-
-    for (const stop of stops) {
-      const title = stop.kind === "pickup" ? pickupTitle : deliveryTitle;
-      const el = createStopMarkerElement(stop, title, theme);
-      const popupHtml = buildStopPopupHtml(stop, title);
-
-      const popup = new mapboxgl.Popup({ offset: stopPopupOffset(), closeButton: true }).setHTML(popupHtml);
-      const marker = new mapboxgl.Marker({
-        element: el,
-        anchor: STOP_MARKER_OPTIONS.anchor,
-        offset: [...STOP_MARKER_OPTIONS.offset],
-      })
-        .setLngLat([stop.lng as number, stop.lat as number])
-        .setPopup(popup)
-        .addTo(map);
-
-      stopMarkersRef.current.push(marker);
-    }
-
-    for (const waypoint of waypoints) {
-      if (!isValidCoordinatePair(waypoint.lat, waypoint.lng)) continue;
-      const title = waypoint.kind === "pickup" ? pickupTitle : deliveryTitle;
-      const marker = new mapboxgl.Marker({ element: createWaypointMarkerElement(waypoint, title), anchor: "center" })
-        .setLngLat([waypoint.lng, waypoint.lat])
-        .setPopup(new mapboxgl.Popup({ offset: 14, closeButton: true }).setHTML(buildWaypointPopupHtml(waypoint, title)))
-        .addTo(map);
-      // Cùng vòng đời với ghim A/B: được gỡ ở lần cập nhật sau và khi unmount.
-      stopMarkersRef.current.push(marker);
-    }
-
-    // Update midpoint distance/duration label
-    midpointMarkerRef.current?.remove();
-    midpointMarkerRef.current = null;
-
-    if (routeBadgeText && !isFallbackStraightLine && routeCoordinates.length >= 2) {
-      const midpoint = getRouteMidpointLngLat(routeCoordinates);
-      if (midpoint) {
-        const badgeEl = createRouteBadgeElement(routeBadgeText);
-
-        midpointMarkerRef.current = new mapboxgl.Marker({
-          element: badgeEl,
-          anchor: "bottom",
-          offset: [0, -8],
-        })
-          .setLngLat(midpoint)
-          .addTo(map);
-      }
-    }
-
-    fitMapToCurrentBounds(false);
-  }, [
-    mapRef,
+  useDispatchStopMarkers({
     delivery,
     deliveryTitle,
     fitMapToCurrentBounds,
     isFallbackStraightLine,
     mapReady,
+    mapRef,
+    midpointMarkerRef,
     pickup,
     pickupTitle,
     routeBadgeText,
     routeCoordinates,
-    waypoints,
-    // A style switch changes the theme of the pins.
+    stopMarkersRef,
     styleVersion,
-  ]);
+    waypoints,
+  });
 
   // Update vehicles (clustered GeoJSON source for large fleets + rich markers for focused/assigned vehicles)
   useEffect(() => {
@@ -374,68 +281,14 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
     vehicles,
   ]);
 
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-
-    const handleClusterClick = (event: mapboxgl.MapMouseEvent) => {
-      const feature = map.queryRenderedFeatures(event.point, {
-        layers: [VEHICLES_CLUSTER_CIRCLE_LAYER_ID],
-      })[0];
-      const clusterId = Number(feature?.properties?.cluster_id);
-      const geometry = feature?.geometry;
-      const source = map.getSource(VEHICLES_CLUSTER_SOURCE_ID) as mapboxgl.GeoJSONSource | undefined;
-      if (!source || !Number.isFinite(clusterId) || geometry?.type !== "Point") return;
-
-      source.getClusterExpansionZoom(clusterId, (error, zoom) => {
-        if (error || typeof zoom !== "number" || !Number.isFinite(zoom)) return;
-        map.easeTo({
-          center: geometry.coordinates as [number, number],
-          zoom,
-          duration: prefersReducedMotion() ? 0 : 350,
-        });
-      });
-    };
-
-    const handleVehiclePointClick = (event: mapboxgl.MapMouseEvent) => {
-      const feature = map.queryRenderedFeatures(event.point, {
-        layers: [VEHICLES_UNCLUSTERED_LAYER_ID],
-      })[0];
-      if (feature?.geometry.type !== "Point") return;
-      const properties = feature.properties ?? {};
-      const plate = String(properties.licensePlate ?? "");
-      const driver = String(properties.driverName ?? "");
-      const status = statusTextMap[String(properties.displayStatus) as DispatchMapVehicleStatus] ?? statusTextMap.unknown;
-      const content = `
-        <div style="font-size:13px;line-height:1.5;color:#0f172a;min-width:180px;">
-          <strong>${escapeHtml(licensePlateLabel)}:</strong> ${escapeHtml(plate)}
-          ${driver ? `<div><strong>${escapeHtml(driverLabel)}:</strong> ${escapeHtml(driver)}</div>` : ""}
-          <div><strong>${escapeHtml(statusLabel)}:</strong> ${escapeHtml(status)}</div>
-        </div>
-      `;
-      new mapboxgl.Popup({ closeButton: true, offset: 12 })
-        .setLngLat(feature.geometry.coordinates as [number, number])
-        .setHTML(content)
-        .addTo(map);
-    };
-
-    const setPointer = () => { map.getCanvas().style.cursor = "pointer"; };
-    const clearPointer = () => { map.getCanvas().style.cursor = ""; };
-    map.on("click", VEHICLES_CLUSTER_CIRCLE_LAYER_ID, handleClusterClick);
-    map.on("click", VEHICLES_UNCLUSTERED_LAYER_ID, handleVehiclePointClick);
-    map.on("mouseenter", VEHICLES_CLUSTER_CIRCLE_LAYER_ID, setPointer);
-    map.on("mouseleave", VEHICLES_CLUSTER_CIRCLE_LAYER_ID, clearPointer);
-    map.on("mouseenter", VEHICLES_UNCLUSTERED_LAYER_ID, setPointer);
-    map.on("mouseleave", VEHICLES_UNCLUSTERED_LAYER_ID, clearPointer);
-    return () => {
-      map.off("click", VEHICLES_CLUSTER_CIRCLE_LAYER_ID, handleClusterClick);
-      map.off("click", VEHICLES_UNCLUSTERED_LAYER_ID, handleVehiclePointClick);
-      map.off("mouseenter", VEHICLES_CLUSTER_CIRCLE_LAYER_ID, setPointer);
-      map.off("mouseleave", VEHICLES_CLUSTER_CIRCLE_LAYER_ID, clearPointer);
-      map.off("mouseenter", VEHICLES_UNCLUSTERED_LAYER_ID, setPointer);
-      map.off("mouseleave", VEHICLES_UNCLUSTERED_LAYER_ID, clearPointer);
-    };
-  }, [driverLabel, licensePlateLabel, mapReady, mapRef, statusLabel, statusTextMap]);
+  useVehicleClusterEvents({
+    driverLabel,
+    licensePlateLabel,
+    mapReady,
+    mapRef,
+    statusLabel,
+    statusTextMap,
+  });
 
   useEffect(() => {
     if (!overviewMode || !focusedVehicleId || !mapReady) return;
@@ -479,91 +332,14 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       />
 
       {/* Bộ nút điều khiển tối giản, kích thước vùng bấm >= 40x40px */}
-      <div
-        className="tms-mapbox-controls"
-        style={{
-          position: "absolute",
-          top: 12,
-          right: 12,
-          zIndex: 10,
-          display: "flex",
-          flexDirection: "column",
-          gap: 8,
-        }}
-      >
-        <button
-          type="button"
-          onClick={handleRecenter}
-          data-testid="mapbox-recenter-btn"
-          aria-label={recenterLabel}
-          style={{
-            minHeight: 40,
-            padding: "0 12px",
-            borderRadius: 8,
-            border: "1px solid #cbd5e1",
-            background: "#ffffff",
-            color: "#0f172a",
-            fontWeight: 600,
-            fontSize: 13,
-            cursor: "pointer",
-            boxShadow: "0 2px 6px rgba(15,23,42,0.12)",
-          }}
-        >
-          ⌖ {recenterLabel}
-        </button>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            borderRadius: 8,
-            overflow: "hidden",
-            border: "1px solid #cbd5e1",
-            background: "#ffffff",
-            boxShadow: "0 2px 6px rgba(15,23,42,0.12)",
-          }}
-        >
-          <button
-            type="button"
-            onClick={handleZoomIn}
-            data-testid="mapbox-zoom-in-btn"
-            aria-label={zoomInLabel}
-            title={zoomInLabel}
-            style={{
-              minWidth: 40,
-              minHeight: 40,
-              border: "none",
-              borderBottom: "1px solid #e2e8f0",
-              background: "#ffffff",
-              color: "#0f172a",
-              fontSize: 18,
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-          >
-            +
-          </button>
-          <button
-            type="button"
-            onClick={handleZoomOut}
-            data-testid="mapbox-zoom-out-btn"
-            aria-label={zoomOutLabel}
-            title={zoomOutLabel}
-            style={{
-              minWidth: 40,
-              minHeight: 40,
-              border: "none",
-              background: "#ffffff",
-              color: "#0f172a",
-              fontSize: 18,
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-          >
-            −
-          </button>
-        </div>
-      </div>
+      <MapZoomControls
+        handleRecenter={handleRecenter}
+        handleZoomIn={handleZoomIn}
+        handleZoomOut={handleZoomOut}
+        recenterLabel={recenterLabel}
+        zoomInLabel={zoomInLabel}
+        zoomOutLabel={zoomOutLabel}
+      />
     </div>
   );
 };
