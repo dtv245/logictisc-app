@@ -4,12 +4,10 @@ import {
   Button,
   Card,
   Col,
-  DatePicker,
   Form,
   Input,
   InputNumber,
   Row,
-  Select,
   Space,
   Switch,
   Typography,
@@ -19,7 +17,8 @@ import { useTranslation } from "react-i18next";
 
 import { type DriverPayPolicyFormValues, type DriverPayPolicyRequest, type DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
 import { percentToRatio, ratioToPercent } from "@/utils/drivers/driverPayPolicy";
-import { MILEAGE_BASES, PAY_METHODS, REVENUE_BASES } from "@/constants/driverPayPolicy";
+import { PayPolicyRateFields } from "@/components/settlements/PayPolicyRateFields";
+import { PayPolicyPeriodFields } from "@/components/settlements/PayPolicyPeriodFields";
 
 const { Title, Text } = Typography;
 
@@ -246,169 +245,7 @@ export const DriverPayPolicyForm: React.FC<DriverPayPolicyFormProps> = ({
         <Title level={5} style={{ marginTop: 16 }}>
           {t("settlements.rateMethod", "Pay Method & Base Rates")}
         </Title>
-        <Row gutter={16}>
-          <Col xs={24} md={12}>
-            <Form.Item
-              name="payMethod"
-              label={t("settlements.payMethod", "Pay Method")}
-              rules={[{ required: true, message: t("settlements.payMethodRequired", "Pay method is required") }]}
-            >
-              <Select
-                options={PAY_METHODS.map((m) => ({
-                  value: m,
-                  label: t(`settlements.payMethod_${m}`, m),
-                }))}
-              />
-            </Form.Item>
-          </Col>
-
-          {/* Pay Method Dependent Fields */}
-          {payMethod === "PER_MILE" && (
-            <>
-              <Col xs={24} md={6}>
-                <Form.Item
-                  name="perMileRate"
-                  label={t("settlements.perMileRate", "Per Mile Rate")}
-                  rules={[{ required: true, message: t("settlements.rateRequired", "Rate is required") }]}
-                >
-                  <InputNumber
-                    min={0}
-                    step={0.01}
-                    precision={4}
-                    style={{ width: "100%" }}
-                  />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={6}>
-                <Form.Item
-                  name="mileageBasis"
-                  label={t("settlements.mileageBasis", "Mileage Basis")}
-                  rules={[{ required: true, message: t("settlements.mileageBasisRequired", "Mileage basis required") }]}
-                >
-                  <Select
-                    options={MILEAGE_BASES.map((b) => ({
-                      value: b,
-                      label: b,
-                    }))}
-                  />
-                </Form.Item>
-              </Col>
-            </>
-          )}
-
-          {payMethod === "PER_LOAD" && (
-            <Col xs={24} md={12}>
-              <Form.Item
-                name="perLoadRate"
-                label={t("settlements.perLoadRate", "Per Load Rate")}
-                rules={[{ required: true, message: t("settlements.rateRequired", "Rate is required") }]}
-              >
-                <InputNumber
-                  min={0}
-                  step={1}
-                  precision={2}
-                  style={{ width: "100%" }}
-                />
-              </Form.Item>
-            </Col>
-          )}
-
-          {payMethod === "PERCENT_REVENUE" && (
-            <>
-              <Col xs={24} md={6}>
-                <Form.Item
-                  name="revenuePercentageInput"
-                  label={t("settlements.revenuePercentage", "Revenue Percentage (%)")}
-                  extra={t("settlements.percentageExtra", "Enter percentage (e.g. 25 for 25%, transport is 0.25)")}
-                  rules={[
-                    { required: true, message: t("settlements.percentageRequired", "Percentage is required") },
-                    {
-                      type: "number",
-                      min: 0,
-                      max: 100,
-                      message: t("settlements.percentageRange", "Must be between 0% and 100%"),
-                    },
-                  ]}
-                >
-                  <InputNumber<number>
-                    min={0}
-                    max={100}
-                    step={0.5}
-                    precision={2}
-                    formatter={(value) => `${value}%`}
-                    parser={(value) => (value ? Number(value.replace("%", "")) : 0)}
-                    style={{ width: "100%" }}
-                  />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={6}>
-                <Form.Item
-                  name="revenueBasis"
-                  label={t("settlements.revenueBasis", "Revenue Basis")}
-                  rules={[{ required: true }]}
-                >
-                  <Select
-                    options={REVENUE_BASES.map((b) => ({
-                      value: b,
-                      label: b,
-                    }))}
-                  />
-                </Form.Item>
-              </Col>
-            </>
-          )}
-
-          {payMethod === "HOURLY" && (
-            <Col xs={24} md={12}>
-              <Form.Item
-                name="hourlyRate"
-                label={t("settlements.hourlyRate", "Hourly Rate")}
-                rules={[{ required: true, message: t("settlements.rateRequired", "Rate is required") }]}
-              >
-                <InputNumber
-                  min={0}
-                  step={1}
-                  precision={2}
-                  style={{ width: "100%" }}
-                />
-              </Form.Item>
-            </Col>
-          )}
-
-          {payMethod === "DAILY" && (
-            <Col xs={24} md={12}>
-              <Form.Item
-                name="dailyRate"
-                label={t("settlements.dailyRate", "Daily Rate")}
-                rules={[{ required: true, message: t("settlements.rateRequired", "Rate is required") }]}
-              >
-                <InputNumber
-                  min={0}
-                  step={1}
-                  precision={2}
-                  style={{ width: "100%" }}
-                />
-              </Form.Item>
-            </Col>
-          )}
-
-          {payMethod === "FLAT_RATE" && (
-            <Col xs={24} md={12}>
-              <Form.Item
-                name="flatRate"
-                label={t("settlements.flatRate", "Flat Rate")}
-                rules={[{ required: true, message: t("settlements.rateRequired", "Rate is required") }]}
-              >
-                <InputNumber
-                  min={0}
-                  step={1}
-                  precision={2}
-                  style={{ width: "100%" }}
-                />
-              </Form.Item>
-            </Col>
-          )}
-        </Row>
+        <PayPolicyRateFields payMethod={payMethod} />
 
         <Title level={5} style={{ marginTop: 16 }}>
           {t("settlements.detentionAndAccessorial", "Detention & Accessorial Rates")}
@@ -461,87 +298,10 @@ export const DriverPayPolicyForm: React.FC<DriverPayPolicyFormProps> = ({
         <Title level={5} style={{ marginTop: 16 }}>
           {t("settlements.currencyAndEffectiveDates", "Currency & Effective Validity (Date-Only)")}
         </Title>
-        <Row gutter={16}>
-          <Col xs={24} md={8}>
-            <Form.Item
-              name="currency"
-              label={t("settlements.currency", "Currency")}
-              rules={[
-                { required: true, message: t("settlements.currencyRequired", "Currency is required") },
-                { pattern: /^[A-Z]{3}$/, message: t("settlements.currencyPattern", "3 uppercase letters (e.g. VND, USD)") },
-              ]}
-            >
-              <Select
-                options={[
-                  { value: "VND", label: "VND (Vietnamese Dong)" },
-                  { value: "USD", label: "USD (US Dollar)" },
-                ]}
-              />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={8}>
-            <Form.Item
-              name="effectiveFrom"
-              label={t("settlements.effectiveFrom", "Effective From")}
-              rules={[
-                { required: true, message: t("settlements.effectiveFromRequired", "Effective from date is required") },
-                () => ({
-                  validator(_, value) {
-                    if (isNewVersionMode && previousPolicy && value) {
-                      const prevDate = dayjs(previousPolicy.effectiveFrom);
-                      const selectedDate = dayjs(value);
-                      if (!selectedDate.isAfter(prevDate, "day")) {
-                        return Promise.reject(
-                          new Error(
-                            t(
-                              "settlements.effectiveFromAfterPrevious",
-                              `Effective from must be strictly after previous version effective date (${previousPolicy.effectiveFrom})`
-                            )
-                          )
-                        );
-                      }
-                    }
-                    return Promise.resolve();
-                  },
-                }),
-              ]}
-            >
-              <DatePicker
-                format="YYYY-MM-DD"
-                style={{ width: "100%" }}
-                disabledDate={(current) => {
-                  if (isNewVersionMode && previousPolicy) {
-                    return current && current.isBefore(dayjs(previousPolicy.effectiveFrom).add(1, "day"), "day");
-                  }
-                  return false;
-                }}
-              />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={8}>
-            <Form.Item
-              name="effectiveTo"
-              label={t("settlements.effectiveTo", "Effective To (Optional)")}
-              dependencies={["effectiveFrom"]}
-              rules={[
-                ({ getFieldValue }) => ({
-                  validator(_, value) {
-                    if (!value) return Promise.resolve();
-                    const fromDate = getFieldValue("effectiveFrom");
-                    if (fromDate && dayjs(value).isBefore(dayjs(fromDate), "day")) {
-                      return Promise.reject(
-                        new Error(t("settlements.effectiveToAfterFrom", "Effective to must not precede effective from"))
-                      );
-                    }
-                    return Promise.resolve();
-                  },
-                }),
-              ]}
-            >
-              <DatePicker format="YYYY-MM-DD" style={{ width: "100%" }} />
-            </Form.Item>
-          </Col>
-        </Row>
+        <PayPolicyPeriodFields
+          isNewVersionMode={isNewVersionMode}
+          previousPolicy={previousPolicy}
+        />
 
         <Form.Item style={{ marginTop: 24 }}>
           <Space>
