@@ -45,6 +45,7 @@ vi.mock("@refinedev/core", () => ({
 }));
 vi.mock("@refinedev/antd", () => ({
   Show: ({ children }: { children: ReactNode }) => (state.query.isLoading ? <div role="status">Loading load details</div> : <div>{children}</div>),
+  useSelect: () => ({ selectProps: { options: [] } }),
 }));
 vi.mock("@/hooks/ai/useAiFeatures", () => ({ useAiFeatures: () => ({ enabled: false }) }));
 vi.mock("@/components/loads/show/LoadTimelinePanel", () => ({ LoadTimelinePanel: ({ loadId }: { loadId: string }) => <div data-testid="mock-timeline-panel">{loadId}</div> }));

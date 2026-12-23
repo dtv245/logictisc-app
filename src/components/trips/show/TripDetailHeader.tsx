@@ -1,7 +1,7 @@
 /**
  * Header cho màn hình chi tiết chuyến xe.
- * - Hiển thị nút quay lại, breadcrumb gọn, mã chuyến monospace, tiêu đề không lặp số,
- *   nhãn trạng thái tiếng Việt kèm chú thích, và pill thông tin nhanh dùng icon vector.
+ * - Hiển thị nút quay lại, breadcrumb bấm về danh sách, mã chuyến monospace,
+ *   tiêu đề không lặp số, trạng thái có chú thích, và pill xe + quãng đường (km).
  */
 
 import {
@@ -14,17 +14,19 @@ import {
 import { Button, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { StatusTag } from "@/components/ui/StatusTag";
-import { statusTone } from "@/utils/statusTone";
 import { routes } from "@/constants/routes";
 import type { Trip } from "@/types/trips/trip.types";
-import { formatDistance } from "@/utils/distance";
-
+import { statusTone } from "@/utils/statusTone";
 import {
+  formatTripDistanceKm,
   formatTripTitle,
   getTripStatusHint,
   getTripStatusLabel,
+  isClosedTripStatus,
 } from "@/utils/trips/tripDisplay";
+
 import styles from "./TripShowPage.module.css";
 
 export interface TripDetailHeaderProps {
@@ -61,11 +63,16 @@ export const TripDetailHeader = ({
     distanceValue !== null &&
     distanceValue !== undefined &&
     Number.isFinite(Number(distanceValue))
-      ? formatDistance(Number(distanceValue), "mi", { locale })
+      ? formatTripDistanceKm(Number(distanceValue), locale)
       : null;
 
   const statusLabel = getTripStatusLabel(trip.status, t);
   const statusHint = getTripStatusHint(trip.status, t);
+  const showEditButton =
+    canEdit &&
+    getResourceCapabilities("trips").edit &&
+    !isClosedTripStatus(trip.status) &&
+    Boolean(trip.id);
 
   const goTo = (path: string) => {
     if (onNavigate) {
@@ -102,7 +109,13 @@ export const TripDetailHeader = ({
 
           <div className={styles.headerTitleBlock}>
             <nav className={styles.breadcrumbRow} aria-label="Breadcrumb">
-              <span>{fallbackResource}</span>
+              <button
+                type="button"
+                className={styles.breadcrumbLink}
+                onClick={() => goTo(routes.resources.trips.list)}
+              >
+                {fallbackResource}
+              </button>
               {numberLabel ? (
                 <>
                   <span className={styles.breadcrumbSep} aria-hidden="true">
@@ -111,10 +124,6 @@ export const TripDetailHeader = ({
                   <span>{numberLabel}</span>
                 </>
               ) : null}
-              <span className={styles.breadcrumbSep} aria-hidden="true">
-                /
-              </span>
-              <span>{truckLabel}</span>
             </nav>
 
             <div className={styles.titleRow}>
@@ -199,7 +208,7 @@ export const TripDetailHeader = ({
             </Button>
           ) : null}
 
-          {canEdit && trip.id ? (
+          {showEditButton ? (
             <Button
               type="primary"
               icon={<EditOutlined />}

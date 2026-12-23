@@ -4,7 +4,6 @@ import {
   Button,
   DatePicker,
   Form,
-  Input,
   InputNumber,
   Modal,
   Popconfirm,
@@ -15,21 +14,21 @@ import {
   Typography,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { TRIP_ASSIGNMENT_TYPES } from "@/api/trips/tripExecution.api";
+import { EntityPicker } from "@/components/forms/EntityPicker";
 import { StatusTag } from "@/components/ui/StatusTag";
-import { formatDateTime } from "@/utils/formatters/dateTime";
+import { useTripDriverAssignments } from "@/hooks/trips/useTripDriverAssignments";
 import type {
   AssignDriverPayload,
   TripDriverAssignment,
 } from "@/types/trips/trips.types";
 import { formatDistance } from "@/utils/distance";
-import { kmToMiles } from "@/utils/loads/loadUnits";
+import { formatDateTime } from "@/utils/formatters/dateTime";
+import { getAssignmentRoleLabel, tripKmToMiles } from "@/utils/trips/tripDisplay";
 
-import { TRIP_ASSIGNMENT_TYPES } from "@/api/trips/tripExecution.api";
-import { useTripDriverAssignments } from "@/hooks/trips/useTripDriverAssignments";
-import { getAssignmentRoleLabel } from "@/utils/trips/tripDisplay";
 import styles from "./TripShowPage.module.css";
 
 export interface TripDriverAssignmentsProps {
@@ -58,6 +57,11 @@ export const TripDriverAssignments = ({
     unassignDriver,
   } = useTripDriverAssignments(tripId);
 
+  const activeDriverIds = useMemo(
+    () => drivers.filter((item) => item.isActive).map((item) => item.driverId),
+    [drivers],
+  );
+
   const handleOpenModal = () => {
     form.resetFields();
     form.setFieldsValue({
@@ -78,7 +82,7 @@ export const TripDriverAssignments = ({
         driverId: values.driverId,
         assignmentType: values.assignmentType || "PRIMARY",
         // Form nhập km theo quyết định hiển thị km/kg/m³; API vẫn nhận dặm (plannedMiles).
-        plannedMiles: typeof values.plannedKm === "number" ? kmToMiles(values.plannedKm) : undefined,
+        plannedMiles: typeof values.plannedKm === "number" ? tripKmToMiles(values.plannedKm) : undefined,
         effectiveFrom: values.effectiveFrom
           ? (
               values.effectiveFrom as unknown as { toISOString: () => string }
@@ -278,7 +282,7 @@ export const TripDriverAssignments = ({
         onCancel={handleCloseModal}
         onOk={handleAssignSubmit}
         confirmLoading={isSubmitting}
-        destroyOnClose
+        destroyOnHidden
         data-testid="assign-driver-modal"
       >
         <Form
@@ -288,23 +292,32 @@ export const TripDriverAssignments = ({
         >
           <Form.Item
             name="driverId"
-            label={t("trips.driverAssignments.driverId", "Mã tài xế (UUID)")}
+            label={t("trips.driverAssignments.driverId", "Tài xế")}
             rules={[
               {
                 required: true,
                 message: t(
                   "trips.driverAssignments.driverRequired",
-                  "Vui lòng nhập mã tài xế",
+                  "Vui lòng chọn tài xế",
                 ),
               },
             ]}
           >
-            <Input
+            <EntityPicker
+              excludeValues={activeDriverIds}
+              labelFormat={(r) => {
+                const fullName = [r.firstName, r.lastName].filter(Boolean).join(" ").trim();
+                if (fullName) {
+                  return r.email ? `${fullName} (${r.email})` : fullName;
+                }
+                return String(r.email ?? r.id ?? "");
+              }}
               placeholder={t(
                 "trips.driverAssignments.driverIdPlaceholder",
-                "Nhập mã UUID tài xế",
+                "Tìm và chọn tài xế",
               )}
-              data-testid="driver-id-input"
+              required
+              resource="drivers"
             />
           </Form.Item>
 
@@ -341,6 +354,7 @@ export const TripDriverAssignments = ({
             label={t("trips.driverAssignments.plannedMiles", "Quãng đường dự kiến (km)")}
           >
             <InputNumber
+              addonAfter="km"
               style={{ width: "100%" }}
               min={0}
               precision={1}

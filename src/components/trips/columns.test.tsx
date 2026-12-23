@@ -12,6 +12,7 @@ import { initializeAppI18n } from "@/locales";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import { tripColumns, tripStatusMap } from "@/components/trips/columns";
 import type { Trip } from "@/types/trips/trip.types";
+import { formatTripDistanceKm } from "@/utils/trips/tripDisplay";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -84,7 +85,7 @@ describe("tripColumns — Chuẩn hóa UI Trips List theo Trucks", () => {
     expect(link).toHaveAttribute("href", "/trips/show/trip-101");
   });
 
-  it("cột totalDistance: align right, tabular-nums, dùng đơn vị dặm như chi tiết chuyến", () => {
+  it("cột totalDistance: align right, tabular-nums, dùng đơn vị km đồng bộ với chi tiết chuyến", () => {
     const sampleTrip: Trip = {
       id: "trip-102",
       number: 102,
@@ -96,8 +97,8 @@ describe("tripColumns — Chuẩn hóa UI Trips List theo Trucks", () => {
 
     renderWithProviders(<TableHarness data={[sampleTrip]} />);
 
-    // Cùng một trường totalDistance phải hiển thị cùng đơn vị với trang chi tiết.
-    expect(screen.getByText(/1\.050 mi/)).toBeInTheDocument();
+    // Cùng một trường totalDistance phải hiển thị cùng đơn vị km với trang chi tiết.
+    expect(screen.getByText(formatTripDistanceKm(1050, "vi-VN"))).toBeInTheDocument();
 
     // Cột totalDistance có align right và numeric
     const totalDistanceCol = tripColumns.find((col) => col.dataIndex === "totalDistance");
@@ -122,8 +123,10 @@ describe("tripColumns — Chuẩn hóa UI Trips List theo Trucks", () => {
     expect(emptySpans[0]).toHaveTextContent("—");
   });
 
-  it("cột status map chính xác các trạng thái: planned (neutral), active (processing), completed (success), cancelled (error)", () => {
+  it("cột status map chính xác các trạng thái TripStatus", () => {
+    expect(tripStatusMap.draft).toBe("neutral");
     expect(tripStatusMap.planned).toBe("neutral");
+    expect(tripStatusMap.dispatched).toBe("processing");
     expect(tripStatusMap.active).toBe("processing");
     expect(tripStatusMap.completed).toBe("success");
     expect(tripStatusMap.cancelled).toBe("error");
