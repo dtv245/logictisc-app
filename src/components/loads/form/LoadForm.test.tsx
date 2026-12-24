@@ -21,7 +21,7 @@ vi.mock("@/hooks/loads/useLoadQuote", () => ({
 vi.mock("@/hooks/useRouteEstimate", () => ({ useRouteEstimate: () => ({ estimate: null, isLoading: false, isError: false }) }));
 vi.mock("@/components/loads/LoadCustomerCard", () => ({ LoadCustomerCard: () => null }));
 vi.mock("@/components/loads/form/LoadReviewSummary", () => ({ LoadReviewSummary: () => <div data-testid="review" /> }));
-vi.mock("@/components/loads/form/AddressCoordinateAutofill", () => ({ AddressCoordinateAutofill: () => null }));
+vi.mock("@/components/forms/AddressCoordinateAutofill", () => ({ AddressCoordinateAutofill: () => null }));
 vi.mock("@refinedev/core", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@refinedev/core")>()),
   useCan: () => ({ data: { can: false } }),
