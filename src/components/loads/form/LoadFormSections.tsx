@@ -11,7 +11,7 @@ import { CustomerQuickCreateLink } from "@/components/customers/CustomerQuickCre
 import { AddressFields } from "@/components/forms/AddressFields";
 import { FormSection } from "@/components/forms/FormSection";
 import { LoadItemsFields } from "@/components/loads/LoadItemsFields";
-import { AddressCoordinateAutofill } from "@/components/loads/form/AddressCoordinateAutofill";
+import { AddressCoordinateAutofill } from "@/components/forms/AddressCoordinateAutofill";
 import { CustomerRouteSuggestion } from "@/components/loads/form/CustomerRouteSuggestion";
 import { LoadCustomerCard } from "@/components/loads/LoadCustomerCard";
 import { TerminalAddressAutofill } from "@/components/loads/form/TerminalAddressAutofill";
