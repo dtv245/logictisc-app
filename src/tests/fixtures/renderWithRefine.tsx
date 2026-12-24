@@ -20,7 +20,7 @@ export interface RenderWithRefineOptions {
   canCreate?: boolean;
   /** Bản ghi backend trả về sau khi tạo; mặc định trả lại đúng dữ liệu đã gửi. */
   created?: BaseRecord;
-  /** Danh sách trả về theo tên resource; resource không khai báo thì rỗng. */
+  /** Bản ghi theo tên resource, dùng cho cả danh sách và chi tiết; không khai báo thì rỗng. */
   lists?: Record<string, BaseRecord[]>;
 }
 
@@ -28,6 +28,9 @@ export async function renderWithRefine(node: ReactNode, { canCreate = true, crea
   const i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "vi" });
   const create = vi.fn(async ({ variables }: { resource: string; variables: Record<string, unknown> }) => ({
     data: created ?? { id: "created-id", ...variables },
+  }));
+  const update = vi.fn(async ({ id, variables }: { resource: string; id: string; variables: Record<string, unknown> }) => ({
+    data: { id, ...variables },
   }));
   const dataProvider: DataProvider = {
     create: create as unknown as DataProvider["create"],
@@ -38,8 +41,10 @@ export async function renderWithRefine(node: ReactNode, { canCreate = true, crea
       return { data, total: data.length };
     }) as unknown as DataProvider["getList"],
     getMany: vi.fn(async () => ({ data: [] })) as unknown as DataProvider["getMany"],
-    getOne: vi.fn(async () => ({ data: { id: "1" } })) as unknown as DataProvider["getOne"],
-    update: vi.fn() as unknown as DataProvider["update"],
+    getOne: vi.fn(async ({ resource, id }: { resource: string; id: string }) => ({
+      data: lists[resource]?.find((record) => String(record.id) === String(id)) ?? { id: "1" },
+    })) as unknown as DataProvider["getOne"],
+    update: update as unknown as DataProvider["update"],
   };
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
 
@@ -63,7 +68,7 @@ export async function renderWithRefine(node: ReactNode, { canCreate = true, crea
       </I18nextProvider>
     </MemoryRouter>,
   );
-  return { ...result, create };
+  return { ...result, create, update };
 }
 
 /** Nút mở popup, truyền vào prop `trigger` của các `*CreateModal`. */

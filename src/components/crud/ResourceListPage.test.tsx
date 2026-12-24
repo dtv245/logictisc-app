@@ -105,7 +105,7 @@ async function renderList() {
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
         <AntdLocaleProvider>
-          <ResourceListPage columns={columns} resource="loads" />
+          <ResourceListPage columns={columns} onEdit={vi.fn()} resource="loads" />
         </AntdLocaleProvider>
       </I18nextProvider>
     </QueryClientProvider>,

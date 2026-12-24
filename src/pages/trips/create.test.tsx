@@ -38,7 +38,7 @@ describe("TripCreate page", () => {
         number: 205,
         version: 0,
         name: "Tuyến Hà Nội - Hải Phòng",
-        status: "draft",
+        status: "PLANNED",
         totalDistance: tripKmToMiles(120),
       },
     });
@@ -57,7 +57,7 @@ describe("TripCreate page", () => {
       expect(create.mock.calls[0][0].resource).toBe("trips");
       expect(create.mock.calls[0][0].variables).toEqual({
         name: "Tuyến Hà Nội - Hải Phòng",
-        status: "draft",
+        status: "PLANNED",
         totalDistance: tripKmToMiles(120),
       });
     });

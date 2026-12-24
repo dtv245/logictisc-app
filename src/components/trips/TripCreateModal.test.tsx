@@ -39,7 +39,7 @@ describe("TripCreateModal", () => {
         number: 108,
         version: 1,
         name: "Tuyến HCM - Bình Dương",
-        status: "draft",
+        status: "PLANNED",
         totalDistance: tripKmToMiles(240.5),
         truckNumber: "TRK-102",
       },
@@ -56,7 +56,7 @@ describe("TripCreateModal", () => {
       expect(create.mock.calls[0][0].resource).toBe("trips");
       expect(create.mock.calls[0][0].variables).toEqual({
         name: "Tuyến HCM - Bình Dương",
-        status: "draft",
+        status: "PLANNED",
         totalDistance: tripKmToMiles(240.5),
       });
       expect(planningMocks.attachLoad).not.toHaveBeenCalled();
@@ -74,7 +74,7 @@ describe("TripCreateModal", () => {
         number: 109,
         version: 0,
         name: "Tuyến HCM - Đồng Nai",
-        status: "draft",
+        status: "PLANNED",
         totalDistance: tripKmToMiles(100),
       },
       lists: {

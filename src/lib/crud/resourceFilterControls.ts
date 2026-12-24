@@ -14,7 +14,7 @@
  *   Đây đúng là lớp lỗi đã xảy ra thật ở `loads.status`/`trips.status`.
  *
  * `formField` tồn tại vì query param của backend không luôn trùng tên field trong DTO:
- * `loads` lọc bằng `truckId` nhưng form khai `assignedTruckId`.
+ * `loads` lọc bằng `dispatcherId` nhưng form khai `assignedDispatcherId`.
  *
  * Field nào không biểu diễn được (control `text`/`number`/`datetime` trong form, hoặc
  * resource không có form) thì **không được khai** — thà thiếu một ô lọc còn hơn hiện
@@ -46,6 +46,8 @@ interface FilterDeclaration {
   field: string;
   /** Field trong `resourceFormDefinitions` để mượn control; bỏ trống khi trùng tên. */
   formField?: string;
+  /** Lọc theo bản ghi khác khi form không có ô tương ứng (xe của đơn do chuyến quyết định). */
+  relationResource?: string;
 }
 
 const filterDeclarations: Readonly<
@@ -59,7 +61,7 @@ const filterDeclarations: Readonly<
     { field: "search" },
     { field: "status" },
     { field: "customerId" },
-    { field: "truckId", formField: "assignedTruckId" },
+    { field: "truckId", relationResource: "trucks" },
     { field: "dispatcherId", formField: "assignedDispatcherId" },
   ],
   trips: [{ field: "search" }, { field: "status" }, { field: "truckId" }],
@@ -126,9 +128,14 @@ export const resolveFilterControls = (
 
   const controls: ResourceFilterControl[] = [];
 
-  for (const { field, formField } of declared) {
+  for (const { field, formField, relationResource } of declared) {
     if (field === "search") {
       controls.push({ field, kind: "search", labelKey: "filters.search" });
+      continue;
+    }
+
+    if (relationResource) {
+      controls.push({ field, kind: "relation", labelKey: `forms.fields.${field}`, relationResource });
       continue;
     }
 

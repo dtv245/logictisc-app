@@ -84,7 +84,7 @@ export const ResourceEditModal = ({ resource, id, visible, onClose }: ResourceEd
   });
 
   const record = queryResult?.data?.data as Record<string, unknown> | undefined;
-  const contract = useResourceEditContract(resource, form, record, visible);
+  const contract = useResourceEditContract(resource, form, record, { active: visible });
 
   const initialValuesRef = useRef<Record<string, unknown>>({});
   const [dirtyFields, setDirtyFields] = useState<Set<string>>(new Set());

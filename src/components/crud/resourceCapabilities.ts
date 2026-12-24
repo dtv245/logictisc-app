@@ -14,7 +14,11 @@ const genericCrudCapabilities: ResourceCapabilities = {
   edit: true,
 };
 
-export const CORE_VERSIONED_WRITES_RUNTIME_VERIFIED = false;
+/**
+ * Sửa xe, đơn và chuyến có kiểm phiên bản. Đã thử PUT thật trên backend ngày 24/12/2026:
+ * lưu đúng, phiên bản cũ bị từ chối 409, thiếu phiên bản bị từ chối 400.
+ */
+export const CORE_VERSIONED_WRITES_RUNTIME_VERIFIED = true;
 
 const capabilityOverrides: Readonly<Record<string, ResourceCapabilities>> = {
   loads: { create: true, delete: true, edit: CORE_VERSIONED_WRITES_RUNTIME_VERIFIED },

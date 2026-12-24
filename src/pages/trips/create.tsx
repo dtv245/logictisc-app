@@ -63,6 +63,7 @@ export const TripCreate = () => {
             clearPendingLoad();
           }
         }}
+        onValuesChange={formProps.onValuesChange}
         saveButtonProps={{ ...saveButtonProps, loading: isBusy }}
       />
     </Create>

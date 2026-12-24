@@ -31,25 +31,33 @@ export const lbsToKg = (lbs: number): number => round(lbs * KG_PER_LB, 2);
 export const cubicMetersToCubicFeet = (m3: number): number => round(m3 / CUBIC_METERS_PER_CUBIC_FOOT, 2);
 export const cubicFeetToCubicMeters = (ft3: number): number => round(ft3 * CUBIC_METERS_PER_CUBIC_FOOT, 3);
 
-const FORM_ONLY_FIELDS = ["distanceKm", "weightKg", "volumeM3"] as const;
+const MEASURES = [
+  ["distanceKm", "distance", kmToMiles],
+  ["weightKg", "weightLbs", kgToLbs],
+  ["volumeM3", "volumeCuft", cubicMetersToCubicFeet],
+] as const;
 
-/** Giá trị form (km/kg/m³) → payload backend (dặm/lbs/ft³). Bỏ field chỉ dùng ở form. */
-export function toLoadApiUnits(values: Record<string, unknown>): Record<string, unknown> {
+/**
+ * Giá trị form (km/kg/m³) → payload backend (dặm/lbs/ft³). Bỏ field chỉ dùng ở form.
+ *
+ * Khi sửa, truyền `record` đang mở: ô không đổi gửi lại đúng số đã lưu (số hiển thị đã làm tròn),
+ * ô bị xóa trống gửi `null` để backend xóa thay vì giữ số cũ.
+ */
+export function toLoadApiUnits(
+  values: Record<string, unknown>,
+  record?: Record<string, unknown>,
+): Record<string, unknown> {
   const result: Record<string, unknown> = { ...values };
-  for (const field of FORM_ONLY_FIELDS) delete result[field];
-
-  const km = toFinitePositive(values.distanceKm);
-  if (km !== undefined) result.distance = kmToMiles(km);
-  else if ("distanceKm" in values) delete result.distance;
-
-  const kg = toFinitePositive(values.weightKg);
-  if (kg !== undefined) result.weightLbs = kgToLbs(kg);
-  else if ("weightKg" in values) delete result.weightLbs;
-
-  const m3 = toFinitePositive(values.volumeM3);
-  if (m3 !== undefined) result.volumeCuft = cubicMetersToCubicFeet(m3);
-  else if ("volumeM3" in values) delete result.volumeCuft;
-
+  for (const [formField, apiField, toApi] of MEASURES) {
+    delete result[formField];
+    if (!(formField in values)) continue;
+    const value = toFinitePositive(values[formField]);
+    const isUnchanged = value !== undefined && value === fromLoadApiUnits(record)?.[formField];
+    if (isUnchanged) result[apiField] = record?.[apiField];
+    else if (value !== undefined) result[apiField] = toApi(value);
+    else if (record) result[apiField] = null;
+    else delete result[apiField];
+  }
   return result;
 }
 

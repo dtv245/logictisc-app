@@ -107,8 +107,8 @@ export function LoadSummaryPanel({ form }: LoadSummaryPanelProps) {
   ];
 
   return (
-    <section className="load-summary" aria-label="Tóm tắt lô hàng">
-      <div className="load-summary__title">Tóm tắt lô hàng</div>
+    <section className="load-summary" aria-label="Tóm tắt đơn hàng">
+      <div className="load-summary__title">Tóm tắt đơn hàng</div>
 
       {isLoading && <div aria-live="polite" className="load-summary__hint">Đang tính tuyến…</div>}
       {isError && (

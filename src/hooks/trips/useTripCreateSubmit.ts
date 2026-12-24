@@ -33,7 +33,7 @@ export function useTripCreateSubmit() {
 
     return buildResourceMutation("trips", {
       name: values.name,
-      status: values.status ?? "draft",
+      status: values.status ?? "PLANNED",
       totalDistance,
       truckId: values.truckId,
     }) as unknown as CreateTripRequest;
@@ -51,10 +51,7 @@ export function useTripCreateSubmit() {
           loadId,
           expectedVersion: trip.version ?? 0,
         });
-        await Promise.all([
-          invalidate({ resource: "trips", invalidates: ["list", "detail"], id: trip.id }),
-          invalidate({ resource: "loads", invalidates: ["list", "detail"], id: loadId }),
-        ]);
+        await invalidate({ resource: "trips", invalidates: ["list", "detail"], id: trip.id });
         return true;
       } catch (error) {
         const fallback = t("trips.form.attachPartialWarningDesc", {

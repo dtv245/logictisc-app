@@ -69,7 +69,7 @@ export const LoadCreate = () => {
           .catch((error: unknown) =>
             setItemsNotice({
               type: "warning",
-              message: `Chưa lưu được chi tiết hàng hóa (${apiErrorText(error, t, "lỗi không xác định")}). Load đã được tạo; nhập lại ở tab Tổng quan của Load.`,
+              message: `Chưa lưu được chi tiết hàng hóa (${apiErrorText(error, t, "lỗi không xác định")}). Đơn hàng đã được tạo; nhập lại ở tab Tổng quan của đơn.`,
             }),
           );
       }
@@ -92,7 +92,7 @@ export const LoadCreate = () => {
   };
 
   return (
-    <Create breadcrumb={false} footerButtons={() => null} saveButtonProps={{ ...saveButtonProps, loading: isBusy }} title="Tạo lô hàng mới">
+    <Create breadcrumb={false} footerButtons={() => null} saveButtonProps={{ ...saveButtonProps, loading: isBusy }} title="Tạo đơn hàng mới">
       {draft.draft && (
         <Alert
           type="info"
@@ -128,6 +128,7 @@ export const LoadCreate = () => {
           ) : null
         }
         form={form}
+        onValuesChange={formProps.onValuesChange}
         saveButtonProps={{ ...saveButtonProps, loading: isBusy }}
         onCancel={() => navigate(routes.resources.loads.list)}
         onFinish={async (values) => {
@@ -147,7 +148,7 @@ export const LoadCreate = () => {
               VOLUME_TOLERANCE_M3,
             );
             if (!weight.matches || !volume.matches) {
-              void message.error("Tổng trọng lượng/thể tích các dòng hàng chưa khớp với tổng của Load. Hãy sửa trước khi tạo.");
+              void message.error("Tổng trọng lượng/thể tích các dòng hàng chưa khớp với tổng của đơn. Hãy sửa trước khi tạo.");
               return;
             }
             pendingItemsRef.current = items;

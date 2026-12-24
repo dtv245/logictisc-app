@@ -10,7 +10,23 @@ import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 
 type Values = Record<string, unknown>;
-export function useResourceEditContract(resource: string, form: FormInstance<Values>, record?: Values, active = true) {
+
+interface EditContractOptions {
+  /** `false` khi form đang đóng (popup). */
+  active?: boolean;
+  /** Đổi bản ghi backend sang giá trị ô nhập, ví dụ dặm → km. */
+  toFormValues?: (record: Values) => Values | undefined;
+}
+
+/** Backend trả `VERSION_CONFLICT`; mã cũ còn dùng ở vài API. */
+const VERSION_CONFLICT_CODES = ["VERSION_CONFLICT", "CONCURRENT_MODIFICATION_CONFLICT"];
+
+export function useResourceEditContract(
+  resource: string,
+  form: FormInstance<Values>,
+  record?: Values,
+  { active = true, toFormValues = (values) => values }: EditContractOptions = {},
+) {
   const provider = useDataProvider();
   const { t } = useTranslation();
   const snapshot = useRef<Values | undefined>(undefined);
@@ -48,7 +64,9 @@ export function useResourceEditContract(resource: string, form: FormInstance<Val
   }, [record, form, active]);
 
   const onValuesChange = (_: Values, values: Values) => { draft.current = { ...values }; };
-  const prepare = (values: Values) => buildResourceMutation(resource, values, snapshot.current ?? record);
+  /** Bản ghi mà bản nháp đang dựa vào (đúng phiên bản sẽ gửi lên). */
+  const getRecord = () => snapshot.current ?? record;
+  const prepare = (values: Values) => buildResourceMutation(resource, values, getRecord());
   const readServer = async () => {
     const id = snapshot.current?.id;
     if (typeof id !== "string" && typeof id !== "number") return;
@@ -57,22 +75,27 @@ export function useResourceEditContract(resource: string, form: FormInstance<Val
     catch (cause) { setError(normalizeHttpError(cause)); }
     finally { setReading(false); }
   };
+  const serverValues: Values = server ? toFormValues(server) ?? server : {};
   const useServer = () => {
     if (!server) return;
     snapshot.current = { ...server }; draft.current = undefined;
-    form.resetFields(); Object.entries(server).forEach(([name, value]) => form.setFieldValue(name, value)); setError(null); setServer(null);
+    form.resetFields(); Object.entries(serverValues).forEach(([name, value]) => form.setFieldValue(name, value)); setError(null); setServer(null);
   };
   const code = error?.code ?? "";
   // Only a confirmed version conflict permits comparing and replacing a draft.
-  const isConflict = error?.statusCode === 409 && code === "CONCURRENT_MODIFICATION_CONFLICT";
-  const changed = server ? Object.keys(server).filter((key) => key !== "version" && JSON.stringify(server[key]) !== JSON.stringify(form.getFieldValue(key))) : [];
+  const isConflict = error?.statusCode === 409 && VERSION_CONFLICT_CODES.includes(code);
+  // Chỉ so các ô có trên form: người dùng không quyết định được gì với cột chỉ đọc.
+  const changed = server
+    ? Object.keys(form.getFieldsValue()).filter((key) =>
+      key in serverValues && JSON.stringify(serverValues[key] ?? null) !== JSON.stringify(form.getFieldValue(key) ?? null))
+    : [];
   const feedback = error && <Space direction="vertical" style={{ width: "100%", marginBottom: 16 }}>
     <Alert type="error" showIcon message={createApiErrorNotification(error, t).description}
       description={isConflict ? t("contractAlignment.draftKept") : undefined}
       action={isConflict ? <Button loading={reading} onClick={() => void readServer()}>{t("contractAlignment.compareServer")}</Button> : undefined} />
     {server && <><Descriptions bordered size="small" column={1} items={changed.map((key) => ({ key, label: t(`forms.fields.${key}`, { defaultValue: key }),
-      children: `${t("contractAlignment.draft")}: ${String(form.getFieldValue(key) ?? "—")} / ${t("contractAlignment.server")}: ${String(server[key] ?? "—")}` }))} />
+      children: `${t("contractAlignment.draft")}: ${String(form.getFieldValue(key) ?? "—")} / ${t("contractAlignment.server")}: ${String(serverValues[key] ?? "—")}` }))} />
       <Button onClick={useServer}>{t("contractAlignment.useServer")}</Button></>}
   </Space>;
-  return { prepare, onValuesChange, reportError: setError, feedback };
+  return { getRecord, prepare, onValuesChange, reportError: setError, feedback };
 }

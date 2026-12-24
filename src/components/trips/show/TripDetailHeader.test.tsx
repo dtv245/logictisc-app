@@ -39,8 +39,7 @@ describe("Trip detail header & overview layout", () => {
       screen.getByRole("button", { name: "Quay lại" }),
     ).toBeInTheDocument();
 
-    // CORE_VERSIONED_WRITES_RUNTIME_VERIFIED = false -> nút Sửa không được hiển thị (tránh 404).
-    expect(screen.queryByRole("button", { name: /Chỉnh sửa|Edit/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Chỉnh sửa|Edit/i })).toBeInTheDocument();
 
     // Breadcrumb bấm được về danh sách chuyến.
     fireEvent.click(screen.getByRole("button", { name: /Chuyến đi|Chuyến xe|Trips/i }));
