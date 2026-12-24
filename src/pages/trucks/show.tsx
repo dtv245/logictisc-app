@@ -23,6 +23,7 @@ import { Alert, Button, Skeleton, Tag, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
+import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { TruckSpecsPanel } from "@/components/trucks/show/TruckSpecsPanel";
 import { TruckSafetyPanel } from "@/components/trucks/show/TruckSafetyPanel";
 import { TruckDriversPanel } from "@/components/trucks/show/TruckDriversPanel";
@@ -63,7 +64,7 @@ export const TruckShow = () => {
   const navigate = useNavigate();
   const { queryResult } = useShow<Truck, ApiError>({ resource: "trucks" });
   const { data: editPermission } = useCan({ action: "edit", resource: "trucks" });
-  const canEdit = editPermission?.can === true;
+  const canEdit = editPermission?.can === true && getResourceCapabilities("trucks").edit;
 
   const [copiedKey, setCopiedKey] = useState<"vin" | "gps" | null>(null);
 

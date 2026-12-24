@@ -46,6 +46,11 @@ describe("current runtime route availability", () => {
     expect(foundationResourcePageRoutes.map(({ path }) => path)).toContain("/drivers/:id");
   });
 
+  it("mở trang sửa đơn, chuyến và xe: nút Sửa không còn dẫn tới 404", () => {
+    const paths = foundationResourcePageRoutes.map(({ path }) => path);
+    expect(paths).toEqual(expect.arrayContaining(["/loads/edit/:id", "/trips/edit/:id", "/trucks/edit/:id"]));
+  });
+
   it("matches /drivers inside the authenticated tenant route tree", async () => {
     const i18n = await initializeAppI18n({ locale: "en", fallbackLocale: "en" });
     render(
@@ -81,7 +86,7 @@ describe("current runtime route availability", () => {
     },
   );
 
-  it.each([routes.resources.payments.create, "/payments/edit/payment", "/loads/edit/load", "/trips/edit/trip", "/trucks/edit/truck", routes.resources.conversations.list, routes.profile])("does not mount runtime-dependent commands from direct URL %s", async (entry) => {
+  it.each([routes.resources.payments.create, "/payments/edit/payment", routes.resources.conversations.list, routes.profile])("does not mount runtime-dependent commands from direct URL %s", async (entry) => {
     const i18n = await initializeAppI18n({ locale: "en", fallbackLocale: "en" });
     render(<MemoryRouter initialEntries={[entry]}><I18nextProvider i18n={i18n}><Refine authProvider={authProvider} options={{ reactQuery: { clientConfig: { defaultOptions: { queries: { retry: false } } } } }}><AppRouter resourcePageRoutes={foundationResourcePageRoutes} /></Refine></I18nextProvider></MemoryRouter>);
     expect(await screen.findByText(i18n.t("errors.notFound"))).toBeInTheDocument();

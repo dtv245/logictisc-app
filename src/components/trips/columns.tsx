@@ -13,6 +13,7 @@ export const tripStatusMap: Record<string, StatusTone> = {
   planned: "neutral",
   dispatched: "processing",
   active: "processing",
+  in_progress: "processing",
   in_transit: "processing",
   completed: "success",
   cancelled: "error",

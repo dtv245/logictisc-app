@@ -15,6 +15,7 @@ import type { CrudFilters } from "@refinedev/core";
 import type { DescriptionsProps } from "antd";
 import { useNavigate } from "react-router-dom";
 
+import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { DEFAULT_VEHICLE_IMAGE, PAGE_SIZE, VEHICLE_STATUS_OPTIONS } from "@/constants/vehicle";
 import { routes } from "@/constants/routes";
 import { TruckCreateModal } from "@/components/trucks/TruckCreateModal";
@@ -37,7 +38,7 @@ export const TruckList = () => {
   const { data: editPermission } = useCan({ action: "edit", resource: "trucks" });
   const { data: deletePermission } = useCan({ action: "delete", resource: "trucks" });
   const canCreate = createPermission?.can === true;
-  const canEdit = editPermission?.can === true;
+  const canEdit = editPermission?.can === true && getResourceCapabilities("trucks").edit;
   const canDeactivate = deletePermission?.can === true;
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedSearch(search, 300);

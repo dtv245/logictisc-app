@@ -163,12 +163,6 @@ export const resourceFormDefinitions: Readonly<
       boolean("isInProximity"),
       relation("customerId", "customers", true, (r) => r.name || r.id),
       relation(
-        "assignedTruckId",
-        "trucks",
-        false,
-        (r) => r.number ? `${r.number} (${r.licensePlate || "Xe"})` : r.id,
-      ),
-      relation(
         "assignedDispatcherId",
         "employees",
         false,
@@ -182,9 +176,6 @@ export const resourceFormDefinitions: Readonly<
       },
       datetime("requestedPickupDate"), datetime("requestedDeliveryDate"), textarea("notes"),
       boolean("isHazmat"), text("hazmatClass"), text("unNumber"),
-      // Containers/terminals have UI files but are absent from the active API
-      // provider allowlist. Keep raw optional IDs until their list endpoints are enabled.
-      uuid("containerId"),
       uuid("originTerminalId"),
       uuid("destinationTerminalId"),
       text("externalSourceProvider"),

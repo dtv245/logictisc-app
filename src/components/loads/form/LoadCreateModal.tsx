@@ -100,25 +100,22 @@ export const LoadCreateModal = ({ trigger, onCreated }: LoadCreateModalProps) =>
         forceRender
         formId={formId}
         maskClosable={!warnWhen}
-        okText={t("actions.create", "Tạo đơn hàng")}
+        okText="Tạo đơn hàng"
         onCancel={discardConfirm.onCancel}
         onOk={() => {
           if (isBusy || isSubmittingRef.current) return;
           form.submit();
         }}
         open={modalProps.open}
-        subtitle={t("crud.createSubtitle", {
-          resource: resourceLabel,
-          defaultValue: "Điền thông tin vận đơn, điểm lấy/giao hàng, cước phí và điều phối phương tiện.",
-        })}
-        title={t("crud.createTitle", { resource: resourceLabel })}
+        title="Tạo đơn hàng mới"
         triggerElement={triggerElement}
         width={960}
       >
         <LoadForm
           form={form}
           formId={formId}
-          isModal={true}
+          isModal
+          onValuesChange={formProps.onValuesChange}
           onFinish={async (values) => {
             if (isSubmittingRef.current) return;
             isSubmittingRef.current = true;

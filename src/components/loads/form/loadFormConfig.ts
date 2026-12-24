@@ -3,11 +3,22 @@
 /** Tiền tệ cước Load: chỉ VND (quyết định chủ dự án). */
 export const LOAD_PRICING_CURRENCY = "VND";
 
+/** Nguồn đơn hàng backend chấp nhận (LOADS_SOURCE). */
+export const LOAD_SOURCE_OPTIONS = [
+  { label: "Nhập tay", value: "MANUAL" },
+  { label: "Cổng khách hàng", value: "CUSTOMER_PORTAL" },
+  { label: "Trao đổi dữ liệu điện tử (EDI)", value: "EDI" },
+  { label: "Kết nối API", value: "API" },
+  { label: "Sàn vận tải", value: "LOAD_BOARD" },
+  { label: "Sàn DAT", value: "DAT" },
+  { label: "Sàn Truckstop", value: "TRUCKSTOP" },
+];
+
 export const LOAD_FORM_DEFAULTS = {
   isInProximity: false,
   deliveryCostCurrency: LOAD_PRICING_CURRENCY,
   isHazmat: false,
-  status: "draft",
+  status: "DRAFT",
   type: "STANDARD",
   source: "MANUAL",
   originAddressCountry: "Việt Nam",

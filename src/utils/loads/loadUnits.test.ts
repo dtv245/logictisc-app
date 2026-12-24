@@ -51,4 +51,17 @@ describe("loadUnits", () => {
     });
     expect(fromLoadApiUnits(undefined)).toBeUndefined();
   });
+
+  it("gửi lại đúng số đã lưu khi người dùng không đổi ô, và null khi xóa trống", () => {
+    const record = { distance: 1069.0712, weightLbs: 27557.123, volumeCuft: 1172.4567 };
+    const shown = fromLoadApiUnits(record)!;
+    const measures = { distanceKm: shown.distanceKm, weightKg: shown.weightKg, volumeM3: shown.volumeM3 };
+
+    expect(toLoadApiUnits(measures, record)).toEqual(record);
+    expect(toLoadApiUnits({ ...measures, weightKg: 1000, volumeM3: null }, record)).toEqual({
+      distance: 1069.0712,
+      weightLbs: 2204.62,
+      volumeCuft: null,
+    });
+  });
 });

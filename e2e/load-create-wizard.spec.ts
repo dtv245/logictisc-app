@@ -70,8 +70,8 @@ test("draft → cargo → server quote → confirm creates the Load with backend
 
   expect(quoteRequests.at(-1)).toMatchObject({ customerId: "cust-1", pickupDate: "2026-12-20", currency: "VND" });
 
-  await page.getByRole("button", { name: "Xác nhận tạo Load" }).click();
-  await expect(page.getByRole("dialog", { name: "Tạo lô hàng thành công" })).toBeVisible({ timeout: 15000 });
+  await page.getByRole("button", { name: "Tạo đơn hàng" }).click();
+  await expect(page.getByRole("dialog", { name: "Tạo đơn hàng thành công" })).toBeVisible({ timeout: 15000 });
 
   const payload = await page.evaluate(() => (window as unknown as { __createdLoadPayload: Record<string, unknown> }).__createdLoadPayload);
   expect(payload).toMatchObject({
@@ -104,7 +104,7 @@ test("optional cargo lines are saved to the new Load after it is created", async
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await expect(page.getByTestId("load-step-2")).toBeVisible();
   await expect(page.getByTestId("load-quote-total")).toContainText("20.000.000", { timeout: 15000 });
-  const confirm = page.getByRole("button", { name: "Xác nhận tạo Load" });
+  const confirm = page.getByRole("button", { name: "Tạo đơn hàng" });
   await expect(confirm).toBeEnabled();
   await confirm.click();
   await expect(page.getByTestId("load-created-items-notice")).toContainText("Đã lưu 1 dòng hàng", { timeout: 15000 });

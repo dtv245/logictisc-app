@@ -3,31 +3,33 @@
  * hoặc một trang liền (popup / sửa). Mỗi nhóm khai báo danh sách field để wizard
  * chỉ validate đúng bước hiện tại.
  */
-import { Col, Collapse, Form, type FormInstance, type FormItemProps, Input, InputNumber, Row, Select, Switch } from "antd";
+import { Col, Collapse, Form, type FormInstance, type FormItemProps, Input, Row, Select, Switch, Typography } from "antd";
 import { useState } from "react";
 
 import { EntityPicker } from "@/components/forms/EntityPicker";
 import { CustomerQuickCreateLink } from "@/components/customers/CustomerQuickCreateLink";
 import { AddressFields } from "@/components/forms/AddressFields";
 import { FormSection } from "@/components/forms/FormSection";
+import { NumberInput } from "@/components/forms/NumberInput";
 import { LoadItemsFields } from "@/components/loads/LoadItemsFields";
 import { AddressCoordinateAutofill } from "@/components/forms/AddressCoordinateAutofill";
 import { CustomerRouteSuggestion } from "@/components/loads/form/CustomerRouteSuggestion";
+import { LOAD_SOURCE_OPTIONS } from "@/components/loads/form/loadFormConfig";
 import { LoadCustomerCard } from "@/components/loads/LoadCustomerCard";
 import { TerminalAddressAutofill } from "@/components/loads/form/TerminalAddressAutofill";
 import { TerminalSelect } from "@/components/terminals/TerminalSelect";
 import { validateDeliveryAfterPickup } from "@/utils/loads/loadSchedule";
 
 
-export function LoadGeneralSection({ form }: { form: FormInstance }) {
+export function LoadGeneralSection({ form, isEdit = false }: { form: FormInstance; isEdit?: boolean }) {
   const [customerPickerKey, setCustomerPickerKey] = useState(0);
-  const loadNumber = Form.useWatch("number", form);
+  const loadNumber = Form.useWatch("number", { form, preserve: true }) as number | undefined;
   const customerId = Form.useWatch("customerId", form);
   return (
     <FormSection id="general" title="Khách hàng" description="Chọn khách hàng đã có; thông tin liên hệ được lấy tự động">
       <Row gutter={[24, 0]}>
         <Col xs={24} md={12}>
-          <Form.Item label="Mã đơn hàng (Load)">
+          <Form.Item label="Mã đơn hàng">
             <Input disabled placeholder="Hệ thống tự sinh sau khi lưu" value={loadNumber ? `#${loadNumber}` : undefined} />
           </Form.Item>
         </Col>
@@ -66,7 +68,7 @@ export function LoadGeneralSection({ form }: { form: FormInstance }) {
           </Form.Item>
         </Col>
       </Row>
-      <CustomerRouteSuggestion form={form} />
+      {!isEdit && <CustomerRouteSuggestion form={form} />}
     </FormSection>
   );
 }
@@ -133,13 +135,13 @@ export function LoadCargoSection({ form, showItems = false }: { form: FormInstan
     <FormSection id="cargo-safety" title="Hàng hóa" description="Trọng lượng, thể tích và yêu cầu vận chuyển đặc biệt">
       <Row gutter={[24, 0]}>
         <Col xs={24} md={12}>
-          <Form.Item label="Tổng trọng lượng (kg)" name="weightKg" rules={positive("Trọng lượng")} extra="Để trống nếu chưa xác định">
-            <InputNumber min={0.001} precision={2} style={{ width: "100%" }} placeholder="Ví dụ: 12500" />
+          <Form.Item label="Tổng trọng lượng" name="weightKg" rules={positive("Trọng lượng")} extra="Để trống nếu chưa xác định">
+            <NumberInput min={0.01} placeholder="Ví dụ: 12.500" precision={2} unit="kg" />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
-          <Form.Item label="Tổng thể tích (m³)" name="volumeM3" rules={positive("Thể tích")} extra="Để trống nếu chưa xác định">
-            <InputNumber min={0.001} precision={3} style={{ width: "100%" }} placeholder="Ví dụ: 33" />
+          <Form.Item label="Tổng thể tích" name="volumeM3" rules={positive("Thể tích")} extra="Để trống nếu chưa xác định">
+            <NumberInput min={0.001} placeholder="Ví dụ: 33" precision={3} unit="m³" />
           </Form.Item>
         </Col>
         <Col span={24}>
@@ -156,11 +158,11 @@ export function LoadCargoSection({ form, showItems = false }: { form: FormInstan
           <>
             <Col xs={24} md={12}>
               <Form.Item
-                label="Loại hàng nguy hiểm (Hazmat Class)"
+                label="Loại hàng nguy hiểm"
                 name="hazmatClass"
                 rules={[{ required: true, whitespace: true, message: "Vui lòng nhập loại hàng nguy hiểm" }]}
               >
-                <Input placeholder="Ví dụ: Class 3" />
+                <Input placeholder="Ví dụ: 3 (chất lỏng dễ cháy)" />
               </Form.Item>
             </Col>
             <Col xs={24} md={12}>
@@ -205,17 +207,13 @@ export function LoadAssignmentSection() {
         {
           key: "assignment",
           forceRender: true,
-          label: "Phân công & tham chiếu ngoài (tùy chọn)",
+          label: "Điều phối viên & nguồn đơn (tùy chọn)",
           children: (
             <Row gutter={[24, 0]}>
-              <Col xs={24} md={12}>
-                <Form.Item label="Xe phân công" name="assignedTruckId">
-                  <EntityPicker
-                    resource="trucks"
-                    placeholder="Chọn xe"
-                    labelFormat={(r) => (r.number ? `${r.number} (${r.licensePlate ?? "Xe"})` : String(r.id))}
-                  />
-                </Form.Item>
+              <Col span={24}>
+                <Typography.Paragraph type="secondary">
+                  Xe được gán khi đưa đơn vào chuyến, không chọn ở đây.
+                </Typography.Paragraph>
               </Col>
               <Col xs={24} md={12}>
                 <Form.Item label="Điều phối viên" name="assignedDispatcherId">
@@ -227,28 +225,27 @@ export function LoadAssignmentSection() {
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
-                <Form.Item label="Container gắn kèm" name="containerId" extra="Backend chưa có API danh sách container.">
-                  <Select disabled placeholder="Chưa khả dụng" />
+                <Form.Item
+                  label="Nguồn đơn hàng"
+                  name="source"
+                  rules={[{ required: true, message: "Vui lòng chọn nguồn đơn hàng" }]}
+                >
+                  <Select options={LOAD_SOURCE_OPTIONS} placeholder="Chọn nguồn đơn hàng" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
-                <Form.Item label="Nguồn đơn hàng" name="source">
-                  <Input placeholder="MANUAL, EDI…" />
+                <Form.Item label="Hệ thống gửi đơn" name="externalSourceProvider">
+                  <Input placeholder="Ví dụ: Cổng đặt hàng của khách" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
-                <Form.Item label="Nhà cung cấp nguồn ngoài" name="externalSourceProvider">
-                  <Input />
+                <Form.Item label="Mã đơn ở hệ thống đó" name="externalSourceId" rules={[{ max: 100, message: "Tối đa 100 ký tự" }]}>
+                  <Input placeholder="Ví dụ: PO-2026-0148" />
                 </Form.Item>
               </Col>
               <Col xs={24} md={12}>
-                <Form.Item label="Mã đơn ở hệ thống ngoài" name="externalSourceId" rules={[{ max: 100 }]}>
-                  <Input />
-                </Form.Item>
-              </Col>
-              <Col xs={24} md={12}>
-                <Form.Item label="Mã tham chiếu broker" name="externalBrokerReference" rules={[{ max: 100 }]}>
-                  <Input />
+                <Form.Item label="Mã tham chiếu của môi giới" name="externalBrokerReference" rules={[{ max: 100, message: "Tối đa 100 ký tự" }]}>
+                  <Input placeholder="Ví dụ: MG-7781" />
                 </Form.Item>
               </Col>
             </Row>

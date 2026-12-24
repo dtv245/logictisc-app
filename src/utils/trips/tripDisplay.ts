@@ -288,6 +288,26 @@ export const tripKmToMiles = (km: number): number => {
   return Math.round(miles * 1e6) / 1e6;
 };
 
+/** Bản ghi backend (dặm) → giá trị ô nhập (km). */
+export const toTripFormValues = (trip: Record<string, unknown>): Record<string, unknown> => ({
+  ...trip,
+  totalDistanceKm:
+    Math.round(convertDistance(Number(trip.totalDistance ?? 0), "mi", "km") * 10) / 10,
+});
+
+/** Giá trị ô nhập → payload sửa; quãng đường không đổi thì gửi lại đúng số dặm đã lưu. */
+export const toTripUpdateValues = (
+  { totalDistanceKm, ...values }: Record<string, unknown>,
+  trip: Record<string, unknown>,
+): Record<string, unknown> => ({
+  ...values,
+  truckId: values.truckId ?? null,
+  totalDistance:
+    totalDistanceKm === toTripFormValues(trip).totalDistanceKm
+      ? trip.totalDistance
+      : tripKmToMiles(Number(totalDistanceKm ?? 0)),
+});
+
 /** Định dạng khoảng cách backend (dặm) sang km đồng bộ với màn Load và Tài xế. */
 export const formatTripDistanceKm = (
   miles: number | null | undefined,

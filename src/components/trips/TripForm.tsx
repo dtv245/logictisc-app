@@ -1,35 +1,17 @@
-import { Col, Form, type FormInstance, Input, InputNumber, Row, type ButtonProps } from "antd";
+import { Col, Form, Input, Row } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { EntityPicker } from "@/components/forms/EntityPicker";
 import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
+import { NumberInput } from "@/components/forms/NumberInput";
+import type { EntityFormProps } from "@/types/crud/entityForm.types";
 import { numberedLabel } from "@/utils/forms/relationLabels";
 
-export interface TripFormValues {
-  name: string;
-  status: string;
-  totalDistanceKm: number;
-  truckId?: string;
-  initialLoadId?: string;
-}
-
-export interface TripFormProps {
-  form: FormInstance;
-  formId?: string;
-  initialValues?: Partial<TripFormValues>;
-  onFinish?: (values: Record<string, unknown>) => void;
-  saveButtonProps?: ButtonProps;
-  isEdit?: boolean;
-  isModal?: boolean;
-  disabled?: boolean;
-  onCancel?: () => void;
-}
-
 /**
- * TripForm — Form dùng chung cho modal tạo nhanh (TripCreateModal) và trang /trips/create.
+ * TripForm — Form dùng chung cho popup tạo nhanh, trang tạo và trang sửa chuyến.
  * - Giao diện nhập quãng đường bằng km (đổi sang dặm ở lớp submit theo hợp đồng backend).
- * - Trạng thái khởi tạo luôn ẩn với giá trị "draft" (BIZ-01).
+ * - Trạng thái luôn ẩn, chuyến mới là `PLANNED` (BIZ-01); đổi trạng thái đi qua lệnh nghiệp vụ.
  * - Hỗ trợ chọn tùy chọn một đơn hàng (Load) để gắn ngay sau khi tạo chuyến.
  */
 export const TripForm = ({
@@ -37,16 +19,17 @@ export const TripForm = ({
   formId,
   initialValues,
   onFinish,
+  onValuesChange,
   saveButtonProps,
   isEdit = false,
   isModal = false,
   disabled = false,
   onCancel,
-}: TripFormProps) => {
+}: EntityFormProps) => {
   const { t } = useTranslation();
 
-  const defaultValues: Partial<TripFormValues> = {
-    status: "draft",
+  const defaultValues = {
+    status: "PLANNED",
     totalDistanceKm: 0,
     ...initialValues,
   };
@@ -59,6 +42,7 @@ export const TripForm = ({
       initialValues={defaultValues}
       layout="vertical"
       onFinish={onFinish}
+      onValuesChange={onValuesChange}
       scrollToFirstError
       validateTrigger="onBlur"
     >
@@ -67,7 +51,7 @@ export const TripForm = ({
           title={t("trips.form.sectionInfoTitle", "Thông tin chuyến xe")}
           description={t(
             "trips.form.sectionInfoDesc",
-            "Tên hành trình, tổng quãng đường dự kiến (km) và xe tải phụ trách",
+            "1 chuyến = 1 lượt xe chạy, có thể gom 1 hoặc nhiều đơn",
           )}
         >
           <Row gutter={[20, 0]}>
@@ -92,7 +76,6 @@ export const TripForm = ({
               </Form.Item>
             </Col>
 
-            {/* BIZ-01: không chọn trạng thái tùy ý; chuyển trạng thái đi qua lệnh nghiệp vụ. */}
             <Form.Item name="status" hidden>
               <Input />
             </Form.Item>
@@ -108,22 +91,17 @@ export const TripForm = ({
                   },
                 ]}
               >
-                <InputNumber
-                  addonAfter="km"
-                  min={0}
-                  placeholder="0.0"
-                  precision={1}
-                  style={{ width: "100%" }}
-                />
+                <NumberInput min={0} placeholder="0" precision={1} unit="km" />
               </Form.Item>
             </Col>
 
             <Col xs={24} sm={12}>
               <Form.Item
-                extra={t(
-                  "trips.form.truckExtra",
-                  "Tùy chọn — có thể phân công sau trên màn chi tiết chuyến",
-                )}
+                extra={
+                  isEdit
+                    ? t("trips.form.truckEditExtra", "Đổi xe thì mọi đơn trong chuyến đổi theo")
+                    : t("trips.form.truckExtra", "Có thể gán sau bằng nút Sửa ở trang chi tiết chuyến")
+                }
                 label={t("trips.form.truckLabel", "Xe tải thực hiện")}
                 name="truckId"
               >
@@ -180,7 +158,7 @@ export const TripForm = ({
             isLoading={disabled}
             onCancel={onCancel}
             saveButtonProps={saveButtonProps}
-            saveText={t("actions.create", "Tạo chuyến xe")}
+            saveText={isEdit ? t("crud.saveChanges", "Lưu thay đổi") : t("trips.form.createAction", "Tạo chuyến xe")}
           />
         ) : null}
       </div>

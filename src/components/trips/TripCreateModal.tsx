@@ -49,23 +49,20 @@ export const TripCreateModal = ({ trigger, onCreated }: TripCreateModalProps) =>
         cancelText={t("actions.cancel", "Hủy")}
         confirmLoading={isBusy}
         formId={formId}
-        okText={t("actions.create", "Tạo chuyến xe")}
+        okText={t("trips.form.createAction", "Tạo chuyến xe")}
         onOk={() => {
           if (isBusy) return;
           form.submit();
         }}
-        subtitle={t("crud.createSubtitle", {
-          resource: resourceLabel,
-          defaultValue: "Khởi tạo hành trình vận chuyển, gán xe tải và tùy chọn gắn đơn hàng ban đầu.",
-        })}
-        title={t("crud.createTitle", { resource: resourceLabel })}
+        title={t("trips.form.createPageTitle", "Tạo chuyến xe mới")}
         width={680}
       >
         <TripForm
           disabled={isBusy}
           form={form}
           formId={formId}
-          isModal={true}
+          isModal
+          onValuesChange={formProps.onValuesChange}
           onFinish={async (values) => {
             try {
               const payload = preparePayload(values);

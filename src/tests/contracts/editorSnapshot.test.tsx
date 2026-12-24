@@ -78,9 +78,9 @@ describe("edit conflict feedback", () => {
     expect(screen.getByLabelText("Name")).toHaveValue(String(record.name));
   });
 
-  it("offers version comparison only for confirmed concurrency while keeping backend details", async () => {
+  it.each(["VERSION_CONFLICT", "CONCURRENT_MODIFICATION_CONFLICT"])("offers version comparison for %s while keeping backend details", async (code) => {
     const message = "Load load changed from version 2 to 4.";
-    await renderFinance(<ConflictFeedback failure={new ApiHttpError({ statusCode: 409, code: "CONCURRENT_MODIFICATION_CONFLICT", message, requestId: null })} />, vi.fn());
+    await renderFinance(<ConflictFeedback failure={new ApiHttpError({ statusCode: 409, code, message, requestId: null })} />, vi.fn());
     fireEvent.click(screen.getByText("Report error"));
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Compare current values" })).toBeInTheDocument();
