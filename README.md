@@ -166,7 +166,6 @@ Khóa bằng hằng số trong code. Chỉ mở sau khi đã thử với backend
 
 | Chức năng | Hằng số | Lý do |
 |---|---|---|
-| Sửa đơn, chuyến, xe | `CORE_VERSIONED_WRITES_RUNTIME_VERIFIED` | Chưa thử xung đột phiên bản với backend thật |
 | Tạo và sửa thanh toán | `PAYMENT_COMMANDS_RUNTIME_VERIFIED` | Chưa thử với backend thật |
 | Phát hành hóa đơn từ bảng giá | `BILLING_COMMANDS_RUNTIME_VERIFIED` | Chưa thử với backend thật |
 | Tải chứng từ lên | `DOCUMENT_UPLOAD_CONTRACT_CONFIRMED` | Backend chưa có API |
