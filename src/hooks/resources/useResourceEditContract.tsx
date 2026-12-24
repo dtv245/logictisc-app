@@ -60,6 +60,9 @@ export function useResourceEditContract(
       }
     } else if (draft.current) {
       Object.entries(draft.current).forEach(([name, value]) => form.setFieldValue(name, value));
+    } else {
+      // Nothing typed yet: the form now shows this newer read, so save against its version.
+      snapshot.current = { ...record };
     }
   }, [record, form, active]);
 

@@ -31,6 +31,9 @@ export interface LoadResponse {
   destinationLocationLongitude?: number | null;
   dispatchedAt?: string | null;
   distance: number;
+  externalBrokerReference?: string | null;
+  externalSourceId?: string | null;
+  externalSourceProvider?: string | null;
   hazmatClass?: string | null;
   id: string;
   isHazmat: boolean;
