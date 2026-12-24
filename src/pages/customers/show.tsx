@@ -8,6 +8,7 @@ import { useShow } from "@refinedev/core";
 import { Alert, Button, Card, Descriptions, Space, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { StatusTag } from "@/components/ui/StatusTag";
+import { getCustomerStatusLabel } from "@/constants/customerStatus";
 import { statusTone } from "@/utils/statusTone";
 import type { ApiError } from "@/types/api.types";
 import type { Customer } from "@/types/customers/customer.types";
@@ -61,7 +62,7 @@ export const CustomerShow = () => {
           <Typography.Title level={4} style={{ margin: 0 }}>
             {customer.name}
           </Typography.Title>
-          <StatusTag label={customer.status} tone={statusTone(customer.status)} />
+          <StatusTag label={getCustomerStatusLabel(customer.status)} tone={statusTone(customer.status)} />
           {customer.isVatExempt && <StatusTag label="Miễn thuế VAT" tone="processing" />}
         </Space>
       }
@@ -77,7 +78,7 @@ export const CustomerShow = () => {
         <Descriptions bordered column={{ xs: 1, sm: 2, md: 3 }}>
           <Descriptions.Item label="Tên khách hàng">{customer.name}</Descriptions.Item>
           <Descriptions.Item label="Trạng thái">
-            <StatusTag label={customer.status} tone={statusTone(customer.status)} />
+            <StatusTag label={getCustomerStatusLabel(customer.status)} tone={statusTone(customer.status)} />
           </Descriptions.Item>
           <Descriptions.Item label="Mã số thuế">{customer.taxId || "—"}</Descriptions.Item>
           <Descriptions.Item label="Mã khách hàng">{customer.code || "—"}</Descriptions.Item>

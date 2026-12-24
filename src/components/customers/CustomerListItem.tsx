@@ -23,7 +23,7 @@ import { memo, type CSSProperties, type MouseEvent } from "react";
 
 import type { Customer } from "@/types/customers/customer.types";
 import { StatusTag } from "@/components/ui/StatusTag";
-import type { StatusTone } from "@/types/status.types";
+import { getCustomerStatusLabel } from "@/constants/customerStatus";
 import { statusTone } from "@/utils/statusTone";
 
 const EMPTY_VALUE = "—";
@@ -65,18 +65,10 @@ export const CustomerAvatar = ({ name }: { name: string }) => {
   );
 };
 
-const getCustomerStatusTone = (status: string): StatusTone => {
-  const normalized = status.trim().toLowerCase();
-  if (normalized === "đang hoạt động") return "success";
-  if (normalized === "không hoạt động") return "neutral";
-  if (normalized === "chờ duyệt") return "warning";
-  return statusTone(status);
-};
-
 export const CustomerStatusTag = ({ status }: { status?: string | null }) => {
   const value = status?.trim();
   if (!value) return <StatusTag label={EMPTY_VALUE} tone="neutral" />;
-  return <StatusTag label={value} tone={getCustomerStatusTone(value)} />;
+  return <StatusTag label={getCustomerStatusLabel(value)} tone={statusTone(value)} />;
 };
 
 const formatAddress = (customer: Pick<

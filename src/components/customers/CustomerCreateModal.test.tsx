@@ -11,7 +11,7 @@ describe("CustomerCreateModal", () => {
       created: {
         id: "cust-001",
         name: "Global Logistics Co.",
-        status: "active",
+        status: "ACTIVE",
         isVatExempt: false,
         email: "contact@globallogistics.vn",
       },
@@ -27,7 +27,8 @@ describe("CustomerCreateModal", () => {
       expect(create.mock.calls[0][0].resource).toBe("customers");
       expect(create.mock.calls[0][0].variables).toMatchObject({
         name: "Global Logistics Co.",
-        status: "active",
+        status: "ACTIVE",
+        defaultCurrency: "VND",
         isVatExempt: false,
         email: "contact@globallogistics.vn",
       });

@@ -3,10 +3,9 @@ import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
-import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { TerminalForm } from "@/components/terminals/TerminalForm";
 import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
-import type { CreateTerminalRequest, Terminal } from "@/types/terminals/terminal.types";
+import type { Terminal } from "@/types/terminals/terminal.types";
 
 export interface TerminalCreateModalProps {
   trigger: (show: () => void) => ReactNode;
@@ -23,7 +22,7 @@ export const TerminalCreateModal = ({ trigger, onCreated }: TerminalCreateModalP
   const { t } = useTranslation();
   const resourceLabel = t("resources.terminals", { defaultValue: "Cảng / Bến bãi" });
 
-  const { form, formProps, formId, show, frameProps } = useResourceCreateModal<Terminal & BaseRecord>({
+  const { form, formProps, formId, show, submit, frameProps } = useResourceCreateModal<Terminal & BaseRecord>({
     resource: "terminals",
     resourceLabel,
     onCreated,
@@ -47,7 +46,7 @@ export const TerminalCreateModal = ({ trigger, onCreated }: TerminalCreateModalP
         {...frameProps}
         cancelText={t("actions.cancel", "Hủy")}
         formId={formId}
-        okText={t("actions.create", "Tạo mới bến bãi")}
+        okText="Tạo bến bãi"
         subtitle={t("crud.createSubtitle", {
           resource: resourceLabel,
           defaultValue: "Điền thông tin định danh cảng / bến bãi, mã UN/LOCODE và địa chỉ chi tiết.",
@@ -58,18 +57,9 @@ export const TerminalCreateModal = ({ trigger, onCreated }: TerminalCreateModalP
         <TerminalForm
           form={form}
           formId={formId}
-          isModal={true}
-          onFinish={async (values) => {
-            try {
-              const payload: CreateTerminalRequest = buildResourceMutation(
-                "terminals",
-                values as unknown as Record<string, unknown>,
-              ) as unknown as CreateTerminalRequest;
-              await formProps.onFinish?.(payload as unknown as Record<string, unknown>);
-            } catch {
-              // Đã được xử lý bởi onMutationError và errorNotification của Refine
-            }
-          }}
+          isModal
+          onFinish={submit}
+          onValuesChange={formProps.onValuesChange}
         />
       </ResourceModalFrame>
     </>

@@ -21,7 +21,7 @@ const customerNames = [
 const customers: CustomerListRecord[] = customerNames.map((name, index) => ({
   id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
   name,
-  status: index % 3 === 0 ? "active" : "inactive",
+  status: index % 3 === 0 ? "ACTIVE" : "INACTIVE",
   isVatExempt: index % 2 === 0,
   createdAt: "2026-10-03T08:30:00Z",
   email: index === 1 ? null : `contact${index + 1}@example.test`,

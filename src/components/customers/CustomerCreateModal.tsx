@@ -3,10 +3,9 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
-import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { CustomerForm } from "@/components/customers/CustomerForm";
 import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
-import type { CreateCustomerRequest, CustomerView } from "@/types/handoff.generated";
+import type { CustomerView } from "@/types/handoff.generated";
 
 const ADDRESS_SECTION_FIELDS = new Set([
   "addressLine1",
@@ -34,7 +33,7 @@ export const CustomerCreateModal = ({ trigger, onCreated }: CustomerCreateModalP
   const resourceLabel = t("resources.customers", { defaultValue: "Khách hàng" });
   const [addressExpanded, setAddressExpanded] = useState(false);
 
-  const { form, formProps, formId, show, frameProps } = useResourceCreateModal<CustomerView & BaseRecord>({
+  const { form, formProps, formId, show, submit, frameProps } = useResourceCreateModal<CustomerView & BaseRecord>({
     resource: "customers",
     resourceLabel,
     onCreated,
@@ -56,31 +55,22 @@ export const CustomerCreateModal = ({ trigger, onCreated }: CustomerCreateModalP
         {...frameProps}
         cancelText={t("actions.cancel", "Hủy")}
         formId={formId}
-        okText={t("actions.create", "Thêm khách hàng")}
+        okText="Tạo khách hàng"
         subtitle={t("crud.createSubtitle", {
           resource: resourceLabel,
           defaultValue: "Điền thông tin đối tác khách hàng để thêm mới vào hệ thống.",
         })}
         title={t("crud.createTitle", { resource: resourceLabel })}
-        width={680}
+        width={860}
       >
         <CustomerForm
           addressExpanded={addressExpanded}
           form={form}
           formId={formId}
-          isModal={true}
+          isModal
           onAddressExpandedChange={setAddressExpanded}
-          onFinish={async (values) => {
-            try {
-              const payload: CreateCustomerRequest = buildResourceMutation(
-                "customers",
-                values,
-              ) as unknown as CreateCustomerRequest;
-              await formProps.onFinish?.(payload as unknown as Record<string, unknown>);
-            } catch {
-              // Đã được xử lý bởi onMutationError và errorNotification của Refine
-            }
-          }}
+          onFinish={submit}
+          onValuesChange={formProps.onValuesChange}
         />
       </ResourceModalFrame>
     </>

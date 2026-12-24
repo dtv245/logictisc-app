@@ -31,7 +31,7 @@ export const DriverCreateModal = ({ trigger, onCreated }: DriverCreateModalProps
         {...frameProps}
         cancelText={t("actions.cancel", "Hủy")}
         formId={formId}
-        okText={t("actions.create", "Thêm tài xế")}
+        okText="Thêm tài xế"
         subtitle={t("crud.createSubtitle", {
           resource: resourceLabel,
           defaultValue: "Điền hồ sơ tài xế và đơn giá tính lương chuyến hàng.",
