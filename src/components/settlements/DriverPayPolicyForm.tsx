@@ -1,323 +1,187 @@
-import React, { useEffect } from "react";
-import {
-  Alert,
-  Button,
-  Card,
-  Col,
-  Form,
-  Input,
-  InputNumber,
-  Row,
-  Space,
-  Switch,
-  Typography,
-} from "antd";
-import dayjs, { type Dayjs } from "dayjs";
+import { Alert, Col, Form, Input, Radio, Row } from "antd";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
-import { type DriverPayPolicyFormValues, type DriverPayPolicyRequest, type DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
-import { percentToRatio, ratioToPercent } from "@/utils/drivers/driverPayPolicy";
-import { PayPolicyRateFields } from "@/components/settlements/PayPolicyRateFields";
+import { EntityPicker } from "@/components/forms/EntityPicker";
+import { FormSection } from "@/components/forms/FormSection";
+import { MoneyInput } from "@/components/forms/MoneyInput";
+import { NumberInput } from "@/components/forms/NumberInput";
 import { PayPolicyPeriodFields } from "@/components/settlements/PayPolicyPeriodFields";
-
-const { Title, Text } = Typography;
+import { PayPolicyRateFields } from "@/components/settlements/PayPolicyRateFields";
+import { DEFAULT_CURRENCY } from "@/constants/currency";
+import type {
+  DriverPayPolicyFormValues,
+  DriverPayPolicyRequest,
+  DriverPayPolicyView,
+} from "@/types/drivers/driverPayPolicy.dto";
+import { toPayPolicyFormValues, toPayPolicyRequest } from "@/utils/drivers/driverPayPolicy";
+import { formatDateOnly } from "@/utils/formatters/dateTime";
+import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { driverLabel } from "@/utils/forms/relationLabels";
 
 export interface DriverPayPolicyFormProps {
-  mode: "create" | "new-version";
-  previousPolicy?: DriverPayPolicyView | null;
-  onSubmit: (request: DriverPayPolicyRequest) => Promise<unknown>;
-  onCancel?: () => void;
-  isLoading?: boolean;
+  /** Nút gửi nằm ở chân popup nên nối với form qua id. */
+  formId: string;
+  disabled?: boolean;
+  /** Có giá trị thì form tạo phiên bản kế tiếp: mã và phạm vi giữ nguyên. */
+  previousPolicy?: DriverPayPolicyView;
+  onSubmit: (request: DriverPayPolicyRequest) => void;
+  onValuesChange?: () => void;
 }
 
-export const DriverPayPolicyForm: React.FC<DriverPayPolicyFormProps> = ({
-  mode,
+/** Km thực tế chưa có nơi nhập, nên chính sách mới mặc định tính theo km kế hoạch. */
+const NEW_POLICY: Partial<DriverPayPolicyFormValues> = {
+  isDefaultScope: true,
+  payMethod: "PER_MILE",
+  mileageBasis: "PLANNED_ALL_MILES",
+  currency: DEFAULT_CURRENCY,
+};
+
+/** Form chính sách trả lương, dùng cho cả tạo mới và tạo phiên bản kế tiếp. */
+export const DriverPayPolicyForm = ({
+  formId,
+  disabled,
   previousPolicy,
   onSubmit,
-  onCancel,
-  isLoading = false,
-}) => {
-  const { t } = useTranslation();
+  onValuesChange,
+}: DriverPayPolicyFormProps) => {
+  const { i18n, t } = useTranslation();
   const [form] = Form.useForm<DriverPayPolicyFormValues>();
-  const payMethod = Form.useWatch("payMethod", form);
   const isDefaultScope = Form.useWatch("isDefaultScope", form);
-
-  const isNewVersionMode = mode === "new-version" && Boolean(previousPolicy);
-
-  // Initialize or prefill form values
-  useEffect(() => {
-    if (isNewVersionMode && previousPolicy) {
-      form.setFieldsValue({
-        policyCode: previousPolicy.policyCode,
-        name: previousPolicy.name,
-        isDefaultScope: previousPolicy.driverId === null,
-        driverId: previousPolicy.driverId,
-        payMethod: previousPolicy.payMethod,
-        perMileRate: previousPolicy.perMileRate,
-        perLoadRate: previousPolicy.perLoadRate,
-        hourlyRate: previousPolicy.hourlyRate,
-        dailyRate: previousPolicy.dailyRate,
-        flatRate: previousPolicy.flatRate,
-        revenuePercentageInput: ratioToPercent(previousPolicy.revenuePercentage),
-        mileageBasis: previousPolicy.mileageBasis,
-        revenueBasis: previousPolicy.revenueBasis,
-        detentionRate: previousPolicy.detentionRate,
-        detentionFreeMinutes: previousPolicy.detentionFreeMinutes,
-        detentionBlockMinutes: previousPolicy.detentionBlockMinutes,
-        layoverRate: previousPolicy.layoverRate,
-        stopPayRate: previousPolicy.stopPayRate,
-        currency: previousPolicy.currency || "VND",
-        // Do not prefill effectiveFrom to previous: must be later
-        effectiveFrom: undefined,
-        effectiveTo: undefined,
-      });
-    } else {
-      form.setFieldsValue({
-        isDefaultScope: true,
-        payMethod: "PER_MILE",
-        mileageBasis: "ACTUAL_ALL_MILES",
-        revenueBasis: "INVOICE_SUBTOTAL",
-        currency: "VND",
-      });
-    }
-  }, [form, isNewVersionMode, previousPolicy]);
-
-  const handleFinish = async (values: DriverPayPolicyFormValues) => {
-    const rawEffectiveFrom = values.effectiveFrom as unknown;
-    const formattedEffectiveFrom = dayjs.isDayjs(rawEffectiveFrom)
-      ? (rawEffectiveFrom as Dayjs).format("YYYY-MM-DD")
-      : typeof rawEffectiveFrom === "string"
-      ? rawEffectiveFrom
-      : "";
-
-    const rawEffectiveTo = values.effectiveTo as unknown;
-    const formattedEffectiveTo = dayjs.isDayjs(rawEffectiveTo)
-      ? (rawEffectiveTo as Dayjs).format("YYYY-MM-DD")
-      : typeof rawEffectiveTo === "string" && rawEffectiveTo.trim()
-      ? rawEffectiveTo
-      : null;
-
-    const request: DriverPayPolicyRequest = {
-      policyCode: values.policyCode.trim(),
-      name: values.name.trim(),
-      driverId: values.isDefaultScope ? null : values.driverId || null,
-      payMethod: values.payMethod,
-      perMileRate: values.perMileRate ?? null,
-      perLoadRate: values.perLoadRate ?? null,
-      hourlyRate: values.hourlyRate ?? null,
-      dailyRate: values.dailyRate ?? null,
-      flatRate: values.flatRate ?? null,
-      revenuePercentage:
-        values.payMethod === "PERCENT_REVENUE"
-          ? percentToRatio(values.revenuePercentageInput)
-          : null,
-      mileageBasis:
-        values.payMethod === "PER_MILE" ? values.mileageBasis ?? null : null,
-      revenueBasis:
-        values.payMethod === "PERCENT_REVENUE"
-          ? values.revenueBasis ?? "INVOICE_SUBTOTAL"
-          : null,
-      detentionRate: values.detentionRate ?? null,
-      detentionFreeMinutes: values.detentionFreeMinutes ?? null,
-      detentionBlockMinutes: values.detentionBlockMinutes ?? null,
-      layoverRate: values.layoverRate ?? null,
-      stopPayRate: values.stopPayRate ?? null,
-      currency: (values.currency || "VND").toUpperCase(),
-      effectiveFrom: formattedEffectiveFrom,
-      effectiveTo: formattedEffectiveTo,
-    };
-
-    await onSubmit(request);
-  };
+  const currency = Form.useWatch("currency", form);
+  const isNewVersion = previousPolicy !== undefined;
+  const initialValues = useMemo(
+    () => (previousPolicy ? toPayPolicyFormValues(previousPolicy) : NEW_POLICY),
+    [previousPolicy],
+  );
 
   return (
-    <Card variant="borderless">
-      {isNewVersionMode && previousPolicy && (
+    <Form
+      disabled={disabled}
+      form={form}
+      id={formId}
+      initialValues={initialValues}
+      layout="vertical"
+      onFinish={(values) => onSubmit(toPayPolicyRequest(values, previousPolicy))}
+      onValuesChange={onValuesChange}
+      scrollToFirstError
+      validateTrigger="onBlur"
+    >
+      {previousPolicy && (
         <Alert
-          type="info"
+          message={t("settlements.newVersionNotice", {
+            from: formatDateOnly(previousPolicy.effectiveFrom, { locale: toIntlLocale(i18n.language) }),
+            version: previousPolicy.policyVersion,
+          })}
           showIcon
           style={{ marginBottom: 24 }}
-          message={
-            <span>
-              {t(
-                "settlements.creatingVersion",
-                `Creating new version (v${previousPolicy.policyVersion + 1}) for policy "${previousPolicy.policyCode}". Scope and Code are immutable.`
-              )}
-            </span>
-          }
-          description={
-            <div>
-              <Text strong>{t("settlements.previousEffectiveFrom", "Previous Effective From")}: </Text>
-              <span>{previousPolicy.effectiveFrom}</span>
-              {previousPolicy.effectiveTo && (
-                <>
-                  <Text strong style={{ marginLeft: 16 }}>
-                    {t("settlements.previousEffectiveTo", "Previous Effective To")}:{" "}
-                  </Text>
-                  <span>{previousPolicy.effectiveTo}</span>
-                </>
-              )}
-            </div>
-          }
+          type="info"
         />
       )}
 
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={handleFinish}
-        initialValues={{
-          isDefaultScope: true,
-          payMethod: "PER_MILE",
-          mileageBasis: "ACTUAL_ALL_MILES",
-          revenueBasis: "INVOICE_SUBTOTAL",
-          currency: "VND",
-        }}
+      <FormSection
+        description={t("settlements.policyIdentificationHint")}
+        title={t("settlements.policyIdentification")}
       >
-        <Title level={5}>
-          {t("settlements.policyIdentification", "Policy Identification")}
-        </Title>
-        <Row gutter={16}>
-          <Col xs={24} md={12}>
+        <Row gutter={[24, 0]}>
+          <Col xs={24} sm={12}>
             <Form.Item
               name="policyCode"
-              label={t("settlements.policyCode", "Policy Code")}
+              label={t("settlements.policyCode")}
               rules={[
-                { required: true, message: t("settlements.policyCodeRequired", "Policy code is required") },
-                { max: 80, message: t("settlements.policyCodeMax", "Max 80 characters") },
+                { required: true, whitespace: true, message: t("settlements.policyCodeRequired") },
+                { max: 80, message: t("settlements.policyCodeMax") },
               ]}
             >
-              <Input
-                disabled={isNewVersionMode}
-                placeholder="e.g. POL-DRV-STANDARD-2026"
-              />
+              <Input disabled={isNewVersion} placeholder={t("settlements.policyCodePlaceholder")} />
             </Form.Item>
           </Col>
-          <Col xs={24} md={12}>
+          <Col xs={24} sm={12}>
             <Form.Item
               name="name"
-              label={t("settlements.policyName", "Policy Name")}
+              label={t("settlements.policyName")}
               rules={[
-                { required: true, message: t("settlements.policyNameRequired", "Policy name is required") },
-                { max: 200, message: t("settlements.policyNameMax", "Max 200 characters") },
+                { required: true, whitespace: true, message: t("settlements.policyNameRequired") },
+                { max: 200, message: t("settlements.policyNameMax") },
               ]}
             >
-              <Input placeholder="e.g. Standard Regional Driver Pay Policy" />
+              <Input placeholder={t("settlements.policyNamePlaceholder")} />
             </Form.Item>
           </Col>
-        </Row>
-
-        <Row gutter={16}>
-          <Col xs={24} md={12}>
-            <Form.Item
-              name="isDefaultScope"
-              label={t("settlements.scopeType", "Driver Scope")}
-              valuePropName="checked"
-            >
-              <Switch
-                disabled={isNewVersionMode}
-                checkedChildren={t("settlements.defaultAllDrivers", "Default (All Drivers)")}
-                unCheckedChildren={t("settlements.specificDriver", "Specific Driver")}
+          <Col xs={24} sm={isDefaultScope === false ? 12 : 24}>
+            <Form.Item name="isDefaultScope" label={t("settlements.scopeType")}>
+              <Radio.Group
+                disabled={isNewVersion}
+                options={[
+                  { label: t("settlements.defaultAllDrivers"), value: true },
+                  { label: t("settlements.specificDriver"), value: false },
+                ]}
               />
             </Form.Item>
           </Col>
-          {!isDefaultScope && (
-            <Col xs={24} md={12}>
+          {isDefaultScope === false && (
+            <Col xs={24} sm={12}>
               <Form.Item
                 name="driverId"
-                label={t("settlements.driverId", "Driver UUID")}
-                rules={[
-                  {
-                    required: !isDefaultScope,
-                    message: t("settlements.driverIdRequired", "Driver UUID is required for driver-specific scope"),
-                  },
-                ]}
+                label={t("settlements.driver")}
+                rules={[{ required: true, message: t("settlements.driverIdRequired") }]}
               >
-                <Input
-                  disabled={isNewVersionMode}
-                  placeholder="Enter driver UUID"
+                <EntityPicker
+                  disabled={isNewVersion}
+                  labelFormat={driverLabel}
+                  placeholder={t("settlements.filters.selectDriver")}
+                  required
+                  resource="drivers"
                 />
               </Form.Item>
             </Col>
           )}
         </Row>
+      </FormSection>
 
-        <Title level={5} style={{ marginTop: 16 }}>
-          {t("settlements.rateMethod", "Pay Method & Base Rates")}
-        </Title>
-        <PayPolicyRateFields payMethod={payMethod} />
+      <FormSection description={t("settlements.rateMethodHint")} title={t("settlements.rateMethod")}>
+        <PayPolicyRateFields />
+      </FormSection>
 
-        <Title level={5} style={{ marginTop: 16 }}>
-          {t("settlements.detentionAndAccessorial", "Detention & Accessorial Rates")}
-        </Title>
-        <Row gutter={16}>
-          <Col xs={24} md={8}>
-            <Form.Item
-              name="detentionRate"
-              label={t("settlements.detentionRate", "Detention Rate (per hour)")}
-            >
-              <InputNumber min={0} step={1} style={{ width: "100%" }} />
+      <FormSection
+        description={t("settlements.effectiveValidityHint")}
+        title={t("settlements.effectiveValidity")}
+      >
+        <PayPolicyPeriodFields previousFrom={previousPolicy?.effectiveFrom} />
+      </FormSection>
+
+      <FormSection
+        description={t("settlements.accessorialHint")}
+        title={t("settlements.detentionAndAccessorial")}
+      >
+        <Row gutter={[24, 0]}>
+          <Col xs={24} sm={8}>
+            <Form.Item name="detentionRate" label={t("settlements.detentionRate")}>
+              <MoneyInput currency={currency} per={t("settlements.units.HOUR")} />
             </Form.Item>
           </Col>
-          <Col xs={24} md={8}>
-            <Form.Item
-              name="detentionFreeMinutes"
-              label={t("settlements.detentionFreeMinutes", "Detention Free Minutes")}
-            >
-              <InputNumber min={0} step={15} style={{ width: "100%" }} placeholder="e.g. 120" />
+          <Col xs={24} sm={8}>
+            <Form.Item name="detentionFreeMinutes" label={t("settlements.detentionFreeMinutes")}>
+              <NumberInput min={0} precision={0} unit={t("settlements.units.MINUTE")} />
             </Form.Item>
           </Col>
-          <Col xs={24} md={8}>
-            <Form.Item
-              name="detentionBlockMinutes"
-              label={t("settlements.detentionBlockMinutes", "Detention Block Minutes")}
-            >
-              <InputNumber min={1} step={15} style={{ width: "100%" }} placeholder="e.g. 15" />
+          <Col xs={24} sm={8}>
+            <Form.Item name="detentionBlockMinutes" label={t("settlements.detentionBlockMinutes")}>
+              <NumberInput min={1} precision={0} unit={t("settlements.units.MINUTE")} />
+            </Form.Item>
+          </Col>
+          <Col xs={24} sm={12}>
+            <Form.Item name="layoverRate" label={t("settlements.layoverRate")}>
+              <MoneyInput currency={currency} per={t("settlements.units.NIGHT")} />
+            </Form.Item>
+          </Col>
+          <Col xs={24} sm={12}>
+            <Form.Item name="stopPayRate" label={t("settlements.stopPayRate")}>
+              <MoneyInput currency={currency} per={t("settlements.units.STOP")} />
             </Form.Item>
           </Col>
         </Row>
-        <Row gutter={16}>
-          <Col xs={24} md={12}>
-            <Form.Item
-              name="layoverRate"
-              label={t("settlements.layoverRate", "Layover Rate")}
-            >
-              <InputNumber min={0} step={1} style={{ width: "100%" }} />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={12}>
-            <Form.Item
-              name="stopPayRate"
-              label={t("settlements.stopPayRate", "Stop Pay Rate")}
-            >
-              <InputNumber min={0} step={1} style={{ width: "100%" }} />
-            </Form.Item>
-          </Col>
-        </Row>
-
-        <Title level={5} style={{ marginTop: 16 }}>
-          {t("settlements.currencyAndEffectiveDates", "Currency & Effective Validity (Date-Only)")}
-        </Title>
-        <PayPolicyPeriodFields
-          isNewVersionMode={isNewVersionMode}
-          previousPolicy={previousPolicy}
-        />
-
-        <Form.Item style={{ marginTop: 24 }}>
-          <Space>
-            <Button type="primary" htmlType="submit" loading={isLoading}>
-              {isNewVersionMode
-                ? t("settlements.submitNewVersion", "Create New Version")
-                : t("settlements.submitCreatePolicy", "Create Policy")}
-            </Button>
-            {onCancel && (
-              <Button onClick={onCancel} disabled={isLoading}>
-                {t("actions.cancel", "Cancel")}
-              </Button>
-            )}
-          </Space>
-        </Form.Item>
-      </Form>
-    </Card>
+      </FormSection>
+    </Form>
   );
 };

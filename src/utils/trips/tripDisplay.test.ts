@@ -78,7 +78,7 @@ describe("tripDisplay helpers", () => {
 
   it("converts km to miles for API and formats backend miles into km", () => {
     expect(tripKmToMiles(160.9344)).toBe(100);
-    expect(tripKmToMiles(240.5)).toBe(149.44);
+    expect(tripKmToMiles(240.5)).toBe(149.439772);
     expect(formatTripDistanceKm(100, "en-US")).toBe("160.9 km");
     expect(formatTripDistanceKm(null, "vi-VN")).toBe("—");
     expect(formatTripDistanceKm(undefined, "vi-VN")).toBe("—");

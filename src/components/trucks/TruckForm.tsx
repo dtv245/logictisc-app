@@ -13,7 +13,7 @@ import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
 import { NumberInput } from "@/components/forms/NumberInput";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
-import type { RelationRecord } from "@/types/crud/resourceForm.types";
+import { driverLabel } from "@/utils/forms/relationLabels";
 import { getVehicleStatusMeta, getVehicleTypeLabel } from "@/utils/vehicle";
 
 const TRUCK_STATUS_OPTIONS = ["AVAILABLE", "IN_USE", "MAINTENANCE", "OUT_OF_SERVICE"].map((value) => ({
@@ -31,11 +31,6 @@ const NO_ADR_DETAILS = {
   adrEquipmentAllowedClasses: undefined,
   adrEquipmentOrangePlateNumber: undefined,
 };
-
-const driverLabel = (driver: RelationRecord) =>
-  driver.firstName
-    ? `${driver.firstName} ${driver.lastName ?? ""} (${driver.email ?? driver.id})`
-    : String(driver.email ?? driver.id);
 
 /**
  * TruckForm — Form xe tải dùng chung cho popup tạo mới, trang tạo và trang sửa.

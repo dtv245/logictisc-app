@@ -1,100 +1,71 @@
-import { Col, DatePicker, Form, Row, Select } from "antd";
-import dayjs from "dayjs";
+import { Col, DatePicker, Form, Row } from "antd";
+import dayjs, { type Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 
-import type { DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
+import type { DriverPayPolicyFormValues } from "@/types/drivers/driverPayPolicy.dto";
+import { DATE_DISPLAY_FORMAT, localDateFieldProps } from "@/utils/forms/dateField";
 
 interface PayPolicyPeriodFieldsProps {
-  isNewVersionMode: boolean;
-  previousPolicy: DriverPayPolicyView | null | undefined;
+  /** Ngày bắt đầu của phiên bản trước; phiên bản mới phải bắt đầu sau ngày này. */
+  previousFrom?: string;
 }
 
-/** Tiền tệ và thời gian hiệu lực. */
-export const PayPolicyPeriodFields = ({
-  isNewVersionMode,
-  previousPolicy,
-}: PayPolicyPeriodFieldsProps) => {
+const isUpTo = (current: Dayjs, day: string) => !current.isAfter(dayjs(day), "day");
+const isBefore = (current: Dayjs, day: string) => current.isBefore(dayjs(day), "day");
+
+/** Thời gian hiệu lực. Form giữ ngày dạng `YYYY-MM-DD` nên so sánh được bằng chuỗi. */
+export const PayPolicyPeriodFields = ({ previousFrom }: PayPolicyPeriodFieldsProps) => {
   const { t } = useTranslation();
+  const form = Form.useFormInstance<DriverPayPolicyFormValues>();
+  const effectiveFrom = Form.useWatch("effectiveFrom", form);
 
   return (
-    <Row gutter={16}>
-      <Col xs={24} md={8}>
+    <Row gutter={[24, 0]}>
+      <Col xs={24} sm={12}>
         <Form.Item
-          name="currency"
-          label={t("settlements.currency", "Currency")}
+          {...localDateFieldProps}
+          name="effectiveFrom"
+          label={t("settlements.effectiveFrom")}
           rules={[
-            { required: true, message: t("settlements.currencyRequired", "Currency is required") },
-            { pattern: /^[A-Z]{3}$/, message: t("settlements.currencyPattern", "3 uppercase letters (e.g. VND, USD)") },
+            { required: true, message: t("settlements.effectiveFromRequired") },
+            {
+              validator: async (_, value?: string) => {
+                if (value && previousFrom && value <= previousFrom) {
+                  throw new Error(t("settlements.effectiveFromAfterPrevious"));
+                }
+              },
+            },
           ]}
         >
-          <Select
-            options={[
-              { value: "VND", label: "VND (Vietnamese Dong)" },
-              { value: "USD", label: "USD (US Dollar)" },
-            ]}
+          <DatePicker
+            disabledDate={(current) => previousFrom !== undefined && isUpTo(current, previousFrom)}
+            format={DATE_DISPLAY_FORMAT}
+            style={{ width: "100%" }}
           />
         </Form.Item>
       </Col>
-      <Col xs={24} md={8}>
+      <Col xs={24} sm={12}>
         <Form.Item
-          name="effectiveFrom"
-          label={t("settlements.effectiveFrom", "Effective From")}
+          {...localDateFieldProps}
+          dependencies={["effectiveFrom"]}
+          name="effectiveTo"
+          label={t("settlements.effectiveTo")}
           rules={[
-            { required: true, message: t("settlements.effectiveFromRequired", "Effective from date is required") },
-            () => ({
-              validator(_, value) {
-                if (isNewVersionMode && previousPolicy && value) {
-                  const prevDate = dayjs(previousPolicy.effectiveFrom);
-                  const selectedDate = dayjs(value);
-                  if (!selectedDate.isAfter(prevDate, "day")) {
-                    return Promise.reject(
-                      new Error(
-                        t(
-                          "settlements.effectiveFromAfterPrevious",
-                          `Effective from must be strictly after previous version effective date (${previousPolicy.effectiveFrom})`
-                        )
-                      )
-                    );
-                  }
+            ({ getFieldValue }) => ({
+              validator: async (_, value?: string) => {
+                const from = getFieldValue("effectiveFrom") as string | undefined;
+                if (value && from && value < from) {
+                  throw new Error(t("settlements.effectiveToAfterFrom"));
                 }
-                return Promise.resolve();
               },
             }),
           ]}
         >
           <DatePicker
-            format="YYYY-MM-DD"
+            disabledDate={(current) => effectiveFrom !== undefined && isBefore(current, effectiveFrom)}
+            format={DATE_DISPLAY_FORMAT}
             style={{ width: "100%" }}
-            disabledDate={(current) => {
-              if (isNewVersionMode && previousPolicy) {
-                return current && current.isBefore(dayjs(previousPolicy.effectiveFrom).add(1, "day"), "day");
-              }
-              return false;
-            }}
           />
-        </Form.Item>
-      </Col>
-      <Col xs={24} md={8}>
-        <Form.Item
-          name="effectiveTo"
-          label={t("settlements.effectiveTo", "Effective To (Optional)")}
-          dependencies={["effectiveFrom"]}
-          rules={[
-            ({ getFieldValue }) => ({
-              validator(_, value) {
-                if (!value) return Promise.resolve();
-                const fromDate = getFieldValue("effectiveFrom");
-                if (fromDate && dayjs(value).isBefore(dayjs(fromDate), "day")) {
-                  return Promise.reject(
-                    new Error(t("settlements.effectiveToAfterFrom", "Effective to must not precede effective from"))
-                  );
-                }
-                return Promise.resolve();
-              },
-            }),
-          ]}
-        >
-          <DatePicker format="YYYY-MM-DD" style={{ width: "100%" }} />
         </Form.Item>
       </Col>
     </Row>

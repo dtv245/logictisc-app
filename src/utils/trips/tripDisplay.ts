@@ -279,10 +279,13 @@ export const isClosedTripStatus = (status?: string | null): boolean => {
   return key === "COMPLETED" || key === "DELIVERED" || key === "CANCELLED" || key === "CANCELED";
 };
 
-/** Đổi km nhập trên form sang dặm để gửi backend (giữ 3 số lẻ tránh trôi khi đổi ngược). */
+/**
+ * Đổi km nhập trên form sang dặm để gửi backend. Giữ 6 số lẻ như backend lưu: tiền lương nhân
+ * trên số dặm này, 3 số lẻ làm 100 km với 3.000 đ/km chỉ ra 299.999 đ.
+ */
 export const tripKmToMiles = (km: number): number => {
   const miles = convertDistance(km, "km", "mi");
-  return Math.round(miles * 1000) / 1000;
+  return Math.round(miles * 1e6) / 1e6;
 };
 
 /** Định dạng khoảng cách backend (dặm) sang km đồng bộ với màn Load và Tài xế. */

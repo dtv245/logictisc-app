@@ -9,6 +9,7 @@ import { MoneyInput } from "@/components/forms/MoneyInput";
 import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from "@/constants/currency";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
 import { DATE_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
+import { numberedLabel } from "@/utils/forms/relationLabels";
 import { toInvoiceApi } from "@/utils/invoices/invoicePayload";
 
 const INVOICE_TYPE_OPTIONS = [
@@ -118,9 +119,7 @@ export const InvoiceForm = ({
               <Form.Item label="Đơn hàng liên kết" name="loadId">
                 <EntityPicker
                   infiniteScroll
-                  labelFormat={(load) =>
-                    load.name ? `Đơn #${load.number ?? ""} ${load.name}` : String(load.id ?? "")
-                  }
+                  labelFormat={numberedLabel}
                   placeholder="Tìm và chọn đơn hàng (tùy chọn)"
                   resource="loads"
                 />

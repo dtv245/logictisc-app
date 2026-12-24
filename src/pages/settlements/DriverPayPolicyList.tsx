@@ -12,7 +12,7 @@ import {
   useDriverPayPolicies,
   useDriverPayPolicyMutations,
 } from "@/hooks/settlements/driverPayPolicy.query";
-import { DriverPayPolicyForm } from "@/components/settlements/DriverPayPolicyForm";
+import { DriverPayPolicyModal } from "@/components/settlements/DriverPayPolicyModal";
 import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
 import { type DriverPayPolicyRequest, type DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
 import { PAY_METHODS } from "@/constants/driverPayPolicy";
@@ -51,12 +51,17 @@ export const DriverPayPolicyList: React.FC = () => {
     }, { replace: true });
   }, [setSearchParams]);
 
-  // Modals state
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [versionTargetPolicy, setVersionTargetPolicy] =
-    useState<DriverPayPolicyView | null>(null);
+  // Đóng popup thì giữ nguyên `previousPolicy`, nếu không tiêu đề đổi ngay lúc popup đang mờ dần.
+  const [policyForm, setPolicyForm] = useState<{
+    open: boolean;
+    previousPolicy?: DriverPayPolicyView;
+  }>({ open: false });
   const [historyTargetCode, setHistoryTargetCode] = useState<string | null>(
     null
+  );
+  const openVersionForm = useCallback(
+    (previousPolicy: DriverPayPolicyView) => setPolicyForm({ open: true, previousPolicy }),
+    [],
   );
 
   // Group policies by policyCode to identify the latest version for each code
@@ -101,27 +106,23 @@ export const DriverPayPolicyList: React.FC = () => {
     });
   }, [latestPolicies, debouncedSearchTerm, methodFilter, scopeFilter]);
 
-  const handleCreateSubmit = async (request: DriverPayPolicyRequest) => {
-    const created = await createPolicy(request);
-    if (created) {
-      setIsCreateModalOpen(false);
-      refetch();
-    }
-  };
+  const closePolicyForm = () => setPolicyForm((current) => ({ ...current, open: false }));
 
-  const handleNewVersionSubmit = async (request: DriverPayPolicyRequest) => {
-    if (!versionTargetPolicy) return;
-    const created = await createNewVersion(versionTargetPolicy.id, request);
-    if (created) {
-      setVersionTargetPolicy(null);
-      refetch();
-    }
+  const handleSubmit = async (request: DriverPayPolicyRequest) => {
+    const { previousPolicy } = policyForm;
+    const saved = previousPolicy
+      ? await createNewVersion(previousPolicy.id, request)
+      : await createPolicy(request);
+    if (!saved) return false;
+    closePolicyForm();
+    refetch();
+    return true;
   };
 
   const columns = usePayPolicyColumns({
     groupedPolicies,
-    setHistoryTargetCode,
-    setVersionTargetPolicy,
+    onCreateVersion: openVersionForm,
+    onOpenHistory: setHistoryTargetCode,
   });
 
   return (
@@ -144,7 +145,7 @@ export const DriverPayPolicyList: React.FC = () => {
             <Button
               type="primary"
               icon={<PlusOutlined />}
-              onClick={() => setIsCreateModalOpen(true)}
+              onClick={() => setPolicyForm({ open: true })}
               className="policy-list__create-btn"
             >
               {t("settlements.createPolicyBtn", "Create Pay Policy")}
@@ -172,7 +173,7 @@ export const DriverPayPolicyList: React.FC = () => {
             onChange={(value) => updateUrl({ policyMethod: value, policyPage: "1" })}
             options={[
               { value: "ALL", label: t("settlements.allMethods", "All Pay Methods") },
-              ...PAY_METHODS.map((m) => ({ value: m, label: m })),
+              ...PAY_METHODS.map((value) => ({ value, label: t(`settlements.payMethods.${value}`) })),
             ]}
             style={{ width: "100%" }}
             value={methodFilter}
@@ -226,44 +227,13 @@ export const DriverPayPolicyList: React.FC = () => {
         </div>
       </Card>
 
-      {/* Modal: Create Policy */}
-      <Modal
-        title={t("settlements.createPolicyTitle", "Create Driver Pay Policy")}
-        open={isCreateModalOpen}
-        onCancel={() => setIsCreateModalOpen(false)}
-        footer={null}
-        width="min(800px, 95vw)"
-        style={{ maxWidth: "calc(100vw - 32px)", top: 20 }}
-        destroyOnClose
-      >
-        <DriverPayPolicyForm
-          mode="create"
-          onSubmit={handleCreateSubmit}
-          onCancel={() => setIsCreateModalOpen(false)}
-          isLoading={isSubmitting}
-        />
-      </Modal>
-
-      {/* Modal: Create New Version */}
-      <Modal
-        title={t("settlements.newVersionTitle", "Create New Policy Version")}
-        open={Boolean(versionTargetPolicy)}
-        onCancel={() => setVersionTargetPolicy(null)}
-        footer={null}
-        width="min(800px, 95vw)"
-        style={{ maxWidth: "calc(100vw - 32px)", top: 20 }}
-        destroyOnClose
-      >
-        {versionTargetPolicy && (
-          <DriverPayPolicyForm
-            mode="new-version"
-            previousPolicy={versionTargetPolicy}
-            onSubmit={handleNewVersionSubmit}
-            onCancel={() => setVersionTargetPolicy(null)}
-            isLoading={isSubmitting}
-          />
-        )}
-      </Modal>
+      <DriverPayPolicyModal
+        isSubmitting={isSubmitting}
+        onClose={closePolicyForm}
+        onSubmit={handleSubmit}
+        open={policyForm.open}
+        previousPolicy={policyForm.previousPolicy}
+      />
 
       {/* Modal: Version History */}
       <Modal
@@ -290,7 +260,7 @@ export const DriverPayPolicyList: React.FC = () => {
             versions={groupedPolicies.get(historyTargetCode) || []}
             onCreateNewVersion={(latest) => {
               setHistoryTargetCode(null);
-              setVersionTargetPolicy(latest);
+              openVersionForm(latest);
             }}
             onSelectVersion={(version) => {
               setHistoryTargetCode(null);

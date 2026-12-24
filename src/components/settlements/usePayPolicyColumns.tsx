@@ -1,4 +1,4 @@
-import { useCallback, useMemo, type Dispatch, type SetStateAction } from "react";
+import { useMemo } from "react";
 import { CanAccess } from "@refinedev/core";
 import { Button, Space, Tag, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -6,43 +6,28 @@ import { HistoryOutlined, PlusOutlined, EyeOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
-import type { DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
-import { formatPercentDisplay } from "@/utils/drivers/driverPayPolicy";
+import type { DriverPayPolicyView, PayMethod } from "@/types/drivers/driverPayPolicy.dto";
+import { formatPayRate } from "@/utils/drivers/driverPayPolicy";
+import { formatDateOnly } from "@/utils/formatters/dateTime";
+import { toIntlLocale } from "@/utils/formatters/intlLocale";
 
 const { Text } = Typography;
 
 interface UsePayPolicyColumnsOptions {
   groupedPolicies: Map<string, DriverPayPolicyView[]>;
-  setHistoryTargetCode: Dispatch<SetStateAction<string | null>>;
-  setVersionTargetPolicy: Dispatch<SetStateAction<DriverPayPolicyView | null>>;
+  onCreateVersion: (policy: DriverPayPolicyView) => void;
+  onOpenHistory: (policyCode: string) => void;
 }
 
 /** Cột của bảng chính sách lương. */
 export const usePayPolicyColumns = ({
   groupedPolicies,
-  setHistoryTargetCode,
-  setVersionTargetPolicy,
+  onCreateVersion,
+  onOpenHistory,
 }: UsePayPolicyColumnsOptions) => {
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
   const navigate = useNavigate();
-  const renderRateSummary = useCallback((record: DriverPayPolicyView) => {
-    switch (record.payMethod) {
-      case "PER_MILE":
-        return `${record.perMileRate ?? 0} ${record.currency}/mi`;
-      case "PER_LOAD":
-        return `${record.perLoadRate ?? 0} ${record.currency}/load`;
-      case "PERCENT_REVENUE":
-        return `${formatPercentDisplay(record.revenuePercentage)} of ${record.revenueBasis || "INVOICE"}`;
-      case "HOURLY":
-        return `${record.hourlyRate ?? 0} ${record.currency}/hr`;
-      case "DAILY":
-        return `${record.dailyRate ?? 0} ${record.currency}/day`;
-      case "FLAT_RATE":
-        return `${record.flatRate ?? 0} ${record.currency} flat`;
-      default:
-        return "-";
-    }
-  }, []);
+  const locale = toIntlLocale(i18n.language);
 
   return useMemo<ColumnsType<DriverPayPolicyView>>(() => [
     {
@@ -79,14 +64,14 @@ export const usePayPolicyColumns = ({
       key: "payMethod",
       width: 130,
       minWidth: 110,
-      render: (method: string) => <Tag color="blue">{method}</Tag>,
+      render: (method: PayMethod) => <Tag color="blue">{t(`settlements.payMethods.${method}`)}</Tag>,
     },
     {
       title: t("settlements.rate", "Current Rate"),
       key: "rate",
       width: 180,
       minWidth: 150,
-      render: (_, record) => <Text className="break-word">{renderRateSummary(record)}</Text>,
+      render: (_, record) => <Text className="break-word">{formatPayRate(record, t, locale)}</Text>,
     },
     {
       title: t("settlements.latestVersion", "Latest Version"),
@@ -114,6 +99,7 @@ export const usePayPolicyColumns = ({
       key: "effectiveFrom",
       width: 140,
       minWidth: 120,
+      render: (day: string) => formatDateOnly(day, { locale }),
     },
     {
       title: t("settlements.actions", "Actions"),
@@ -133,7 +119,7 @@ export const usePayPolicyColumns = ({
           <Button
             size="small"
             icon={<HistoryOutlined />}
-            onClick={() => setHistoryTargetCode(record.policyCode)}
+            onClick={() => onOpenHistory(record.policyCode)}
           >
             {t("settlements.historyAction", "History")}
           </Button>
@@ -143,7 +129,7 @@ export const usePayPolicyColumns = ({
             type="primary"
             ghost
             icon={<PlusOutlined />}
-            onClick={() => setVersionTargetPolicy(record)}
+            onClick={() => onCreateVersion(record)}
           >
             {t("settlements.newVersionAction", "New Version")}
           </Button>
@@ -151,5 +137,5 @@ export const usePayPolicyColumns = ({
         </Space>
       ),
     },
-  ], [groupedPolicies, navigate, renderRateSummary, setHistoryTargetCode, setVersionTargetPolicy, t]);
+  ], [groupedPolicies, locale, navigate, onCreateVersion, onOpenHistory, t]);
 };
