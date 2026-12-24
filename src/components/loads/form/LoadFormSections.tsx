@@ -100,24 +100,18 @@ export function LoadStopSection({ form, kind, standalone }: StopSectionProps) {
           : "Ngày giao không được trước ngày lấy hàng"
       }
     >
-      {standalone && (
-        <Form.Item
-          label={isPickup ? "Kho/bến lấy hàng có sẵn (tùy chọn)" : "Kho/bến giao hàng có sẵn (tùy chọn)"}
-          name={terminal}
-          extra="Chọn để tự điền địa chỉ và tọa độ. Vẫn sửa được sau khi điền."
-        >
-          <TerminalSelect allowCreate placeholder="Tìm theo tên hoặc mã kho/bến" />
-        </Form.Item>
-      )}
+      <Form.Item
+        label={isPickup ? "Kho/bến lấy hàng có sẵn (tùy chọn)" : "Kho/bến giao hàng có sẵn (tùy chọn)"}
+        name={terminal}
+        extra="Chọn để tự điền địa chỉ và tọa độ. Vẫn sửa được sau khi điền."
+      >
+        <TerminalSelect allowCreate placeholder="Tìm theo tên hoặc mã kho/bến" />
+      </Form.Item>
       <AddressFields
         prefix={address}
         coordinatePrefix={location}
         includeCoordinates
         coordinatesRequired={standalone}
-        includeTerminal={!standalone}
-        terminalName={terminal}
-        terminalLabel={isPickup ? "Trạm xuất phát" : "Trạm đích"}
-        terminalAllowCreate
         dateFieldName={isPickup ? "requestedPickupDate" : "requestedDeliveryDate"}
         dateLabel={isPickup ? "Thời gian lấy hàng" : "Thời gian giao hàng"}
         dateRequired={isPickup}

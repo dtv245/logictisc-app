@@ -82,10 +82,10 @@ describe("LoadForm — Tuân thủ bộ quy tắc giao diện", () => {
   it("tái sử dụng AddressFields cho cả điểm lấy hàng và điểm giao hàng", () => {
     renderWithQuery(<Harness />);
 
-    const addressInputs = screen.getAllByPlaceholderText("Ví dụ: 123 Main Street");
+    const addressInputs = screen.getAllByPlaceholderText("Ví dụ: 12 Nguyễn Huệ");
     expect(addressInputs).toHaveLength(2); // 1 cho origin, 1 cho destination
 
-    const cityInputs = screen.getAllByPlaceholderText("Ví dụ: Dallas");
+    const cityInputs = screen.getAllByPlaceholderText("Ví dụ: Quận 1");
     expect(cityInputs).toHaveLength(2);
   });
 

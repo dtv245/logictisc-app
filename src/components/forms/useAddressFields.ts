@@ -2,6 +2,7 @@ import { Form } from "antd";
 import { useEffect, useMemo, useState } from "react";
 
 import { loadAddressCatalog, normalizeLocationText } from "@/utils/addressCatalog";
+import { coordinateFieldNames, fillCoordinates } from "@/utils/forms/coordinateFields";
 import type { AddressCatalog } from "@/types/address/addressCatalog.types";
 import { isUsableCoordinate } from "@/utils/routeEstimate";
 
@@ -34,8 +35,8 @@ export const useAddressFields = ({
   const zipCodeName = `${prefix}ZipCode`;
   const countryName = `${prefix}Country`;
 
-  const latName = coordinatePrefix ? `${coordinatePrefix}Latitude` : undefined;
-  const lngName = coordinatePrefix ? `${coordinatePrefix}Longitude` : undefined;
+  const [latName, lngName] =
+    coordinatePrefix === undefined ? [] : coordinateFieldNames(coordinatePrefix);
 
   const countryValue = Form.useWatch(countryName, form) as string | undefined;
   const stateValue = Form.useWatch(stateName, form) as string | undefined;
@@ -112,10 +113,7 @@ export const useAddressFields = ({
     if (!isUsableCoordinate({ latitude, longitude })) return;
     if (form.isFieldTouched(latName) || form.isFieldTouched(lngName)) return;
 
-    form.setFieldsValue({
-      [latName]: latitude,
-      [lngName]: longitude,
-    });
+    fillCoordinates(form, [latName, lngName], { latitude, longitude });
   };
 
   const handleCountrySelect = (selectedCountry: string) => {

@@ -4,16 +4,17 @@ import {
   Collapse,
   DatePicker,
   Form,
+  type FormInstance,
   type FormItemProps,
   Input,
   InputNumber,
   Row,
 } from "antd";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
-import { TerminalSelect } from "@/components/terminals/TerminalSelect";
-import { normalizeLocationText } from "@/utils/addressCatalog";
 import { useAddressFields, type SelectOption } from "@/components/forms/useAddressFields";
+import { normalizeLocationText } from "@/utils/addressCatalog";
+import { DATE_TIME_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
 
 export interface AddressFieldsProps {
   /**
@@ -22,15 +23,11 @@ export interface AddressFieldsProps {
    */
   prefix: string;
   required?: boolean;
-  /** Tiền tố cho tọa độ GPS, ví dụ "originLocation" hoặc "destinationLocation" */
+  /** Tiền tố cho tọa độ GPS, ví dụ "originLocation"; để rỗng thì dùng "latitude" và "longitude". */
   coordinatePrefix?: string;
   includeCoordinates?: boolean;
   /** Bắt buộc nhập tọa độ GPS thủ công. Mặc định `false` (tự động geocode từ địa chỉ hoặc tùy chọn). */
   coordinatesRequired?: boolean;
-  /** Cho phép chọn Terminal trung chuyển gắn kèm */
-  includeTerminal?: boolean;
-  terminalName?: string;
-  terminalLabel?: ReactNode;
   /** Cho phép chọn ngày đón/giao hàng cùng khối địa chỉ */
   dateFieldName?: string;
   dateLabel?: ReactNode;
@@ -39,8 +36,6 @@ export interface AddressFieldsProps {
   dateRules?: FormItemProps["rules"];
   /** Field khác cần theo dõi để validate lại ô ngày. */
   dateDependencies?: FormItemProps["dependencies"];
-  /** Hiện lối tắt tạo bến bãi mới dưới ô chọn Terminal. */
-  terminalAllowCreate?: boolean;
 }
 
 const filterLocationOption = (inputValue: string, option?: SelectOption): boolean => {
@@ -63,15 +58,11 @@ export const AddressFields = ({
   coordinatePrefix,
   includeCoordinates = true,
   coordinatesRequired = false,
-  includeTerminal = false,
-  terminalName,
-  terminalLabel = "Trạm trung chuyển (Terminal)",
   dateFieldName,
   dateLabel = "Ngày thực hiện",
   dateRequired = false,
   dateRules,
   dateDependencies,
-  terminalAllowCreate = false,
 }: AddressFieldsProps) => {
   const {
     cityName,
@@ -93,6 +84,20 @@ export const AddressFields = ({
     zipCodeName,
     zipOptions,
   } = useAddressFields({ coordinatePrefix, includeCoordinates, prefix });
+  const [coordinatesOpen, setCoordinatesOpen] = useState(false);
+
+  // Đọc cả hai ô từ form chứ không dùng `value` của rule: tọa độ có thể vừa được tự điền
+  // lúc đang bấm Lưu, khi đó `value` còn trống và lần gửi bị bỏ mà không thấy lỗi.
+  const checkCoordinate = (label: string, field: string, otherField: string) =>
+    ({ getFieldValue }: Pick<FormInstance, "getFieldValue">) => ({
+      validator: async () => {
+        const hasValue = (name: string) => typeof getFieldValue(name) === "number";
+        if (hasValue(field) || !(coordinatesRequired || hasValue(otherField))) return;
+        // Ô này nằm trong khối thu gọn: mở ra để người dùng thấy lỗi.
+        setCoordinatesOpen(true);
+        throw new Error(`Vui lòng nhập ${label}`);
+      },
+    });
 
   return (
     <Row gutter={[24, 0]}>
@@ -104,18 +109,18 @@ export const AddressFields = ({
           rules={required ? [{ required: true, whitespace: true, message: "Vui lòng nhập địa chỉ" }] : undefined}
           extra="Số nhà, tên đường"
         >
-          <Input placeholder="Ví dụ: 123 Main Street" />
+          <Input placeholder="Ví dụ: 12 Nguyễn Huệ" />
         </Form.Item>
       </Col>
 
       {/* Hàng 2: Địa chỉ dòng 2 (tùy chọn) */}
       <Col span={24}>
         <Form.Item label="Địa chỉ dòng 2" name={line2Name} extra="Tòa nhà, tầng, căn hộ (nếu có)">
-          <Input placeholder="Ví dụ: Suite 400 / Building B" />
+          <Input placeholder="Ví dụ: Tòa nhà A, tầng 4" />
         </Form.Item>
       </Col>
 
-      {/* Hàng 3: Quốc gia ↔ Bang/Tỉnh ↔ Thành phố ↔ Mã bưu chính (lọc chéo nhau) */}
+      {/* Hàng 3: Quốc gia ↔ Tỉnh ↔ Thành phố ↔ Mã bưu chính (lọc chéo nhau) */}
       <Col xs={24} sm={12} md={8}>
         <Form.Item
           label="Quốc gia"
@@ -136,16 +141,16 @@ export const AddressFields = ({
             }}
             options={countryOptions}
           >
-            <Input placeholder="Ví dụ: USA" />
+            <Input placeholder="Ví dụ: Việt Nam" />
           </AutoComplete>
         </Form.Item>
       </Col>
 
       <Col xs={24} sm={12} md={8}>
         <Form.Item
-          label="Bang / Tỉnh"
+          label="Tỉnh / Bang"
           name={stateName}
-          rules={required ? [{ required: true, whitespace: true, message: "Vui lòng nhập bang/tỉnh" }] : undefined}
+          rules={required ? [{ required: true, whitespace: true, message: "Vui lòng nhập tỉnh / bang" }] : undefined}
         >
           <AutoComplete
             allowClear
@@ -161,16 +166,16 @@ export const AddressFields = ({
             }}
             options={stateOptions}
           >
-            <Input placeholder="Ví dụ: TX" />
+            <Input placeholder="Ví dụ: Hồ Chí Minh" />
           </AutoComplete>
         </Form.Item>
       </Col>
 
       <Col xs={24} sm={12} md={8}>
         <Form.Item
-          label="Thành phố"
+          label="Thành phố / Quận huyện"
           name={cityName}
-          rules={required ? [{ required: true, whitespace: true, message: "Vui lòng nhập thành phố" }] : undefined}
+          rules={required ? [{ required: true, whitespace: true, message: "Vui lòng nhập thành phố / quận huyện" }] : undefined}
         >
           <AutoComplete
             allowClear
@@ -186,14 +191,14 @@ export const AddressFields = ({
             }}
             options={cityOptions}
           >
-            <Input placeholder="Ví dụ: Dallas" />
+            <Input placeholder="Ví dụ: Quận 1" />
           </AutoComplete>
         </Form.Item>
       </Col>
 
       <Col xs={24} sm={12} md={8}>
         <Form.Item
-          label="Mã bưu chính (ZIP)"
+          label="Mã bưu chính"
           name={zipCodeName}
           rules={required ? [{ required: true, whitespace: true, message: "Vui lòng nhập mã bưu chính" }] : undefined}
         >
@@ -211,7 +216,7 @@ export const AddressFields = ({
             }}
             options={zipOptions}
           >
-            <Input placeholder="Ví dụ: 75001" />
+            <Input placeholder="Ví dụ: 700000" />
           </AutoComplete>
         </Form.Item>
       </Col>
@@ -223,80 +228,66 @@ export const AddressFields = ({
             label={dateLabel}
             name={dateFieldName}
             dependencies={dateDependencies}
+            {...isoDateFieldProps}
             rules={[
               ...(dateRequired ? [{ required: true, message: `Vui lòng chọn ${String(dateLabel)}` }] : []),
               ...(dateRules ?? []),
             ]}
           >
-            <DatePicker showTime style={{ width: "100%" }} placeholder="Chọn ngày & giờ" />
-          </Form.Item>
-        </Col>
-      )}
-
-      {/* Terminal gắn kèm */}
-      {includeTerminal && terminalName && (
-        <Col xs={24} sm={12} md={8}>
-          <Form.Item label={terminalLabel} name={terminalName}>
-            <TerminalSelect
-              allowCreate={terminalAllowCreate}
-              placeholder="Chọn trạm trung chuyển (nếu có)"
+            <DatePicker
+              format={DATE_TIME_DISPLAY_FORMAT}
+              placeholder="Chọn ngày & giờ"
+              showTime={{ format: "HH:mm" }}
+              style={{ width: "100%" }}
             />
           </Form.Item>
         </Col>
       )}
 
-      {/* Tọa độ GPS thu gọn (Kỹ thuật/Hệ thống) */}
+      {/* Tọa độ GPS tự điền theo địa chỉ, chỉ mở ra khi cần sửa */}
       {includeCoordinates && latName && lngName && (
         <Col span={24} style={{ marginTop: 8, marginBottom: 16 }}>
           <Collapse
+            activeKey={coordinatesOpen ? ["coordinates"] : []}
             ghost
-            size="small"
             items={[
               {
                 key: "coordinates",
                 forceRender: true,
-                label: (
-                  <span style={{ color: "#666", fontSize: 13 }}>
-                    ▸ Tọa độ GPS (Vĩ độ / Kinh độ - tùy chọn, tự điền theo địa chỉ)
-                  </span>
-                ),
+                label: "Tọa độ GPS (tự điền theo địa chỉ, có thể sửa)",
                 children: (
-                  <Row gutter={[16, 0]}>
+                  <Row gutter={[24, 0]}>
                     <Col xs={24} sm={12}>
                       <Form.Item
-                        label="Vĩ độ (Latitude)"
+                        dependencies={[lngName]}
+                        label="Vĩ độ"
                         name={latName}
-                        rules={
-                          coordinatesRequired
-                            ? [{ required: true, message: "Vui lòng nhập vĩ độ" }]
-                            : undefined
-                        }
+                        required={coordinatesRequired}
+                        rules={[checkCoordinate("vĩ độ", latName, lngName)]}
                       >
                         <InputNumber
-                          style={{ width: "100%" }}
-                          min={-90}
                           max={90}
+                          min={-90}
+                          placeholder="Ví dụ: 10.776889"
                           precision={6}
-                          placeholder="0.000000"
+                          style={{ width: "100%" }}
                         />
                       </Form.Item>
                     </Col>
                     <Col xs={24} sm={12}>
                       <Form.Item
-                        label="Kinh độ (Longitude)"
+                        dependencies={[latName]}
+                        label="Kinh độ"
                         name={lngName}
-                        rules={
-                          coordinatesRequired
-                            ? [{ required: true, message: "Vui lòng nhập kinh độ" }]
-                            : undefined
-                        }
+                        required={coordinatesRequired}
+                        rules={[checkCoordinate("kinh độ", lngName, latName)]}
                       >
                         <InputNumber
-                          style={{ width: "100%" }}
-                          min={-180}
                           max={180}
+                          min={-180}
+                          placeholder="Ví dụ: 106.700806"
                           precision={6}
-                          placeholder="0.000000"
+                          style={{ width: "100%" }}
                         />
                       </Form.Item>
                     </Col>
@@ -304,6 +295,8 @@ export const AddressFields = ({
                 ),
               },
             ]}
+            onChange={(keys) => setCoordinatesOpen(keys.length > 0)}
+            size="small"
           />
         </Col>
       )}
