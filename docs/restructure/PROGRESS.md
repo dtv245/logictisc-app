@@ -63,11 +63,17 @@ Agent cập nhật cuối mỗi phiên. Mục [DUYỆT] do người dùng đánh
 - 2026-12-22 · Gỡ luồng duyệt yêu cầu chỉnh sửa công (backend CLEAN_PLAN_API mục 1.1): `AttendanceAdjustmentModal`, tab và cột chờ duyệt ở `DriverAttendancePage`, nhãn chờ duyệt ở tab chấm công, 3 hàm gọi `/api/drivers/attendance/adjustments`. Giữ danh sách lịch sử sửa ca trên timeline. Phải lên trước khi backend gỡ route. `handoff.generated.ts` và `openapi.json` sinh lại sau khi backend đã triển khai.
 - 2026-12-23 · CLEAN_PLAN giai đoạn 6: tách `AppSider`, `DispatchMapLayers`, `ResourceDetailView`, `NotificationHeaderIcon` thành file nhỏ cạnh component, không đổi giao diện. Phần đặt focus của khung thông báo ở lại component cha: Popover giữ nguyên nội dung khi đóng nên effect bên trong không chạy lại ở lần mở sau (có test).
 - 2026-12-23 · CLEAN_PLAN giai đoạn 6: tách tiếp 25 file trên 400 dòng, không đổi giao diện và hành vi. Hằng, type và hàm thuần sang file cạnh đó hoặc `types/`, `utils/`, `constants/`; khối JSX lớn thành component con; effect dài thành hook cạnh component. Kho dùng chung một bản đồ Mapbox nằm trong `components/map/useSharedMapInstance.ts`. Còn 2 file của màn chuyến xe, xem CLEAN_PLAN mục giai đoạn 6.
-- Số test hiện tại: 1783 (322 file).
+- 2026-12-24 · CLEAN_PLAN giai đoạn 6 xong: tách `TripOverviewPanel` (477 → 206 dòng) và `TripStopsTimeline` (606 → 334), HTML trước và sau giống nhau. Không còn file production nào trên 400 dòng (không tính locales và file sinh tự động).
+- 2026-12-24 · Chuẩn hóa form (3 đợt): mỗi form một `*Form.tsx` dùng cho popup, trang tạo và trang sửa. Đơn vị km, kg, m³; tiền mặc định VND; ngày DD/MM/YYYY. `trucks.vehicleCapacity` lưu kg nên không quy đổi; đơn giá tài xế nhập theo km, gửi lên theo dặm (`utils/payRateUnits`).
+- 2026-12-24 · Đơn hàng không còn ô chọn xe. Chuyến quyết định xe và trạng thái `ASSIGNED`/`DRAFT` của đơn (BR-LOAD-02). Cần backend nhánh `feat/load-trip-truck-rules` (V70, V71), backend lên trước.
+- 2026-12-24 · Mở `CORE_VERSIONED_WRITES_RUNTIME_VERIFIED` sau khi thử PUT thật cho xe, đơn, chuyến. Nút Sửa ở danh sách đơn và chuyến mở trang sửa.
+- 2026-12-24 · Thanh nút dính đáy (`FormFooterBar`) từng gửi mỗi lần lưu hai lần, ví dụ tạo trùng khách hàng. Đã sửa ở component chung, có test.
+- 2026-12-24 · PUT ghi đè cả bản ghi. `LoadView` của backend trả thêm nguồn đơn bên ngoài để sửa đơn không làm mất dữ liệu; `src/pages/loads/edit.save.test.tsx` kiểm mọi trường đã lưu.
+- Số test hiện tại: 1892 (339 file).
 
 ## Vấn đề mở
 - Khối Hiệu quả kinh tế (EconomicPerformanceSection): chủ dự án chốt 2026-12-18 dùng API thật. Đã nối `/reports/financials/monthly` (6 tháng, VND), `/reports/operations/on-time-delivery` theo tháng, `/reports/profitability/by-lane`, `/reports/drivers/ranking`; tách component (856 → 112 dòng). DISPATCHER không có quyền báo cáo tài chính nên thấy thông báo "không có quyền". Bỏ luôn dữ liệu mẫu của bản tin AI và lịch tài xế trên dashboard (chưa có API, hiện trạng thái trống).
 - Chưa làm, cần backend: BIZ-02 (backend tính tổng hóa đơn), BIZ-05/SPLIT-04 (backend gửi `severity`/`eventType`), BIZ-04 bản cuối (`allowedActions`).
-- Chưa làm, khối lượng lớn: SPLIT-09 cho 34 file production còn trên 400 dòng (không tính locales). `notificationTriage` (785) chờ BIZ-05. CC-01 (1007 style inline), CC-02 (i18n 261 file), CC-06 (prettier, cần sửa `package.json`), CC-08 (`noUncheckedIndexedAccess`, 178 lỗi).
+- Chưa làm, khối lượng lớn: CC-01 (1007 style inline), CC-02 (i18n 261 file), CC-06 (prettier, cần sửa `package.json`), CC-08 (`noUncheckedIndexedAccess`, 178 lỗi).
 - CC-06 cần công cụ format (prettier chưa có trong package.json; thêm cần duyệt). CC-08 `noUncheckedIndexedAccess`: 178 lỗi nếu bật.
 - BIZ-05: phân loại thông báo bằng từ khóa sai rõ (snapshot `notificationTriage.test.ts`: "Bảo trì định kỳ" → fleet_tracking/high; "chưa được phân công xe" → operations). Cần backend gửi `severity`/`eventType`.
