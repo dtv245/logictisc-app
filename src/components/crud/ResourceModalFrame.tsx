@@ -75,6 +75,8 @@ export const ResourceModalFrame = ({
   useEffect(() => {
     if (open) {
       const timer = window.setTimeout(() => {
+        // Người dùng đã ở trong popup thì giữ nguyên chỗ đang nhập.
+        if (modalContainerRef.current?.contains(document.activeElement)) return;
         const firstInput = modalContainerRef.current?.querySelector<
           HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
         >(

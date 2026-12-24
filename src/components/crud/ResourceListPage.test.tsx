@@ -49,7 +49,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("@refinedev/core", () => ({
-  queryKeys: (resource: string) => ({ all: ["data", "default", resource] }),
+  queryKeys: (resource: string) => ({ resourceAll: ["default", resource] }),
   useCan: () => ({ data: { can: true } }),
   useDataProvider: () => () => ({
     getList: vi.fn(async () => ({ data: [], total: 0 })),

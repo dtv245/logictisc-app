@@ -25,7 +25,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@refinedev/core", () => ({
-  queryKeys: (resource: string) => ({ all: ["data", "default", resource] }),
+  queryKeys: (resource: string) => ({ resourceAll: ["default", resource] }),
   useDataProvider: () => () => ({ getList: mocks.getList }),
   useOne: () => ({ data: mocks.selected }),
 }));
