@@ -84,11 +84,26 @@ export const ResourceEditModal = ({ resource, id, visible, onClose }: ResourceEd
   });
 
   const record = queryResult?.data?.data as Record<string, unknown> | undefined;
-  const contract = useResourceEditContract(resource, form, record, visible);
-
   const initialValuesRef = useRef<Record<string, unknown>>({});
   const [dirtyFields, setDirtyFields] = useState<Set<string>>(new Set());
+  const contract = useResourceEditContract(resource, form, record, visible, (server) => {
+    // "Reset" must return to the values just adopted. Restoring the older read here would
+    // pair stale values with the new version and silently undo the other user's change.
+    initialValuesRef.current = Object.fromEntries(
+      (definition?.fields ?? []).map((field) => [
+        field.name,
+        server[field.name] ?? (field.control === "boolean" ? false : undefined),
+      ]),
+    );
+    setDirtyFields(new Set());
+    setWarnWhen(false);
+  });
   const isDirty = dirtyFields.size > 0;
+  const loadedIdRef = useRef<string | null>(null);
+  const isDirtyRef = useRef(false);
+  useEffect(() => {
+    isDirtyRef.current = isDirty;
+  }, [isDirty]);
 
   // Đóng thật: dọn state nội bộ Refine và báo cho component cha sau khi xác nhận bỏ thay đổi
   const closeModal = useCallback(() => {
@@ -130,6 +145,7 @@ export const ResourceEditModal = ({ resource, id, visible, onClose }: ResourceEd
       form.resetFields();
       setDirtyFields(new Set());
       initialValuesRef.current = {};
+      loadedIdRef.current = null;
       setWarnWhen(false);
     }
   }, [id, visible, form, setWarnWhen]);
@@ -137,6 +153,10 @@ export const ResourceEditModal = ({ resource, id, visible, onClose }: ResourceEd
   // Nạp initialValues khi record của ID tương ứng đã sẵn sàng
   useEffect(() => {
     if (visible && record && String(record.id) === String(id) && definition) {
+      // A failed save refetches the record. Keep what the user typed; the edit contract has
+      // already restored it and still holds the version it was based on.
+      if (loadedIdRef.current === String(id) && isDirtyRef.current) return;
+      loadedIdRef.current = String(id);
       const initVals: Record<string, unknown> = {};
       definition.fields.forEach((f) => {
         initVals[f.name] = record[f.name] ?? (f.control === "boolean" ? false : undefined);
@@ -168,6 +188,7 @@ export const ResourceEditModal = ({ resource, id, visible, onClose }: ResourceEd
 
   // Khôi phục về giá trị gốc của record
   const handleReset = () => {
+    contract.discardDraft();
     form.setFieldsValue(initialValuesRef.current as Parameters<typeof form.setFieldsValue>[0]);
     setDirtyFields(new Set());
     setWarnWhen(false);
@@ -206,10 +227,12 @@ export const ResourceEditModal = ({ resource, id, visible, onClose }: ResourceEd
               adrEquipmentOrangePlateNumber: undefined,
               adrEquipmentIsAdrCertified: false,
             });
+            contract.onValuesChange({}, form.getFieldsValue());
             recomputeDirty(form.getFieldsValue());
           },
           onCancel: () => {
             form.setFieldValue("adrEquipmentIsAdrCertified", true);
+            contract.onValuesChange({}, form.getFieldsValue());
             recomputeDirty(form.getFieldsValue());
           },
         });
