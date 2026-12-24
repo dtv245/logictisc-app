@@ -32,7 +32,7 @@ export const InvoiceCreateModal = ({ trigger, onCreated }: InvoiceCreateModalPro
         {...frameProps}
         cancelText={t("actions.cancel", "Hủy")}
         formId={formId}
-        okText={t("actions.create", "Tạo hóa đơn")}
+        okText="Tạo hóa đơn"
         subtitle={t("crud.createSubtitle", {
           resource: resourceLabel,
           defaultValue: "Tạo hóa đơn nháp cho khách hàng và đơn hàng.",

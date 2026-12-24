@@ -41,14 +41,16 @@ export const CustomerEdit = () => {
     >
       {contract.feedback}
       <CustomerForm
-        isEdit={true}
+        isEdit
         form={form}
         initialValues={customerData}
         saveButtonProps={saveButtonProps}
         onCancel={() => navigate(routes.resources.customers.list)}
-        onFinish={(values) =>
-          formProps.onFinish?.(contract.prepare(values))
-        }
+        onFinish={(values) => void formProps.onFinish?.(contract.prepare(values))}
+        onValuesChange={(changed, values) => {
+          contract.onValuesChange(changed, values);
+          formProps.onValuesChange?.(changed, values);
+        }}
       />
     </Edit>
   );

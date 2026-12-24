@@ -1,12 +1,12 @@
 import { Empty, Grid, Input, List, Pagination, Select, Skeleton, theme } from "antd";
 import {
   useEffect,
-  useMemo,
   useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
 
+import { CUSTOMER_STATUS_OPTIONS } from "@/constants/customerStatus";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import {
   CustomerItem,
@@ -81,14 +81,6 @@ export const CustomerList = ({
     onSearch(debouncedSearch.trim());
   }, [debouncedSearch, onSearch, searchValue]);
 
-  const statuses = useMemo(() => {
-    const values = new Set(["active", "inactive"]);
-    customers.forEach((customer) => {
-      if (customer.status?.trim()) values.add(customer.status.trim());
-    });
-    return [...values].sort((left, right) => left.localeCompare(right));
-  }, [customers]);
-
   const rootStyle: CSSProperties & { "--customer-divider": string; "--customer-focus": string } = {
     "--customer-divider": token.colorSplit,
     "--customer-focus": token.colorPrimary,
@@ -111,9 +103,9 @@ export const CustomerList = ({
           onChange={(value) => onStatusChange?.(value || undefined)}
           options={[
             { label: "Tất cả trạng thái", value: "" },
-            ...statuses.map((status) => ({ label: status, value: status })),
+            ...CUSTOMER_STATUS_OPTIONS,
           ]}
-          value={statusValue ?? ""}
+          value={statusValue?.toUpperCase() ?? ""}
         />
         {createButton}
       </div>

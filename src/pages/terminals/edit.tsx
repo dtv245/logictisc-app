@@ -43,23 +43,16 @@ export const TerminalEdit = () => {
       footerButtons={() => null}
       isLoading={queryResult?.isLoading}
       saveButtonProps={saveButtonProps}
-      title="Chỉnh sửa bến bãi (Terminal)"
+      title="Chỉnh sửa bến bãi"
     >
       <TerminalForm
-        isEdit={true}
+        isEdit
         form={form}
-        initialValues={terminalData}
+        initialValues={terminalData as unknown as Record<string, unknown> | undefined}
         saveButtonProps={saveButtonProps}
         onCancel={() => navigate(routes.resources.terminals.list)}
-        onFinish={(values) =>
-          formProps.onFinish?.(
-            buildResourceMutation(
-              "terminals",
-              values as unknown as Record<string, unknown>,
-              terminalData as unknown as Record<string, unknown> | undefined,
-            ),
-          )
-        }
+        onFinish={(values) => void formProps.onFinish?.(buildResourceMutation("terminals", values))}
+        onValuesChange={formProps.onValuesChange}
       />
     </Edit>
   );
