@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { EntityPicker } from "@/components/forms/EntityPicker";
 import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
+import { numberedLabel } from "@/utils/forms/relationLabels";
 
 export interface TripFormValues {
   name: string;
@@ -161,13 +162,7 @@ export const TripForm = ({
                 >
                   <EntityPicker
                     infiniteScroll
-                    labelFormat={(r) =>
-                      r.name
-                        ? `#${r.number ?? ""} · ${r.name}`
-                        : r.number
-                          ? `#${r.number}`
-                          : String(r.id ?? "")
-                    }
+                    labelFormat={numberedLabel}
                     placeholder={t(
                       "trips.form.initialLoadPlaceholder",
                       "Tìm theo mã hoặc tên đơn hàng (tùy chọn)",

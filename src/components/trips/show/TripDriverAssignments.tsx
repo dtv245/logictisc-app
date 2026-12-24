@@ -27,6 +27,7 @@ import type {
 } from "@/types/trips/trips.types";
 import { formatDistance } from "@/utils/distance";
 import { formatDateTime } from "@/utils/formatters/dateTime";
+import { driverLabel } from "@/utils/forms/relationLabels";
 import { getAssignmentRoleLabel, tripKmToMiles } from "@/utils/trips/tripDisplay";
 
 import styles from "./TripShowPage.module.css";
@@ -305,13 +306,7 @@ export const TripDriverAssignments = ({
           >
             <EntityPicker
               excludeValues={activeDriverIds}
-              labelFormat={(r) => {
-                const fullName = [r.firstName, r.lastName].filter(Boolean).join(" ").trim();
-                if (fullName) {
-                  return r.email ? `${fullName} (${r.email})` : fullName;
-                }
-                return String(r.email ?? r.id ?? "");
-              }}
+              labelFormat={driverLabel}
               placeholder={t(
                 "trips.driverAssignments.driverIdPlaceholder",
                 "Tìm và chọn tài xế",
