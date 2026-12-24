@@ -46,8 +46,14 @@ export const TruckEdit = () => {
         initialValues={truckData}
         saveButtonProps={saveButtonProps}
         onCancel={() => navigate(routes.resources.trucks.list)}
+        onValuesChange={contract.onValuesChange}
         onFinish={(values) =>
-          formProps.onFinish?.(contract.prepare(values))
+          formProps.onFinish?.(contract.prepare(values.adrEquipmentIsAdrCertified ? values : {
+            // The ADR inputs are unmounted when the switch is off; without this the old values are resent.
+            ...values,
+            adrEquipmentAllowedClasses: undefined,
+            adrEquipmentOrangePlateNumber: undefined,
+          }))
         }
       />
     </Edit>

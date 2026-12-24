@@ -1,5 +1,6 @@
 import { isLegacyDraftInvoice } from "@/utils/invoices/invoiceMutability";
 import { isLoadEditable } from "@/utils/loads/loadMutability";
+import { isPaymentEditable } from "@/utils/payments/paymentMutability";
 import { DeleteButton, EditButton, ShowButton } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { Button, Dropdown, type MenuProps, Modal, Popconfirm, Space, Tooltip } from "antd";
@@ -50,7 +51,8 @@ export const ActionButtons = ({ record, resource, extraActions = [] }: ActionBut
 
   const canEdit = capabilities.edit
     && (resource !== "invoices" || isLegacyDraftInvoice(record))
-    && (resource !== "loads" || isLoadEditable(record));
+    && (resource !== "loads" || isLoadEditable(record))
+    && (resource !== "payments" || isPaymentEditable(record));
   const canDelete = Boolean(capabilities.delete);
 
   const viewLabel = t("actions.view", "Xem");

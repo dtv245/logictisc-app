@@ -35,7 +35,7 @@ Full Vitest và full lint đã từng trả lỗi nên các kết quả tổng t
 | M0 BASE-006 | UI_SAFE_DONE | Ma trận route/capability/role/tenant/mode tại `docs/ux/route-capability-matrix.md`; ON/OFF được đối chiếu theo route registry thực. | Role, membership và tenant isolation thật vẫn `NEEDS-LIVE`. |
 | M1 NAV-001..006, NAV-009..011 | UI_SAFE_DONE | Gating/route safety, Trip ID navigation, notification scope và AI Dispatch deep link/error/retry; test assertion liên quan pass. | Không xác nhận backend-live. |
 | M1 NAV-007..008 | DONE | Search shortcut và Load header/back có bằng chứng nghiệm thu trước đó. | Không có blocker đã biết. |
-| M1 CORE-001 | BLOCKED | Giữ CORE_VERSIONED_WRITES_RUNTIME_VERIFIED=false. | Cần versioned-write contract và runtime verification. |
+| M1 CORE-001 | IN_REVIEW | Sửa chuyến và xe đã thử xung đột phiên bản với backend thật chạy cục bộ. | Sửa đơn chờ backend trả đủ field, xem README. |
 | M2 DS-001 | DONE | Token audit được ghi trong sprint0-triage; giữ brand primary hiện tại. | — |
 | M2 DS-002 | BLOCKED | Không thay brand primary. | Cần Product Owner chốt màu thương hiệu. |
 | M2 DS-003 | IN_REVIEW | Semantic tokens, focus-visible và reduced-motion styles được bổ sung. | Cần audit focus/keyboard và rollout trên các component còn lại. |
@@ -66,10 +66,10 @@ Full Vitest và full lint đã từng trả lỗi nên các kết quả tổng t
 
 ## Feature flags và nguồn dữ liệu
 
-- CORE_VERSIONED_WRITES_RUNTIME_VERIFIED=false.
+- CORE_VERSIONED_WRITES_RUNTIME_VERIFIED=true (chuyến, xe); LOAD_EDIT_ROUND_TRIP_SAFE=false.
 - DOCUMENT_UPLOAD_CONTRACT_CONFIRMED=false.
 - BILLING_COMMANDS_RUNTIME_VERIFIED=false.
-- PAYMENT_COMMANDS_RUNTIME_VERIFIED=false.
+- PAYMENT_COMMANDS_RUNTIME_VERIFIED=true.
 - Không thay API contract/schema, tenant isolation, permission hoặc business state machine.
 - Screenshots Playwright là browser fixture; không dùng làm backend-live evidence.
 

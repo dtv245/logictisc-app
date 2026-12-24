@@ -27,6 +27,9 @@ export const FormFooterBar = ({
   isLoading,
 }: FormFooterBarProps) => {
   const { t } = useTranslation();
+  // Refine's saveButtonProps.onClick calls form.submit(). A submit button already submits the
+  // surrounding form, so keeping both sends every save twice (the second one then gets a 409).
+  const submitsForm = (saveButtonProps?.htmlType ?? "submit") === "submit";
 
   return (
     <div
@@ -56,6 +59,7 @@ export const FormFooterBar = ({
             htmlType="submit"
             loading={isLoading}
             {...saveButtonProps}
+            onClick={submitsForm ? undefined : saveButtonProps?.onClick}
           >
             {saveText ?? saveButtonProps?.children ?? t("actions.save", "Lưu")}
           </Button>

@@ -10,7 +10,17 @@ import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 
 type Values = Record<string, unknown>;
-export function useResourceEditContract(resource: string, form: FormInstance<Values>, record?: Values, active = true) {
+/** `VERSION_CONFLICT` is what the backend sends; the second code is its documented legacy name. */
+const VERSION_CONFLICT_CODES = ["VERSION_CONFLICT", "CONCURRENT_MODIFICATION_CONFLICT"];
+
+export function useResourceEditContract(
+  resource: string,
+  form: FormInstance<Values>,
+  record?: Values,
+  active = true,
+  /** Runs after the user replaces the draft with the server's values, so the caller can move its own baseline. */
+  onServerAdopted?: (server: Values) => void,
+) {
   const provider = useDataProvider();
   const { t } = useTranslation();
   const snapshot = useRef<Values | undefined>(undefined);
@@ -44,10 +54,14 @@ export function useResourceEditContract(resource: string, form: FormInstance<Val
       }
     } else if (draft.current) {
       Object.entries(draft.current).forEach(([name, value]) => form.setFieldValue(name, value));
+    } else {
+      // Nothing typed yet: the form now shows this newer read, so save against its version.
+      snapshot.current = { ...record };
     }
   }, [record, form, active]);
 
   const onValuesChange = (_: Values, values: Values) => { draft.current = { ...values }; };
+  const discardDraft = () => { draft.current = undefined; };
   const prepare = (values: Values) => buildResourceMutation(resource, values, snapshot.current ?? record);
   const readServer = async () => {
     const id = snapshot.current?.id;
@@ -61,10 +75,11 @@ export function useResourceEditContract(resource: string, form: FormInstance<Val
     if (!server) return;
     snapshot.current = { ...server }; draft.current = undefined;
     form.resetFields(); Object.entries(server).forEach(([name, value]) => form.setFieldValue(name, value)); setError(null); setServer(null);
+    onServerAdopted?.(server);
   };
   const code = error?.code ?? "";
   // Only a confirmed version conflict permits comparing and replacing a draft.
-  const isConflict = error?.statusCode === 409 && code === "CONCURRENT_MODIFICATION_CONFLICT";
+  const isConflict = error?.statusCode === 409 && VERSION_CONFLICT_CODES.includes(code);
   const changed = server ? Object.keys(server).filter((key) => key !== "version" && JSON.stringify(server[key]) !== JSON.stringify(form.getFieldValue(key))) : [];
   const feedback = error && <Space direction="vertical" style={{ width: "100%", marginBottom: 16 }}>
     <Alert type="error" showIcon message={createApiErrorNotification(error, t).description}
@@ -74,5 +89,5 @@ export function useResourceEditContract(resource: string, form: FormInstance<Val
       children: `${t("contractAlignment.draft")}: ${String(form.getFieldValue(key) ?? "—")} / ${t("contractAlignment.server")}: ${String(server[key] ?? "—")}` }))} />
       <Button onClick={useServer}>{t("contractAlignment.useServer")}</Button></>}
   </Space>;
-  return { prepare, onValuesChange, reportError: setError, feedback };
+  return { prepare, onValuesChange, discardDraft, reportError: setError, feedback };
 }
