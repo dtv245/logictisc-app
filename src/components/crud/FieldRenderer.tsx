@@ -20,6 +20,7 @@ import { translateOptional } from "@/locales";
 
 import { EntityPicker } from "@/components/forms/EntityPicker";
 import type { ResourceFormField } from "@/types/crud/resourceForm.types";
+import { DATE_DISPLAY_FORMAT, DATE_TIME_DISPLAY_FORMAT } from "@/utils/forms/dateField";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
@@ -367,7 +368,7 @@ export const FieldRenderer = ({ field, listNamePrefix, dirtyFields }: FieldRende
     control = (
       <DatePicker
         disabled={isReadOnly}
-        format={field.control === "date" ? "YYYY-MM-DD" : "YYYY-MM-DD HH:mm"}
+        format={field.control === "date" ? DATE_DISPLAY_FORMAT : DATE_TIME_DISPLAY_FORMAT}
         placeholder={placeholder}
         showTime={field.control === "datetime"}
         style={{ width: "100%" }}

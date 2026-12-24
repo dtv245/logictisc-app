@@ -13,7 +13,7 @@ describe("PaymentCreateModal", () => {
     await openPopup();
     await waitFor(() => {
       expect(screen.getByText("Thông tin giao dịch thanh toán")).toBeInTheDocument();
-      expect(screen.getByText("Địa chỉ thanh toán (Billing Address)")).toBeInTheDocument();
+      expect(screen.getByText("Địa chỉ thanh toán")).toBeInTheDocument();
     });
   });
 });
