@@ -23,6 +23,7 @@ import {
   LOAD_SERVICE_TYPES,
   METERS_PER_MILE,
 } from "@/utils/loads/loadPricing";
+import { coordinateFieldNames } from "@/utils/forms/coordinateFields";
 import { coordinatesDiffer, isUsableCoordinate } from "@/utils/routeEstimate";
 
 export interface LoadRoutePricingPanelProps {
@@ -42,6 +43,12 @@ const toBusinessDate = (value: unknown): string | null => {
   const parsed = dayjs.isDayjs(value) ? (value as Dayjs) : dayjs(value as string);
   return parsed.isValid() ? parsed.format("YYYY-MM-DD") : null;
 };
+
+const ROUTE_INPUT_FIELDS = (["origin", "destination"] as const).flatMap((stop) => [
+  `${stop}TerminalId`,
+  ...["Line1", "City", "State", "ZipCode", "Country"].map((part) => `${stop}Address${part}`),
+  ...coordinateFieldNames(`${stop}Location`),
+]);
 
 const roundKm = (meters: number) => Math.round((meters / 1000) * 10) / 10;
 
@@ -100,7 +107,8 @@ export function LoadRoutePricingPanel({
 
   useEffect(() => {
     if (manualOverride || !route) return;
-    if (isEdit && form.getFieldValue("distanceKm") && !form.isFieldTouched("originLocationLatitude")) return;
+    // Khi sửa, giữ quãng đường đã lưu cho tới khi người dùng đổi điểm lấy hoặc điểm giao.
+    if (isEdit && form.getFieldValue("distanceKm") && !form.isFieldsTouched([...ROUTE_INPUT_FIELDS])) return;
     form.setFieldValue("distanceKm", roundKm(route.meters));
   }, [form, isEdit, manualOverride, route]);
 

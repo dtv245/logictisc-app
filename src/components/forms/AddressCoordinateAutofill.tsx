@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { buildAddressQueryCandidates, geocodeAddressCoordinates } from "@/api/loads/geocode.api";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { loadAddressCatalog } from "@/utils/addressCatalog";
+import { coordinateFieldNames, fillCoordinates } from "@/utils/forms/coordinateFields";
 import { isUsableCoordinate } from "@/utils/routeEstimate";
 
 export interface AddressCoordinateAutofillProps {
@@ -13,7 +14,7 @@ export interface AddressCoordinateAutofillProps {
 }
 
 /**
- * Tự động tra cứu tọa độ GPS khi người dùng nhập địa chỉ lấy/giao hàng.
+ * Tự động tra cứu tọa độ GPS khi người dùng nhập địa chỉ.
  *
  * Hai lớp phân giải để luôn tính được đường đi ngay khi nhập 2 địa chỉ:
  * 1. Tra cứu tức thì (offline, 0ms) từ danh mục `country-state-city` / mã bưu chính khi chọn hoặc gõ tỉnh/thành phố/ZIP.
@@ -33,8 +34,7 @@ export function AddressCoordinateAutofill({
   const stateField = `${addressPrefix}State`;
   const zipCodeField = `${addressPrefix}ZipCode`;
   const countryField = `${addressPrefix}Country`;
-  const latField = `${coordinatePrefix}Latitude`;
-  const lngField = `${coordinatePrefix}Longitude`;
+  const [latField, lngField] = coordinateFieldNames(coordinatePrefix);
 
   const line1 = Form.useWatch(line1Field, form);
   const city = Form.useWatch(cityField, form);
@@ -64,7 +64,8 @@ export function AddressCoordinateAutofill({
 
     let cancelled = false;
     void loadAddressCatalog().then((catalog) => {
-      if (cancelled) return;
+      // Danh mục nạp chậm hơn lần tìm chi tiết thì giữ tọa độ chi tiết.
+      if (cancelled || (rawKey && lastAppliedPhotonKeyRef.current === rawKey)) return;
       if (form.isFieldTouched(latField) || form.isFieldTouched(lngField)) return;
 
       const resolvedZip = catalog.resolvePostalCode(zipCode, country);
@@ -81,10 +82,7 @@ export function AddressCoordinateAutofill({
         isUsableCoordinate({ latitude: fallbackLat, longitude: fallbackLng })
       ) {
         lastAppliedCatalogKeyRef.current = catalogKey;
-        form.setFieldsValue({
-          [latField]: fallbackLat,
-          [lngField]: fallbackLng,
-        });
+        fillCoordinates(form, [latField, lngField], { latitude: fallbackLat, longitude: fallbackLng });
       }
     });
 
@@ -99,6 +97,7 @@ export function AddressCoordinateAutofill({
     latField,
     line1Field,
     lngField,
+    rawKey,
     state,
     stateField,
     zipCode,
@@ -128,10 +127,7 @@ export function AddressCoordinateAutofill({
       if (form.isFieldTouched(latField) || form.isFieldTouched(lngField)) return;
 
       lastAppliedPhotonKeyRef.current = debouncedKey;
-      form.setFieldsValue({
-        [latField]: coordinate.latitude,
-        [lngField]: coordinate.longitude,
-      });
+      fillCoordinates(form, [latField, lngField], coordinate);
     });
 
     return () => {

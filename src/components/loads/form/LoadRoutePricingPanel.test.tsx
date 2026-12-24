@@ -59,7 +59,7 @@ const state = (patch: Partial<UseLoadQuoteResult>): UseLoadQuoteResult => ({
 });
 
 const formRef: { current: FormInstance | null } = { current: null };
-function Harness() {
+function Harness({ isEdit, distanceKm }: { isEdit?: boolean; distanceKm?: number }) {
   const [instance] = Form.useForm();
   useEffect(() => { formRef.current = instance; }, [instance]);
   return (
@@ -68,6 +68,7 @@ function Harness() {
       initialValues={{
         type: "STANDARD",
         customerId: "c-1",
+        distanceKm,
         requestedPickupDate: dayjs("2026-12-20T08:00:00"),
         originLocationLatitude: 10.7769,
         originLocationLongitude: 106.7009,
@@ -75,7 +76,10 @@ function Harness() {
         destinationLocationLongitude: 105.8542,
       }}
     >
-      <LoadRoutePricingPanel form={instance} onToggleManualOverride={() => undefined} />
+      <Form.Item name="destinationAddressLine1">
+        <input aria-label="Địa chỉ giao" />
+      </Form.Item>
+      <LoadRoutePricingPanel form={instance} isEdit={isEdit} onToggleManualOverride={() => undefined} />
     </Form>
   );
 }
@@ -101,6 +105,20 @@ describe("LoadRoutePricingPanel", () => {
       origin: { latitude: 10.7769, longitude: 106.7009 },
     });
     expect(screen.getByTestId("load-quote-total")).toHaveTextContent("21.381.380");
+  });
+
+  it("khi sửa: giữ quãng đường đã lưu cho tới khi đổi điểm lấy hoặc điểm giao", async () => {
+    quoteState.current = state({});
+    const view = render(<Harness distanceKm={1650} isEdit />);
+    await waitFor(() => expect(formRef.current!.getFieldValue("deliveryCostAmount")).toBe(21381380));
+    expect(formRef.current!.getFieldValue("distanceKm")).toBe(1650);
+
+    fireEvent.change(screen.getByLabelText("Địa chỉ giao"), { target: { value: "5 Tràng Tiền" } });
+    quoteState.current = state({
+      quote: { ...quote, route: { ...quote.route!, distanceMeters: "1700000" } },
+    });
+    view.rerender(<Harness distanceKm={1650} isEdit />);
+    await waitFor(() => expect(formRef.current!.getFieldValue("distanceKm")).toBe(1700));
   });
 
   it("làm mất hiệu lực giá cũ khi đầu vào đổi (stale) — không giữ giá cũ trong ô cước", async () => {
