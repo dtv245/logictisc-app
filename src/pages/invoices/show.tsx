@@ -13,6 +13,7 @@ import type { ColumnsType } from "antd/es/table";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
+import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { isLegacyDraftInvoice } from "@/utils/invoices/invoiceMutability";
 import { formatMoney } from "@/utils/formatters/money";
 import { StatusTag } from "@/components/ui/StatusTag";
@@ -33,7 +34,7 @@ const money = (amount: unknown, currency: unknown, locale: string): string => {
     return String(amount);
   }
   const code =
-    typeof currency === "string" && currency.trim() ? currency : "USD";
+    typeof currency === "string" && currency.trim() ? currency : DEFAULT_CURRENCY;
   try {
     return formatMoney(value, { locale, currency: code });
   } catch {

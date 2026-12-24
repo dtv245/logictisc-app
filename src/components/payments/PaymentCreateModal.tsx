@@ -5,16 +5,16 @@ import {
   DatePicker,
   Form,
   Input,
-  InputNumber,
   Row,
   Select,
 } from "antd";
-import dayjs from "dayjs";
 import Decimal from "decimal.js";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { EntityPicker } from "@/components/forms/EntityPicker";
+import { MoneyInput } from "@/components/forms/MoneyInput";
+import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from "@/constants/currency";
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { AddressFields } from "@/components/forms/AddressFields";
@@ -22,16 +22,7 @@ import { FormSection } from "@/components/forms/FormSection";
 import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
 import type { CreatePaymentRequest, PaymentView } from "@/types/handoff.generated";
 import { toWireDecimal } from "@/utils/decimal";
-
-const PAYMENT_STATUS_OPTIONS = [
-  { label: "Chờ xử lý (Pending)", value: "PENDING" },
-];
-
-const CURRENCY_OPTIONS = [
-  { label: "USD ($)", value: "USD" },
-  { label: "VND (₫)", value: "VND" },
-  { label: "EUR (€)", value: "EUR" },
-];
+import { DATE_TIME_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
 
 export interface PaymentCreateModalProps {
   trigger: (show: () => void) => ReactNode;
@@ -63,10 +54,12 @@ export const PaymentCreateModal = ({ trigger, onCreated }: PaymentCreateModalPro
     },
   });
 
+  const currency = Form.useWatch("amountCurrency", form) as string | undefined;
+
   const initialValues = {
     status: "PENDING",
-    amountCurrency: "USD",
-    billingAddressCountry: "USA",
+    amountCurrency: DEFAULT_CURRENCY,
+    billingAddressCountry: "Việt Nam",
   };
 
   return (
@@ -76,7 +69,7 @@ export const PaymentCreateModal = ({ trigger, onCreated }: PaymentCreateModalPro
         {...frameProps}
         cancelText={t("actions.cancel", "Hủy")}
         formId={formId}
-        okText={t("actions.create", "Ghi nhận thanh toán")}
+        okText="Ghi nhận thanh toán"
         subtitle={t("crud.createSubtitle", {
           resource: resourceLabel,
           defaultValue: "Ghi nhận giao dịch thanh toán gắn với hóa đơn và địa chỉ thanh toán chuẩn.",
@@ -103,10 +96,6 @@ export const PaymentCreateModal = ({ trigger, onCreated }: PaymentCreateModalPro
                 idempotencyKey,
               };
 
-              if (dayjs.isDayjs(sanitized.recordedAt)) {
-                sanitized.recordedAt = sanitized.recordedAt.toISOString();
-              }
-
               const payload: CreatePaymentRequest = buildResourceMutation(
                 "payments",
                 sanitized,
@@ -124,9 +113,9 @@ export const PaymentCreateModal = ({ trigger, onCreated }: PaymentCreateModalPro
             description="Hóa đơn đối chiếu, số tiền thanh toán và mã tham chiếu chứng từ"
           >
             <Row gutter={[24, 0]}>
-              <Col xs={24} sm={12}>
+              <Col span={24}>
                 <Form.Item
-                  label="Hóa đơn thanh toán (Invoice)"
+                  label="Hóa đơn thanh toán"
                   name="invoiceId"
                   rules={[{ required: true, message: "Vui lòng chọn hóa đơn cần thanh toán" }]}
                 >
@@ -141,15 +130,9 @@ export const PaymentCreateModal = ({ trigger, onCreated }: PaymentCreateModalPro
                 </Form.Item>
               </Col>
 
-              <Col xs={24} sm={12}>
-                <Form.Item
-                  label="Trạng thái khởi tạo"
-                  name="status"
-                  rules={[{ required: true, message: "Vui lòng chọn trạng thái" }]}
-                >
-                  <Select disabled options={PAYMENT_STATUS_OPTIONS} />
-                </Form.Item>
-              </Col>
+              <Form.Item hidden name="status">
+                <Input />
+              </Form.Item>
 
               <Col xs={24} sm={8}>
                 <Form.Item
@@ -172,19 +155,13 @@ export const PaymentCreateModal = ({ trigger, onCreated }: PaymentCreateModalPro
                     },
                   ]}
                 >
-                  <InputNumber
-                    min={0.01}
-                    placeholder="0.00"
-                    precision={2}
-                    stringMode
-                    style={{ width: "100%" }}
-                  />
+                  <MoneyInput currency={currency} placeholder="Ví dụ: 2.160.000" stringMode />
                 </Form.Item>
               </Col>
 
               <Col xs={24} sm={8}>
                 <Form.Item
-                  label="Đơn vị tiền tệ"
+                  label="Tiền tệ"
                   name="amountCurrency"
                   rules={[{ required: true, message: "Vui lòng chọn đơn vị tiền tệ" }]}
                 >
@@ -193,7 +170,7 @@ export const PaymentCreateModal = ({ trigger, onCreated }: PaymentCreateModalPro
               </Col>
 
               <Col xs={24} sm={8}>
-                <Form.Item label="Số tham chiếu (Reference #)" name="referenceNumber">
+                <Form.Item label="Số tham chiếu" name="referenceNumber">
                   <Input placeholder="Mã giao dịch ngân hàng / séc" />
                 </Form.Item>
               </Col>
@@ -210,7 +187,7 @@ export const PaymentCreateModal = ({ trigger, onCreated }: PaymentCreateModalPro
           </FormSection>
 
           <FormSection
-            title="Địa chỉ thanh toán (Billing Address)"
+            title="Địa chỉ thanh toán"
             description="Địa chỉ xuất chứng từ thanh toán bắt buộc theo hợp đồng tài chính"
           >
             <AddressFields
@@ -221,8 +198,8 @@ export const PaymentCreateModal = ({ trigger, onCreated }: PaymentCreateModalPro
           </FormSection>
 
           <FormSection
-            title="Thông tin cổng thanh toán & Thời điểm ghi nhận"
-            description="Tích hợp Stripe hoặc thời gian hạch toán (tùy chọn)"
+            title="Cổng thanh toán và thời điểm ghi nhận"
+            description="Bỏ trống nếu khách trả qua ngân hàng hoặc tiền mặt"
           >
             <Collapse
               ghost
@@ -230,42 +207,28 @@ export const PaymentCreateModal = ({ trigger, onCreated }: PaymentCreateModalPro
                 {
                   key: "gateway",
                   forceRender: true,
-                  label: (
-                    <span style={{ color: "#666" }}>
-                      ▸ Chi tiết Stripe Payment Intent & thời điểm ghi nhận
-                    </span>
-                  ),
+                  label: "Thời điểm ghi nhận và mã giao dịch Stripe",
                   children: (
                     <Row gutter={[24, 0]}>
                       <Col xs={24} sm={8}>
-                        <Form.Item
-                          getValueProps={(value: unknown) => {
-                            if (!value) return { value: undefined };
-                            const parsed = dayjs.isDayjs(value) ? value : dayjs(String(value));
-                            return { value: parsed.isValid() ? parsed : undefined };
-                          }}
-                          label="Thời điểm ghi nhận"
-                          name="recordedAt"
-                          normalize={(value: unknown) =>
-                            dayjs.isDayjs(value) && value.isValid() ? value.toISOString() : value
-                          }
-                        >
+                        <Form.Item label="Thời điểm ghi nhận" name="recordedAt" {...isoDateFieldProps}>
                           <DatePicker
+                            format={DATE_TIME_DISPLAY_FORMAT}
                             placeholder="Chọn ngày & giờ"
-                            showTime
+                            showTime={{ format: "HH:mm" }}
                             style={{ width: "100%" }}
                           />
                         </Form.Item>
                       </Col>
 
                       <Col xs={24} sm={8}>
-                        <Form.Item label="Stripe Payment Intent ID" name="stripePaymentIntentId">
+                        <Form.Item label="Mã giao dịch Stripe" name="stripePaymentIntentId">
                           <Input placeholder="pi_..." />
                         </Form.Item>
                       </Col>
 
                       <Col xs={24} sm={8}>
-                        <Form.Item label="Stripe Payment Method ID" name="stripePaymentMethodId">
+                        <Form.Item label="Mã phương thức Stripe" name="stripePaymentMethodId">
                           <Input placeholder="pm_..." />
                         </Form.Item>
                       </Col>

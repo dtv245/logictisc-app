@@ -3,6 +3,7 @@ import { Space, Tag, Tooltip, Typography } from "antd";
 import type { i18n as I18n, TFunction } from "i18next";
 import type { ReactNode } from "react";
 
+import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { StatusTag } from "@/components/ui/StatusTag";
 import type { ResourceFormDefinition } from "@/types/crud/resourceForm.types";
 import { translateOptional } from "@/locales";
@@ -225,7 +226,7 @@ const describeField = (
   }
   if (key.endsWith("Amount") && typeof rawValue === "number") {
     const currency = String(
-      record[key.replace(/Amount$/, "Currency")] || record.currency || "USD",
+      record[key.replace(/Amount$/, "Currency")] || record.currency || DEFAULT_CURRENCY,
     );
     return {
       value: <Text strong>{formatMoney(rawValue, { currency, locale })}</Text>,
