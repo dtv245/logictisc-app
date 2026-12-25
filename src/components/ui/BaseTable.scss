@@ -131,6 +131,10 @@
           background: var(--base-table-row-hover-bg);
         }
 
+        &.base-table-row--clickable {
+          cursor: pointer;
+        }
+
         &.ant-table-row-selected > td {
           background: var(--base-table-row-selected-bg);
         }
