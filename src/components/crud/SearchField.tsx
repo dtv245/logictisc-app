@@ -18,11 +18,12 @@ import type { ResourceFilterControl } from "@/lib/crud/resourceFilterControls";
 
 export interface SearchFieldProps {
   control: ResourceFilterControl;
+  id?: string;
   onChange: (value: string | undefined) => void;
   value: string | undefined;
 }
 
-export const SearchField = ({ control, onChange, value }: SearchFieldProps) => {
+export const SearchField = ({ control, id, onChange, value }: SearchFieldProps) => {
   const { t } = useTranslation();
   const applied = value ?? "";
   const [draft, setDraft] = useState(applied);
@@ -59,6 +60,7 @@ export const SearchField = ({ control, onChange, value }: SearchFieldProps) => {
     <Input
       allowClear
       aria-label={label}
+      id={id}
       onChange={(event) => setDraft(event.target.value)}
       placeholder={control.kind === "search" ? t("filters.searchPlaceholder") : label}
       style={{ width: "100%" }}

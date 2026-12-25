@@ -48,7 +48,20 @@ interface FilterDeclaration {
   formField?: string;
   /** Lọc theo bản ghi khác khi form không có ô tương ứng (xe của đơn do chuyến quyết định). */
   relationResource?: string;
+  /** Giá trị backend nhận khi form không có danh sách chọn cho field này. */
+  options?: readonly string[];
 }
+
+/** Đúng danh sách ở `GET /api/meta/enums`; bộ lọc của backend so khớp chính xác các giá trị này. */
+const LOAD_STATUSES = [
+  "DRAFT", "OPEN", "PENDING", "ASSIGNED", "DISPATCHED",
+  "PICKED_UP", "IN_TRANSIT", "DELIVERED", "COMPLETED", "CANCELLED",
+] as const;
+const TRIP_STATUSES = ["PLANNED", "ACTIVE", "IN_PROGRESS", "COMPLETED", "CANCELLED"] as const;
+const INVOICE_STATUSES = [
+  "DRAFT", "PENDING_APPROVAL", "APPROVED", "REJECTED", "ISSUED",
+  "SENT", "PARTIALLY_PAID", "PAID", "CANCELLED",
+] as const;
 
 const filterDeclarations: Readonly<
   Record<string, readonly FilterDeclaration[]>
@@ -59,14 +72,14 @@ const filterDeclarations: Readonly<
   trucks: [{ field: "search" }, { field: "status" }, { field: "type" }],
   loads: [
     { field: "search" },
-    { field: "status" },
+    { field: "status", options: LOAD_STATUSES },
     { field: "customerId" },
     { field: "truckId", relationResource: "trucks" },
     { field: "dispatcherId", formField: "assignedDispatcherId" },
   ],
-  trips: [{ field: "search" }, { field: "status" }, { field: "truckId" }],
+  trips: [{ field: "search" }, { field: "status", options: TRIP_STATUSES }, { field: "truckId" }],
   invoices: [
-    { field: "status" },
+    { field: "status", options: INVOICE_STATUSES },
     { field: "type" },
     { field: "customerId" },
   ],
@@ -128,9 +141,14 @@ export const resolveFilterControls = (
 
   const controls: ResourceFilterControl[] = [];
 
-  for (const { field, formField, relationResource } of declared) {
+  for (const { field, formField, options, relationResource } of declared) {
     if (field === "search") {
       controls.push({ field, kind: "search", labelKey: "filters.search" });
+      continue;
+    }
+
+    if (options) {
+      controls.push({ field, kind: "select", labelKey: `forms.fields.${field}`, options });
       continue;
     }
 

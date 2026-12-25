@@ -70,11 +70,11 @@ export interface BaseTableProps<TData extends BaseRecord> {
 const TABLE_THEME = {
   components: {
     Table: {
-      headerBg: "var(--color-bg-container)",
+      headerBg: "var(--color-bg-subtle)",
       headerColor: "var(--color-text)",
-      headerSplitColor: "transparent",
-      headerBorderRadius: 12,
-      borderColor: "transparent",
+      headerSplitColor: "var(--color-border-secondary)",
+      headerBorderRadius: 0,
+      borderColor: "var(--color-border-secondary)",
       rowHoverBg: "var(--color-bg-hover)",
       rowSelectedBg: "var(--color-primary-light)",
       rowSelectedHoverBg: "var(--color-primary-light-hover)",
