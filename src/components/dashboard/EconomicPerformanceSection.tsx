@@ -1,6 +1,7 @@
 import React from "react";
 import { Button, Dropdown, Select, Tooltip, type MenuProps, message } from "antd";
 import { ChevronDown, Download, FileSpreadsheet, Printer, TrendingUp } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { EconomicCorridorsCard } from "@/components/dashboard/economic/EconomicCorridorsCard";
 import { EconomicKpiCards, type LiveLoadCounts } from "@/components/dashboard/economic/EconomicKpiCards";
@@ -29,6 +30,7 @@ export interface EconomicPerformanceSectionProps {
  * backend reports (see useEconomicOverview); amounts are VND.
  */
 export const EconomicPerformanceSection: React.FC<EconomicPerformanceSectionProps> = ({ className = "", loads }) => {
+  const { t } = useTranslation();
   const [periodPreset, setPeriodPreset] = React.useState<EconomicPeriodPreset>("6m");
   const overview = useEconomicOverview(periodPreset);
   const { tenant } = useCurrentTenant();
@@ -46,7 +48,7 @@ export const EconomicPerformanceSection: React.FC<EconomicPerformanceSectionProp
           ...executiveReport.data,
           companyName: tenant?.tenantName ?? "LogisticsX",
         });
-        message.success("Đã xuất báo cáo Tổng quan điều hành (XLSX).");
+        message.success(t("notifications.toasts.exportedExecutiveXlsx"));
       },
     },
     {
@@ -56,7 +58,7 @@ export const EconomicPerformanceSection: React.FC<EconomicPerformanceSectionProp
       disabled: overview.financial.isForbidden && overview.otd.isForbidden,
       onClick: () => {
         exportEconomicOverviewCsv(series, `${period.from}_${period.to}`, summary);
-        message.success("Đã xuất tệp CSV doanh thu & đúng hạn theo tháng.");
+        message.success(t("notifications.toasts.exportedEconomicCsv"));
       },
     },
     {
@@ -66,7 +68,7 @@ export const EconomicPerformanceSection: React.FC<EconomicPerformanceSectionProp
       disabled: drivers.length === 0,
       onClick: () => {
         exportDriversLeaderboardCsv(drivers);
-        message.success("Đã xuất tệp CSV bảng xếp hạng tài xế.");
+        message.success(t("notifications.toasts.exportedDriversCsv"));
       },
     },
     {
@@ -76,7 +78,7 @@ export const EconomicPerformanceSection: React.FC<EconomicPerformanceSectionProp
       disabled: corridors.length === 0,
       onClick: () => {
         exportCorridorsCsv(corridors);
-        message.success("Đã xuất tệp CSV tuyến vận chuyển trọng điểm.");
+        message.success(t("notifications.toasts.exportedCorridorsCsv"));
       },
     },
     { type: "divider" },
@@ -85,7 +87,7 @@ export const EconomicPerformanceSection: React.FC<EconomicPerformanceSectionProp
       icon: <Printer size={15} color="#7c3aed" />,
       label: "In / Lưu PDF Báo cáo Quản trị (A4)",
       onClick: () => {
-        message.info("Đang khởi tạo bản in báo cáo Dashboard...");
+        message.info(t("notifications.toasts.preparingDashboardPrint"));
         setTimeout(triggerDashboardPrint, 150);
       },
     },

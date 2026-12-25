@@ -20,6 +20,7 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AiDispatchCandidate } from "@/types/ai/ai.types";
+import { apiErrorText } from "@/utils/apiErrorText";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { useLoadAiDispatch } from "@/hooks/ai/useLoadAiDispatch";
 import { AiDispatchApproveModal } from "@/components/loads/ai/AiDispatchApproveModal";
@@ -74,11 +75,10 @@ export const LoadAiDispatchSection = ({ loadId }: LoadAiDispatchSectionProps) =>
       if (summary) {
         message.info(summary);
       } else {
-        message.success("Đã hoàn tất yêu cầu điều phối AI.");
+        message.success(t("notifications.toasts.aiDispatchDone"));
       }
     } catch (err) {
-      const detail = (err as { message?: string })?.message;
-      message.error(detail || "Không thể khởi chạy AI điều phối.");
+      message.error(apiErrorText(err, t, t("notifications.toasts.aiDispatchFailed")));
     }
   };
 

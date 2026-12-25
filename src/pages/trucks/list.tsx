@@ -13,6 +13,7 @@ import {
 } from "antd";
 import type { CrudFilters } from "@refinedev/core";
 import type { DescriptionsProps } from "antd";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
@@ -32,6 +33,7 @@ const ALL_FILTER_VALUE = "ALL";
 const EMPTY_VEHICLES: Vehicle[] = [];
 
 export const TruckList = () => {
+  const { t } = useTranslation();
   const { message, modal } = AntdApp.useApp();
   const navigate = useNavigate();
   const { data: createPermission } = useCan({ action: "create", resource: "trucks" });
@@ -169,12 +171,12 @@ export const TruckList = () => {
   }, [navigate]);
   const handleRegistration = useCallback(() => {
     // Backend gap BE-TRUCK-01 (docs/backend-gaps.md): inspection API chưa lọc được theo truckId.
-    message.info("API tra cứu lịch sử đăng kiểm theo xe chưa được hỗ trợ.");
-  }, [message]);
+    message.info(t("notifications.toasts.truckInspectionUnsupported"));
+  }, [message, t]);
   const handleAssignDriver = useCallback((vehicle: Vehicle) => {
     navigate(routes.resources.trucks.edit.replace(":id", encodeURIComponent(vehicle.id)));
-    message.info("Cập nhật tài xế trong biểu mẫu chỉnh sửa xe.");
-  }, [message, navigate]);
+    message.info(t("notifications.toasts.truckDriverInEditForm"));
+  }, [message, navigate, t]);
   const handleDeactivate = useCallback((vehicle: Vehicle) => {
     modal.confirm({
       title: "Vô hiệu hóa xe?",
@@ -184,10 +186,10 @@ export const TruckList = () => {
       cancelText: "Hủy",
       onOk: () => {
         // Backend gap BE-TRUCK-02 (docs/backend-gaps.md): chưa có endpoint đổi trạng thái xe.
-        message.info("API vô hiệu hóa xe chưa được hỗ trợ.");
+        message.info(t("notifications.toasts.truckDeactivateUnsupported"));
       },
     });
-  }, [message, modal]);
+  }, [message, modal, t]);
 
   const descriptions = useMemo<DescriptionsProps["items"]>(() => {
     if (!selected) return [];

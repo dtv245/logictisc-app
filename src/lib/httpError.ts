@@ -11,6 +11,7 @@ import axios, { AxiosHeaders } from "axios";
 import { isRecord, readApiResponse } from "@/utils/envelope";
 import type { ApiHttpErrorOptions, BackendApiError, ErrorParams, RefineFieldErrors, ToRefineHttpErrorOptions } from "@/types/api.types";
 import { resolveApiErrorMessage } from "@/utils/errorMessages";
+import { rememberBackendMessage } from "@/lib/backendMessageLookup";
 
 export class ApiHttpError extends Error implements HttpError {
   readonly statusCode: number;
@@ -76,6 +77,7 @@ export const toRefineHttpError = (
     envelope?.code || options?.fallbackCode || `HTTP_${statusCode}`;
   const message =
     envelope?.message || options?.fallbackMessage || code;
+  rememberBackendMessage({ message, statusCode, code, params: envelope?.params, technical: !envelope });
 
   return new ApiHttpError({
     statusCode,
