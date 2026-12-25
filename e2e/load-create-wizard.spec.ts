@@ -94,6 +94,8 @@ test("optional cargo lines are saved to the new Load after it is created", async
   await step.getByLabel(/trọng lượng/i).first().fill("1000");
 
   await step.getByText("Chi tiết từng dòng hàng (tùy chọn)").click();
+  // Nút bên trong còn di chuyển khi khung đang trượt mở; bấm lúc đó sẽ trượt ra ngoài.
+  await expect(step.locator(".ant-collapse-content")).not.toHaveClass(/ant-motion-collapse/);
   await step.getByTestId("load-item-add").click();
   await step.getByPlaceholder(/mô tả|description/i).first().fill("Gạo ST25 bao 50kg");
   await step.getByTestId("load-item-weight-0").fill("1200");
