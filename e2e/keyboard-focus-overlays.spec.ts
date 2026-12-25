@@ -63,16 +63,23 @@ test("finance menu group opens and closes with Enter and keeps focus on its titl
   await expect(trigger).toBeFocused();
 });
 
-test("quick search opens with Ctrl K, takes the typing and gives focus back on Escape", async ({ page }) => {
+test("quick search opens by click, Enter, Space and Ctrl K, takes the typing and gives focus back", async ({ page }) => {
   await page.goto("/e2e/fixtures/sider-fixture.html?route=%2Ftrips");
   const trigger = page.getByRole("button", { name: "Tìm đơn, chuyến, biển số" });
-  await trigger.focus();
-  await page.keyboard.press("Control+k");
   const input = page.getByRole("combobox", { name: "Tìm đơn, chuyến, biển số" });
-  await expect(input).toBeFocused();
-  await page.keyboard.type("bang luong");
-  await expect(page.getByRole("option", { name: "Bảng lương" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(input).toBeHidden();
-  await expect(trigger).toBeFocused();
+  const openers = [
+    () => trigger.click(),
+    () => trigger.press("Enter"),
+    () => trigger.press("Space"),
+    () => page.keyboard.press("Control+k"),
+  ];
+  for (const open of openers) {
+    await open();
+    await expect(input).toBeFocused();
+    await page.keyboard.type("bang luong");
+    await expect(page.getByRole("option", { name: "Bảng lương", exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(input).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
 });
