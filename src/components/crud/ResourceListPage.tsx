@@ -30,6 +30,7 @@ import { TableDataContext } from "@/components/crud/TableDataContext";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { statusOptionKey } from "@/utils/statusMatch";
 import { isLoadEditable } from "@/utils/loads/loadMutability";
+import { isPaymentEditable } from "@/utils/payments/paymentMutability";
 
 interface ResourceListPageProps<TData extends BaseRecord> {
   columns: ColumnsType<TData>;
@@ -237,7 +238,8 @@ export const ResourceListPage = <TData extends BaseRecord>({
                 {t("actions.cancel", "Đóng")}
               </Button>
               {capabilities.edit && isEditable
-                && (resource !== "loads" || isLoadEditable(showQueryResult?.data?.data)) && (
+                && (resource !== "loads" || isLoadEditable(showQueryResult?.data?.data))
+                && (resource !== "payments" || isPaymentEditable(showQueryResult?.data?.data)) && (
                 <Button
                   type="primary"
                   onClick={() => {
