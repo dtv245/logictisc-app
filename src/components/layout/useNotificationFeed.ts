@@ -1,32 +1,19 @@
 import { useCan, useList } from "@refinedev/core";
-import { useEffect, useRef } from "react";
 
+import { useNotificationAlerts } from "@/components/layout/useNotificationAlerts";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import type { Notification } from "@/types/notifications/notifications.types";
-import { playNotificationSound } from "@/utils/notifications/notificationSound";
 import { unreadCountLabel } from "@/utils/notifications/unreadCount";
 
 /** Số tin tải về để đếm chưa đọc; bảng xổ xuống chỉ hiện `VISIBLE_COUNT` tin đầu. */
 const PAGE_SIZE = 20;
 const VISIBLE_COUNT = 5;
 
-/** Phát âm thanh khi lần đầu có thông báo chưa đọc và mỗi lần số chưa đọc tăng. */
-const useUnreadSound = (unreadCount: number, totalCount: number) => {
-  const prevUnreadCountRef = useRef<number | null>(null);
+const REFRESH_MS = 10_000;
+/** Tải lỗi thì thử lại thưa hơn; ngừng hẳn sẽ bỏ sót sự cố nguy cấp tới khi tải lại trang. */
+const REFRESH_AFTER_ERROR_MS = 60_000;
 
-  useEffect(() => {
-    if (totalCount === 0) {
-      prevUnreadCountRef.current = 0;
-      return;
-    }
-    if (unreadCount > (prevUnreadCountRef.current ?? 0)) {
-      playNotificationSound();
-    }
-    prevUnreadCountRef.current = unreadCount;
-  }, [unreadCount, totalCount]);
-};
-
-/** Dữ liệu cho chuông trên đầu trang: các tin mới nhất, tự làm mới mỗi 10 giây. */
+/** Dữ liệu cho chuông trên đầu trang: các tin mới nhất, tự làm mới. */
 export const useNotificationFeed = () => {
   const { tenant } = useCurrentTenant();
   const access = useCan({ resource: "notifications", action: "list" });
@@ -38,15 +25,14 @@ export const useNotificationFeed = () => {
       pagination: { current: 1, pageSize: PAGE_SIZE },
       queryOptions: {
         refetchInterval: (_data, query) =>
-          query?.state?.status === "error" ? false : 10000,
+          query?.state?.status === "error" ? REFRESH_AFTER_ERROR_MS : REFRESH_MS,
         enabled: Boolean(tenant?.tenantKey && access.data?.can),
         queryKey: ["notification-header", tenant?.tenantKey],
       },
     });
 
+  useNotificationAlerts(data?.data, tenant?.tenantKey);
   const notifications = data?.data ?? [];
-  const unreadCount = notifications.filter((item) => !item.isRead).length;
-  useUnreadSound(unreadCount, notifications.length);
 
   return {
     canView,
