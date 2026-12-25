@@ -103,6 +103,25 @@
   line-height: 1.4;
 }
 
+.breadcrumbLink {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: var(--color-primary, #2563eb);
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.breadcrumbLink:hover {
+  text-decoration: underline;
+}
+
+.breadcrumbLink:focus-visible {
+  outline: 2px solid var(--color-primary, #2563eb);
+  outline-offset: 2px;
+}
+
 .breadcrumbSep {
   color: var(--color-border-dark, #cbd5e1);
 }
@@ -297,6 +316,30 @@
   font-size: 12px;
   color: var(--color-text-secondary, #64748b);
   line-height: 1.4;
+}
+
+.kpiActionLink {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-primary, #2563eb);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  align-self: flex-start;
+  border-radius: 4px;
+}
+
+.kpiActionLink:hover {
+  text-decoration: underline;
+}
+
+.kpiActionLink:focus-visible {
+  outline: 2px solid var(--color-primary, #2563eb);
+  outline-offset: 2px;
 }
 
 /* Main 2-column content grid */
@@ -629,6 +672,30 @@
   gap: 12px;
 }
 
+.stopsSummaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.attachBar {
+  background: var(--color-bg-container, #ffffff);
+  border: 1px solid var(--color-primary-border, #bfdbfe);
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.attachBarRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 .stopCard {
   background: var(--color-bg-container, #ffffff);
   border: 1px solid var(--color-border-secondary, #e5e7eb);
@@ -636,6 +703,27 @@
   padding: 16px 18px;
   box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
   margin-bottom: 12px;
+}
+
+.stopCardReordering {
+  border-color: var(--color-primary-border, #bfdbfe);
+}
+
+.reorderControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background: var(--color-bg-subtle, #f8fafc);
+  border: 1px solid var(--color-border, #e2e8f0);
+}
+
+.etaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
 .stopCardHeader {

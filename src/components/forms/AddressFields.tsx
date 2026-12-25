@@ -4,19 +4,17 @@ import {
   Collapse,
   DatePicker,
   Form,
+  type FormInstance,
   type FormItemProps,
   Input,
   InputNumber,
   Row,
 } from "antd";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { TerminalSelect } from "@/components/terminals/TerminalSelect";
-import {
-  loadAddressCatalog,
-  normalizeLocationText,
-  type AddressCatalog,
-} from "@/utils/addressCatalog";
-import { isUsableCoordinate } from "@/utils/routeEstimate";
+import { useState, type ReactNode } from "react";
+
+import { useAddressFields, type SelectOption } from "@/components/forms/useAddressFields";
+import { normalizeLocationText } from "@/utils/addressCatalog";
+import { DATE_TIME_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
 
 export interface AddressFieldsProps {
   /**
@@ -25,15 +23,11 @@ export interface AddressFieldsProps {
    */
   prefix: string;
   required?: boolean;
-  /** Tiền tố cho tọa độ GPS, ví dụ "originLocation" hoặc "destinationLocation" */
+  /** Tiền tố cho tọa độ GPS, ví dụ "originLocation"; để rỗng thì dùng "latitude" và "longitude". */
   coordinatePrefix?: string;
   includeCoordinates?: boolean;
   /** Bắt buộc nhập tọa độ GPS thủ công. Mặc định `false` (tự động geocode từ địa chỉ hoặc tùy chọn). */
   coordinatesRequired?: boolean;
-  /** Cho phép chọn Terminal trung chuyển gắn kèm */
-  includeTerminal?: boolean;
-  terminalName?: string;
-  terminalLabel?: ReactNode;
   /** Cho phép chọn ngày đón/giao hàng cùng khối địa chỉ */
   dateFieldName?: string;
   dateLabel?: ReactNode;
@@ -42,14 +36,6 @@ export interface AddressFieldsProps {
   dateRules?: FormItemProps["rules"];
   /** Field khác cần theo dõi để validate lại ô ngày. */
   dateDependencies?: FormItemProps["dependencies"];
-  /** Hiện lối tắt tạo bến bãi mới dưới ô chọn Terminal. */
-  terminalAllowCreate?: boolean;
-}
-
-interface SelectOption {
-  value: string;
-  label: string;
-  searchText: string;
 }
 
 const filterLocationOption = (inputValue: string, option?: SelectOption): boolean => {
@@ -72,220 +58,46 @@ export const AddressFields = ({
   coordinatePrefix,
   includeCoordinates = true,
   coordinatesRequired = false,
-  includeTerminal = false,
-  terminalName,
-  terminalLabel = "Trạm trung chuyển (Terminal)",
   dateFieldName,
   dateLabel = "Ngày thực hiện",
   dateRequired = false,
   dateRules,
   dateDependencies,
-  terminalAllowCreate = false,
 }: AddressFieldsProps) => {
-  const form = Form.useFormInstance();
-  const [catalog, setCatalog] = useState<AddressCatalog | null>(null);
-  const [typingField, setTypingField] = useState<"country" | "state" | "city" | "zip" | null>(null);
+  const {
+    cityName,
+    cityOptions,
+    countryName,
+    countryOptions,
+    handleCitySelect,
+    handleCountrySelect,
+    handleStateSelect,
+    handleZipSelect,
+    latName,
+    line1Name,
+    line2Name,
+    lngName,
+    setTypingField,
+    stateName,
+    stateOptions,
+    typingField,
+    zipCodeName,
+    zipOptions,
+  } = useAddressFields({ coordinatePrefix, includeCoordinates, prefix });
+  const [coordinatesOpen, setCoordinatesOpen] = useState(false);
 
-  const line1Name = `${prefix}Line1`;
-  const line2Name = `${prefix}Line2`;
-  const cityName = `${prefix}City`;
-  const stateName = `${prefix}State`;
-  const zipCodeName = `${prefix}ZipCode`;
-  const countryName = `${prefix}Country`;
-
-  const latName = coordinatePrefix ? `${coordinatePrefix}Latitude` : undefined;
-  const lngName = coordinatePrefix ? `${coordinatePrefix}Longitude` : undefined;
-
-  const countryValue = Form.useWatch(countryName, form) as string | undefined;
-  const stateValue = Form.useWatch(stateName, form) as string | undefined;
-  const cityValue = Form.useWatch(cityName, form) as string | undefined;
-
-  useEffect(() => {
-    let active = true;
-    void loadAddressCatalog().then((loaded) => {
-      if (active) setCatalog(loaded);
+  // Đọc cả hai ô từ form chứ không dùng `value` của rule: tọa độ có thể vừa được tự điền
+  // lúc đang bấm Lưu, khi đó `value` còn trống và lần gửi bị bỏ mà không thấy lỗi.
+  const checkCoordinate = (label: string, field: string, otherField: string) =>
+    ({ getFieldValue }: Pick<FormInstance, "getFieldValue">) => ({
+      validator: async () => {
+        const hasValue = (name: string) => typeof getFieldValue(name) === "number";
+        if (hasValue(field) || !(coordinatesRequired || hasValue(otherField))) return;
+        // Ô này nằm trong khối thu gọn: mở ra để người dùng thấy lỗi.
+        setCoordinatesOpen(true);
+        throw new Error(`Vui lòng nhập ${label}`);
+      },
     });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const countryOptions = useMemo<SelectOption[]>(() => {
-    if (!catalog) return [];
-    return catalog.getCountries().map((country) => ({
-      value: country.value,
-      label: `${country.flag ? `${country.flag} ` : ""}${country.displayName}`,
-      searchText: normalizeLocationText(
-        `${country.value} ${country.name} ${country.displayName} ${country.isoCode}`,
-      ),
-    }));
-  }, [catalog]);
-
-  const stateOptions = useMemo<SelectOption[]>(() => {
-    if (!catalog) return [];
-    return catalog.getStates(countryValue).map((state) => ({
-      value: state.name,
-      label: state.countryCode === "US" ? `${state.name} (${state.isoCode})` : state.name,
-      searchText: normalizeLocationText(`${state.name} ${state.isoCode}`),
-    }));
-  }, [catalog, countryValue]);
-
-  const cityOptions = useMemo<SelectOption[]>(() => {
-    if (!catalog) return [];
-    const seen = new Set<string>();
-    const options: SelectOption[] = [];
-    for (const city of catalog.getCities(countryValue, stateValue, 300)) {
-      const dedupeKey = `${normalizeLocationText(city.name)}|${city.stateCode}`;
-      if (seen.has(dedupeKey)) continue;
-      seen.add(dedupeKey);
-      const showStateSuffix = !stateValue;
-      options.push({
-        value: city.name,
-        label: showStateSuffix ? `${city.name} (${city.stateName})` : city.name,
-        searchText: normalizeLocationText(`${city.name} ${city.stateName} ${city.stateCode}`),
-      });
-    }
-    return options;
-  }, [catalog, countryValue, stateValue]);
-
-  const zipOptions = useMemo<SelectOption[]>(() => {
-    if (!catalog) return [];
-    return catalog
-      .getPostalCodes({
-        countryInput: countryValue,
-        stateInput: stateValue,
-        cityInput: cityValue,
-      })
-      .map((entry) => ({
-        value: entry.zipCode,
-        label: `${entry.zipCode} — ${entry.city}${entry.city !== entry.stateName ? `, ${entry.stateName}` : ""}`,
-        searchText: normalizeLocationText(
-          `${entry.zipCode} ${entry.city} ${entry.stateName} ${entry.stateCode} ${entry.countryName}`,
-        ),
-      }));
-  }, [catalog, cityValue, countryValue, stateValue]);
-
-  const applyAutoCoordinates = (latitude?: number, longitude?: number) => {
-    if (!form || !includeCoordinates || !latName || !lngName) return;
-    if (latitude === undefined || longitude === undefined) return;
-    if (!isUsableCoordinate({ latitude, longitude })) return;
-    if (form.isFieldTouched(latName) || form.isFieldTouched(lngName)) return;
-
-    form.setFieldsValue({
-      [latName]: latitude,
-      [lngName]: longitude,
-    });
-  };
-
-  const handleCountrySelect = (selectedCountry: string) => {
-    if (!form || !catalog) return;
-    const resolvedCountry = catalog.resolveCountry(selectedCountry);
-    if (!resolvedCountry) return;
-
-    const updates: Record<string, unknown> = {};
-    const currentState = form.getFieldValue(stateName);
-    if (currentState) {
-      const stateMatches = catalog.resolveState(resolvedCountry.isoCode, currentState);
-      if (!stateMatches) {
-        updates[stateName] = undefined;
-        updates[cityName] = undefined;
-        updates[zipCodeName] = undefined;
-      }
-    }
-    const currentZip = form.getFieldValue(zipCodeName);
-    if (currentZip) {
-      const resolvedZip = catalog.resolvePostalCode(currentZip);
-      if (resolvedZip && resolvedZip.countryCode !== resolvedCountry.isoCode) {
-        updates[zipCodeName] = undefined;
-      }
-    }
-    if (Object.keys(updates).length > 0) {
-      form.setFieldsValue(updates);
-    }
-  };
-
-  const handleStateSelect = (selectedState: string) => {
-    if (!form || !catalog) return;
-    const state = catalog.resolveState(countryValue, selectedState);
-    if (!state) return;
-
-    const country = catalog.resolveCountry(state.countryCode);
-    const updates: Record<string, unknown> = {};
-
-    if (country && normalizeLocationText(countryValue) !== normalizeLocationText(country.value)) {
-      updates[countryName] = country.value;
-    }
-
-    const currentCity = form.getFieldValue(cityName);
-    if (currentCity) {
-      const cityMatches = catalog.resolveCity(state.countryCode, state.isoCode, currentCity);
-      if (!cityMatches) {
-        updates[cityName] = undefined;
-      }
-    }
-
-    const stateZips = catalog.getPostalCodes({
-      countryInput: state.countryCode,
-      stateInput: state.isoCode,
-    });
-    const currentZip = form.getFieldValue(zipCodeName);
-    const currentZipStillValid =
-      currentZip &&
-      stateZips.some((item) => normalizeLocationText(item.zipCode) === normalizeLocationText(currentZip));
-    if (!currentZipStillValid) {
-      updates[zipCodeName] = stateZips[0]?.zipCode ?? undefined;
-    }
-
-    if (Object.keys(updates).length > 0) {
-      form.setFieldsValue(updates);
-    }
-    applyAutoCoordinates(state.latitude, state.longitude);
-  };
-
-  const handleCitySelect = (selectedCity: string) => {
-    if (!form || !catalog) return;
-    const city = catalog.resolveCity(countryValue, stateValue, selectedCity);
-    if (!city) return;
-
-    const updates: Record<string, unknown> = {};
-    if (normalizeLocationText(countryValue) !== normalizeLocationText(city.countryName)) {
-      updates[countryName] = city.countryName;
-    }
-    if (normalizeLocationText(stateValue) !== normalizeLocationText(city.stateName)) {
-      updates[stateName] = city.stateName;
-    }
-
-    const cityZips = catalog.getPostalCodes({
-      countryInput: city.countryCode,
-      stateInput: city.stateCode,
-      cityInput: city.name,
-    });
-    const currentZip = form.getFieldValue(zipCodeName);
-    const currentZipValid =
-      currentZip &&
-      cityZips.some((item) => normalizeLocationText(item.zipCode) === normalizeLocationText(currentZip));
-    if (!currentZipValid && cityZips[0]?.zipCode) {
-      updates[zipCodeName] = cityZips[0].zipCode;
-    }
-
-    if (Object.keys(updates).length > 0) {
-      form.setFieldsValue(updates);
-    }
-    applyAutoCoordinates(city.latitude, city.longitude);
-  };
-
-  const handleZipSelect = (selectedZip: string) => {
-    if (!form || !catalog) return;
-    const entry = catalog.resolvePostalCode(selectedZip, countryValue);
-    if (!entry) return;
-
-    form.setFieldsValue({
-      [countryName]: entry.countryName,
-      [stateName]: entry.stateName,
-      [cityName]: entry.city,
-    });
-    applyAutoCoordinates(entry.latitude, entry.longitude);
-  };
 
   return (
     <Row gutter={[24, 0]}>
@@ -297,18 +109,18 @@ export const AddressFields = ({
           rules={required ? [{ required: true, whitespace: true, message: "Vui lòng nhập địa chỉ" }] : undefined}
           extra="Số nhà, tên đường"
         >
-          <Input placeholder="Ví dụ: 123 Main Street" />
+          <Input placeholder="Ví dụ: 12 Nguyễn Huệ" />
         </Form.Item>
       </Col>
 
       {/* Hàng 2: Địa chỉ dòng 2 (tùy chọn) */}
       <Col span={24}>
         <Form.Item label="Địa chỉ dòng 2" name={line2Name} extra="Tòa nhà, tầng, căn hộ (nếu có)">
-          <Input placeholder="Ví dụ: Suite 400 / Building B" />
+          <Input placeholder="Ví dụ: Tòa nhà A, tầng 4" />
         </Form.Item>
       </Col>
 
-      {/* Hàng 3: Quốc gia ↔ Bang/Tỉnh ↔ Thành phố ↔ Mã bưu chính (lọc chéo nhau) */}
+      {/* Hàng 3: Quốc gia ↔ Tỉnh ↔ Thành phố ↔ Mã bưu chính (lọc chéo nhau) */}
       <Col xs={24} sm={12} md={8}>
         <Form.Item
           label="Quốc gia"
@@ -329,16 +141,16 @@ export const AddressFields = ({
             }}
             options={countryOptions}
           >
-            <Input placeholder="Ví dụ: USA" />
+            <Input placeholder="Ví dụ: Việt Nam" />
           </AutoComplete>
         </Form.Item>
       </Col>
 
       <Col xs={24} sm={12} md={8}>
         <Form.Item
-          label="Bang / Tỉnh"
+          label="Tỉnh / Bang"
           name={stateName}
-          rules={required ? [{ required: true, whitespace: true, message: "Vui lòng nhập bang/tỉnh" }] : undefined}
+          rules={required ? [{ required: true, whitespace: true, message: "Vui lòng nhập tỉnh / bang" }] : undefined}
         >
           <AutoComplete
             allowClear
@@ -354,16 +166,16 @@ export const AddressFields = ({
             }}
             options={stateOptions}
           >
-            <Input placeholder="Ví dụ: TX" />
+            <Input placeholder="Ví dụ: Hồ Chí Minh" />
           </AutoComplete>
         </Form.Item>
       </Col>
 
       <Col xs={24} sm={12} md={8}>
         <Form.Item
-          label="Thành phố"
+          label="Thành phố / Quận huyện"
           name={cityName}
-          rules={required ? [{ required: true, whitespace: true, message: "Vui lòng nhập thành phố" }] : undefined}
+          rules={required ? [{ required: true, whitespace: true, message: "Vui lòng nhập thành phố / quận huyện" }] : undefined}
         >
           <AutoComplete
             allowClear
@@ -379,14 +191,14 @@ export const AddressFields = ({
             }}
             options={cityOptions}
           >
-            <Input placeholder="Ví dụ: Dallas" />
+            <Input placeholder="Ví dụ: Quận 1" />
           </AutoComplete>
         </Form.Item>
       </Col>
 
       <Col xs={24} sm={12} md={8}>
         <Form.Item
-          label="Mã bưu chính (ZIP)"
+          label="Mã bưu chính"
           name={zipCodeName}
           rules={required ? [{ required: true, whitespace: true, message: "Vui lòng nhập mã bưu chính" }] : undefined}
         >
@@ -404,7 +216,7 @@ export const AddressFields = ({
             }}
             options={zipOptions}
           >
-            <Input placeholder="Ví dụ: 75001" />
+            <Input placeholder="Ví dụ: 700000" />
           </AutoComplete>
         </Form.Item>
       </Col>
@@ -416,80 +228,66 @@ export const AddressFields = ({
             label={dateLabel}
             name={dateFieldName}
             dependencies={dateDependencies}
+            {...isoDateFieldProps}
             rules={[
               ...(dateRequired ? [{ required: true, message: `Vui lòng chọn ${String(dateLabel)}` }] : []),
               ...(dateRules ?? []),
             ]}
           >
-            <DatePicker showTime style={{ width: "100%" }} placeholder="Chọn ngày & giờ" />
-          </Form.Item>
-        </Col>
-      )}
-
-      {/* Terminal gắn kèm */}
-      {includeTerminal && terminalName && (
-        <Col xs={24} sm={12} md={8}>
-          <Form.Item label={terminalLabel} name={terminalName}>
-            <TerminalSelect
-              allowCreate={terminalAllowCreate}
-              placeholder="Chọn trạm trung chuyển (nếu có)"
+            <DatePicker
+              format={DATE_TIME_DISPLAY_FORMAT}
+              placeholder="Chọn ngày & giờ"
+              showTime={{ format: "HH:mm" }}
+              style={{ width: "100%" }}
             />
           </Form.Item>
         </Col>
       )}
 
-      {/* Tọa độ GPS thu gọn (Kỹ thuật/Hệ thống) */}
+      {/* Tọa độ GPS tự điền theo địa chỉ, chỉ mở ra khi cần sửa */}
       {includeCoordinates && latName && lngName && (
         <Col span={24} style={{ marginTop: 8, marginBottom: 16 }}>
           <Collapse
+            activeKey={coordinatesOpen ? ["coordinates"] : []}
             ghost
-            size="small"
             items={[
               {
                 key: "coordinates",
                 forceRender: true,
-                label: (
-                  <span style={{ color: "#666", fontSize: 13 }}>
-                    ▸ Tọa độ GPS (Vĩ độ / Kinh độ - tùy chọn, tự điền theo địa chỉ)
-                  </span>
-                ),
+                label: "Tọa độ GPS (tự điền theo địa chỉ, có thể sửa)",
                 children: (
-                  <Row gutter={[16, 0]}>
+                  <Row gutter={[24, 0]}>
                     <Col xs={24} sm={12}>
                       <Form.Item
-                        label="Vĩ độ (Latitude)"
+                        dependencies={[lngName]}
+                        label="Vĩ độ"
                         name={latName}
-                        rules={
-                          coordinatesRequired
-                            ? [{ required: true, message: "Vui lòng nhập vĩ độ" }]
-                            : undefined
-                        }
+                        required={coordinatesRequired}
+                        rules={[checkCoordinate("vĩ độ", latName, lngName)]}
                       >
                         <InputNumber
-                          style={{ width: "100%" }}
-                          min={-90}
                           max={90}
+                          min={-90}
+                          placeholder="Ví dụ: 10.776889"
                           precision={6}
-                          placeholder="0.000000"
+                          style={{ width: "100%" }}
                         />
                       </Form.Item>
                     </Col>
                     <Col xs={24} sm={12}>
                       <Form.Item
-                        label="Kinh độ (Longitude)"
+                        dependencies={[latName]}
+                        label="Kinh độ"
                         name={lngName}
-                        rules={
-                          coordinatesRequired
-                            ? [{ required: true, message: "Vui lòng nhập kinh độ" }]
-                            : undefined
-                        }
+                        required={coordinatesRequired}
+                        rules={[checkCoordinate("kinh độ", lngName, latName)]}
                       >
                         <InputNumber
-                          style={{ width: "100%" }}
-                          min={-180}
                           max={180}
+                          min={-180}
+                          placeholder="Ví dụ: 106.700806"
                           precision={6}
-                          placeholder="0.000000"
+                          style={{ width: "100%" }}
                         />
                       </Form.Item>
                     </Col>
@@ -497,6 +295,8 @@ export const AddressFields = ({
                 ),
               },
             ]}
+            onChange={(keys) => setCoordinatesOpen(keys.length > 0)}
+            size="small"
           />
         </Col>
       )}

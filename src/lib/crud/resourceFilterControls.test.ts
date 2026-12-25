@@ -120,8 +120,8 @@ describe("control sinh ra từ khai báo", () => {
   });
 
   it("loads có đủ 5 filter của allowlist, kể cả hai field lệch tên với form", () => {
-    // `truckId`/`dispatcherId` là tên query param; form khai `assignedTruckId`/
-    // `assignedDispatcherId`. Đây đúng là chỗ dễ mất filter nhất khi refactor.
+    // `dispatcherId` là tên query param, form khai `assignedDispatcherId`; `truckId` không có
+    // ô trên form. Đây đúng là chỗ dễ mất filter nhất khi refactor.
     expect(resolveFilterControls("loads").map(({ field }) => field)).toEqual([
       "search",
       "status",

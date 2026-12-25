@@ -52,7 +52,7 @@ const renderModal = (onClose = vi.fn()) =>
 describe("LoadCreatedModal", () => {
   it("summarises the created Load in VND and kg", () => {
     renderModal();
-    expect(screen.getByText("Tạo lô hàng thành công")).toBeInTheDocument();
+    expect(screen.getByText("Tạo đơn hàng thành công")).toBeInTheDocument();
     expect(screen.getByText("#1042")).toBeInTheDocument();
     expect(screen.getByText("Công ty An Phát")).toBeInTheDocument();
     expect(screen.getByText("1.000 kg")).toBeInTheDocument();
@@ -83,7 +83,7 @@ describe("LoadCreatedModal", () => {
         <LoadCreatedModal load={null} onClose={vi.fn()} />
       </MemoryRouter>,
     );
-    expect(screen.queryByText("Tạo lô hàng thành công")).not.toBeInTheDocument();
+    expect(screen.queryByText("Tạo đơn hàng thành công")).not.toBeInTheDocument();
   });
 });
 

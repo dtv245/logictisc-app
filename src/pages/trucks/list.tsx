@@ -15,6 +15,7 @@ import type { CrudFilters } from "@refinedev/core";
 import type { DescriptionsProps } from "antd";
 import { useNavigate } from "react-router-dom";
 
+import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { DEFAULT_VEHICLE_IMAGE, PAGE_SIZE, VEHICLE_STATUS_OPTIONS } from "@/constants/vehicle";
 import { routes } from "@/constants/routes";
 import { TruckCreateModal } from "@/components/trucks/TruckCreateModal";
@@ -22,7 +23,7 @@ import { VehicleList } from "@/components/trucks/VehicleList";
 import { VehicleStatus } from "@/components/trucks/VehicleStatus";
 import type { ApiError } from "@/types/api.types";
 import type { Vehicle } from "@/types/trucks/vehicle.types";
-import { formatCapacity, formatCapacityAlt, formatLocation, getVehicleImage, getVehicleTypeLabel, normalizeVi } from "@/utils/vehicle";
+import { formatCapacity, formatLocation, getVehicleImage, getVehicleTypeLabel, normalizeVi } from "@/utils/vehicle";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 
 import styles from "./VehicleListPage.module.css";
@@ -37,7 +38,7 @@ export const TruckList = () => {
   const { data: editPermission } = useCan({ action: "edit", resource: "trucks" });
   const { data: deletePermission } = useCan({ action: "delete", resource: "trucks" });
   const canCreate = createPermission?.can === true;
-  const canEdit = editPermission?.can === true;
+  const canEdit = editPermission?.can === true && getResourceCapabilities("trucks").edit;
   const canDeactivate = deletePermission?.can === true;
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedSearch(search, 300);
@@ -190,7 +191,6 @@ export const TruckList = () => {
 
   const descriptions = useMemo<DescriptionsProps["items"]>(() => {
     if (!selected) return [];
-    const capacityAlt = formatCapacityAlt(selected.vehicleCapacity);
     return [
       { key: "number", label: "Mã xe", children: selected.number },
       {
@@ -215,7 +215,7 @@ export const TruckList = () => {
       {
         key: "capacity",
         label: "Sức chở",
-        children: `${formatCapacity(selected.vehicleCapacity)}${capacityAlt ? ` (${capacityAlt})` : ""}`,
+        children: formatCapacity(selected.vehicleCapacity),
       },
       { key: "driver", label: "Tài xế chính", children: selected.mainDriverName ?? "Chưa gán" },
       { key: "driver2", label: "Tài xế phụ", children: selected.secondaryDriverName ?? "—" },

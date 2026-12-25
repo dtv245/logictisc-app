@@ -7,10 +7,9 @@ export interface TruckSpecsPanelProps {
   truck: Truck;
   typeLabel: string;
   capacityText: string;
-  capacityAltText: string | null;
 }
 
-export const TruckSpecsPanel = ({ truck, typeLabel, capacityText, capacityAltText }: TruckSpecsPanelProps) => {
+export const TruckSpecsPanel = ({ truck, typeLabel, capacityText }: TruckSpecsPanelProps) => {
   return (
     <section className={styles.panel} aria-labelledby="truck-specs-heading">
       <div className={styles.panelHeader}>
@@ -68,10 +67,7 @@ export const TruckSpecsPanel = ({ truck, typeLabel, capacityText, capacityAltTex
           <div className={styles.specCell}>
             <span className={styles.specLabel}>Tải trọng cho phép</span>
             <span className={`${styles.specValue} ${styles.monoValue}`}>
-              <span>{capacityText}</span>
-              {capacityAltText ? (
-                <span className={styles.specMuted}>({capacityAltText})</span>
-              ) : null}
+              {capacityText}
             </span>
           </div>
 

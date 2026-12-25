@@ -52,6 +52,20 @@ describe("notification header integration", () => {
     expect(screen.queryByText("No notifications")).not.toBeInTheDocument();
   });
 
+  it("moves focus into the popup on every opening and back to the button on Escape", async () => {
+    await renderFinance(<NotificationHeaderIcon />, async () => 0, { role: "DRIVER", listRequest: listProvider(() => [item]) });
+    const trigger = await screen.findByRole("button", { name: "Notifications" });
+
+    for (let opening = 1; opening <= 2; opening += 1) {
+      fireEvent.click(trigger);
+      const popup = await screen.findByRole("dialog");
+      await screen.findByRole("button", { name: "Recent shipment (Unread)" });
+      await waitFor(() => expect(popup).toContainElement(document.activeElement as HTMLElement));
+      fireEvent.keyDown(popup, { key: "Escape" });
+      await waitFor(() => expect(trigger).toHaveFocus());
+    }
+  });
+
   it("loads 10 notifications initially, fetches next page on scroll, and displays severity hierarchy", async () => {
     const observe = vi.fn();
     const pagedList: DataProvider["getList"] = async <TData extends BaseRecord>(params: GetListParams) => {

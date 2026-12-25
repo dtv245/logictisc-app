@@ -2,7 +2,7 @@ import { CompassOutlined, InfoCircleOutlined } from "@ant-design/icons";
 import { Tag, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { convertDistance, formatDistance } from "@/utils/distance";
+import { formatTripDistanceKm } from "@/utils/trips/tripDisplay";
 
 import styles from "./TripShowPage.module.css";
 
@@ -14,18 +14,16 @@ export interface TripMileageSummaryProps {
   legacyTotalDistance?: number | null;
 }
 
-const formatMiles = (
+const formatKmMetric = (
   miles: number | null | undefined,
+  locale: string,
   unavailableLabel: string,
-): { value: string; kmHint: string | null; isAvailable: boolean } => {
+): { value: string; isAvailable: boolean } => {
   if (miles === null || miles === undefined || !Number.isFinite(Number(miles))) {
-    return { value: unavailableLabel, kmHint: null, isAvailable: false };
+    return { value: unavailableLabel, isAvailable: false };
   }
-  const numeric = Number(miles);
-  const km = convertDistance(numeric, "mi", "km");
   return {
-    value: formatDistance(numeric, "mi"),
-    kmHint: `≈ ${km.toLocaleString(undefined, { maximumFractionDigits: 1 })} km`,
+    value: formatTripDistanceKm(Number(miles), locale),
     isAvailable: true,
   };
 };
@@ -37,18 +35,17 @@ export const TripMileageSummary = ({
   emptyMiles,
   legacyTotalDistance,
 }: TripMileageSummaryProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.startsWith("en") ? "en-US" : "vi-VN";
   const unavailableText = t("trips.mileage.unavailable", "Chưa có dữ liệu");
 
-  const planned = formatMiles(plannedDistanceMiles, unavailableText);
-  const actual = formatMiles(actualDistanceMiles, unavailableText);
-  const loaded = formatMiles(loadedMiles, unavailableText);
-  const empty = formatMiles(emptyMiles, unavailableText);
+  const planned = formatKmMetric(plannedDistanceMiles, locale, unavailableText);
+  const actual = formatKmMetric(actualDistanceMiles, locale, unavailableText);
+  const loaded = formatKmMetric(loadedMiles, locale, unavailableText);
+  const empty = formatKmMetric(emptyMiles, locale, unavailableText);
 
-  const loadedNum =
-    loaded.isAvailable ? Number(loadedMiles) : null;
-  const emptyNum =
-    empty.isAvailable ? Number(emptyMiles) : null;
+  const loadedNum = loaded.isAvailable ? Number(loadedMiles) : null;
+  const emptyNum = empty.isAvailable ? Number(emptyMiles) : null;
   const combinedMiles =
     loadedNum !== null && emptyNum !== null ? loadedNum + emptyNum : null;
   const loadedPercent =
@@ -93,7 +90,7 @@ export const TripMileageSummary = ({
                   defaultValue: "Quãng đường lập kế hoạch ban đầu",
                 })}
               >
-                <InfoCircleOutlined style={{ fontSize: 12, color: "#94a3b8" }} />
+                <InfoCircleOutlined style={{ fontSize: 12, color: "#64748b" }} />
               </Tooltip>
             </span>
             <span
@@ -106,10 +103,9 @@ export const TripMileageSummary = ({
               {planned.value}
             </span>
             <span className={styles.mileageMetricHint}>
-              {planned.kmHint ??
-                t("trips.mileage.plannedHint", {
-                  defaultValue: "Quãng đường lập kế hoạch ban đầu",
-                })}
+              {t("trips.mileage.plannedHint", {
+                defaultValue: "Quãng đường lập kế hoạch ban đầu",
+              })}
             </span>
           </div>
 
@@ -121,7 +117,7 @@ export const TripMileageSummary = ({
                   defaultValue: "Tổng quãng đường xe đã vận hành",
                 })}
               >
-                <InfoCircleOutlined style={{ fontSize: 12, color: "#94a3b8" }} />
+                <InfoCircleOutlined style={{ fontSize: 12, color: "#64748b" }} />
               </Tooltip>
             </span>
             <span
@@ -134,10 +130,9 @@ export const TripMileageSummary = ({
               {actual.value}
             </span>
             <span className={styles.mileageMetricHint}>
-              {actual.kmHint ??
-                t("trips.mileage.actualHint", {
-                  defaultValue: "Tổng quãng đường xe đã vận hành",
-                })}
+              {t("trips.mileage.actualHint", {
+                defaultValue: "Tổng quãng đường xe đã vận hành",
+              })}
             </span>
           </div>
 
@@ -149,7 +144,7 @@ export const TripMileageSummary = ({
                   defaultValue: "Chặng di chuyển có chở hàng hóa",
                 })}
               >
-                <InfoCircleOutlined style={{ fontSize: 12, color: "#94a3b8" }} />
+                <InfoCircleOutlined style={{ fontSize: 12, color: "#64748b" }} />
               </Tooltip>
             </span>
             <span
@@ -162,10 +157,9 @@ export const TripMileageSummary = ({
               {loaded.value}
             </span>
             <span className={styles.mileageMetricHint}>
-              {loaded.kmHint ??
-                t("trips.mileage.loadedHint", {
-                  defaultValue: "Chặng di chuyển có chở hàng hóa",
-                })}
+              {t("trips.mileage.loadedHint", {
+                defaultValue: "Chặng di chuyển có chở hàng hóa",
+              })}
             </span>
           </div>
 
@@ -177,7 +171,7 @@ export const TripMileageSummary = ({
                   defaultValue: "Chặng di chuyển không chở hàng",
                 })}
               >
-                <InfoCircleOutlined style={{ fontSize: 12, color: "#94a3b8" }} />
+                <InfoCircleOutlined style={{ fontSize: 12, color: "#64748b" }} />
               </Tooltip>
             </span>
             <span
@@ -190,10 +184,9 @@ export const TripMileageSummary = ({
               {empty.value}
             </span>
             <span className={styles.mileageMetricHint}>
-              {empty.kmHint ??
-                t("trips.mileage.emptyHint", {
-                  defaultValue: "Chặng di chuyển không chở hàng",
-                })}
+              {t("trips.mileage.emptyHint", {
+                defaultValue: "Chặng di chuyển không chở hàng",
+              })}
             </span>
           </div>
         </div>
@@ -229,7 +222,7 @@ export const TripMileageSummary = ({
               {t("trips.mileage.legacyNote", "Tổng quãng đường ghi nhận trên chuyến")}
             </span>
             <Tag color="default" style={{ marginInlineEnd: 0, fontVariantNumeric: "tabular-nums" }}>
-              {formatDistance(Number(legacyTotalDistance), "mi")}
+              {formatTripDistanceKm(Number(legacyTotalDistance), locale)}
             </Tag>
           </div>
         ) : null}

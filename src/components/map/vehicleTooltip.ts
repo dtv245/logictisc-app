@@ -3,7 +3,7 @@
  * codes coming from the API can never inject markup.
  */
 import type { VehicleIconStatus } from "@/components/map/vehicleLayer.types";
-import { formatVehicleUpdatedTimeLabel } from "@/utils/tms-flow/mapbox";
+import { formatVehicleUpdatedTimeLabel } from "@/utils/tms-flow/mapboxFormat";
 
 export interface VehicleTooltipData {
   plate: string;

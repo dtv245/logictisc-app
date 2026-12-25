@@ -1,13 +1,10 @@
 import {
-  CAPACITY_UNIT,
   DEFAULT_VEHICLE_IMAGE,
   VEHICLE_IMAGES,
   VEHICLE_STATUS_META,
   VEHICLE_TYPE_LABELS,
 } from "@/constants/vehicle";
 import type { VehicleStatusMeta } from "@/types/trucks/vehicle.types";
-
-const LBS_PER_KG = 0.453592;
 
 const EXTRA_VEHICLE_IMAGES: Record<string, string> = {
   SEMI_TRUCK: "/assets/vehicles/tractor-head.webp",
@@ -54,23 +51,13 @@ export const getVehicleStatusMeta = (status: string): VehicleStatusMeta => {
 export const formatNumberVN = (value: number): string =>
   new Intl.NumberFormat("vi-VN").format(value);
 
+/** Tải trọng xe: backend lưu `vehicleCapacity` bằng kg nên không quy đổi. */
 export const formatCapacity = (
   capacity: number | null | undefined,
 ): string =>
   capacity === null || capacity === undefined
     ? "—"
-    : `${formatNumberVN(capacity)} ${CAPACITY_UNIT}`;
-
-export const formatCapacityAlt = (
-  capacity: number | null | undefined,
-): string | null => {
-  if (capacity === null || capacity === undefined || CAPACITY_UNIT !== "lbs") {
-    return null;
-  }
-  const kg = capacity * LBS_PER_KG;
-  if (kg > 0 && kg < 1) return "≈ <1 kg";
-  return `≈ ${formatNumberVN(Math.round(kg))} kg`;
-};
+    : `${formatNumberVN(capacity)} kg`;
 
 export const formatLocation = (
   latitude: number | null | undefined,

@@ -86,7 +86,7 @@ export const ResourceEditModal = ({ resource, id, visible, onClose }: ResourceEd
   const record = queryResult?.data?.data as Record<string, unknown> | undefined;
   const initialValuesRef = useRef<Record<string, unknown>>({});
   const [dirtyFields, setDirtyFields] = useState<Set<string>>(new Set());
-  const contract = useResourceEditContract(resource, form, record, visible, (server) => {
+  const contract = useResourceEditContract(resource, form, record, { active: visible, onServerAdopted: (server) => {
     // "Reset" must return to the values just adopted. Restoring the older read here would
     // pair stale values with the new version and silently undo the other user's change.
     initialValuesRef.current = Object.fromEntries(
@@ -97,7 +97,7 @@ export const ResourceEditModal = ({ resource, id, visible, onClose }: ResourceEd
     );
     setDirtyFields(new Set());
     setWarnWhen(false);
-  });
+  } });
   const isDirty = dirtyFields.size > 0;
   const loadedIdRef = useRef<string | null>(null);
   const isDirtyRef = useRef(false);

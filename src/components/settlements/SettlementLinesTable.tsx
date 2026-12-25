@@ -4,13 +4,16 @@ import type { ColumnsType } from "antd/es/table";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
+import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { settlementLineDisplay } from "@/utils/settlements/settlementLineDisplay";
 import type { SettlementLineView } from "@/types/settlements/settlement.dto";
 
 export function SettlementLinesTable({ lines, sourceOnly = false }: { lines: SettlementLineView[]; sourceOnly?: boolean }) {
   const { t, i18n } = useTranslation();
+  const locale = toIntlLocale(i18n.language);
   const columns: ColumnsType<SettlementLineView> = sourceOnly ? [
     {
-      title: t("finance.load"),
+      title: t("settlements.workflow.load"),
       dataIndex: "loadId",
       width: 170,
       minWidth: 140,
@@ -100,8 +103,8 @@ export function SettlementLinesTable({ lines, sourceOnly = false }: { lines: Set
           "—"
         ),
     },
-    { title: t("loads.financial.quantity"), width: 130, minWidth: 110, align: "right", render: (_, row) => <span className="tabular-nums">{`${row.quantity ?? "—"} ${row.unit ?? ""}`}</span> },
-    { title: t("settlements.workflow.rate"), width: 130, minWidth: 110, align: "right", render: (_, row) => <span className="tabular-nums">{financialAmount(row.rate, row.currency, i18n.language)}</span> },
+    { title: t("loads.financial.quantity"), width: 130, minWidth: 110, align: "right", render: (_, row) => <span className="tabular-nums">{settlementLineDisplay(row, t, locale).quantity}</span> },
+    { title: t("settlements.workflow.rate"), width: 130, minWidth: 110, align: "right", render: (_, row) => <span className="tabular-nums">{settlementLineDisplay(row, t, locale).rate}</span> },
     { title: t("loads.financial.amount"), width: 140, minWidth: 120, align: "right", render: (_, row) => <span className="tabular-nums font-semibold">{financialAmount(row.amount, row.currency, i18n.language)}</span> },
   ];
   return (

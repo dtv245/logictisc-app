@@ -13,8 +13,8 @@ import { ResourceFormFields } from "@/components/crud/ResourceFormFields";
 import {
   isEditableResourceName,
   resourceFormDefinitions,
-  type EditableResourceName,
 } from "@/lib/crud/resourceForms";
+import type { EditableResourceName } from "@/types/crud/resourceForm.types";
 
 interface ResourceEditPageProps {
   resource?: EditableResourceName;

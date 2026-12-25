@@ -66,22 +66,20 @@ export interface DriverPayPolicyRequest {
   effectiveTo?: string | null;
 }
 
-/**
- * UI Form values where revenue percentage is represented as 0 - 100 (%)
- * and dates can be dayjs objects or strings.
- */
+/** Giá trị trên form: phần trăm nhập 0–100, đơn giá quãng đường nhập theo km. */
 export interface DriverPayPolicyFormValues {
   policyCode: string;
   name: string;
   isDefaultScope: boolean;
   driverId?: string | null;
   payMethod: PayMethod;
-  perMileRate?: number | null;
+  /** Tiền trên một km; backend lưu `perMileRate` trên một dặm. */
+  perKmRate?: number | null;
   perLoadRate?: number | null;
   hourlyRate?: number | null;
   dailyRate?: number | null;
   flatRate?: number | null;
-  /** User inputs 25 for 25% */
+  /** Nhập 25 cho 25%. */
   revenuePercentageInput?: number | null;
   mileageBasis?: MileageBasis | null;
   revenueBasis?: RevenueBasis | null;
@@ -91,7 +89,8 @@ export interface DriverPayPolicyFormValues {
   layoverRate?: number | null;
   stopPayRate?: number | null;
   currency: string;
-  effectiveFrom: string;
+  /** Ngày `YYYY-MM-DD`. */
+  effectiveFrom?: string;
+  /** Ngày `YYYY-MM-DD`. */
   effectiveTo?: string | null;
 }
-

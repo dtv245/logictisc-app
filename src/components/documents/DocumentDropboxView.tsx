@@ -1,33 +1,19 @@
 import React, { useCallback, useMemo, useState } from "react";
 import {
-  Breadcrumb,
   Button,
   Card,
   Col,
   Empty,
   Alert,
-  Input,
   Pagination,
   Row,
-  Segmented,
-  Select,
   Skeleton,
-  Space,
-  Tag,
   Typography,
   message,
 } from "antd";
-import {
-  AppstoreOutlined,
-  CloudOutlined,
-  FilterOutlined,
-  HomeOutlined,
-  ReloadOutlined,
-  SearchOutlined,
-  UnorderedListOutlined,
-} from "@ant-design/icons";
 import { useDelete } from "@refinedev/core";
 import { useTranslation } from "react-i18next";
+
 import type { Document } from "@/types/documents/document.types";
 import {
   filterAndSortDocuments,
@@ -44,6 +30,8 @@ import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { createListPaginationConfig } from "@/constants/pagination";
 import { DOCUMENT_CATEGORY_OPTIONS } from "@/components/documents/documentUtils";
+import { DocumentsHeader } from "@/components/documents/DocumentsHeader";
+import { DocumentFilterCard } from "@/components/documents/DocumentFilterCard";
 import "./DocumentDropboxView.scss";
 
 const { Text, Title } = Typography;
@@ -169,97 +157,12 @@ export const DocumentDropboxView: React.FC = () => {
   return (
     <div className="documents-dropbox-view" style={{ maxWidth: 1400, margin: "0 auto", padding: "16px 20px 40px" }}>
       {/* 1. Header & Breadcrumb */}
-      <div style={{ marginBottom: 20 }}>
-        <Breadcrumb
-          items={[
-            {
-              title: (
-                <Space size={4}>
-                  <HomeOutlined />
-                  <span>Trang chủ</span>
-                </Space>
-              ),
-            },
-            {
-              title: (
-                <Space size={4}>
-                  <CloudOutlined style={{ color: "#2563eb" }} />
-                  <span>Dropbox</span>
-                </Space>
-              ),
-            },
-            {
-              title: t("documents.dropbox.title"),
-            },
-          ]}
-          style={{ marginBottom: 12 }}
-        />
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 12,
-          }}
-        >
-          <div>
-            <Space align="center" size={10}>
-              <Title level={2} style={{ margin: 0, fontWeight: 700, color: "#0f172a" }}>
-                {t("documents.dropbox.title")}
-              </Title>
-              <Tag
-                color="blue"
-                style={{
-                  borderRadius: 6,
-                  fontWeight: 600,
-                  fontSize: 12,
-                  padding: "2px 8px",
-                }}
-              >
-                {t("documents.dropbox.brand")}
-              </Tag>
-            </Space>
-            <Text type="secondary" style={{ fontSize: 14, display: "block", marginTop: 4 }}>
-              {t("documents.dropbox.subtitle")}
-            </Text>
-          </div>
-
-          {/* Công cụ xem: Grid / List view */}
-          <Space size={10}>
-            <Segmented
-              value={viewMode}
-              onChange={(val) => setViewMode(val as "grid" | "list")}
-              options={[
-                {
-                  value: "grid",
-                  icon: <AppstoreOutlined />,
-                  label: t("documents.dropbox.gridView"),
-                },
-                {
-                  value: "list",
-                  icon: <UnorderedListOutlined />,
-                  label: t("documents.dropbox.listView"),
-                },
-              ]}
-              style={{
-                borderRadius: 8,
-                padding: 3,
-                background: "#f1f5f9",
-              }}
-            />
-
-            <Button
-              icon={<ReloadOutlined spin={isFetching} />}
-              onClick={() => void tableQueryResult.refetch()}
-              aria-label={t("actions.refresh")}
-              disabled={isFetching}
-              style={{ borderRadius: 8 }}
-            />
-          </Space>
-        </div>
-      </div>
+      <DocumentsHeader
+        isFetching={isFetching}
+        setViewMode={setViewMode}
+        onRefresh={() => void tableQueryResult.refetch()}
+        viewMode={viewMode}
+      />
 
       {/* 2. Thẻ chỉ số & Dung lượng Dropbox */}
       <DocumentStatsBar
@@ -330,65 +233,14 @@ export const DocumentDropboxView: React.FC = () => {
       </div>
 
       {/* 5. Toolbar tìm kiếm, lọc trạng thái và sắp xếp */}
-      <Card
-        variant="borderless"
-        style={{
-          borderRadius: 12,
-          marginBottom: 20,
-          boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
-          background: "#ffffff",
-        }}
-        styles={{ body: { padding: "14px 18px" } }}
-      >
-        <Row gutter={[16, 12]} align="middle" justify="space-between">
-          <Col xs={24} md={10} lg={8}>
-            <Input
-              prefix={<SearchOutlined style={{ color: "#94a3b8" }} />}
-              placeholder={t("documents.dropbox.searchPlaceholder")}
-              aria-label={t("documents.dropbox.searchPlaceholder")}
-              value={searchKeyword}
-              onChange={(e) => setSearchKeyword(e.target.value)}
-              allowClear
-              style={{ borderRadius: 8 }}
-            />
-          </Col>
-
-          <Col xs={24} md={14} lg={12}>
-            <Space
-              size={12}
-              style={{ width: "100%", justifyContent: "flex-end" }}
-              wrap
-            >
-              <Space size={6}>
-                <FilterOutlined style={{ color: "#64748b" }} />
-                <Select
-                  value={selectedStatus}
-                  onChange={(value) => updateDocumentFilter("status", value)}
-                  style={{ width: 150 }}
-                  options={[
-                    { value: "all", label: t("documents.dropbox.allStatuses") },
-                    { value: "active", label: t("documents.status.active") },
-                    { value: "archived", label: t("documents.status.archived") },
-                    { value: "deleted", label: t("documents.status.deleted") },
-                  ]}
-                />
-              </Space>
-
-              <Select
-                value={sortBy}
-                onChange={setSortBy}
-                style={{ width: 170 }}
-                options={[
-                  { value: "newest", label: t("documents.dropbox.sortNewest") },
-                  { value: "oldest", label: t("documents.dropbox.sortOldest") },
-                  { value: "nameAsc", label: t("documents.dropbox.sortNameAsc") },
-                  { value: "sizeDesc", label: t("documents.dropbox.sortSizeDesc") },
-                ]}
-              />
-            </Space>
-          </Col>
-        </Row>
-      </Card>
+      <DocumentFilterCard
+        searchKeyword={searchKeyword}
+        selectedStatus={selectedStatus}
+        setSearchKeyword={setSearchKeyword}
+        setSortBy={setSortBy}
+        sortBy={sortBy}
+        updateDocumentFilter={updateDocumentFilter}
+      />
 
       <Typography.Text type="secondary" style={{ display: "block", marginBottom: 16 }}>
         {t("documents.dropbox.filterScope")}

@@ -31,8 +31,10 @@ describe("InvoiceCreateModal", () => {
     expect(screen.queryByLabelText(/Trạng thái hóa đơn/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Đã thanh toán/i)).not.toBeInTheDocument();
 
-    fillField(/Tiền trước thuế/i, "100.10");
-    fillField(/Tiền thuế/i, "20.20");
+    fireEvent.mouseDown(screen.getByLabelText(/Loại tiền/i));
+    fireEvent.click(await screen.findByTitle("USD ($)"));
+    fillField(/Tiền trước thuế/i, "100,10");
+    fillField(/Tiền thuế/i, "20,20");
     submitPopup();
 
     await waitFor(() => {
@@ -40,7 +42,7 @@ describe("InvoiceCreateModal", () => {
       expect(create.mock.calls[0][0].resource).toBe("invoices");
       expect(create.mock.calls[0][0].variables).toMatchObject({
         type: "CUSTOMER",
-        status: "draft",
+        status: "DRAFT",
         taxBehavior: "EXCLUSIVE",
         subtotalAmount: 100.1,
         subtotalCurrency: "USD",
@@ -53,19 +55,20 @@ describe("InvoiceCreateModal", () => {
     });
   });
 
-  it("đổi tiền tệ thì thuế và tổng đi theo, tổng vẫn bằng tạm tính + thuế", async () => {
+  it("mặc định là VND, tổng cộng tự tính và không cho sửa tay", async () => {
     const { create } = await renderWithRefine(<InvoiceCreateModal trigger={openButton} />, { lists });
 
     await openPopup();
-    fireEvent.mouseDown(screen.getByLabelText(/Đơn vị tiền tệ/i));
-    fireEvent.click(await screen.findByTitle("VND (₫)"));
     fillField(/Tiền trước thuế/i, "1500000");
     fillField(/Tiền thuế/i, "150000");
+    expect(screen.getByLabelText(/Tiền trước thuế/i)).toHaveValue("1.500.000");
+    expect(screen.getByLabelText(/Tổng cộng/i)).toHaveValue("1.650.000");
+    expect(screen.getByLabelText(/Tổng cộng/i)).toHaveAttribute("readonly");
     submitPopup();
 
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
     expect(create.mock.calls[0][0].variables).toMatchObject({
-      status: "draft",
+      status: "DRAFT",
       subtotalAmount: 1500000,
       subtotalCurrency: "VND",
       taxTotalAmount: 150000,

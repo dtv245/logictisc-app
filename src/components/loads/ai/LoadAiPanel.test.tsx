@@ -88,6 +88,24 @@ vi.mock("@/api/ai/ai.api", async (importOriginal) => {
     rejectAiDispatchSuggestion: vi.fn(async (_loadId: string, suggestionId: string, payload: { reason: string }) => {
       return { id: suggestionId, status: "rejected", rejectReason: payload.reason };
     }),
+    fetchLoadsAiOverview: vi.fn(async (loadIds: string[]) => {
+      const res: Record<string, LoadAiOverviewItem> = {};
+      for (const id of loadIds) {
+        res[id] = {
+          loadId: id,
+          dispatchState: "ready",
+          dispatchStatus: "SUGGESTED",
+        };
+      }
+      return res;
+    }),
+  };
+});
+
+vi.mock("@/api/ai/aiGaps.api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/api/ai/aiGaps.api")>();
+  return {
+    ...actual,
     fetchLoadAiGaps: vi.fn(async (loadId: string) => currentGapSummary ?? {
       loadId, loadNumber: null, hasBlockingGaps: false, blockingCount: 0, warningCount: 0, gaps: [],
     }),
@@ -112,17 +130,6 @@ vi.mock("@/api/ai/ai.api", async (importOriginal) => {
     dismissAiGap: vi.fn(async (gapId: string) => {
       gapCalls.dismiss.push(gapId);
       return { id: gapId };
-    }),
-    fetchLoadsAiOverview: vi.fn(async (loadIds: string[]) => {
-      const res: Record<string, LoadAiOverviewItem> = {};
-      for (const id of loadIds) {
-        res[id] = {
-          loadId: id,
-          dispatchState: "ready",
-          dispatchStatus: "SUGGESTED",
-        };
-      }
-      return res;
     }),
   };
 });

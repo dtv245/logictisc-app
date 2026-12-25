@@ -43,12 +43,12 @@ export function LoadCreatedModal({
     <Modal
       open
       onCancel={onClose}
-      title="Tạo lô hàng thành công"
+      title="Tạo đơn hàng thành công"
       width={640}
       footer={
         <Space wrap>
           <Button onClick={onClose} data-testid="load-created-close">Đóng</Button>
-          <Button onClick={() => go(detail)}>Xem chi tiết Load</Button>
+          <Button onClick={() => go(detail)}>Xem chi tiết đơn hàng</Button>
           <Button onClick={() => go(routes.tmsFlow.dispatch)}>Chuyển đến điều phối</Button>
           {billingAccess.data?.can && (
             <Button onClick={() => go(`${detail}?tab=financial`)} data-testid="load-created-invoice">
@@ -63,7 +63,7 @@ export function LoadCreatedModal({
       data-testid="load-created-modal"
     >
       <Descriptions column={1} size="small" bordered>
-        <Descriptions.Item label="Mã Load"><strong>#{load.number ?? "—"}</strong></Descriptions.Item>
+        <Descriptions.Item label="Mã đơn hàng"><strong>#{load.number ?? "—"}</strong></Descriptions.Item>
         <Descriptions.Item label="Khách hàng">{load.customerName ?? "—"}</Descriptions.Item>
         <Descriptions.Item label="Tuyến">
           {load.originAddressCity ?? "—"} → {load.destinationAddressCity ?? "—"}
@@ -85,7 +85,7 @@ export function LoadCreatedModal({
         <Alert type={itemsNotice.type} showIcon message={itemsNotice.message} style={{ marginTop: 12 }} data-testid="load-created-items-notice" />
       )}
       <Typography.Paragraph type="secondary" style={{ marginTop: 12, marginBottom: 0 }}>
-        Giá cước trên là giá tạm tính khi tạo Load. Hóa đơn chỉ được lập sau khi kế toán xác nhận giá (Rating) và quyết định thuế.
+        Giá cước trên là giá tạm tính khi tạo đơn. Hóa đơn chỉ được lập sau khi kế toán xác nhận giá và quyết định thuế.
       </Typography.Paragraph>
     </Modal>
   );

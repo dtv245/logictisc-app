@@ -3,8 +3,6 @@ import { Button, Form } from "antd";
 import { describe, expect, it, vi } from "vitest";
 import { AddressFields } from "@/components/forms/AddressFields";
 
-vi.mock("@/components/terminals/TerminalSelect", () => ({ TerminalSelect: () => null }));
-
 describe("địa chỉ bắt buộc", () => {
   it("từ chối chuỗi chỉ có khoảng trắng ở cả điểm lấy và giao", async () => {
     const onFinish = vi.fn();
@@ -13,7 +11,7 @@ describe("địa chỉ bắt buộc", () => {
       <AddressFields prefix="destinationAddress" includeCoordinates={false} />
       <Button htmlType="submit">Lưu</Button>
     </Form>);
-    const addresses = screen.getAllByPlaceholderText("Ví dụ: 123 Main Street");
+    const addresses = screen.getAllByPlaceholderText("Ví dụ: 12 Nguyễn Huệ");
     addresses.forEach((input) => { fireEvent.change(input, { target: { value: "     " } }); fireEvent.blur(input); });
     await waitFor(() => expect(screen.getAllByText("Vui lòng nhập địa chỉ")).toHaveLength(2));
     fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
@@ -33,19 +31,19 @@ describe("địa chỉ bắt buộc", () => {
       </Form>,
     );
 
-    fireEvent.change(screen.getByPlaceholderText("Ví dụ: 123 Main Street"), {
+    fireEvent.change(screen.getByPlaceholderText("Ví dụ: 12 Nguyễn Huệ"), {
       target: { value: "25 Nguyễn Văn Linh" },
     });
-    fireEvent.change(screen.getByPlaceholderText("Ví dụ: Dallas"), {
+    fireEvent.change(screen.getByPlaceholderText("Ví dụ: Quận 1"), {
       target: { value: "Hồ Chí Minh" },
     });
-    fireEvent.change(screen.getByPlaceholderText("Ví dụ: TX"), {
+    fireEvent.change(screen.getByPlaceholderText("Ví dụ: Hồ Chí Minh"), {
       target: { value: "Hồ Chí Minh" },
     });
-    fireEvent.change(screen.getByPlaceholderText("Ví dụ: 75001"), {
+    fireEvent.change(screen.getByPlaceholderText("Ví dụ: 700000"), {
       target: { value: "700000" },
     });
-    fireEvent.change(screen.getByPlaceholderText("Ví dụ: USA"), {
+    fireEvent.change(screen.getByPlaceholderText("Ví dụ: Việt Nam"), {
       target: { value: "Việt Nam" },
     });
 
@@ -71,13 +69,13 @@ describe("địa chỉ bắt buộc", () => {
 
     render(<CascadingHarness />);
 
-    const countryInput = screen.getByPlaceholderText("Ví dụ: USA");
+    const countryInput = screen.getByPlaceholderText("Ví dụ: Việt Nam");
     fireEvent.mouseDown(countryInput);
     fireEvent.change(countryInput, { target: { value: "Việt Nam" } });
     const vnOptions = await screen.findAllByText(/Việt Nam \(VN\)/);
     fireEvent.click(vnOptions[vnOptions.length - 1]);
 
-    const stateInput = screen.getByPlaceholderText("Ví dụ: TX");
+    const stateInput = screen.getByPlaceholderText("Ví dụ: Hồ Chí Minh");
     fireEvent.mouseDown(stateInput);
     fireEvent.change(stateInput, { target: { value: "Hồ Chí Minh" } });
     const hcmOptions = await screen.findAllByText("Hồ Chí Minh");
@@ -89,5 +87,22 @@ describe("địa chỉ bắt buộc", () => {
       expect(formApi!.getFieldValue("originLocationLatitude")).toBeTypeOf("number");
       expect(formApi!.getFieldValue("originLocationLongitude")).toBeTypeOf("number");
     });
+  });
+
+  it("tọa độ phải nhập đủ cặp, và khối thu gọn mở ra để thấy lỗi", async () => {
+    const onFinish = vi.fn();
+    render(
+      <Form initialValues={{ latitude: 10.77 }} onFinish={onFinish}>
+        <AddressFields coordinatePrefix="" prefix="address" required={false} />
+        <Button htmlType="submit">Lưu</Button>
+      </Form>,
+    );
+    const panel = screen.getByRole("button", { name: /Tọa độ GPS/ });
+    expect(panel).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+    expect(await screen.findByText("Vui lòng nhập kinh độ")).toBeInTheDocument();
+    expect(panel).toHaveAttribute("aria-expanded", "true");
+    expect(onFinish).not.toHaveBeenCalled();
   });
 });

@@ -23,13 +23,6 @@ export const FINANCIAL_ALLOWED_ROLES = [
   "PAYROLL_MANAGER",
 ] as const;
 
-export const CURRENCY_OPTIONS: Array<{ label: string; value: SupportedCurrency; symbol: string }> = [
-  { label: "USD ($)", value: "USD", symbol: "$" },
-  { label: "EUR (€)", value: "EUR", symbol: "€" },
-  { label: "VND (₫)", value: "VND", symbol: "₫" },
-  { label: "CAD ($)", value: "CAD", symbol: "$" },
-];
-
 export const RANKING_FORMULA_EXPLANATION =
   "Điểm tổng hợp = (Đúng giờ % × 40%) + (Dặm hoàn thành / Dặm max × 30%) + (Doanh thu / Doanh thu max × 30%) - (Sự cố × 2đ). Thang điểm tối đa 100.";
 

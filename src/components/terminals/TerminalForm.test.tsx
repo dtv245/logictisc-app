@@ -1,205 +1,136 @@
-import { describe, it, expect, beforeAll, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Form, type FormInstance } from "antd";
 import { useEffect } from "react";
-import { I18nextProvider } from "react-i18next";
-import type { i18n as I18nInstance } from "i18next";
-import { initializeAppI18n } from "@/locales";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { geocodeAddressCoordinates } from "@/api/loads/geocode.api";
 import { TerminalForm } from "@/components/terminals/TerminalForm";
-import type { CreateTerminalRequest, Terminal } from "@/types/terminals/terminal.types";
+import type { EntityFormProps } from "@/types/crud/entityForm.types";
 
-let i18nInstance: I18nInstance;
+vi.mock("@/api/loads/geocode.api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/api/loads/geocode.api")>()),
+  geocodeAddressCoordinates: vi.fn(),
+}));
 
-beforeAll(async () => {
-  i18nInstance = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" });
-});
-
-const FormHarness = ({
-  initialValues,
-  isEdit = false,
-  onFinish,
-  onCancel,
-  form: externalForm,
-}: {
-  initialValues?: Partial<Terminal>;
-  isEdit?: boolean;
-  onFinish?: (values: CreateTerminalRequest) => void;
-  onCancel?: () => void;
-  form?: FormInstance;
-}) => {
-  const [internalForm] = Form.useForm();
-  const form = externalForm ?? internalForm;
-  return (
-    <I18nextProvider i18n={i18nInstance}>
-      <TerminalForm
-        form={form}
-        initialValues={initialValues}
-        isEdit={isEdit}
-        onFinish={onFinish}
-        onCancel={onCancel}
-      />
-    </I18nextProvider>
-  );
+let formApi: FormInstance;
+const FormHarness = (props: Omit<EntityFormProps, "form">) => {
+  const [form] = Form.useForm();
+  useEffect(() => {
+    formApi = form;
+  }, [form]);
+  return <TerminalForm form={form} {...props} />;
 };
 
-describe("TerminalForm Component", () => {
-  it("hiển thị đầy đủ 3 phân nhóm: Thông tin chung, Địa chỉ và Vị trí & giờ làm việc", () => {
+const save = () => fireEvent.submit(document.querySelector("form")!);
+const type = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+const catLai = {
+  name: "Cảng Cát Lái",
+  code: "VNSGN",
+  countryCode: "VN",
+  type: "SEA_PORT",
+  notes: "Khu vực cổng A",
+  addressLine1: "Nguyễn Thị Định",
+  addressCity: "Thủ Đức",
+  addressState: "Hồ Chí Minh",
+  addressZipCode: "700000",
+  addressCountry: "VN",
+  latitude: 10.76,
+  longitude: 106.78,
+  workingHoursOpen: "07:30:00",
+};
+
+describe("TerminalForm", () => {
+  beforeEach(() => vi.mocked(geocodeAddressCoordinates).mockReset().mockResolvedValue(null));
+
+  it("chia nhóm và dùng khối địa chỉ chung", () => {
     render(<FormHarness />);
 
-    expect(screen.getByText("Thông tin chung")).toBeInTheDocument();
-    expect(screen.getByText("Địa chỉ bến bãi")).toBeInTheDocument();
-    expect(screen.getByText("Vị trí & giờ làm việc")).toBeInTheDocument();
-    expect(screen.getByLabelText("Tên cảng / bến bãi")).toBeInTheDocument();
-    expect(screen.getByLabelText("Mã UN/LOCODE (Code)")).toBeInTheDocument();
-    expect(screen.getByLabelText("Mã quốc gia (Country Code)")).toBeInTheDocument();
-    expect(screen.getByLabelText("Phân loại bến bãi")).toBeInTheDocument();
-    expect(screen.getByLabelText("Địa chỉ dòng 1")).toBeInTheDocument();
-    expect(screen.getByLabelText("Thành phố / Quận huyện")).toBeInTheDocument();
-    expect(screen.getByLabelText("Tỉnh / Bang")).toBeInTheDocument();
-    expect(screen.getByLabelText("Mã bưu chính (Zip/Postal Code)")).toBeInTheDocument();
-    expect(screen.getByLabelText("Quốc gia")).toBeInTheDocument();
+    ["Thông tin chung", "Địa chỉ bến bãi", "Giờ làm việc"].forEach((title) =>
+      expect(screen.getByText(title)).toBeInTheDocument());
+    ["Tên cảng / bến bãi", "Mã UN/LOCODE", "Quốc gia đăng ký", "Phân loại bến bãi", "Địa chỉ dòng 1",
+      "Quốc gia", "Tỉnh / Bang", "Thành phố / Quận huyện", "Mã bưu chính", "Giờ mở cửa"].forEach((label) =>
+      expect(screen.getByLabelText(label)).toBeInTheDocument());
   });
 
-  it("báo lỗi validation khi để trống các trường bắt buộc", async () => {
-    render(<FormHarness />);
-
-    const submitBtn = screen.getByRole("button", { name: "Tạo mới bến bãi" });
-    fireEvent.click(submitBtn);
-
-    await waitFor(() => {
-      expect(screen.getByText("Vui lòng nhập tên cảng / bến bãi")).toBeInTheDocument();
-      expect(screen.getByText("Vui lòng nhập mã UN/LOCODE")).toBeInTheDocument();
-      expect(screen.getByText("Vui lòng nhập mã quốc gia")).toBeInTheDocument();
-      expect(screen.getByText("Vui lòng chọn loại bến bãi")).toBeInTheDocument();
-      expect(screen.getByText("Vui lòng nhập địa chỉ dòng 1")).toBeInTheDocument();
-      expect(screen.getByText("Vui lòng nhập thành phố / quận huyện")).toBeInTheDocument();
-      expect(screen.getByText("Vui lòng nhập tỉnh / bang")).toBeInTheDocument();
-      expect(screen.getByText("Vui lòng nhập mã bưu chính")).toBeInTheDocument();
-      expect(screen.getByText("Vui lòng nhập quốc gia")).toBeInTheDocument();
-    });
-  });
-
-  it("báo lỗi khi mã UN/LOCODE không đúng 5 chữ cái và mã quốc gia không đúng 2 chữ cái", async () => {
-    render(<FormHarness />);
-
-    const codeInput = screen.getByLabelText("Mã UN/LOCODE (Code)");
-    fireEvent.change(codeInput, { target: { value: "VN1" } });
-
-    const countryCodeInput = screen.getByLabelText("Mã quốc gia (Country Code)");
-    fireEvent.change(countryCodeInput, { target: { value: "VNM" } });
-
-    const submitBtn = screen.getByRole("button", { name: "Tạo mới bến bãi" });
-    fireEvent.click(submitBtn);
-
-    await waitFor(() => {
-      expect(
-        screen.getByText("Mã UN/LOCODE phải đúng 5 chữ cái (Ví dụ: VNSGN, USNYC)"),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText("Mã quốc gia phải đúng 2 chữ cái ISO (Ví dụ: VN, US)"),
-      ).toBeInTheDocument();
-    });
-  });
-
-  it("gợi ý addressCountry khi nhập countryCode", async () => {
-    render(<FormHarness />);
-
-    const countryCodeInput = screen.getByLabelText("Mã quốc gia (Country Code)");
-    fireEvent.change(countryCodeInput, { target: { value: "vn" } });
-
-    const addressCountryInput = screen.getByLabelText("Quốc gia");
-    expect(addressCountryInput).toHaveValue("VN");
-  });
-
-  it("chuẩn hóa dữ liệu in hoa và gửi đúng payload khi submit hợp lệ", async () => {
+  it("báo lỗi ở từng ô bắt buộc còn trống và mã sai định dạng", async () => {
     const onFinish = vi.fn();
-    let formRef: FormInstance | undefined;
+    render(<FormHarness onFinish={onFinish} />);
 
-    const TestHarness = () => {
-      const [form] = Form.useForm();
-      useEffect(() => {
-        formRef = form;
-      }, [form]);
-      return <FormHarness form={form} onFinish={onFinish} />;
-    };
+    type("Mã UN/LOCODE", "vn1");
+    save();
 
-    render(<TestHarness />);
-
-    fireEvent.change(screen.getByLabelText("Tên cảng / bến bãi"), {
-      target: { value: "Cat Lai Port" },
-    });
-    fireEvent.change(screen.getByLabelText("Mã UN/LOCODE (Code)"), {
-      target: { value: "vnsgn" },
-    });
-    fireEvent.change(screen.getByLabelText("Mã quốc gia (Country Code)"), {
-      target: { value: "vn" },
-    });
-
-    formRef?.setFieldValue("type", "SEA_PORT");
-
-    fireEvent.change(screen.getByLabelText("Địa chỉ dòng 1"), {
-      target: { value: "Nguyen Thi Dinh" },
-    });
-    fireEvent.change(screen.getByLabelText("Thành phố / Quận huyện"), {
-      target: { value: "Ho Chi Minh City" },
-    });
-    fireEvent.change(screen.getByLabelText("Tỉnh / Bang"), {
-      target: { value: "SG" },
-    });
-    fireEvent.change(screen.getByLabelText("Mã bưu chính (Zip/Postal Code)"), {
-      target: { value: "700000" },
-    });
-    fireEvent.change(screen.getByLabelText("Quốc gia"), {
-      target: { value: "vn" },
-    });
-
-    const submitBtn = screen.getByRole("button", { name: "Tạo mới bến bãi" });
-    fireEvent.click(submitBtn);
-
-    await waitFor(() => {
-      expect(onFinish).toHaveBeenCalledTimes(1);
-      expect(onFinish).toHaveBeenCalledWith({
-        name: "Cat Lai Port",
-        code: "VNSGN",
-        countryCode: "VN",
-        type: "SEA_PORT",
-        notes: null,
-        addressLine1: "Nguyen Thi Dinh",
-        addressLine2: null,
-        addressCity: "Ho Chi Minh City",
-        addressState: "SG",
-        addressZipCode: "700000",
-        addressCountry: "VN",
-        latitude: null,
-        longitude: null,
-        workingHoursOpen: null,
-        workingHoursClose: null,
-      });
-    });
+    await waitFor(() => expect(screen.getByText("Vui lòng nhập tên cảng / bến bãi")).toBeInTheDocument());
+    ["Vui lòng chọn loại bến bãi", "Mã UN/LOCODE phải đúng 5 chữ cái, ví dụ VNSGN", "Vui lòng nhập địa chỉ",
+      "Vui lòng nhập tỉnh / bang", "Vui lòng nhập thành phố / quận huyện", "Vui lòng nhập mã bưu chính"].forEach((message) =>
+      expect(screen.getByText(message)).toBeInTheDocument());
+    expect(onFinish).not.toHaveBeenCalled();
   });
 
-  it("nạp đúng initialValues ở chế độ chỉnh sửa (Edit)", () => {
-    const initial: Terminal = {
-      id: "term-1",
-      name: "Cat Lai Port",
+  it("hiện tên quốc gia nhưng gửi mã hai chữ như backend lưu", async () => {
+    const onFinish = vi.fn();
+    render(<FormHarness onFinish={onFinish} />);
+    await waitFor(() => expect(screen.getByLabelText("Quốc gia")).toHaveValue("Việt Nam"));
+
+    type("Tên cảng / bến bãi", " Cảng Cát Lái ");
+    type("Mã UN/LOCODE", "vnsgn");
+    act(() => formApi.setFieldValue("type", "SEA_PORT"));
+    type("Địa chỉ dòng 1", "Nguyễn Thị Định");
+    type("Tỉnh / Bang", "Hồ Chí Minh");
+    type("Thành phố / Quận huyện", "Thủ Đức");
+    type("Mã bưu chính", "700000");
+    save();
+
+    await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
+    expect(onFinish.mock.calls[0]?.[0]).toMatchObject({
+      name: "Cảng Cát Lái",
       code: "VNSGN",
       countryCode: "VN",
       type: "SEA_PORT",
-      notes: "Khu vực cổng A",
-      addressLine1: "Nguyen Thi Dinh",
-      addressCity: "TP HCM",
-      addressState: "SG",
+      notes: null,
+      addressLine1: "Nguyễn Thị Định",
+      addressLine2: null,
+      addressCity: "Thủ Đức",
+      addressState: "Hồ Chí Minh",
       addressZipCode: "700000",
       addressCountry: "VN",
-      createdAt: "2026-10-14T08:00:00Z",
-    };
+      workingHoursOpen: null,
+      workingHoursClose: null,
+    });
+  });
 
-    render(<FormHarness initialValues={initial} isEdit={true} />);
+  it("tự điền tọa độ theo địa chỉ", async () => {
+    vi.mocked(geocodeAddressCoordinates).mockResolvedValue({ latitude: 10.7626, longitude: 106.7902 });
+    render(<FormHarness />);
 
-    expect(screen.getByLabelText("Tên cảng / bến bãi")).toHaveValue("Cat Lai Port");
-    expect(screen.getByLabelText("Mã UN/LOCODE (Code)")).toHaveValue("VNSGN");
-    expect(screen.getByLabelText("Mã quốc gia (Country Code)")).toHaveValue("VN");
-    expect(screen.getByLabelText("Ghi chú")).toHaveValue("Khu vực cổng A");
-    expect(screen.getByRole("button", { name: "Cập nhật bến bãi" })).toBeInTheDocument();
+    type("Địa chỉ dòng 1", "Nguyễn Thị Định");
+    type("Tỉnh / Bang", "Hồ Chí Minh");
+    type("Thành phố / Quận huyện", "Thủ Đức");
+
+    await waitFor(() => expect(formApi.getFieldValue("latitude")).toBe(10.7626), { timeout: 3000 });
+    expect(formApi.getFieldValue("longitude")).toBe(106.7902);
+  });
+
+  it("không gửi khi quốc gia không có trong danh sách", async () => {
+    const onFinish = vi.fn();
+    render(<FormHarness initialValues={{ ...catLai, addressCountry: "Atlantis" }} isEdit onFinish={onFinish} />);
+    save();
+
+    expect(await screen.findByText("Vui lòng chọn quốc gia trong danh sách")).toBeInTheDocument();
+    expect(onFinish).not.toHaveBeenCalled();
+  });
+
+  it("sửa bến bãi: nạp đủ dữ liệu và lưu lại đúng như cũ khi không đổi gì", async () => {
+    const onFinish = vi.fn();
+    render(<FormHarness initialValues={catLai} isEdit onFinish={onFinish} />);
+
+    await waitFor(() => expect(screen.getByLabelText("Quốc gia")).toHaveValue("Việt Nam"));
+    expect(screen.getByLabelText("Giờ mở cửa")).toHaveValue("07:30");
+    expect(screen.getByRole("button", { name: "Lưu thay đổi" })).toBeInTheDocument();
+
+    save();
+    await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
+    expect(onFinish.mock.calls[0]?.[0]).toEqual({ ...catLai, addressLine2: null, workingHoursClose: null });
   });
 });

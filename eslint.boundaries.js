@@ -4,7 +4,6 @@ import { readdirSync } from 'node:fs'
 const SHARED = { ui: [], forms: ['ui'], map: ['ui'], crud: ['ui', 'forms'], layout: ['ui'] }
 // Import chéo giữa các màn đang có. Muốn thêm thì phải sửa ở đây, để reviewer thấy.
 const CROSS = {
-  forms: ['terminals'], // AddressFields -> TerminalSelect
   loads: ['customers', 'profitability', 'terminals', 'trips'],
   'tms-flow': ['loads'], // LoadCreateModal, LoadAiGapPanel
 }

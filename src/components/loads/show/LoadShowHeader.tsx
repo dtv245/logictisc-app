@@ -17,6 +17,7 @@ import { App, Breadcrumb, Button, Col, Dropdown, Row, Space, Tag, Tooltip, Typog
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
+import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { loadShippingConfirmationPath, routes } from "@/constants/routes";
 import type { Load } from "@/types/loads/load.types";
@@ -42,7 +43,8 @@ export function LoadShowHeader({ load, risk, onOpenTab, canOpenFinancial }: Load
   const status = (load.status ?? "").toUpperCase();
   const immutable = IMMUTABLE_STATUSES.has(status) || Boolean(load.cancelledAt);
 
-  const canEdit = useCan({ resource: "loads", action: "edit", params: { id } }).data?.can === true;
+  const editAccess = useCan({ resource: "loads", action: "edit", params: { id } });
+  const canEdit = editAccess.data?.can === true && getResourceCapabilities("loads").edit;
   const canDispatch = useCan({ resource: "loads", action: "dispatch", params: { id } }).data?.can === true;
   const canInvoice = useCan({ resource: "invoices", action: "BILLING_GENERATE" }).data?.can === true;
 

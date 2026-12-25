@@ -23,7 +23,7 @@ describe("DriverDirectoryPage", () => {
     fillField(/Họ và tên đệm/i, "Nguyễn Văn");
     fillField(/Tên tài xế/i, "Tài");
     fillField(/Email tài xế/i, "tai.driver@company.com");
-    fireEvent.click(within(dialog).getByRole("button", { name: /Thêm mới|Tạo/i }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Thêm tài xế" }));
 
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));

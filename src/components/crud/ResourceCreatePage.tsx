@@ -14,8 +14,8 @@ import {
   createResourceFormInitialValues,
   isEditableResourceName,
   resourceFormDefinitions,
-  type EditableResourceName,
 } from "@/lib/crud/resourceForms";
+import type { EditableResourceName } from "@/types/crud/resourceForm.types";
 
 interface ResourceCreatePageProps {
   resource?: EditableResourceName;

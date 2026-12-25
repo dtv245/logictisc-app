@@ -30,9 +30,10 @@ import { useTranslation } from "react-i18next";
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { useInfiniteRelationOptions } from "@/hooks/useInfiniteRelationOptions";
 import { orderByPreference } from "@/utils/recentSelections";
-import type { RelationRecord } from "@/lib/crud/resourceForms";
+import type { RelationRecord } from "@/types/crud/resourceForm.types";
 
 export interface EntityPickerProps {
+  id?: string;
   disabled?: boolean;
   /** Trả về nhãn hiển thị cho một bản ghi; bỏ trống thì dùng `labelField`. */
   labelFormat?: (record: RelationRecord) => string | undefined;
@@ -112,6 +113,7 @@ export function EntityPicker(props: EntityPickerProps) {
 }
 
 function PagedEntityPicker({
+  id,
   disabled,
   excludeValues,
   labelField,
@@ -155,6 +157,7 @@ function PagedEntityPicker({
       // ở trên khiến giá trị thật khi chạy là id dạng chuỗi. Ép kiểu tại đúng chỗ này
       // thay vì để kiểu sai lan ra props của component.
       {...(selectProps as SelectProps<string>)}
+      id={id}
       options={options}
       {...(value === undefined ? {} : { value })}
       {...(onChange === undefined ? {} : { onChange })}
@@ -169,6 +172,7 @@ function PagedEntityPicker({
 }
 
 function InfiniteEntityPicker({
+  id,
   disabled,
   excludeValues,
   labelField,
@@ -236,6 +240,7 @@ function InfiniteEntityPicker({
 
   return (
     <Select<string>
+      id={id}
       allowClear={!required}
       disabled={disabled}
       filterOption={false}

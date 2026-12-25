@@ -60,7 +60,8 @@ export const useInfiniteRelationOptions = ({
     HttpError
   >({
     queryKey: [
-      ...queryKeys(resource).all,
+      // `all` không có tên resource: ô chọn chuyến sẽ lấy nhầm danh sách đơn hàng đã nạp trước.
+      ...queryKeys(resource).resourceAll,
       "infinite-options",
       safePageSize,
       trimmedSearch,

@@ -59,15 +59,15 @@ describe("LoadForm — Tuân thủ bộ quy tắc giao diện", () => {
     expect(screen.getByText("Điểm lấy hàng")).toBeInTheDocument();
     expect(screen.getByText("Điểm giao hàng")).toBeInTheDocument();
     expect(screen.getByText("Cước vận chuyển")).toBeInTheDocument();
-    expect(screen.getByText("Phân công & tham chiếu ngoài (tùy chọn)")).toBeInTheDocument();
+    expect(screen.getByText("Điều phối viên & nguồn đơn (tùy chọn)")).toBeInTheDocument();
   });
 
   it("chỉ hiển thị ô nhập Hazmat khi bật công tắc hàng nguy hiểm", () => {
     renderWithQuery(<Harness isEdit />);
 
     // Mặc định Hazmat class và UN number không hiện diện
-    expect(screen.queryByLabelText(/Hazmat Class/i)).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(/UN Number/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Loại hàng nguy hiểm")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Mã UN")).not.toBeInTheDocument();
 
     // Bật công tắc hàng nguy hiểm
     const hazmatSwitch = screen.getByRole("switch");
@@ -75,17 +75,17 @@ describe("LoadForm — Tuân thủ bộ quy tắc giao diện", () => {
     fireEvent.click(hazmatSwitch);
 
     // Khi bật thì hiển thị ô nhập class và UN number
-    expect(screen.getByPlaceholderText("Ví dụ: Class 3")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Ví dụ: 3 (chất lỏng dễ cháy)")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Ví dụ: UN1203")).toBeInTheDocument();
   });
 
   it("tái sử dụng AddressFields cho cả điểm lấy hàng và điểm giao hàng", () => {
     renderWithQuery(<Harness />);
 
-    const addressInputs = screen.getAllByPlaceholderText("Ví dụ: 123 Main Street");
+    const addressInputs = screen.getAllByPlaceholderText("Ví dụ: 12 Nguyễn Huệ");
     expect(addressInputs).toHaveLength(2); // 1 cho origin, 1 cho destination
 
-    const cityInputs = screen.getAllByPlaceholderText("Ví dụ: Dallas");
+    const cityInputs = screen.getAllByPlaceholderText("Ví dụ: Quận 1");
     expect(cityInputs).toHaveLength(2);
   });
 
@@ -93,7 +93,7 @@ describe("LoadForm — Tuân thủ bộ quy tắc giao diện", () => {
     const handleCancel = vi.fn();
     renderWithQuery(<Harness isEdit={true} onCancel={handleCancel} />);
 
-    const createButton = screen.getByRole("button", { name: "Cập nhật đơn hàng" });
+    const createButton = screen.getByRole("button", { name: "Lưu thay đổi" });
     expect(createButton).toHaveClass("ant-btn-primary");
 
     const cancelButton = screen.getByRole("button", { name: "Hủy" });

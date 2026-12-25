@@ -71,7 +71,7 @@ const loadItems = {
   ],
   totalWeightLbs: 22046.23, totalVolumeCuft: 600, loadWeightLbs: 22046.23, loadVolumeCuft: 1059.44,
 };
-const truck = { id: "truck-1", number: "TRK-07", licensePlate: "51C-123.45", type: "BOX_TRUCK", vehicleCapacity: 33069, status: "in_use" };
+const truck = { id: "truck-1", number: "TRK-07", licensePlate: "51C-123.45", type: "BOX_TRUCK", vehicleCapacity: 15000, status: "in_use" };
 const trip = { id: "trip-1", number: 512, name: "HCM - HN tuyến 1A", status: "IN_PROGRESS", totalDistance: 1069.07,
   truckId: "truck-1", truckNumber: "51C-123.45", dispatchedAt: "2026-12-19T00:30:00Z", plannedDistanceMiles: 1069.07, version: 4 };
 /** ETA do backend tính (GET /api/loads/101/eta và /api/trips/trip-1/eta). */

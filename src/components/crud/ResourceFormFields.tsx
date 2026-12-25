@@ -5,10 +5,8 @@
 
 import { FormGrid } from "@/components/forms/FormGrid";
 import type { FormGridColumns } from "@/components/forms/FormGrid";
-import {
-  isFullWidthControl,
-  type ResourceFormDefinition,
-} from "@/lib/crud/resourceForms";
+import { isFullWidthControl } from "@/lib/crud/resourceForms";
+import type { ResourceFormDefinition } from "@/types/crud/resourceForm.types";
 import { FieldRenderer } from "@/components/crud/FieldRenderer";
 import { ResourceFormSectionCard } from "@/components/crud/ResourceFormSectionCard";
 import { useResourceFormSections } from "@/hooks/resources/useResourceFormSections";

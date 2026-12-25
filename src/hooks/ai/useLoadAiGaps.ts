@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 
+import { aiQueryKeys } from "@/api/ai/ai.api";
 import {
-  aiQueryKeys,
   answerAiGap,
   checkLoadAiGaps,
   dismissAiGap,
   fetchLoadAiGaps,
-} from "@/api/ai/ai.api";
+} from "@/api/ai/aiGaps.api";
 import type { AiGap, AiGapAnswerPayload, AiGapSummary } from "@/types/ai/ai.types";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 
