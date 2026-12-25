@@ -68,15 +68,15 @@ export const TruckForm = ({
 
   const handleValuesChange = (
     changedValues: Record<string, unknown>,
-    allValues: Record<string, unknown>,
   ) => {
-    onValuesChange?.(changedValues, allValues);
     if (
       "adrEquipmentIsAdrCertified" in changedValues &&
       !changedValues.adrEquipmentIsAdrCertified
     ) {
       form.setFieldsValue(NO_ADR_DETAILS);
     }
+    // Đọc lại từ form để bản nháp không giữ phân lớp và biển cam vừa xóa.
+    onValuesChange?.(changedValues, form.getFieldsValue());
   };
 
   return (

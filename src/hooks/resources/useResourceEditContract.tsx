@@ -16,16 +16,18 @@ interface EditContractOptions {
   active?: boolean;
   /** Đổi bản ghi backend sang giá trị ô nhập, ví dụ dặm → km. */
   toFormValues?: (record: Values) => Values | undefined;
+  /** Chạy sau khi người dùng bỏ bản nháp để lấy giá trị trên máy chủ, để nơi gọi đổi mốc so sánh của mình. */
+  onServerAdopted?: (values: Values) => void;
 }
 
-/** Backend trả `VERSION_CONFLICT`; mã cũ còn dùng ở vài API. */
+/** Backend trả `VERSION_CONFLICT`; mã sau là tên cũ còn dùng ở vài API. */
 const VERSION_CONFLICT_CODES = ["VERSION_CONFLICT", "CONCURRENT_MODIFICATION_CONFLICT"];
 
 export function useResourceEditContract(
   resource: string,
   form: FormInstance<Values>,
   record?: Values,
-  { active = true, toFormValues = (values) => values }: EditContractOptions = {},
+  { active = true, toFormValues = (values) => values, onServerAdopted }: EditContractOptions = {},
 ) {
   const provider = useDataProvider();
   const { t } = useTranslation();
@@ -67,6 +69,7 @@ export function useResourceEditContract(
   }, [record, form, active]);
 
   const onValuesChange = (_: Values, values: Values) => { draft.current = { ...values }; };
+  const discardDraft = () => { draft.current = undefined; };
   /** Bản ghi mà bản nháp đang dựa vào (đúng phiên bản sẽ gửi lên). */
   const getRecord = () => snapshot.current ?? record;
   const prepare = (values: Values) => buildResourceMutation(resource, values, getRecord());
@@ -83,6 +86,7 @@ export function useResourceEditContract(
     if (!server) return;
     snapshot.current = { ...server }; draft.current = undefined;
     form.resetFields(); Object.entries(serverValues).forEach(([name, value]) => form.setFieldValue(name, value)); setError(null); setServer(null);
+    onServerAdopted?.(serverValues);
   };
   const code = error?.code ?? "";
   // Only a confirmed version conflict permits comparing and replacing a draft.
@@ -100,5 +104,5 @@ export function useResourceEditContract(
       children: `${t("contractAlignment.draft")}: ${String(form.getFieldValue(key) ?? "—")} / ${t("contractAlignment.server")}: ${String(serverValues[key] ?? "—")}` }))} />
       <Button onClick={useServer}>{t("contractAlignment.useServer")}</Button></>}
   </Space>;
-  return { getRecord, prepare, onValuesChange, reportError: setError, feedback };
+  return { getRecord, prepare, onValuesChange, discardDraft, reportError: setError, feedback };
 }

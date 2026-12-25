@@ -10,6 +10,7 @@ import { Alert, Button, Descriptions, Empty } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { isLegacyDraftInvoice } from "@/utils/invoices/invoiceMutability";
+import { isPaymentEditable } from "@/utils/payments/paymentMutability";
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import type { ApiError } from "@/types/api.types";
 
@@ -63,7 +64,7 @@ export const ResourceShowPage = ({ resource }: ResourceShowPageProps) => {
   const isEmpty = !queryResult.isLoading && entries.length === 0;
 
   return (
-    <Show isLoading={queryResult.isLoading} canDelete={getResourceCapabilities(resource).delete} canEdit={getResourceCapabilities(resource).edit && (resource !== "invoices" || isLegacyDraftInvoice(queryResult.data?.data))}>
+    <Show isLoading={queryResult.isLoading} canDelete={getResourceCapabilities(resource).delete} canEdit={getResourceCapabilities(resource).edit && (resource !== "invoices" || isLegacyDraftInvoice(queryResult.data?.data)) && (resource !== "payments" || isPaymentEditable(queryResult.data?.data))}>
       {isEmpty ? (
         <Empty />
       ) : (
