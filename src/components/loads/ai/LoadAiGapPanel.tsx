@@ -21,6 +21,7 @@ import type { AiGap } from "@/types/ai/ai.types";
 import { routes } from "@/constants/routes";
 import { useLoadAiGaps } from "@/hooks/ai/useLoadAiGaps";
 import { ApiHttpError } from "@/lib/httpError";
+import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { resolveApiErrorMessage } from "@/utils/errorMessages";
 
 const { Text } = Typography;
@@ -124,7 +125,14 @@ export const LoadAiGapPanel = ({ loadId, compact = false }: LoadAiGapPanelProps)
     }
   };
 
-  const editLoadPath = routes.resources.loads.edit.replace(":id", encodeURIComponent(loadId));
+  // Trang sửa đơn đang khóa thì không đưa nút dẫn tới trang 404.
+  const editLoadLink = getResourceCapabilities("loads").edit ? (
+    <Link to={routes.resources.loads.edit.replace(":id", encodeURIComponent(loadId))}>
+      <Button size="small" icon={<EditOutlined />}>
+        {t("aiGaps.actions.editLoad")}
+      </Button>
+    </Link>
+  ) : null;
 
   const renderStillViolated = (gap: AiGap) => {
     if (stillViolated?.gapId !== gap.id) return null;
@@ -143,11 +151,7 @@ export const LoadAiGapPanel = ({ loadId, compact = false }: LoadAiGapPanelProps)
             </Text>
             <Text type="secondary">{t("aiGaps.autoRecheckHint")}</Text>
             <Space wrap>
-              <Link to={editLoadPath}>
-                <Button size="small" icon={<EditOutlined />}>
-                  {t("aiGaps.actions.editLoad")}
-                </Button>
-              </Link>
+              {editLoadLink}
               {!isBlocking(gap) ? (
                 <Button size="small" onClick={() => setModal({ kind: "dismiss", gap })}>
                   {t("aiGaps.actions.dismiss")}
@@ -247,13 +251,7 @@ export const LoadAiGapPanel = ({ loadId, compact = false }: LoadAiGapPanelProps)
                   >
                     {t("aiGaps.actions.answer")}
                   </Button>
-                  {isBlocking(gap) ? (
-                    <Link to={editLoadPath}>
-                      <Button size="small" icon={<EditOutlined />}>
-                        {t("aiGaps.actions.editLoad")}
-                      </Button>
-                    </Link>
-                  ) : (
+                  {isBlocking(gap) ? editLoadLink : (
                     <Button size="small" onClick={() => setModal({ kind: "dismiss", gap })}>
                       {t("aiGaps.actions.dismiss")}
                     </Button>
