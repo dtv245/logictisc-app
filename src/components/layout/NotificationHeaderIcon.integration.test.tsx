@@ -1,6 +1,7 @@
 /** Real Refine list queries prove permission/tenant gates and server-owned read state. */
 import type { BaseRecord, DataProvider, GetListParams } from "@refinedev/core";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { useLocation } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { NotificationHeaderIcon } from "@/components/layout/NotificationHeaderIcon";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
@@ -13,12 +14,13 @@ function listProvider(read: () => Notification[], observe: (params: GetListParam
   // Only this typed HTTP mock adapts the generic Refine result boundary.
   return async <TData extends BaseRecord>(params: GetListParams) => { observe(params); return { data: read() as unknown as TData[], total: 42 }; };
 }
+const Address = () => { const { pathname, search } = useLocation(); return <output data-testid="address">{pathname + search}</output>; };
 describe("notification header integration", () => {
   it("fetches just recent widget data and does not fake read on navigation", async () => {
     const observe = vi.fn(); const request = vi.fn(async () => 2);
     await renderFinance(<NotificationHeaderIcon />, request, { role: "DRIVER", listRequest: listProvider(() => [item], observe) });
     fireEvent.click(await screen.findByRole("button", { name: "Notifications" })); expect(await screen.findByRole("button", { name: "Recent shipment (Unread)" })).toBeInTheDocument();
-    expect(observe).toHaveBeenCalledWith(expect.objectContaining({ resource: "notifications", pagination: expect.objectContaining({ current: 1, pageSize: 10 }) }));
+    expect(observe).toHaveBeenCalledWith(expect.objectContaining({ resource: "notifications", pagination: expect.objectContaining({ current: 1, pageSize: 20 }) }));
     expect(screen.queryByText("42")).not.toBeInTheDocument(); fireEvent.click(screen.getByRole("button", { name: "Recent shipment (Unread)" }));
     fireEvent.click(screen.getByRole("button", { name: "Notifications" })); expect(await screen.findByRole("button", { name: "Recent shipment (Unread)" })).toBeInTheDocument(); expect(request).not.toHaveBeenCalled();
   });
@@ -66,58 +68,34 @@ describe("notification header integration", () => {
     }
   });
 
-  it("loads 10 notifications initially, fetches next page on scroll, and displays severity hierarchy", async () => {
-    const observe = vi.fn();
-    const pagedList: DataProvider["getList"] = async <TData extends BaseRecord>(params: GetListParams) => {
-      observe(params);
-      const page = params.pagination?.current ?? 1;
-      const items: Notification[] = Array.from({ length: 10 }, (_, idx) => {
-        const num = (page - 1) * 10 + idx + 1;
-        return {
-          id: `notice-page-${page}-${num}`,
-          title: num === 1 ? "Lô hàng #1001 quá hạn giao hàng" : `Thông báo vận hành #${num}`,
-          message: num === 1 ? "Cần điều phối gấp" : "Chi tiết thông báo",
-          isRead: false,
-          createdDate: "2026-10-05T08:00:00Z",
-        };
-      });
-      return { data: items as unknown as TData[], total: 25 };
-    };
+  it("shows the five newest in server order and links to the full page", async () => {
+    const items = Array.from({ length: 20 }, (_, index): Notification => ({ ...item, id: `notice-${index}`, title: `Notice ${index}`, isRead: index > 6, severity: index === 4 ? "CRITICAL" : "INFO" }));
+    await renderFinance(<><NotificationHeaderIcon /><Address /></>, async () => 0, { role: "ADMIN", listRequest: listProvider(() => items) });
+    expect(await screen.findByTitle("7 unread")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Notifications" }));
 
-    await renderFinance(<NotificationHeaderIcon />, async () => 0, {
-      role: "ADMIN",
-      listRequest: pagedList,
-    });
-
-    fireEvent.click(await screen.findByRole("button", { name: "Notifications" }));
-    expect(
-      await screen.findByRole("button", {
-        name: "Lô hàng #1001 quá hạn giao hàng (Unread)",
-      }),
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByTestId("notification-popup-item-notice-page-1-1"),
-    ).toHaveAttribute("data-severity", "critical");
-    expect(screen.getAllByText("Khẩn cấp").length).toBeGreaterThanOrEqual(1);
-
-    const popupList = screen.getByTestId("notification-popup-list");
-    Object.defineProperty(popupList, "scrollHeight", { value: 900, configurable: true });
-    Object.defineProperty(popupList, "clientHeight", { value: 400, configurable: true });
-    Object.defineProperty(popupList, "scrollTop", { value: 460, configurable: true });
-
-    fireEvent.scroll(popupList);
-
-    expect(
-      await screen.findByRole("button", {
-        name: "Thông báo vận hành #11 (Unread)",
-      }),
-    ).toBeInTheDocument();
-    expect(observe).toHaveBeenCalledWith(
-      expect.objectContaining({
-        resource: "notifications",
-        pagination: expect.objectContaining({ current: 2, pageSize: 10 }),
-      }),
+    const popup = await screen.findByRole("dialog", { name: "Notifications" });
+    expect(within(popup).getAllByRole("listitem").map((row) => within(row).getByRole("button").getAttribute("aria-label"))).toEqual(
+      [0, 1, 2, 3, 4].map((index) => `Notice ${index} (Unread)`),
     );
+    fireEvent.click(within(popup).getByRole("button", { name: "View all notifications" }));
+    expect(screen.getByTestId("address")).toHaveTextContent("/notifications");
+  });
+
+  it("says there may be more when every loaded notification is unread", async () => {
+    const items = Array.from({ length: 20 }, (_, index): Notification => ({ ...item, id: `notice-${index}` }));
+    await renderFinance(<NotificationHeaderIcon />, async () => 0, { role: "ADMIN", listRequest: listProvider(() => items) });
+    expect(await screen.findByText("20+")).toBeInTheDocument();
+  });
+
+  it("opens the screen that handles the notification, or the full page without permission", async () => {
+    const overdue: Notification = { ...item, message: "Lô 1021 (Rice): late", eventType: "LOAD_OVERDUE", severity: "HIGH" };
+    for (const [role, address] of [["DISPATCHER", "/tms/dispatch?filter=at-risk&q=1021"], ["DRIVER", "/notifications"]]) {
+      const view = await renderFinance(<><NotificationHeaderIcon /><Address /></>, async () => 0, { role, listRequest: listProvider(() => [overdue]) });
+      fireEvent.click(await screen.findByRole("button", { name: "Notifications" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Recent shipment (Unread)" }));
+      expect(screen.getByTestId("address")).toHaveTextContent(address);
+      view.unmount();
+    }
   });
 });

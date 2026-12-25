@@ -1,3 +1,4 @@
+import { notificationCenter } from "@/locales/notificationCenter";
 import { notificationContent } from "@/locales/notificationContent";
 import { loadShowEn } from "@/locales/loadShow";
 import { apiErrorMessages } from "@/locales/apiErrors";
@@ -1856,6 +1857,7 @@ export const enMessages = {
   },
   notifications: {
     ...notificationContent.en,
+    center: notificationCenter.en,
     "apiTitles": {
       "create": "Unable to create {{resource}}",
       "update": "Unable to update {{resource}}",
@@ -1899,12 +1901,9 @@ export const enMessages = {
       "DVIR_DEFECT_UNRESOLVED": "The vehicle defect has not been confirmed as repaired.",
       "TERMINAL_IN_USE": "Cannot delete this terminal because it is linked to loads or containers."
     },
-    markConfirm: "Mark all notifications in the current tenant as read? This shared state affects other users of the tenant.",
-    markSuccess: "Tenant notifications marked as read",
+    markConfirm: "Mark all of your notifications as read? Other people are not affected.",
+    markSuccess: "All your notifications are marked as read",
     markError: "Unable to mark notifications as read",
-    recent: "Recent Notifications",
-    recentUnread: "Unread in recent notifications",
-    recentUnreadScope: "The badge counts unread items among the 5 most recent notifications only.",
     read: "Read",
     unread: "Unread",
 
