@@ -30,10 +30,13 @@ import { TableDataContext } from "@/components/crud/TableDataContext";
 import { usePaginatedTable } from "@/hooks/usePaginatedTable";
 import { statusOptionKey } from "@/utils/statusMatch";
 import { isLoadEditable } from "@/utils/loads/loadMutability";
+import { isPaymentEditable } from "@/utils/payments/paymentMutability";
 
 interface ResourceListPageProps<TData extends BaseRecord> {
   columns: ColumnsType<TData>;
   resource: string;
+  /** Opens a dedicated edit screen instead of the generic edit popup. */
+  onEdit?: (id: string | number) => void;
   headerButtons?: ReactNode | ((props: { defaultButtons: ReactNode }) => ReactNode);
   /** Bộ lọc khởi tạo của bảng (ví dụ lọc chuyến theo xe từ `?truck=`). */
   initialFilters?: CrudFilter[];
@@ -44,6 +47,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
   resource,
   headerButtons,
   initialFilters,
+  onEdit,
 }: ResourceListPageProps<TData>) => {
   const { i18n, t } = useTranslation();
   const localizedColumns = useLocalizedColumns(columns);
@@ -109,7 +113,10 @@ export const ResourceListPage = <TData extends BaseRecord>({
 
   const resourceLabel = t(`resources.${resource}`);
 
-  const showEdit = useCallback((id: string | number) => setEditId(id), []);
+  const showEdit = useCallback(
+    (id: string | number) => (onEdit ? onEdit(id) : setEditId(id)),
+    [onEdit],
+  );
   const showView = useCallback((id: string | number) => setShowId(id), [setShowId]);
   const actionContext = useMemo(
     () => ({ showEdit, showView }),
@@ -212,7 +219,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
         </div>
       </List>
 
-      {isEditable && capabilities.edit && (
+      {isEditable && capabilities.edit && !onEdit && (
         <ResourceEditModal
           id={editId}
           onClose={() => setEditId(null)}
@@ -231,7 +238,8 @@ export const ResourceListPage = <TData extends BaseRecord>({
                 {t("actions.cancel", "Đóng")}
               </Button>
               {capabilities.edit && isEditable
-                && (resource !== "loads" || isLoadEditable(showQueryResult?.data?.data)) && (
+                && (resource !== "loads" || isLoadEditable(showQueryResult?.data?.data))
+                && (resource !== "payments" || isPaymentEditable(showQueryResult?.data?.data)) && (
                 <Button
                   type="primary"
                   onClick={() => {

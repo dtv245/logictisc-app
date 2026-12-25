@@ -19,6 +19,7 @@ export interface TruckFormProps {
   formId?: string;
   initialValues?: Record<string, unknown>;
   onFinish?: (values: Record<string, unknown>) => void;
+  onValuesChange?: (changed: Record<string, unknown>, values: Record<string, unknown>) => void;
   saveButtonProps?: ButtonProps;
   isEdit?: boolean;
   isModal?: boolean;
@@ -53,6 +54,7 @@ export const TruckForm = ({
   formId,
   initialValues,
   onFinish,
+  onValuesChange,
   saveButtonProps,
   isEdit = false,
   isModal = false,
@@ -83,6 +85,7 @@ export const TruckForm = ({
         adrEquipmentOrangePlateNumber: undefined,
       });
     }
+    onValuesChange?.(changedValues, form.getFieldsValue());
   };
 
   return (

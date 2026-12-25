@@ -7,7 +7,7 @@ import { createCommandIntent } from "@/utils/commandIntent";
 import { toWireDecimal } from "@/utils/decimal";
 import { ApiHttpError } from "@/lib/httpError";
 
-export const PAYMENT_COMMANDS_RUNTIME_VERIFIED = false;
+export const PAYMENT_COMMANDS_RUNTIME_VERIFIED = true;
 export const paymentApi = {
   collection: "/api/payments",
   detail: (id: string) => `/api/payments/${encodeURIComponent(id)}`,
