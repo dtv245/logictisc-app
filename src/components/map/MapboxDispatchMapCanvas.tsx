@@ -22,6 +22,7 @@ import {
   VEHICLES_CLUSTER_SOURCE_ID,
   prefersReducedMotion,
 } from "@/lib/mapbox/dispatchMapStyle";
+import { MAP_ROUTE_COLOR } from "@/lib/mapbox/mapIcons";
 import {
   buildVehiclePopupHtml,
   createVehicleMarkerElement,
@@ -70,7 +71,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
   overviewMode = false,
   focusedVehicleId,
   isDarkTheme = false,
-  primaryColor = "#1a73e8",
+  primaryColor = MAP_ROUTE_COLOR,
   selectedLoadId,
   pickup,
   delivery,
