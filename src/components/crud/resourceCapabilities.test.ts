@@ -5,15 +5,15 @@ import { foundationResourcePageRoutes } from "@/resources/apiResources";
 import { isPaymentEditable } from "@/utils/payments/paymentMutability";
 
 describe("write actions verified against the real backend", () => {
-  it("enables trip and truck edits and payment commands", () => {
+  it("enables load, trip and truck edits and payment commands", () => {
+    expect(getResourceCapabilities("loads").edit).toBe(true);
     expect(getResourceCapabilities("trips").edit).toBe(true);
     expect(getResourceCapabilities("trucks").edit).toBe(true);
     expect(getResourceCapabilities("payments")).toEqual({ create: true, delete: false, edit: true });
   });
 
-  it("keeps load edits and rated invoices off while they are blocked", () => {
-    expect(getResourceCapabilities("loads").edit).toBe(false);
-    expect(foundationResourcePageRoutes.some((route) => route.path.startsWith("/loads") && route.action === "edit")).toBe(false);
+  it("mounts the load edit page and keeps rated invoices off while they are blocked", () => {
+    expect(foundationResourcePageRoutes.some((route) => route.path.startsWith("/loads") && route.action === "edit")).toBe(true);
     expect(BILLING_COMMANDS_RUNTIME_VERIFIED).toBe(false);
   });
 
