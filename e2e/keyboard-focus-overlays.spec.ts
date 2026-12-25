@@ -50,15 +50,15 @@ test("Load detail tabs remain keyboard operable; no overlay exists to trap or re
   await expect(page.locator(".ant-modal, .ant-drawer")).toHaveCount(0);
 });
 
-test("finance rail submenu opens with Enter and Escape restores focus to its trigger", async ({ page }) => {
+test("finance menu group opens and closes with Enter and keeps focus on its title", async ({ page }) => {
   await page.goto("/e2e/fixtures/sider-role-fixture.html?role=ACCOUNTANT&route=%2Foperations");
-  const trigger = page.locator(".app-sider .ant-menu-submenu-title").first();
-  await expect(trigger).toBeVisible();
+  const trigger = page.getByRole("menuitem", { name: "Tài chính" });
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.focus();
   await page.keyboard.press("Enter");
-  const submenu = page.locator(".app-sider-popup:visible");
-  await expect(submenu).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(submenu).toBeHidden();
+  await expect(page.getByRole("menuitem", { name: "Hóa đơn" })).toBeVisible();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await expect(trigger).toBeFocused();
 });

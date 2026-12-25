@@ -1,259 +1,136 @@
-import {
-  useThemedLayoutContext,
-  type RefineThemedLayoutV2SiderProps,
-} from "@refinedev/antd";
-import { Drawer, Grid, Layout, Menu } from "antd";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FC,
-} from "react";
+import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
+import { Badge, Button, Drawer, Layout, Menu, type MenuProps } from "antd";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { AppTitle } from "@/components/layout/AppTitle";
-import { CommandPalette } from "@/components/layout/CommandPalette";
+import { isNavGroup, type NavItem } from "@/components/layout/navConfig";
 import {
-  filterVisibleSections,
-  findActiveNavMatch,
+  ALL_NAV_ITEMS,
+  filterVisibleEntries,
+  findActiveNavItem,
 } from "@/components/layout/navVisibility";
-import { SiderFooter } from "@/components/layout/SiderFooter";
-import { SiderSearchButton } from "@/components/layout/SiderSearchButton";
-import { buildSiderMenuItems } from "@/components/layout/siderMenu";
-import { useAccountMenuItems } from "@/components/layout/useAccountMenuItems";
-import { useAllowedNavKeys } from "@/components/layout/useAllowedNavKeys";
-import { useNavScrollMask } from "@/components/layout/useNavScrollMask";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { useNavLiveBadges } from "@/hooks/useNavLiveBadges";
+import { env } from "@/config/env";
+import type { NavBadgesMap } from "@/hooks/useNavLiveBadges";
 import "./AppSider.scss";
 
-export const AppSider: FC<RefineThemedLayoutV2SiderProps> = ({
-  Title: TitleComponent = AppTitle,
-}) => {
+interface AppSiderProps {
+  allowedKeys: ReadonlySet<string>;
+  liveBadges: NavBadgesMap;
+  /** Màn hẹp dưới 992: menu nằm trong ngăn mở từ nút ở đầu trang. */
+  narrow: boolean;
+  onClose: () => void;
+  open: boolean;
+}
+
+/** Menu trái dựng từ `navConfig`, chỉ gồm mục người dùng được xem. */
+export const AppSider = ({
+  allowedKeys,
+  liveBadges,
+  narrow,
+  onClose,
+  open,
+}: AppSiderProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const screens = Grid.useBreakpoint();
-  const isMobile =
-    screens.md === false &&
-    typeof window !== "undefined" &&
-    window.innerWidth < 768;
+  const [collapsed, setCollapsed] = useState(false);
 
-  const {
-    mobileSiderOpen,
-    setMobileSiderOpen,
-    siderCollapsed,
-    setSiderCollapsed,
-  } = useThemedLayoutContext();
+  const entries = useMemo(() => filterVisibleEntries(allowedKeys), [allowedKeys]);
+  const active = findActiveNavItem(entries, pathname);
 
-  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
-  const [openKeys, setOpenKeys] = useState<string[]>([]);
+  const [openKeys, setOpenKeys] = useState<string[]>(["zone:operations"]);
+  const [shownGroup, setShownGroup] = useState<string>();
+  // Sang trang thuộc nhóm khác thì mở nhóm đó, để mục đang chọn luôn nhìn thấy.
+  if (active?.groupKey !== shownGroup) {
+    setShownGroup(active?.groupKey);
+    if (active?.groupKey && !openKeys.includes(active.groupKey)) {
+      setOpenKeys([...openKeys, active.groupKey]);
+    }
+  }
 
-  const submenuTriggerRef = useRef<HTMLElement | null>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const navScrollRef = useRef<HTMLElement>(null);
-
-  const closeMobileSider = useCallback(
-    () => setMobileSiderOpen(false),
-    [setMobileSiderOpen],
+  const renderLabel = (key: string, labelKey: string, count: number) => (
+    <span className="app-sider__label">
+      <span>{t(labelKey)}</span>
+      {count > 0 ? (
+        <Badge count={count} data-testid={`live-badge-${key}`} size="small" />
+      ) : null}
+    </span>
   );
-  const openCommandPalette = useCallback(() => setIsCommandPaletteOpen(true), []);
-  const closeCommandPalette = useCallback(() => setIsCommandPaletteOpen(false), []);
-
-  useEffect(() => {
-    const handleGlobalKeyDown = (event: globalThis.KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setIsCommandPaletteOpen((prev) => !prev);
-      }
+  const countOf = (item: NavItem) => liveBadges[item.key]?.count ?? 0;
+  const toMenuItem = (item: NavItem) => ({
+    key: item.key,
+    icon: item.icon,
+    label: renderLabel(item.key, item.labelKey, countOf(item)),
+    title: liveBadges[item.key]?.tooltip ?? t(item.labelKey),
+    ...(item.key === active?.itemKey ? { "aria-current": "page" as const } : {}),
+  });
+  const items: MenuProps["items"] = entries.map((entry) => {
+    if (!isNavGroup(entry)) return toMenuItem(entry);
+    // Nhóm đang đóng thì hiện tổng số của các mục bên trong.
+    const isOpen = !collapsed && openKeys.includes(entry.key);
+    const total = entry.items.reduce((sum, item) => sum + countOf(item), 0);
+    return {
+      key: entry.key,
+      icon: entry.icon,
+      label: renderLabel(entry.key, entry.labelKey, isOpen ? 0 : total),
+      children: entry.items.map(toMenuItem),
     };
-    window.addEventListener("keydown", handleGlobalKeyDown);
-    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, []);
-
-  const { data: currentUser } = useCurrentUser();
-  const allowedKeys = useAllowedNavKeys(currentUser);
-  const liveBadges = useNavLiveBadges({ allowedKeys });
-
-  const visibleSections = useMemo(
-    () => filterVisibleSections(allowedKeys),
-    [allowedKeys],
-  );
-  const visibleEntries = useMemo(
-    () => visibleSections.flatMap((section) => section.entries),
-    [visibleSections],
-  );
-  const activeMatch = useMemo(
-    () => findActiveNavMatch(visibleEntries, pathname),
-    [visibleEntries, pathname],
-  );
-  const activeEntryKey = activeMatch?.entryKey;
-
-  const { scrollMask, updateScrollMask } = useNavScrollMask({
-    navRef: navScrollRef,
-    contentRef,
-    collapsed: siderCollapsed,
-    sectionCount: visibleSections.length,
-    entryCount: visibleEntries.length,
-    activeEntryKey,
-    pathname,
   });
 
-  const handleSelectRoute = useCallback(
-    (route: string) => {
-      setOpenKeys([]);
-      closeMobileSider();
-      navigate(route);
-    },
-    [closeMobileSider, navigate],
-  );
-  const accountMenuItems = useAccountMenuItems(handleSelectRoute);
-
-  const handleToggleCollapse = useCallback(() => {
-    setOpenKeys([]);
-    setSiderCollapsed(!siderCollapsed);
-  }, [setSiderCollapsed, siderCollapsed]);
-
-  // Đóng menu con thì trả focus về mục đã mở nó.
-  const handleOpenChange = useCallback(
-    (nextKeys: string[]) => {
-      if (
-        nextKeys.length > openKeys.length &&
-        document.activeElement instanceof HTMLElement
-      ) {
-        submenuTriggerRef.current = document.activeElement;
-      } else if (
-        nextKeys.length < openKeys.length &&
-        submenuTriggerRef.current
-      ) {
-        window.setTimeout(() => submenuTriggerRef.current?.focus(), 0);
-      }
-      setOpenKeys(nextKeys);
-    },
-    [openKeys.length],
+  const menu = (
+    <nav aria-label={t("navigation.drawerTitle")} className="app-sider__navigation">
+      <Menu
+        className="app-sider__menu"
+        items={items}
+        mode="inline"
+        onClick={({ key }) => {
+          const target = ALL_NAV_ITEMS.find((item) => item.key === key);
+          onClose();
+          if (target) navigate(target.route);
+        }}
+        selectedKeys={active ? [active.itemKey] : []}
+        // Menu thu gọn tự mở nhóm bằng khung nổi.
+        {...(collapsed && !narrow ? {} : { openKeys, onOpenChange: setOpenKeys })}
+      />
+    </nav>
   );
 
-  const showTooltips = !isMobile && siderCollapsed;
-  const menuItems = useMemo(
-    () =>
-      buildSiderMenuItems({
-        sections: visibleSections,
-        activeEntryKey,
-        openKeys,
-        liveBadges,
-        showTooltips,
-        t,
-        onSelectRoute: handleSelectRoute,
-      }),
-    [
-      visibleSections,
-      activeEntryKey,
-      openKeys,
-      liveBadges,
-      showTooltips,
-      t,
-      handleSelectRoute,
-    ],
-  );
-
-  const renderContent = (mobile: boolean) => {
-    const isCollapsedView = !mobile && siderCollapsed;
-    const contentVariant = mobile
-      ? "mobile"
-      : isCollapsedView
-        ? "compact"
-        : "expanded";
-    const navModifier = mobile
-      ? " app-sider__navigation--mobile"
-      : scrollMask !== "none"
-        ? ` app-sider__navigation--mask-${scrollMask}`
-        : "";
-
+  if (narrow) {
     return (
-      <div
-        ref={mobile ? undefined : contentRef}
-        className={`app-sider__content app-sider__content--${contentVariant}`}
+      <Drawer
+        id="app-menu-drawer"
+        onClose={onClose}
+        open={open}
+        placement="left"
+        rootClassName="app-sider-drawer"
+        styles={{ body: { padding: 0 } }}
+        title={env.appName}
+        width={260}
       >
-        <div className="app-sider__logo">
-          <div className="app-sider__brand">
-            <TitleComponent collapsed={isCollapsedView} />
-          </div>
-        </div>
-
-        <SiderSearchButton
-          collapsed={isCollapsedView}
-          onClick={openCommandPalette}
-        />
-
-        {/* Cuộn độc lập, đẩy phần tài khoản sát đáy */}
-        <nav
-          ref={mobile ? undefined : navScrollRef}
-          className={`app-sider__navigation${navModifier}`}
-          aria-label={t("navigation.drawerTitle")}
-          onScroll={mobile ? undefined : updateScrollMask}
-        >
-          <Menu
-            className="app-sider__menu"
-            inlineCollapsed={isCollapsedView}
-            items={menuItems}
-            mode="inline"
-            openKeys={openKeys}
-            onOpenChange={handleOpenChange}
-            selectedKeys={activeMatch ? [activeMatch.item.key] : []}
-            theme="light"
-            triggerSubMenuAction="click"
-          />
-        </nav>
-
-        <SiderFooter
-          accountMenuItems={accountMenuItems}
-          collapsed={isCollapsedView}
-          currentUser={currentUser}
-          onToggleCollapse={mobile ? undefined : handleToggleCollapse}
-        />
-      </div>
+        {menu}
+      </Drawer>
     );
-  };
+  }
 
   return (
-    <>
-      <Layout.Sider
-        className={`app-sider${!isMobile && !siderCollapsed ? " app-sider--expanded" : ""}`}
-        collapsed={isMobile ? true : siderCollapsed}
-        collapsedWidth={64}
-        theme="light"
-        trigger={null}
-        width={224}
-      >
-        {renderContent(false)}
-      </Layout.Sider>
-
-      {isMobile ? (
-        <Drawer
-          className="app-sider-mobile-drawer"
-          id="app-sider-mobile-drawer"
-          open={mobileSiderOpen}
-          onClose={closeMobileSider}
-          placement="left"
-          width={280}
-          closable={false}
-          maskClosable
-          keyboard
-          styles={{ body: { padding: 0, height: "100%" } }}
-        >
-          {renderContent(true)}
-        </Drawer>
-      ) : null}
-
-      <CommandPalette
-        open={isCommandPaletteOpen}
-        onClose={closeCommandPalette}
-        allowedKeys={allowedKeys}
-        liveBadges={liveBadges}
+    <Layout.Sider
+      className="app-sider"
+      collapsed={collapsed}
+      collapsedWidth={56}
+      theme="light"
+      trigger={null}
+      width={220}
+    >
+      {menu}
+      <Button
+        aria-expanded={!collapsed}
+        aria-label={t(collapsed ? "navigation.expandSider" : "navigation.collapseSider")}
+        className="app-sider__toggle"
+        icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+        onClick={() => setCollapsed(!collapsed)}
+        type="text"
       />
-    </>
+    </Layout.Sider>
   );
 };

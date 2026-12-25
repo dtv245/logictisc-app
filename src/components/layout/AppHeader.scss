@@ -1,0 +1,90 @@
+/* Đầu trang trắng cao 56, chạy hết chiều ngang phía trên menu trái. */
+.app-header.ant-layout-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--color-bg-container);
+  border-bottom: 1px solid var(--color-border-secondary);
+  line-height: 1.5715;
+
+  @media (max-width: 991.98px) {
+    padding-inline: 12px;
+  }
+}
+
+.app-header__side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--color-text) !important;
+  font-size: 18px;
+  font-weight: 600;
+
+  > svg {
+    flex: none;
+  }
+}
+
+.app-brand__mark {
+  fill: var(--color-primary);
+}
+
+.app-brand__name,
+.app-header__account-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Trông như ô nhập nhưng là nút: bấm hoặc nhấn Ctrl K để mở bảng tìm. */
+.app-header__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 280px;
+  height: 32px;
+  margin-inline-end: 8px;
+  padding: 0 11px;
+  background: var(--color-bg-container);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+
+  kbd {
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: 12px;
+  }
+}
+
+.app-header__search-label {
+  flex: 1;
+  color: var(--color-text-secondary);
+  text-align: start;
+}
+
+.app-header__account.ant-btn {
+  max-width: 220px;
+  padding-inline: 8px;
+
+  .ant-avatar {
+    flex: none;
+    background: var(--color-primary);
+  }
+}

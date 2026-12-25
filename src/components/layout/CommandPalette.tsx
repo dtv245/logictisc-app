@@ -9,22 +9,16 @@
  * - Điều hướng bằng phím mũi tên (↑ ↓), Enter để chọn, Escape để đóng.
  */
 
+import { FileTextOutlined, SearchOutlined } from "@ant-design/icons";
 import { Modal, Input, type InputRef } from "antd";
 import type { FC, KeyboardEvent } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import {
-  NAV_ZONES,
-  type NavZone,
-  type NavZoneGroup,
-  type NavZoneItem,
-} from "@/components/layout/navConfig";
-import { SearchNavIcon } from "@/components/layout/navIcons";
+import type { NavItem } from "@/components/layout/navConfig";
+import { ALL_NAV_ITEMS } from "@/components/layout/navVisibility";
 import type { NavBadgesMap } from "@/hooks/useNavLiveBadges";
-import { routes } from "@/constants/routes";
-import { SettingsNavIcon } from "@/components/layout/navIcons";
 import "./CommandPalette.scss";
 
 export interface CommandPaletteProps {
@@ -36,7 +30,7 @@ export interface CommandPaletteProps {
 
 export type CommandPaletteCategory = "tms" | "fleet" | "finance" | "system";
 
-export interface CommandPaletteItem extends NavZoneItem {
+export interface CommandPaletteItem extends NavItem {
   category: CommandPaletteCategory;
 }
 
@@ -48,12 +42,10 @@ export const removeAccents = (str: string): string =>
     .replace(/Đ/g, "D")
     .toLowerCase();
 
-const isZoneGroup = (entry: NavZone): entry is NavZoneGroup =>
-  "items" in entry;
-
 const assignCategory = (key: string): CommandPaletteCategory => {
   if (
     key.startsWith("app:tms") ||
+    key === "app:live-map" ||
     key === "res:loads" ||
     key === "res:trips"
   ) {
@@ -64,27 +56,29 @@ const assignCategory = (key: string): CommandPaletteCategory => {
     key === "res:drivers" ||
     key === "res:terminals" ||
     key === "res:customers" ||
+    key === "app:driver-attendance" ||
     key === "app:driver-expiring"
   ) {
     return "fleet";
   }
   if (
-    key.startsWith("zone:finance") ||
-    key.startsWith("zone:payroll") ||
     key === "res:invoices" ||
     key === "res:payments" ||
     key === "app:settlements" ||
     key === "app:pay-policies" ||
     key === "app:payroll" ||
     key === "app:payroll-reconciliation" ||
-    key === "app:executive" ||
-    key === "app:profitability" ||
-    key === "app:fleet-report"
+    key === "app:profitability"
   ) {
     return "finance";
   }
   return "system";
 };
+
+const ALL_SCREENS: readonly CommandPaletteItem[] = ALL_NAV_ITEMS.map((item) => ({
+  ...item,
+  category: assignCategory(item.key),
+}));
 
 export const CommandPalette: FC<CommandPaletteProps> = ({
   open,
@@ -114,45 +108,11 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
     }
   }
 
-  // Tập hợp tất cả các leaf screens có route
-  const allScreens: readonly CommandPaletteItem[] = useMemo(() => {
-    const list: CommandPaletteItem[] = [];
-
-    for (const entry of NAV_ZONES) {
-      if (isZoneGroup(entry)) {
-        for (const item of entry.items) {
-          list.push({
-            ...item,
-            category: assignCategory(item.key),
-          });
-        }
-      } else {
-        list.push({
-          ...entry,
-          category: assignCategory(entry.key),
-        });
-      }
-    }
-
-    // Thêm mục Cài đặt hệ thống
-    list.push({
-      key: "app:settings",
-      labelKey: "settings.title",
-      route: routes.settings,
-      icon: <SettingsNavIcon size={18} />,
-      category: "system",
-    });
-
-    return list;
-  }, []);
-
   // Lọc theo quyền truy cập
   const permittedScreens = useMemo(() => {
-    if (!allowedKeys || allowedKeys.size === 0) return allScreens;
-    return allScreens.filter(
-      (item) => item.key === "app:settings" || allowedKeys.has(item.key),
-    );
-  }, [allScreens, allowedKeys]);
+    if (!allowedKeys || allowedKeys.size === 0) return ALL_SCREENS;
+    return ALL_SCREENS.filter((item) => allowedKeys.has(item.key));
+  }, [allowedKeys]);
 
   // Lọc theo từ khóa tìm kiếm (tiếng Việt có dấu, không dấu, path)
   const filteredScreens = useMemo(() => {
@@ -247,7 +207,7 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
           <Input
             ref={inputRef}
             className="command-palette__input"
-            prefix={<SearchNavIcon size={18} />}
+            prefix={<SearchOutlined aria-hidden />}
             placeholder={t(
               "navigation.commandPalette.placeholder",
               "Tìm kiếm màn hình, chức năng... (↑↓ để chọn, Enter để mở)",
@@ -288,7 +248,7 @@ export const CommandPalette: FC<CommandPaletteProps> = ({
                   onClick={() => handleSelect(item)}
                   onMouseEnter={() => setSelectedIndex(index)}
                 >
-                  <span className="command-palette__item-icon">{item.icon}</span>
+                  <span className="command-palette__item-icon">{item.icon ?? <FileTextOutlined aria-hidden />}</span>
                   <div className="command-palette__item-content">
                     <span className="command-palette__item-title">{title}</span>
                     <span className="command-palette__item-category">

@@ -10,7 +10,7 @@ export const createAppTheme = ({ dark, phone }: { dark: boolean; phone: boolean 
     // Chữ phụ đậm hơn mặc định một nấc để đọc được trên nền trắng lẫn nền tối.
     colorTextDescription: dark ? "rgba(255,255,255,0.65)" : "rgba(0,0,0,0.65)",
     // Đỏ và xanh lá mặc định của antd quá nhạt so với chữ. Nền tối đã có tông riêng từ algorithm.
-    ...(dark ? {} : {
+    ...(dark ? { colorLink: "#3c89e8" } : {
       colorError: "#cf1322",
       colorErrorBg: "#fff1f0",
       colorErrorBorder: "#ffa39e",
@@ -23,7 +23,10 @@ export const createAppTheme = ({ dark, phone }: { dark: boolean; phone: boolean 
   },
   components: {
     Layout: { ...(dark ? {} : { headerBg: "#ffffff" }), headerHeight: 56, headerPadding: "0 24px" },
-    Menu: { itemHeight: 38 },
+    // Nhóm chứa mục đang mở cũng xanh. Nền tối cần xanh nhạt hơn để đọc được.
+    Menu: dark
+      ? { itemHeight: 38, itemSelectedColor: "#65a9f3", subMenuItemSelectedColor: "#65a9f3" }
+      : { itemHeight: 38, subMenuItemSelectedColor: "#1677ff" },
     // Chữ mặc định của thẻ và chữ cảnh báo quá nhạt (vàng trên trắng chỉ 1,8): dùng cùng bậc màu
     // chữ với `StatusTag` (xem `utils/statusPalette`).
     ...(dark

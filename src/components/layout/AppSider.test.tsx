@@ -1,399 +1,168 @@
-/**
- * Unit tests cho AppSider — Thanh taskbar điều hướng Icon Rail phẳng liên tục.
- */
-
-import { AppSider } from "@/components/layout/AppSider";
-import {
-  NAV_RAIL_SECTIONS,
-  NAV_ZONES,
-} from "@/components/layout/navConfig";
-import { canJwtRolesAccess } from "@/providers/access-control-provider/roleMatrix";
-import { type JwtRole } from "@/types/roles/roles.types";
-import { JWT_ROLES } from "@/constants/roles";
-import { foundationResourcePageRoutes } from "@/resources/apiResources";
-import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/api/payroll/payroll.api";
-import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
-import { routes } from "@/constants/routes";
-import { initializeAppI18n } from "@/locales";
-import { ThemedLayoutContextProvider } from "@refinedev/antd";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+/** Menu trái: thứ tự nhóm, ẩn theo quyền, mục đang mở, số đếm, thu gọn và ngăn trên màn hẹp. */
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { i18n as I18nInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
-import { MemoryRouter } from "react-router-dom";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/hooks/useCurrentUser", () => ({
-  useCurrentUser: () => ({
-    data: { name: "Admin User", email: "admin@logisticsx.com" },
-    isLoading: false,
-    isError: false,
-  }),
-}));
-
-vi.mock("@/hooks/useLogoutUser", () => ({
-  useLogoutUser: () => ({ logoutUser: vi.fn(), isLoading: false }),
-}));
-
-vi.mock("@/hooks/useSwitchTenant", () => ({
-  useSwitchTenant: () => ({ switchTenant: vi.fn(), isLoading: false }),
-}));
-
-const mockLiveBadges = vi.fn(() => ({}));
-vi.mock("@/hooks/useNavLiveBadges", () => ({
-  useNavLiveBadges: () => mockLiveBadges(),
-}));
-
-vi.mock("@/components/layout/NotificationHeaderIcon", () => ({
-  NotificationHeaderIcon: () => <button aria-label="Thông báo" />,
-}));
-
-const mockCanFn = vi.fn(async () => ({ can: true }));
-vi.mock("@refinedev/core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@refinedev/core")>();
-  return {
-    ...actual,
-    useCanWithoutCache: () => ({
-      can: mockCanFn,
-    }),
-  };
-});
+import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/api/payroll/payroll.api";
+import { AppSider } from "@/components/layout/AppSider";
+import { isNavGroup, NAV_ENTRIES } from "@/components/layout/navConfig";
+import {
+  ALL_NAV_ITEMS,
+  filterVisibleEntries,
+} from "@/components/layout/navVisibility";
+import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
+import { JWT_ROLES } from "@/constants/roles";
+import { routes } from "@/constants/routes";
+import type { NavBadgesMap } from "@/hooks/useNavLiveBadges";
+import { initializeAppI18n } from "@/locales";
+import { canJwtRolesAccess } from "@/providers/access-control-provider/roleMatrix";
+import { foundationResourcePageRoutes } from "@/resources/apiResources";
+import type { JwtRole } from "@/types/roles/roles.types";
 
 let i18n: I18nInstance;
-
 beforeAll(async () => {
   i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" });
 });
 
-beforeEach(() => {
-  mockCanFn.mockImplementation(async () => ({ can: true }));
-  mockLiveBadges.mockReturnValue({});
-});
+const EVERY_KEY = new Set(ALL_NAV_ITEMS.map((item) => item.key));
+const keysOfRole = (role: JwtRole) =>
+  new Set(
+    ALL_NAV_ITEMS.filter(({ permission, resource }) =>
+      permission
+        ? canJwtRolesAccess([role], permission.resource, permission.action)
+        : !resource || canJwtRolesAccess([role], resource, "list"),
+    ).map((item) => item.key),
+  );
 
-const renderSider = (initialRoute = "/tms", collapsed = true) => {
-  return render(
-    <MemoryRouter initialEntries={[initialRoute]}>
+const Location = () => <output data-testid="location">{useLocation().pathname}</output>;
+
+const renderSider = ({
+  allowedKeys = EVERY_KEY,
+  liveBadges = {},
+  narrow = false,
+  path = "/tms",
+}: {
+  allowedKeys?: ReadonlySet<string>;
+  liveBadges?: NavBadgesMap;
+  narrow?: boolean;
+  path?: string;
+} = {}) => {
+  const onClose = vi.fn();
+  render(
+    <MemoryRouter initialEntries={[path]}>
       <I18nextProvider i18n={i18n}>
-        <ThemedLayoutContextProvider initialSiderCollapsed={collapsed}>
-          <AppSider />
-        </ThemedLayoutContextProvider>
+        <AppSider allowedKeys={allowedKeys} liveBadges={liveBadges} narrow={narrow} onClose={onClose} open />
+        <Location />
       </I18nextProvider>
     </MemoryRouter>,
   );
+  return { onClose };
 };
+const menuItem = (name: string) => screen.getByRole("menuitem", { name });
 
-describe("AppSider — Thanh Icon Rail điều hướng liên tục", () => {
-  it("render thanh sidebar 64px với các route runtime đã hỗ trợ", async () => {
-    const { container } = renderSider();
-
-    const sider = container.querySelector(".app-sider");
-    expect(sider).toBeInTheDocument();
-    expect(sider).toHaveClass("ant-layout-sider-collapsed");
-    expect(sider).toHaveStyle({ width: "64px" });
-    expect(sider?.querySelector(".app-sider__content--compact")).toBeInTheDocument();
-
-    // Các mục runtime có thể nhận biết bằng tên truy cập của Menu.
-    await waitFor(() => {
-      expect(screen.getByLabelText("Tổng quan")).toBeInTheDocument();
-      expect(screen.getByLabelText("Điều phối")).toBeInTheDocument();
-      // Duyệt AI và Theo dõi xe là tab của /tms/dispatch, không còn là mục menu riêng.
-      expect(screen.queryByLabelText("Duyệt AI")).not.toBeInTheDocument();
-      expect(screen.queryByLabelText("Theo dõi xe")).not.toBeInTheDocument();
-      expect(screen.getByLabelText("Đơn hàng (Loads)")).toBeInTheDocument();
-      expect(screen.getByLabelText("Chuyến xe")).toBeInTheDocument();
-      expect(screen.getByLabelText("Xe tải")).toBeInTheDocument();
-      expect(screen.getByLabelText("Hóa đơn & Thu chi")).toBeInTheDocument();
-      expect(screen.getByLabelText("Lương & Quyết toán")).toBeInTheDocument();
-      expect(screen.getByLabelText("Khác")).toBeInTheDocument();
-    });
-
-    // Các màn phụ nằm trong flyout "Khác" để rail không còn nút +N.
-    fireEvent.click(screen.getByLabelText("Khác"));
-    await waitFor(() => {
-      // Popup items expose their label as text, not aria-label.
-      expect(screen.getByText("Bến bãi (Terminals)")).toBeInTheDocument();
-      expect(screen.getByText("Khách hàng")).toBeInTheDocument();
-      expect(screen.getByText("Tài xế")).toBeInTheDocument();
-      expect(screen.getByText("Hồ sơ & tài liệu")).toBeInTheDocument();
-    });
+describe("AppSider", () => {
+  it("xếp nhóm và mục theo đúng thứ tự của bản thiết kế", () => {
+    const labels = NAV_ENTRIES.map((entry) => [
+      i18n.t(entry.labelKey),
+      ...(isNavGroup(entry) ? entry.items.map((item) => i18n.t(item.labelKey)) : []),
+    ]);
+    expect(labels).toEqual([
+      ["Tổng quan"],
+      ["Vận hành", "Đơn hàng", "Điều phối", "Chuyến xe", "Bản đồ xe"],
+      ["Đội xe", "Xe", "Tài xế", "Kho bãi", "Chấm công", "Giấy tờ đến hạn"],
+      ["Khách hàng"],
+      ["Tài chính", "Hóa đơn", "Thanh toán", "Lợi nhuận"],
+      ["Lương tài xế", "Quyết toán", "Bảng lương"],
+      ["Tài liệu"],
+      ["Cài đặt"],
+    ]);
   });
 
-  it("không đưa các route chưa đăng ký vào navigation", () => {
-    const routesInNavigation = NAV_ZONES.flatMap((entry) =>
-      "items" in entry ? entry.items.map((item) => item.route) : [entry.route],
-    );
-
-    expect(routesInNavigation).toContain(routes.tmsFlow.dispatch);
-    expect(routesInNavigation).toContain(routes.tmsFlow.root);
-    expect(routesInNavigation).not.toContain(routes.tmsFlow.approvals);
-    expect(routesInNavigation).not.toContain(routes.tmsFlow.liveTracking);
-    expect(routesInNavigation).toContain(routes.resources.loads.list);
-    expect(routesInNavigation).toContain(routes.resources.trips.list);
-    expect(routesInNavigation).not.toContain(routes.resources.loadBoard.list);
-    expect(routesInNavigation).not.toContain(routes.resources.accidents.list);
-    expect(routesInNavigation).not.toContain(routes.resources.containers.list);
-    expect(routesInNavigation).not.toContain(routes.resources.maintenance.list);
-    expect(routesInNavigation).not.toContain(routes.resources.hosEld.list);
-    expect(routesInNavigation).not.toContain(routes.resources.dvir.list);
-    expect(routesInNavigation).not.toContain(routes.resources.products.list);
-    expect(routesInNavigation.some((route) => route.startsWith("/expenses"))).toBe(false);
-  });
-
-  it("mọi mục điều hướng hiện tại đều có route được AppRouter mount", () => {
-    const mountedRoutes = new Set([
+  it("chỉ dẫn tới địa chỉ mà AppRouter có mở", () => {
+    const mountedRoutes = new Set<string>([
       ...foundationResourcePageRoutes.map(({ path }) => path),
       routes.tmsFlow.root,
       routes.tmsFlow.dispatch,
-      routes.tmsFlow.approvals,
       routes.tmsFlow.liveTracking,
       routes.profitability,
       routes.resources.settlements.list,
       routes.resources.settlements.policies,
       routes.payroll,
+      routes.settings,
       driverProfileRoutes.expiring,
       ...(PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED ? [routes.payrollReconciliation] : []),
     ]);
-    const navRoutes = NAV_ZONES.flatMap((entry) =>
-      "items" in entry ? entry.items.map((item) => item.route) : [entry.route],
-    );
-
-    expect(navRoutes.filter((route) => !mountedRoutes.has(route)).sort()).toEqual([]);
-  });
-
-  it("highlight route hiện tại mà sidebar vẫn thu gọn", async () => {
-    const { container } = renderSider("/tms");
-
-    await screen.findByLabelText("Tổng quan");
-    const activeItem = container.querySelector('[data-menu-id$="app:tms-dashboard"]');
-    expect(activeItem).toHaveClass("ant-menu-item-selected");
-    expect(activeItem).not.toHaveClass("app-sider__zone--active");
-    expect(screen.getByLabelText("Tổng quan")).toHaveAttribute("aria-current", "page");
-    expect(container.querySelector(".app-sider")).toHaveClass("ant-layout-sider-collapsed");
-    expect(container.querySelector(".app-sider")).toHaveStyle({ width: "64px" });
+    expect(ALL_NAV_ITEMS.map((item) => item.route).filter((route) => !mountedRoutes.has(route))).toEqual([]);
   });
 
   it.each([
-    ["/tms", "app:tms-dashboard", "Tổng quan"],
-    [routes.tmsFlow.dispatch, "app:tms-dispatch", "Điều phối"],
-  ])("chọn đúng mục %s khi mở route trực tiếp", async (path, key, label) => {
-    const { container } = renderSider(path);
-    const item = await screen.findByLabelText(label);
-    expect(item).toHaveAttribute("aria-current", "page");
-    expect(container.querySelector(`[data-menu-id$="${key}"]`)).toHaveClass(
-      "ant-menu-item-selected",
-    );
+    ["/tms", "Tổng quan"],
+    ["/tms/dispatch", "Điều phối"],
+    ["/loads/edit/48291", "Đơn hàng"],
+    ["/terminals", "Kho bãi"],
+    ["/drivers/attendance", "Chấm công"],
+    ["/drivers/7", "Tài xế"],
+    ["/settlements/policies", "Quyết toán"],
+    ["/payroll/reconciliation", "Bảng lương"],
+  ])("mở %s thì chọn mục %s và mở sẵn nhóm của nó", (path, name) => {
+    renderSider({ path });
+    expect(menuItem(name)).toHaveAttribute("aria-current", "page");
+    expect(menuItem(name)).toHaveClass("ant-menu-item-selected");
+    expect(document.querySelectorAll("[aria-current]")).toHaveLength(1);
   });
 
-  it("không render thông báo trùng trong sidebar và toggle mở rộng, avatar mở menu tài khoản", async () => {
-    const { container } = renderSider("/tms", true);
-    expect(container.querySelector(".app-sider .app-sider__content--compact")).toBeInTheDocument();
-    expect(container.querySelector(".anticon-menu-unfold")).not.toBeInTheDocument();
-    expect(container.querySelector(".app-header button")).not.toBeInTheDocument();
-    expect(container.querySelector(".app-header .ant-avatar")).not.toBeInTheDocument();
-
-    expect(screen.queryByRole("button", { name: "Thông báo" })).not.toBeInTheDocument();
-    const expandButton = screen.getByRole("button", { name: "Mở rộng thanh điều hướng" });
-    fireEvent.click(expandButton);
-    expect(screen.getByRole("button", { name: "Thu gọn thanh điều hướng" })).toHaveAttribute("aria-expanded", "true");
-    expect(container.querySelector(".app-sider")).toHaveStyle({ width: "224px" });
-
-    // Không còn nút đăng xuất riêng ở ngoài rail (chỉ có trong dropdown avatar)
-    expect(screen.queryByRole("button", { name: "Đăng xuất" })).toBeNull();
-
-    // Avatar nhấp mở dropdown Đổi công ty và Đăng xuất
-    fireEvent.click(screen.getByRole("button", { name: "Menu tài khoản" }));
-    expect(await screen.findByText("Đổi công ty")).toBeInTheDocument();
-    expect(await screen.findByText("Đăng xuất")).toBeInTheDocument();
-  });
-
-  it("highlight nhóm Khác và hiển thị Bến bãi khi route đã được đăng ký", async () => {
-    const { container } = renderSider("/terminals");
-    const trigger = await screen.findByLabelText("Khác");
-    expect(trigger).toHaveAttribute("aria-current", "page");
-
-    fireEvent.click(trigger);
-    expect(await screen.findByText("Bến bãi (Terminals)")).toBeInTheDocument();
-    expect(container.querySelector('[data-menu-id$="zone:other"]')).toBeInTheDocument();
-  });
-
-  it("không còn bất kỳ phần tử app-sider__group nào và chỉ có 1 Menu cho các khu vực chính", async () => {
-    const { container } = renderSider("/tms");
-    await waitFor(() => {
-      expect(screen.getByLabelText("Tổng quan")).toBeInTheDocument();
-    });
-
-    // Hoàn toàn không còn class thẻ nhóm .app-sider__group
-    const groups = container.querySelectorAll(".app-sider__group");
-    expect(groups.length).toBe(0);
-
-    // Cột navigation chứa đúng 1 phần tử Menu Ant Design cho các khu vực chính
-    const navMenus = container.querySelectorAll(".app-sider__navigation .ant-menu");
-    expect(navMenus.length).toBe(1);
-  });
-
-  it("đánh dấu khu vực chứa route hiện tại kể cả route con như /loads/edit/:id", async () => {
-    renderSider("/loads/edit/48291");
-    await screen.findByLabelText("Đơn hàng (Loads)");
-    expect(document.querySelector('[data-menu-id$="res:loads"]')).toHaveClass("ant-menu-item-selected");
-    expect(screen.getByLabelText("Đơn hàng (Loads)")).toHaveAttribute("aria-current", "page");
-  });
-
-  it("mỗi icon khu vực có tên truy cập (aria-label) cho trợ năng", async () => {
-    const { container } = renderSider("/tms");
-    await waitFor(() => {
-      expect(screen.getByLabelText("Tổng quan")).toBeInTheDocument();
-    });
-
-    const iconWrappers = container.querySelectorAll(".app-sider__icon-wrapper");
-    expect(iconWrappers.length).toBeGreaterThan(0);
-    iconWrappers.forEach((el) => {
-      expect(el).toHaveAttribute("aria-label");
-      expect(el.getAttribute("aria-label")).not.toBe("");
-    });
-  });
-
-  it("khu vực bị từ chối quyền truy cập sẽ tự động ẩn khỏi thanh điều hướng", async () => {
-    mockCanFn.mockImplementation(async (perm?: { resource?: string }) => {
-      // Chặn toàn bộ quyền truy cập vào khu vực admin (drivers, documents)
-      if (perm?.resource === "drivers" || perm?.resource === "documents") {
-        return { can: false };
-      }
-      return { can: true };
-    });
-
-    renderSider("/tms");
-    await waitFor(() => {
-      expect(screen.getByLabelText("Tổng quan")).toBeInTheDocument();
-    });
-
-    expect(screen.queryByText("Quản trị")).toBeNull();
-    expect(screen.queryByLabelText("Tài xế")).toBeNull();
-    expect(screen.queryByLabelText("Hồ sơ & tài liệu")).toBeNull();
-  });
-
-  it.each(JWT_ROLES)("applies role-matrix visibility to every rail zone for %s", async (role: JwtRole) => {
-    mockCanFn.mockImplementation(async (permission?: { resource?: string; action?: string }) => ({ can: canJwtRolesAccess([role], permission?.resource, permission?.action || "list") }));
-    const { container } = renderSider();
-    const anyVisible = NAV_ZONES.some((zone) =>
-      ("items" in zone ? zone.items : [zone]).some((item) => {
-        const required = [...(item.permission ? [item.permission] : []), ...(item.permissions ?? [])];
-        if (required.length > 0) {
-          return required.every((permission) => canJwtRolesAccess([role], permission.resource, permission.action));
-        }
-        return item.resource ? canJwtRolesAccess([role], item.resource, "list") : true;
-      }),
-    );
-    if (anyVisible) {
-      await waitFor(() => {
-        expect(container.querySelectorAll(".ant-menu-item, .ant-menu-submenu").length).toBeGreaterThan(0);
-      });
-    }
-    await waitFor(() => {
-      for (const zone of NAV_ZONES) {
-        const items = "items" in zone ? zone.items : [zone];
-        const expectedVisible = items.some((item) => {
-          const requiredPermissions = [
-            ...(item.permission ? [item.permission] : []),
-            ...(item.permissions ?? []),
-          ];
-          if (requiredPermissions.length > 0) {
-            return requiredPermissions.every((permission) =>
-              canJwtRolesAccess([role], permission.resource, permission.action),
-            );
-          }
-          return item.resource ? canJwtRolesAccess([role], item.resource, "list") : true;
-        });
-        const node = container.querySelector(`[data-menu-id$="${zone.key}"]`);
-        expect(Boolean(node), `${role}: ${zone.key}`).toBe(expectedVisible);
-      }
-    });
-  });
-
-  it("keeps other permitted entries when one permission lookup rejects", async () => {
-    mockCanFn.mockImplementation(async (permission?: { resource?: string }) => {
-      if (permission?.resource === "documents") throw new Error("permission lookup unavailable");
-      return { can: true };
-    });
+  it("bấm mục thì sang trang của mục đó", () => {
     renderSider();
-    fireEvent.click(await screen.findByLabelText("Khác"));
-    expect(await screen.findByText("Khách hàng")).toBeInTheDocument();
-    expect(screen.getByText("Tài xế")).toBeInTheDocument();
-    expect(screen.queryByText("Hồ sơ & tài liệu")).not.toBeInTheDocument();
+    fireEvent.click(menuItem("Chuyến xe"));
+    expect(screen.getByTestId("location")).toHaveTextContent("/trips");
+    expect(menuItem("Chuyến xe")).toHaveAttribute("aria-current", "page");
   });
 
-  it("chia rail thành các khu vực nghiệp vụ và không còn nút gom +N", async () => {
-    expect(NAV_RAIL_SECTIONS.map((section) => section.key)).toEqual([
-      "tms",
-      "operations",
-      "finance",
-      "payroll",
-      "other",
-    ]);
-    expect(NAV_RAIL_SECTIONS[0].entries.map((entry) => entry.key)).toEqual([
-      "app:tms-dashboard",
-      "app:tms-dispatch",
-    ]);
-    expect(NAV_RAIL_SECTIONS[1].entries.map((entry) => entry.key)).toEqual([
-      "res:loads",
-      "res:trips",
-      "res:trucks",
-    ]);
-    expect(NAV_RAIL_SECTIONS[2].entries.map((entry) => entry.key)).toEqual([
-      "zone:finance",
-    ]);
-    expect(NAV_RAIL_SECTIONS[3].entries.map((entry) => entry.key)).toEqual([
-      "zone:payroll",
-    ]);
-    expect(NAV_RAIL_SECTIONS[4].entries.map((entry) => entry.key)).toEqual([
-      "zone:other",
-    ]);
-
-    const { container } = renderSider("/documents");
-    await waitFor(() => {
-      expect(screen.getByLabelText("Tổng quan")).toBeInTheDocument();
-    });
-
-    // Tiêu đề khu vực hiển thị trên rail thu gọn.
-    for (const label of ["TMS", "Vận hành", "Tài chính", "Lương", "Khác"]) {
+  it.each(JWT_ROLES)("%s chỉ thấy mục được quyền, nhóm rỗng thì ẩn cả nhóm", (role: JwtRole) => {
+    const allowedKeys = keysOfRole(role);
+    renderSider({ allowedKeys });
+    for (const entry of NAV_ENTRIES) {
+      const visible = isNavGroup(entry)
+        ? entry.items.some((item) => allowedKeys.has(item.key))
+        : allowedKeys.has(entry.key);
       expect(
-        [...container.querySelectorAll(".ant-menu-item-group-title")].some(
-          (node) => node.textContent === label,
-        ),
-        label,
-      ).toBe(true);
+        Boolean(document.querySelector(`[data-menu-id$="${entry.key}"]`)),
+        `${role}: ${entry.key}`,
+      ).toBe(visible);
     }
-
-    // Không còn bộ gom chức năng phụ.
-    expect(screen.queryByTestId("app-sider-overflow-count")).not.toBeInTheDocument();
-    expect(container.querySelector(".app-sider__icon-wrapper--overflow")).not.toBeInTheDocument();
-
-    // /documents nằm trong nhóm Khác -> trigger nhóm mang aria-current.
-    expect(screen.getByLabelText("Khác")).toHaveAttribute("aria-current", "page");
+    const shown = filterVisibleEntries(allowedKeys).flatMap((entry) =>
+      isNavGroup(entry) ? entry.items : [entry],
+    );
+    expect(shown.every((item) => allowedKeys.has(item.key))).toBe(true);
   });
 
-  it("hiển thị Live Badge khi mục có dữ liệu liveBadges", async () => {
-    mockLiveBadges.mockReturnValue({
-      "app:tms-dispatch": { count: 3, status: "warning" },
-    });
-
-    renderSider("/tms");
-
-    await waitFor(() => {
-      const badge = screen.getByTestId("live-badge-app:tms-dispatch");
-      expect(badge).toBeInTheDocument();
-      expect(badge.textContent).toBe("3");
-    });
+  it("nhóm đang đóng hiện tổng số việc, mở ra thì số nằm ở từng mục", () => {
+    renderSider({ liveBadges: { "app:tms-dispatch": { count: 3 }, "app:driver-expiring": { count: 4 } } });
+    expect(screen.getByTestId("live-badge-app:tms-dispatch")).toHaveTextContent("3");
+    expect(screen.queryByTestId("live-badge-zone:operations")).not.toBeInTheDocument();
+    expect(screen.getByTestId("live-badge-zone:fleet")).toHaveTextContent("4");
+    fireEvent.click(screen.getByRole("menuitem", { name: /^Đội xe/ }));
+    expect(screen.getByTestId("live-badge-app:driver-expiring")).toHaveTextContent("4");
+    expect(screen.queryByTestId("live-badge-zone:fleet")).not.toBeInTheDocument();
   });
 
-  it("mở Command Palette khi click nút tìm kiếm nhanh trên rail", async () => {
-    renderSider("/tms");
+  it("rộng 220, thu gọn còn 56 bằng nút ở đáy", () => {
+    renderSider();
+    const sider = document.querySelector(".app-sider");
+    expect(sider).toHaveStyle({ width: "220px" });
+    fireEvent.click(screen.getByRole("button", { name: "Thu gọn thanh điều hướng" }));
+    expect(sider).toHaveStyle({ width: "56px" });
+    expect(screen.getByRole("button", { name: "Mở rộng thanh điều hướng" })).toHaveAttribute("aria-expanded", "false");
+  });
 
-    const searchBtn = screen.getByLabelText("Tìm kiếm nhanh");
-    expect(searchBtn).toBeInTheDocument();
-
-    fireEvent.click(searchBtn);
-
-    await waitFor(() => {
-      expect(screen.getByRole("listbox")).toBeInTheDocument();
-    });
+  it("màn hẹp: menu nằm trong ngăn và đóng lại sau khi chọn mục", () => {
+    const { onClose } = renderSider({ narrow: true });
+    const drawer = screen.getByRole("dialog");
+    expect(document.querySelector(".app-sider")).not.toBeInTheDocument();
+    fireEvent.click(within(drawer).getByRole("menuitem", { name: "Khách hàng" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("location")).toHaveTextContent("/customers");
   });
 });

@@ -4,12 +4,12 @@
  * phân cấp màu sắc theo độ quan trọng và bấm vào chuyển thẳng đến màn hình / lô hàng cần xử lý.
  */
 
+import { BellOutlined } from "@ant-design/icons";
 import { Badge, Button, Popover, type PopoverProps } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import { NotificationNavIcon } from "@/components/layout/navIcons";
 import { NotificationPopup } from "@/components/layout/NotificationPopup";
 import { useNotificationFeed } from "@/components/layout/useNotificationFeed";
 import { routes } from "@/constants/routes";
@@ -76,8 +76,7 @@ export const NotificationHeaderIcon = ({
           aria-label={t("resources.notifications")}
           aria-expanded={open}
           aria-haspopup="dialog"
-          className={`app-sider__notification-btn${open ? " app-sider__notification-btn--open" : ""}`}
-          icon={<NotificationNavIcon />}
+          icon={<BellOutlined />}
           type="text"
         />
       </Badge>
