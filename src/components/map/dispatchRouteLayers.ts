@@ -2,7 +2,7 @@
 import type { GeoJSONSource, Map as MapboxMap } from "mapbox-gl";
 
 import { safelyRemoveImage } from "@/components/map/mapStyleSafety";
-import { MAP_ICON_ANCHOR, MAP_ICON_PALETTE } from "@/lib/mapbox/mapIcons";
+import { MAP_ICON_ANCHOR, MAP_ICON_PALETTE, MAP_ROUTE_COLOR } from "@/lib/mapbox/mapIcons";
 import { detectMapTheme, mapIconImageId } from "@/lib/mapbox/registerMapIcons";
 import type { MapboxLngLat } from "@/types/tms-flow/mapbox.types";
 import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapboxLoadStops";
@@ -152,7 +152,7 @@ export function addDispatchLayers(
         "line-join": "round",
       },
       paint: {
-        "line-color": "#1a73e8",
+        "line-color": MAP_ROUTE_COLOR,
         "line-width": ["interpolate", ["linear"], ["zoom"], 4, ["case", ROUTE_HIGHLIGHTED, 6, 4], 12, ["case", ROUTE_HIGHLIGHTED, 9, 6]],
         "line-opacity": 0.96,
         "line-dasharray": isFallback ? [2, 1.5] : [1, 0],

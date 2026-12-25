@@ -4,7 +4,7 @@
  */
 import type { Map as MapboxMap } from "mapbox-gl";
 
-import { MAP_ICON_HALO, MAP_ICON_PALETTE } from "@/lib/mapbox/mapIcons";
+import { MAP_ICON_HALO, MAP_ICON_PALETTE, MAP_ROUTE_COLOR } from "@/lib/mapbox/mapIcons";
 import { detectMapTheme, vehicleIconLayer } from "@/lib/mapbox/registerMapIcons";
 
 export const ROUTE_SOURCE_ID = "dispatch-route-source";
@@ -92,7 +92,7 @@ export function customizeMapboxStyleLayers(map: MapboxMap, primaryColor: string)
         "line-join": "round",
       },
       paint: {
-        "line-color": primaryColor || "#1a73e8",
+        "line-color": primaryColor || MAP_ROUTE_COLOR,
         "line-width": 5,
         "line-opacity": 0.96,
       },

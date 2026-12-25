@@ -301,7 +301,6 @@ export function TmsFlowMap({
                 overviewMode={overviewMode}
                 focusedVehicleId={highlightedVehicleId}
                 isDarkTheme={isDarkTheme}
-                primaryColor="#1a73e8"
                 selectedLoadId={selectedLoad?.id != null ? String(selectedLoad.id) : null}
                 pickup={stopInfo?.pickup ?? null}
                 delivery={stopInfo?.delivery ?? null}

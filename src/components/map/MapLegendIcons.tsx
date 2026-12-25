@@ -1,6 +1,6 @@
 import type { FC } from "react";
 
-import { MAP_ICONS, MAP_ICON_SIZE, buildMapIconSvg, type MapIconId } from "@/lib/mapbox/mapIcons";
+import { MAP_ICONS, MAP_ICON_SIZE, MAP_ROUTE_COLOR, buildMapIconSvg, type MapIconId } from "@/lib/mapbox/mapIcons";
 
 /**
  * Legend glyphs drawn from the same SVGs as the map icons (lib/mapbox/mapIcons), so the
@@ -74,7 +74,7 @@ export const LegendTruck: FC<LegendTruckProps> = ({ variant = "selected", size =
   />
 );
 
-export const LegendRouteLine: FC<{ color?: string }> = ({ color = "#1a73e8" }) => (
+export const LegendRouteLine: FC<{ color?: string }> = ({ color = MAP_ROUTE_COLOR }) => (
   <span
     className="map-legend__line"
     style={{
