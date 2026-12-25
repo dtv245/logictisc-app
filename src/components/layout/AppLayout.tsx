@@ -1,59 +1,67 @@
-/**
- * Layout wrapper của ứng dụng, dựa trên Refine ThemedLayoutV2.
- */
+/** Khung chung của app: đầu trang chạy hết chiều ngang, menu trái và vùng nội dung bên dưới. */
 
-import { ThemedLayoutV2, useThemedLayoutContext } from "@refinedev/antd";
-import { Button } from "antd";
-import { Menu as MenuIcon } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { Grid, Layout } from "antd";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
+import { AppHeader } from "@/components/layout/AppHeader";
 import { AppSider } from "@/components/layout/AppSider";
-import { AppTitle } from "@/components/layout/AppTitle";
-import { NotificationHeaderIcon } from "@/components/layout/NotificationHeaderIcon";
+import { CommandPalette } from "@/components/layout/CommandPalette";
+import { useAllowedNavKeys } from "@/components/layout/useAllowedNavKeys";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useNavLiveBadges } from "@/hooks/useNavLiveBadges";
 import "./AppLayout.scss";
 
 export const AppLayout = () => {
   const { pathname } = useLocation();
+  const narrow = Grid.useBreakpoint().lg === false && window.innerWidth < 992;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const { data: currentUser } = useCurrentUser();
+  const allowedKeys = useAllowedNavKeys(currentUser);
+  const liveBadges = useNavLiveBadges({ allowedKeys });
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen((isOpen) => !isOpen);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   return (
-    <div className="app-shell">
-      <ThemedLayoutV2
-        Header={AppHeader}
-        initialSiderCollapsed={true}
-        Sider={AppSider}
-        Title={AppTitle}
-      >
-        <main className="app-content" id="main-content" role="main">
-          <MobileMenuTrigger />
-          <div className="app-route-transition" key={pathname}>
-            <Outlet />
+    <Layout className="app-shell">
+      <AppHeader
+        menuOpen={menuOpen}
+        narrow={narrow}
+        onOpenMenu={() => setMenuOpen(true)}
+        onOpenSearch={() => setSearchOpen(true)}
+      />
+      <Layout className="app-shell__body" hasSider={!narrow}>
+        <AppSider
+          allowedKeys={allowedKeys}
+          liveBadges={liveBadges}
+          narrow={narrow}
+          onClose={() => setMenuOpen(false)}
+          open={menuOpen}
+        />
+        <Layout.Content id="main-content" role="main">
+          <div className="app-content">
+            <div className="app-route-transition" key={pathname}>
+              <Outlet />
+            </div>
           </div>
-        </main>
-      </ThemedLayoutV2>
-    </div>
+        </Layout.Content>
+      </Layout>
+      <CommandPalette
+        allowedKeys={allowedKeys}
+        liveBadges={liveBadges}
+        onClose={() => setSearchOpen(false)}
+        open={searchOpen}
+      />
+    </Layout>
   );
 };
-
-function MobileMenuTrigger() {
-  const { t } = useTranslation();
-  const { mobileSiderOpen, setMobileSiderOpen } = useThemedLayoutContext();
-
-  return (
-    <Button
-      aria-controls="app-sider-mobile-drawer"
-      aria-expanded={mobileSiderOpen}
-      aria-label={t("navigation.drawerTitle")}
-      className="app-mobile-menu-trigger"
-      icon={<MenuIcon aria-hidden="true" size={20} />}
-      onClick={() => setMobileSiderOpen(true)}
-      type="text"
-    />
-  );
-}
-
-const AppHeader = () => (
-  <header className="app-header" aria-label="Thanh công cụ">
-    <NotificationHeaderIcon placement="bottomRight" />
-  </header>
-);

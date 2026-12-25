@@ -18,7 +18,7 @@ test("reduces navigation rail transitions when motion preference is reduce", asy
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/e2e/fixtures/sider-role-fixture.html?role=ADMIN");
 
-  const durations = await page.locator(".app-sider__menu .ant-menu-item, .app-sider__notification-btn").evaluateAll((elements) => elements.map((element) => {
+  const durations = await page.locator(".app-sider__menu .ant-menu-item, .app-header button").evaluateAll((elements) => elements.map((element) => {
     const style = getComputedStyle(element);
     return [...style.transitionDuration.split(","), ...style.animationDuration.split(",")]
       .map((duration) => Number.parseFloat(duration));

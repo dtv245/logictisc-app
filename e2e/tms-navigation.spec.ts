@@ -25,7 +25,7 @@ test("shows the five TMS destinations only when the role has the required permis
     ] as const;
 
     for (const [label, isAllowed] of tmsItems) {
-      const item = page.getByLabel(label, { exact: true });
+      const item = page.getByRole("menuitem", { name: label, exact: true });
       if (isAllowed) await expect(item, `${role}: ${label} should be visible`).toBeVisible();
       else await expect(item, `${role}: ${label} should be hidden`).toHaveCount(0);
     }
@@ -47,7 +47,7 @@ test("closes the mobile drawer after selecting the TMS overview destination", as
   await page.goto("/e2e/fixtures/sider-role-fixture.html?role=ADMIN&route=%2Foperations");
 
   const trigger = page.getByRole("button", { name: "Thanh điều hướng" });
-  const drawer = page.locator(".app-sider-mobile-drawer");
+  const drawer = page.getByRole("dialog");
   await expect(trigger).toBeVisible();
   await trigger.click();
   await expect(drawer).toBeVisible();

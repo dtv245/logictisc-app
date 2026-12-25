@@ -1,288 +1,170 @@
 /**
- * SPLIT-03: navigation rail configuration (zones, items, required permissions).
- * The AppSider component renders it; CommandPalette searches it.
+ * Menu trái: thứ tự nhóm, mục và quyền cần có để thấy mục đó.
+ * `AppSider` vẽ menu, `CommandPalette` tìm trong cùng danh sách này.
  */
+import {
+  CarOutlined,
+  DashboardOutlined,
+  DeploymentUnitOutlined,
+  DollarOutlined,
+  FolderOpenOutlined,
+  SettingOutlined,
+  TeamOutlined,
+  WalletOutlined,
+} from "@ant-design/icons";
 import type { ReactNode } from "react";
 
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/api/payroll/payroll.api";
-import type { AccessResource } from "@/types/roles/roles.types";
-import { routes } from "@/constants/routes";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
-import {
-  CustomersNavIcon,
-  DocumentsNavIcon,
-  DriverAttendanceNavIcon,
-  DriverExpiringNavIcon,
-  DriversNavIcon,
-  FinanceZoneIcon,
-  InvoicesNavIcon,
-  LoadsNavIcon,
-  MoreNavIcon,
-  OperationsDashboardIcon,
-  PaymentsNavIcon,
-  PayPoliciesNavIcon,
-  PayrollNavIcon,
-  PayrollReconciliationNavIcon,
-  PayrollZoneIcon,
-  ProfitabilityNavIcon,
-  SettlementsNavIcon,
-  TerminalsNavIcon,
-  TmsDispatchNavIcon,
-  TripsNavIcon,
-  TrucksNavIcon,
-} from "@/components/layout/navIcons";
+import { routes } from "@/constants/routes";
+import type { AccessResource } from "@/types/roles/roles.types";
 
 export type NavPermission = { resource: AccessResource; action: string };
 
-export type NavZoneItem = {
-  icon: ReactNode;
+export type NavItem = {
   key: string;
   labelKey: string;
   route: string;
-  /** Route pattern used to keep legacy resource pages associated with this item. */
-  activeRoute?: string;
+  /** Chỉ mục nằm ngoài nhóm mới có biểu tượng. */
+  icon?: ReactNode;
   /** Resource của Refine — kiểm tra quyền "list". */
   resource?: string;
   /** Quyền chi tiết — được ưu tiên hơn `resource`. */
   permission?: NavPermission;
-  /** Một số route lồng nhau cần cả quyền của cha và quyền riêng của màn hình. */
-  permissions?: readonly NavPermission[];
-  /** Nhóm con trong menu nổi của khu vực (tiêu đề `navigation.sections.*`). */
-  sectionKey?: string;
 };
 
-/** Khu vực có menu nổi chứa các màn hình con. */
-export type NavZoneGroup = {
+export type NavGroup = {
   key: string;
   labelKey: string;
   icon: ReactNode;
-  items: readonly NavZoneItem[];
+  items: readonly NavItem[];
 };
 
-/** Mỗi phần tử của NAV_ZONES là một khu vực (có `items`) hoặc một mục lẻ (có `route`). */
-export type NavZone = NavZoneGroup | NavZoneItem;
+export type NavEntry = NavGroup | NavItem;
 
-const TMS_RAIL_ITEMS: readonly NavZoneItem[] = [
-  {
-    icon: <OperationsDashboardIcon />,
-    key: "app:tms-dashboard",
-    labelKey: "navigation.items.tms-flow",
-    route: routes.tmsFlow.root,
-    permission: { resource: "loads", action: "list" },
-  },
-  {
-    icon: <TmsDispatchNavIcon />,
-    key: "app:tms-dispatch",
-    labelKey: "navigation.items.tms-dispatch",
-    route: routes.tmsFlow.dispatch,
-    permission: { resource: "loads", action: "list" },
-  },
-];
-
-const OPERATIONS_RAIL_ITEMS: readonly NavZoneItem[] = [
-  {
-    icon: <LoadsNavIcon />,
-    key: "res:loads",
-    labelKey: "navigation.items.loads",
-    route: routes.resources.loads.list,
-    resource: "loads",
-    sectionKey: "dispatch",
-  },
-  {
-    icon: <TripsNavIcon />,
-    key: "res:trips",
-    labelKey: "navigation.items.trips",
-    route: routes.resources.trips.list,
-    resource: "trips",
-    sectionKey: "dispatch",
-  },
-  {
-    icon: <TrucksNavIcon />,
-    key: "res:trucks",
-    labelKey: "navigation.items.trucks",
-    route: routes.resources.trucks.list,
-    resource: "trucks",
-    sectionKey: "vehicles",
-  },
-];
-
-const FINANCE_RAIL_ZONE: NavZoneGroup = {
-  key: "zone:finance",
-  labelKey: "navigation.zones.finance",
-  icon: <FinanceZoneIcon />,
-  items: [
-    {
-      icon: <InvoicesNavIcon size={18} />,
-      key: "res:invoices",
-      labelKey: "navigation.items.invoices",
-      route: routes.resources.invoices.list,
-      resource: "invoices",
-      sectionKey: "cashflow",
-    },
-    {
-      icon: <PaymentsNavIcon size={18} />,
-      key: "res:payments",
-      labelKey: "navigation.items.payments",
-      route: routes.resources.payments.list,
-      resource: "payments",
-      sectionKey: "cashflow",
-    },
-    {
-      icon: <ProfitabilityNavIcon size={18} />,
-      key: "app:profitability",
-      labelKey: "navigation.items.profitability",
-      route: routes.profitability,
-      permission: { resource: "profitability", action: "PROFITABILITY_VIEW" },
-      sectionKey: "reports",
-    },
-  ],
-};
-
-const PAYROLL_RAIL_ZONE: NavZoneGroup = {
-  key: "zone:payroll",
-  labelKey: "navigation.zones.payroll",
-  icon: <PayrollZoneIcon />,
-  items: [
-    {
-      icon: <SettlementsNavIcon size={18} />,
-      key: "app:settlements",
-      labelKey: "navigation.items.settlements",
-      route: routes.resources.settlements.list,
-      permission: { resource: "settlements", action: "SETTLEMENT_VIEW" },
-      sectionKey: "settlement",
-    },
-    {
-      icon: <PayPoliciesNavIcon size={18} />,
-      key: "app:pay-policies",
-      labelKey: "navigation.items.pay-policies",
-      route: routes.resources.settlements.policies,
-      permission: { resource: "driver-pay-policies", action: "POLICY_VIEW" },
-      sectionKey: "settlement",
-    },
-    {
-      icon: <PayrollNavIcon size={18} />,
-      key: "app:payroll",
-      labelKey: "navigation.items.payroll",
-      route: routes.payroll,
-      permission: { resource: "payroll", action: "PAYROLL_VIEW" },
-      sectionKey: "payroll-run",
-    },
-    ...(PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED
-      ? ([
-          {
-            icon: <PayrollReconciliationNavIcon size={18} />,
-            key: "app:payroll-reconciliation",
-            labelKey: "navigation.items.payroll-reconciliation",
-            route: routes.payrollReconciliation,
-            permission: { resource: "payroll", action: "PAYROLL_VIEW" },
-            sectionKey: "payroll-run",
-          },
-        ] satisfies readonly NavZoneItem[])
-      : []),
-    // D-02: luồng tài xế tự đăng nhập đang ẩn chờ chốt spec (không xóa code).
-  ],
-};
-
-/**
- * Everything that is not a daily TMS/operations destination. Kept as one
- * flyout so the rail stays short without a "+N" bucket; permissions still
- * filter the individual children.
- */
-const OTHER_RAIL_ZONE: NavZoneGroup = {
-  key: "zone:other",
-  labelKey: "navigation.railSections.other",
-  icon: <MoreNavIcon />,
-  items: [
-    {
-      icon: <CustomersNavIcon size={18} />,
-      key: "res:customers",
-      labelKey: "navigation.items.customers",
-      route: routes.resources.customers.list,
-      resource: "customers",
-    },
-    {
-      icon: <DriversNavIcon size={18} />,
-      key: "res:drivers",
-      labelKey: "navigation.items.drivers",
-      route: routes.resources.drivers.list,
-      resource: "drivers",
-    },
-    {
-      icon: <DriverAttendanceNavIcon size={18} />,
-      key: "app:driver-attendance",
-      labelKey: "navigation.items.driver-attendance",
-      route: driverProfileRoutes.attendance,
-      permission: { resource: "drivers", action: "ATTENDANCE_VIEW" },
-    },
-    {
-      icon: <TerminalsNavIcon size={18} />,
-      key: "res:terminals",
-      labelKey: "navigation.items.terminals",
-      route: routes.resources.terminals.list,
-      resource: "terminals",
-      sectionKey: "cargo",
-    },
-    {
-      icon: <DriverExpiringNavIcon size={18} />,
-      key: "app:driver-expiring",
-      labelKey: "navigation.items.driver-expiring",
-      route: driverProfileRoutes.expiring,
-      permission: { resource: "drivers", action: "list" },
-    },
-    {
-      icon: <DocumentsNavIcon size={18} />,
-      key: "res:documents",
-      labelKey: "navigation.items.documents",
-      route: routes.resources.documents.list,
-      resource: "documents",
-    },
-  ],
-};
-
-export type NavRailSection = {
-  key: string;
-  labelKey: string;
-  entries: readonly NavZone[];
-};
-
-/** Rail zones grouped by business area; each section renders its own header. */
-export const NAV_RAIL_SECTIONS: readonly NavRailSection[] = [
-  {
-    key: "tms",
-    labelKey: "navigation.railSections.tms",
-    entries: TMS_RAIL_ITEMS,
-  },
-  {
-    key: "operations",
-    labelKey: "navigation.railSections.operations",
-    entries: OPERATIONS_RAIL_ITEMS,
-  },
-  {
-    key: "finance",
-    labelKey: "navigation.railSections.finance",
-    entries: [FINANCE_RAIL_ZONE],
-  },
-  {
-    key: "payroll",
-    labelKey: "navigation.railSections.payroll",
-    entries: [PAYROLL_RAIL_ZONE],
-  },
-  {
-    key: "other",
-    labelKey: "navigation.railSections.other",
-    entries: [OTHER_RAIL_ZONE],
-  },
-];
-
-/**
- * Flat view kept for the command palette and existing consumers. Order follows
- * the rail sections.
- */
-export const NAV_ZONES: readonly NavZone[] = NAV_RAIL_SECTIONS.flatMap(
-  (section) => section.entries,
-);
-
-/** Phân biệt khu vực có menu con với mục lẻ (bấm là sang trang luôn). */
-export const isZoneGroup = (entry: NavZone): entry is NavZoneGroup =>
+/** Phân biệt nhóm có mục con với mục lẻ (bấm là sang trang luôn). */
+export const isNavGroup = (entry: NavEntry): entry is NavGroup =>
   "items" in entry;
 
+const LOADS_LIST: NavPermission = { resource: "loads", action: "list" };
+
+export const NAV_ENTRIES: readonly NavEntry[] = [
+  {
+    key: "app:tms-dashboard",
+    icon: <DashboardOutlined aria-hidden />,
+    labelKey: "navigation.items.tms-flow",
+    route: routes.tmsFlow.root,
+    permission: LOADS_LIST,
+  },
+  {
+    key: "zone:operations",
+    icon: <DeploymentUnitOutlined aria-hidden />,
+    labelKey: "navigation.zones.operations",
+    items: [
+      { key: "res:loads", labelKey: "navigation.items.loads", route: routes.resources.loads.list, resource: "loads" },
+      { key: "app:tms-dispatch", labelKey: "navigation.items.tms-dispatch", route: routes.tmsFlow.dispatch, permission: LOADS_LIST },
+      { key: "res:trips", labelKey: "navigation.items.trips", route: routes.resources.trips.list, resource: "trips" },
+      { key: "app:live-map", labelKey: "navigation.items.live-map", route: routes.tmsFlow.liveTracking, permission: LOADS_LIST },
+    ],
+  },
+  {
+    key: "zone:fleet",
+    icon: <CarOutlined aria-hidden />,
+    labelKey: "navigation.zones.fleet",
+    items: [
+      { key: "res:trucks", labelKey: "navigation.items.trucks", route: routes.resources.trucks.list, resource: "trucks" },
+      { key: "res:drivers", labelKey: "navigation.items.drivers", route: routes.resources.drivers.list, resource: "drivers" },
+      { key: "res:terminals", labelKey: "navigation.items.terminals", route: routes.resources.terminals.list, resource: "terminals" },
+      {
+        key: "app:driver-attendance",
+        labelKey: "navigation.items.driver-attendance",
+        route: driverProfileRoutes.attendance,
+        permission: { resource: "drivers", action: "ATTENDANCE_VIEW" },
+      },
+      {
+        key: "app:driver-expiring",
+        labelKey: "navigation.items.driver-expiring",
+        route: driverProfileRoutes.expiring,
+        permission: { resource: "drivers", action: "list" },
+      },
+    ],
+  },
+  {
+    key: "res:customers",
+    icon: <TeamOutlined aria-hidden />,
+    labelKey: "navigation.items.customers",
+    route: routes.resources.customers.list,
+    resource: "customers",
+  },
+  {
+    key: "zone:finance",
+    icon: <DollarOutlined aria-hidden />,
+    labelKey: "navigation.zones.finance",
+    items: [
+      { key: "res:invoices", labelKey: "navigation.items.invoices", route: routes.resources.invoices.list, resource: "invoices" },
+      { key: "res:payments", labelKey: "navigation.items.payments", route: routes.resources.payments.list, resource: "payments" },
+      {
+        key: "app:profitability",
+        labelKey: "navigation.items.profitability",
+        route: routes.profitability,
+        permission: { resource: "profitability", action: "PROFITABILITY_VIEW" },
+      },
+    ],
+  },
+  {
+    key: "zone:payroll",
+    icon: <WalletOutlined aria-hidden />,
+    labelKey: "navigation.zones.payroll",
+    items: [
+      {
+        key: "app:settlements",
+        labelKey: "navigation.items.settlements",
+        route: routes.resources.settlements.list,
+        permission: { resource: "settlements", action: "SETTLEMENT_VIEW" },
+      },
+      {
+        key: "app:payroll",
+        labelKey: "navigation.items.payroll",
+        route: routes.payroll,
+        permission: { resource: "payroll", action: "PAYROLL_VIEW" },
+      },
+      // D-02: luồng tài xế tự đăng nhập đang ẩn chờ chốt spec (không xóa code).
+    ],
+  },
+  {
+    key: "res:documents",
+    icon: <FolderOpenOutlined aria-hidden />,
+    labelKey: "navigation.items.documents",
+    route: routes.resources.documents.list,
+    resource: "documents",
+  },
+  {
+    key: "app:settings",
+    icon: <SettingOutlined aria-hidden />,
+    labelKey: "settings.title",
+    route: routes.settings,
+  },
+];
+
+/**
+ * Trang con không có mục riêng trong menu: mở từ nút trong trang Quyết toán và Bảng lương,
+ * hoặc gõ tên ở ô tìm nhanh.
+ */
+export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
+  {
+    key: "app:pay-policies",
+    labelKey: "navigation.items.pay-policies",
+    route: routes.resources.settlements.policies,
+    permission: { resource: "driver-pay-policies", action: "POLICY_VIEW" },
+  },
+  ...(PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED
+    ? [
+        {
+          key: "app:payroll-reconciliation",
+          labelKey: "navigation.items.payroll-reconciliation",
+          route: routes.payrollReconciliation,
+          permission: { resource: "payroll", action: "PAYROLL_VIEW" },
+        } satisfies NavItem,
+      ]
+    : []),
+];
