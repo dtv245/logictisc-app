@@ -24,7 +24,7 @@ export const createAppTheme = ({ dark, phone }: { dark: boolean; phone: boolean 
   components: {
     Layout: { ...(dark ? {} : { headerBg: "#ffffff" }), headerHeight: 56, headerPadding: "0 24px" },
     Menu: { itemHeight: 38 },
-    // Chữ cảnh báo dùng nâu đậm: vàng mặc định trên nền trắng chỉ tương phản 1,8.
-    ...(dark ? {} : { Typography: { colorWarning: "#874d00" } }),
+    // Chữ vàng và xanh lá mặc định trên nền trắng chỉ tương phản 1,8 và 2,3: dùng màu chữ của tông.
+    ...(dark ? {} : { Typography: { colorWarningText: "#874d00", colorSuccessText: "#237804" } }),
   },
 });
