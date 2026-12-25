@@ -6,7 +6,7 @@
   --color-primary-hover: #{v.$color-primary-hover};
   --color-primary-active: #{v.$color-primary-active};
   --color-primary-light: #{v.$color-primary-light};
-  --color-primary-light-hover: #e0e7ff;
+  --color-primary-light-hover: #bae0ff;
   --color-primary-border: #{v.$color-primary-border};
   --color-primary-rgb: #{v.$color-primary-rgb};
 
@@ -101,8 +101,8 @@
   --line-height-relaxed: #{v.$line-height-relaxed};
 
   font-family: v.$font-family-base;
-  color: v.$color-text;
-  background: v.$color-bg-canvas;
+  color: var(--color-text);
+  background: var(--color-bg-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -111,54 +111,54 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-primary: #a5b4fc;
-  --color-primary-hover: #c7d2fe;
-  --color-primary-active: #818cf8;
-  --color-primary-light: #262b52;
-  --color-primary-light-hover: #303a6e;
-  --color-primary-border: #373f78;
-  --color-primary-rgb: 165 180 252;
+  --color-primary: #1668dc;
+  --color-primary-hover: #3c89e8;
+  --color-primary-active: #1554ad;
+  --color-primary-light: #111a2c;
+  --color-primary-light-hover: #112545;
+  --color-primary-border: #15325b;
+  --color-primary-rgb: 22 104 220;
 
-  --color-success: #34d399;
-  --color-success-bg: #063a2c;
-  --color-success-border: #116149;
-  --color-success-text: #6ee7b7;
-  --color-warning: #fbbf24;
-  --color-warning-bg: #3a2a06;
-  --color-warning-border: #6b4c0a;
-  --color-warning-text: #fcd34d;
-  --color-error: #fb7185;
-  --color-error-bg: #3a0c15;
-  --color-error-border: #7f1d32;
-  --color-error-text: #fda4af;
-  --color-info: #38bdf8;
-  --color-info-bg: #082f49;
-  --color-info-border: #075985;
-  --color-info-text: #7dd3fc;
-  --color-neutral: #94a3b8;
-  --color-neutral-bg: #1e293b;
-  --color-neutral-border: #334155;
-  --color-neutral-text: #cbd5e1;
+  --color-success: #49aa19;
+  --color-success-bg: #162312;
+  --color-success-border: #274916;
+  --color-success-text: #8fd460;
+  --color-warning: #d89614;
+  --color-warning-bg: #2b2111;
+  --color-warning-border: #594214;
+  --color-warning-text: #f8df8b;
+  --color-error: #dc4446;
+  --color-error-bg: #2a1215;
+  --color-error-border: #58181c;
+  --color-error-text: #f37370;
+  --color-info: #1668dc;
+  --color-info-bg: #111a2c;
+  --color-info-border: #15325b;
+  --color-info-text: #65a9f3;
+  --color-neutral: #8c8c8c;
+  --color-neutral-bg: #1f1f1f;
+  --color-neutral-border: #424242;
+  --color-neutral-text: rgb(255 255 255 / 65%);
 
-  --color-bg-layout: #0b1220;
-  --color-bg-canvas: #0b1220;
-  --color-bg-beige: #111a2e;
-  --color-bg-charcoal: #030712;
-  --color-bg-container: #111a2e;
-  --color-bg-subtle: #172238;
-  --color-bg-hover: #1e2b43;
-  --color-bg-active: #263650;
-  --color-bg-disabled: #172238;
-  --color-border: #22304a;
-  --color-border-secondary: #293852;
-  --color-border-light: #1c2a42;
-  --color-border-dark: #3b4a63;
-  --color-text: #f1f5f9;
-  --color-text-secondary: #cbd5e1;
-  --color-text-tertiary: #94a3b8;
-  --color-text-disabled: #64748b;
-  --color-control-boundary: #64748b;
-  --color-focus-indicator: #a5b4fc;
+  --color-bg-layout: #000000;
+  --color-bg-canvas: #000000;
+  --color-bg-beige: #141414;
+  --color-bg-charcoal: #000000;
+  --color-bg-container: #141414;
+  --color-bg-subtle: #1d1d1d;
+  --color-bg-hover: #262626;
+  --color-bg-active: #303030;
+  --color-bg-disabled: #262626;
+  --color-border: #424242;
+  --color-border-secondary: #303030;
+  --color-border-light: #303030;
+  --color-border-dark: #595959;
+  --color-text: rgb(255 255 255 / 85%);
+  --color-text-secondary: rgb(255 255 255 / 65%);
+  --color-text-tertiary: rgb(255 255 255 / 65%);
+  --color-text-disabled: rgb(255 255 255 / 25%);
+  --color-control-boundary: #424242;
+  --color-focus-indicator: #3c89e8;
   background: var(--color-bg-canvas);
 }
 
@@ -181,8 +181,8 @@ body {
   min-width: 320px;
   min-height: 100vh;
   min-height: 100dvh;
-  color: v.$color-text;
-  background-color: v.$color-bg-canvas;
+  color: var(--color-text);
+  background-color: var(--color-bg-canvas);
   font-family: v.$font-family-base;
   font-size: v.$font-size-base;
   line-height: v.$line-height-base;
@@ -203,12 +203,12 @@ textarea {
 }
 
 a {
-  color: v.$color-primary;
+  color: var(--color-primary);
   text-decoration: none;
   transition: color v.$transition-fast;
 
   &:hover {
-    color: v.$color-primary-hover;
+    color: var(--color-primary-hover);
   }
 }
 

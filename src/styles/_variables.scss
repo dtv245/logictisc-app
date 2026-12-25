@@ -12,67 +12,70 @@
 
 // =============================================================================
 // 1. MÀU SẮC (COLORS)
+// Lấy từ token mặc định của Ant Design 5 và bộ màu chuẩn CM-01. Theme của component antd
+// khai báo ở `src/config/appTheme.ts`; đổi màu thì đổi cả hai nơi.
 // =============================================================================
 
 // Màu thương hiệu / Primary
-$color-primary: #4f46e5;
-$color-primary-hover: #4338ca;
-$color-primary-active: #3730a3;
-$color-primary-light: #eef2ff;
-$color-primary-border: #c7d2fe;
-$color-primary-rgb: 79 70 229;
+$color-primary: #1677ff;
+$color-primary-hover: #4096ff;
+$color-primary-active: #0958d9;
+$color-primary-light: #e6f4ff;
+$color-primary-border: #91caff;
+$color-primary-rgb: 22 119 255;
 
 // Màu trạng thái / Semantic Status Colors
-$color-success: #16a34a;
-$color-success-bg: #f0fdf4;
-$color-success-border: #bbf7d0;
-$color-success-text: #15803d;
+$color-success: #389e0d;
+$color-success-bg: #f6ffed;
+$color-success-border: #b7eb8f;
+$color-success-text: #237804;
 
-$color-warning: #d97706;
-$color-warning-bg: #fffbeb;
-$color-warning-border: #fde68a;
-$color-warning-text: #b45309;
+$color-warning: #faad14;
+$color-warning-bg: #fffbe6;
+$color-warning-border: #ffe58f;
+$color-warning-text: #874d00;
 
-$color-error: #dc2626;
-$color-error-bg: #fef2f2;
-$color-error-border: #fecaca;
-$color-error-text: #b91c1c;
+$color-error: #cf1322;
+$color-error-bg: #fff1f0;
+$color-error-border: #ffa39e;
+$color-error-text: #cf1322;
 
-$color-info: #0284c7;
-$color-info-bg: #f0f9ff;
-$color-info-border: #bae6fd;
-$color-info-text: #0369a1;
+$color-info: #1677ff;
+$color-info-bg: #e6f4ff;
+$color-info-border: #91caff;
+$color-info-text: #0958d9;
 
-$color-neutral: #64748b;
-$color-neutral-bg: #f8fafc;
-$color-neutral-border: #e2e8f0;
-$color-neutral-text: #475569;
+$color-neutral: #8c8c8c;
+$color-neutral-bg: #fafafa;
+$color-neutral-border: #d9d9d9;
+$color-neutral-text: #595959;
 
 // Nền & Bề mặt (Surfaces & Backgrounds)
-$color-bg-canvas: #f6f8fb;
-$color-bg-layout: #f6f8fb;
-$color-bg-beige: #eef2f6;
+$color-bg-canvas: #f5f5f5;
+$color-bg-layout: #f5f5f5;
+$color-bg-beige: #f5f5f5;
 $color-bg-charcoal: #101828;
 $color-bg-container: #ffffff;
-$color-bg-subtle: #f8fafc;
-$color-bg-hover: #f1f5f9;
-$color-bg-active: #e2e8f0;
-$color-bg-disabled: #f1f5f9;
+$color-bg-subtle: #fafafa;
+$color-bg-hover: #f5f5f5;
+$color-bg-active: #f0f0f0;
+$color-bg-disabled: #f5f5f5;
 
 // Đường viền (Borders)
-$color-border: #e2e8f0;
-$color-border-secondary: #e8edf5;
-$color-border-light: #f1f5f9;
-$color-border-dark: #cbd5e1;
+$color-border: #d9d9d9;
+$color-border-secondary: #f0f0f0;
+$color-border-light: #f0f0f0;
+$color-border-dark: #bfbfbf;
 
-// Văn bản (Typography Colors)
-$color-text: #0f172a;
-$color-text-secondary: #475569;
-$color-text-tertiary: #64748b;
-$color-text-disabled: #94a3b8;
+// Văn bản (Typography Colors): màu đen 88%, 65% và 25% của antd trên nền trắng, viết dạng hex
+// vì `scripts/audit-ux-contrast-scope.mjs` chỉ đọc được hex.
+$color-text: #1f1f1f;
+$color-text-secondary: #595959;
+$color-text-tertiary: #595959;
+$color-text-disabled: #bfbfbf;
 $color-text-inverse: #ffffff;
-$color-control-boundary: #8a94a6;
-$color-focus-indicator: #4f46e5;
+$color-control-boundary: #d9d9d9;
+$color-focus-indicator: #1677ff;
 
 // =============================================================================
 // 2. KHOẢNG CÁCH (SPACING)
@@ -89,15 +92,15 @@ $spacing-xl: 32px;
 $spacing-2xl: 48px;
 
 // =============================================================================
-// 3. BO GÓC (BORDER RADIUS)
+// 3. BO GÓC (BORDER RADIUS): ô nhập và nút 6, thẻ 8
 // =============================================================================
 
 $radius-xs: 4px;
 $radius-sm: 6px;
 $radius-md: 8px;
-$radius-lg: 12px;
-$radius-xl: 16px;
-$radius-2xl: 20px;
+$radius-lg: 8px;
+$radius-xl: 8px;
+$radius-2xl: 8px;
 $radius-full: 9999px;
 
 // =============================================================================
@@ -110,7 +113,7 @@ $shadow-md: 0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -2px rgb(0 0 0 / 10%);
 $shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
 $shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
 $shadow-secondary: 0 20px 60px rgb(15 23 42 / 10%);
-$shadow-card: 0 1px 3px rgb(15 23 42 / 6%), 0 1px 2px rgb(15 23 42 / 4%);
+$shadow-card: 0 1px 2px 0 rgb(0 0 0 / 3%), 0 1px 6px -1px rgb(0 0 0 / 2%), 0 2px 4px 0 rgb(0 0 0 / 2%);
 $shadow-card-hover: 0 10px 25px -5px rgb(15 23 42 / 12%), 0 8px 10px -6px rgb(15 23 42 / 8%);
 
 // =============================================================================
@@ -118,7 +121,8 @@ $shadow-card-hover: 0 10px 25px -5px rgb(15 23 42 / 12%), 0 8px 10px -6px rgb(15
 // =============================================================================
 
 $font-family-base:
-  system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+  sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 $font-family-mono:
   ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
   "Courier New", monospace;

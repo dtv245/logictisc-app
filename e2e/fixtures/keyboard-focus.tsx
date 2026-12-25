@@ -2,9 +2,10 @@ import { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { I18nextProvider } from "react-i18next";
-import { App as AntdApp, Button, ConfigProvider } from "antd";
+import { App as AntdApp, Button } from "antd";
 
 import { initializeAppI18n } from "../../src/locales";
+import { ThemeProvider } from "../../src/components/layout/ThemeProvider";
 import { ConfirmActionModal } from "../../src/components/ui/ConfirmActionModal";
 import { DocumentDropboxDrawer } from "../../src/components/documents/DocumentDropboxDrawer";
 import type { Document } from "../../src/types/documents/document.types";
@@ -32,7 +33,7 @@ export function KeyboardFocusFixture() {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <ConfigProvider>
+      <ThemeProvider>
         <AntdApp>
           <MemoryRouter>
             <main style={{ maxWidth: 900, margin: "24px auto", padding: 24 }}>
@@ -60,7 +61,7 @@ export function KeyboardFocusFixture() {
             </main>
           </MemoryRouter>
         </AntdApp>
-      </ConfigProvider>
+      </ThemeProvider>
     </I18nextProvider>
   );
 }

@@ -25,6 +25,7 @@ import type { Customer } from "@/types/customers/customer.types";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { getCustomerStatusLabel } from "@/constants/customerStatus";
 import { statusTone } from "@/utils/statusTone";
+import { AVATAR_COLORS } from "@/utils/avatarColors";
 
 const EMPTY_VALUE = "—";
 
@@ -49,8 +50,7 @@ const hashName = (name: string): number => {
 
 export const CustomerAvatar = ({ name }: { name: string }) => {
   const { token } = theme.useToken();
-  const palette = [token.colorPrimary, token.colorSuccess, token.colorWarning, token.colorError, token.colorInfo];
-  const background = palette[hashName(name) % palette.length];
+  const background = AVATAR_COLORS[hashName(name) % AVATAR_COLORS.length];
 
   return (
     <Avatar

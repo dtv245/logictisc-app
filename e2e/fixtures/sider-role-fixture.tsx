@@ -5,10 +5,11 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { I18nextProvider } from "react-i18next";
 import { Refine } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router-v6";
-import { App as AntdApp, ConfigProvider } from "antd";
+import { App as AntdApp } from "antd";
 import axios from "axios";
 
 import { initializeAppI18n } from "../../src/locales";
+import { ThemeProvider } from "../../src/components/layout/ThemeProvider";
 import "@/styles/global.scss";
 import { AppLayout } from "../../src/components/layout/AppLayout";
 import { LoadShow } from "../../src/pages/loads/show";
@@ -217,7 +218,7 @@ const root = createRoot(document.getElementById("root") as HTMLElement);
 root.render(
   <React.StrictMode>
     <I18nextProvider i18n={i18n}>
-      <ConfigProvider>
+      <ThemeProvider>
         <AntdApp>
           <MemoryRouter initialEntries={[initialRoute]}>
             <Refine
@@ -253,7 +254,7 @@ root.render(
             </Refine>
           </MemoryRouter>
         </AntdApp>
-      </ConfigProvider>
+      </ThemeProvider>
     </I18nextProvider>
   </React.StrictMode>
 );
