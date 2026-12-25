@@ -34,7 +34,7 @@ test("Loads list browser fixture shows 403 as permission error and recovers afte
 test("Loads list browser role hides the create action when the role matrix denies it", async ({ page }) => {
   await page.goto("/e2e/fixtures/sider-role-fixture.html?role=DRIVER&route=%2Floads");
   await expect(page.locator(".app-content")).toBeVisible();
-  await expect(page.locator(".resource-list-toolbar__primary-action button")).toHaveCount(0);
+  await expect(page.locator(".page-heading__extra button")).toHaveCount(0);
   await expect(page.getByText("Chưa có dữ liệu")).toHaveCount(0);
 });
 

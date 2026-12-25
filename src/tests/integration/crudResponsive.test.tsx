@@ -180,21 +180,13 @@ describe("Responsive CRUD Infrastructure", () => {
             <ResourceListToolbar
               controls={controls}
               filterValues={{ status: "active" }}
-              headerButtons={<button type="button">Thêm xe tải</button>}
-              isFetching={false}
               onFilterChange={onFilterChange}
               onFilterReset={onFilterReset}
               resource="trucks"
-              resourceLabel="Danh sách xe tải"
-              totalCount={25}
             />
           </AntdLocaleProvider>
         </I18nextProvider>,
       );
-
-      // Tiêu đề và nút thêm
-      expect(screen.getByText("Danh sách xe tải")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Thêm xe tải" })).toBeInTheDocument();
 
       // Ô tìm kiếm luôn hiển thị
       expect(screen.getByPlaceholderText("Nhập để tìm...")).toBeInTheDocument();

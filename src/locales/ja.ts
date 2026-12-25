@@ -219,8 +219,10 @@ const shared = {
     filterButton: "フィルター",
     activeFilters: "適用中のフィルター:",
     shortcutSearch: "/ を押して検索",
-    totalCount: "件",
     apply: "適用",
+    statusTabs: "ステータス",
+    allStatuses: "すべて",
+    reset: "リセット",
   },
 } as const;
 

@@ -1,6 +1,6 @@
 /**
  * Menu trái: thứ tự nhóm, mục và quyền cần có để thấy mục đó.
- * `AppSider` vẽ menu, `CommandPalette` tìm trong cùng danh sách này.
+ * `AppSider` vẽ menu, `CommandPalette` tìm trong cùng danh sách này, trang danh sách lấy đường dẫn.
  */
 import {
   CarOutlined,
@@ -168,3 +168,17 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
       ]
     : []),
 ];
+
+/** Khoá tên của nhóm (nếu có) và của mục chứa resource; `undefined` khi resource không có trong menu. */
+export const findNavTrail = (
+  resource: string,
+): readonly string[] | undefined => {
+  for (const entry of NAV_ENTRIES) {
+    const items = isNavGroup(entry) ? entry.items : [entry];
+    const item = items.find((candidate) => candidate.resource === resource);
+    if (item) {
+      return isNavGroup(entry) ? [entry.labelKey, item.labelKey] : [item.labelKey];
+    }
+  }
+  return undefined;
+};

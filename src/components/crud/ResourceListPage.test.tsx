@@ -18,7 +18,7 @@ import { ResourceListPage } from "@/components/crud/ResourceListPage";
 import { initializeAppI18n } from "@/locales";
 import { ApiHttpError } from "@/lib/httpError";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -191,27 +191,58 @@ describe("ResourceListPage — lỗi tải bảng", () => {
 });
 
 describe("ResourceListPage — FilterBar", () => {
-  it("render bộ lọc của resource và ẩn nút xoá khi chưa lọc gì", async () => {
+  it("render bộ lọc của resource và khoá nút đặt lại khi chưa lọc gì", async () => {
     await renderList();
 
     expect(
       screen.getByRole("group", { name: "Bộ lọc danh sách" }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Xoá bộ lọc" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Đặt lại" })).toBeDisabled();
   });
 
-  it("hiện nút xoá khi có filter đang áp dụng, và xoá thì đưa về trang 1", async () => {
+  it("đặt lại filter đang áp dụng thì đưa về trang 1", async () => {
     state.tableFilters = [
       { field: "status", operator: "eq", value: "dispatched" },
     ];
 
     await renderList();
-    screen.getByRole("button", { name: "Xoá bộ lọc" }).click();
+    screen.getByRole("button", { name: "Đặt lại" }).click();
 
     expect(state.setFilters).toHaveBeenCalledWith([], "replace");
     // Giữ nguyên trang 5 rồi bỏ lọc sẽ ra bảng rỗng, và người dùng đọc kết quả đó là
     // "không có dữ liệu" — nên đổi filter luôn phải kéo về trang đầu.
     expect(state.setCurrent).toHaveBeenCalledWith(1);
+  });
+});
+
+describe("ResourceListPage — khung trang", () => {
+  it("hiện đường dẫn và tên trang giống tên mục trong menu", async () => {
+    await renderList();
+
+    expect(screen.getByRole("heading", { name: "Đơn hàng" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation")).toHaveTextContent("Vận hành/Đơn hàng");
+  });
+
+  it("bấm tab trạng thái thì lọc theo giá trị backend nhận và về trang 1", async () => {
+    await renderList();
+
+    expect(screen.getByRole("tab", { name: "Tất cả" })).toHaveAttribute("aria-selected", "true");
+    fireEvent.click(screen.getByRole("tab", { name: "Đã giao" }));
+
+    expect(state.setFilters).toHaveBeenCalledWith(
+      [{ field: "status", operator: "eq", value: "DELIVERED" }],
+      "replace",
+    );
+    expect(state.setCurrent).toHaveBeenCalledWith(1);
+  });
+
+  it("mở lại tab đang lọc từ link, kể cả khi link cũ viết thường", async () => {
+    state.tableFilters = [{ field: "status", operator: "eq", value: "dispatched" }];
+
+    await renderList();
+
+    expect(screen.getByRole("tab", { name: "Đã điều phối" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByText("Chưa có dữ liệu")).not.toBeInTheDocument();
   });
 });
 

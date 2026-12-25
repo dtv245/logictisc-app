@@ -24,6 +24,7 @@ export const createAppTheme = ({ dark, phone }: { dark: boolean; phone: boolean 
   components: {
     Layout: { ...(dark ? {} : { headerBg: "#ffffff" }), headerHeight: 56, headerPadding: "0 24px" },
     // Nhóm chứa mục đang mở cũng xanh. Nền tối cần xanh nhạt hơn để đọc được.
+    ...(dark ? { Tabs: { itemSelectedColor: "#3c89e8", inkBarColor: "#3c89e8" } } : {}),
     Menu: dark
       ? { itemHeight: 38, itemSelectedColor: "#65a9f3", subMenuItemSelectedColor: "#65a9f3" }
       : { itemHeight: 38, subMenuItemSelectedColor: "#1677ff" },

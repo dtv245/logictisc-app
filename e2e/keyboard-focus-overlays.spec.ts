@@ -20,7 +20,7 @@ async function expectModalKeyboardFlow(page: Page, trigger: Locator, overlay: Lo
 
 test("Load list create modal opens by Enter, traps focus, closes by Escape and restores its trigger", async ({ page }) => {
   await page.goto("/e2e/fixtures/sider-fixture.html?route=%2Floads");
-  const trigger = page.locator(".resource-list-toolbar__primary-action button");
+  const trigger = page.locator(".page-heading__extra button");
   const modal = page.locator(".resource-form-modal:visible");
   await expect(trigger).toBeVisible();
   await expectModalKeyboardFlow(page, trigger, modal);

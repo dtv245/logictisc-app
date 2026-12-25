@@ -3,6 +3,7 @@
 :root {
   // CSS Variables cho toàn bộ ứng dụng
   --color-primary: #{v.$color-primary};
+  --color-link: #{v.$color-primary};
   --color-primary-hover: #{v.$color-primary-hover};
   --color-primary-active: #{v.$color-primary-active};
   --color-primary-light: #{v.$color-primary-light};
@@ -112,6 +113,7 @@
 html[data-theme="dark"] {
   color-scheme: dark;
   --color-primary: #1668dc;
+  --color-link: #3c89e8;
   --color-primary-hover: #3c89e8;
   --color-primary-active: #1554ad;
   --color-primary-light: #111a2c;

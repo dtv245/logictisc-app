@@ -69,9 +69,6 @@ export const useTerminalList = () => {
   const terminals = isMockPreview
     ? mockTerminals
     : ((tableProps.dataSource ?? []) as Terminal[]);
-  const totalCount = isMockPreview
-    ? terminals.length
-    : (tableQueryResult.data?.total ?? terminals.length);
   const sourcePagination = tableProps.pagination;
   const listPagination: false | PaginationConfig = isMockPreview || !sourcePagination
     ? false
@@ -96,8 +93,6 @@ export const useTerminalList = () => {
     onRetry: () => void tableQueryResult.refetch(),
     queryError: tableQueryResult.error,
     refresh: isMockPreview ? undefined : () => void tableQueryResult.refetch(),
-    resourceLabel: t("resources.terminals"),
     terminals,
-    totalCount,
   };
 };
