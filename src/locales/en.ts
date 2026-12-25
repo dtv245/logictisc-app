@@ -1,3 +1,4 @@
+import { notificationContent } from "@/locales/notificationContent";
 import { loadShowEn } from "@/locales/loadShow";
 import { apiErrorMessages } from "@/locales/apiErrors";
 import { driverProfileEn } from "@/locales/driverProfile";
@@ -1870,6 +1871,7 @@ export const enMessages = {
     },
   },
   notifications: {
+    ...notificationContent.en,
     "apiTitles": {
       "create": "Unable to create {{resource}}",
       "update": "Unable to update {{resource}}",

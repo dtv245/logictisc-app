@@ -24,7 +24,7 @@ describe("API code translations", () => {
       errors:[],meta:{timestamp:"2026-10-13T00:00:00Z",path:"/api/test",requestId:null}});
     expect(error.message).toBe("Legacy message");
   });
-  it("translates new machine envelopes while preserving older domain detail", () => {
+  it("translates machine envelopes, and older envelopes written in another language", async () => {
     const envelope={success:false,code:"DATA_INTEGRITY_VIOLATION",message:"Detailed legacy explanation",data:null,
       errors:[],meta:{timestamp:"2026-10-13T00:00:00Z",path:"/api/trucks",requestId:"contract-id"}};
     const current=toRefineHttpError(409,{...envelope,params:{}});
@@ -32,6 +32,9 @@ describe("API code translations", () => {
     expect(createApiErrorNotification(current,i18n.t).description).toBe("Dữ liệu xung đột với bản ghi đã tồn tại.");
     const legacy=toRefineHttpError(409,envelope);
     expect(legacy.hasMachineParams).toBe(false);
+    expect(createApiErrorNotification(legacy,i18n.t).description).toBe("Dữ liệu xung đột với bản ghi đã tồn tại.");
+    await i18n.changeLanguage("en");
     expect(createApiErrorNotification(legacy,i18n.t).description).toBe("Detailed legacy explanation");
+    await i18n.changeLanguage("vi");
   });
 });

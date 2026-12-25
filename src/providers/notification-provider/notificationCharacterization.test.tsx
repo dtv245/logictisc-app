@@ -1,15 +1,22 @@
-/** Records the existing notification text, timing and compatibility exports before refactoring. */
+/** Records the notification text and timing shown in Vietnamese and in English. */
 import type { OpenNotificationParams } from "@refinedev/core";
+import { createInstance, type TFunction } from "i18next";
 import { isValidElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { appI18nResources } from "@/locales";
 import {
-  ERROR_CODE_TRANSLATIONS,
-  RESOURCE_LABELS,
+  NOTIFICATION_RESOURCES,
+  detectResourceName,
   formatDescriptionContent,
   resolveNotificationContent,
 } from "@/providers/notification-provider";
+
+const translations = createInstance();
+void translations.init({
+  lng: "vi", initAsync: false, resources: appI18nResources, interpolation: { escapeValue: false },
+});
 
 const failure = (status: number, description?: string): OpenNotificationParams => ({
   type: "error", message: `Error (status code: ${status})`, description,
@@ -63,13 +70,15 @@ for (const [operation, prefix] of [
 const display = (value: ReactNode): unknown =>
   isValidElement(value) ? renderToStaticMarkup(value) : value;
 
-describe("existing notification behavior", () => {
-  it("preserves the public resource and error-code dictionaries", () => {
-    expect({ RESOURCE_LABELS, ERROR_CODE_TRANSLATIONS }).toMatchSnapshot();
+describe.each(["vi", "en"])("notification content in %s", (locale) => {
+  const t: TFunction = translations.getFixedT(locale);
+
+  it("names every resource", () => {
+    expect(NOTIFICATION_RESOURCES.map((name) => detectResourceName(t, `create-${name}-notification`))).toMatchSnapshot();
   });
 
-  it.each(Object.entries(cases))("preserves %s", (_name, params) => {
-    const content = resolveNotificationContent(params);
+  it.each(Object.entries(cases))("shows %s", (_name, params) => {
+    const content = resolveNotificationContent(params, t);
     expect({ ...content, message: display(content.message), description: display(content.description) }).toMatchSnapshot();
   });
 
@@ -78,7 +87,7 @@ describe("existing notification behavior", () => {
     '{"message":"VERSION_CONFLICT"}',
     "{invalid json}",
     "UNMAPPED_CODE",
-  ])("preserves description formatting: %s", (description) => {
-    expect(display(formatDescriptionContent(description))).toMatchSnapshot();
+  ])("formats the description: %s", (description) => {
+    expect(display(formatDescriptionContent(description, t))).toMatchSnapshot();
   });
 });

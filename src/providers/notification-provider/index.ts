@@ -1,34 +1,34 @@
-/** Connects Refine notifications to Ant Design; content uses the shared notification resolver. */
+/**
+ * Connects Refine notifications to Ant Design. Every sentence shown here follows the
+ * current UI language; the shared resolver picks the text.
+ */
 import { createElement, isValidElement, useMemo, type ReactNode } from "react";
 import type { NotificationProvider, OpenNotificationParams } from "@refinedev/core";
 import { App, Button } from "antd";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
-import {
-  compatibilityT,
-  notificationCodeMessages,
-  notificationResourceLabels,
-} from "@/locales/notificationCompatibility";
-import { resolveNotificationError } from "@/lib/apiErrorNotification";
+import { resolveNotificationError, translateErrorCode } from "@/lib/apiErrorNotification";
+import { findBackendMessage } from "@/lib/backendMessageLookup";
+import { localizeBackendMessage } from "@/utils/errorMessages";
 import type { NotificationContent, OperationType } from "@/types/notificationProvider.types";
 export type { OperationType } from "@/types/notificationProvider.types";
 
-// Danh mục ánh xạ tên resource sang tiếng Việt
-export const RESOURCE_LABELS = notificationResourceLabels;
+/** Resource có tên trong `notifications.resourceNames`; thứ tự quyết định kết quả khi khớp nhiều tên. */
+export const NOTIFICATION_RESOURCES = [
+  "customers", "employees", "terminals", "trucks", "loads", "trips", "invoices", "payments",
+  "documents", "notifications", "load-board", "containers", "drivers", "hos-eld", "dvir",
+  "maintenance", "accidents", "expenses", "products", "roles", "settlements", "payroll", "payslips",
+] as const;
 
-// Danh mục thông điệp lỗi nghiệp vụ và hệ thống
-export const ERROR_CODE_TRANSLATIONS = notificationCodeMessages;
-
-/** Tìm tên tiếng Việt của resource từ key hoặc message */
-export const detectResourceName = (key?: string, text?: string): string | undefined => {
+/** Tìm tên resource theo ngôn ngữ giao diện từ key hoặc message */
+export const detectResourceName = (t: TFunction, key?: string, text?: string): string | undefined => {
   const combined = `${key ?? ""} ${text ?? ""}`.toLowerCase();
-  for (const [resKey, label] of Object.entries(RESOURCE_LABELS)) {
-    const singular = resKey.replace(/s$/, "");
-    if (combined.includes(resKey) || (singular.length > 3 && combined.includes(singular))) {
-      return label;
-    }
-  }
-  return undefined;
+  const resource = NOTIFICATION_RESOURCES.find((name) => {
+    const singular = name.replace(/s$/, "");
+    return combined.includes(name) || (singular.length > 3 && combined.includes(singular));
+  });
+  return resource && t(`notifications.resourceNames.${resource}`);
 };
 
 export const detectOperation = (key?: string, message?: string): OperationType => {
@@ -84,14 +84,20 @@ export const extractStatusCode = (message?: string, description?: string): numbe
   if (match) {
     return parseInt(match[1], 10);
   }
-  if (combined.includes("status code: 0") || combined.includes("HTTP_0")) {
+  if (/status code: 0\b|\(mã: 0\)|HTTP_0\b/.test(combined)) {
     return 0;
   }
   return undefined;
 };
 
+/** Dịch câu do backend trả về; chữ của chính ứng dụng được giữ nguyên. */
+const localizeText = (text: string, t: TFunction): string => {
+  const known = findBackendMessage(text);
+  return known ? localizeBackendMessage(known, t) : text;
+};
+
 /** Format nội dung description một cách an toàn và chi tiết */
-export const formatDescriptionContent = (rawDescription: unknown): ReactNode => {
+export const formatDescriptionContent = (rawDescription: unknown, t: TFunction): ReactNode => {
   if (!rawDescription) return undefined;
   if (isValidElement(rawDescription)) return rawDescription;
 
@@ -116,7 +122,7 @@ export const formatDescriptionContent = (rawDescription: unknown): ReactNode => 
       );
     }
     if (typeof obj.message === "string") {
-      return formatDescriptionContent(obj.message);
+      return formatDescriptionContent(obj.message, t);
     }
     return JSON.stringify(rawDescription);
   }
@@ -127,28 +133,24 @@ export const formatDescriptionContent = (rawDescription: unknown): ReactNode => 
     if ((trimmed.startsWith("{") && trimmed.endsWith("}")) || (trimmed.startsWith("[") && trimmed.endsWith("]"))) {
       try {
         const parsed = JSON.parse(trimmed);
-        return formatDescriptionContent(parsed);
+        return formatDescriptionContent(parsed, t);
       } catch {
         // Tiếp tục xử lý như chuỗi thông thường
       }
     }
 
-    if (ERROR_CODE_TRANSLATIONS[trimmed]) {
-      return ERROR_CODE_TRANSLATIONS[trimmed];
-    }
-
-    return trimmed;
+    return translateErrorCode(trimmed, t) ?? localizeText(trimmed, t);
   }
 
   return String(rawDescription);
 };
 
-export const resolveNotificationContent = (params: OpenNotificationParams): NotificationContent => {
+export const resolveNotificationContent = (params: OpenNotificationParams, t: TFunction): NotificationContent => {
   const { type, message: rawMessage, description: rawDescription, key } = params;
   const messageStr = typeof rawMessage === "string" ? rawMessage : "";
   const descStr = typeof rawDescription === "string" ? rawDescription.trim() : "";
   const operation = detectOperation(key, messageStr);
-  const resourceName = detectResourceName(key, messageStr);
+  const resourceName = detectResourceName(t, key, messageStr);
   const statusCode = extractStatusCode(messageStr, descStr);
 
   // Xử lý thông báo thành công (Success)
@@ -156,20 +158,20 @@ export const resolveNotificationContent = (params: OpenNotificationParams): Noti
     let title: ReactNode = rawMessage;
     if (messageStr.startsWith("Successfully") || messageStr === "success" || messageStr === "Successful") {
       if (operation === "create") {
-        title = resourceName ? compatibilityT("successCreateResource", { resource: resourceName }) : compatibilityT("successCreate");
+        title = resourceName ? t("notifications.presentation.successCreateResource", { resource: resourceName }) : t("notifications.presentation.successCreate");
       } else if (operation === "update") {
-        title = resourceName ? compatibilityT("successUpdateResource", { resource: resourceName }) : compatibilityT("successUpdate");
+        title = resourceName ? t("notifications.presentation.successUpdateResource", { resource: resourceName }) : t("notifications.presentation.successUpdate");
       } else if (operation === "delete") {
-        title = resourceName ? compatibilityT("successDeleteResource", { resource: resourceName }) : compatibilityT("successDelete");
+        title = resourceName ? t("notifications.presentation.successDeleteResource", { resource: resourceName }) : t("notifications.presentation.successDelete");
       } else if (operation === "auth") {
-        title = compatibilityT("successAuth");
+        title = t("notifications.presentation.successAuth");
       } else {
-        title = compatibilityT("successGeneric");
+        title = t("notifications.presentation.successGeneric");
       }
     }
     return {
       message: title,
-      description: formatDescriptionContent(rawDescription),
+      description: formatDescriptionContent(rawDescription, t),
       duration: 3.5,
     };
   }
@@ -177,8 +179,8 @@ export const resolveNotificationContent = (params: OpenNotificationParams): Noti
   // Xử lý thông báo tiến trình (Progress / Undoable)
   if (type === "progress") {
     return {
-      message: rawMessage || compatibilityT("progress"),
-      description: formatDescriptionContent(rawDescription),
+      message: rawMessage || t("notifications.presentation.progress"),
+      description: formatDescriptionContent(rawDescription, t),
       duration: (params.undoableTimeout ?? 5000) / 1000,
     };
   }
@@ -186,19 +188,20 @@ export const resolveNotificationContent = (params: OpenNotificationParams): Noti
   if (type === "error") {
     return resolveNotificationError({
       kind: "compatibility",
+      t,
       statusCode,
       rawMessage: messageStr,
       rawDescription: descStr,
       operation,
       resourceLabel: resourceName,
-      message: rawMessage,
-      description: formatDescriptionContent(rawDescription),
+      message: localizeText(rawMessage, t),
+      description: formatDescriptionContent(rawDescription, t),
     });
   }
 
   return {
     message: rawMessage,
-    description: formatDescriptionContent(rawDescription),
+    description: formatDescriptionContent(rawDescription, t),
     duration: 4.5,
   };
 };
@@ -213,7 +216,7 @@ export const useAntdNotificationProvider = (): NotificationProvider => {
   return useMemo(
     () => ({
       open: (params: OpenNotificationParams) => {
-        const resolved = resolveNotificationContent(params);
+        const resolved = resolveNotificationContent(params, t);
         const config = {
           key: getNotificationKey(params),
           message: resolved.message,

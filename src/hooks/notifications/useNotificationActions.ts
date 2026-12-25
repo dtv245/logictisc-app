@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { ApiHttpError } from "@/lib/httpError";
+import { apiErrorText } from "@/utils/apiErrorText";
 export function useNotificationActions() {
   const { tenant } = useCurrentTenant(); const { t } = useTranslation(); const { open } = useNotification();
   const access = useCan({ resource: "notifications", action: "markAllRead" }); // The command returns an integer; Refine constrains result types to BaseRecord.
@@ -24,7 +25,7 @@ export function useNotificationActions() {
         client.invalidateQueries({ queryKey: ["notification-header", tenant?.tenantKey], refetchType: "active" }),
       ]);
       open?.({ type: "success", message: t("notifications.markSuccess") });
-    } catch (cause) { const failure = cause instanceof Error ? cause : new Error(t("notifications.markError")); setError(failure); open?.({ type: "error", message: t("notifications.markError"), description: failure instanceof ApiHttpError ? `${failure.message} (${failure.code}${failure.requestId ? ` / ${failure.requestId}` : ""})` : failure.message }); throw failure; }
+    } catch (cause) { const failure = cause instanceof Error ? cause : new Error(t("notifications.markError")); setError(failure); open?.({ type: "error", message: t("notifications.markError"), description: failure instanceof ApiHttpError ? `${apiErrorText(failure, t, t("notifications.markError"))} (${failure.code}${failure.requestId ? ` / ${failure.requestId}` : ""})` : failure.message }); throw failure; }
     finally { flight.current = false; setPending(false); }
   };
   return { markAllRead, canMarkAllRead, pending, error };
