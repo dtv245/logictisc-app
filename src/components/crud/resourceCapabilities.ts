@@ -14,18 +14,14 @@ const genericCrudCapabilities: ResourceCapabilities = {
   edit: true,
 };
 
-/** Trip and truck edits: stale writes are refused with 409 VERSION_CONFLICT by the real backend. */
-export const CORE_VERSIONED_WRITES_RUNTIME_VERIFIED = true;
 /**
- * Load edits stay off: `PUT /api/loads/{id}` replaces the whole record, but `LoadView` does not
- * return `externalSourceProvider`, `externalSourceId` or `externalBrokerReference`, so any edit
- * erases them. Loads with a `requestedPickupBusinessDate` are also refused
- * (400 LOAD_PICKUP_DATE_PROVENANCE_REQUIRED) because the form resends the date without provenance.
+ * Load, trip and truck edits: the real backend refuses stale writes with 409 VERSION_CONFLICT.
+ * `PUT` replaces the whole record, so a view must return every field its update request takes.
  */
-export const LOAD_EDIT_ROUND_TRIP_SAFE = false;
+export const CORE_VERSIONED_WRITES_RUNTIME_VERIFIED = true;
 
 const capabilityOverrides: Readonly<Record<string, ResourceCapabilities>> = {
-  loads: { create: true, delete: true, edit: LOAD_EDIT_ROUND_TRIP_SAFE },
+  loads: { create: true, delete: true, edit: CORE_VERSIONED_WRITES_RUNTIME_VERIFIED },
   trips: { create: true, delete: true, edit: CORE_VERSIONED_WRITES_RUNTIME_VERIFIED },
   trucks: { create: true, delete: true, edit: CORE_VERSIONED_WRITES_RUNTIME_VERIFIED },
   payments: { create: PAYMENT_COMMANDS_RUNTIME_VERIFIED, delete: false, edit: PAYMENT_COMMANDS_RUNTIME_VERIFIED },

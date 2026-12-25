@@ -166,7 +166,6 @@ Khóa bằng hằng số trong code. Chỉ mở sau khi đã thử với backend
 
 | Chức năng | Hằng số | Lý do |
 |---|---|---|
-| Sửa đơn | `LOAD_EDIT_ROUND_TRIP_SAFE` | `PUT /api/loads/{id}` ghi đè cả bản ghi nhưng API đọc không trả `externalSourceProvider`, `externalSourceId`, `externalBrokerReference` nên mỗi lần sửa sẽ xóa chúng; đơn có ngày lấy hàng nghiệp vụ bị từ chối (400) |
 | Phát hành hóa đơn từ bảng giá | `BILLING_COMMANDS_RUNTIME_VERIFIED` | Rời màn hình trước khi phát hành thì không màn nào phát hành được hóa đơn nháp đó, và tạo lại bị từ chối (409) |
 | Tải chứng từ lên | `DOCUMENT_UPLOAD_CONTRACT_CONFIRMED` | Backend chưa có API |
 | Xem và tải chứng từ về | Nút tải bị khóa | Backend chưa có API trả nội dung tệp |
