@@ -292,7 +292,7 @@ describe("AI Components Integration & Unit Tests", () => {
       expect(within(blocking).getByText("Giá cước")).toBeInTheDocument();
       expect(within(blocking).getByText("MISSING_REVENUE")).toBeInTheDocument();
       expect(within(blocking).queryByRole("button", { name: "Bỏ qua" })).not.toBeInTheDocument();
-      expect(within(blocking).queryByRole("button", { name: /Sửa Load/ })).not.toBeInTheDocument();
+      expect(within(blocking).getByRole("button", { name: /Sửa Load/ })).toBeInTheDocument();
 
       const warning = screen.getByTestId("ai-gap-MISSING_DISTANCE");
       expect(within(warning).getByRole("button", { name: "Bỏ qua" })).toBeInTheDocument();
@@ -330,8 +330,7 @@ describe("AI Components Integration & Unit Tests", () => {
       expect(gapCalls.answer).toEqual(["gap-revenue"]);
       expect(within(alert).getByText(/vẫn vi phạm luật MISSING_REVENUE/)).toBeInTheDocument();
       expect(within(alert).getByText(/Gap BLOCKING không thể bỏ qua/)).toBeInTheDocument();
-      // Sửa đơn đang khóa (LOAD_EDIT_ROUND_TRIP_SAFE) nên không đưa nút dẫn tới trang 404.
-      expect(within(alert).queryByRole("button", { name: /Sửa Load/ })).not.toBeInTheDocument();
+      expect(within(alert).getByRole("button", { name: /Sửa Load/ })).toBeInTheDocument();
     });
 
     it("dismisses a WARNING gap with a reason", async () => {
