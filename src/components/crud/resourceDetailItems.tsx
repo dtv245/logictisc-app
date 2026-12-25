@@ -1,5 +1,5 @@
 /** Chuyển một bản ghi thành các dòng nhãn/giá trị cho ResourceDetailView. */
-import { Space, Tag, Tooltip, Typography } from "antd";
+import { Space, Tag, Typography } from "antd";
 import type { i18n as I18n, TFunction } from "i18next";
 import type { ReactNode } from "react";
 
@@ -7,6 +7,8 @@ import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { StatusTag } from "@/components/ui/StatusTag";
 import type { ResourceFormDefinition } from "@/types/crud/resourceForm.types";
 import { translateOptional } from "@/locales";
+import { formatDistance } from "@/utils/distance";
+import { cubicFeetToCubicMeters, lbsToKg } from "@/utils/loads/loadUnits";
 import { formatDateOnly, formatInstant } from "@/utils/formatters/dateTime";
 import { formatMoney } from "@/utils/formatters/money";
 import { statusOptionKey } from "@/utils/statusMatch";
@@ -19,7 +21,6 @@ type DetailRecord = Record<string, unknown>;
 export interface DetailItem {
   key: string;
   label: string;
-  span?: number;
   value: ReactNode;
 }
 
@@ -29,18 +30,24 @@ interface DetailContext {
   locale: string;
   record: DetailRecord;
   resource: string;
+  /** Nhãn của trường `status`, để trùng với nhãn trên bảng. */
+  statusLabelOf?: (status: string) => string;
   t: TFunction;
 }
 
 const ISO_DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_DATETIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
-const LONG_TEXT_KEYS = ["notes", "description", "reason", "resolution"];
 
 /** Trường nội bộ, hoặc tên đã hiện thay cho ID quan hệ. */
 const HIDDEN_KEYS = [
   "__typename",
   "expectedVersion",
   "version",
+  "billingChainId",
+  "economicSign",
+  "parentInvoiceId",
+  "pickupBusinessDateChangeId",
+  "ratingSnapshotId",
   "customerName",
   "assignedTruckNumber",
   "assignedDispatcherName",
@@ -63,20 +70,24 @@ const RELATION_NAME_KEYS: Readonly<Record<string, string>> = {
   roleId: "roleName",
 };
 
+const toKm = (locale: string, miles: number) =>
+  formatDistance(miles, "mi", { displayUnit: "km", locale, maximumFractionDigits: 1 });
+
+/** Backend lưu dặm, lbs, ft³; màn hình hiện km, kg, m³. */
+const MEASURE_FORMATTERS: Readonly<Record<string, (locale: string, stored: number) => string>> = {
+  distance: toKm,
+  totalDistance: toKm,
+  plannedDistanceMiles: toKm,
+  actualDistanceMiles: toKm,
+  loadedMiles: toKm,
+  emptyMiles: toKm,
+  weightLbs: (locale, lbs) => `${lbsToKg(lbs).toLocaleString(locale)} kg`,
+  volumeCuft: (locale, cuft) => `${cubicFeetToCubicMeters(cuft).toLocaleString(locale)} m³`,
+};
+
 const ADDRESS_PARTS = ["Line1", "Line2", "City", "State", "ZipCode", "Country"];
 
 export const emptyDetailValue = <Text type="secondary">—</Text>;
-
-const ellipsisText = (text: string) => (
-  <Tooltip title={text}>
-    <span
-      className="table-cell-ellipsis"
-      style={{ maxWidth: "100%", verticalAlign: "bottom" }}
-    >
-      {text}
-    </span>
-  </Tooltip>
-);
 
 const joinAddress = (parts: readonly unknown[]): string =>
   parts.filter(Boolean).map(String).join(", ");
@@ -109,8 +120,7 @@ const collectAddressItems = (
     items.push({
       key,
       label: translateOptional(i18n, (k) => t(k), labelKey, fallback),
-      span: 2,
-      value: ellipsisText(text),
+      value: text,
     });
 
   const addFlatAddress = (
@@ -200,8 +210,8 @@ const isDateField = (key: string, value: string): boolean =>
 /** Định dạng một trường theo tên và kiểu dữ liệu. */
 const describeField = (
   key: string,
-  { i18n, locale, record, resource, t }: DetailContext,
-): Pick<DetailItem, "span" | "value"> => {
+  { i18n, locale, record, resource, statusLabelOf, t }: DetailContext,
+): Pick<DetailItem, "value"> => {
   const relation = relationValue(key, record);
   if (relation) return { value: relation };
 
@@ -211,7 +221,9 @@ const describeField = (
   }
   if (key === "status" || key.endsWith("Status")) {
     const status = String(rawValue);
-    const label = translateOptional(i18n, (k) => t(k), statusOptionKey(status), status);
+    const label = key === "status" && statusLabelOf
+      ? statusLabelOf(status)
+      : translateOptional(i18n, (k) => t(k), statusOptionKey(status), status);
     return { value: <StatusTag label={label} tone={statusTone(status, key === "expiryStatus" ? "expiry" : resource)} /> };
   }
   if (typeof rawValue === "boolean") {
@@ -233,16 +245,16 @@ const describeField = (
       value: <Text strong>{formatMoney(rawValue, { currency, locale })}</Text>,
     };
   }
+  if (typeof rawValue === "number" && Object.hasOwn(MEASURE_FORMATTERS, key)) {
+    return { value: MEASURE_FORMATTERS[key](locale, rawValue) };
+  }
   if (typeof rawValue === "string" && isDateField(key, rawValue)) {
     return { value: dateValue(rawValue, locale) };
   }
   if (typeof rawValue === "object") {
-    return { span: 2, value: ellipsisText(JSON.stringify(rawValue)) };
+    return { value: JSON.stringify(rawValue) };
   }
-  const isLongText =
-    LONG_TEXT_KEYS.includes(key) ||
-    (typeof rawValue === "string" && rawValue.length > 80);
-  return { span: isLongText ? 2 : 1, value: ellipsisText(String(rawValue)) };
+  return { value: String(rawValue) };
 };
 
 /** Mã số và ID trước, rồi địa chỉ gộp, rồi các trường theo thứ tự của form và của bản ghi. */

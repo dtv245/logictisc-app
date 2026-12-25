@@ -1,6 +1,6 @@
 import type { BaseRecord, CrudFilter } from "@refinedev/core";
-import { useCan, useShow } from "@refinedev/core";
-import { Button, Space, Tooltip, type TableProps } from "antd";
+import { useCan } from "@refinedev/core";
+import type { TableProps } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,24 +9,20 @@ import { translateOptional } from "@/locales";
 import type { ApiError } from "@/types/api.types";
 import { useEntityFilters } from "@/hooks/useEntityFilters";
 import { BaseTable } from "@/components/ui/BaseTable";
-import { resolveAsyncState } from "@/utils/asyncStateModel";
-import { AsyncStateView } from "@/components/ui/AsyncState";
 import { RefreshButton } from "@/components/crud/RefreshButton";
 import { ResourceListToolbar } from "@/components/crud/ResourceListToolbar";
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { ResourceEditModal } from "@/components/crud/ResourceEditModal";
-import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { ResourceActionContext } from "@/components/crud/ResourceActionContext";
-import { ResourceDetailView } from "@/components/crud/ResourceDetailView";
+import { ResourceQuickView } from "@/components/crud/ResourceQuickView";
 import { ResourceStatusTabs } from "@/components/crud/ResourceStatusTabs";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { StatusTag } from "@/components/ui/StatusTag";
-import { statusTone } from "@/utils/statusTone";
 import {
   isEditableResourceName,
   resourceFormDefinitions,
 } from "@/lib/crud/resourceForms";
 import { findNavTrail } from "@/config/navigation";
+import { useQuickViewParam } from "@/hooks/useQuickViewParam";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import { DEFAULT_LIST_PAGE, DEFAULT_LIST_PAGE_SIZE, normalizePage, normalizePageSize } from "@/utils/querySerializer";
 import { TableDataContext } from "@/components/crud/TableDataContext";
@@ -107,9 +103,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
 
   const [editId, setEditId] = useState<string | number | null>(null);
 
-  const { queryResult: showQueryResult, showId, setShowId } = useShow<BaseRecord, ApiError>({
-    resource,
-  });
+  const { closeView, openView, viewId } = useQuickViewParam();
 
   const isEditable = isEditableResourceName(resource);
   const definition = isEditable ? resourceFormDefinitions[resource] : null;
@@ -140,25 +134,22 @@ export const ResourceListPage = <TData extends BaseRecord>({
     (id: string | number) => (onEdit ? onEdit(id) : setEditId(id)),
     [onEdit],
   );
-  const showView = useCallback((id: string | number) => setShowId(id), [setShowId]);
+  const openRecord = useCallback(
+    ({ id }: BaseRecord) => {
+      if (id !== undefined) openView(id);
+    },
+    [openView],
+  );
   const actionContext = useMemo(
-    () => ({ showEdit, showView }),
-    [showEdit, showView],
+    () => ({ showEdit, showView: openView }),
+    [showEdit, openView],
   );
 
-  // Modal xem chi tiết là một query riêng, nên nó có đủ bốn trạng thái và dùng thẳng
-  // mô hình chung. Trước đây nhánh lỗi bị bỏ sót: fetch hỏng thì modal render form
-  // với `initialValues` undefined — trông y hệt một bản ghi rỗng.
-  //
-  // `isEmpty: () => false` vì `resolveAsyncState` đã chặn `data === undefined` trước
-  // khi gọi `isEmpty`; bản ghi tải xong thì luôn render được form. "Rỗng" ở đây chỉ
-  // xảy ra khi server không trả về bản ghi nào.
-  const showState = resolveAsyncState<BaseRecord>({
-    data: showQueryResult?.data?.data,
-    error: showQueryResult?.error,
-    isEmpty: () => false,
-    isLoading: showQueryResult?.isFetching ?? false,
-  });
+  const canEditRecord = (record: BaseRecord) =>
+    isEditable
+    && capabilities.edit
+    && (resource !== "loads" || isLoadEditable(record))
+    && (resource !== "payments" || isPaymentEditable(record));
 
   // Không có popup tạo mới mặc định.
   // Mỗi màn CRUD truyền popup tạo mới riêng qua `headerButtons`, tôn trọng `canCreate`.
@@ -233,6 +224,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
               columns={localizedColumns}
               isFiltered={Object.values(entityFilters.value).some(Boolean)}
               onResetFilters={entityFilters.reset}
+              onRowClick={openRecord}
               queryResult={{
                 error: tableQueryResult.error,
                 isFetching: tableQueryResult.isFetching,
@@ -253,91 +245,19 @@ export const ResourceListPage = <TData extends BaseRecord>({
         />
       )}
 
-      {Boolean(showId) && (
-        <ResourceModalFrame
-          className="resource-view-modal"
-          destroyOnHidden
-          footer={
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, width: "100%", flexWrap: "wrap" }}>
-              <Button onClick={() => setShowId(undefined)}>
-                {t("actions.cancel", "Đóng")}
-              </Button>
-              {capabilities.edit && isEditable
-                && (resource !== "loads" || isLoadEditable(showQueryResult?.data?.data))
-                && (resource !== "payments" || isPaymentEditable(showQueryResult?.data?.data)) && (
-                <Button
-                  type="primary"
-                  onClick={() => {
-                    const idToEdit = showId;
-                    setShowId(undefined);
-                    if (idToEdit) {
-                      showEdit(idToEdit);
-                    }
-                  }}
-                >
-                  {t("actions.edit", "Sửa")}
-                </Button>
-              )}
-            </div>
-          }
-          formId="view-resource-modal"
-          maskClosable={true}
-          onCancel={() => setShowId(undefined)}
-          open={!!showId}
-          title={
-            <Space align="center" wrap>
-              <span>{t("crud.viewTitle", { resource: resourceLabel })}</span>
-              {showQueryResult?.data?.data && (
-                <>
-                  {(showQueryResult.data.data.number || showQueryResult.data.data.name) && (
-                    <Tooltip
-                      title={`#${String(showQueryResult.data.data.number || showQueryResult.data.data.name)}`}
-                    >
-                      <span
-                        className="table-cell-ellipsis"
-                        style={{
-                          color: "rgba(0, 0, 0, 0.45)",
-                          fontWeight: "normal",
-                          maxWidth: 320,
-                          verticalAlign: "bottom",
-                        }}
-                      >
-                        #{String(showQueryResult.data.data.number || showQueryResult.data.data.name)}
-                      </span>
-                    </Tooltip>
-                  )}
-                  {showQueryResult.data.data.status && (
-                    <StatusTag
-                      label={translateOptional(
-                        i18n,
-                        (key) => t(key),
-                        statusOptionKey(showQueryResult.data.data.status),
-                        String(showQueryResult.data.data.status),
-                      )}
-                      tone={statusTone(showQueryResult.data.data.status, resource)}
-                    />
-                  )}
-                </>
-              )}
-            </Space>
-          }
-          width={860}
-        >
-          <AsyncStateView
-            onRetry={() => void showQueryResult?.refetch()}
-            retrying={showQueryResult?.isFetching}
-            state={showState}
-          >
-            {(record) => (
-              <ResourceDetailView
-                definition={definition ?? undefined}
-                record={record}
-                resource={resource}
-              />
-            )}
-          </AsyncStateView>
-        </ResourceModalFrame>
-      )}
+      <ResourceQuickView
+        definition={definition ?? undefined}
+        id={viewId}
+        isEditable={canEditRecord}
+        onClose={closeView}
+        onEdit={(id) => {
+          // Trang sửa riêng là một địa chỉ mới, nên Quay lại sẽ về đúng ngăn đang xem.
+          if (!onEdit) closeView();
+          showEdit(id);
+        }}
+        resource={resource}
+        statusLabelOf={statusLabelOf}
+      />
     </ResourceActionContext.Provider>
   );
 };

@@ -15,7 +15,7 @@ import type { BaseRecord } from "@refinedev/core";
 import { ConfigProvider, Grid, Table, Tooltip } from "antd";
 import type { TableProps } from "antd";
 import type { ColumnsType, ColumnType } from "antd/es/table";
-import { memo, useMemo, type ReactNode } from "react";
+import { memo, useMemo, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -26,6 +26,7 @@ import {
 } from "@/utils/querySerializer";
 import { ApiHttpError } from "@/lib/httpError";
 import { resolveApiErrorMessage } from "@/utils/errorMessages";
+import { isPlainRowClick } from "@/utils/rowClick";
 import "./BaseTable.scss";
 import { useShellTableLayout } from "@/hooks/table/useShellTableLayout";
 import { createListPaginationConfig } from "@/constants/pagination";
@@ -43,6 +44,8 @@ export interface BaseTableQueryResult {
 
 export interface BaseTableProps<TData extends BaseRecord> {
   columns: ColumnsType<TData>;
+  /** Bấm vào chỗ trống của dòng. Bàn phím dùng nút trong dòng, nên dòng không cần nhận focus. */
+  onRowClick?: (record: TData) => void;
   /** Kết quả của `useTable`/`useList` đứng sau bảng này. */
   queryResult: BaseTableQueryResult;
   /** `tableProps` từ `useTable` — nguồn của `dataSource`, `loading`, `pagination`. */
@@ -96,6 +99,7 @@ const BaseTableComponent = <TData extends BaseRecord>({
   isFiltered = false,
   minHeight = 360,
   onResetFilters,
+  onRowClick,
   queryResult,
   rowKey = "id",
   scroll = { x: "max-content" },
@@ -264,6 +268,16 @@ const BaseTableComponent = <TData extends BaseRecord>({
             emptyText: resolvedEmptyText,
           }}
           onChange={handleTableChange}
+          {...(onRowClick
+            ? {
+                onRow: (record: TData) => ({
+                  className: "base-table-row--clickable",
+                  onClick: (event: MouseEvent<HTMLElement>) => {
+                    if (isPlainRowClick(event)) onRowClick(record);
+                  },
+                }),
+              }
+            : {})}
           pagination={processedPagination}
           rowKey={rowKey}
           scroll={resolvedScroll}
