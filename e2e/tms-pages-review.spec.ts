@@ -229,6 +229,8 @@ async function installTmsFixture(page: Page): Promise<string[]> {
         "GET /api/loads/dispatch-board/risk",
         "GET /api/loads/dispatch-board/unassigned",
         "GET /api/trucks",
+        // Bản đồ vẽ kho bãi khi có khóa Mapbox.
+        "GET /api/terminals",
         "GET /api/ai/dispatch/pending",
         "POST /api/ai/loads/overview",
         "GET /api/ai/features",
@@ -426,7 +428,7 @@ test("keeps one active map canvas and valid loading markup across TMS navigation
     ["sider", "Tổng quan", /\/tms(?:\?.*)?$/, 0],
   ] as const) {
     if (kind === "tab") await dispatchTab(page, new RegExp(`^${label}$`)).click();
-    else await page.getByLabel(label, { exact: true }).click();
+    else await page.getByRole("menuitem", { name: new RegExp(`^${label}`) }).click();
     await expect(page).toHaveURL(url);
     await expect(page.locator("canvas.mapboxgl-canvas")).toHaveCount(canvases);
   }
@@ -453,7 +455,7 @@ test("sidebar navigation preserves browser history and query-only updates do not
   await page.goto("/tms");
   await expectPageMarker(page, "tms-dashboard");
 
-  await page.getByLabel("Điều phối", { exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Điều phối/ }).click();
   await expect(page).toHaveURL(/\/tms\/dispatch(?:\?.*)?$/);
   await expectPageMarker(page, "dispatch-queue");
   await page.evaluate(() => {
