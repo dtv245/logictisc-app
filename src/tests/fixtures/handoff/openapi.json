@@ -14980,6 +14980,15 @@
      "pickupBusinessDateChangeId": {
       "type": "string",
       "format": "uuid"
+     },
+     "externalSourceProvider": {
+      "type": "string"
+     },
+     "externalSourceId": {
+      "type": "string"
+     },
+     "externalBrokerReference": {
+      "type": "string"
      }
     }
    },
@@ -19394,6 +19403,10 @@
      },
      "status": {
       "type": "string"
+     },
+     "tripId": {
+      "type": "string",
+      "format": "uuid"
      }
     }
    },
