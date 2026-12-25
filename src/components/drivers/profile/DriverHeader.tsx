@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Avatar, Badge, Button, Tag, Tooltip, theme } from "antd";
+import { Avatar, Badge, Button, Tag, Tooltip } from "antd";
 import {
   CheckOutlined,
   CopyOutlined,
@@ -24,6 +24,7 @@ import {
   type ComplianceDisplayMeta,
 } from "@/utils/drivers/driverDetailFormatters";
 import styles from "@/components/drivers/profile/DriverDetailPage.module.css";
+import { AVATAR_COLORS } from "@/utils/avatarColors";
 
 const getInitials = (driver: DriverDirectoryItem): string =>
   `${driver.firstName.trim().charAt(0)}${driver.lastName.trim().charAt(0)}`
@@ -35,7 +36,7 @@ const getColorIndex = (name: string): number => {
     (value, character) => ((value * 31) + character.charCodeAt(0)) | 0,
     7,
   );
-  return Math.abs(hash) % 6;
+  return Math.abs(hash) % AVATAR_COLORS.length;
 };
 
 const complianceIconClass = (tone: ComplianceDisplayMeta["tone"]): string => {
@@ -60,7 +61,6 @@ export function DriverHeader({
   onEdit,
   joinedDateLabel,
 }: DriverHeaderProps) {
-  const { token } = theme.useToken();
   const [copiedKey, setCopiedKey] = useState<"id" | "phone" | null>(null);
 
   const handleCopy = useCallback((key: "id" | "phone", value: string) => {
@@ -74,15 +74,7 @@ export function DriverHeader({
   }, []);
 
   const name = `${driver.firstName} ${driver.lastName}`.trim() || "Tài xế";
-  const avatarColors = [
-    token.colorPrimary,
-    token.colorInfo,
-    token.colorSuccess,
-    token.colorWarning,
-    token.colorError,
-    token.colorLink,
-  ];
-  const avatarColor = avatarColors[getColorIndex(name)];
+  const avatarColor = AVATAR_COLORS[getColorIndex(name)];
   const statusMeta = getDriverStatusMeta(driver.status);
   const roleLabel = formatDriverRole(driver.roleName);
   const tenureText = formatDriverTenure(driver.joinedDate);

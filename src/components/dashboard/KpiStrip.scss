@@ -151,8 +151,8 @@
 
   .ops-delta-pill--info,
   .ops-kpi-item__tag.ops-pill--info {
-    background: #eef2ff;
-    color: #4338ca;
+    background: var(--color-info-bg);
+    color: var(--color-info-text);
   }
 
   &__context {
