@@ -8,9 +8,11 @@
 
 import type { TFunction } from "i18next";
 
+import type { StatusTone } from "@/types/status.types";
 import type { Trip } from "@/types/trips/trip.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 import { convertDistance, formatDistance } from "@/utils/distance";
+import { statusTone } from "@/utils/statusTone";
 
 const normalizeKey = (value?: string | null): string =>
   (value ?? "").trim().toUpperCase().replace(/[\s-]+/g, "_");
@@ -47,10 +49,11 @@ export const getTripStatusLabel = (
       return t("trips.statusLabels.DRAFT", { defaultValue: "Bản nháp" });
     case "PLANNED":
       return t("trips.statusLabels.PLANNED", { defaultValue: "Đã lên kế hoạch" });
+    // Chuyến ACTIVE là đã phát lệnh, chưa chạy; đang chạy là IN_PROGRESS.
+    case "ACTIVE":
     case "DISPATCHED":
       return t("trips.statusLabels.DISPATCHED", { defaultValue: "Đã điều phối" });
     case "IN_TRANSIT":
-    case "ACTIVE":
     case "IN_PROGRESS":
       return t("trips.statusLabels.IN_TRANSIT", { defaultValue: "Đang vận chuyển" });
     case "COMPLETED":
@@ -78,12 +81,12 @@ export const getTripStatusHint = (
       return t("trips.statusHints.PLANNED", {
         defaultValue: "Đã lập lộ trình, chờ xuất bến",
       });
+    case "ACTIVE":
     case "DISPATCHED":
       return t("trips.statusHints.DISPATCHED", {
         defaultValue: "Đã giao lệnh vận hành cho xe và tài xế",
       });
     case "IN_TRANSIT":
-    case "ACTIVE":
     case "IN_PROGRESS":
       return t("trips.statusHints.IN_TRANSIT", {
         defaultValue: "Phương tiện đang di chuyển trên tuyến",
@@ -138,55 +141,35 @@ export const getStopTypeMeta = (
   };
 };
 
-export const getStopStatusMeta = (
+const getStopStatusLabel = (
   status: string | null | undefined,
   t: TFunction,
-): { label: string; color: string; tone: "success" | "processing" | "warning" | "neutral" } => {
+): string => {
   const key = normalizeKey(status);
   switch (key) {
     case "DEPARTED":
-      return {
-        label: t("trips.stopStatuses.DEPARTED", { defaultValue: "Đã rời điểm" }),
-        color: "green",
-        tone: "success",
-      };
+      return t("trips.stopStatuses.DEPARTED", { defaultValue: "Đã rời điểm" });
     case "SERVICE_COMPLETED":
-      return {
-        label: t("trips.stopStatuses.SERVICE_COMPLETED", {
-          defaultValue: "Hoàn tất bốc/dỡ",
-        }),
-        color: "blue",
-        tone: "processing",
-      };
+      return t("trips.stopStatuses.SERVICE_COMPLETED", { defaultValue: "Hoàn tất bốc/dỡ" });
     case "SERVICE_STARTED":
-      return {
-        label: t("trips.stopStatuses.SERVICE_STARTED", {
-          defaultValue: "Đang bốc/dỡ hàng",
-        }),
-        color: "blue",
-        tone: "processing",
-      };
+      return t("trips.stopStatuses.SERVICE_STARTED", { defaultValue: "Đang bốc/dỡ hàng" });
     case "ARRIVED":
-      return {
-        label: t("trips.stopStatuses.ARRIVED", { defaultValue: "Đã đến điểm" }),
-        color: "orange",
-        tone: "warning",
-      };
+      return t("trips.stopStatuses.ARRIVED", { defaultValue: "Đã đến điểm" });
     case "EN_ROUTE":
-      return {
-        label: t("trips.stopStatuses.EN_ROUTE", { defaultValue: "Đang di chuyển tới" }),
-        color: "cyan",
-        tone: "processing",
-      };
+      return t("trips.stopStatuses.EN_ROUTE", { defaultValue: "Đang di chuyển tới" });
     case "PENDING":
     default:
-      return {
-        label: t("trips.stopStatuses.PENDING", { defaultValue: "Chờ thực hiện" }),
-        color: "default",
-        tone: "neutral",
-      };
+      return t("trips.stopStatuses.PENDING", { defaultValue: "Chờ thực hiện" });
   }
 };
+
+export const getStopStatusMeta = (
+  status: string | null | undefined,
+  t: TFunction,
+): { label: string; tone: StatusTone } => ({
+  label: getStopStatusLabel(status, t),
+  tone: statusTone(normalizeKey(status), "stops"),
+});
 
 export const getAssignmentRoleLabel = (
   role: string | null | undefined,

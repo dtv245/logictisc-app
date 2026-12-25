@@ -5,7 +5,6 @@ import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crud/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
 import { formatDateTime } from "@/utils/formatters/dateTime";
-import { defaultStatusStyles } from "@/components/ui/StatusTag";
 import type { StatusStyleConfig, StatusTone } from "@/types/status.types";
 import type { DvirReport } from "@/types/dvir/dvir.types";
 
@@ -19,7 +18,7 @@ export const dvirResultMap: Record<string, StatusTone | StatusStyleConfig> = {
   safe: "success",
   defect_found: "warning",
   out_of_service: {
-    ...defaultStatusStyles.error,
+    tone: "error",
     icon: <StopOutlined style={{ fontSize: 12 }} aria-hidden="true" />,
   },
 };

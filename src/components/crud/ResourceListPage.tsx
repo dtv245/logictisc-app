@@ -289,7 +289,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
                         statusOptionKey(showQueryResult.data.data.status),
                         String(showQueryResult.data.data.status),
                       )}
-                      tone={statusTone(String(showQueryResult.data.data.status))}
+                      tone={statusTone(showQueryResult.data.data.status, resource)}
                     />
                   )}
                 </>

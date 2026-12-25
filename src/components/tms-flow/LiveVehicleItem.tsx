@@ -6,6 +6,7 @@ import type { TruckResponse } from "@/types/trucks/truck.dto";
 import type { TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
 import { riskMeta } from "@/utils/tms-flow/presentation";
 import { truckStatusLabel } from "@/utils/tms-flow/truckLabels";
+import { statusTone } from "@/utils/statusTone";
 
 interface LiveVehicleItemProps {
   truck: TruckResponse;
@@ -21,12 +22,6 @@ export const LiveVehicleItem = memo(function LiveVehicleItem({
   onSelect,
 }: LiveVehicleItemProps) {
   const handleClick = useCallback(() => onSelect(truck.id), [onSelect, truck.id]);
-  const statusTone =
-    truck.status === "in_use"
-      ? "processing"
-      : truck.status === "available"
-      ? "success"
-      : "neutral";
 
   return (
     <button
@@ -47,7 +42,7 @@ export const LiveVehicleItem = memo(function LiveVehicleItem({
           <span className="tms-live-vehicle__risk">{riskMeta[load.risk].label}</span>
         ) : null}
       </span>
-      <StatusTag label={truckStatusLabel(truck.status)} tone={statusTone} />
+      <StatusTag label={truckStatusLabel(truck.status)} tone={statusTone(truck.status, "trucks")} />
     </button>
   );
 });

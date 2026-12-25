@@ -32,7 +32,7 @@ function RunDetail({ run }: { run: PayrollRun }) {
   return <Space direction="vertical" size="large" style={{ width: "100%" }}>
     <PageHeader title={<span style={{ wordBreak: "break-all" }}>{run.runNumber}</span>} extra={<Button onClick={() => navigate(routes.payroll)} style={{ minHeight: 38 }}>{t("payroll.openAnother")}</Button>} />
     <Descriptions column={{ xs: 1, sm: 2 }} items={[
-      { key: "status", label: t("finance.workflowStatus"), children: <StatusTag tone={statusTone(run.status)} label={t(`payroll.statuses.${run.status}`, { defaultValue: run.status })} /> },
+      { key: "status", label: t("finance.workflowStatus"), children: <StatusTag tone={statusTone(run.status, "payroll")} label={t(`payroll.statuses.${run.status}`, { defaultValue: run.status })} /> },
       { key: "period", label: t("settlements.payPeriod"), children: <span style={{ wordBreak: "break-all" }}>{run.payPeriodId}</span> },
       { key: "date", label: t("payroll.effectiveDate"), children: formatDateOnly(run.effectiveDate, { locale: i18n.language }) },
       { key: "currency", label: t("finance.currency"), children: run.currency },

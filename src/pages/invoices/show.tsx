@@ -132,7 +132,7 @@ const InvoiceDetailBody = ({
         render: (value: unknown) => (
           <StatusTag
             label={text(value)}
-            tone={statusTone(String(value ?? ""))}
+            tone={statusTone(value, "invoices")}
           />
         ),
       },
@@ -177,7 +177,7 @@ const InvoiceDetailBody = ({
       <Descriptions.Item label={t("columns.invoices.status")}>
         <StatusTag
           label={text(invoice.status)}
-          tone={statusTone(invoice.status)}
+          tone={statusTone(invoice.status, "invoices")}
         />
       </Descriptions.Item>
       <Descriptions.Item label={t("columns.invoices.customerName")}>

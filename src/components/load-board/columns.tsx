@@ -15,7 +15,7 @@ const loadBoardStatusMap: Record<string, StatusTone> = {
   available: "success",
   booked: "processing",
   expired: "neutral",
-  cancelled: "error",
+  cancelled: "neutral",
 };
 
 /** Helper format địa chỉ an toàn từ object Address hoặc string */

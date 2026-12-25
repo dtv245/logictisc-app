@@ -21,8 +21,8 @@ const EXTRA_VEHICLE_TYPE_LABELS: Record<string, string> = {
 };
 
 const EXTRA_VEHICLE_STATUS_META: Record<string, VehicleStatusMeta> = {
-  IN_USE: { label: "Đang vận hành", tagColor: "processing", dotColor: "#1677FF" },
-  OUT_OF_SERVICE: { label: "Ngừng hoạt động", tagColor: "default", dotColor: "#98A2B3" },
+  IN_USE: { label: "Đang vận hành" },
+  OUT_OF_SERVICE: { label: "Ngừng hoạt động" },
 };
 
 export const getVehicleImage = (type: string): string => {
@@ -40,11 +40,7 @@ export const getVehicleStatusMeta = (status: string): VehicleStatusMeta => {
   return (
     VEHICLE_STATUS_META[status] ??
     VEHICLE_STATUS_META[normalized] ??
-    EXTRA_VEHICLE_STATUS_META[normalized] ?? {
-      label: status,
-      tagColor: "default",
-      dotColor: "#98A2B3",
-    }
+    EXTRA_VEHICLE_STATUS_META[normalized] ?? { label: status }
   );
 };
 

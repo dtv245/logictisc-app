@@ -49,7 +49,7 @@ export function LoadTripInfo({ trip, truck, truckError, dispatcherName }: LoadTr
         items={[
           { key: "number", label: t("loadShow.dispatch.tripNumber"), children: `#${trip.number}` },
           { key: "name", label: t("loadShow.dispatch.tripName"), children: trip.name || "—" },
-          { key: "status", label: t("loadShow.dispatch.tripStatus"), children: <StatusTag label={t(`loadShow.tripStatus.${trip.status.toUpperCase()}`, { defaultValue: trip.status })} tone={statusTone(trip.status)} /> },
+          { key: "status", label: t("loadShow.dispatch.tripStatus"), children: <StatusTag label={t(`loadShow.tripStatus.${trip.status.toUpperCase()}`, { defaultValue: trip.status })} tone={statusTone(trip.status, "trips")} /> },
           { key: "truck", label: t("loadShow.dispatch.truck"), children: (
             <Space>
               {truck?.licensePlate || trip.truckNumber || truck?.number || "—"}

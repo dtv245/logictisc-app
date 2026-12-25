@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Avatar, Badge, Button, Tag, Tooltip } from "antd";
+import { Avatar, Badge, Button, Tag, theme, Tooltip } from "antd";
 import {
   CheckOutlined,
   CopyOutlined,
@@ -25,6 +25,8 @@ import {
 } from "@/utils/drivers/driverDetailFormatters";
 import styles from "@/components/drivers/profile/DriverDetailPage.module.css";
 import { AVATAR_COLORS } from "@/utils/avatarColors";
+import { statusTone } from "@/utils/statusTone";
+import { StatusTag } from "@/components/ui/StatusTag";
 
 const getInitials = (driver: DriverDirectoryItem): string =>
   `${driver.firstName.trim().charAt(0)}${driver.lastName.trim().charAt(0)}`
@@ -61,6 +63,7 @@ export function DriverHeader({
   onEdit,
   joinedDateLabel,
 }: DriverHeaderProps) {
+  const { token } = theme.useToken();
   const [copiedKey, setCopiedKey] = useState<"id" | "phone" | null>(null);
 
   const handleCopy = useCallback((key: "id" | "phone", value: string) => {
@@ -101,7 +104,7 @@ export function DriverHeader({
       <div className={styles.heroMain}>
         <div className={styles.heroIdentity}>
           <Badge
-            color={isOnlineTone ? statusMeta.dotColor : "#94a3b8"}
+            color={isOnlineTone ? token.colorSuccess : token.colorTextQuaternary}
             dot
             offset={[-6, 66]}
           >
@@ -120,14 +123,7 @@ export function DriverHeader({
 
           <div className={styles.heroInfo}>
             <div className={styles.heroBadgeRow}>
-              <Tag className={styles.statusPill} color={statusMeta.tagColor}>
-                <span
-                  aria-hidden="true"
-                  className={styles.statusDot}
-                  style={{ backgroundColor: statusMeta.dotColor }}
-                />
-                {statusMeta.label}
-              </Tag>
+              <StatusTag label={statusMeta.label} tone={statusTone(driver.status, "drivers")} />
 
               <Tag className={styles.roleTag} color="blue">
                 {roleLabel}

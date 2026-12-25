@@ -135,7 +135,7 @@ export const TripDetailHeader = ({
                 <span>
                   <StatusTag
                     label={statusLabel}
-                    tone={statusTone(trip.status)}
+                    tone={statusTone(trip.status, "trips")}
                   />
                 </span>
               </Tooltip>

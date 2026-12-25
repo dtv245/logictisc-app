@@ -28,11 +28,7 @@ describe("vehicle display helpers", () => {
     expect(getVehicleStatusMeta("available").label).toBe("Sẵn sàng");
     expect(getVehicleStatusMeta("maintenance").label).toBe("Bảo trì");
     expect(getVehicleStatusMeta("out_of_service").label).toBe("Ngừng hoạt động");
-    expect(getVehicleStatusMeta("PENDING")).toEqual({
-      label: "PENDING",
-      tagColor: "default",
-      dotColor: "#98A2B3",
-    });
+    expect(getVehicleStatusMeta("PENDING")).toEqual({ label: "PENDING" });
   });
 
   it("formats capacity, drivers, and missing locations without null output", () => {

@@ -34,6 +34,4 @@ export interface VehiclePage {
 
 export interface VehicleStatusMeta {
   label: string;
-  tagColor: string;
-  dotColor: string;
 }

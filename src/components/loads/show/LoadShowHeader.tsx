@@ -79,7 +79,7 @@ export function LoadShowHeader({ load, risk, onOpenTab, canOpenFinancial }: Load
             <Typography.Title level={3} style={{ margin: 0 }} data-testid="load-show-title">
               #{load.number} · {load.name}
             </Typography.Title>
-            <StatusTag label={t(`loadShow.loadStatus.${load.status.toUpperCase()}`, { defaultValue: load.status })} tone={statusTone(load.status)} />
+            <StatusTag label={t(`loadShow.loadStatus.${load.status.toUpperCase()}`, { defaultValue: load.status })} tone={statusTone(load.status, "loads")} />
             {risk !== "none" && !immutable && (
               <Tag color={risk === "delayed" ? "error" : "warning"} icon={<WarningOutlined />} data-testid="load-risk-tag">
                 {t(`loadShow.risk.${risk}`)}
