@@ -213,7 +213,7 @@ describe("Responsive Authentication & System Pages", () => {
       expect(screen.getByText(mockDiagnosticsState.requestId)).toBeInTheDocument();
     });
 
-    it("renders ForbiddenPage with balanced result and dashboard button", () => {
+    it("renders ForbiddenPage with balanced result and home button", () => {
       const { container } = render(
         <I18nextProvider i18n={i18n}>
           <AntdApp>
@@ -230,10 +230,10 @@ describe("Responsive Authentication & System Pages", () => {
       const result = container.querySelector(".system-status-result");
       expect(result).toBeInTheDocument();
 
-      expect(screen.getByRole("button", { name: /go to dashboard/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /go to home page/i })).toBeInTheDocument();
     });
 
-    it("renders NotFoundPage with balanced result and dashboard button", () => {
+    it("renders NotFoundPage with balanced result and home button", () => {
       const { container } = render(
         <I18nextProvider i18n={i18n}>
           <AntdApp>
@@ -250,7 +250,7 @@ describe("Responsive Authentication & System Pages", () => {
       const result = container.querySelector(".system-status-result");
       expect(result).toBeInTheDocument();
 
-      expect(screen.getByRole("button", { name: /go to dashboard/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /go to home page/i })).toBeInTheDocument();
     });
   });
 });

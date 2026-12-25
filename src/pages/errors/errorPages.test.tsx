@@ -27,7 +27,7 @@ describe("System Error Pages (403 and 404)", () => {
   });
 
   describe("ForbiddenPage (403)", () => {
-    it("renders 403 status, localized description and navigates to dashboard", () => {
+    it("renders 403 status, localized description and navigates to the home route", () => {
       render(
         <I18nextProvider i18n={i18n}>
           <AntdApp>
@@ -42,20 +42,20 @@ describe("System Error Pages (403 and 404)", () => {
       expect(screen.getByText(i18n.t("errors.forbidden"))).toBeInTheDocument();
 
       const dashboardBtn = screen.getByRole("button", {
-        name: new RegExp(i18n.t("common.goDashboard"), "i"),
+        name: new RegExp(i18n.t("common.goHome"), "i"),
       });
       expect(dashboardBtn).toBeInTheDocument();
 
       fireEvent.click(dashboardBtn);
       expect(mockGo).toHaveBeenCalledWith({
-        to: routes.tmsFlow.root,
+        to: routes.home,
         type: "replace",
       });
     });
   });
 
   describe("NotFoundPage (404)", () => {
-    it("renders 404 status, localized description and navigates to dashboard", () => {
+    it("renders 404 status, localized description and navigates to the home route", () => {
       render(
         <I18nextProvider i18n={i18n}>
           <AntdApp>
@@ -70,13 +70,13 @@ describe("System Error Pages (403 and 404)", () => {
       expect(screen.getByText(i18n.t("errors.notFound"))).toBeInTheDocument();
 
       const dashboardBtn = screen.getByRole("button", {
-        name: new RegExp(i18n.t("common.goDashboard"), "i"),
+        name: new RegExp(i18n.t("common.goHome"), "i"),
       });
       expect(dashboardBtn).toBeInTheDocument();
 
       fireEvent.click(dashboardBtn);
       expect(mockGo).toHaveBeenCalledWith({
-        to: routes.tmsFlow.root,
+        to: routes.home,
         type: "replace",
       });
     });
