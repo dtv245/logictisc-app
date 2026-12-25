@@ -38,6 +38,11 @@ const LoginPage = lazy(() =>
     default: module.LoginPage,
   })),
 );
+const HomeRedirect = lazy(() =>
+  import("@/router/HomeRedirect").then((module) => ({
+    default: module.HomeRedirect,
+  })),
+);
 const LarkCallbackPage = lazy(() =>
   import("@/pages/auth/LarkCallbackPage").then((module) => ({
     default: module.LarkCallbackPage,
@@ -153,13 +158,13 @@ export const AppRouter = ({
       <Route
         element={
           // Nhánh guest chỉ render Outlet khi chưa đăng nhập; user đã có phiên
-          // truy cập /login sẽ được đưa về màn hình có runtime contract đầy đủ.
+          // truy cập /login sẽ được đưa tới mục đầu tiên họ được xem.
           <Authenticated
             key="guest"
             fallback={<Outlet />}
             loading={<FullPageLoader />}
           >
-            <Navigate to={routes.tmsFlow.root} replace />
+            <HomeRedirect />
           </Authenticated>
         }
       >

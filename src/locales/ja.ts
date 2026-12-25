@@ -731,7 +731,7 @@ export const jaMessages = {
   common: {
     logout: "サインアウト",
     changeTenant: "会社を変更",
-    goDashboard: "ダッシュボードへ戻る",
+    goHome: "ホームへ戻る",
     select: "選択",
     undo: "元に戻す",
     yes: "はい",

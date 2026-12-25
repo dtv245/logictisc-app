@@ -9,7 +9,6 @@ import type {
   RefineError,
 } from "@refinedev/core";
 
-import { routes } from "@/constants/routes";
 import type {
   AuthIdentity,
   BrowserLocationAdapter,
@@ -168,10 +167,7 @@ export const createAuthProvider = (
 
             return {
               success: true,
-              redirectTo: normalizeLocalReturnTo(
-                result.returnTo ?? routes.tmsFlow.root,
-                routes.tmsFlow.root,
-              ),
+              redirectTo: normalizeLocalReturnTo(result.returnTo),
               successNotification: { message: translate("auth.loginSuccess") },
             };
           } catch (callbackErr) {
