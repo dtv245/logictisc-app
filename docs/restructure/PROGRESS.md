@@ -66,7 +66,7 @@ Agent cập nhật cuối mỗi phiên. Mục [DUYỆT] do người dùng đánh
 - 2026-12-24 · CLEAN_PLAN giai đoạn 6 xong: tách `TripOverviewPanel` (477 → 206 dòng) và `TripStopsTimeline` (606 → 334), HTML trước và sau giống nhau. Không còn file production nào trên 400 dòng (không tính locales và file sinh tự động).
 - 2026-12-24 · Chuẩn hóa form (3 đợt): mỗi form một `*Form.tsx` dùng cho popup, trang tạo và trang sửa. Đơn vị km, kg, m³; tiền mặc định VND; ngày DD/MM/YYYY. `trucks.vehicleCapacity` lưu kg nên không quy đổi; đơn giá tài xế nhập theo km, gửi lên theo dặm (`utils/payRateUnits`).
 - 2026-12-24 · Đơn hàng không còn ô chọn xe. Chuyến quyết định xe và trạng thái `ASSIGNED`/`DRAFT` của đơn (BR-LOAD-02). Cần backend nhánh `feat/load-trip-truck-rules` (V70, V71), backend lên trước.
-- 2026-12-24 · Mở `CORE_VERSIONED_WRITES_RUNTIME_VERIFIED` sau khi thử PUT thật cho xe, đơn, chuyến. Nút Sửa ở danh sách chuyến mở trang sửa. Sửa đơn khóa lại bằng `LOAD_EDIT_ROUND_TRIP_SAFE` (PR 10) cho tới khi backend trả đủ field nguồn đơn.
+- 2026-12-24 · Mở `CORE_VERSIONED_WRITES_RUNTIME_VERIFIED` sau khi thử PUT thật cho xe, đơn, chuyến. Nút Sửa ở danh sách đơn và chuyến mở trang sửa.
 - 2026-12-24 · Thanh nút dính đáy (`FormFooterBar`) từng gửi mỗi lần lưu hai lần, ví dụ tạo trùng khách hàng. Đã sửa ở component chung, có test.
 - 2026-12-24 · PUT ghi đè cả bản ghi. `LoadView` của backend trả thêm nguồn đơn bên ngoài để sửa đơn không làm mất dữ liệu; `src/pages/loads/edit.save.test.tsx` kiểm mọi trường đã lưu.
 - Số test hiện tại: 1892 (339 file).
