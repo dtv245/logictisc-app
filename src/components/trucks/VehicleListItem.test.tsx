@@ -62,13 +62,10 @@ describe("vehicle list item", () => {
     expect(screen.queryByText(/null|undefined/i)).not.toBeInTheDocument();
   });
 
-  it("keeps an unknown status unchanged and uses the neutral gray dot", () => {
-    const { container } = render(<VehicleStatus status="PENDING" />);
+  it("keeps an unknown status unchanged and uses the neutral tone", () => {
+    render(<VehicleStatus status="RETIRED" />);
 
-    expect(screen.getByText("PENDING")).toBeInTheDocument();
-    expect(container.querySelector("[aria-hidden='true']")).toHaveStyle({
-      backgroundColor: "#98A2B3",
-    });
+    expect(screen.getByRole("status", { name: "RETIRED" })).toHaveClass("status-tag--neutral");
   });
 
   it("does not open details when the quick edit or deactivate actions are clicked", () => {

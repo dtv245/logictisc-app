@@ -1,18 +1,21 @@
 import type { BaseRecord } from "@refinedev/core";
 import type { ColumnsType } from "antd/es/table";
 import { Tooltip } from "antd";
+import type { TFunction } from "i18next";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
 
 import { StatusTag } from "@/components/ui/StatusTag";
-import type { StatusStyleConfig, StatusTone } from "@/types/status.types";
+import type { StatusToneMap } from "@/types/status.types";
+import { statusOptionKey } from "@/utils/statusMatch";
 import { statusTone } from "@/utils/statusTone";
 
 type LocalizableColumn<TData extends BaseRecord> = ColumnsType<TData>[number] & {
   titleKey?: string;
   options?: boolean;
-  status?: boolean | Record<string, StatusTone | "info" | "default" | StatusStyleConfig>;
+  status?: boolean | StatusToneMap;
+  statusLabel?: (value: string, t: TFunction) => string;
   numeric?: boolean;
 };
 
@@ -29,8 +32,8 @@ export const useLocalizedColumns = <TData extends BaseRecord>(
           return column;
         }
 
-        // Bỏ `titleKey`/`options`/`status` để khoá locale không lọt xuống DOM qua antd Table.
-        const { titleKey, options, status, numeric, ...rest } = column;
+        // Bỏ `titleKey`/`options`/`status`/`statusLabel` để khoá locale không lọt xuống DOM qua antd Table.
+        const { titleKey, options, status, statusLabel, numeric, ...rest } = column;
         const title = t(titleKey);
 
         const originalRender = rest.render;
@@ -74,8 +77,12 @@ export const useLocalizedColumns = <TData extends BaseRecord>(
             if (value === null || value === undefined || value === "") {
               return defaultEmptyRender;
             }
-            const optionKey = `forms.options.${String(value)}`;
-            const label = translateOptional(i18n, (key) => t(key), optionKey, String(value));
+            // Backend gửi enum chữ hoa, còn đa số khoá dịch là chữ thường.
+            const exactKey = `forms.options.${String(value)}`;
+            const optionKey = i18n.exists(exactKey) ? exactKey : statusOptionKey(value);
+            const label =
+              statusLabel?.(String(value), t) ??
+              translateOptional(i18n, (key) => t(key), optionKey, String(value));
 
             // Cột trạng thái: bọc trong StatusTag với màu ngữ nghĩa
             if (status) {

@@ -29,7 +29,7 @@ export function PayrollItemsTable({ items }: { items: PayrollItem[] }) {
           {canManageDriverHrProfile ? <Link to={driverProfileRoutes.payrollProfile.replace(":driverId", encodeURIComponent(driverId))}>{t("driverProfile.actions.openPayrollProfile")}</Link> : null}
         </span>,
       },
-      { title: t("finance.workflowStatus"), dataIndex: "status", width: 140, render: (value: string) => <StatusTag tone={statusTone(value)} label={t(`payroll.statuses.${value}`, { defaultValue: value })} /> },
+      { title: t("finance.workflowStatus"), dataIndex: "status", width: 140, render: (value: string) => <StatusTag tone={statusTone(value, "payroll")} label={t(`payroll.statuses.${value}`, { defaultValue: value })} /> },
       ...moneyColumns,
       { title: t("finance.currency"), dataIndex: "currency", width: 90 },
     ]} />;

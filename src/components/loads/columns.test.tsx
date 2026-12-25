@@ -102,9 +102,10 @@ describe("loadColumns — Chuẩn hóa UI & a11y", () => {
     const testCases = [
       { status: "draft", expectedLabel: "Nháp", expectedClass: "status-tag--neutral" },
       { status: "dispatched", expectedLabel: "Đã điều phối", expectedClass: "status-tag--processing" },
-      { status: "in_transit", expectedLabel: "Đang vận chuyển", expectedClass: "status-tag--processing" },
+      { status: "in_transit", expectedLabel: "Đang vận chuyển", expectedClass: "status-tag--moving" },
+      { status: "OPEN", expectedLabel: "Chờ xe", expectedClass: "status-tag--warning" },
       { status: "delivered", expectedLabel: "Đã giao", expectedClass: "status-tag--success" },
-      { status: "cancelled", expectedLabel: "Đã hủy", expectedClass: "status-tag--error" },
+      { status: "cancelled", expectedLabel: "Đã hủy", expectedClass: "status-tag--neutral" },
     ];
 
     const loads: Load[] = testCases.map((tc, index) => ({

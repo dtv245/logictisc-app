@@ -175,7 +175,7 @@ export const createSettlementColumns = ({
     minWidth: 150,
     render: (status: SettlementStatus) => (
       <StatusTag
-        tone={statusTone(status)}
+        tone={statusTone(status, "payroll")}
         statusKey={String(status).toLowerCase()}
         label={t(`settlements.statuses.${status.toLowerCase()}`, status)}
       />

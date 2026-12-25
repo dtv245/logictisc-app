@@ -6,6 +6,7 @@ import { createCrudColumns } from "@/components/crud/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
 import type { Load } from "@/types/loads/load.types";
 import { LoadAiOverviewCell } from "@/components/loads/ai/LoadAiOverviewCell";
+import { subjectStatusTones } from "@/utils/statusTone";
 
 export const loadColumns = createCrudColumns<Load>(
   "loads",
@@ -55,7 +56,7 @@ export const loadColumns = createCrudColumns<Load>(
     {
       dataIndex: "status",
       titleKey: "columns.loads.status",
-      status: true,
+      status: subjectStatusTones.loads,
       sorter: true,
       width: 170,
       minWidth: 150,

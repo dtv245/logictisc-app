@@ -6,26 +6,25 @@ import type {
   TmsOperationalStatus,
   TmsRiskLevel,
 } from "@/types/tms-flow/tmsFlow.types";
+import type { StatusTone } from "@/types/status.types";
 import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { type DistanceUnit, formatDistance } from "@/utils/distance";
 
-type PresentationTone = "success" | "processing" | "warning" | "error" | "neutral";
-
 export const operationalStatusMeta: Record<
   TmsOperationalStatus,
-  { label: string; tone: PresentationTone }
+  { label: string; tone: StatusTone }
 > = {
-  open: { label: "Mới", tone: "neutral" },
+  open: { label: "Mới", tone: "warning" },
   assigned: { label: "Đã phân công", tone: "processing" },
   dispatched: { label: "Đã điều phối", tone: "processing" },
-  in_transit: { label: "Đang vận chuyển", tone: "processing" },
+  in_transit: { label: "Đang vận chuyển", tone: "moving" },
   delivered: { label: "Đã giao", tone: "success" },
   cancelled: { label: "Đã hủy", tone: "neutral" },
 };
 
 export const riskMeta: Record<
   TmsRiskLevel,
-  { label: string; tone: PresentationTone }
+  { label: string; tone: StatusTone }
 > = {
   none: { label: "Đúng kế hoạch", tone: "neutral" },
   at_risk: { label: "Có rủi ro", tone: "warning" },

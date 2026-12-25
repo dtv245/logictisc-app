@@ -4,20 +4,9 @@ import { Tooltip } from "antd";
 import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crud/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
-import type { StatusTone } from "@/types/status.types";
 import type { Trip } from "@/types/trips/trip.types";
-import { formatTripDistanceKm } from "@/utils/trips/tripDisplay";
-
-export const tripStatusMap: Record<string, StatusTone> = {
-  draft: "neutral",
-  planned: "neutral",
-  dispatched: "processing",
-  active: "processing",
-  in_progress: "processing",
-  in_transit: "processing",
-  completed: "success",
-  cancelled: "error",
-};
+import { subjectStatusTones } from "@/utils/statusTone";
+import { formatTripDistanceKm, getTripStatusLabel } from "@/utils/trips/tripDisplay";
 
 export const tripColumns = createCrudColumns<Trip>(
   "trips",
@@ -68,7 +57,8 @@ export const tripColumns = createCrudColumns<Trip>(
     {
       dataIndex: "status",
       titleKey: "columns.trips.status",
-      status: tripStatusMap,
+      status: subjectStatusTones.trips,
+      statusLabel: getTripStatusLabel,
       sorter: true,
       width: 170,
       minWidth: 140,

@@ -23,7 +23,6 @@ import { I18nextProvider } from "react-i18next";
 import type { i18n as I18nInstance } from "i18next";
 
 import { initializeAppI18n } from "@/locales";
-import { defaultStatusStyles } from "@/components/ui/StatusTag";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import {
   hosEldColumns,
@@ -178,27 +177,26 @@ describe("hosEldColumns & useLocalizedColumns — Kiểm thử bảng danh sách
       },
     ];
 
-    const { container } = renderWithProviders(<TableHarness data={logs} />);
+    renderWithProviders(<TableHarness data={logs} />);
 
     const statusTags = screen.getAllByRole("status");
     expect(statusTags.length).toBe(4);
 
     // 1. driving: xanh dương (processing)
     expect(statusTags[0]).toHaveTextContent("Đang lái xe");
-    const dots = container.querySelectorAll(".status-tag__dot");
-    expect(dots[0]).toHaveStyle({ backgroundColor: defaultStatusStyles.processing.dotColor });
+    expect(statusTags[0]).toHaveClass("status-tag--processing");
 
     // 2. on_duty: xanh lá (success)
     expect(statusTags[1]).toHaveTextContent("Làm việc");
-    expect(dots[1]).toHaveStyle({ backgroundColor: defaultStatusStyles.success.dotColor });
+    expect(statusTags[1]).toHaveClass("status-tag--success");
 
     // 3. sleeper_berth: cam (warning)
     expect(statusTags[2]).toHaveTextContent("Giường ngủ");
-    expect(dots[2]).toHaveStyle({ backgroundColor: defaultStatusStyles.warning.dotColor });
+    expect(statusTags[2]).toHaveClass("status-tag--warning");
 
     // 4. off_duty: xám (neutral)
     expect(statusTags[3]).toHaveTextContent("Nghỉ ngơi");
-    expect(dots[3]).toHaveStyle({ backgroundColor: defaultStatusStyles.neutral.dotColor });
+    expect(statusTags[3]).toHaveClass("status-tag--neutral");
   });
 
   it("cột durationMinutes căn phải, font tabular-nums và hiển thị định dạng giờ:phút kèm tooltip", () => {

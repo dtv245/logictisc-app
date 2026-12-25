@@ -28,7 +28,8 @@ describe("Trip detail header & overview layout", () => {
     expect(
       screen.getByRole("heading", { name: "Tuyến Bắc Nam #38" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Đang vận chuyển")).toBeInTheDocument();
+    // ACTIVE là đã phát lệnh; đang chạy là IN_PROGRESS.
+    expect(screen.getByText("Đã điều phối")).toBeInTheDocument();
     expect(
       screen.getByLabelText("Xe phụ trách: TRK-101"),
     ).toBeInTheDocument();

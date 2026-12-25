@@ -1420,6 +1420,12 @@ export const enMessages = {
       billingAddressCountry: "Billing country",
     },
     options: {
+      open: "Needs a truck",
+      in_progress: "In progress",
+      sent: "Sent to customer",
+      on_trip: "On a trip",
+      settled: "Settled",
+      void: "Voided",
       feasible: "Feasible",
       infeasible: "Infeasible",
       calculated: "Calculated",

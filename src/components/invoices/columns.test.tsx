@@ -131,12 +131,12 @@ describe("invoiceColumns — Chuẩn hóa UI bảng Hóa đơn (Invoices List)",
     const invoices: Invoice[] = [
       { id: "1", number: 1, type: "c", status: "paid", totalAmount: 100 },
       { id: "2", number: 2, type: "c", status: "issued", totalAmount: 100 },
-      { id: "3", number: 3, type: "c", status: "partially_paid", totalAmount: 100 },
+      { id: "3", number: 3, type: "c", status: "PARTIALLY_PAID", totalAmount: 100 },
       { id: "4", number: 4, type: "c", status: "cancelled", totalAmount: 100 },
       { id: "5", number: 5, type: "c", status: "draft", totalAmount: 100 },
     ];
 
-    const { container } = renderWithProviders(<InvoiceTableHarness data={invoices} />);
+    renderWithProviders(<InvoiceTableHarness data={invoices} />);
 
     expect(screen.getByText("Đã thanh toán")).toBeInTheDocument();
     expect(screen.getByText("Đã phát hành")).toBeInTheDocument();
@@ -144,11 +144,11 @@ describe("invoiceColumns — Chuẩn hóa UI bảng Hóa đơn (Invoices List)",
     expect(screen.getByText("Đã hủy")).toBeInTheDocument();
     expect(screen.getByText("Nháp")).toBeInTheDocument();
 
-    expect(container.querySelector(".status-tag--success")).toBeInTheDocument();
-    expect(container.querySelector(".status-tag--processing")).toBeInTheDocument();
-    expect(container.querySelector(".status-tag--warning")).toBeInTheDocument();
-    expect(container.querySelector(".status-tag--error")).toBeInTheDocument();
-    expect(container.querySelector(".status-tag--neutral")).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Đã thanh toán" })).toHaveClass("status-tag--success");
+    expect(screen.getByRole("status", { name: "Đã phát hành" })).toHaveClass("status-tag--processing");
+    expect(screen.getByRole("status", { name: "Thanh toán một phần" })).toHaveClass("status-tag--moving");
+    expect(screen.getByRole("status", { name: "Đã hủy" })).toHaveClass("status-tag--neutral");
+    expect(screen.getByRole("status", { name: "Nháp" })).toHaveClass("status-tag--neutral");
   });
 
   it("cột dueDate: nếu quá hạn và chưa thanh toán đủ thì hiển thị cảnh báo kèm chữ 'Quá hạn X ngày'", () => {

@@ -28,6 +28,7 @@ interface DetailContext {
   i18n: I18n;
   locale: string;
   record: DetailRecord;
+  resource: string;
   t: TFunction;
 }
 
@@ -199,7 +200,7 @@ const isDateField = (key: string, value: string): boolean =>
 /** Định dạng một trường theo tên và kiểu dữ liệu. */
 const describeField = (
   key: string,
-  { i18n, locale, record, t }: DetailContext,
+  { i18n, locale, record, resource, t }: DetailContext,
 ): Pick<DetailItem, "span" | "value"> => {
   const relation = relationValue(key, record);
   if (relation) return { value: relation };
@@ -211,7 +212,7 @@ const describeField = (
   if (key === "status" || key.endsWith("Status")) {
     const status = String(rawValue);
     const label = translateOptional(i18n, (k) => t(k), statusOptionKey(status), status);
-    return { value: <StatusTag label={label} tone={statusTone(status)} /> };
+    return { value: <StatusTag label={label} tone={statusTone(status, key === "expiryStatus" ? "expiry" : resource)} /> };
   }
   if (typeof rawValue === "boolean") {
     return {
