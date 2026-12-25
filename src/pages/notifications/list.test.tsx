@@ -1,216 +1,118 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+/** Trang Thông báo chạy trên truy vấn Refine và kiểm tra quyền thật; chỉ lớp HTTP là giả. */
+import type { BaseRecord, DataProvider, GetListParams } from "@refinedev/core";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { useLocation } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
 
-import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
-import { usePaginatedTable } from "@/hooks/usePaginatedTable";
-import type { LoadResponse } from "@/types/loads/load.dto";
-import type { TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
+import { ApiHttpError } from "@/lib/httpError";
+import { enMessages } from "@/locales/en";
 import { NotificationList } from "@/pages/notifications/list";
+import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
+import type { Notification } from "@/types/notifications/notifications.types";
 
-const mockNavigate = vi.fn();
+vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 
-vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual<typeof import("react-router-dom")>(
-    "react-router-dom",
-  );
-  return {
-    ...actual,
-    useNavigate: () => mockNavigate,
+const today = new Date().toISOString();
+const notices: Notification[] = [
+  { id: "n-1", title: "Breakdown reported", message: "Lô 1021 (Rice, khách Gia Hưng): tyre burst", isRead: false, createdDate: today, severity: "CRITICAL", eventType: "LOAD_EXCEPTION" },
+  { id: "n-2", title: "Delivery is late", message: "Lô 1024 (Steel): not delivered", isRead: false, createdDate: today, severity: "HIGH", eventType: "LOAD_OVERDUE" },
+  { id: "n-3", title: "Drafts are waiting", message: "One old draft", isRead: true, createdDate: today, severity: "MEDIUM", eventType: "INVOICE_DRAFT_PENDING" },
+  { id: "n-4", title: "Licence expires soon", message: "19 days left", isRead: true, createdDate: "2026-01-05T08:00:00Z", severity: "MEDIUM", eventType: "DRIVER_DOCUMENT_EXPIRY" },
+  { id: "n-5", title: "Office closed", message: "Holiday", isRead: true, createdDate: "2026-01-04T08:00:00Z", severity: "INFO", eventType: "GENERAL" },
+];
+
+const respond = (data: Notification[], total = data.length, observe: (params: GetListParams) => void = () => undefined): DataProvider["getList"] =>
+  async <TData extends BaseRecord>(params: GetListParams) => {
+    observe(params);
+    return { data: data as unknown as TData[], total };
   };
-});
 
-vi.mock("@/hooks/usePaginatedTable", () => ({
-  usePaginatedTable: vi.fn(),
-}));
-
-vi.mock("@/hooks/tms-flow/useTmsWorkspace", () => ({
-  useTmsWorkspace: vi.fn(),
-}));
-
-vi.mock("@/components/layout/NotificationMarkAllRead", () => ({
-  NotificationMarkAllRead: () => (
-    <button type="button">Đánh dấu tất cả đã đọc</button>
-  ),
-}));
-
-const makeShipment = (
-  overrides: Partial<TmsShipmentView> & { id: string; number: number },
-): TmsShipmentView => ({
-  id: overrides.id,
-  number: overrides.number,
-  name: overrides.name ?? `Lô hàng ${overrides.number}`,
-  customerName: overrides.customerName ?? "Công ty Vận tải Minh Phát",
-  rawStatus: overrides.rawStatus ?? "OPEN",
-  status: overrides.status ?? "open",
-  risk: overrides.risk ?? "none",
-  originCity: overrides.originCity ?? "Hà Nội",
-  destinationCity: overrides.destinationCity ?? "Đà Nẵng",
-  originAddress: overrides.originAddress ?? "Hà Nội",
-  destinationAddress: overrides.destinationAddress ?? "Đà Nẵng",
-  distance: overrides.distance ?? 760,
-  isHazmat: overrides.isHazmat ?? false,
-  ...(overrides.assignedTruckId
-    ? { assignedTruckId: overrides.assignedTruckId }
-    : {}),
-  raw: {
-    id: overrides.id,
-    number: overrides.number,
-    name: overrides.name ?? `Lô hàng ${overrides.number}`,
-    customerId: "cust-1",
-    status: "OPEN",
-    type: "FTL",
-    source: "MANUAL",
-    distance: 760,
-    isHazmat: false,
-    isInProximity: false,
-  } as LoadResponse,
-});
+const Address = () => {
+  const { pathname, search } = useLocation();
+  return <output data-testid="address">{pathname + search}</output>;
+};
+const renderPage = (listRequest: DataProvider["getList"], role = "ADMIN") =>
+  renderFinance(<><NotificationList /><Address /></>, async () => 0, { role, listRequest });
+const titles = () => screen.queryAllByRole("listitem").map((row) => row.querySelector("strong, .ant-typography")?.textContent);
 
 describe("NotificationList (/notifications)", () => {
-  const delayedShipment = makeShipment({
-    id: "load-101",
-    number: 1001,
-    risk: "delayed",
-    originCity: "Hà Nội",
-    destinationCity: "TP.HCM",
+  it("shows the unread count, levels from the backend, and groups rows by day", async () => {
+    const observe = vi.fn();
+    await renderPage(respond(notices, 5, observe));
+
+    expect(await screen.findByText("2 unread")).toBeInTheDocument();
+    expect(observe).toHaveBeenCalledWith(expect.objectContaining({
+      resource: "notifications",
+      pagination: expect.objectContaining({ current: 1, pageSize: 100 }),
+    }));
+    const todayRows = within(screen.getByRole("region", { name: "Today" })).getAllByRole("listitem");
+    expect(todayRows).toHaveLength(3);
+    expect(within(todayRows[0]).getByRole("status", { name: "Critical" })).toBeInTheDocument();
+    expect(within(todayRows[0]).getByText(/^Incident on the road, /)).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Earlier" })).getAllByRole("listitem")).toHaveLength(2);
   });
 
-  const unassignedShipment = makeShipment({
-    id: "load-102",
-    number: 1002,
-    risk: "none",
-    originCity: "Hải Phòng",
-    destinationCity: "Bắc Ninh",
+  it("filters by group, read state and level, and counts each group", async () => {
+    await renderPage(respond(notices));
+    await screen.findByText("Breakdown reported");
+
+    const groups = within(screen.getByRole("menu", { name: "Filter by group" }));
+    expect(groups.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+      "All 5", "Operations 2", "Documents 1", "Finance, payroll 1",
+    ]);
+
+    fireEvent.click(groups.getByRole("menuitem", { name: /Operations/ }));
+    expect(titles()).toEqual(["Breakdown reported", "Delivery is late"]);
+
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "Filter by level" }));
+    fireEvent.click(await screen.findByText("Urgent", { selector: ".ant-select-item-option-content" }));
+    expect(titles()).toEqual(["Delivery is late"]);
+
+    fireEvent.click(groups.getByRole("menuitem", { name: /Finance/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /clear filters/i }));
+    expect(titles()).toHaveLength(5);
+
+    fireEvent.click(screen.getByRole("tab", { name: /Unread/ }));
+    expect(titles()).toEqual(["Breakdown reported", "Delivery is late"]);
   });
 
-  beforeEach(() => {
-    mockNavigate.mockReset();
-
-    vi.mocked(useTmsWorkspace).mockReturnValue({
-      shipments: [delayedShipment, unassignedShipment],
-      riskShipments: [delayedShipment],
-      unassignedShipments: [unassignedShipment],
-      approvals: [],
-      riskCollection: { items: [], totalItems: 1, truncated: false },
-      unassignedCollection: { items: [], totalItems: 1, truncated: false },
-    } as unknown as ReturnType<typeof useTmsWorkspace>);
-
-    vi.mocked(usePaginatedTable).mockReturnValue({
-      current: 1,
-      setCurrent: vi.fn(),
-      pageSize: 10,
-      setPageSize: vi.fn(),
-      tableQueryResult: {
-        isLoading: false,
-        isFetching: false,
-        refetch: vi.fn(),
-        data: {
-          total: 3,
-          data: [
-            {
-              id: "notif-1",
-              title: "Lô hàng #1001 quá hạn giao hàng",
-              message: "Chuyến Hà Nội - TP.HCM đang bị trễ hạn nghiêm trọng",
-              isRead: false,
-              createdDate: "2026-04-17T08:00:00.000Z",
-            },
-            {
-              id: "notif-2",
-              title: "Cảnh báo lô #1002 chưa phân công xe",
-              message: "Cần gán tài xế và đầu kéo trước giờ lấy hàng",
-              isRead: false,
-              createdDate: "2026-04-17T07:30:00.000Z",
-            },
-            {
-              id: "notif-3",
-              title: "Hóa đơn thanh toán đã hoàn tất",
-              message: "Đã ghi nhận thanh toán từ đối tác",
-              isRead: true,
-              severity: "info",
-              createdDate: "2026-04-17T06:00:00.000Z",
-            },
-          ],
-        },
-      },
-    } as unknown as ReturnType<typeof usePaginatedTable>);
+  it("opens the screen that handles the notification", async () => {
+    await renderPage(respond(notices));
+    fireEvent.click(await screen.findByRole("button", { name: "View load: Delivery is late" }));
+    expect(screen.getByTestId("address")).toHaveTextContent("/tms/dispatch?filter=at-risk&q=1024");
+    expect(screen.queryByRole("button", { name: /Office closed/ })).not.toBeInTheDocument();
   });
 
-  it("displays notification severity badges and linked problematic load context", () => {
-    render(
-      <MemoryRouter initialEntries={["/notifications?pageSize=10&current=1"]}>
-        <NotificationList />
-      </MemoryRouter>,
-    );
-
-    const list = screen.getByRole("list", { name: "Danh sách thông báo" });
-    const cards = within(list).getAllByRole("button");
-    expect(cards.length).toBeGreaterThanOrEqual(3);
-
-    expect(
-      screen.getByText("Lô hàng #1001 quá hạn giao hàng"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Cảnh báo lô #1002 chưa phân công xe"),
-    ).toBeInTheDocument();
-    expect(screen.getAllByText("Khẩn cấp").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("Quan trọng").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText("Thông tin").length).toBeGreaterThanOrEqual(1);
+  it("offers no button for a screen the user may not open", async () => {
+    await renderPage(respond(notices), "ACCOUNTANT");
+    expect(await screen.findByRole("button", { name: "Open invoices: Drafts are waiting" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Licence expires soon/ })).not.toBeInTheDocument();
   });
 
-  it("navigates to the problematic load on Dispatch screen when clicking a notification", () => {
-    render(
-      <MemoryRouter initialEntries={["/notifications?pageSize=10&current=1"]}>
-        <NotificationList />
-      </MemoryRouter>,
-    );
-
-    const criticalTitle = screen.getByText("Lô hàng #1001 quá hạn giao hàng");
-    const criticalCard = criticalTitle.closest("article");
-    expect(criticalCard).not.toBeNull();
-
-    fireEvent.click(criticalCard!);
-
-    expect(mockNavigate).toHaveBeenCalledWith(
-      "/tms/dispatch?filter=at-risk&shipment=load-101",
-    );
-
-    mockNavigate.mockReset();
-
-    const unassignedTitle = screen.getByText(
-      "Cảnh báo lô #1002 chưa phân công xe",
-    );
-    const unassignedCard = unassignedTitle.closest("article");
-    expect(unassignedCard).not.toBeNull();
-
-    fireEvent.click(unassignedCard!);
-
-    expect(mockNavigate).toHaveBeenCalledWith(
-      "/tms/dispatch?filter=unassigned&shipment=load-102",
-    );
+  it("explains the scope of the filters and pages through older notifications", async () => {
+    const observe = vi.fn();
+    await renderPage(respond(notices, 240, observe));
+    expect(await screen.findByText("Filters and counts cover the 5 notifications on this page.")).toBeInTheDocument();
+    fireEvent.click(document.querySelector(".ant-pagination-item-2")!);
+    await waitFor(() => expect(observe).toHaveBeenCalledWith(expect.objectContaining({ pagination: expect.objectContaining({ current: 2 }) })));
   });
 
-  it("filters notifications by severity and search query", () => {
-    render(
-      <MemoryRouter initialEntries={["/notifications?pageSize=10&current=1"]}>
-        <NotificationList />
-      </MemoryRouter>,
-    );
+  it("tells an empty list from a failed request, and retries", async () => {
+    const empty = await renderPage(respond([]));
+    expect(await screen.findByText(enMessages.asyncState.emptyDescription)).toBeInTheDocument();
+    empty.unmount();
 
-    const filterGroup = screen.getByRole("group", {
-      name: "Lọc theo mức độ quan trọng",
+    let fail = true;
+    await renderPage(async <TData extends BaseRecord>() => {
+      if (fail) throw new ApiHttpError({ statusCode: 500, code: "SERVER_ERROR", message: "Notice unavailable", requestId: "r-1" });
+      return { data: notices as unknown as TData[], total: 5 };
     });
-    const criticalFilterBtn = within(filterGroup).getByRole("button", {
-      name: /Khẩn cấp/i,
-    });
-
-    fireEvent.click(criticalFilterBtn);
-
-    expect(
-      screen.getByText("Lô hàng #1001 quá hạn giao hàng"),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText("Hóa đơn thanh toán đã hoàn tất"),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByText("Notice unavailable")).toBeInTheDocument();
+    // Tải lỗi thì không ghi số 0, kẻo hiểu nhầm là không có thông báo.
+    expect(screen.queryByText("0 unread")).not.toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /All/ })).not.toHaveTextContent("0");
+    fail = false;
+    fireEvent.click(screen.getByRole("button", { name: /try again|retry/i }));
+    expect(await screen.findByText("Breakdown reported")).toBeInTheDocument();
   });
 });

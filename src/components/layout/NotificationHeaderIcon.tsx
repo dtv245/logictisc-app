@@ -1,11 +1,7 @@
-/**
- * Nút thông báo dùng chung với dấu chưa đọc, âm thanh và popover xem nhanh.
- * Hỗ trợ tải 10 thông báo ban đầu + cuộn vô hạn (infinite scroll),
- * phân cấp màu sắc theo độ quan trọng và bấm vào chuyển thẳng đến màn hình / lô hàng cần xử lý.
- */
+/** Chuông trên đầu trang: số tin chưa đọc, âm báo và bảng xổ xuống năm tin mới nhất. */
 
 import { BellOutlined } from "@ant-design/icons";
-import { Badge, Button, Popover, type PopoverProps } from "antd";
+import { Badge, Button, Grid, Popover, type PopoverProps } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -23,6 +19,8 @@ export const NotificationHeaderIcon = ({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const feed = useNotificationFeed();
+  // Bảng xổ xuống gần rộng bằng màn điện thoại: neo giữa để antd dịch được cho vừa màn.
+  const phone = Grid.useBreakpoint().md === false;
 
   // Đặt ở đây vì Popover giữ nguyên nội dung khi đóng: effect bên trong sẽ không chạy lại ở lần mở sau.
   useEffect(() => {
@@ -61,15 +59,15 @@ export const NotificationHeaderIcon = ({
       }
       onOpenChange={setOpen}
       open={open}
-      placement={placement}
+      placement={phone ? "bottom" : placement}
+      rootClassName="notification-popover"
       trigger="click"
     >
       <Badge
-        color="#e5484d"
-        count={feed.unreadCount > 0 && !feed.isError ? feed.unreadCount : 0}
-        overflowCount={99}
+        count={feed.isError ? 0 : feed.unreadLabel}
+        offset={[-6, 6]}
         size="small"
-        title={t("notifications.recentUnread")}
+        title={t("notifications.center.unreadCount", { unread: feed.unreadLabel })}
       >
         <Button
           ref={triggerRef}
