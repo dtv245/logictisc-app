@@ -50,6 +50,16 @@ describe("CORE read snapshot and request DTOs", () => {
     fireEvent.click(screen.getByText("Save")); await waitFor(() => expect(payloads).toHaveLength(3)); expect(payloads[2]?.expectedVersion).toBe(4);
   });
 
+  it("saves against the newer read when nothing was typed before it arrived", async () => {
+    const update = vi.fn(async ({ variables }: { variables: Record<string, unknown> }) => ({ data: variables }));
+    await renderFinance(<Editor />, vi.fn(), { providerOverride: { update, create: vi.fn(), deleteOne: vi.fn(), getApiUrl: () => "", getList: vi.fn(), getOne: vi.fn() } as never });
+    fireEvent.click(screen.getByText("Background refetch"));
+    await waitFor(() => expect(screen.getByLabelText("Name")).toHaveValue("Server update"));
+    fireEvent.click(screen.getByText("Save"));
+    await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
+    expect(update.mock.calls[0]?.[0].variables).toMatchObject({ expectedVersion: 4, name: "Server update" });
+  });
+
   it.each(["loads", "trips", "trucks"])("fails closed when %s has no server version", (resource) => {
     expect(() => buildResourceMutation(resource, {}, { id: "legacy-runtime" })).toThrow("CONTRACT_VERSION_UNAVAILABLE");
   });
@@ -78,9 +88,9 @@ describe("edit conflict feedback", () => {
     expect(screen.getByLabelText("Name")).toHaveValue(String(record.name));
   });
 
-  it("offers version comparison only for confirmed concurrency while keeping backend details", async () => {
+  it.each(["VERSION_CONFLICT", "CONCURRENT_MODIFICATION_CONFLICT"])("offers version comparison for %s while keeping backend details", async (code) => {
     const message = "Load load changed from version 2 to 4.";
-    await renderFinance(<ConflictFeedback failure={new ApiHttpError({ statusCode: 409, code: "CONCURRENT_MODIFICATION_CONFLICT", message, requestId: null })} />, vi.fn());
+    await renderFinance(<ConflictFeedback failure={new ApiHttpError({ statusCode: 409, code, message, requestId: null })} />, vi.fn());
     fireEvent.click(screen.getByText("Report error"));
     expect(await screen.findByText(message)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Compare current values" })).toBeInTheDocument();

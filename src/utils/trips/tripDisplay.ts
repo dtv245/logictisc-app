@@ -274,6 +274,55 @@ export const computeTripDurationMinutes = (
   return Math.round((end - start) / 60000);
 };
 
+export const isClosedTripStatus = (status?: string | null): boolean => {
+  const key = normalizeKey(status);
+  return key === "COMPLETED" || key === "DELIVERED" || key === "CANCELLED" || key === "CANCELED";
+};
+
+/**
+ * Đổi km nhập trên form sang dặm để gửi backend. Giữ 6 số lẻ như backend lưu: tiền lương nhân
+ * trên số dặm này, 3 số lẻ làm 100 km với 3.000 đ/km chỉ ra 299.999 đ.
+ */
+export const tripKmToMiles = (km: number): number => {
+  const miles = convertDistance(km, "km", "mi");
+  return Math.round(miles * 1e6) / 1e6;
+};
+
+/** Bản ghi backend (dặm) → giá trị ô nhập (km). */
+export const toTripFormValues = (trip: Record<string, unknown>): Record<string, unknown> => ({
+  ...trip,
+  totalDistanceKm:
+    Math.round(convertDistance(Number(trip.totalDistance ?? 0), "mi", "km") * 10) / 10,
+});
+
+/** Giá trị ô nhập → payload sửa; quãng đường không đổi thì gửi lại đúng số dặm đã lưu. */
+export const toTripUpdateValues = (
+  { totalDistanceKm, ...values }: Record<string, unknown>,
+  trip: Record<string, unknown>,
+): Record<string, unknown> => ({
+  ...values,
+  truckId: values.truckId ?? null,
+  totalDistance:
+    totalDistanceKm === toTripFormValues(trip).totalDistanceKm
+      ? trip.totalDistance
+      : tripKmToMiles(Number(totalDistanceKm ?? 0)),
+});
+
+/** Định dạng khoảng cách backend (dặm) sang km đồng bộ với màn Load và Tài xế. */
+export const formatTripDistanceKm = (
+  miles: number | null | undefined,
+  locale = "vi-VN",
+): string => {
+  if (miles === null || miles === undefined || !Number.isFinite(Number(miles))) {
+    return "—";
+  }
+  return formatDistance(Number(miles), "mi", {
+    displayUnit: "km",
+    locale,
+    maximumFractionDigits: 1,
+  });
+};
+
 export const formatMilesWithKmHint = (
   miles: number | null | undefined,
   locale = "vi-VN",

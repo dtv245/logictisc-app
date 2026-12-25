@@ -35,11 +35,11 @@ import { isPaymentEditable } from "@/utils/payments/paymentMutability";
 interface ResourceListPageProps<TData extends BaseRecord> {
   columns: ColumnsType<TData>;
   resource: string;
-  /** Opens a dedicated edit screen instead of the generic edit popup. */
-  onEdit?: (id: string | number) => void;
   headerButtons?: ReactNode | ((props: { defaultButtons: ReactNode }) => ReactNode);
   /** Bộ lọc khởi tạo của bảng (ví dụ lọc chuyến theo xe từ `?truck=`). */
   initialFilters?: CrudFilter[];
+  /** Màn có form riêng thì mở trang sửa ở đây thay cho popup sửa dựng từ định nghĩa trường. */
+  onEdit?: (id: string | number) => void;
 }
 
 export const ResourceListPage = <TData extends BaseRecord>({

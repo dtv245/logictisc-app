@@ -8,12 +8,6 @@ import {
   VEHICLE_SIGNAL_LOSS_THRESHOLD_MINUTES,
   anchorRouteToStops,
   buildMapboxRouteCacheKey,
-  computeDispatchMapBounds,
-  extractLoadStopInfo,
-  formatVehicleUpdatedTimeLabel,
-  formatVietnameseDistanceKm,
-  formatVietnameseDurationEstimate,
-  formatVietnameseRouteBadge,
   getRouteMidpointLngLat,
   isValidCoordinatePair,
   normalizeDispatchMapVehicles,
@@ -21,6 +15,16 @@ import {
   roundCoordinateForCache,
   validateMapboxPublicToken,
 } from "@/utils/tms-flow/mapbox";
+import {
+  computeDispatchMapBounds,
+  extractLoadStopInfo,
+} from "@/utils/tms-flow/mapboxLoadStops";
+import {
+  formatVehicleUpdatedTimeLabel,
+  formatVietnameseDistanceKm,
+  formatVietnameseDurationEstimate,
+  formatVietnameseRouteBadge,
+} from "@/utils/tms-flow/mapboxFormat";
 
 vi.mock("axios", () => ({
   default: {

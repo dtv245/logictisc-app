@@ -1,34 +1,36 @@
-import {
-  ClockCircleOutlined,
-  EnvironmentOutlined,
-  ExportOutlined,
-  NodeIndexOutlined,
-} from "@ant-design/icons";
-import { Alert, Button, Empty, Space, Spin, Tag, Timeline, Typography } from "antd";
+import { Alert, App, Button, Empty, Spin, Timeline } from "antd";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import { StatusTag } from "@/components/ui/StatusTag";
-import { formatDateTime } from "@/utils/formatters/dateTime";
+import { TripAttachLoadBar } from "@/components/trips/show/TripAttachLoadBar";
+import { TripStopCard } from "@/components/trips/show/TripStopCard";
+import { TripStopsToolbar } from "@/components/trips/show/TripStopsToolbar";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
-import type { TripStopExecution } from "@/types/trips/trips.types";
-
+import { useTripEta, useTripPlanningActions } from "@/hooks/trips/useTripPlanning";
 import { useTripStopActions } from "@/hooks/trips/useTripStopActions";
-import {
-  formatTripDuration,
-  formatStopAddress,
-  getStopStatusMeta,
-  getStopTypeMeta,
-} from "@/utils/trips/tripDisplay";
+import type { TripStopExecution } from "@/types/trips/trips.types";
+import { apiErrorText } from "@/utils/apiErrorText";
+import { isLockedStop, moveStop, pickupAfterDeliveryLoads, sameOrder } from "@/utils/trips/stopReorder";
+import { getStopStatusMeta, isClosedTripStatus } from "@/utils/trips/tripDisplay";
+
 import styles from "./TripShowPage.module.css";
-import { TripStopActions } from "@/components/trips/show/TripStopActions";
 
 export interface TripStopsTimelineProps {
   tripId: string;
+  tripStatus?: string | null;
+  tripVersion?: number | null;
+  onTripMutated?: () => void;
 }
 
-export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
+export const TripStopsTimeline = ({
+  tripId,
+  tripStatus,
+  tripVersion = 0,
+  onTripMutated,
+}: TripStopsTimelineProps) => {
   const { t } = useTranslation();
+  const { message } = App.useApp();
   const navigate = useNavigate();
   const tms = useTmsContext({ tripId });
   const {
@@ -42,6 +44,110 @@ export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
     permissionLoading,
     executeTransition,
   } = useTripStopActions(tripId);
+  const planning = useTripPlanningActions();
+  const etaQuery = useTripEta(tripId, { enabled: Boolean(tripId) && stops.length > 0 });
+
+  const [isAttachOpen, setIsAttachOpen] = useState(false);
+  const [planningError, setPlanningError] = useState<string | null>(null);
+  const [draftStops, setDraftStops] = useState<TripStopExecution[] | null>(null);
+
+  const isTripOpen = !isClosedTripStatus(tripStatus);
+  const canPlan = canExecute && isTripOpen;
+
+  const etaByStop = useMemo(
+    () => new Map((etaQuery.data?.stops ?? []).map((item) => [item.stopId, item])),
+    [etaQuery.data?.stops],
+  );
+
+  const attachedLoadIds = useMemo(
+    () => new Set(stops.map((s) => s.loadId).filter((id): id is string => Boolean(id))),
+    [stops],
+  );
+
+  // Chỉ cho gỡ Load khi mọi điểm dừng thuộc Load đó đều chưa bắt đầu (PENDING).
+  const detachableLoadIds = useMemo(() => {
+    const byLoad = new Map<string, TripStopExecution[]>();
+    for (const stop of stops) {
+      if (!stop.loadId) continue;
+      const list = byLoad.get(stop.loadId) ?? [];
+      list.push(stop);
+      byLoad.set(stop.loadId, list);
+    }
+    const result = new Set<string>();
+    for (const [loadId, loadStops] of byLoad.entries()) {
+      if (loadStops.every((stop) => !isLockedStop(stop))) {
+        result.add(loadId);
+      }
+    }
+    return result;
+  }, [stops]);
+
+  const rows = draftStops ?? stops;
+  const invalidLoads = draftStops ? pickupAfterDeliveryLoads(draftStops) : [];
+
+  const refreshAfterPlanning = () => {
+    refetch();
+    etaQuery.refetch();
+    onTripMutated?.();
+  };
+
+  const handleAttachLoad = async (loadId: string): Promise<boolean> => {
+    setPlanningError(null);
+    try {
+      await planning.attachLoad(tripId, {
+        loadId,
+        expectedVersion: tripVersion ?? 0,
+      });
+      message.success(t("trips.stops.attachLoadSuccess", "Đã gắn đơn hàng vào chuyến"));
+      setIsAttachOpen(false);
+      refreshAfterPlanning();
+      return true;
+    } catch (failure) {
+      setPlanningError(
+        apiErrorText(failure, t, t("trips.stops.attachLoadFailed", "Không thể gắn đơn hàng vào chuyến")),
+      );
+      onTripMutated?.();
+      return false;
+    }
+  };
+
+  const handleDetachLoad = async (loadId: string) => {
+    setPlanningError(null);
+    try {
+      await planning.detachLoad(tripId, loadId, tripVersion ?? 0);
+      message.success(t("trips.stops.detachLoadSuccess", "Đã gỡ đơn hàng khỏi chuyến"));
+      refreshAfterPlanning();
+    } catch (failure) {
+      setPlanningError(
+        apiErrorText(failure, t, t("trips.stops.detachLoadFailed", "Không thể gỡ đơn hàng khỏi chuyến")),
+      );
+      onTripMutated?.();
+    }
+  };
+
+  const handleMoveStop = (index: number, direction: -1 | 1) => {
+    const next = moveStop(rows, index, direction);
+    if (next) setDraftStops(next);
+  };
+
+  const handleSaveOrder = async () => {
+    if (!draftStops) return;
+    setPlanningError(null);
+    try {
+      await planning.reorderStops(tripId, {
+        stopIds: draftStops.map((stop) => stop.id),
+        expectedVersion: tripVersion ?? 0,
+      });
+      message.success(t("trips.stops.reorderSuccess", "Đã cập nhật thứ tự điểm dừng"));
+      setDraftStops(null);
+      refreshAfterPlanning();
+    } catch (failure) {
+      setPlanningError(
+        apiErrorText(failure, t, t("trips.stops.reorderFailed", "Không thể lưu thứ tự điểm dừng")),
+      );
+      onTripMutated?.();
+    }
+  };
 
   if (isLoading) {
     return (
@@ -68,19 +174,6 @@ export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
     );
   }
 
-  if (!stops || stops.length === 0) {
-    return (
-      <div className={styles.sectionCard} style={{ padding: "32px 20px" }}>
-        <Empty
-          description={t(
-            "trips.stops.empty",
-            "Chưa có điểm dừng nào được ghi nhận cho chuyến này",
-          )}
-        />
-      </div>
-    );
-  }
-
   const completedStops = stops.filter(
     (s) => (s.status || "").toUpperCase() === "DEPARTED",
   ).length;
@@ -91,128 +184,40 @@ export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
     return sum;
   }, 0);
 
-  const timelineItems = stops.map((stop: TripStopExecution) => {
-    const typeMeta = getStopTypeMeta(stop.type, t);
-    const statusMeta = getStopStatusMeta(stop.status, t);
-    const addressText = formatStopAddress(stop);
+  // Chỉ hiện nút "Gỡ đơn" một lần trên điểm dừng đầu tiên của mỗi Load.
+  const seenDetachLoadIds = new Set<string>();
 
-    const timeCells: Array<{ key: string; label: string; value: string }> = [];
-    if (stop.appointmentStart) {
-      timeCells.push({
-        key: "appointment",
-        label: t("trips.stops.appointment", "Khung giờ hẹn"),
-        value: `${formatDateTime(stop.appointmentStart)}${
-          stop.appointmentEnd ? ` – ${formatDateTime(stop.appointmentEnd)}` : ""
-        }`,
-      });
-    }
-    if (stop.arrivedAt) {
-      timeCells.push({
-        key: "arrivedAt",
-        label: t("trips.stops.arrivedAt", "Đến điểm lúc"),
-        value: formatDateTime(stop.arrivedAt),
-      });
-    }
-    if (stop.serviceStartedAt) {
-      timeCells.push({
-        key: "serviceStartedAt",
-        label: t("trips.stops.serviceStartedAt", "Bắt đầu bốc/dỡ"),
-        value: formatDateTime(stop.serviceStartedAt),
-      });
-    }
-    if (stop.serviceCompletedAt) {
-      timeCells.push({
-        key: "serviceCompletedAt",
-        label: t("trips.stops.serviceCompletedAt", "Hoàn tất bốc/dỡ"),
-        value: formatDateTime(stop.serviceCompletedAt),
-      });
-    }
-    if (stop.departedAt) {
-      timeCells.push({
-        key: "departedAt",
-        label: t("trips.stops.departedAt", "Rời điểm lúc"),
-        value: formatDateTime(stop.departedAt),
-      });
-    }
-    if (
-      stop.dwellMinutes !== null &&
-      stop.dwellMinutes !== undefined &&
-      stop.dwellMinutes >= 0
-    ) {
-      timeCells.push({
-        key: "dwell",
-        label: t("trips.stops.dwellTime", "Thời gian dừng"),
-        value: formatTripDuration(stop.dwellMinutes, t),
-      });
+  const timelineItems = rows.map((stop: TripStopExecution, index: number) => {
+    const statusMeta = getStopStatusMeta(stop.status, t);
+    const canShowDetach =
+      Boolean(stop.loadId) &&
+      canPlan &&
+      !draftStops &&
+      detachableLoadIds.has(stop.loadId!) &&
+      !seenDetachLoadIds.has(stop.loadId!);
+    if (canShowDetach && stop.loadId) {
+      seenDetachLoadIds.add(stop.loadId);
     }
 
     return {
       color: statusMeta.color === "default" ? "gray" : statusMeta.color,
       children: (
-        <div
-          className={styles.stopCard}
-          data-testid={`stop-card-${stop.id}`}
-        >
-          <div className={styles.stopCardHeader}>
-            <div className={styles.stopTitleGroup}>
-              <div className={styles.stopBadgesRow}>
-                <span className={styles.stopOrderBadge}>#{stop.order}</span>
-                <Tag color={typeMeta.color} style={{ marginInlineEnd: 0 }}>
-                  {typeMeta.label}
-                </Tag>
-                <StatusTag label={statusMeta.label} tone={statusMeta.tone} />
-                {stop.loadId ? (
-                  <Button
-                    data-testid={`stop-load-link-${stop.id}`}
-                    icon={<ExportOutlined />}
-                    onClick={() =>
-                      navigate(
-                        tms.buildUrl("shipmentDetail", {
-                          shipmentId: stop.loadId,
-                        }),
-                      )
-                    }
-                    size="small"
-                    type="link"
-                    style={{ paddingInline: 4 }}
-                  >
-                    {t("trips.stops.openLoad", {
-                      defaultValue: "Xem đơn hàng",
-                    })}
-                  </Button>
-                ) : null}
-              </div>
-
-              {addressText ? (
-                <div className={styles.stopAddressRow}>
-                  <EnvironmentOutlined
-                    className={styles.stopAddressIcon}
-                    aria-hidden="true"
-                  />
-                  <span>{addressText}</span>
-                </div>
-              ) : null}
-            </div>
-
-            <TripStopActions
-              stop={stop}
-              onTransition={executeTransition}
-              isSubmitting={isSubmitting}
-              canExecute={canExecute}
-            />
-          </div>
-
-          {timeCells.length > 0 ? (
-            <div className={styles.stopMetaGrid}>
-              {timeCells.map((cell) => (
-                <div className={styles.stopMetaItem} key={cell.key}>
-                  <span className={styles.stopMetaLabel}>{cell.label}</span>
-                  <span className={styles.stopMetaValue}>{cell.value}</span>
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        <TripStopCard
+          stop={stop}
+          index={index}
+          etaItem={etaByStop.get(stop.id)}
+          isReordering={draftStops !== null}
+          canMoveUp={Boolean(moveStop(rows, index, -1))}
+          canMoveDown={Boolean(moveStop(rows, index, 1))}
+          onMove={(direction) => handleMoveStop(index, direction)}
+          canDetach={canShowDetach}
+          isPlanning={planning.isSubmitting}
+          onDetach={(loadId) => void handleDetachLoad(loadId)}
+          onOpenLoad={(loadId) => navigate(tms.buildUrl("shipmentDetail", { shipmentId: loadId }))}
+          canExecute={canExecute}
+          isSubmitting={isSubmitting}
+          onTransition={executeTransition}
+        />
       ),
     };
   });
@@ -228,36 +233,102 @@ export const TripStopsTimeline = ({ tripId }: TripStopsTimelineProps) => {
         />
       ) : null}
 
-      <div className={styles.stopsSummaryBar}>
-        <Space size={10} wrap>
-          <NodeIndexOutlined style={{ color: "#2563eb", fontSize: 16 }} />
-          <Typography.Text strong>
-            {t("trips.stops.summaryCompleted", {
-              defaultValue: "Đã hoàn thành {{completed}}/{{total}} điểm dừng",
-              completed: completedStops,
-              total: stops.length,
-            })}
-          </Typography.Text>
-        </Space>
-        {totalDwellMinutes > 0 ? (
-          <Space size={6}>
-            <ClockCircleOutlined style={{ color: "#64748b" }} />
-            <Typography.Text type="secondary">
-              {t("trips.stops.totalDwell", {
-                defaultValue: "Tổng thời gian dừng",
-              })}
-              :{" "}
-              <Typography.Text strong>
-                {formatTripDuration(totalDwellMinutes, t)}
-              </Typography.Text>
-            </Typography.Text>
-          </Space>
-        ) : null}
-      </div>
+      <TripStopsToolbar
+        stopCount={stops.length}
+        completedCount={completedStops}
+        totalDwellMinutes={totalDwellMinutes}
+        canPlan={canPlan}
+        isPlanning={planning.isSubmitting}
+        isReordering={draftStops !== null}
+        canSaveOrder={draftStops !== null && !sameOrder(draftStops, stops) && invalidLoads.length === 0}
+        onStartReorder={() => {
+          setIsAttachOpen(false);
+          setPlanningError(null);
+          setDraftStops(stops);
+        }}
+        onCancelReorder={() => {
+          setDraftStops(null);
+          setPlanningError(null);
+        }}
+        onSaveOrder={() => void handleSaveOrder()}
+        onToggleAttach={() => {
+          setPlanningError(null);
+          setIsAttachOpen((prev) => !prev);
+        }}
+      />
 
-      <div className={styles.sectionCard} style={{ padding: "20px 20px 6px" }}>
-        <Timeline items={timelineItems} />
-      </div>
+      {isAttachOpen && canPlan ? (
+        <TripAttachLoadBar
+          attachedLoadIds={attachedLoadIds}
+          error={planningError}
+          isSubmitting={planning.isSubmitting}
+          onAttach={handleAttachLoad}
+          onCancel={() => {
+            setIsAttachOpen(false);
+            setPlanningError(null);
+          }}
+        />
+      ) : null}
+
+      {planningError && !isAttachOpen ? (
+        <Alert
+          type="error"
+          showIcon
+          closable
+          onClose={() => setPlanningError(null)}
+          message={planningError}
+          data-testid="trip-planning-error"
+        />
+      ) : null}
+
+      {draftStops ? (
+        <Alert
+          type="info"
+          showIcon
+          message={t(
+            "trips.stops.reorderHint",
+            "Dùng mũi tên để đổi thứ tự các điểm chưa bắt đầu. Điểm lấy hàng phải nằm trước điểm giao của cùng đơn hàng.",
+          )}
+        />
+      ) : null}
+
+      {invalidLoads.length > 0 ? (
+        <Alert
+          type="error"
+          showIcon
+          message={t(
+            "trips.stops.reorderInvalid",
+            "Điểm lấy hàng phải đứng trước điểm giao hàng của cùng một đơn hàng.",
+          )}
+          data-testid="trip-stop-order-invalid"
+        />
+      ) : null}
+
+      {etaQuery.data && etaQuery.data.limitations.length > 0 && !draftStops ? (
+        <Alert
+          type="warning"
+          showIcon
+          data-testid="trip-eta-limitations"
+          message={etaQuery.data.limitations
+            .map((code) => t(`loadShow.eta.limitations.${code}`, { defaultValue: code }))
+            .join(" · ")}
+        />
+      ) : null}
+
+      {stops.length === 0 ? (
+        <div className={styles.sectionCard} style={{ padding: "32px 20px" }}>
+          <Empty
+            description={t(
+              "trips.stops.empty",
+              "Chưa có điểm dừng nào được ghi nhận cho chuyến này",
+            )}
+          />
+        </div>
+      ) : (
+        <div className={styles.sectionCard} style={{ padding: "20px 20px 6px" }}>
+          <Timeline items={timelineItems} />
+        </div>
+      )}
     </div>
   );
 };

@@ -4,8 +4,10 @@ import type { ColumnsType } from "antd/es/table";
 import { PlusOutlined, HistoryOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
-import { type DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
-import { formatPercentDisplay } from "@/utils/drivers/driverPayPolicy";
+import type { DriverPayPolicyView, PayMethod } from "@/types/drivers/driverPayPolicy.dto";
+import { formatPayRate } from "@/utils/drivers/driverPayPolicy";
+import { formatDateOnly } from "@/utils/formatters/dateTime";
+import { toIntlLocale } from "@/utils/formatters/intlLocale";
 
 const { Text } = Typography;
 
@@ -24,7 +26,8 @@ export const DriverPayPolicyVersionHistory: React.FC<DriverPayPolicyVersionHisto
   onCreateNewVersion,
   selectedVersionId,
 }) => {
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
+  const locale = toIntlLocale(i18n.language);
 
   // Sort versions descending by policyVersion (highest version first)
   const sortedVersions = [...versions].sort(
@@ -32,25 +35,6 @@ export const DriverPayPolicyVersionHistory: React.FC<DriverPayPolicyVersionHisto
   );
 
   const latestVersion = sortedVersions[0] ?? null;
-
-  const renderRateSummary = (record: DriverPayPolicyView) => {
-    switch (record.payMethod) {
-      case "PER_MILE":
-        return `${record.perMileRate ?? 0} ${record.currency}/mi (${record.mileageBasis || "ALL"})`;
-      case "PER_LOAD":
-        return `${record.perLoadRate ?? 0} ${record.currency}/load`;
-      case "PERCENT_REVENUE":
-        return `${formatPercentDisplay(record.revenuePercentage)} of ${record.revenueBasis || "INVOICE"}`;
-      case "HOURLY":
-        return `${record.hourlyRate ?? 0} ${record.currency}/hr`;
-      case "DAILY":
-        return `${record.dailyRate ?? 0} ${record.currency}/day`;
-      case "FLAT_RATE":
-        return `${record.flatRate ?? 0} ${record.currency} flat`;
-      default:
-        return "-";
-    }
-  };
 
   const columns: ColumnsType<DriverPayPolicyView> = [
     {
@@ -77,19 +61,20 @@ export const DriverPayPolicyVersionHistory: React.FC<DriverPayPolicyVersionHisto
       title: t("settlements.payMethod", "Pay Method"),
       dataIndex: "payMethod",
       key: "payMethod",
-      render: (method: string) => <Tag>{method}</Tag>,
+      render: (method: PayMethod) => <Tag>{t(`settlements.payMethods.${method}`)}</Tag>,
     },
     {
       title: t("settlements.rateSummary", "Rate & Basis"),
       key: "rateSummary",
-      render: (_, record) => <Text strong>{renderRateSummary(record)}</Text>,
+      render: (_, record) => <Text strong>{formatPayRate(record, t, locale)}</Text>,
     },
     {
       title: t("settlements.effectiveValidity", "Effective Period"),
       key: "validity",
       render: (_, record) => (
         <span>
-          {record.effectiveFrom} ~ {record.effectiveTo || t("settlements.indefinite", "Present")}
+          {formatDateOnly(record.effectiveFrom, { locale })} –{" "}
+          {formatDateOnly(record.effectiveTo, { fallback: t("settlements.indefinite", "Present"), locale })}
         </span>
       ),
     },

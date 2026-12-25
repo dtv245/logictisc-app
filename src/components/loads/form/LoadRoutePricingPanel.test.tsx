@@ -59,7 +59,7 @@ const state = (patch: Partial<UseLoadQuoteResult>): UseLoadQuoteResult => ({
 });
 
 const formRef: { current: FormInstance | null } = { current: null };
-function Harness() {
+function Harness({ isEdit, ...saved }: { isEdit?: boolean; deliveryCostAmount?: number; distanceKm?: number }) {
   const [instance] = Form.useForm();
   useEffect(() => { formRef.current = instance; }, [instance]);
   return (
@@ -68,6 +68,7 @@ function Harness() {
       initialValues={{
         type: "STANDARD",
         customerId: "c-1",
+        ...saved,
         requestedPickupDate: dayjs("2026-12-20T08:00:00"),
         originLocationLatitude: 10.7769,
         originLocationLongitude: 106.7009,
@@ -75,7 +76,10 @@ function Harness() {
         destinationLocationLongitude: 105.8542,
       }}
     >
-      <LoadRoutePricingPanel form={instance} onToggleManualOverride={() => undefined} />
+      <Form.Item name="destinationAddressLine1">
+        <input aria-label="Địa chỉ giao" />
+      </Form.Item>
+      <LoadRoutePricingPanel form={instance} isEdit={isEdit} onToggleManualOverride={() => undefined} />
     </Form>
   );
 }
@@ -101,6 +105,22 @@ describe("LoadRoutePricingPanel", () => {
       origin: { latitude: 10.7769, longitude: 106.7009 },
     });
     expect(screen.getByTestId("load-quote-total")).toHaveTextContent("21.381.380");
+  });
+
+  it("khi sửa: giữ cước và cự ly đã lưu, không xin báo giá, cho tới khi đổi đầu vào", async () => {
+    quoteState.current = state({ status: "incomplete", quote: null });
+    const view = render(<Harness deliveryCostAmount={9_000_000} distanceKm={1650} isEdit />);
+    expect(screen.getByText(/Đang giữ cước đã lưu/)).toBeInTheDocument();
+    expect(formRef.current!.getFieldValue("deliveryCostAmount")).toBe(9_000_000);
+    expect(formRef.current!.getFieldValue("distanceKm")).toBe(1650);
+    expect(quoteState.lastInput).toMatchObject({ customerId: undefined });
+
+    fireEvent.change(screen.getByLabelText("Địa chỉ giao"), { target: { value: "5 Tràng Tiền" } });
+    quoteState.current = state({});
+    view.rerender(<Harness deliveryCostAmount={9_000_000} distanceKm={1650} isEdit />);
+    await waitFor(() => expect(formRef.current!.getFieldValue("deliveryCostAmount")).toBe(21381380));
+    expect(formRef.current!.getFieldValue("distanceKm")).toBe(1720.5);
+    expect(quoteState.lastInput).toMatchObject({ customerId: "c-1" });
   });
 
   it("làm mất hiệu lực giá cũ khi đầu vào đổi (stale) — không giữ giá cũ trong ô cước", async () => {

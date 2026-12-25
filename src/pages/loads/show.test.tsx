@@ -45,6 +45,7 @@ vi.mock("@refinedev/core", () => ({
 }));
 vi.mock("@refinedev/antd", () => ({
   Show: ({ children }: { children: ReactNode }) => (state.query.isLoading ? <div role="status">Loading load details</div> : <div>{children}</div>),
+  useSelect: () => ({ selectProps: { options: [] } }),
 }));
 vi.mock("@/hooks/ai/useAiFeatures", () => ({ useAiFeatures: () => ({ enabled: false }) }));
 vi.mock("@/components/loads/show/LoadTimelinePanel", () => ({ LoadTimelinePanel: ({ loadId }: { loadId: string }) => <div data-testid="mock-timeline-panel">{loadId}</div> }));
@@ -162,6 +163,7 @@ describe("LoadShow page", () => {
 
     expect(screen.getByTestId("load-trip-info")).toHaveTextContent("#77");
     expect(screen.getByTestId("load-trip-info")).toHaveTextContent("51C-123.45");
+    expect(screen.getByTestId("load-trip-info")).toHaveTextContent("15.000 kg");
     expect(screen.getByText("Nguyễn Văn A")).toBeInTheDocument();
     expect(screen.getByText("Trần Văn B")).toBeInTheDocument();
     const rows = within(screen.getByTestId("load-trip-stops")).getAllByRole("row").slice(1);

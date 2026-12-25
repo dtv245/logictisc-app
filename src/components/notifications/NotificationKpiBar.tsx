@@ -8,8 +8,10 @@ import type { Dispatch, SetStateAction } from "react";
 import { StatusTag } from "@/components/ui/StatusTag";
 import {
   summarizeTriagedNotifications,
-  type NotificationFilterMode,
 } from "@/utils/notifications/notificationTriage";
+import type {
+  NotificationFilterMode,
+} from "@/types/notifications/notificationTriage.types";
 
 export interface NotificationKpiBarProps {
   counts: ReturnType<typeof summarizeTriagedNotifications>;

@@ -38,9 +38,8 @@ export const CustomerCreate = () => {
         form={form}
         saveButtonProps={saveButtonProps}
         onCancel={() => navigate(routes.resources.customers.list)}
-        onFinish={(values) =>
-          formProps.onFinish?.(buildResourceMutation("customers", values))
-        }
+        onFinish={(values) => void formProps.onFinish?.(buildResourceMutation("customers", values))}
+        onValuesChange={formProps.onValuesChange}
       />
     </Create>
   );

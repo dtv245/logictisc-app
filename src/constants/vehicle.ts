@@ -39,5 +39,4 @@ export const VEHICLE_STATUS_OPTIONS = Object.entries(VEHICLE_STATUS_META).map(
   ([value, meta]) => ({ value, label: meta.label }),
 );
 
-export const CAPACITY_UNIT = "lbs" as const;
 export const PAGE_SIZE = DEFAULT_LIST_PAGE_SIZE;

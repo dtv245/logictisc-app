@@ -49,7 +49,7 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("@refinedev/core", () => ({
-  queryKeys: (resource: string) => ({ all: ["data", "default", resource] }),
+  queryKeys: (resource: string) => ({ resourceAll: ["default", resource] }),
   useCan: () => ({ data: { can: true } }),
   useDataProvider: () => () => ({
     getList: vi.fn(async () => ({ data: [], total: 0 })),
@@ -105,7 +105,7 @@ async function renderList() {
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
         <AntdLocaleProvider>
-          <ResourceListPage columns={columns} resource="loads" />
+          <ResourceListPage columns={columns} onEdit={vi.fn()} resource="loads" />
         </AntdLocaleProvider>
       </I18nextProvider>
     </QueryClientProvider>,

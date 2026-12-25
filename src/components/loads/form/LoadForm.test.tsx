@@ -21,7 +21,7 @@ vi.mock("@/hooks/loads/useLoadQuote", () => ({
 vi.mock("@/hooks/useRouteEstimate", () => ({ useRouteEstimate: () => ({ estimate: null, isLoading: false, isError: false }) }));
 vi.mock("@/components/loads/LoadCustomerCard", () => ({ LoadCustomerCard: () => null }));
 vi.mock("@/components/loads/form/LoadReviewSummary", () => ({ LoadReviewSummary: () => <div data-testid="review" /> }));
-vi.mock("@/components/loads/form/AddressCoordinateAutofill", () => ({ AddressCoordinateAutofill: () => null }));
+vi.mock("@/components/forms/AddressCoordinateAutofill", () => ({ AddressCoordinateAutofill: () => null }));
 vi.mock("@refinedev/core", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@refinedev/core")>()),
   useCan: () => ({ data: { can: false } }),
@@ -33,7 +33,7 @@ function Harness({ isModal = false, onFinish }: { isModal?: boolean; onFinish?: 
   useEffect(() => {
     holder.form = form;
   }, [form]);
-  return <LoadForm form={form} isModal={isModal} onFinish={onFinish} saveButtonProps={{ children: "Xác nhận tạo Load" }} />;
+  return <LoadForm form={form} isModal={isModal} onFinish={onFinish} saveButtonProps={{ children: "Tạo đơn hàng" }} />;
 }
 
 const validStepOne = {
@@ -96,7 +96,7 @@ describe("LoadForm wizard", () => {
     expect(isVisible("load-step-0")).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     await waitFor(() => expect(isVisible("load-step-2")).toBe(true));
-    expect(screen.getByRole("button", { name: "Xác nhận tạo Load" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tạo đơn hàng" })).toBeInTheDocument();
     expect(screen.getByTestId("review")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("load-step-back"));
     await waitFor(() => expect(isVisible("load-step-1")).toBe(true));
@@ -111,7 +111,7 @@ describe("LoadForm wizard", () => {
     await waitFor(() => expect(isVisible("load-step-1")).toBe(true));
     fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     await waitFor(() => expect(isVisible("load-step-2")).toBe(true));
-    const confirm = screen.getByRole("button", { name: "Xác nhận tạo Load" });
+    const confirm = screen.getByRole("button", { name: "Tạo đơn hàng" });
     await waitFor(() => expect(confirm).toBeEnabled(), { timeout: 3000 });
     fireEvent.click(confirm);
     expect(await screen.findByText(/Chưa có giá cước hợp lệ/)).toBeInTheDocument();
@@ -127,8 +127,8 @@ describe("LoadForm wizard", () => {
     await waitFor(() => expect(isVisible("load-step-1")).toBe(true));
     fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
     await waitFor(() => expect(isVisible("load-step-2")).toBe(true));
-    // Cú bấm thứ hai của cú bấm đúp rơi vào nút đã đổi thành "Xác nhận tạo Load".
-    const confirm = screen.getByRole("button", { name: "Xác nhận tạo Load" });
+    // Cú bấm thứ hai của cú bấm đúp rơi vào nút đã đổi thành "Tạo đơn hàng".
+    const confirm = screen.getByRole("button", { name: "Tạo đơn hàng" });
     expect(confirm).toBeDisabled();
     fireEvent.click(confirm);
     fireEvent.submit(confirm.closest("form")!);
@@ -147,8 +147,8 @@ describe("LoadForm hàng hóa", () => {
   };
 
   it.each([
-    ["Tổng trọng lượng (kg)", "weightKg"],
-    ["Tổng thể tích (m³)", "volumeM3"],
+    ["Tổng trọng lượng", "weightKg"],
+    ["Tổng thể tích", "volumeM3"],
   ])("gõ số vào '%s' thì form nhận kiểu number", (label, field) => {
     renderWithQuery(<Harness isModal />);
     fireEvent.change(inputOf(label), { target: { value: "12.5" } });
@@ -157,7 +157,7 @@ describe("LoadForm hàng hóa", () => {
 
   it("không nhận trọng lượng bằng 0, chấp nhận để trống", async () => {
     renderWithQuery(<Harness isModal />);
-    fireEvent.change(inputOf("Tổng trọng lượng (kg)"), { target: { value: "0" } });
+    fireEvent.change(inputOf("Tổng trọng lượng"), { target: { value: "0" } });
     expect(holder.form!.getFieldValue("weightKg")).not.toBe(0);
     holder.form!.setFieldsValue({ weightKg: 0 });
     await expect(holder.form!.validateFields(["weightKg"])).rejects.toBeTruthy();
@@ -178,17 +178,19 @@ describe("LoadForm hàng hóa", () => {
 
   it("cự ly (km) và cước chỉ đọc khi đang theo báo giá; setFieldsValue vẫn hiện số", async () => {
     renderWithQuery(<Harness isModal />);
-    expect(inputOf("Cự ly vận chuyển (km)")).toHaveAttribute("readonly");
+    expect(inputOf("Cự ly vận chuyển")).toHaveAttribute("readonly");
     holder.form?.setFieldsValue({ distanceKm: 99.9 });
-    await waitFor(() => expect(inputOf("Cự ly vận chuyển (km)").value).toBe("99.9"));
+    await waitFor(() => expect(inputOf("Cự ly vận chuyển").value).toBe("99,9"));
   });
 
-  it("popup tạo nhanh hiện đủ các nhóm, không có wizard; container chưa khả dụng", () => {
+  it("popup tạo nhanh hiện đủ các nhóm, không có wizard; không cho gán xe hay container", () => {
     renderWithQuery(<Harness isModal />);
     expect(screen.queryByTestId("load-form-steps")).not.toBeInTheDocument();
     expect(screen.getByText("Hàng hóa")).toBeInTheDocument();
     expect(screen.getByText("Cước vận chuyển")).toBeInTheDocument();
-    expect(screen.getByText(/Backend chưa có API danh sách container/)).toBeInTheDocument();
-    expect(screen.queryByTestId("picker-containers")).not.toBeInTheDocument();
+    expect(screen.getByText("Nguồn đơn hàng")).toBeInTheDocument();
+    expect(screen.queryByText("Xe phân công")).not.toBeInTheDocument();
+    expect(screen.queryByText("Container gắn kèm")).not.toBeInTheDocument();
+    expect(holder.form!.getFieldsValue()).not.toHaveProperty("assignedTruckId");
   });
 });

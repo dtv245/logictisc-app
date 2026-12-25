@@ -8,7 +8,7 @@
  * - Giao diện dùng km/kg/m³ (`distanceKm`, `weightKg`, `volumeM3`); trang gọi `toLoadApiUnits`
  *   trước khi gửi và `fromLoadApiUnits` khi nạp bản ghi.
  */
-import { Button, Col, Form, type ButtonProps, type FormInstance, type FormProps, Input, Row, Space, Steps } from "antd";
+import { Button, Col, Form, type FormProps, Input, Row, Space, Steps } from "antd";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -24,17 +24,10 @@ import {
 import { LoadRoutePricingPanel } from "@/components/loads/form/LoadRoutePricingPanel";
 import { LoadReviewSummary } from "@/components/loads/form/LoadReviewSummary";
 import { LoadSummaryPanel } from "@/components/loads/form/LoadSummaryPanel";
+import type { EntityFormProps } from "@/types/crud/entityForm.types";
 
-export interface LoadFormProps {
-  form: FormInstance;
-  formId?: string;
-  initialValues?: Record<string, unknown>;
-  onFinish?: (values: Record<string, unknown>) => void;
+export interface LoadFormProps extends EntityFormProps {
   onFinishFailed?: FormProps["onFinishFailed"];
-  saveButtonProps?: ButtonProps;
-  isEdit?: boolean;
-  isModal?: boolean;
-  onCancel?: () => void;
   /** Hành động phụ ở góc trái footer (Lưu nháp, Lưu & tạo tiếp…). */
   footerActions?: ReactNode;
 }
@@ -50,7 +43,9 @@ export const LoadForm = ({
   initialValues,
   onFinish,
   onFinishFailed,
+  onValuesChange,
   saveButtonProps,
+  disabled,
   isEdit = false,
   isModal = false,
   onCancel,
@@ -62,7 +57,7 @@ export const LoadForm = ({
   const [manualPricingOverride, setManualPricingOverride] = useState(false);
   const defaultValues = useMemo(() => ({ ...LOAD_FORM_DEFAULTS, ...initialValues }), [initialValues]);
   const isLastStep = step === STEP_TITLES.length - 1;
-  // Nút "Tiếp tục" đổi thành "Xác nhận tạo Load" ngay tại chỗ khi sang bước cuối: bấm đúp sẽ
+  // Nút "Tiếp tục" đổi thành "Tạo đơn hàng" ngay tại chỗ khi sang bước cuối: bấm đúp sẽ
   // rơi vào nút submit và tạo Load khi người dùng chưa xem bước xác nhận. Khóa nút (và chặn submit,
   // kể cả Enter) trong một khoảng ngắn sau khi vào bước cuối.
   const [confirmArmed, setConfirmArmed] = useState(true);
@@ -120,7 +115,8 @@ export const LoadForm = ({
         form={form}
         isEdit={isEdit}
         manualOverride={manualPricingOverride}
-        onToggleManualOverride={setManualPricingOverride}
+        // PUT /api/loads chưa nhận lý do sửa giá, nên chỉ cho nhập giá tay lúc tạo đơn.
+        onToggleManualOverride={isEdit ? undefined : setManualPricingOverride}
       />
       <LoadAssignmentSection />
     </FormSection>
@@ -128,6 +124,7 @@ export const LoadForm = ({
 
   return (
     <Form
+      disabled={disabled}
       form={form}
       id={formId}
       layout="vertical"
@@ -136,6 +133,7 @@ export const LoadForm = ({
       initialValues={defaultValues}
       onFinish={handleFinish}
       onFinishFailed={onFinishFailed}
+      onValuesChange={onValuesChange}
     >
       <Form.Item name="isInProximity" hidden>
         <Input />
@@ -157,7 +155,7 @@ export const LoadForm = ({
       <Row gutter={[24, 0]}>
         <Col xs={24} lg={isModal ? 24 : 17} xl={isModal ? 24 : 18}>
           <div style={stepStyle(0)} data-testid="load-step-0">
-            <LoadGeneralSection form={form} />
+            <LoadGeneralSection form={form} isEdit={isEdit} />
             <LoadStopSection form={form} kind="pickup" standalone={isWizard} />
             <LoadStopSection form={form} kind="delivery" standalone={isWizard} />
           </div>
@@ -200,8 +198,8 @@ export const LoadForm = ({
             isWizard && !isLastStep
               ? "Tiếp tục"
               : isEdit
-                ? t("actions.save", "Cập nhật đơn hàng")
-                : "Xác nhận tạo Load"
+                ? t("crud.saveChanges", "Lưu thay đổi")
+                : "Tạo đơn hàng"
           }
         />
       )}

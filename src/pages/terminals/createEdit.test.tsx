@@ -73,7 +73,7 @@ describe("TerminalCreate & TerminalEdit — Màn hình Tạo mới & Chỉnh s�
       render(<TerminalCreate />);
 
       expect(screen.getByTestId("refine-create")).toBeInTheDocument();
-      expect(screen.getByText("Thêm mới bến bãi (Terminal)")).toBeInTheDocument();
+      expect(screen.getByText("Thêm mới bến bãi")).toBeInTheDocument();
       expect(capturedUseFormOptions.action).toBe("create");
       expect(capturedUseFormOptions.resource).toBe("terminals");
       expect(capturedUseFormOptions.redirect).toBe("list");
@@ -111,7 +111,7 @@ describe("TerminalCreate & TerminalEdit — Màn hình Tạo mới & Chỉnh s�
       render(<TerminalEdit />);
 
       expect(screen.getByTestId("refine-edit")).toBeInTheDocument();
-      expect(screen.getByText("Chỉnh sửa bến bãi (Terminal)")).toBeInTheDocument();
+      expect(screen.getByText("Chỉnh sửa bến bãi")).toBeInTheDocument();
       expect(capturedUseFormOptions.action).toBe("edit");
       expect(capturedUseFormOptions.resource).toBe("terminals");
       expect(capturedUseFormOptions.redirect).toBe("show");

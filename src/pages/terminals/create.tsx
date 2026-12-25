@@ -40,20 +40,14 @@ export const TerminalCreate = () => {
       breadcrumb={false}
       footerButtons={() => null}
       saveButtonProps={saveButtonProps}
-      title="Thêm mới bến bãi (Terminal)"
+      title="Thêm mới bến bãi"
     >
       <TerminalForm
         form={form}
         saveButtonProps={saveButtonProps}
         onCancel={() => navigate(routes.resources.terminals.list)}
-        onFinish={(values) =>
-          formProps.onFinish?.(
-            buildResourceMutation(
-              "terminals",
-              values as unknown as Record<string, unknown>,
-            ),
-          )
-        }
+        onFinish={(values) => void formProps.onFinish?.(buildResourceMutation("terminals", values))}
+        onValuesChange={formProps.onValuesChange}
       />
     </Create>
   );

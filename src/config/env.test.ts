@@ -79,7 +79,7 @@ describe("env", () => {
 
     // Guard against a glob that silently matches nothing.
     expect(Object.keys(sources).length).toBeGreaterThan(100);
-    expect(sources["/src/components/map/MapShell.tsx"]).toContain("env.mapboxStyleUrl");
+    expect(sources["/src/components/map/useSharedMapInstance.ts"]).toContain("env.mapboxStyleUrl");
 
     const offenders = Object.entries(sources)
       .filter(([file, text]) => !allowed.has(file) && /import\.meta\.env\??\.VITE_/.test(text))

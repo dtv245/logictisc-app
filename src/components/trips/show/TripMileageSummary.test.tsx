@@ -1,9 +1,16 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+
 import { TripMileageSummary } from "@/components/trips/show/TripMileageSummary";
+import { setTestLocale } from "@/tests/testLocale";
+import { formatTripDistanceKm } from "@/utils/trips/tripDisplay";
 
 describe("TripMileageSummary", () => {
-  it("renders 4 separate mileage metrics with formatted values when provided", () => {
+  beforeEach(async () => {
+    await setTestLocale("vi");
+  });
+
+  it("renders 4 separate mileage metrics converted to km when provided", () => {
     render(
       <TripMileageSummary
         plannedDistanceMiles={500.5}
@@ -13,10 +20,18 @@ describe("TripMileageSummary", () => {
       />,
     );
 
-    expect(screen.getByTestId("mileage-planned")).toHaveTextContent("500.5 mi");
-    expect(screen.getByTestId("mileage-actual")).toHaveTextContent("520.25 mi");
-    expect(screen.getByTestId("mileage-loaded")).toHaveTextContent("480 mi");
-    expect(screen.getByTestId("mileage-empty")).toHaveTextContent("40.25 mi");
+    expect(screen.getByTestId("mileage-planned")).toHaveTextContent(
+      formatTripDistanceKm(500.5, "vi-VN"),
+    );
+    expect(screen.getByTestId("mileage-actual")).toHaveTextContent(
+      formatTripDistanceKm(520.25, "vi-VN"),
+    );
+    expect(screen.getByTestId("mileage-loaded")).toHaveTextContent(
+      formatTripDistanceKm(480, "vi-VN"),
+    );
+    expect(screen.getByTestId("mileage-empty")).toHaveTextContent(
+      formatTripDistanceKm(40.25, "vi-VN"),
+    );
   });
 
   it("displays the localized unavailable state and does NOT convert null or undefined mileage to 0", () => {
@@ -35,19 +50,19 @@ describe("TripMileageSummary", () => {
     const empty = screen.getByTestId("mileage-empty");
 
     expect(planned).toHaveTextContent("Chưa có dữ liệu");
-    expect(planned).not.toHaveTextContent("0 mi");
+    expect(planned).not.toHaveTextContent("0 km");
 
     expect(actual).toHaveTextContent("Chưa có dữ liệu");
-    expect(actual).not.toHaveTextContent("0 mi");
+    expect(actual).not.toHaveTextContent("0 km");
 
     expect(loaded).toHaveTextContent("Chưa có dữ liệu");
-    expect(loaded).not.toHaveTextContent("0 mi");
+    expect(loaded).not.toHaveTextContent("0 km");
 
     expect(empty).toHaveTextContent("Chưa có dữ liệu");
-    expect(empty).not.toHaveTextContent("0 mi");
+    expect(empty).not.toHaveTextContent("0 km");
   });
 
-  it("renders legacy route distance separately without relabeling it as actual distance", () => {
+  it("renders legacy route distance separately in km without relabeling it as actual distance", () => {
     render(
       <TripMileageSummary
         actualDistanceMiles={null}
@@ -55,10 +70,7 @@ describe("TripMileageSummary", () => {
       />,
     );
 
-    // Actual distance is unavailable
     expect(screen.getByTestId("mileage-actual")).toHaveTextContent("Chưa có dữ liệu");
-
-    // Legacy distance is rendered separately
-    expect(screen.getByText(/450 mi/)).toBeInTheDocument();
+    expect(screen.getByText(formatTripDistanceKm(450, "vi-VN"))).toBeInTheDocument();
   });
 });

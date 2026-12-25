@@ -1,12 +1,11 @@
 import React, { useMemo, useState } from "react";
-import { CanAccess } from "@refinedev/core";
+import { CanAccess, useOne } from "@refinedev/core";
 import {
   Alert,
   Badge,
   Button,
   Card,
   Descriptions,
-  Modal,
   Space,
   Spin,
   Tag,
@@ -22,17 +21,34 @@ import {
   useDriverPayPolicy,
   useDriverPayPolicyMutations,
 } from "@/hooks/settlements/driverPayPolicy.query";
-import { DriverPayPolicyForm } from "@/components/settlements/DriverPayPolicyForm";
+import { DriverPayPolicyModal } from "@/components/settlements/DriverPayPolicyModal";
 import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
+import type { RelationRecord } from "@/types/crud/resourceForm.types";
 import { type DriverPayPolicyRequest } from "@/types/drivers/driverPayPolicy.dto";
-import { formatPercentDisplay } from "@/utils/drivers/driverPayPolicy";
+import { formatPayRate, formatRate } from "@/utils/drivers/driverPayPolicy";
+import { formatDateOnly } from "@/utils/formatters/dateTime";
+import { EMPTY_VALUE_PLACEHOLDER } from "@/utils/formatters/display";
+import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { driverLabel } from "@/utils/forms/relationLabels";
 import "./Settlements.scss";
 
 const { Text } = Typography;
 
+/** Backend chỉ trả về id của tài xế nên phải đọc thêm hồ sơ để hiện tên. */
+const PolicyDriverTag = ({ driverId }: { driverId: string }) => {
+  const { t } = useTranslation();
+  const { data } = useOne({ resource: "drivers", id: driverId });
+  return (
+    <Tag color="purple" style={{ whiteSpace: "normal" }}>
+      {data?.data ? driverLabel(data.data as RelationRecord) : t("settlements.specificDriver")}
+    </Tag>
+  );
+};
+
 export const DriverPayPolicyShow: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
+  const locale = toIntlLocale(i18n.language);
   const navigate = useNavigate();
 
   const {
@@ -59,14 +75,14 @@ export const DriverPayPolicyShow: React.FC = () => {
   const isLatest = Boolean(policy && latestVersion && policy.id === latestVersion.id);
 
   const handleNewVersionSubmit = async (request: DriverPayPolicyRequest) => {
-    if (!latestVersion) return;
+    if (!latestVersion) return false;
     const created = await createNewVersion(latestVersion.id, request);
-    if (created) {
-      setIsVersionModalOpen(false);
-      refetchPolicy();
-      refetchList();
-      navigate(`/settlements/policies/${created.id}`);
-    }
+    if (!created) return false;
+    setIsVersionModalOpen(false);
+    refetchPolicy();
+    refetchList();
+    navigate(`/settlements/policies/${created.id}`);
+    return true;
   };
 
   if (isPolicyLoading) {
@@ -118,24 +134,10 @@ export const DriverPayPolicyShow: React.FC = () => {
     );
   }
 
-  const renderRateValue = () => {
-    switch (policy.payMethod) {
-      case "PER_MILE":
-        return `${policy.perMileRate ?? 0} ${policy.currency} / mile (Basis: ${policy.mileageBasis || "ALL"})`;
-      case "PER_LOAD":
-        return `${policy.perLoadRate ?? 0} ${policy.currency} / load`;
-      case "PERCENT_REVENUE":
-        return `${formatPercentDisplay(policy.revenuePercentage)} of ${policy.revenueBasis || "INVOICE_SUBTOTAL"}`;
-      case "HOURLY":
-        return `${policy.hourlyRate ?? 0} ${policy.currency} / hour`;
-      case "DAILY":
-        return `${policy.dailyRate ?? 0} ${policy.currency} / day`;
-      case "FLAT_RATE":
-        return `${policy.flatRate ?? 0} ${policy.currency} flat`;
-      default:
-        return "-";
-    }
-  };
+  const { currency } = policy;
+  const day = (value: string | null, fallback?: string) => formatDateOnly(value, { fallback, locale });
+  const minutes = (value: number | null) =>
+    value === null ? EMPTY_VALUE_PLACEHOLDER : `${value} ${t("settlements.units.MINUTE")}`;
 
   return (
     <div className="settlements-container">
@@ -225,31 +227,29 @@ export const DriverPayPolicyShow: React.FC = () => {
           </Descriptions.Item>
           <Descriptions.Item label={t("settlements.scope", "Driver Scope")}>
             {policy.driverId ? (
-              <Tag color="purple" className="break-all">
-                {t("settlements.driverId", "Driver")}: {policy.driverId}
-              </Tag>
+              <PolicyDriverTag driverId={policy.driverId} />
             ) : (
               <Tag color="cyan">{t("settlements.defaultAllDrivers", "Default (All Drivers)")}</Tag>
             )}
           </Descriptions.Item>
           <Descriptions.Item label={t("settlements.payMethod", "Pay Method")}>
-            <Tag color="blue">{policy.payMethod}</Tag>
+            <Tag color="blue">{t(`settlements.payMethods.${policy.payMethod}`)}</Tag>
           </Descriptions.Item>
 
           <Descriptions.Item label={t("settlements.primaryRate", "Compensation Rate")} span={2}>
             <Text strong className="break-word" style={{ fontSize: 16 }}>
-              {renderRateValue()}
+              {formatPayRate(policy, t, locale)}
             </Text>
           </Descriptions.Item>
           <Descriptions.Item label={t("settlements.currency", "Currency")}>
-            {policy.currency}
+            {currency}
           </Descriptions.Item>
 
           <Descriptions.Item label={t("settlements.effectiveFrom", "Effective From")}>
-            <span className="tabular-nums">{policy.effectiveFrom}</span>
+            <span className="tabular-nums">{day(policy.effectiveFrom)}</span>
           </Descriptions.Item>
           <Descriptions.Item label={t("settlements.effectiveTo", "Effective To")}>
-            <span className="tabular-nums">{policy.effectiveTo || t("settlements.indefinite", "Present / Indefinite")}</span>
+            <span className="tabular-nums">{day(policy.effectiveTo, t("settlements.indefinite", "Present / Indefinite"))}</span>
           </Descriptions.Item>
           <Descriptions.Item label={t("settlements.status", "Active Status")}>
             {policy.active ? (
@@ -260,20 +260,20 @@ export const DriverPayPolicyShow: React.FC = () => {
           </Descriptions.Item>
 
           <Descriptions.Item label={t("settlements.detentionRate", "Detention Rate")}>
-            <span className="tabular-nums">{policy.detentionRate ? `${policy.detentionRate} ${policy.currency}/hr` : "-"}</span>
+            <span className="tabular-nums">{formatRate(policy.detentionRate, { currency, locale, unit: t("settlements.units.HOUR") })}</span>
           </Descriptions.Item>
           <Descriptions.Item label={t("settlements.detentionFreeMinutes", "Detention Free Time")}>
-            <span className="tabular-nums">{policy.detentionFreeMinutes ? `${policy.detentionFreeMinutes} mins` : "-"}</span>
+            <span className="tabular-nums">{minutes(policy.detentionFreeMinutes)}</span>
           </Descriptions.Item>
           <Descriptions.Item label={t("settlements.detentionBlockMinutes", "Detention Block")}>
-            <span className="tabular-nums">{policy.detentionBlockMinutes ? `${policy.detentionBlockMinutes} mins` : "-"}</span>
+            <span className="tabular-nums">{minutes(policy.detentionBlockMinutes)}</span>
           </Descriptions.Item>
 
           <Descriptions.Item label={t("settlements.layoverRate", "Layover Rate")}>
-            <span className="tabular-nums">{policy.layoverRate ? `${policy.layoverRate} ${policy.currency}` : "-"}</span>
+            <span className="tabular-nums">{formatRate(policy.layoverRate, { currency, locale, unit: t("settlements.units.NIGHT") })}</span>
           </Descriptions.Item>
           <Descriptions.Item label={t("settlements.stopPayRate", "Stop Pay Rate")}>
-            <span className="tabular-nums">{policy.stopPayRate ? `${policy.stopPayRate} ${policy.currency}/stop` : "-"}</span>
+            <span className="tabular-nums">{formatRate(policy.stopPayRate, { currency, locale, unit: t("settlements.units.STOP") })}</span>
           </Descriptions.Item>
         </Descriptions>
       </Card>
@@ -293,26 +293,15 @@ export const DriverPayPolicyShow: React.FC = () => {
         />
       </Card>
 
-      {/* Modal: Create New Version from latest */}
-      <Modal
-        title={t("settlements.newVersionTitle", "Create New Policy Version")}
-        open={isVersionModalOpen}
-        onCancel={() => setIsVersionModalOpen(false)}
-        footer={null}
-        width="min(800px, 95vw)"
-        style={{ maxWidth: "calc(100vw - 32px)", top: 20 }}
-        destroyOnClose
-      >
-        {latestVersion && (
-          <DriverPayPolicyForm
-            mode="new-version"
-            previousPolicy={latestVersion}
-            onSubmit={handleNewVersionSubmit}
-            onCancel={() => setIsVersionModalOpen(false)}
-            isLoading={isSubmitting}
-          />
-        )}
-      </Modal>
+      {latestVersion && (
+        <DriverPayPolicyModal
+          isSubmitting={isSubmitting}
+          onClose={() => setIsVersionModalOpen(false)}
+          onSubmit={handleNewVersionSubmit}
+          open={isVersionModalOpen}
+          previousPolicy={latestVersion}
+        />
+      )}
     </div>
   );
 };

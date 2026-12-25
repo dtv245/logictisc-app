@@ -5,13 +5,16 @@ import { setTestLocale } from "@/tests/testLocale";
 
 import {
   computeTripDurationMinutes,
-  formatTripDuration,
   formatStopAddress,
+  formatTripDistanceKm,
+  formatTripDuration,
   formatTripTitle,
   getAssignmentRoleLabel,
   getStopStatusMeta,
   getStopTypeMeta,
   getTripStatusLabel,
+  isClosedTripStatus,
+  tripKmToMiles,
 } from "@/utils/trips/tripDisplay";
 
 describe("tripDisplay helpers", () => {
@@ -71,5 +74,20 @@ describe("tripDisplay helpers", () => {
     expect(formatTripDuration(mins, t)).toBe("40 giờ");
     expect(formatTripDuration(95, t)).toBe("1 giờ 35 phút");
     expect(formatTripDuration(45, t)).toBe("45 phút");
+  });
+
+  it("converts km to miles for API and formats backend miles into km", () => {
+    expect(tripKmToMiles(160.9344)).toBe(100);
+    expect(tripKmToMiles(240.5)).toBe(149.439772);
+    expect(formatTripDistanceKm(100, "en-US")).toBe("160.9 km");
+    expect(formatTripDistanceKm(null, "vi-VN")).toBe("—");
+    expect(formatTripDistanceKm(undefined, "vi-VN")).toBe("—");
+  });
+
+  it("detects closed trip statuses consistently", () => {
+    expect(isClosedTripStatus("completed")).toBe(true);
+    expect(isClosedTripStatus("CANCELLED")).toBe(true);
+    expect(isClosedTripStatus("draft")).toBe(false);
+    expect(isClosedTripStatus("dispatched")).toBe(false);
   });
 });

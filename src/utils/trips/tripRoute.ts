@@ -7,7 +7,7 @@
  */
 
 import type { TripStopExecution } from "@/types/trips/trips.types";
-import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapbox";
+import type { DispatchLoadStopSource } from "@/utils/tms-flow/mapboxLoadStops";
 import { isValidCoordinatePair } from "@/utils/tms-flow/mapbox";
 
 export interface TripRoutePoint {

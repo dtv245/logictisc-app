@@ -8,10 +8,13 @@
  * - Sửa giá tay chỉ dành cho người có quyền `rates:RATE_OVERRIDE` và bắt buộc nhập lý do.
  */
 import { useCan } from "@refinedev/core";
-import { Button, Col, Flex, Form, Input, InputNumber, Row, Select, Space, Tag, Typography, type FormInstance } from "antd";
+import { Button, Col, Flex, Form, Input, Row, Select, Space, Tag, Typography, type FormInstance } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 
+import { MoneyInput } from "@/components/forms/MoneyInput";
+import { NumberInput } from "@/components/forms/NumberInput";
 import { LoadQuoteBreakdown } from "@/components/loads/form/LoadQuoteBreakdown";
 import { LOAD_PRICING_CURRENCY } from "@/components/loads/form/loadFormConfig";
 import { useLoadQuote } from "@/hooks/loads/useLoadQuote";
@@ -23,6 +26,7 @@ import {
   LOAD_SERVICE_TYPES,
   METERS_PER_MILE,
 } from "@/utils/loads/loadPricing";
+import { coordinateFieldNames } from "@/utils/forms/coordinateFields";
 import { coordinatesDiffer, isUsableCoordinate } from "@/utils/routeEstimate";
 
 export interface LoadRoutePricingPanelProps {
@@ -43,6 +47,15 @@ const toBusinessDate = (value: unknown): string | null => {
   return parsed.isValid() ? parsed.format("YYYY-MM-DD") : null;
 };
 
+const ROUTE_INPUT_FIELDS = (["origin", "destination"] as const).flatMap((stop) => [
+  `${stop}TerminalId`,
+  ...["Line1", "City", "State", "ZipCode", "Country"].map((part) => `${stop}Address${part}`),
+  ...coordinateFieldNames(`${stop}Location`),
+]);
+
+/** Đổi một trong các ô này thì cước đã lưu không còn đúng. */
+const PRICE_INPUT_FIELDS = [...ROUTE_INPUT_FIELDS, "customerId", "requestedPickupDate", "type"];
+
 const roundKm = (meters: number) => Math.round((meters / 1000) * 10) / 10;
 
 export function LoadRoutePricingPanel({
@@ -51,6 +64,7 @@ export function LoadRoutePricingPanel({
   manualOverride = false,
   onToggleManualOverride,
 }: LoadRoutePricingPanelProps) {
+  const { t } = useTranslation();
   const watchOptions = { form, preserve: true };
   const originLat = Form.useWatch("originLocationLatitude", watchOptions);
   const originLng = Form.useWatch("originLocationLongitude", watchOptions);
@@ -66,8 +80,11 @@ export function LoadRoutePricingPanel({
   const destination = useMemo(() => toCoordinate(destLat, destLng), [destLat, destLng]);
   const hasRoute = coordinatesDiffer(origin, destination);
 
+  // Khi sửa, giữ cước và cự ly đã lưu cho tới khi người dùng đổi đầu vào tính giá.
+  const keepsSavedPrice = isEdit && !form.isFieldsTouched(PRICE_INPUT_FIELDS);
+
   const quoteState = useLoadQuote({
-    customerId,
+    customerId: keepsSavedPrice ? undefined : customerId,
     pickupDate,
     currency: LOAD_PRICING_CURRENCY,
     service: serviceType,
@@ -99,30 +116,36 @@ export function LoadRoutePricingPanel({
   }, [clientRoute, destination, hasRoute, origin, quoteState.quote?.route]);
 
   useEffect(() => {
-    if (manualOverride || !route) return;
-    if (isEdit && form.getFieldValue("distanceKm") && !form.isFieldTouched("originLocationLatitude")) return;
+    if (manualOverride || keepsSavedPrice || !route) return;
     form.setFieldValue("distanceKm", roundKm(route.meters));
-  }, [form, isEdit, manualOverride, route]);
+  }, [form, keepsSavedPrice, manualOverride, route]);
+
+  // Đơn cũ có thể mang loại không còn cho chọn mới (FTL, LTL…): vẫn phải hiện đúng tên.
+  const serviceOptions = LOAD_SERVICE_TYPES.map(({ code, label, description }) => ({
+    value: code as string,
+    label: `${label} — ${description}`,
+  }));
+  if (serviceType && !serviceOptions.some(({ value }) => value === serviceType)) {
+    serviceOptions.push({ value: serviceType, label: t(`forms.options.${serviceType}`, serviceType) });
+  }
 
   const { status, quote } = quoteState;
   useEffect(() => {
-    if (manualOverride) return;
+    if (manualOverride || keepsSavedPrice) return;
     if (status === "ready" && quote) {
       form.setFieldValue("deliveryCostAmount", Number(quote.subtotal));
       form.setFieldValue("pricingQuote", quote);
       return;
     }
-    // Bản ghi đang sửa giữ giá đã lưu cho tới khi có báo giá mới hợp lệ.
-    if (isEdit && status === "incomplete") return;
     form.setFieldValue("deliveryCostAmount", undefined);
     form.setFieldValue("pricingQuote", undefined);
-  }, [form, isEdit, manualOverride, quote, status]);
+  }, [form, keepsSavedPrice, manualOverride, quote, status]);
 
   const lockedStyle = manualOverride ? undefined : { backgroundColor: "#f5f7fa" };
 
   return (
     <div data-testid="load-route-pricing-panel" className="load-pricing-panel">
-      <Form.Item name="deliveryCostCurrency" hidden initialValue={LOAD_PRICING_CURRENCY}>
+      <Form.Item name="deliveryCostCurrency" hidden>
         <Input />
       </Form.Item>
       {/* Đăng ký field để onFinish trả về báo giá (antd chỉ trả các field có Form.Item);
@@ -133,11 +156,11 @@ export function LoadRoutePricingPanel({
           <Form.Item label="Loại dịch vụ" name="type" rules={[{ required: true, message: "Vui lòng chọn loại dịch vụ" }]}>
             <Select
               placeholder="Chọn loại dịch vụ"
-              options={LOAD_SERVICE_TYPES.map((item) => ({ value: item.code, label: `${item.label} — ${item.description}` }))}
+              options={serviceOptions}
             />
           </Form.Item>
         </Col>
-        <Col xs={24} md={12}>
+        <Col hidden={keepsSavedPrice} xs={24} md={12}>
           <Typography.Text type="secondary" style={{ fontSize: 12 }}>Tuyến & quãng đường</Typography.Text>
           <div data-testid="load-route-distance" style={{ fontWeight: 600 }}>
             {route ? formatEstimatedDistance(route.meters) : routeLoading ? "Đang tính tuyến đường…" : "Chưa đủ 2 tọa độ"}
@@ -150,42 +173,41 @@ export function LoadRoutePricingPanel({
         </Col>
       </Row>
 
-      <LoadQuoteBreakdown {...quoteState} onRetry={quoteState.retry} />
+      {keepsSavedPrice ? (
+        <Typography.Text type="secondary">
+          Đang giữ cước đã lưu. Hệ thống chỉ tính lại khi bạn đổi khách hàng, thời gian lấy hàng, loại dịch vụ hoặc tuyến đường.
+        </Typography.Text>
+      ) : (
+        <LoadQuoteBreakdown {...quoteState} onRetry={quoteState.retry} />
+      )}
 
       <Row gutter={[16, 0]} style={{ marginTop: 16 }}>
         <Col xs={24} md={12}>
           <Form.Item
             label={
               <Flex align="center" gap={6}>
-                <span>Cước phí vận chuyển (VND)</span>
+                <span>Cước phí vận chuyển</span>
                 <Tag color={manualOverride ? "orange" : "blue"} style={{ marginInlineEnd: 0 }}>
-                  {manualOverride ? "Nhập tay" : "Theo báo giá"}
+                  {manualOverride ? "Nhập tay" : keepsSavedPrice ? "Đã lưu" : "Theo báo giá"}
                 </Tag>
               </Flex>
             }
             name="deliveryCostAmount"
             rules={[{ required: true, message: "Chưa có giá cước hợp lệ. Chờ báo giá hoặc nhập tay (cần quyền)." }]}
           >
-            <InputNumber<number>
-              min={0}
-              precision={0}
-              style={{ width: "100%", ...lockedStyle }}
-              readOnly={!manualOverride}
-              formatter={(value) => `${value ?? ""}`.replace(/\B(?=(\d{3})+(?!\d))/g, ".")}
-              parser={(value) => Number((value ?? "").replace(/\./g, ""))}
-            />
+            <MoneyInput currency={LOAD_PRICING_CURRENCY} readOnly={!manualOverride} style={lockedStyle} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
           <Form.Item
-            label="Cự ly vận chuyển (km)"
+            label="Cự ly vận chuyển"
             name="distanceKm"
             rules={[
               { required: true, message: "Chưa có cự ly" },
               { type: "number", min: 0.1, message: "Cự ly phải lớn hơn 0" },
             ]}
           >
-            <InputNumber min={0} precision={1} style={{ width: "100%", ...lockedStyle }} readOnly={!manualOverride} />
+            <NumberInput min={0} precision={1} readOnly={!manualOverride} style={lockedStyle} unit="km" />
           </Form.Item>
         </Col>
         {manualOverride && (

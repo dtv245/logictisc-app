@@ -3,8 +3,10 @@ import type { TmsApproval, TmsShipmentView } from "@/types/tms-flow/tmsFlow.type
 import {
   summarizeTriagedNotifications,
   triageNotification,
-  type NotificationRecord,
 } from "@/utils/notifications/notificationTriage";
+import type {
+  NotificationRecord,
+} from "@/types/notifications/notificationTriage.types";
 
 const note = (title: string, message = "", extra: Partial<NotificationRecord> = {}): NotificationRecord => ({
   id: `n-${title}`,

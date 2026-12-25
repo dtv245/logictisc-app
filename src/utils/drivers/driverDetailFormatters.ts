@@ -31,7 +31,8 @@ const DRIVER_ROLE_MAP: Record<string, string> = {
 };
 
 const SALARY_TYPE_MAP: Record<string, string> = {
-  PER_MILE: "Theo quãng đường (dặm)",
+  // Backend lưu đơn giá theo dặm; mọi màn hình nhập và xem theo km (xem `driverSalary.ts`).
+  PER_MILE: "Theo quãng đường (km)",
   PER_KM: "Theo quãng đường (km)",
   PER_TRIP: "Theo chuyến",
   MONTHLY: "Lương tháng cố định",

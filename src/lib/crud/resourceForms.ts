@@ -5,127 +5,24 @@
  */
 
 import { translate } from "@/locales/translate";
-
-export type EditableResourceName =
-  | "customers"
-  | "drivers"
-  | "employees"
-  | "terminals"
-  | "trucks"
-  | "loads"
-  | "trips"
-  | "invoices"
-  | "payments";
-
-export type ResourceFormControl =
-  | "boolean"
-  | "datetime"
-  | "date"
-  | "email"
-  | "number"
-  | "relation"
-  | "select"
-  | "text"
-  | "textarea"
-  | "tripStops"
-  | "uuid";
-
-export interface RelationRecord {
-  id?: string;
-  name?: string;
-  code?: string;
-  number?: string | number;
-  displayName?: string;
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  licensePlate?: string;
-  [key: string]: unknown;
-}
-
-export type FormFieldComponent =
-  | "input"
-  | "select"
-  | "number"
-  | "switch"
-  | "entityPicker"
-  | "multiSelect";
-
-export interface FieldDependsOn {
-  /** Tên trường được theo dõi để quyết định hiển thị */
-  field: string;
-  /**
-   * Giá trị kỳ vọng để hiển thị trường này.
-   * Nếu không truyền `condition`, so sánh giá trị form với `value`.
-   * Đối với boolean: nếu không truyền `value`, mặc định coi là `true`.
-   */
-  value?: unknown;
-  /** Hàm điều kiện tùy biến nhận vào giá trị trường phụ thuộc và toàn bộ form */
-  condition?: (value: unknown, allValues: Record<string, unknown>) => boolean;
-  /** Tự động reset giá trị của trường này khi bị ẩn. Mặc định `true`. */
-  resetOnHide?: boolean;
-}
-
-export interface ResourceFormField {
-  control: ResourceFormControl;
-  /**
-   * `max` của `InputNumber`. Nhận hàm khi giá trị phụ thuộc thời điểm render
-   * (ví dụ `year` không được vượt năm sau).
-   */
-  max?: number | (() => number);
-  maxLength?: number;
-  min?: number;
-  stringMode?: boolean;
-  name: string;
-  options?: readonly string[];
-  /** Cho phép nhập một giá trị mở ngoài các gợi ý Select đã khai báo. */
-  selectMode?: "multiple" | "tags";
-  pattern?: RegExp;
-  required?: boolean;
-  /** Presentation-only disable; request ownership is enforced by the mutation whitelist. */
-  readOnly?: boolean;
-  uppercase?: boolean;
-  relationResource?: string;
-  relationLabelFormat?: (record: RelationRecord) => string | undefined;
-  relationLabelField?: string;
-
-  /** Số cột chiếm trên lưới 2 cột: 1 (nửa hàng) hoặc 2 (toàn hàng) */
-  span?: 1 | 2;
-  /** Component tường minh: ghi đè cách render theo control */
-  component?: FormFieldComponent;
-  /** Điều kiện hiển thị phụ thuộc vào field khác */
-  dependsOn?: FieldDependsOn;
-  /** Đơn vị hoặc hậu tố hiển thị (ví dụ "kg", "$") */
-  unit?: string;
-  suffix?: string;
-  /** Khóa i18n cho văn bản hướng dẫn phụ (helper/extra text) */
-  helperTextKey?: string;
-  /** Khóa i18n cho placeholder */
-  placeholderKey?: string;
-  placeholder?: string;
-  /** Giá trị mặc định khi khởi tạo */
-  defaultValue?: unknown;
-}
-
-export interface ResourceFormSection {
-  /** Định danh duy nhất của section */
-  key: string;
-  /** Khóa i18n tiêu đề section */
-  titleKey: string;
-  /** Khóa i18n mô tả phụ của section */
-  descriptionKey?: string;
-  /** Cho phép đóng/mở section */
-  collapsible?: boolean;
-  /** Trạng thái thu gọn mặc định */
-  defaultCollapsed?: boolean;
-  /** Danh sách các field thuộc section này */
-  fields: readonly ResourceFormField[];
-}
-
-export interface ResourceFormDefinition {
-  fields: readonly ResourceFormField[];
-  sections?: readonly ResourceFormSection[];
-}
+import type {
+  EditableResourceName,
+  ResourceFormControl,
+  ResourceFormDefinition,
+  ResourceFormField,
+} from "@/types/crud/resourceForm.types";
+import {
+  boolean,
+  datetime,
+  number,
+  optionalAddress,
+  relation,
+  requiredAddress,
+  text,
+  textarea,
+  uuid,
+} from "@/lib/crud/resourceFormFields";
+import { truckSections } from "@/lib/crud/truckFormSections";
 
 export function findSectionKeyForField(
   definition: ResourceFormDefinition,
@@ -171,285 +68,6 @@ const FULL_WIDTH_BY_CONTROL: Record<ResourceFormControl, boolean> = {
 
 export const isFullWidthControl = (field: ResourceFormField): boolean =>
   field.span === 2 || FULL_WIDTH_BY_CONTROL[field.control];
-
-const text = (name: string, required = false): ResourceFormField => ({
-  control: "text",
-  name,
-  required,
-});
-const uuid = (name: string, required = false): ResourceFormField => ({
-  control: "uuid",
-  name,
-  required,
-});
-const relation = (
-  name: string,
-  relationResource: string,
-  required = false,
-  relationLabelFormat?: (record: RelationRecord) => string | undefined,
-  relationLabelField?: string,
-): ResourceFormField => ({
-  control: "relation",
-  name,
-  required,
-  relationResource,
-  relationLabelFormat,
-  relationLabelField,
-});
-const number = (
-  name: string,
-  required = false,
-  min?: number,
-  max?: number | (() => number),
-): ResourceFormField => ({
-  control: "number",
-  name,
-  required,
-  ...(min === undefined ? {} : { min }),
-  ...(max === undefined ? {} : { max }),
-});
-/** Năm sau — `year` của xe không được vượt mốc này. */
-const nextYear = () => new Date().getFullYear() + 1;
-/**
- * Trường server sở hữu: hiển thị nhưng không cho sửa. Xem `ResourceFormField.readOnly`.
- * `required` bị xoá vì trường không nhập được thì không thể bắt buộc nhập.
- */
-const boolean = (name: string): ResourceFormField => ({
-  control: "boolean",
-  name,
-  required: true,
-});
-const textarea = (name: string): ResourceFormField => ({
-  control: "textarea",
-  name,
-});
-const datetime = (name: string, required = false): ResourceFormField => ({
-  control: "datetime",
-  name,
-  required,
-});
-
-const optionalAddress = [
-  text("addressLine1"),
-  text("addressLine2"),
-  text("addressCity"),
-  text("addressState"),
-  text("addressZipCode"),
-  text("addressCountry"),
-] as const;
-
-const requiredAddress = [
-  text("addressLine1", true),
-  text("addressLine2"),
-  text("addressCity", true),
-  text("addressState", true),
-  text("addressZipCode", true),
-  text("addressCountry", true),
-] as const;
-
-export const TRUCK_TYPES = [
-  "SEMI_TRUCK",
-  "FLATBED",
-  "BOX_TRUCK",
-  "TANKER",
-  "REEFER",
-] as const;
-
-export const TRUCK_STATUSES = [
-  "available",
-  "in_use",
-  "maintenance",
-  "out_of_service",
-] as const;
-
-export const ADR_CLASSES = [
-  "CLASS_1",
-  "CLASS_2",
-  "CLASS_3",
-  "CLASS_4",
-  "CLASS_5",
-  "CLASS_6",
-  "CLASS_7",
-  "CLASS_8",
-  "CLASS_9",
-] as const;
-
-export const truckSections: readonly ResourceFormSection[] = [
-  {
-    key: "identification",
-    titleKey: "forms.sections.trucks.identification",
-    descriptionKey: "forms.sections.trucks.identificationDesc",
-    collapsible: false,
-    fields: [
-      {
-        control: "text",
-        name: "number",
-        required: true,
-        span: 2,
-        component: "input",
-        placeholderKey: "forms.placeholders.truckNumber",
-      },
-      {
-        control: "text",
-        name: "licensePlate",
-        span: 1,
-        component: "input",
-        placeholderKey: "forms.placeholders.licensePlate",
-      },
-      {
-        control: "text",
-        name: "licensePlateState",
-        span: 1,
-        component: "input",
-        placeholderKey: "forms.placeholders.licensePlateState",
-      },
-      {
-        control: "text",
-        name: "vin",
-        span: 2,
-        uppercase: true,
-        maxLength: 17,
-        component: "input",
-        helperTextKey: "forms.helper.vin",
-        placeholderKey: "forms.placeholders.vin",
-      },
-    ],
-  },
-  {
-    key: "specs",
-    titleKey: "forms.sections.trucks.specs",
-    descriptionKey: "forms.sections.trucks.specsDesc",
-    collapsible: false,
-    fields: [
-      {
-        control: "select",
-        name: "type",
-        required: true,
-        span: 1,
-        component: "select",
-        options: TRUCK_TYPES,
-        defaultValue: "SEMI_TRUCK",
-      },
-      {
-        control: "select",
-        name: "status",
-        required: true,
-        span: 1,
-        component: "select",
-        options: TRUCK_STATUSES,
-        defaultValue: "available",
-      },
-      {
-        control: "number",
-        name: "vehicleCapacity",
-        required: true,
-        min: 0,
-        span: 1,
-        component: "number",
-        unit: "kg",
-        placeholderKey: "forms.placeholders.vehicleCapacity",
-      },
-      {
-        control: "number",
-        name: "year",
-        min: 1900,
-        max: nextYear,
-        span: 1,
-        component: "number",
-        placeholderKey: "forms.placeholders.year",
-      },
-      {
-        control: "text",
-        name: "make",
-        span: 1,
-        component: "input",
-        placeholderKey: "forms.placeholders.make",
-      },
-      {
-        control: "text",
-        name: "model",
-        span: 1,
-        component: "input",
-        placeholderKey: "forms.placeholders.model",
-      },
-    ],
-  },
-  {
-    key: "drivers",
-    titleKey: "forms.sections.trucks.drivers",
-    descriptionKey: "forms.sections.trucks.driversDesc",
-    collapsible: false,
-    fields: [
-      {
-        control: "relation",
-        name: "mainDriverId",
-        relationResource: "drivers",
-        span: 2,
-        component: "entityPicker",
-        relationLabelFormat: (r) =>
-          r.firstName ? `${r.firstName} ${r.lastName ?? ""} (${r.email ?? r.id})` : (r.email || r.id),
-      },
-      {
-        control: "relation",
-        name: "secondaryDriverId",
-        relationResource: "drivers",
-        span: 2,
-        component: "entityPicker",
-        relationLabelFormat: (r) =>
-          r.firstName ? `${r.firstName} ${r.lastName ?? ""} (${r.email ?? r.id})` : (r.email || r.id),
-      },
-    ],
-  },
-  {
-    key: "hazmatAdr",
-    titleKey: "forms.sections.trucks.hazmatAdr",
-    descriptionKey: "forms.sections.trucks.hazmatAdrDesc",
-    collapsible: true,
-    defaultCollapsed: true,
-    fields: [
-      {
-        control: "boolean",
-        name: "isHazmatPlacarded",
-        span: 1,
-        component: "switch",
-        helperTextKey: "forms.helper.isHazmatPlacarded",
-      },
-      {
-        control: "boolean",
-        name: "adrEquipmentIsAdrCertified",
-        span: 1,
-        component: "switch",
-        helperTextKey: "forms.helper.adrEquipmentIsAdrCertified",
-      },
-      {
-        control: "text",
-        name: "adrEquipmentAllowedClasses",
-        span: 2,
-        component: "multiSelect",
-        options: ADR_CLASSES,
-        helperTextKey: "forms.helper.adrEquipmentAllowedClasses",
-        dependsOn: {
-          field: "adrEquipmentIsAdrCertified",
-          value: true,
-          resetOnHide: true,
-        },
-      },
-      {
-        control: "text",
-        name: "adrEquipmentOrangePlateNumber",
-        span: 2,
-        component: "input",
-        helperTextKey: "forms.helper.adrEquipmentOrangePlateNumber",
-        placeholderKey: "forms.placeholders.adrEquipmentOrangePlateNumber",
-        dependsOn: {
-          field: "adrEquipmentIsAdrCertified",
-          value: true,
-          resetOnHide: true,
-        },
-      },
-    ],
-  },
-];
 
 export const resourceFormDefinitions: Readonly<
   Record<EditableResourceName, ResourceFormDefinition>
@@ -545,12 +163,6 @@ export const resourceFormDefinitions: Readonly<
       boolean("isInProximity"),
       relation("customerId", "customers", true, (r) => r.name || r.id),
       relation(
-        "assignedTruckId",
-        "trucks",
-        false,
-        (r) => r.number ? `${r.number} (${r.licensePlate || "Xe"})` : r.id,
-      ),
-      relation(
         "assignedDispatcherId",
         "employees",
         false,
@@ -564,9 +176,6 @@ export const resourceFormDefinitions: Readonly<
       },
       datetime("requestedPickupDate"), datetime("requestedDeliveryDate"), textarea("notes"),
       boolean("isHazmat"), text("hazmatClass"), text("unNumber"),
-      // Containers/terminals have UI files but are absent from the active API
-      // provider allowlist. Keep raw optional IDs until their list endpoints are enabled.
-      uuid("containerId"),
       uuid("originTerminalId"),
       uuid("destinationTerminalId"),
       text("externalSourceProvider"),

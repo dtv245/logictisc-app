@@ -2,7 +2,7 @@
 
 import type { LogisticsApiClient } from "@/types/apiClient.types";
 import { ApiHttpError } from "@/lib/httpError";
-import { AuthSessionExpiredError } from "@/providers/auth-provider/sessionManager";
+import { AuthSessionExpiredError } from "@/providers/auth-provider/sessionIdentity";
 import { describe, expect, it, vi } from "vitest";
 
 import { createCurrentUserLoader } from "@/providers/auth-provider/currentUser";

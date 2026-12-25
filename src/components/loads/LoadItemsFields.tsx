@@ -1,8 +1,9 @@
 /** Ô nhập danh sách dòng hàng (Form.List, đơn vị kg/m³); dùng ở Load Show và wizard tạo Load. */
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
-import { Alert, Button, Form, Input, InputNumber, Select, Space, Typography } from "antd";
+import { Alert, Button, Form, Input, Select, Space, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { NumberInput } from "@/components/forms/NumberInput";
 import { LOAD_ITEM_UNITS } from "@/api/loads/loadItems.api";
 import type { LoadItemFormRow } from "@/types/loads/loadItems.types";
 import { VOLUME_TOLERANCE_M3, WEIGHT_TOLERANCE_KG, checkMeasure } from "@/utils/loads/loadItemsPayload";
@@ -41,16 +42,16 @@ export function LoadItemsFields({ name = "items", loadWeightKg, loadVolumeM3 }: 
                   <Input placeholder={t("loadShow.items.sku")} aria-label={t("loadShow.items.sku")} />
                 </Form.Item>
                 <Form.Item name={[field.name, "quantity"]} rules={[{ required: true }]} style={{ marginBottom: 0, width: 110 }}>
-                  <InputNumber min={1} precision={0} placeholder={t("loadShow.items.quantity")} aria-label={t("loadShow.items.quantity")} style={{ width: "100%" }} />
+                  <NumberInput min={1} precision={0} placeholder={t("loadShow.items.quantity")} aria-label={t("loadShow.items.quantity")} />
                 </Form.Item>
                 <Form.Item name={[field.name, "unit"]} rules={[{ required: true }]} style={{ marginBottom: 0, width: 120 }}>
                   <Select options={unitOptions} aria-label={t("loadShow.items.unit")} />
                 </Form.Item>
                 <Form.Item name={[field.name, "weightKg"]} style={{ marginBottom: 0, width: 150 }}>
-                  <InputNumber min={0.01} precision={2} placeholder={t("loadShow.items.weight")} aria-label={t("loadShow.items.weight")} data-testid={`load-item-weight-${index}`} style={{ width: "100%" }} />
+                  <NumberInput min={0.01} precision={2} placeholder={t("loadShow.items.weight")} aria-label={t("loadShow.items.weight")} data-testid={`load-item-weight-${index}`} />
                 </Form.Item>
                 <Form.Item name={[field.name, "volumeM3"]} style={{ marginBottom: 0, width: 140 }}>
-                  <InputNumber min={0.001} precision={3} placeholder={t("loadShow.items.volume")} aria-label={t("loadShow.items.volume")} style={{ width: "100%" }} />
+                  <NumberInput min={0.001} precision={3} placeholder={t("loadShow.items.volume")} aria-label={t("loadShow.items.volume")} />
                 </Form.Item>
                 <Button icon={<DeleteOutlined />} danger type="text" aria-label={t("loadShow.items.remove")} onClick={() => remove(field.name)} />
               </Space>

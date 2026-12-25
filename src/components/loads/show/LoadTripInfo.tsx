@@ -12,8 +12,7 @@ import type { TruckResponse } from "@/types/trucks/truck.dto";
 import { formatDistance } from "@/utils/distance";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { statusTone } from "@/utils/statusTone";
-import { lbsToKg } from "@/utils/loads/loadUnits";
-import { formatNumberVN, getVehicleTypeLabel } from "@/utils/vehicle";
+import { formatCapacity, getVehicleTypeLabel } from "@/utils/vehicle";
 
 export interface LoadTripInfoProps {
   trip: Trip;
@@ -24,8 +23,6 @@ export interface LoadTripInfoProps {
 
 const km = (miles?: number | null) =>
   miles != null ? formatDistance(miles, "mi", { displayUnit: "km", locale: "vi-VN", maximumFractionDigits: 1 }) : "—";
-/** Tải trọng xe backend lưu theo lbs; hiển thị kg theo quyết định đơn vị km/kg/m³. */
-const capacityKg = (lbs?: number | null) => (lbs != null ? `${formatNumberVN(Math.round(lbsToKg(lbs)))} kg` : "—");
 const time = (value?: string | null) => (value ? formatDateTime(value) : "—");
 
 export function LoadTripInfo({ trip, truck, truckError, dispatcherName }: LoadTripInfoProps) {
@@ -64,7 +61,7 @@ export function LoadTripInfo({ trip, truck, truckError, dispatcherName }: LoadTr
             </Space>
           ) },
           { key: "truckType", label: t("loadShow.dispatch.truckType"), children: truck?.type ? getVehicleTypeLabel(truck.type) : "—" },
-          { key: "capacity", label: t("loadShow.dispatch.capacity"), children: capacityKg(truck?.vehicleCapacity) },
+          { key: "capacity", label: t("loadShow.dispatch.capacity"), children: formatCapacity(truck?.vehicleCapacity) },
           { key: "dispatcher", label: t("loadShow.dispatch.dispatcher"), children: dispatcherName || "—" },
           { key: "dispatchedAt", label: t("loadShow.dispatch.dispatchedAt"), children: time(trip.dispatchedAt) },
           { key: "completedAt", label: t("loadShow.dispatch.completedAt"), children: time(trip.completedAt) },

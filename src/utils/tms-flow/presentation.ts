@@ -6,6 +6,7 @@ import type {
   TmsOperationalStatus,
   TmsRiskLevel,
 } from "@/types/tms-flow/tmsFlow.types";
+import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { type DistanceUnit, formatDistance } from "@/utils/distance";
 
 type PresentationTone = "success" | "processing" | "warning" | "error" | "neutral";
@@ -90,7 +91,7 @@ export const formatTmsMoney = (
   try {
     return new Intl.NumberFormat("vi-VN", {
       style: "currency",
-      currency: currency || "USD",
+      currency: currency || DEFAULT_CURRENCY,
       maximumFractionDigits: 2,
     }).format(amount);
   } catch {

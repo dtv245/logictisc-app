@@ -144,7 +144,7 @@ describe("DriverDetailPage", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Nguyễn Văn An");
     expect(screen.getByText("Đang làm việc")).toBeInTheDocument();
     expect(screen.getAllByText("Tài xế").length).toBeGreaterThan(0);
-    expect(screen.getByText("Theo quãng đường (dặm)")).toBeInTheDocument();
+    expect(screen.getByText("Theo quãng đường (km)")).toBeInTheDocument();
     expect(screen.getByText("Sắp hết hạn")).toBeInTheDocument();
     expect(screen.getAllByText("Còn hiệu lực").length).toBeGreaterThan(0);
     expect(screen.getByText("An toàn tốt")).toBeInTheDocument();
