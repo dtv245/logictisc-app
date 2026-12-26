@@ -17,15 +17,6 @@
 // 1. LAYOUT & FRAMEWORK
 // =============================================================================
 
-.app-brand {
-  margin: 0 !important;
-  color: var(--color-primary) !important;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: v.$spacing-xs;
-}
-
 .page-container {
   width: 100%;
   display: flex;

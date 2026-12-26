@@ -27,7 +27,7 @@ test("renders and captures each distinct role-matrix sider variant", async ({ pa
     ] as const;
 
     for (const [label, isAllowed] of tmsItems) {
-      const item = page.getByLabel(label, { exact: true });
+      const item = page.getByRole("menuitem", { name: label, exact: true });
       if (isAllowed) await expect(item, `${role}: ${label} should be visible`).toBeVisible();
       else await expect(item, `${role}: ${label} should be hidden`).toHaveCount(0);
     }
@@ -50,7 +50,7 @@ test("renders and captures each distinct role-matrix sider variant", async ({ pa
   expect(capturedMenus.size, "at least Dispatcher, Finance and restricted roles should produce distinct menu shapes").toBeGreaterThanOrEqual(3);
 });
 
-test("moves through the collapsed navigation rail with arrow keys", async ({ page }) => {
+test("moves through the navigation menu with arrow keys", async ({ page }) => {
   await page.goto("/e2e/fixtures/sider-role-fixture.html?role=ADMIN&route=%2Foperations");
   const items = page.locator(".app-sider__navigation .ant-menu [role='menuitem']");
   expect(await items.count()).toBeGreaterThan(1);

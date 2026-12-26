@@ -1,7 +1,4 @@
-/**
- * Kiểm tra shell trên mobile, tablet và desktop sau khi chuyển các tiện ích
- * vào sidebar; các thao tác tài khoản vẫn dùng lifecycle xác thực hiện có.
- */
+/** Khung app ở màn rộng và màn hẹp: đầu trang, menu, tìm nhanh, quyền và tài khoản. */
 import { AppLayout } from "@/components/layout/AppLayout";
 import { initializeAppI18n } from "@/locales";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -13,7 +10,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 const actions = vi.hoisted(() => ({
   logout: vi.fn(),
   switchTenant: vi.fn(),
-  can: vi.fn(async () => ({ can: true })),
+  can: vi.fn<(permission?: { resource?: string }) => Promise<{ can: boolean }>>(),
 }));
 vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({ data: { name: "Nguyen Van Admin", email: "admin@logisticsx.com" } }),
@@ -42,6 +39,7 @@ beforeAll(async () => {
 beforeEach(() => {
   actions.logout.mockClear();
   actions.switchTenant.mockClear();
+  actions.can.mockReset().mockResolvedValue({ can: true });
 });
 const setViewport = (width: number) => {
   Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: width });
@@ -55,47 +53,69 @@ const renderShell = () => render(
   </MemoryRouter>,
 );
 
-describe("Shell với thông báo ở header và tài khoản trong sidebar", () => {
-  it.each([320, 375, 414, 768, 1024, 1440])("giữ menu, thông báo và tài khoản tại %ipx", async (width) => {
+describe("Khung app", () => {
+  it.each([992, 1440])("rộng %ipx: đầu trang có tìm nhanh, chuông, tên tài khoản; menu ở bên trái", async (width) => {
     setViewport(width);
     const { container } = renderShell();
-    const sider = container.querySelector(".app-sider") as HTMLElement;
-    expect(container.querySelector(".app-shell")).toBeInTheDocument();
-    expect(container.querySelector(".app-header")).toBeInTheDocument();
-    expect(container.querySelector("#main-content")).toHaveAttribute("role", "main");
-    expect(sider.querySelector(".app-sider__content--compact")).toBeInTheDocument();
-    expect(within(sider).getByRole("navigation", { name: "Thanh điều hướng" })).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "Thông báo" })).toHaveLength(1);
-    expect(within(container.querySelector(".app-header") as HTMLElement).getByRole("button", { name: "Thông báo" })).toBeInTheDocument();
-    expect(within(sider).queryByRole("button", { name: "Thông báo" })).not.toBeInTheDocument();
-    expect(await within(sider).findByLabelText("Tổng quan")).toBeInTheDocument();
-    expect(within(sider).getByLabelText("Điều phối")).toBeInTheDocument();
-    expect(within(sider).queryByLabelText("Duyệt AI")).not.toBeInTheDocument();
-    expect(within(sider).queryByLabelText("Theo dõi xe")).not.toBeInTheDocument();
+    const header = within(screen.getByRole("banner"));
+    expect(header.getByRole("link")).toHaveAttribute("href", "/");
+    expect(header.getByRole("button", { name: "Tìm kiếm nhanh" })).toHaveTextContent("Ctrl K");
+    expect(header.getByRole("button", { name: "Thông báo" })).toBeInTheDocument();
+    expect(header.getByRole("button", { name: "Menu tài khoản" })).toHaveTextContent("Nguyen Van Admin");
+    expect(header.queryByRole("button", { name: "Thanh điều hướng" })).not.toBeInTheDocument();
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
 
-    fireEvent.click(within(sider).getByRole("button", { name: "Menu tài khoản" }));
-    fireEvent.click(await screen.findByText("Đổi công ty"));
-    expect(actions.switchTenant).toHaveBeenCalledTimes(1);
+    const sider = container.querySelector(".app-sider") as HTMLElement;
+    expect(await within(sider).findByRole("menuitem", { name: "Tổng quan" })).toBeInTheDocument();
+    expect(within(sider).queryByRole("button", { name: "Menu tài khoản" })).not.toBeInTheDocument();
   });
 
-  it("mở drawer mobile từ nút điều hướng và đóng lại sau khi chọn route", async () => {
-    setViewport(375);
-    renderShell();
-
+  it.each([320, 768, 991])("rộng %ipx: menu là ngăn mở bằng nút và đóng lại sau khi chọn trang", async (width) => {
+    setViewport(width);
+    const { container } = renderShell();
+    expect(container.querySelector(".app-sider")).not.toBeInTheDocument();
     const trigger = screen.getByRole("button", { name: "Thanh điều hướng" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(trigger);
 
     const drawer = await screen.findByRole("dialog");
-    fireEvent.click(within(drawer).getByLabelText("Điều phối"));
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(await within(drawer).findByRole("menuitem", { name: "Điều phối" }));
     await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
   });
 
-  it("thao tác đăng xuất từ menu tài khoản ở sidebar tiếp tục gọi thao tác đăng xuất hiện có", async () => {
-    setViewport(375);
+  it("mở bảng tìm bằng nút, đóng bằng Ctrl K", async () => {
+    renderShell();
+    fireEvent.click(screen.getByRole("button", { name: "Tìm kiếm nhanh" }));
+    expect(await screen.findByRole("listbox")).toBeInTheDocument();
+    fireEvent.keyDown(window, { ctrlKey: true, key: "k" });
+    await waitFor(() => expect(document.querySelector(".command-palette-modal")).toHaveClass("ant-zoom-leave"));
+  });
+
+  it("mở bảng tìm bằng Ctrl K", async () => {
+    renderShell();
+    fireEvent.keyDown(window, { ctrlKey: true, key: "k" });
+    expect(await screen.findByRole("listbox")).toBeInTheDocument();
+  });
+
+  it("một lần kiểm tra quyền bị lỗi thì chỉ ẩn mục đó", async () => {
+    actions.can.mockImplementation(async (permission) => {
+      if (permission?.resource === "documents") throw new Error("permission lookup unavailable");
+      return { can: permission?.resource !== "customers" };
+    });
+    renderShell();
+    expect(await screen.findByRole("menuitem", { name: "Tổng quan" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Cài đặt" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Tài liệu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Khách hàng" })).not.toBeInTheDocument();
+  });
+
+  it("menu tài khoản đổi công ty và đăng xuất bằng thao tác có sẵn", async () => {
     renderShell();
     fireEvent.click(screen.getByRole("button", { name: "Menu tài khoản" }));
-    fireEvent.click(await screen.findByText("Đăng xuất"));
+    fireEvent.click(await screen.findByText("Đổi công ty"));
+    expect(actions.switchTenant).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByText("Đăng xuất"));
     expect(actions.logout).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,61 +1,42 @@
 /** Lọc menu theo quyền và tìm mục đang mở theo đường dẫn hiện tại. */
 import {
-  isZoneGroup,
-  NAV_RAIL_SECTIONS,
-  NAV_ZONES,
-  type NavRailSection,
-  type NavZone,
-  type NavZoneItem,
+  isNavGroup,
+  NAV_ENTRIES,
+  SEARCH_ONLY_ITEMS,
+  type NavEntry,
+  type NavItem,
 } from "@/components/layout/navConfig";
 
-export type VisibleNavSection = Omit<NavRailSection, "entries"> & {
-  entries: NavZone[];
-};
+/** Mọi trang mở được từ khung app, gồm cả trang không có mục riêng trong menu. */
+export const ALL_NAV_ITEMS: readonly NavItem[] = [
+  ...NAV_ENTRIES.flatMap((entry) => (isNavGroup(entry) ? entry.items : [entry])),
+  ...SEARCH_ONLY_ITEMS,
+];
 
-export type ActiveNavMatch = {
-  entryKey: string;
-  item: NavZoneItem;
-  matchLength: number;
-};
-
-export const ALL_NAV_ITEMS: readonly NavZoneItem[] = NAV_ZONES.flatMap(
-  (entry) => (isZoneGroup(entry) ? entry.items : [entry]),
-);
-
-/** Giữ các mục được phép xem; nhóm hoặc khu vực không còn mục nào thì ẩn. */
-export const filterVisibleSections = (
+/** Giữ các mục được phép xem; nhóm không còn mục nào thì ẩn. */
+export const filterVisibleEntries = (
   allowedKeys: ReadonlySet<string>,
-): VisibleNavSection[] =>
-  NAV_RAIL_SECTIONS.map((section) => ({
-    ...section,
-    entries: section.entries.flatMap<NavZone>((entry) => {
-      if (isZoneGroup(entry)) {
-        const items = entry.items.filter((item) => allowedKeys.has(item.key));
-        return items.length > 0 ? [{ ...entry, items }] : [];
-      }
-      return allowedKeys.has(entry.key) ? [entry] : [];
-    }),
-  })).filter((section) => section.entries.length > 0);
+): NavEntry[] =>
+  NAV_ENTRIES.flatMap<NavEntry>((entry) => {
+    if (!isNavGroup(entry)) return allowedKeys.has(entry.key) ? [entry] : [];
+    const items = entry.items.filter((item) => allowedKeys.has(item.key));
+    return items.length > 0 ? [{ ...entry, items }] : [];
+  });
 
-/** Mục có route khớp dài nhất với đường dẫn; bằng nhau thì lấy mục đứng trước. */
-export const findActiveNavMatch = (
-  entries: readonly NavZone[],
+/** Mục có route khớp dài nhất với đường dẫn; `groupKey` là nhóm chứa mục đó. */
+export const findActiveNavItem = (
+  entries: readonly NavEntry[],
   pathname: string,
-): ActiveNavMatch | undefined => {
-  let best: ActiveNavMatch | undefined;
+): { itemKey: string; groupKey?: string } | undefined => {
+  let best: { itemKey: string; groupKey?: string; length: number } | undefined;
   for (const entry of entries) {
-    const items = isZoneGroup(entry) ? entry.items : [entry];
-    for (const item of items) {
-      const matchingRoute = [item.route, item.activeRoute]
-        .filter((route): route is string => route !== undefined)
-        .filter(
-          (route) => pathname === route || pathname.startsWith(`${route}/`),
-        )
-        .sort((left, right) => right.length - left.length)[0];
-      if (matchingRoute && (!best || matchingRoute.length > best.matchLength)) {
-        best = { entryKey: entry.key, item, matchLength: matchingRoute.length };
+    const groupKey = isNavGroup(entry) ? entry.key : undefined;
+    for (const { key, route } of isNavGroup(entry) ? entry.items : [entry]) {
+      const matches = pathname === route || pathname.startsWith(`${route}/`);
+      if (matches && route.length > (best?.length ?? 0)) {
+        best = { itemKey: key, groupKey, length: route.length };
       }
     }
   }
-  return best;
+  return best && { itemKey: best.itemKey, groupKey: best.groupKey };
 };
