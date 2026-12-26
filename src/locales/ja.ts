@@ -4,6 +4,7 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { notificationCenter } from "@/locales/notificationCenter";
 import { notificationContent } from "@/locales/notificationContent";
 import { loadShowEn } from "@/locales/loadShow";
 import { driverProfileJa } from "@/locales/driverProfile";
@@ -1352,8 +1353,10 @@ export const jaMessages = {
       pendingBackendDesc: "積載インシデントおよび例外レポート用のエンドポイントはまだバックエンド API で利用できません (BLOCKED_BACKEND)。表示する例外はありません。",
     },
   },
+  resources: { notifications: "通知" },
   notifications: {
     ...notificationContent.ja,
+    center: notificationCenter.ja,
     "apiTitles": {
       "create": "{{resource}}を作成できません",
       "update": "{{resource}}を更新できません",
@@ -1396,12 +1399,9 @@ export const jaMessages = {
       "HOS_VIOLATION": "ドライバーが許可された労働時間を超過しています。",
       "DVIR_DEFECT_UNRESOLVED": "車両の不具合の修理が確認されていません。"
     },
-    "markConfirm": "現在のテナントの全通知を既読にしますか？この共有状態は同じテナントの他の利用者にも反映されます。",
-    "markSuccess": "テナントの通知を既読にしました",
+    "markConfirm": "あなたの通知をすべて既読にしますか？他の利用者には影響しません。",
+    "markSuccess": "すべて既読にしました",
     "markError": "通知を既読にできませんでした",
-    "recent": "最近の通知",
-    "recentUnread": "最近の通知に未読があります",
-    "recentUnreadScope": "バッジは最新5件の通知に含まれる未読数のみ表示します。",
     "read": "既読",
     "unread": "未読",
     "markAllAsRead": "すべて既読にする",

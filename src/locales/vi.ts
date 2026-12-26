@@ -1,3 +1,4 @@
+import { notificationCenter } from "@/locales/notificationCenter";
 import { notificationContent } from "@/locales/notificationContent";
 import { loadShowVi } from "@/locales/loadShow";
 import { apiErrorMessages } from "@/locales/apiErrors";
@@ -1857,6 +1858,7 @@ export const viMessages = {
   },
   notifications: {
     ...notificationContent.vi,
+    center: notificationCenter.vi,
     "apiTitles": {
       "create": "Không thể tạo {{resource}}",
       "update": "Không thể cập nhật {{resource}}",
@@ -1900,16 +1902,13 @@ export const viMessages = {
       "DVIR_DEFECT_UNRESOLVED": "Lỗi kỹ thuật của phương tiện chưa được xác nhận sửa chữa.",
       "TERMINAL_IN_USE": "Không thể xóa Terminal này do đang được liên kết với đơn hàng hoặc container."
     },
-    markConfirm: "Đánh dấu tất cả thông báo của đơn vị hiện tại là đã đọc? Trạng thái chung này ảnh hưởng người dùng khác cùng đơn vị.",
-    markSuccess: "Đã đánh dấu thông báo của đơn vị là đã đọc",
+    markConfirm: "Đánh dấu mọi thông báo của bạn là đã đọc? Người khác không bị ảnh hưởng.",
+    markSuccess: "Đã đánh dấu đã đọc hết",
     markError: "Không thể đánh dấu thông báo đã đọc",
-    recent: "Thông báo gần đây",
-    recentUnread: "Có thông báo gần đây chưa đọc",
-    recentUnreadScope: "Huy hiệu chỉ đếm thông báo chưa đọc trong 5 mục gần nhất.",
     read: "Đã đọc",
     unread: "Chưa đọc",
 
-    markAllAsRead: "Đánh dấu đã đọc",
+    markAllAsRead: "Đánh dấu đã đọc hết",
     empty: "Không có thông báo",
     viewAll: "Xem tất cả thông báo",
     createSuccess: "Tạo mới thành công",
