@@ -3,33 +3,20 @@
  * → OSRM (`useRouteEstimate`). Không có geometry thì nối thẳng A–B và đánh dấu là đường tham khảo.
  * Tách từ bảng chuyến xe cũ (`pages/trips/list.tsx`), logic giữ nguyên.
  */
-import { useCustom } from "@refinedev/core";
 import { useMemo } from "react";
 
-import { TRIP_EXECUTION_ENDPOINTS } from "@/api/trips/tripExecution.api";
+import { useTripStops } from "@/hooks/trips/useTripStops";
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";
-import type { ApiError } from "@/types/api.types";
 import type { MapboxLngLat } from "@/types/tms-flow/mapbox.types";
-import type { TripStopExecution } from "@/types/trips/trips.types";
 import { buildTripRouteSource } from "@/utils/trips/tripRoute";
 
 export function useTripRoute(tripId: string | undefined) {
   const {
-    data: stopsResponse,
-    isLoading: stopsLoading,
     isError: stopsError,
-  } = useCustom<TripStopExecution[], ApiError>({
-    url: TRIP_EXECUTION_ENDPOINTS.stops(tripId ?? ""),
-    method: "get",
-    config: { query: { page: 1, pageSize: 100 } },
-    queryOptions: { enabled: Boolean(tripId) },
-    errorNotification: false,
-  });
-
-  const stops = useMemo(
-    () => (Array.isArray(stopsResponse?.data) ? stopsResponse.data : []),
-    [stopsResponse],
-  );
+    isLoading: stopsLoading,
+    refetch: refetchStops,
+    stops,
+  } = useTripStops(tripId);
   const routeSource = useMemo(() => buildTripRouteSource(stops), [stops]);
 
   // Cùng nguồn tuyến với màn chi tiết đơn hàng (OSRM), không cần Mapbox token.
@@ -66,8 +53,10 @@ export function useTripRoute(tripId: string | undefined) {
 
   return {
     routeSource,
-    stopsLoading: Boolean(tripId) && stopsLoading,
+    stops,
+    stopsLoading,
     stopsError,
+    refetchStops,
     mapCoordinates,
     distanceMeters,
     durationSeconds,

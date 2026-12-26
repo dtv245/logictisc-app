@@ -57,7 +57,7 @@ vi.mock("@/components/trips/show/TripStopsTimeline", () => ({
 }));
 
 vi.mock("@/components/trips/show/TripRouteMapPanel", () => ({
-  TripRouteMapPanel: ({ tripId }: { tripId: string }) => (
+  TripRouteMapPanel: ({ trip: { id: tripId } }: { trip: { id: string } }) => (
     <div data-testid="mock-trip-route-map">Route map for {tripId}</div>
   ),
 }));
