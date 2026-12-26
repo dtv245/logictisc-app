@@ -33,8 +33,10 @@ export interface ResourceFilterControl {
   /** Query param gửi lên backend; luôn nằm trong `allowedFilterFields`. */
   field: string;
   kind: ResourceFilterKind;
-  /** Khoá locale nhãn — dùng chung `forms.fields.*` với form, nên không sinh khoá mới. */
+  /** Khoá locale nhãn — mặc định dùng chung `forms.fields.*` với form. */
   labelKey: string;
+  /** Khoá locale chữ gợi ý trong ô tìm; bỏ trống thì dùng câu chung. */
+  placeholderKey?: string;
   /** Chỉ có ở `kind: "select"`; giá trị enum, dịch qua `forms.options.*`. */
   options?: readonly string[];
   /** Chỉ có ở `kind: "relation"`; resource để `EntityPicker` nạp options. */
@@ -50,6 +52,10 @@ interface FilterDeclaration {
   relationResource?: string;
   /** Giá trị backend nhận khi form không có danh sách chọn cho field này. */
   options?: readonly string[];
+  /** Nhãn riêng khi nhãn của form không hợp với bộ lọc (form ghi "Mã khách hàng"). */
+  labelKey?: string;
+  /** Chữ gợi ý của ô tìm: nói đúng những gì backend tìm được ở đối tượng này. */
+  placeholderKey?: string;
 }
 
 /** Đúng danh sách ở `GET /api/meta/enums`; bộ lọc của backend so khớp chính xác các giá trị này. */
@@ -141,26 +147,27 @@ export const resolveFilterControls = (
 
   const controls: ResourceFilterControl[] = [];
 
-  for (const { field, formField, options, relationResource } of declared) {
+  for (const { field, formField, labelKey: ownLabelKey, options, placeholderKey, relationResource } of declared) {
     if (field === "search") {
-      controls.push({ field, kind: "search", labelKey: "filters.search" });
+      controls.push({ field, kind: "search", labelKey: ownLabelKey ?? "filters.search", placeholderKey });
       continue;
     }
 
+    const labelKey = ownLabelKey ?? `forms.fields.${field}`;
     if (options) {
-      controls.push({ field, kind: "select", labelKey: `forms.fields.${field}`, options });
+      controls.push({ field, kind: "select", labelKey, options });
       continue;
     }
 
     if (relationResource) {
-      controls.push({ field, kind: "relation", labelKey: `forms.fields.${field}`, relationResource });
+      controls.push({ field, kind: "relation", labelKey, relationResource });
       continue;
     }
 
     const descriptor = findField(fields, formField ?? field);
     const control = descriptor && toControl(field, descriptor);
     if (control) {
-      controls.push(control);
+      controls.push(ownLabelKey ? { ...control, labelKey: ownLabelKey } : control);
     }
   }
 

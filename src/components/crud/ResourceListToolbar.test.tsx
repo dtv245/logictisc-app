@@ -56,6 +56,18 @@ describe("ResourceListToolbar — Layout & Render", () => {
     expect(screen.getByRole("combobox", { name: "Loại" })).toBeInTheDocument();
   });
 
+  it("ô tìm dùng câu gợi ý riêng của màn khi có, không thì dùng câu chung", () => {
+    const { unmount } = renderToolbar();
+    expect(screen.getByPlaceholderText(i18n.t("filters.searchPlaceholder"))).toBeInTheDocument();
+    unmount();
+
+    renderToolbar({
+      controls: TRUCK_CONTROLS.map((control) =>
+        control.kind === "search" ? { ...control, placeholderKey: "filters.reset" } : control),
+    });
+    expect(screen.getByPlaceholderText(i18n.t("filters.reset"))).toBeInTheDocument();
+  });
+
   it("filter văn bản render Input thay vì EntityPicker với resource rỗng", () => {
     // `customers.status` là control `text`; trước đây toolbar dựng `EntityPicker`
     // cho nó với `resource=""`, khiến dataProvider ném `RESOURCE_NOT_CONFIGURED`.

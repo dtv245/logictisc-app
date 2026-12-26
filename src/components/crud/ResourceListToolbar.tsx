@@ -227,7 +227,7 @@ export const ResourceListToolbar = ({
               allowClear
               id={fieldId(searchControl.field)}
               onChange={(e) => setDraftSearch(e.target.value)}
-              placeholder={t("filters.searchPlaceholder")}
+              placeholder={t(searchControl.placeholderKey ?? "filters.searchPlaceholder")}
               prefix={<SearchOutlined aria-hidden className="resource-list-toolbar__search-icon" />}
               ref={searchInputRef}
               suffix={
