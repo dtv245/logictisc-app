@@ -1,195 +1,81 @@
 /**
- * Khung ứng dụng sáng, gọn; sidebar cố định dạng icon.
- * Style được giới hạn trong shell để không ảnh hưởng modal và trang công khai.
+ * Khung cao đúng một màn hình; chỉ vùng nội dung cuộn, nên đầu trang và menu luôn đứng yên.
  */
-.app-shell {
-  --shell-outset: clamp(8px, 1.7vw, 24px);
-
-  width: 100%;
-  min-width: 0;
+.app-shell.ant-layout {
   height: 100vh;
   height: 100dvh;
-  box-sizing: border-box;
-  padding: 5px;
-    background: var(--color-bg-canvas);
+  background: var(--color-bg-layout);
 
-  > .ant-layout {
-    height: 100%;
-    min-height: 0 !important;
-    background: var(--color-bg-layout);
-    border: 1px solid var(--color-border-secondary);
-    border-radius: clamp(var(--radius-xl), 1.5vw, 22px);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
-  }
-
-  > .ant-layout > .ant-layout {
-    min-width: 0;
+  .app-shell__body {
     min-height: 0;
-    height: 100%;
     background: transparent;
   }
 
   .ant-layout-content {
     min-width: 0;
-    min-height: 0;
-    background: transparent;
-    // Cuộn trong khung để các cạnh bo tròn luôn nằm trong viewport.
     overflow: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--color-border-dark) transparent;
+  }
+}
 
-    > div {
-      padding: 0 !important;
-      min-height: 0 !important;
+.app-content {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 24px;
+
+  @media (max-width: 991.98px) {
+    padding: 16px;
+  }
+}
+
+.app-route-transition {
+  width: 100%;
+}
+
+/* Bảng tổng quan trên màn rộng vừa khít phần còn lại, các khung bên trong tự cuộn. */
+@media (min-width: 1200px) and (min-height: 700px) {
+  .app-content:has(.tms-dashboard-page) {
+    height: 100%;
+
+    .app-route-transition,
+    .tms-dashboard-page {
+      height: 100%;
+      min-height: 0;
     }
   }
+}
 
-  .app-content,
-  #main-content {
-    width: 100%;
-    min-width: 0;
-    min-height: 100%;
-    box-sizing: border-box;
-    padding: 5px 5px 5px var(--spacing-md);
-    background: transparent;
-  }
+/* Màn bản đồ chiếm hết vùng nội dung, không lề và không cuộn. */
+.app-content:has(.map-shell) {
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
 
   .app-route-transition {
-    width: 100%;
-  }
-
-  @media (min-width: 1200px) and (min-height: 700px) {
-    .app-content:has(.tms-dashboard-page) {
-      display: flex;
-      flex: 1 1 auto;
-      flex-direction: column;
-      height: 100%;
-      min-height: 0;
-      overflow: hidden;
-    }
-
-    .ant-layout-content:has(.tms-dashboard-page) {
-      display: flex;
-      flex: 1 1 auto;
-      flex-direction: column;
-      min-height: 0;
-      overflow: hidden;
-    }
-
-    .ant-layout-content:has(.tms-dashboard-page) > div {
-      display: flex;
-      flex: 1 1 auto;
-      flex-direction: column;
-      height: 100%;
-      min-height: 0;
-    }
-
-    .app-route-transition:has(.tms-dashboard-page) {
-      display: flex;
-      flex: 1 1 auto;
-      min-height: 0;
-    }
-
-    .app-route-transition:has(.tms-dashboard-page) > .tms-dashboard-page {
-      flex: 1 1 auto;
-      height: 100%;
-      min-height: 0;
-    }
-  }
-
-  @media (min-width: 768px) and (max-width: 991.98px) {
-    .app-content,
-    #main-content {
-      padding: 5px 5px 5px var(--spacing-xs);
-    }
-  }
-
-  @media (max-width: 767.98px) {
-    .app-content,
-    #main-content {
-      padding: 5px 5px 5px 0;
-    }
-  }
-
-  .app-content:has(.map-shell),
-  #main-content:has(.map-shell) {
-    position: relative;
     display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
     height: 100%;
-    min-height: 0;
-    padding: 0 !important;
-    overflow: hidden;
   }
 
-  // Refine wraps children in an auto-height div inside Layout.Content.
-  // Make that wrapper part of the flex height chain for full-screen map routes.
-  .ant-layout-content:has(.map-shell) {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .ant-layout-content:has(.map-shell) > div {
+  .app-route-transition > .tms-flow {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
     height: 100%;
     min-height: 0;
-  }
-
-  .app-route-transition:has(.map-shell) {
-    display: flex;
-    flex: 1 1 auto;
-    height: 100%;
-    min-height: 0;
-  }
-
-  .app-route-transition:has(.map-shell) > .tms-flow {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    height: 100%;
-    min-height: 0;
-  }
-
-  .tms-flow:has(.map-shell) {
     gap: 0;
     padding-bottom: 0;
+
+    > .tms-workspace-actions {
+      display: none;
+    }
   }
 
-  .tms-flow:has(.map-shell) > .tms-workspace-actions {
-    display: none;
-  }
-
-  .tms-flow:has(.map-shell) > .tms-page,
+  .tms-flow > .tms-page,
   .tms-page:has(> .map-shell) {
     flex: 1 1 auto;
     height: 100%;
     min-height: 0;
     gap: 0;
   }
-
-  @media (max-width: 767.98px) {
-    .app-content:has(.map-shell) > .app-mobile-menu-trigger {
-      position: absolute;
-      z-index: 10;
-      top: 10px;
-      left: 10px;
-      margin: 0;
-      background: rgb(255 255 255 / 88%);
-      box-shadow: 0 6px 20px rgb(15 23 42 / 14%);
-    }
-  }
-}
-
-.app-header {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 18px;
-  background: transparent;
 }

@@ -2,32 +2,20 @@ import { useCanWithoutCache } from "@refinedev/core";
 import { useEffect, useState } from "react";
 
 import { ALL_NAV_ITEMS } from "@/components/layout/navVisibility";
-import type { NavZoneItem } from "@/components/layout/navConfig";
+import type { NavItem } from "@/components/layout/navConfig";
 import type { CurrentUser } from "@/types/auth.types";
 
 type CanCheck = ReturnType<typeof useCanWithoutCache>["can"];
 
 const isNavItemAllowed = async (
-  item: NavZoneItem,
+  item: NavItem,
   can: CanCheck,
 ): Promise<boolean> => {
-  const requiredPermissions = [
-    ...(item.permission ? [item.permission] : []),
-    ...(item.permissions ?? []),
-  ];
-  if (requiredPermissions.length > 0) {
-    const results = await Promise.all(
-      requiredPermissions.map((permission) =>
-        can ? can(permission) : Promise.resolve({ can: true }),
-      ),
-    );
-    return results.every((result) => Boolean(result?.can));
+  if (item.permission) {
+    return !can || Boolean((await can(item.permission))?.can);
   }
   if (item.resource) {
-    const result = can
-      ? await can({ action: "list", resource: item.resource })
-      : { can: true };
-    return Boolean(result?.can);
+    return !can || Boolean((await can({ action: "list", resource: item.resource }))?.can);
   }
   return true;
 };
