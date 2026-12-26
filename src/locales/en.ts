@@ -1130,7 +1130,7 @@ export const enMessages = {
     loading: "Loading...",
     logout: "Sign out",
     changeTenant: "Change company",
-    goDashboard: "Go to dashboard",
+    goHome: "Go to home page",
     select: "Select",
     undo: "Undo",
     yes: "Yes",
