@@ -1133,7 +1133,7 @@ export const viMessages = {
     loading: "Đang tải...",
     logout: "Đăng xuất",
     changeTenant: "Đổi công ty",
-    goDashboard: "Về tổng quan",
+    goHome: "Về trang đầu",
     select: "Chọn",
     undo: "Hoàn tác",
     yes: "Có",

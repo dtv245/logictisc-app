@@ -15,6 +15,8 @@ export const routes = {
   callback: "/auth/callback",
   diagnostics: "/diagnostics",
   forbidden: "/403",
+  /** Tự chuyển tới mục đầu tiên người dùng được xem (`HomeRedirect`). */
+  home: "/",
   login: "/login",
   notFound: "/404",
   profile: "/profile",

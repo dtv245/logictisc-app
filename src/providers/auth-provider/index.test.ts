@@ -325,6 +325,21 @@ describe("createAuthProvider — Lark login", () => {
     expect(completeLarkLogin).toHaveBeenCalledOnce();
   });
 
+  it("goes to the home route when the Lark callback has no return path", async () => {
+    const completeLarkLogin = vi.fn().mockResolvedValue({});
+    const { manager } = createManager();
+    (manager as unknown as { completeLarkLogin: typeof completeLarkLogin }).completeLarkLogin = completeLarkLogin;
+
+    const provider = createAuthProvider({
+      sessions: manager,
+      location: { getCurrentPath: () => "/auth/callback" },
+    });
+
+    await expect(
+      provider.login({ provider: "lark", mode: "callback" }),
+    ).resolves.toMatchObject({ success: true, redirectTo: "/" });
+  });
+
   it("propagates Lark callback error to the caller", async () => {
     const completeLarkLogin = vi
       .fn()

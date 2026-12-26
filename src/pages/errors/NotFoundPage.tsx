@@ -1,5 +1,5 @@
 /**
- * Hiển thị trạng thái 404 và điều hướng về dashboard.
+ * Hiển thị trạng thái 404 và điều hướng về trang đầu.
  */
 
 import { Button, Result } from "antd";
@@ -24,9 +24,9 @@ export const NotFoundPage = () => {
             className="system-status-btn"
             size="large"
             type="primary"
-            onClick={() => go({ to: routes.tmsFlow.root, type: "replace" })}
+            onClick={() => go({ to: routes.home, type: "replace" })}
           >
-            {t("common.goDashboard")}
+            {t("common.goHome")}
           </Button>
         }
       />
