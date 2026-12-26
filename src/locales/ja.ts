@@ -6,6 +6,7 @@
 
 import { notificationCenter } from "@/locales/notificationCenter";
 import { notificationContent } from "@/locales/notificationContent";
+import { loadList } from "@/locales/loadList";
 import { loadShowEn } from "@/locales/loadShow";
 import { driverProfileJa } from "@/locales/driverProfile";
 
@@ -214,6 +215,7 @@ const shared = {
     systemAudit: "システムおよび監査情報",
   },
   columns: {
+    actions: "操作",
     actualDistanceMiles: "実走行距離",
     cancelledAt: "キャンセル日時",
     completedAt: "完了日時",
@@ -258,6 +260,7 @@ export const jaMessages = {
   ...shared,
   driverProfile: driverProfileJa,
   loadShow: loadShowEn,
+  loadList: loadList.ja,
   fleet: {
     "title": "車両レポート",
     "scopeHelp": "公開済みポリシー、対象車両ID、集計期間を指定してください。履歴が不足する指標は利用不可のまま表示されます。",

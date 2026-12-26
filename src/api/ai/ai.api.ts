@@ -295,6 +295,7 @@ export async function fetchLoadsAiOverview(
                   : "not_started";
         map[id] = {
           loadId: id,
+          blockingGapsCount: blocking,
           dispatchState,
           dispatchStatus: typeof item.dispatchStatus === "string" ? item.dispatchStatus : undefined,
           latestRunStatus: typeof item.latestRunStatus === "string" ? item.latestRunStatus : null,

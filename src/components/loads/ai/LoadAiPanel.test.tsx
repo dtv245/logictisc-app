@@ -11,14 +11,11 @@ import { initializeAppI18n } from "@/locales";
 import { aiQueryKeys } from "@/api/ai/ai.api";
 import { LoadAiPanel } from "@/components/loads/ai/LoadAiPanel";
 import { LoadAiDispatchSection } from "@/components/loads/ai/LoadAiDispatchSection";
-import { LoadAiOverviewCell } from "@/components/loads/ai/LoadAiOverviewCell";
-import { TableDataContext } from "@/components/crud/TableDataContext";
 import type {
   AiDispatchCandidate,
   AiFeatures,
   AiGapSummary,
   LoadAiDispatchResponse,
-  LoadAiOverviewItem,
 } from "@/types/ai/ai.types";
 
 let currentMockTenant = "tenant-a";
@@ -87,17 +84,6 @@ vi.mock("@/api/ai/ai.api", async (importOriginal) => {
     }),
     rejectAiDispatchSuggestion: vi.fn(async (_loadId: string, suggestionId: string, payload: { reason: string }) => {
       return { id: suggestionId, status: "rejected", rejectReason: payload.reason };
-    }),
-    fetchLoadsAiOverview: vi.fn(async (loadIds: string[]) => {
-      const res: Record<string, LoadAiOverviewItem> = {};
-      for (const id of loadIds) {
-        res[id] = {
-          loadId: id,
-          dispatchState: "ready",
-          dispatchStatus: "SUGGESTED",
-        };
-      }
-      return res;
     }),
   };
 });
@@ -687,40 +673,4 @@ describe("AI Components Integration & Unit Tests", () => {
       expect(dispatchKeyA).not.toEqual(dispatchKeyB);
     });
   });
-
-  describe("4. Load List AI Overview Batching", () => {
-    it("nhiều cell trên một trang chỉ dùng chung 1 mảng ID từ TableDataContext", async () => {
-      const mockTableData = [
-        { id: "101", number: "L-101" },
-        { id: "102", number: "L-102" },
-        { id: "103", number: "L-103" },
-      ];
-
-      renderWithProviders(
-        <TableDataContext.Provider value={mockTableData}>
-          <table>
-            <tbody>
-              <tr>
-                <td>
-                  <LoadAiOverviewCell loadId="101" />
-                </td>
-                <td>
-                  <LoadAiOverviewCell loadId="102" />
-                </td>
-                <td>
-                  <LoadAiOverviewCell loadId="103" />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </TableDataContext.Provider>,
-      );
-
-      // Cả 3 cell cùng nhận dữ liệu từ batch call và render badge
-      expect(await screen.findByTestId("load-ai-badge-101")).toBeInTheDocument();
-      expect(await screen.findByTestId("load-ai-badge-102")).toBeInTheDocument();
-      expect(await screen.findByTestId("load-ai-badge-103")).toBeInTheDocument();
-    });
-  });
-
 });

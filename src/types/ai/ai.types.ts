@@ -110,6 +110,8 @@ export interface LoadAiDispatchResponse {
 
 export interface LoadAiOverviewItem {
   loadId: string;
+  /** Số thông tin thiếu đang chặn xếp xe. */
+  blockingGapsCount: number;
   dispatchState: DispatchState;
   dispatchStatus?: string;
   latestRunStatus?: string | null;

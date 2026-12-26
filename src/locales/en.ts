@@ -1,5 +1,6 @@
 import { notificationCenter } from "@/locales/notificationCenter";
 import { notificationContent } from "@/locales/notificationContent";
+import { loadList } from "@/locales/loadList";
 import { loadShowEn } from "@/locales/loadShow";
 import { apiErrorMessages } from "@/locales/apiErrors";
 import { driverProfileEn } from "@/locales/driverProfile";
@@ -413,6 +414,7 @@ export const enMessages = {
   ...shared,
   driverProfile: driverProfileEn,
   loadShow: loadShowEn,
+  loadList: loadList.en,
   driverAttendance: driverAttendanceEn,
   fleet: {
     "title": "Fleet Reports",
@@ -1806,12 +1808,7 @@ export const enMessages = {
       expiresAt: "Expires at",
     },
     loads: {
-      number: "Load No.",
-      name: "Name",
       status: "Status",
-      customerName: "Customer",
-      assignedTruckNumber: "Assigned truck",
-      aiAssistant: "AI Assistant",
     },
     maintenance: {
       serviceDate: "Service date",

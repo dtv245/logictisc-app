@@ -77,11 +77,11 @@ const filterDeclarations: Readonly<
   drivers: [{ field: "search" }, { field: "status" }],
   trucks: [{ field: "search" }, { field: "status" }, { field: "type" }],
   loads: [
-    { field: "search" },
+    { field: "search", placeholderKey: "loadList.filters.searchHint" },
     { field: "status", options: LOAD_STATUSES },
-    { field: "customerId" },
+    { field: "customerId", labelKey: "loadList.filters.customer" },
     { field: "truckId", relationResource: "trucks" },
-    { field: "dispatcherId", formField: "assignedDispatcherId" },
+    { field: "dispatcherId", formField: "assignedDispatcherId", labelKey: "loadList.filters.dispatcher" },
   ],
   trips: [{ field: "search" }, { field: "status", options: TRIP_STATUSES }, { field: "truckId" }],
   invoices: [
