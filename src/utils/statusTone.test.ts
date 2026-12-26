@@ -11,19 +11,18 @@
  *    giá trị không dịch được thì ô đó vẫn hiện enum thô — có màu mà vẫn sai.
  */
 
-import { statusTone, statusTones } from "@/utils/statusTone";
+import { statusTone, statusTones, subjectStatusTones } from "@/utils/statusTone";
 import { initializeAppI18n } from "@/locales";
+import { statusOptionKey } from "@/utils/statusMatch";
 import { describe, expect, it } from "vitest";
 
-/**
- * Từ vựng của bốn enum Java có thật trong backend. Đây là nguồn sự thật cho trạng
- * thái của load/trip/invoice — xem `docs/` và enum `LoadStatus`, `TripStatus`,
- * `InvoiceDispatchStatus`.
- */
+/** Trạng thái ở `GET /api/meta/enums` (`ApiEnumVocabulary` của backend). */
 const BACKEND_STATUS_VOCABULARIES = {
-  InvoiceStatus: ["draft", "issued", "partially_paid", "paid", "cancelled"],
-  LoadStatus: ["draft", "dispatched", "picked_up", "delivered", "cancelled"],
-  TripStatus: ["draft", "dispatched", "completed", "cancelled"],
+  loads: ["DRAFT", "OPEN", "PENDING", "ASSIGNED", "DISPATCHED", "PICKED_UP", "IN_TRANSIT", "DELIVERED", "COMPLETED", "CANCELLED"],
+  trips: ["PLANNED", "ACTIVE", "IN_PROGRESS", "COMPLETED", "CANCELLED"],
+  trucks: ["AVAILABLE", "IN_USE", "MAINTENANCE", "OUT_OF_SERVICE"],
+  drivers: ["ACTIVE", "ON_LEAVE", "TERMINATED", "INACTIVE"],
+  invoices: ["DRAFT", "ISSUED", "SENT", "PARTIALLY_PAID", "PAID", "CANCELLED", "PENDING_APPROVAL", "APPROVED", "REJECTED"],
 } as const;
 
 describe("statusTone — ánh xạ giá trị sang tone", () => {
@@ -31,8 +30,28 @@ describe("statusTone — ánh xạ giá trị sang tone", () => {
     expect(statusTone("delivered")).toBe("success");
     expect(statusTone("dispatched")).toBe("processing");
     expect(statusTone("partially_paid")).toBe("warning");
-    expect(statusTone("cancelled")).toBe("error");
+    expect(statusTone("failed")).toBe("error");
     expect(statusTone("draft")).toBe("neutral");
+  });
+
+  it("tra theo cặp đối tượng và trạng thái: cùng chữ ACTIVE nhưng khác nghĩa", () => {
+    expect(statusTone("ACTIVE", "trips")).toBe("processing");
+    expect(statusTone("ACTIVE", "customers")).toBe("success");
+    expect(statusTone("OUT_OF_SERVICE", "trucks")).toBe("neutral");
+    expect(statusTone("OUT_OF_SERVICE")).toBe("error");
+    expect(statusTone("SUSPENDED", "drivers")).toBe("error");
+    expect(statusTone("EXPIRED", "expiry")).toBe("error");
+  });
+
+  it("đã hủy là xám ở mọi đối tượng, đỏ chỉ dành cho sự cố và quá hạn", () => {
+    for (const subject of [undefined, ...Object.keys(subjectStatusTones), "payments"]) {
+      expect(statusTone("CANCELLED", subject)).toBe("neutral");
+    }
+  });
+
+  it("tên đối tượng lạ hoặc trùng tên có sẵn của object vẫn dùng bảng chung", () => {
+    expect(statusTone("active", "toString")).toBe("success");
+    expect(statusTone("constructor", "loads")).toBe("neutral");
   });
 
   it("chuẩn hoá hoa/thường và khoảng trắng", () => {
@@ -42,7 +61,7 @@ describe("statusTone — ánh xạ giá trị sang tone", () => {
     expect(statusTone("DELIVERED")).toBe("success");
     expect(statusTone("  delivered  ")).toBe("success");
     expect(statusTone("Partially_Paid")).toBe("warning");
-    expect(statusTone("CANCELLED")).toBe("error");
+    expect(statusTone("FAILED")).toBe("error");
   });
 
   it("trả neutral cho giá trị chưa biết thay vì ném lỗi", () => {
@@ -59,14 +78,20 @@ describe("statusTone — ánh xạ giá trị sang tone", () => {
   });
 
   it("phủ hết từ vựng của các enum trạng thái phía backend", () => {
-    for (const [name, values] of Object.entries(BACKEND_STATUS_VOCABULARIES)) {
-      for (const value of values) {
-        expect(
-          Object.hasOwn(statusTones, value),
-          `${name}: "${value}" chưa có tone`,
-        ).toBe(true);
-      }
-    }
+    const missing = Object.entries(BACKEND_STATUS_VOCABULARIES).flatMap(([subject, values]) =>
+      values
+        .filter((value) => !Object.hasOwn(subjectStatusTones[subject as keyof typeof BACKEND_STATUS_VOCABULARIES], value.toLowerCase()))
+        .map((value) => `${subject}: ${value}`),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it.each(["vi", "en", "ja"])("mọi trạng thái backend công bố đều có chữ (%s)", async (locale) => {
+    const i18n = await initializeAppI18n({ locale, fallbackLocale: locale });
+    const missing = Object.values(BACKEND_STATUS_VOCABULARIES)
+      .flat()
+      .filter((value) => !i18n.exists(statusOptionKey(value)));
+    expect(missing).toEqual([]);
   });
 
   it("mọi tone đều có bản dịch forms.options.*", async () => {

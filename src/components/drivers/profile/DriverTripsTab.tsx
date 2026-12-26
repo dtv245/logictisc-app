@@ -114,7 +114,7 @@ export function DriverTripsTab({ driverId }: DriverTripsTabProps) {
       dataIndex: "status",
       key: "status",
       render: (value: string) => (
-        <StatusTag label={formatTripStatusLabel(value)} tone={statusTone(value)} />
+        <StatusTag label={formatTripStatusLabel(value)} tone={statusTone(value, "trips")} />
       ),
     },
     {

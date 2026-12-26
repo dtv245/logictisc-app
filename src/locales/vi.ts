@@ -1423,6 +1423,12 @@ export const viMessages = {
       billingAddressCountry: "Quốc gia thanh toán",
     },
     options: {
+      open: "Chờ xe",
+      in_progress: "Đang chạy",
+      sent: "Đã gửi khách",
+      on_trip: "Đang chạy",
+      settled: "Đã quyết toán",
+      void: "Đã hủy",
       feasible: "Khả thi",
       infeasible: "Không khả thi",
       calculated: "Đã tính",

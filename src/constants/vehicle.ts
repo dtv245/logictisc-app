@@ -28,11 +28,11 @@ export const VEHICLE_TYPE_LABELS: Record<string, string> = {
 };
 
 export const VEHICLE_STATUS_META: Record<string, VehicleStatusMeta> = {
-  AVAILABLE: { label: "Sẵn sàng", tagColor: "success", dotColor: "#12B76A" },
-  ACTIVE: { label: "Hoạt động", tagColor: "processing", dotColor: "#1677FF" },
-  ON_TRIP: { label: "Đang chạy", tagColor: "processing", dotColor: "#1677FF" },
-  MAINTENANCE: { label: "Bảo trì", tagColor: "warning", dotColor: "#F79009" },
-  INACTIVE: { label: "Ngừng hoạt động", tagColor: "default", dotColor: "#98A2B3" },
+  AVAILABLE: { label: "Sẵn sàng" },
+  ACTIVE: { label: "Hoạt động" },
+  ON_TRIP: { label: "Đang chạy" },
+  MAINTENANCE: { label: "Bảo trì" },
+  INACTIVE: { label: "Ngừng hoạt động" },
 };
 
 export const VEHICLE_STATUS_OPTIONS = Object.entries(VEHICLE_STATUS_META).map(

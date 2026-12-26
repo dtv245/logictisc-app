@@ -5,19 +5,17 @@ import type {
 
 export interface DriverStatusMeta {
   label: string;
-  tagColor: string;
-  dotColor: string;
 }
 
 const DRIVER_STATUS_MAP: Record<string, DriverStatusMeta> = {
-  ACTIVE: { label: "Đang làm việc", tagColor: "success", dotColor: "#16a34a" },
-  AVAILABLE: { label: "Sẵn sàng", tagColor: "success", dotColor: "#16a34a" },
-  ON_TRIP: { label: "Đang chạy chuyến", tagColor: "processing", dotColor: "#2563eb" },
-  ON_LEAVE: { label: "Đang nghỉ phép", tagColor: "warning", dotColor: "#d97706" },
-  OFF_DUTY: { label: "Ngoài ca", tagColor: "default", dotColor: "#64748b" },
-  INACTIVE: { label: "Ngừng hoạt động", tagColor: "default", dotColor: "#94a3b8" },
-  SUSPENDED: { label: "Tạm đình chỉ", tagColor: "error", dotColor: "#dc2626" },
-  TERMINATED: { label: "Đã nghỉ việc", tagColor: "error", dotColor: "#dc2626" },
+  ACTIVE: { label: "Đang làm việc" },
+  AVAILABLE: { label: "Sẵn sàng" },
+  ON_TRIP: { label: "Đang chạy chuyến" },
+  ON_LEAVE: { label: "Đang nghỉ phép" },
+  OFF_DUTY: { label: "Ngoài ca" },
+  INACTIVE: { label: "Ngừng hoạt động" },
+  SUSPENDED: { label: "Tạm đình chỉ" },
+  TERMINATED: { label: "Đã nghỉ việc" },
 };
 
 const DRIVER_ROLE_MAP: Record<string, string> = {
@@ -59,15 +57,11 @@ export const getDriverStatusMeta = (
   status: string | null | undefined,
 ): DriverStatusMeta => {
   if (!status?.trim()) {
-    return { label: "Chưa xác định", tagColor: "default", dotColor: "#94a3b8" };
+    return { label: "Chưa xác định" };
   }
   const normalized = status.trim().toUpperCase();
   return (
-    DRIVER_STATUS_MAP[normalized] ?? {
-      label: status,
-      tagColor: "default",
-      dotColor: "#94a3b8",
-    }
+    DRIVER_STATUS_MAP[normalized] ?? { label: status }
   );
 };
 
@@ -117,7 +111,6 @@ export const formatDriverTenure = (
 
 export interface ComplianceDisplayMeta {
   label: string;
-  tagColor: string;
   tone: "success" | "warning" | "error" | "neutral";
 }
 
@@ -125,15 +118,15 @@ export const formatComplianceStatus = (
   compliance: DriverComplianceStatusView | null | undefined,
 ): ComplianceDisplayMeta => {
   if (!compliance || !compliance.hasActiveRecord) {
-    return { label: "Chưa cập nhật", tagColor: "default", tone: "neutral" };
+    return { label: "Chưa cập nhật", tone: "neutral" };
   }
   if (compliance.expiryStatus === "EXPIRED") {
-    return { label: "Đã hết hạn", tagColor: "error", tone: "error" };
+    return { label: "Đã hết hạn", tone: "error" };
   }
   if (compliance.expiryStatus === "EXPIRING_SOON") {
-    return { label: "Sắp hết hạn", tagColor: "warning", tone: "warning" };
+    return { label: "Sắp hết hạn", tone: "warning" };
   }
-  return { label: "Còn hiệu lực", tagColor: "success", tone: "success" };
+  return { label: "Còn hiệu lực", tone: "success" };
 };
 
 export const formatMinutes = (minutes: number | null | undefined): string => {

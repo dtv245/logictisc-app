@@ -15,7 +15,7 @@ export function SettlementSummary({ settlement: s }: { settlement: DriverSettlem
         { key: "number", label: t("settlements.settlementNumber"), children: <span className="break-all">{s.settlementNumber}</span> },
         { key: "driver", label: t("settlements.driver"), children: <span className="break-word">{s.driverName ?? s.driverId}</span> },
         { key: "period", label: t("settlements.payPeriod"), children: s.payPeriodCode ?? s.payPeriodId },
-        { key: "status", label: t("finance.workflowStatus"), children: <StatusTag label={t(`settlements.statuses.${s.status.toLowerCase()}`, { defaultValue: s.status })} tone={statusTone(s.status)} /> },
+        { key: "status", label: t("finance.workflowStatus"), children: <StatusTag label={t(`settlements.statuses.${s.status.toLowerCase()}`, { defaultValue: s.status })} tone={statusTone(s.status, "payroll")} /> },
         { key: "type", label: t("settlements.type"), children: t(`settlements.types.${s.settlementType.toLowerCase()}`) },
         { key: "gross", label: t("settlements.gross"), children: <span className="tabular-nums font-semibold">{financialAmount(s.grossEarnings, s.currency, i18n.language)}</span> },
         { key: "deductions", label: t("settlements.deductions"), children: <span className="tabular-nums">{financialAmount(s.deductionAmount, s.currency, i18n.language)}</span> },

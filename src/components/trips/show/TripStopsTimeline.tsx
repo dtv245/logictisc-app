@@ -1,4 +1,4 @@
-import { Alert, App, Button, Empty, Spin, Timeline } from "antd";
+import { Alert, App, Button, Empty, Spin, theme, Timeline } from "antd";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -12,6 +12,7 @@ import { useTripStopActions } from "@/hooks/trips/useTripStopActions";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { isLockedStop, moveStop, pickupAfterDeliveryLoads, sameOrder } from "@/utils/trips/stopReorder";
+import { statusColors } from "@/utils/statusPalette";
 import { getStopStatusMeta, isClosedTripStatus } from "@/utils/trips/tripDisplay";
 
 import styles from "./TripShowPage.module.css";
@@ -31,6 +32,7 @@ export const TripStopsTimeline = ({
 }: TripStopsTimelineProps) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { token } = theme.useToken();
   const navigate = useNavigate();
   const tms = useTmsContext({ tripId });
   const {
@@ -200,7 +202,7 @@ export const TripStopsTimeline = ({
     }
 
     return {
-      color: statusMeta.color === "default" ? "gray" : statusMeta.color,
+      color: statusColors(statusMeta.tone, token).text,
       children: (
         <TripStopCard
           stop={stop}

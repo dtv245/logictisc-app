@@ -267,7 +267,7 @@ export const ResourceEditModal = ({ resource, id, visible, onClose }: ResourceEd
       {status && (
         <StatusTag
           label={translateOptional(i18n, (key) => t(key), statusOptionKey(status), status)}
-          tone={statusTone(status)}
+          tone={statusTone(status, resource)}
         />
       )}
     </Space>

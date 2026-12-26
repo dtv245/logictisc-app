@@ -16,15 +16,9 @@ import type { TripEtaView } from "@/types/trips/tripPlanning.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { isLockedStop, moveStop, pickupAfterDeliveryLoads, sameOrder } from "@/utils/trips/stopReorder";
-
-const STATUS_COLORS: Record<string, string> = {
-  PENDING: "default",
-  EN_ROUTE: "processing",
-  ARRIVED: "blue",
-  SERVICE_STARTED: "cyan",
-  SERVICE_COMPLETED: "green",
-  DEPARTED: "success",
-};
+import { statusTone } from "@/utils/statusTone";
+import { StatusTag } from "@/components/ui/StatusTag";
+import { getStopStatusMeta } from "@/utils/trips/tripDisplay";
 
 export interface LoadTripStopsTableProps {
   loadId: string;
@@ -117,7 +111,7 @@ export function LoadTripStopsTable({
     { title: t("loadShow.dispatch.columns.dwell"), dataIndex: "dwellMinutes", key: "dwellMinutes",
       render: (minutes?: number | null) => (minutes != null ? t("loadShow.dispatch.minutes", { count: minutes }) : "—") },
     { title: t("loadShow.dispatch.columns.status"), dataIndex: "status", key: "status",
-      render: (status: string) => <Tag color={STATUS_COLORS[(status ?? "").toUpperCase()] ?? "default"}>{status}</Tag> },
+      render: (status: string) => <StatusTag label={getStopStatusMeta(status, t).label} tone={statusTone(status, "stops")} /> },
     ...(canExecute && !draft ? [{
       title: t("loadShow.dispatch.columns.actions"), key: "actions", fixed: "right" as const,
       render: (_: unknown, stop: TripStopExecution) => (

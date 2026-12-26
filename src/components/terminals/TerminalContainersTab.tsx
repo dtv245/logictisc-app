@@ -27,7 +27,7 @@ const containerStatusToneMap: Record<string, StatusTone> = {
   available: "success",
   loaded: "success",
   empty: "neutral",
-  in_transit: "processing",
+  in_transit: "moving",
   booked: "processing",
   delivered: "success",
   returned: "neutral",
@@ -113,7 +113,7 @@ export const TerminalContainersTab = ({ terminalId }: TerminalContainersTabProps
       render: (status: unknown) => {
         const val = String(status ?? "");
         if (!val) return "—";
-        const tone = containerStatusToneMap[val] ?? "default";
+        const tone = containerStatusToneMap[val.toLowerCase()] ?? "neutral";
         return <StatusTag label={val} tone={tone} />;
       },
     },

@@ -1,11 +1,10 @@
 /**
  * Unit & Integration Tests cho nâng cấp Table Components:
- * - StatusTag: màu ngữ nghĩa, dot indicator, contrast >= 4.5:1, statusMap cho resource khác.
  * - ActionButtons: vùng chạm >= 32px, Tooltip/aria-label, hover danger, pessimistic loading, menu overflow > 3 actions.
  */
 
 import { describe, it, expect, beforeAll, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -15,7 +14,6 @@ import { I18nextProvider } from "react-i18next";
 import type { i18n as I18nInstance } from "i18next";
 
 import { initializeAppI18n } from "@/locales";
-import { StatusTag, defaultStatusStyles } from "@/components/ui/StatusTag";
 import { ActionButtons } from "@/components/crud/ActionButtons";
 
 const queryClient = new QueryClient({
@@ -64,72 +62,6 @@ const renderWithProviders = (node: ReactNode) => {
     </MemoryRouter>,
   );
 };
-
-describe("StatusTag — Nâng cấp màu ngữ nghĩa, Dot Indicator và Contrast WCAG AA", () => {
-  it("hiển thị nhãn i18n kèm chấm tròn nhỏ (dot indicator) và role status", () => {
-    const { container } = render(<StatusTag label="Sẵn sàng" tone="success" />);
-
-    const tag = screen.getByRole("status");
-    expect(tag).toBeInTheDocument();
-    expect(tag).toHaveTextContent("Sẵn sàng");
-
-    const dot = container.querySelector(".status-tag__dot");
-    expect(dot).toBeInTheDocument();
-    expect(dot).toHaveStyle({ backgroundColor: defaultStatusStyles.success.dotColor });
-  });
-
-  it("mỗi trạng thái ứng với một màu ngữ nghĩa chính xác (available xanh lá, in_use xanh dương, maintenance cam, out_of_service đỏ)", () => {
-    // 1. Success (available)
-    const { container: cSuccess } = render(<StatusTag label="Available" tone="success" />);
-    expect(cSuccess.querySelector(".status-tag__dot")).toHaveStyle({
-      backgroundColor: defaultStatusStyles.success.dotColor,
-    });
-
-    // 2. Processing (in_use)
-    const { container: cProc } = render(<StatusTag label="In Use" tone="processing" />);
-    expect(cProc.querySelector(".status-tag__dot")).toHaveStyle({
-      backgroundColor: defaultStatusStyles.processing.dotColor,
-    });
-
-    // 3. Warning (maintenance)
-    const { container: cWarn } = render(<StatusTag label="Maintenance" tone="warning" />);
-    expect(cWarn.querySelector(".status-tag__dot")).toHaveStyle({
-      backgroundColor: defaultStatusStyles.warning.dotColor,
-    });
-
-    // 4. Error (out_of_service)
-    const { container: cErr } = render(<StatusTag label="Out of Service" tone="error" />);
-    expect(cErr.querySelector(".status-tag__dot")).toHaveStyle({
-      backgroundColor: defaultStatusStyles.error.dotColor,
-    });
-  });
-
-  it("cho phép truyền statusMap tùy biến để tái sử dụng cho resource khác (drivers, trailers)", () => {
-    const driverStatusMap = {
-      on_duty: "success" as const,
-      driving: "processing" as const,
-      sleeper_berth: "warning" as const,
-      off_duty: {
-        color: "#475569",
-        bg: "#f1f5f9",
-        border: "#cbd5e1",
-        dotColor: "#64748b",
-      },
-    };
-
-    const { container } = render(
-      <StatusTag
-        label="Nghỉ ngơi"
-        statusKey="off_duty"
-        statusMap={driverStatusMap}
-      />,
-    );
-
-    const dot = container.querySelector(".status-tag__dot");
-    expect(dot).toBeInTheDocument();
-    expect(dot).toHaveStyle({ backgroundColor: "#64748b" });
-  });
-});
 
 describe("ActionButtons — a11y, vùng chạm >= 32px, Tooltip, aria-label và overflow menu", () => {
   it("các nút hành động có kích thước tối thiểu >= 32px và đầy đủ aria-label", () => {

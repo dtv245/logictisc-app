@@ -122,9 +122,9 @@ describe("accidentColumns — Chuẩn hóa UI Accidents List theo chuẩn Trucks
     expect(screen.getByText("Hư hỏng hàng hóa")).toBeInTheDocument();
   });
 
-  it("cột severity map chính xác: minor (vàng nhạt WCAG AA), moderate (warning), severe/serious (error)", () => {
-    expect(accidentSeverityMap.minor).toBeDefined();
-    expect(accidentSeverityMap.moderate).toBe("warning");
+  it("cột severity map chính xác: minor (warning), moderate (urgent), severe/serious (error)", () => {
+    expect(accidentSeverityMap.minor).toBe("warning");
+    expect(accidentSeverityMap.moderate).toBe("urgent");
     expect(accidentSeverityMap.severe).toBe("error");
 
     const records = [
@@ -137,12 +137,11 @@ describe("accidentColumns — Chuẩn hóa UI Accidents List theo chuẩn Trucks
     // Nhãn tiếng Việt
     const minorTag = screen.getByText("Nhẹ").closest(".status-tag");
     expect(minorTag).toBeInTheDocument();
-    // minor áp dụng custom style vàng nhạt
-    expect(minorTag).toHaveStyle({ color: "#854d0e" });
+    expect(minorTag).toHaveClass("status-tag--warning");
 
     const moderateTag = screen.getByText("Trung bình").closest(".status-tag");
     expect(moderateTag).toBeInTheDocument();
-    expect(moderateTag).toHaveClass("status-tag--warning");
+    expect(moderateTag).toHaveClass("status-tag--urgent");
 
     const severeTag = screen.getByText("Nghiêm trọng").closest(".status-tag");
     expect(severeTag).toBeInTheDocument();

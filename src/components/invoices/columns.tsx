@@ -10,6 +10,7 @@ import { displayValue } from "@/utils/formatters/display";
 import { formatMoney } from "@/utils/formatters/money";
 import { formatDateOnly, getBrowserTimeZone } from "@/utils/formatters/dateTime";
 import type { Invoice } from "@/types/invoices/invoice.types";
+import { subjectStatusTones } from "@/utils/statusTone";
 
 /**
  * Kiểm tra xem hóa đơn đã được thanh toán đầy đủ hay chưa.
@@ -183,7 +184,7 @@ export const invoiceColumns = createCrudColumns<Invoice>(
     {
       dataIndex: "status",
       titleKey: "columns.invoices.status",
-      status: true,
+      status: subjectStatusTones.invoices,
       sorter: true,
       width: 160,
       minWidth: 140,

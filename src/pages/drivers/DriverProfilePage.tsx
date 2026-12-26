@@ -13,6 +13,8 @@ import { formatDateOnly } from "@/utils/formatters/dateTime";
 import type { DriverComplianceStatusView, DriverDirectoryItem, DriverProfileCounts, DriverProfileSummaryView } from "@/types/drivers/driver-profile.types";
 import { rolesCan } from "@/providers/access-control-provider/roleMatrix";
 import { ApiHttpError } from "@/lib/httpError";
+import { statusTone } from "@/utils/statusTone";
+import { StatusTag } from "@/components/ui/StatusTag";
 
 type WorkspaceMode = "operations" | "payroll";
 
@@ -29,14 +31,16 @@ const COUNT_KEYS: readonly (keyof DriverProfileCounts)[] = [
 const ComplianceCard = ({ titleKey, status }: { titleKey: string; status: DriverComplianceStatusView }) => {
   const { t } = useTranslation();
   const expiry = status.expiryStatus;
-  const color = expiry === "EXPIRED" ? "red" : expiry === "EXPIRING_SOON" ? "orange" : expiry === "VALID" ? "green" : "default";
   return (
     <Card size="small">
       <Typography.Text type="secondary">{t(titleKey)}</Typography.Text>
       <div style={{ marginTop: 8 }}>
         {status.hasActiveRecord ? (
-          <Tag color={color}>{expiry ? t(`driverProfile.expiryStatuses.${expiry}`) : t("driverProfile.values.noExpiryDate")}</Tag>
-        ) : <Tag>{t("driverProfile.values.noActiveRecord")}</Tag>}
+          <StatusTag
+            label={expiry ? t(`driverProfile.expiryStatuses.${expiry}`) : t("driverProfile.values.noExpiryDate")}
+            tone={statusTone(expiry, "expiry")}
+          />
+        ) : <StatusTag label={t("driverProfile.values.noActiveRecord")} />}
       </div>
     </Card>
   );

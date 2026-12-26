@@ -147,7 +147,7 @@ describe("containerColumns — Chuẩn hóa UI Containers List theo Trucks", () 
   it("cột status ánh xạ chính xác 4 trạng thái theo yêu cầu: empty (default/neutral), loaded (success), in_transit (info/processing), maintenance (warning) kèm nhãn tiếng Việt", () => {
     expect(containerStatusMap.empty).toBe("neutral");
     expect(containerStatusMap.loaded).toBe("success");
-    expect(containerStatusMap.in_transit).toBe("processing");
+    expect(containerStatusMap.in_transit).toBe("moving");
     expect(containerStatusMap.maintenance).toBe("warning");
 
     const sampleContainers: Container[] = [
@@ -162,7 +162,7 @@ describe("containerColumns — Chuẩn hóa UI Containers List theo Trucks", () 
     // Kiểm tra class tone của StatusTag
     expect(container.querySelector(".status-tag--neutral")).toBeInTheDocument();
     expect(container.querySelector(".status-tag--success")).toBeInTheDocument();
-    expect(container.querySelector(".status-tag--processing")).toBeInTheDocument();
+    expect(container.querySelector(".status-tag--moving")).toBeInTheDocument();
     expect(container.querySelector(".status-tag--warning")).toBeInTheDocument();
 
     // Kiểm tra nhãn tiếng Việt

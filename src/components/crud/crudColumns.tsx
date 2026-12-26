@@ -1,8 +1,12 @@
 import type { BaseRecord } from "@refinedev/core";
 import type { ColumnType } from "antd/es/table";
+import type { TFunction } from "i18next";
 
 import { ActionButtons, type ExtraActionItem } from "@/components/crud/ActionButtons";
-import type { StatusStyleConfig, StatusTone } from "@/types/status.types";
+import type { StatusToneMap } from "@/types/status.types";
+
+/** Đổi giá trị trạng thái thành chữ hiển thị. */
+export type StatusLabeller = (value: string, t: TFunction) => string;
 
 export interface ResourceColumn<TData extends BaseRecord> {
   dataIndex: Extract<keyof TData, string>;
@@ -18,7 +22,9 @@ export interface ResourceColumn<TData extends BaseRecord> {
    * Cột trạng thái: dịch giá trị và bọc trong `StatusTag`.
    * Có thể là boolean hoặc truyền map status tùy biến cho resource (drivers, trailers...).
    */
-  status?: boolean | Record<string, StatusTone | "info" | "default" | StatusStyleConfig>;
+  status?: boolean | StatusToneMap;
+  /** Chữ riêng của cột trạng thái, khi `forms.options.*` không nói đúng nghĩa của đối tượng. */
+  statusLabel?: StatusLabeller;
   /** Độ rộng cột */
   width?: number | string;
   /** Độ rộng tối thiểu của cột */
@@ -36,7 +42,8 @@ export interface ResourceColumn<TData extends BaseRecord> {
 export type CrudColumn<TData extends BaseRecord> = ColumnType<TData> & {
   titleKey: string;
   options?: boolean;
-  status?: boolean | Record<string, StatusTone | "info" | "default" | StatusStyleConfig>;
+  status?: boolean | StatusToneMap;
+  statusLabel?: StatusLabeller;
   numeric?: boolean;
 };
 
@@ -62,6 +69,7 @@ export const createCrudColumns = <TData extends BaseRecord>(
         options: isEnum,
         sorter,
         status,
+        statusLabel,
         width,
         minWidth,
         align,
@@ -80,7 +88,7 @@ export const createCrudColumns = <TData extends BaseRecord>(
         ellipsis: ellipsis === true ? { showTitle: false } : ellipsis,
         numeric,
         ...(isEnum ? { options: isEnum } : {}),
-        ...(status ? { status } : {}),
+        ...(status ? { status, statusLabel } : {}),
         ...(render ? { render } : {}),
       }),
     ),

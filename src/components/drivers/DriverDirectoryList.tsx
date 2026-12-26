@@ -63,7 +63,7 @@ const getDriverStatusTone = (status: string): StatusTone => {
   const normalized = status.trim().toLowerCase();
   if (normalized === "đang làm việc") return "success";
   if (normalized === "nghỉ việc") return "neutral";
-  return statusTone(status);
+  return statusTone(status, "drivers");
 };
 
 const driverAddress = (driver: DriverDirectoryItem): string =>

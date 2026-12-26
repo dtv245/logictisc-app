@@ -1,63 +1,22 @@
-/* eslint-disable react-refresh/only-export-components -- exports helpers beside the component; Fast Refresh does a full reload for this file */
 import type { CSSProperties } from "react";
-import type { StatusStyleConfig, StatusTone } from "@/types/status.types";
-import { Tag } from "antd";
+import { Tag, theme } from "antd";
 
-
-/**
- * Bảng màu chuẩn semantic của Ant Design 5 & LogisticsX tokens.
- * Mọi cặp màu (color / bg) đều đạt chuẩn tương phản WCAG 2.1 AA (≥ 4.5:1 cho text thông thường):
- * - success (available, completed): #15803d trên #f0fdf4 (contrast 4.88:1)
- * - processing (in_use, in_transit): #0369a1 trên #f0f9ff (contrast 5.48:1)
- * - warning (maintenance, pending): #b45309 trên #fffbeb (contrast 5.24:1)
- * - error (out_of_service, failed): #b91c1c trên #fef2f2 (contrast 5.86:1)
- * - neutral (draft, inactive):       #475569 trên #f8fafc (contrast 5.89:1)
- */
-export const defaultStatusStyles: Record<StatusTone, StatusStyleConfig> = {
-  success: {
-    color: "#15803d",
-    bg: "#f0fdf4",
-    border: "#bbf7d0",
-    dotColor: "#16a34a",
-  },
-  processing: {
-    color: "#0369a1",
-    bg: "#f0f9ff",
-    border: "#bae6fd",
-    dotColor: "#0284c7",
-  },
-  warning: {
-    color: "#b45309",
-    bg: "#fffbeb",
-    border: "#fde68a",
-    dotColor: "#d97706",
-  },
-  error: {
-    color: "#b91c1c",
-    bg: "#fef2f2",
-    border: "#fecaca",
-    dotColor: "#dc2626",
-  },
-  neutral: {
-    color: "#475569",
-    bg: "#f8fafc",
-    border: "#e2e8f0",
-    dotColor: "#64748b",
-  },
-};
+import type { StatusTone, StatusToneMap } from "@/types/status.types";
+import { statusColors } from "@/utils/statusPalette";
 
 export interface StatusTagProps {
   label: string;
-  /** Tone ngữ nghĩa chuẩn (success, processing, warning, error, neutral) */
+  /** Tông theo nghĩa; tra bằng `statusTone(giá trị, đối tượng)`. */
   tone?: StatusTone;
-  /** Khoá trạng thái thô để tra map tùy biến (ví dụ 'available', 'in_use', 'off_duty') */
+  /** Giá trị thô, dùng cùng `statusMap`. */
   statusKey?: string;
-  /** Bảng tra tùy biến status → tone hoặc custom style cho các resource riêng biệt (drivers, trailers...) */
-  statusMap?: Record<string, StatusTone | "info" | "default" | StatusStyleConfig>;
+  /** Bảng riêng của một màn; giá trị không có trong bảng thì dùng `tone`. */
+  statusMap?: StatusToneMap;
   className?: string;
   style?: CSSProperties;
 }
 
+/** Nhãn trạng thái: chữ đậm màu, nền nhạt và viền cùng tông. Luôn có chữ, màu không đứng một mình. */
 export function StatusTag({
   label,
   tone = "neutral",
@@ -66,26 +25,11 @@ export function StatusTag({
   className,
   style,
 }: StatusTagProps) {
-  let resolvedTone = tone;
-  let config: StatusStyleConfig = defaultStatusStyles[tone] ?? defaultStatusStyles.neutral;
-
-  // Nếu có statusMap và statusKey, ưu tiên tra theo map của resource
-  if (statusMap && statusKey) {
-    const rawConfig = statusMap[statusKey] ?? statusMap[statusKey.toLowerCase()];
-    const normalizedTone: StatusTone | StatusStyleConfig =
-      rawConfig === "default"
-        ? "neutral"
-        : rawConfig === "info"
-          ? "processing"
-          : rawConfig;
-
-    if (typeof normalizedTone === "string" && normalizedTone in defaultStatusStyles) {
-      resolvedTone = normalizedTone as StatusTone;
-      config = defaultStatusStyles[resolvedTone];
-    } else if (typeof normalizedTone === "object" && normalizedTone !== null) {
-      config = { ...config, ...normalizedTone };
-    }
-  }
+  const { token } = theme.useToken();
+  const mapped = statusKey ? (statusMap?.[statusKey] ?? statusMap?.[statusKey.toLowerCase()]) : undefined;
+  const { tone: resolvedTone, icon } =
+    typeof mapped === "object" ? mapped : { tone: mapped ?? tone, icon: undefined };
+  const colors = statusColors(resolvedTone, token);
 
   return (
     <Tag
@@ -95,34 +39,15 @@ export function StatusTag({
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: 6,
-        padding: "1px 8px",
-        fontSize: 12,
-        lineHeight: "18px",
-        borderRadius: 4,
-        color: config.color,
-        backgroundColor: config.bg,
-        borderColor: config.border,
-        borderWidth: 1,
-        borderStyle: "solid",
-        fontWeight: 500,
+        gap: 4,
+        color: colors.text,
+        backgroundColor: colors.background,
+        borderColor: colors.border,
         marginInlineEnd: 0,
         ...style,
       }}
     >
-      <span
-        aria-hidden="true"
-        className="status-tag__dot"
-        style={{
-          display: "inline-block",
-          width: 6,
-          height: 6,
-          borderRadius: "50%",
-          backgroundColor: config.dotColor,
-          flexShrink: 0,
-        }}
-      />
-      {config.icon ? <span aria-hidden="true">{config.icon}</span> : null}
+      {icon ? <span aria-hidden="true">{icon}</span> : null}
       <span>{label}</span>
     </Tag>
   );
