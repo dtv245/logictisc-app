@@ -1062,6 +1062,11 @@
   }
 }
 
+// Vùng bọc cả màn nhận con trỏ khi ngăn mở, không phải chỗ người dùng bấm.
+.ant-drawer:focus-visible {
+  outline: none;
+}
+
 .quick-view-drawer .ant-drawer-title .ant-tag {
   font-weight: v.$font-weight-normal;
 }

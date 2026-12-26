@@ -47,6 +47,8 @@ export interface TmsFlowMapProps {
   overviewMode?: boolean;
   /** Bản nhỏ cho ngăn xem nhanh: chỉ có bản đồ, bỏ khung, khối chữ và chú thích bên dưới. */
   compact?: boolean;
+  /** Chữ của nút căn giữa; mặc định nói về lô hàng đang chọn. */
+  recenterLabel?: string;
   /** Lô hàng đang chọn ở màn điều phối. */
   selectedLoad?: DispatchLoadStopSource | null;
   /** Điểm dừng khác của chuyến, vẽ thành chấm đánh số (tuyến vẫn là A → B). */
@@ -80,6 +82,7 @@ export function TmsFlowMap({
   routeFallback,
   overviewMode = false,
   compact = false,
+  recenterLabel,
   selectedLoad,
   waypoints,
   dispatchVehicles = EMPTY_DISPATCH_VEHICLES,
@@ -305,6 +308,7 @@ export function TmsFlowMap({
             >
               <LazyMapboxDispatchMapCanvas
                 accessToken={tokenValidation.token as string}
+                compact={compact}
                 overviewMode={overviewMode}
                 focusedVehicleId={highlightedVehicleId}
                 isDarkTheme={isDarkTheme}
@@ -314,9 +318,9 @@ export function TmsFlowMap({
                 waypoints={waypoints}
                 routeCoordinates={effectiveRouteCoords}
                 isFallbackStraightLine={isFallbackStraightLine || isRouteError}
-                routeBadgeText={routeBadgeText}
+                routeBadgeText={compact ? null : routeBadgeText}
                 vehicles={normalizedVehicles}
-                recenterLabel={t("tmsDispatch.map.recenterToLoad")}
+                recenterLabel={recenterLabel ?? t("tmsDispatch.map.recenterToLoad")}
                 zoomInLabel={t("tmsDispatch.map.zoomIn")}
                 zoomOutLabel={t("tmsDispatch.map.zoomOut")}
                 pickupTitle={t("tmsDispatch.map.origin")}
