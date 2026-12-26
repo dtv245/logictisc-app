@@ -1,5 +1,6 @@
 import { notificationCenter } from "@/locales/notificationCenter";
 import { notificationContent } from "@/locales/notificationContent";
+import { loadList } from "@/locales/loadList";
 import { loadShowVi } from "@/locales/loadShow";
 import { apiErrorMessages } from "@/locales/apiErrors";
 import { driverProfileVi } from "@/locales/driverProfile";
@@ -413,6 +414,7 @@ export const viMessages = {
   ...shared,
   driverProfile: driverProfileVi,
   loadShow: loadShowVi,
+  loadList: loadList.vi,
   driverAttendance: driverAttendanceVi,
   fleet: {
     "title": "Báo cáo đội xe",
@@ -1807,12 +1809,7 @@ export const viMessages = {
       expiresAt: "Hết hạn",
     },
     loads: {
-      number: "Số load",
-      name: "Tên",
       status: "Trạng thái",
-      customerName: "Khách hàng",
-      assignedTruckNumber: "Xe phụ trách",
-      aiAssistant: "Trợ lý AI",
     },
     maintenance: {
       serviceDate: "Ngày bảo trì",

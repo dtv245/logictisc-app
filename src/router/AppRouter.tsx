@@ -244,15 +244,7 @@ export const AppRouter = ({
             <Route path={routes.payroll} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollEntryPage /></ResourceAccessBoundary>} />
             {PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED && <Route path={routes.payrollReconciliation} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollReconciliationPage /></ResourceAccessBoundary>} />}
             <Route path={routes.payrollShow} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollRunShowPage /></ResourceAccessBoundary>} />
-            <Route
-              path={routes.resources.loads.list}
-              element={
-                <ResourceAccessBoundary action="list" resource="loads">
-                  <Navigate to={routes.tmsFlow.dispatch} replace />
-                </ResourceAccessBoundary>
-              }
-            />
-            {resourcePageRoutes.filter(({ resource, action }) => resource !== "conversations" && !(resource === "loads" && action === "list") && (action !== "create" || getResourceCapabilities(resource).create) && (action !== "edit" || getResourceCapabilities(resource).edit)).map(({ action, component, path, resource }) => (
+            {resourcePageRoutes.filter(({ resource, action }) => resource !== "conversations" && (action !== "create" || getResourceCapabilities(resource).create) && (action !== "edit" || getResourceCapabilities(resource).edit)).map(({ action, component, path, resource }) => (
               <Route
                 element={
                   <ResourceAccessBoundary
