@@ -97,11 +97,11 @@ export const LiveTrackingDetailPanel = ({
             </div>
             <p>Giờ giao yêu cầu: {formatTmsDateTime(selectedLoad.requestedDeliveryDate)}</p>
             {isEnRoute ? (
-              <div style={{ margin: "8px 0", padding: "8px 12px", background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 6 }}>
-                <div style={{ fontWeight: 600, color: "#166534", fontSize: 13 }}>
+              <div style={{ margin: "8px 0", padding: "8px 12px", background: "var(--color-info-bg)", border: "1px solid var(--color-info-border)", borderRadius: 6 }}>
+                <div style={{ fontWeight: 600, color: "var(--color-info-text)", fontSize: 13 }}>
                   🚛 Đang vận chuyển tới: {selectedLoad.destinationCity || selectedLoad.destinationAddress}
                 </div>
-                <div style={{ fontSize: 12, color: "#15803d", marginTop: 2 }}>
+                <div style={{ fontSize: 12, color: "var(--color-info-text)", marginTop: 2 }}>
                   {distanceRemainingKm != null ? `Cách điểm giao hàng ~${distanceRemainingKm.toLocaleString("vi-VN")} km` : "Đang trên lộ trình giao hàng"}
                 </div>
               </div>

@@ -6,6 +6,8 @@ import {
   buildMapIconSvg,
   buildVehicleHeadingSvg,
   MAP_ICON_PALETTE,
+  MAP_ROUTE_COLOR,
+  type MapIconId,
   createMapIconElement,
   extractGlyph,
   vehicleIconId,
@@ -60,6 +62,16 @@ describe("mapIcons", () => {
     expect(moving.width).toBe(moving.height);
     // Mất tín hiệu: thân xe rỗng, nét đứt.
     expect(buildMapIconSvg("vehicle-signal_lost", "light").svg).toContain("stroke-dasharray");
+  });
+
+  it("tô xe cùng màu với nhãn trong bảng: đang chạy xanh dương, sẵn sàng xanh lá, trễ đỏ", () => {
+    const paint = (id: MapIconId) => MAP_ICON_PALETTE[MAP_ICONS[id].color].light;
+    expect(paint("vehicle-in_use")).toBe("#1677FF");
+    expect(paint("vehicle-available")).toBe("#389E0D");
+    expect(paint("vehicle-delayed")).toBe("#CF1322");
+    expect(paint("vehicle-maintenance")).toBe("#FAAD14");
+    expect(paint("vehicle-out_of_service")).toBe("#8C8C8C");
+    expect(MAP_ROUTE_COLOR).toBe(MAP_ICON_PALETTE.moving.light);
   });
 
   it("vẽ vị trí xe đang chọn là chấm GPS xanh dương có halo, xám khi mất GPS", () => {
