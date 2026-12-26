@@ -6,10 +6,10 @@ import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { I18nextProvider } from "react-i18next";
 import { Refine } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router-v6";
-import { App as AntdApp, ConfigProvider } from "antd";
-import viVN from "antd/locale/vi_VN";
+import { App as AntdApp } from "antd";
 
 import { initializeAppI18n } from "../../src/locales";
+import { ThemeProvider } from "../../src/components/layout/ThemeProvider";
 import { AppLayout } from "../../src/components/layout/AppLayout";
 import { TripList } from "../../src/pages/trips/list";
 import "../../src/styles/global.scss";
@@ -107,7 +107,7 @@ const root = createRoot(document.getElementById("root") as HTMLElement);
 root.render(
   <React.StrictMode>
     <I18nextProvider i18n={i18n}>
-      <ConfigProvider locale={viVN}>
+      <ThemeProvider>
         <AntdApp>
           <BrowserRouter>
             <Refine
@@ -141,7 +141,7 @@ root.render(
             </Refine>
           </BrowserRouter>
         </AntdApp>
-      </ConfigProvider>
+      </ThemeProvider>
     </I18nextProvider>
   </React.StrictMode>,
 );
