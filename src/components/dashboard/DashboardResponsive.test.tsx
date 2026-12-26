@@ -1,7 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { I18nextProvider } from "react-i18next";
-import { parseTableParams } from "@refinedev/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { initializeAppI18n } from "@/locales";
@@ -62,11 +61,6 @@ const renderWithProviders = (ui: React.ReactElement) => {
       </QueryClientProvider>
     </I18nextProvider>,
   );
-};
-
-const SearchLocationProbe = () => {
-  const location = useLocation();
-  return <output data-testid="search-location">{location.pathname}{location.search}</output>;
 };
 
 // Mock Refine core hooks used by DashboardHeader & OperationsDashboardView
@@ -186,7 +180,7 @@ describe("Dashboard & Operations Responsive Verification", () => {
   });
 
   describe("1. DashboardHeader responsive controls", () => {
-    it("renders greeting, search trigger, and monitoring pill across viewports", () => {
+    it("renders greeting and monitoring pill across viewports", () => {
       const viewports = [375, 414, 768, 1024, 1440];
 
       viewports.forEach((width) => {
@@ -196,56 +190,12 @@ describe("Dashboard & Operations Responsive Verification", () => {
         );
 
         expect(screen.getByText(/Giám sát 28/)).toBeInTheDocument();
-        expect(screen.getByText(/Tìm chuyến hàng, tài xế/)).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Tìm chuyến hàng, tài xế" })).toHaveAttribute(
-          "aria-keyshortcuts",
-          "Meta+K Control+K",
-        );
         expect(screen.getByRole("button", { name: /Tạo đơn hàng/ })).toBeInTheDocument();
 
         unmount();
       });
     });
 
-    it("opens quick search from Ctrl+K and Meta+K", async () => {
-      const firstRender = renderWithProviders(<DashboardHeader />);
-
-      fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-      expect(await screen.findByPlaceholderText(/Nhập mã đơn hàng/)).toBeInTheDocument();
-
-      firstRender.unmount();
-      renderWithProviders(<DashboardHeader />);
-      fireEvent.keyDown(window, { key: "k", metaKey: true });
-      expect(await screen.findByPlaceholderText(/Nhập mã đơn hàng/)).toBeInTheDocument();
-    });
-
-    it("opens the loads list with a Refine-compatible search filter", async () => {
-      const queryClient = createTestQueryClient();
-      render(
-        <QueryClientProvider client={queryClient}>
-          <MemoryRouter>
-            <>
-              <DashboardHeader />
-              <SearchLocationProbe />
-            </>
-          </MemoryRouter>
-        </QueryClientProvider>,
-      );
-
-      fireEvent.click(screen.getByRole("button", { name: "Tìm chuyến hàng, tài xế" }));
-      fireEvent.change(await screen.findByPlaceholderText(/Nhập mã đơn hàng/), {
-        target: { value: "  LD-42  " },
-      });
-      fireEvent.click(screen.getByRole("button", { name: "Tìm" }));
-
-      const location = screen.getByTestId("search-location").textContent ?? "";
-      const query = location.slice(location.indexOf("?"));
-      expect(location).toContain("/loads?");
-      expect(parseTableParams(query)).toMatchObject({
-        parsedCurrent: 1,
-        parsedFilters: [{ field: "search", operator: "contains", value: "LD-42" }],
-      });
-    });
   });
 
   describe("2. KpiStrip responsive cards", () => {
@@ -430,14 +380,14 @@ describe("Dashboard & Operations Responsive Verification", () => {
       expect(exceptions).toHaveClass("ops-kpi-item--unavailable");
     });
 
-    it("localizes dashboard KPI labels and search controls", async () => {
+    it("localizes dashboard KPI labels and header controls", async () => {
       await act(async () => {
         await testI18n.changeLanguage("ja");
       });
 
       const { unmount } = renderWithProviders(<OperationsDashboardView />);
       expect(screen.getByText("輸送中")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "貨物とドライバーを検索" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "貨物を作成" })).toBeInTheDocument();
       unmount();
 
       await act(async () => {

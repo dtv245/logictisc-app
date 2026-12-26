@@ -4,7 +4,7 @@ test("reduces dashboard transitions and animations when requested by the browser
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/e2e/fixtures/dashboard-panels.html");
 
-  const durations = await page.locator(".ops-dashboard-header__search-trigger, .ops-brief-card button, .ops-timeline-block").evaluateAll((elements) => elements.map((element) => {
+  const durations = await page.locator(".ops-dashboard-header button, .ops-brief-card button, .ops-timeline-block").evaluateAll((elements) => elements.map((element) => {
     const style = getComputedStyle(element);
     return [...style.transitionDuration.split(","), ...style.animationDuration.split(",")]
       .map((duration) => Number.parseFloat(duration));

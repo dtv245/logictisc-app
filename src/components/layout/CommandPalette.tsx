@@ -1,304 +1,184 @@
-/* eslint-disable react-refresh/only-export-components -- exports helpers beside the component; Fast Refresh does a full reload for this file */
-/**
- * CommandPalette — Modal tìm kiếm và điều hướng nhanh toàn hệ thống (Ctrl + K).
- *
- * Tính năng:
- * - Hỗ trợ gõ tiếng Việt có dấu, không dấu và tiếng Anh.
- * - Phân nhóm kết quả theo 4 khối nghiệp vụ (Vận hành, Đội xe, Tài chính, Hệ thống).
- * - Hiển thị Live Badge trực tiếp trên kết quả tìm kiếm (ví dụ đơn chờ duyệt, tài xế hết hạn).
- * - Điều hướng bằng phím mũi tên (↑ ↓), Enter để chọn, Escape để đóng.
- */
-
-import { FileTextOutlined, SearchOutlined } from "@ant-design/icons";
-import { Modal, Input, type InputRef } from "antd";
-import type { FC, KeyboardEvent } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+/** Ô tìm nhanh (Ctrl K): gõ để mở một màn hình, đơn hàng, chuyến xe hoặc xe. */
+import {
+  CarOutlined,
+  FileTextOutlined,
+  InboxOutlined,
+  NodeIndexOutlined,
+  SearchOutlined,
+} from "@ant-design/icons";
+import { Alert, Badge, Button, Input, Modal, Spin, type InputRef } from "antd";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-import type { NavItem } from "@/components/layout/navConfig";
 import { ALL_NAV_ITEMS } from "@/components/layout/navVisibility";
+import { StatusTag } from "@/components/ui/StatusTag";
 import type { NavBadgesMap } from "@/hooks/useNavLiveBadges";
+import { useRecordSearch, type FoundRecord } from "@/hooks/useRecordSearch";
+import { normalizeVi } from "@/utils/vehicle";
 import "./CommandPalette.scss";
 
 export interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
-  allowedKeys?: ReadonlySet<string>;
+  allowedKeys: ReadonlySet<string>;
   liveBadges?: NavBadgesMap;
 }
 
-export type CommandPaletteCategory = "tms" | "fleet" | "finance" | "system";
+type Option = Omit<FoundRecord, "status"> & { icon: ReactNode; extra?: ReactNode };
 
-export interface CommandPaletteItem extends NavItem {
-  category: CommandPaletteCategory;
-}
-
-export const removeAccents = (str: string): string =>
-  str
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
-    .toLowerCase();
-
-const assignCategory = (key: string): CommandPaletteCategory => {
-  if (
-    key.startsWith("app:tms") ||
-    key === "app:live-map" ||
-    key === "res:loads" ||
-    key === "res:trips"
-  ) {
-    return "tms";
-  }
-  if (
-    key === "res:trucks" ||
-    key === "res:drivers" ||
-    key === "res:terminals" ||
-    key === "res:customers" ||
-    key === "app:driver-attendance" ||
-    key === "app:driver-expiring"
-  ) {
-    return "fleet";
-  }
-  if (
-    key === "res:invoices" ||
-    key === "res:payments" ||
-    key === "app:settlements" ||
-    key === "app:pay-policies" ||
-    key === "app:payroll" ||
-    key === "app:payroll-reconciliation" ||
-    key === "app:profitability"
-  ) {
-    return "finance";
-  }
-  return "system";
+const RECORD_ICONS = {
+  loads: <InboxOutlined aria-hidden />,
+  trips: <NodeIndexOutlined aria-hidden />,
+  trucks: <CarOutlined aria-hidden />,
 };
 
-const ALL_SCREENS: readonly CommandPaletteItem[] = ALL_NAV_ITEMS.map((item) => ({
-  ...item,
-  category: assignCategory(item.key),
-}));
-
-export const CommandPalette: FC<CommandPaletteProps> = ({
-  open,
-  onClose,
+/** Nội dung nằm riêng để chỉ gọi API khi bảng đang mở, và luôn bắt đầu bằng ô trống. */
+const PaletteContent = ({
   allowedKeys,
   liveBadges = {},
-}) => {
+  onClose,
+}: Omit<CommandPaletteProps, "open">) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const listId = useId();
   const [query, setQuery] = useState("");
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [prevQuery, setPrevQuery] = useState(query);
-  const [prevOpen, setPrevOpen] = useState(open);
-  const inputRef = useRef<InputRef | null>(null);
-  const listRef = useRef<HTMLDivElement | null>(null);
+  const [selectedKey, setSelectedKey] = useState<string>();
+  const inputRef = useRef<InputRef>(null);
+  const { groups, isSearching, retry } = useRecordSearch(query, allowedKeys);
 
-  // Điều chỉnh state khi query hoặc trạng thái open thay đổi (theo chuẩn React)
-  if (query !== prevQuery) {
-    setPrevQuery(query);
-    setSelectedIndex(0);
-  }
-  if (open !== prevOpen) {
-    setPrevOpen(open);
-    if (open) {
-      setQuery("");
-      setSelectedIndex(0);
-    }
-  }
-
-  // Lọc theo quyền truy cập
-  const permittedScreens = useMemo(() => {
-    if (!allowedKeys || allowedKeys.size === 0) return ALL_SCREENS;
-    return ALL_SCREENS.filter((item) => allowedKeys.has(item.key));
-  }, [allowedKeys]);
-
-  // Lọc theo từ khóa tìm kiếm (tiếng Việt có dấu, không dấu, path)
-  const filteredScreens = useMemo(() => {
-    const trimmed = query.trim();
-    if (!trimmed) return permittedScreens;
-
-    const normalizedQuery = removeAccents(trimmed);
-
-    return permittedScreens.filter((item) => {
-      const label = t(item.labelKey);
-      const normalizedLabel = removeAccents(label);
-      const normalizedRoute = item.route.toLowerCase();
-      const normalizedKey = item.key.toLowerCase();
-
-      return (
-        normalizedLabel.includes(normalizedQuery) ||
-        normalizedRoute.includes(normalizedQuery) ||
-        normalizedKey.includes(normalizedQuery)
-      );
-    });
-  }, [permittedScreens, query, t]);
-
-  // Tự động focus ô input khi mở modal
+  // `autoFocus` chạy khi Modal còn đang ẩn nên không ăn; chờ Modal hiện ra rồi mới đặt con trỏ.
   useEffect(() => {
-    if (open) {
-      const timer = setTimeout(() => {
-        inputRef.current?.focus();
-      }, 50);
-      return () => clearTimeout(timer);
-    }
-  }, [open]);
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 50);
+    return () => window.clearTimeout(timer);
+  }, []);
 
-  // Cuộn item đang chọn vào tầm nhìn
-  useEffect(() => {
-    const listEl = listRef.current;
-    if (!listEl) return;
-    const activeItem = listEl.querySelector<HTMLElement>(
-      `[data-index="${selectedIndex}"]`,
-    );
-    if (activeItem && typeof activeItem.scrollIntoView === "function") {
-      activeItem.scrollIntoView({ block: "nearest" });
-    }
-  }, [selectedIndex]);
+  const needle = normalizeVi(query.trim());
+  const screens: Option[] = ALL_NAV_ITEMS.filter(
+    (item) =>
+      allowedKeys.has(item.key) &&
+      (normalizeVi(t(item.labelKey)).includes(needle) || item.route.includes(needle)),
+  ).map((item) => ({
+    key: item.key,
+    title: t(item.labelKey),
+    route: item.route,
+    icon: item.icon ?? <FileTextOutlined aria-hidden />,
+    extra: <Badge count={liveBadges[item.key]?.count ?? 0} size="small" />,
+  }));
+  // Màn hình đứng trước vì có ngay; kết quả từ API về sau không đẩy dòng đang chọn đi chỗ khác.
+  const sections = [
+    { key: "screens", label: t("navigation.commandPalette.screens"), options: screens },
+    ...groups.map(({ records, resource }) => ({
+      key: resource as string,
+      label: t(`navigation.items.${resource}`),
+      options: records.map(
+        ({ status, ...record }): Option => ({
+          ...record,
+          icon: RECORD_ICONS[resource],
+          extra: status ? <StatusTag label={status.label} tone={status.tone} /> : null,
+        }),
+      ),
+    })),
+  ].filter((section) => section.options.length > 0);
+  const options = sections.flatMap((section) => section.options);
+  const selectedIndex = Math.max(0, options.findIndex((option) => option.key === selectedKey));
+  const selected: Option | undefined = options[selectedIndex];
+  const optionId = (key: string) => `${listId}-${key}`;
 
-  const handleSelect = (item: CommandPaletteItem) => {
+  const openOption = (option: Option) => {
     onClose();
-    navigate(item.route);
+    navigate(option.route);
   };
-
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (filteredScreens.length === 0) return;
-
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setSelectedIndex((prev) => (prev + 1) % filteredScreens.length);
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setSelectedIndex(
-        (prev) => (prev - 1 + filteredScreens.length) % filteredScreens.length,
-      );
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      const target = filteredScreens[selectedIndex];
-      if (target) {
-        handleSelect(target);
-      }
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (!selected) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      openOption(selected);
+      return;
     }
-  };
-
-  const categoryLabels: Record<CommandPaletteCategory, string> = {
-    tms: t("navigation.commandPalette.categories.tms", "Vận hành TMS"),
-    fleet: t("navigation.commandPalette.categories.fleet", "Đội xe & Tài xế"),
-    finance: t("navigation.commandPalette.categories.finance", "Tài chính & Lương"),
-    system: t("navigation.commandPalette.categories.system", "Hệ thống & Tiện ích"),
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next = options[(selectedIndex + step + options.length) % options.length];
+    setSelectedKey(next.key);
+    document.getElementById(optionId(next.key))?.scrollIntoView?.({ block: "nearest" });
   };
 
   return (
-    <Modal
-      className="command-palette-modal"
-      open={open}
-      onCancel={onClose}
-      footer={null}
-      closable={false}
-      width={580}
-      centered={false}
-      destroyOnHidden
-      maskClosable
-    >
-      <div className="command-palette">
-        {/* Header tìm kiếm */}
-        <div className="command-palette__search">
-          <Input
-            ref={inputRef}
-            className="command-palette__input"
-            prefix={<SearchOutlined aria-hidden />}
-            placeholder={t(
-              "navigation.commandPalette.placeholder",
-              "Tìm kiếm màn hình, chức năng... (↑↓ để chọn, Enter để mở)",
-            )}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={handleKeyDown}
-            allowClear
-            variant="borderless"
-          />
-          <span className="command-palette__badge-key">ESC</span>
-        </div>
+    <div className="command-palette">
+      <Input
+        allowClear
+        aria-activedescendant={selected && optionId(selected.key)}
+        aria-controls={listId}
+        aria-expanded
+        aria-label={t("navigation.commandPalette.title")}
+        className="command-palette__input"
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setSelectedKey(undefined);
+        }}
+        onKeyDown={handleKeyDown}
+        placeholder={t("navigation.commandPalette.placeholder")}
+        prefix={<SearchOutlined aria-hidden />}
+        ref={inputRef}
+        role="combobox"
+        suffix={isSearching ? <Spin size="small" /> : <span />}
+        value={query}
+        variant="borderless"
+      />
 
-        {/* Danh sách kết quả */}
-        <div ref={listRef} className="command-palette__list" role="listbox">
-          {filteredScreens.length === 0 ? (
-            <div className="command-palette__empty">
-              {t(
-                "navigation.commandPalette.empty",
-                "Không tìm thấy chức năng phù hợp",
-              )}
+      <div aria-busy={isSearching} className="command-palette__list" id={listId} role="listbox">
+        {sections.map((section) => (
+          <div aria-labelledby={`${listId}-label-${section.key}`} key={section.key} role="group">
+            <div className="command-palette__group" id={`${listId}-label-${section.key}`}>
+              {section.label}
             </div>
-          ) : (
-            filteredScreens.map((item, index) => {
-              const isSelected = index === selectedIndex;
-              const title = t(item.labelKey);
-              const badge = liveBadges[item.key];
-
-              return (
-                <div
-                  key={item.key}
-                  data-index={index}
-                  role="option"
-                  aria-selected={isSelected}
-                  className={`command-palette__item ${
-                    isSelected ? "command-palette__item--selected" : ""
-                  }`}
-                  onClick={() => handleSelect(item)}
-                  onMouseEnter={() => setSelectedIndex(index)}
-                >
-                  <span className="command-palette__item-icon">{item.icon ?? <FileTextOutlined aria-hidden />}</span>
-                  <div className="command-palette__item-content">
-                    <span className="command-palette__item-title">{title}</span>
-                    <span className="command-palette__item-category">
-                      {categoryLabels[item.category]} • {item.route}
-                    </span>
-                  </div>
-
-                  {badge && badge.count !== undefined && badge.count > 0 && (
-                    <span
-                      className={`command-palette__live-badge command-palette__live-badge--${
-                        badge.status || "warning"
-                      }`}
-                    >
-                      {badge.count}
-                    </span>
-                  )}
-
-                  {isSelected && (
-                    <span className="command-palette__enter-hint">
-                      {t("navigation.commandPalette.navigate", "Mở")} ↵
-                    </span>
-                  )}
-                </div>
-              );
-            })
-          )}
-        </div>
-
-        {/* Footer phím tắt */}
-        <div className="command-palette__footer">
-          <div className="command-palette__hints">
-            <span className="command-palette__hint">
-              <kbd className="command-palette__kbd">↑↓</kbd>{" "}
-              {t("navigation.commandPalette.hintNavigate", "Di chuyển")}
-            </span>
-            <span className="command-palette__hint">
-              <kbd className="command-palette__kbd">↵</kbd>{" "}
-              {t("navigation.commandPalette.hintSelect", "Chọn")}
-            </span>
-            <span className="command-palette__hint">
-              <kbd className="command-palette__kbd">ESC</kbd>{" "}
-              {t("navigation.commandPalette.hintClose", "Đóng")}
-            </span>
+            {section.options.map((option) => (
+              <div
+                aria-selected={option.key === selected?.key}
+                className="command-palette__item"
+                id={optionId(option.key)}
+                key={option.key}
+                onClick={() => openOption(option)}
+                onMouseMove={() => setSelectedKey(option.key)}
+                role="option"
+              >
+                {option.icon}
+                <span className="command-palette__title">{option.title}</span>
+                <span className="command-palette__detail">{option.detail}</span>
+                {option.extra}
+              </div>
+            ))}
           </div>
-          <span className="command-palette__count">
-            {filteredScreens.length}{" "}
-            {t("navigation.commandPalette.results", "kết quả")}
-          </span>
-        </div>
+        ))}
       </div>
-    </Modal>
+
+      {groups.some((group) => group.isError) ? (
+        <Alert
+          action={<Button onClick={retry} size="small">{t("actions.retry")}</Button>}
+          banner
+          message={t("navigation.commandPalette.error")}
+          type="error"
+        />
+      ) : options.length === 0 && !isSearching ? (
+        <p className="command-palette__empty" role="status">
+          {t("navigation.commandPalette.empty")}
+        </p>
+      ) : null}
+    </div>
   );
 };
+
+export const CommandPalette = ({ open, onClose, ...content }: CommandPaletteProps) => (
+  <Modal
+    className="command-palette-modal"
+    closable={false}
+    destroyOnHidden
+    footer={null}
+    onCancel={onClose}
+    open={open}
+    width={580}
+  >
+    <PaletteContent onClose={onClose} {...content} />
+  </Modal>
+);
