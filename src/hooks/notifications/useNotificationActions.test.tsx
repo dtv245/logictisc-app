@@ -13,10 +13,10 @@ function Probe() {
   return <><button disabled={access.isLoading} onClick={() => void actions.markAllRead().catch(() => undefined)}>Execute</button><span>{actions.pending ? "pending" : "idle"}</span><span>{actions.error?.message}</span></>;
 }
 describe("notification actions", () => {
-  it("requires confirmation that explicitly states the tenant-wide effect", async () => {
+  it("requires confirmation that says only the reader is affected", async () => {
     let finish: (value: unknown) => void = () => undefined; const request = vi.fn(() => new Promise<unknown>((resolve) => { finish = resolve; }));
     await renderFinance(<NotificationMarkAllRead />, request, { role: "ADMIN" }); fireEvent.click(await screen.findByRole("button", { name: "Mark all as read" })); const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText(/shared state affects other users/)).toBeInTheDocument(); expect(request).not.toHaveBeenCalled();
+    expect(within(dialog).getByText(/Other people are not affected/)).toBeInTheDocument(); expect(request).not.toHaveBeenCalled();
     const confirm = within(dialog).getByRole("button", { name: "Confirm" }); fireEvent.click(confirm); fireEvent.click(confirm); await waitFor(() => expect(request).toHaveBeenCalledTimes(1)); expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeDisabled(); finish(2);
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });

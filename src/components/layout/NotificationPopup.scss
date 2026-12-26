@@ -1,0 +1,70 @@
+// Màn điện thoại: bảng xổ xuống cách hai mép màn 8px.
+@media (max-width: 767.98px) {
+  .notification-popover {
+    padding-inline: 8px;
+  }
+}
+
+.notification-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 400px;
+  // Chừa hai lề màn hình 8px và phần đệm 12px của khung nổi.
+  max-width: calc(100vw - 40px);
+
+  &__header > .ant-typography {
+    font-size: 16px;
+  }
+
+  &__state {
+    padding: 24px 0;
+    text-align: center;
+  }
+
+  &__list {
+    max-height: calc(100vh - 200px);
+    padding: 0;
+    margin: 0;
+    overflow-y: auto;
+    list-style: none;
+
+    > li + li {
+      border-top: 1px solid var(--color-border-secondary);
+    }
+  }
+
+  &__item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    width: 100%;
+    padding: 10px 8px;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: 6px;
+
+    &:hover {
+      background: var(--color-bg-hover);
+    }
+
+    > .ant-badge {
+      align-self: center;
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__time.ant-typography {
+    font-size: 12px;
+  }
+}
