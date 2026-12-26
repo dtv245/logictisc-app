@@ -1,16 +1,17 @@
 import { isLegacyDraftInvoice } from "@/utils/invoices/invoiceMutability";
 import { isLoadEditable } from "@/utils/loads/loadMutability";
 import { isPaymentEditable } from "@/utils/payments/paymentMutability";
-import { DeleteButton, EditButton, ShowButton } from "@refinedev/antd";
+import { EditButton, ShowButton } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
-import { Button, Dropdown, type MenuProps, Modal, Popconfirm, Space, Tooltip } from "antd";
+import { Button, Dropdown, type MenuProps, Popconfirm, Space, Tooltip } from "antd";
 import { EllipsisOutlined } from "@ant-design/icons";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { createApiErrorNotification } from "@/lib/apiErrorNotification";
+import { ResourceDeleteButton } from "@/components/crud/ResourceDeleteButton";
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { useResourceAction } from "@/components/crud/ResourceActionContext";
+import { getRecordDisplayName } from "@/utils/recordName";
 
 export interface ExtraActionItem {
   key: string;
@@ -27,27 +28,12 @@ export interface ActionButtonsProps {
   extraActions?: ExtraActionItem[];
 }
 
-const getRecordDisplayName = (record: BaseRecord): string => {
-  const candidate =
-    record.name ??
-    record.legalName ??
-    record.title ??
-    record.number ??
-    record.code ??
-    record.licensePlate ??
-    record.fileName ??
-    record.id;
-
-  return candidate !== undefined && candidate !== null ? String(candidate).trim() : "";
-};
-
 export const ActionButtons = ({ record, resource, extraActions = [] }: ActionButtonsProps) => {
   const { t } = useTranslation();
   const capabilities = getResourceCapabilities(resource);
   const actionContext = useResourceAction();
 
   const recordName = getRecordDisplayName(record);
-  const resourceLabel = t(`resources.${resource}`);
 
   const canEdit = capabilities.edit
     && (resource !== "invoices" || isLegacyDraftInvoice(record))
@@ -109,41 +95,13 @@ export const ActionButtons = ({ record, resource, extraActions = [] }: ActionBut
   const deleteNode = canDelete ? (
     <Tooltip key="delete" title={deleteLabel}>
       <span>
-        <DeleteButton
+        <ResourceDeleteButton
           hideText
           aria-label={deleteAriaLabel}
           className="refine-delete-button table-action-btn table-action-btn--delete"
-          recordItemId={record.id}
+          record={record}
           resource={resource}
-          mutationMode="pessimistic"
           style={{ minWidth: 32, minHeight: 32 }}
-          confirmTitle={
-            recordName
-              ? t("crud.deleteConfirm", { record: recordName })
-              : t("crud.deleteConfirmGeneric")
-          }
-          confirmOkText={t("actions.confirm")}
-          confirmCancelText={t("actions.cancel")}
-          successNotification={() => ({
-            key: `delete-${resource}-${record.id}`,
-            message: t("notifications.deleteSuccess", { resource: resourceLabel }),
-            description: t("notifications.success"),
-            type: "success",
-          })}
-          errorNotification={(error) => {
-            const err = error as { code?: string; statusCode?: number } | undefined;
-            if (err?.code === "TERMINAL_IN_USE" || (resource === "terminals" && err?.statusCode === 409)) {
-              Modal.error({
-                title: t("notifications.apiTitles.delete", "Xóa thất bại"),
-                content: t("notifications.apiCodes.TERMINAL_IN_USE", "Không thể xóa Terminal này do đang được liên kết với đơn hàng hoặc container."),
-              });
-            }
-            return createApiErrorNotification(error, t, {
-              key: `delete-${resource}-${record.id}`,
-              operation: "delete",
-              resourceLabel,
-            });
-          }}
         />
       </span>
     </Tooltip>
