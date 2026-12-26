@@ -43,6 +43,9 @@ import { isClientError } from "@/utils/isClientError";
 import { setLogisticsApiClient } from "@/lib/apiClient";
 import { AuthSessionManager } from "@/providers/auth-provider/sessionManager";
 
+/** Thông báo nổi nằm dưới đầu trang cao 56, để không che chuông và menu tài khoản. */
+const CORNER_NOTICES = { top: 64 };
+
 export interface AppProps
   extends Omit<AppBootstrapProps, "renderReady"> {
   i18n: i18n;
@@ -56,7 +59,7 @@ export function App({
   return (
     <I18nextProvider i18n={i18n}>
       <ThemeProvider>
-        <AntdApp>
+        <AntdApp notification={CORNER_NOTICES}>
           <BrowserRouter
             basename={import.meta.env.BASE_URL}
             future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
