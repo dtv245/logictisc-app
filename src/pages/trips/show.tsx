@@ -104,7 +104,7 @@ export const TripShow = () => {
       children:
         activeTab === "stops" ? (
           <Space direction="vertical" size="large" style={{ width: "100%" }}>
-            <TripRouteMapPanel tripId={tripId} />
+            <TripRouteMapPanel trip={trip} />
             <TripStopsTimeline
               tripId={tripId}
               tripStatus={trip.status}
