@@ -80,8 +80,8 @@ describe("control sinh ra từ khai báo", () => {
 
     for (const resource of declaredFilterResources()) {
       for (const control of resolveFilterControls(resource)) {
-        if (!hasKey(control.labelKey)) {
-          missing.push(`${resource}.${control.field} → ${control.labelKey}`);
+        for (const key of [control.labelKey, control.placeholderKey]) {
+          if (key && !hasKey(key)) missing.push(`${resource}.${control.field} → ${key}`);
         }
       }
     }

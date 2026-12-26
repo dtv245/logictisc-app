@@ -1,4 +1,6 @@
 interface MapZoomControlsProps {
+  /** Bản đồ nhỏ: nút căn giữa chỉ còn biểu tượng. */
+  compact?: boolean;
   handleRecenter: () => void;
   handleZoomIn: () => void;
   handleZoomOut: () => void;
@@ -9,6 +11,7 @@ interface MapZoomControlsProps {
 
 /** Nút căn giữa và phóng to/thu nhỏ. */
 export const MapZoomControls = ({
+  compact = false,
   handleRecenter,
   handleZoomIn,
   handleZoomOut,
@@ -46,7 +49,7 @@ export const MapZoomControls = ({
         boxShadow: "0 2px 6px rgba(15,23,42,0.12)",
       }}
     >
-      ⌖ {recenterLabel}
+      ⌖{compact ? null : ` ${recenterLabel}`}
     </button>
 
     <div

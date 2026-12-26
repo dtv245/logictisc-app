@@ -36,6 +36,8 @@ import "mapbox-gl/dist/mapbox-gl.css";
 
 export interface MapboxDispatchMapCanvasProps {
   accessToken: string;
+  /** Cao đúng bằng khung chứa, dùng cho bản đồ nhỏ. */
+  compact?: boolean;
   overviewMode?: boolean;
   focusedVehicleId?: string;
   isDarkTheme?: boolean;
@@ -68,6 +70,7 @@ const EMPTY_WAYPOINTS: DispatchMapWaypoint[] = [];
 
 export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = ({
   accessToken,
+  compact = false,
   overviewMode = false,
   focusedVehicleId,
   isDarkTheme = false,
@@ -170,7 +173,9 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
             [boundsBox.east, boundsBox.north],
           ],
           {
-            padding: { top: 72, right: 56, bottom: 88, left: 56 },
+            padding: compact
+              ? { top: 44, right: 56, bottom: 20, left: 24 }
+              : { top: 72, right: 56, bottom: 88, left: 56 },
             maxZoom: 14,
             pitch: 0,
             bearing: 0,
@@ -182,7 +187,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
         logger.warn("[MapboxDispatchMapCanvas] Could not fit the map to the selected load bounds.");
       }
     },
-    [boundsBox, mapRef, selectedLoadId],
+    [boundsBox, compact, mapRef, selectedLoadId],
   );
 
   useDispatchStopMarkers({
@@ -324,16 +329,17 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
   return (
     <div
       className="tms-mapbox-canvas-wrapper"
-      style={{ position: "relative", width: "100%", height: "100%", minHeight: 300 }}
+      style={{ position: "relative", width: "100%", height: "100%", minHeight: compact ? undefined : 300 }}
     >
       <div
         ref={containerRef}
         data-testid="mapbox-dispatch-canvas"
-        style={{ width: "100%", height: "100%", minHeight: 300, borderRadius: 12, overflow: "hidden" }}
+        style={{ width: "100%", height: "100%", minHeight: compact ? undefined : 300, borderRadius: 12, overflow: "hidden" }}
       />
 
       {/* Bộ nút điều khiển tối giản, kích thước vùng bấm >= 40x40px */}
       <MapZoomControls
+        compact={compact}
         handleRecenter={handleRecenter}
         handleZoomIn={handleZoomIn}
         handleZoomOut={handleZoomOut}
