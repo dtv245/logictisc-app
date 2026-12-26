@@ -28,6 +28,9 @@ vi.mock("@refinedev/core", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@refinedev/core")>();
   return { ...actual, useCanWithoutCache: () => ({ can: actions.can }) };
 });
+vi.mock("@/hooks/useRecordSearch", () => ({
+  useRecordSearch: () => ({ groups: [], isSearching: false, retry: vi.fn() }),
+}));
 vi.mock("@/hooks/ai/useAiFeatures", () => ({
   useAiFeatures: () => ({ enabled: false, isLoading: false, isError: false }),
 }));
@@ -59,7 +62,7 @@ describe("Khung app", () => {
     const { container } = renderShell();
     const header = within(screen.getByRole("banner"));
     expect(header.getByRole("link")).toHaveAttribute("href", "/");
-    expect(header.getByRole("button", { name: "Tìm kiếm nhanh" })).toHaveTextContent("Ctrl K");
+    expect(header.getByRole("button", { name: "Tìm đơn, chuyến, biển số" })).toHaveTextContent("Ctrl K");
     expect(header.getByRole("button", { name: "Thông báo" })).toBeInTheDocument();
     expect(header.getByRole("button", { name: "Menu tài khoản" })).toHaveTextContent("Nguyen Van Admin");
     expect(header.queryByRole("button", { name: "Thanh điều hướng" })).not.toBeInTheDocument();
@@ -86,7 +89,7 @@ describe("Khung app", () => {
 
   it("mở bảng tìm bằng nút, đóng bằng Ctrl K", async () => {
     renderShell();
-    fireEvent.click(screen.getByRole("button", { name: "Tìm kiếm nhanh" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tìm đơn, chuyến, biển số" }));
     expect(await screen.findByRole("listbox")).toBeInTheDocument();
     fireEvent.keyDown(window, { ctrlKey: true, key: "k" });
     await waitFor(() => expect(document.querySelector(".command-palette-modal")).toHaveClass("ant-zoom-leave"));

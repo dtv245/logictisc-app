@@ -49,60 +49,7 @@
     flex-shrink: 0;
   }
 
-  /* 1. Search pill */
-  &__search-trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 40px;
-    min-width: 240px;
-    padding: 0 8px 0 14px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--ops-surface-soft, #f4f4f6);
-    color: var(--color-text-secondary, #5c6473);
-    font-size: 13px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background-color 0.15s ease;
-
-    &:hover {
-      background: #ececf0;
-    }
-
-    &:focus-visible {
-      outline: 2px solid #6330eb;
-      outline-offset: 2px;
-    }
-  }
-
-  &__search-icon {
-    color: #6b7280;
-    flex-shrink: 0;
-  }
-
-  &__search-placeholder {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  &__kbd {
-    margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 24px;
-    padding: 0 8px;
-    border-radius: 8px;
-    background: var(--color-bg-container, #ffffff);
-    color: #5c6473;
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: 600;
-    box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
-  }
-
-  /* 2. AI Monitoring pill */
+  /* 1. AI Monitoring pill */
   &__pill {
     display: inline-flex;
     align-items: center;
@@ -183,7 +130,7 @@
     }
   }
 
-  /* 4. Circular icon buttons (Bell + Help) */
+  /* Circular icon button (Help) */
   &__icon-group {
     display: inline-flex;
     align-items: center;
@@ -214,24 +161,6 @@
       outline: 2px solid #6330eb;
       outline-offset: 2px;
     }
-
-    &__badge {
-      position: absolute;
-      top: -3px;
-      right: -3px;
-      min-width: 19px;
-      height: 19px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: #dc2626;
-      color: #ffffff;
-      font-size: 10.5px;
-      font-weight: 700;
-      line-height: 19px;
-      text-align: center;
-      border: 2px solid #ffffff;
-      box-sizing: content-box;
-    }
   }
 }
 
@@ -240,6 +169,11 @@
     flex-direction: column;
     align-items: stretch;
     gap: 14px;
+
+    /* Xếp dọc thì 280px kia thành chiều cao, để lại một khoảng trống lớn. */
+    &__greeting {
+      flex: none;
+    }
 
     &__controls {
       justify-content: flex-start;
@@ -256,11 +190,6 @@
 
     &__controls {
       gap: 8px;
-    }
-
-    &__search-trigger {
-      flex: 1 1 100%;
-      min-width: 0;
     }
 
     &__pill {
