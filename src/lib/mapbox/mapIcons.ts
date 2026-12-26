@@ -41,13 +41,17 @@ interface ThemeColor {
   dark: string;
 }
 
-/** Bảng màu dịu, cùng tông với bản đồ nền light-v11 / dark-v11. */
+/**
+ * Màu trên bản đồ. Nhóm xe dùng màu đặc của bộ màu chuẩn (CM-01) nên trùng với nhãn trong bảng:
+ * đang chạy xanh dương, sẵn sàng xanh lá, trễ đỏ, bảo dưỡng vàng, ngừng chạy xám. Địa điểm và dịch
+ * vụ giữ màu dịu, cùng tông với bản đồ nền light-v11 / dark-v11.
+ */
 export const MAP_ICON_PALETTE = {
-  moving: { light: "#2F7D5B", dark: "#5FBF92" },
-  available: { light: "#3B6EA8", dark: "#7FA8D9" },
-  delayed: { light: "#B8741A", dark: "#E0A458" },
-  maintenance: { light: "#6B5FA3", dark: "#A99DDB" },
-  inactive: { light: "#7C848E", dark: "#9AA3AD" },
+  moving: { light: "#1677FF", dark: "#4096FF" },
+  available: { light: "#389E0D", dark: "#73D13D" },
+  delayed: { light: "#CF1322", dark: "#FF7875" },
+  maintenance: { light: "#FAAD14", dark: "#FFC53D" },
+  inactive: { light: "#8C8C8C", dark: "#BFBFBF" },
   pickup: { light: "#2F7D5B", dark: "#5FBF92" },
   delivery: { light: "#B5473A", dark: "#E58A7E" },
   logistics: { light: "#4A6580", dark: "#9DB6D0" },
@@ -57,11 +61,14 @@ export const MAP_ICON_PALETTE = {
   service: { light: "#5C6670", dark: "#AAB4BE" },
   danger: { light: "#B83A32", dark: "#E5867E" },
   warning: { light: "#B8741A", dark: "#E0A458" },
-  /** Chấm vị trí GPS của xe đang chọn; cùng tông với đường đi (#1a73e8). */
-  location: { light: "#1A73E8", dark: "#4C9AFF" },
+  /** Chấm vị trí GPS của xe đang chọn; cùng màu với đường đi. */
+  location: { light: "#1677FF", dark: "#4096FF" },
 } as const satisfies Record<string, ThemeColor>;
 
 export type MapIconColorKey = keyof typeof MAP_ICON_PALETTE;
+
+/** Màu đường đi của xe trên mọi bản đồ. */
+export const MAP_ROUTE_COLOR = "#1677FF";
 
 /** Màu halo / viền tách icon khỏi nền bản đồ (thay cho bóng đổ). */
 export const MAP_ICON_HALO: ThemeColor = { light: "#FFFFFF", dark: "#15191E" };

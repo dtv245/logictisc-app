@@ -8,7 +8,6 @@ import {
   statusSymbol,
 } from "@/utils/tms-flow/dispatchMapFeatures";
 import type { DispatchMapVehiclePoint } from "@/types/tms-flow/mapbox.types";
-import { MAP_ICON_PALETTE } from "@/lib/mapbox/mapIcons";
 
 describe("dispatch map features", () => {
   it("escapes popup text", () => {
@@ -37,10 +36,10 @@ describe("dispatch map features", () => {
   it("gives each status a distinct symbol and colour", () => {
     expect(statusSymbol("signal_lost")).toBe("▲");
     expect(statusSymbol("available")).toBe("✓");
-    // Colours follow the map icon palette so popups and legends match the icons.
-    expect(statusColors("available").border).toBe(MAP_ICON_PALETTE.available.light);
-    expect(statusColors("in_use").text).toBe(MAP_ICON_PALETTE.moving.light);
-    expect(statusColors("maintenance").border).toBe(MAP_ICON_PALETTE.maintenance.light);
+    // Cùng tông với nhãn trong bảng: sẵn sàng xanh lá, đang chạy xanh dương, bảo dưỡng vàng.
+    expect(statusColors("available").text).toBe("#237804");
+    expect(statusColors("in_use").text).toBe("#0958d9");
+    expect(statusColors("maintenance").text).toBe("#874d00");
     expect(statusColors("signal_lost")).toEqual(statusColors("out_of_service"));
   });
 });
