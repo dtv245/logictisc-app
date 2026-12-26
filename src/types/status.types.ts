@@ -1,21 +1,28 @@
 import type { ReactNode } from "react";
 
+/** Tám tông của bộ màu chuẩn (CM-01), đặt tên theo nghĩa. Màu nằm ở `utils/statusPalette`. */
 export type StatusTone =
-  | "success"
-  | "processing"
-  | "warning"
+  /** Đỏ: đã trễ, quá hạn, sự cố; phải xử lý ngay. */
   | "error"
+  /** Cam: gấp, còn ít thời gian; xử lý trong ca. */
+  | "urgent"
+  /** Vàng: cần chú ý, còn thiếu, đang chờ người làm. */
+  | "warning"
+  /** Xanh dương: đã xếp, đang xử lý, thông tin. */
+  | "processing"
+  /** Xanh ngọc: hàng đang trên đường, tiền đang về. */
+  | "moving"
+  /** Xanh lá: xong, đạt, sẵn sàng. */
+  | "success"
+  /** Tím: app hoặc AI đề xuất, chưa có người duyệt. */
+  | "suggestion"
+  /** Xám: nháp, chưa bắt đầu, đã hủy, ngừng chạy. */
   | "neutral";
 
+/** Trạng thái cần thêm biểu tượng bên cạnh chữ và màu. */
 export interface StatusStyleConfig {
-  /** Màu chữ (text) — đảm bảo contrast ratio ≥ 4.5:1 */
-  color: string;
-  /** Màu nền (background) */
-  bg: string;
-  /** Màu viền (border) */
-  border: string;
-  /** Màu chấm tròn (indicator dot) */
-  dotColor: string;
-  /** Icon tùy chọn nếu muốn bổ sung */
+  tone: StatusTone;
   icon?: ReactNode;
 }
+
+export type StatusToneMap = Readonly<Record<string, StatusTone | StatusStyleConfig>>;

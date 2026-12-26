@@ -4,7 +4,7 @@ import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crud/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
 import { formatDateTime } from "@/utils/formatters/dateTime";
-import type { StatusStyleConfig, StatusTone } from "@/types/status.types";
+import type { StatusTone } from "@/types/status.types";
 import type { AccidentReport } from "@/types/accidents/accidents.types";
 
 /**
@@ -14,14 +14,9 @@ import type { AccidentReport } from "@/types/accidents/accidents.types";
  * - severe / serious: error (Đỏ #b91c1c trên nền #fef2f2)
  * - fatal: error (Đỏ nguy hiểm)
  */
-export const accidentSeverityMap: Record<string, StatusTone | StatusStyleConfig> = {
-  minor: {
-    color: "#854d0e",
-    bg: "#fefce8",
-    border: "#fef08a",
-    dotColor: "#ca8a04",
-  },
-  moderate: "warning",
+export const accidentSeverityMap: Record<string, StatusTone> = {
+  minor: "warning",
+  moderate: "urgent",
   severe: "error",
   serious: "error",
   fatal: "error",

@@ -15,6 +15,7 @@ import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { ApiHttpError } from "@/lib/httpError";
 import type { DriverExpiringItemView, DriverExpiringType } from "@/types/drivers/driver-profile.types";
+import { statusTone } from "@/utils/statusTone";
 
 const EXPIRING_TYPES: readonly DriverExpiringType[] = [
   "LICENSE", "LICENSE_MEDICAL_CERTIFICATE", "HEALTH_CHECK", "CERTIFICATION", "CONTRACT", "HEALTH_INSURANCE", "DOCUMENT",
@@ -72,7 +73,7 @@ export function DriverExpiringPage() {
       width: 150,
       render: (value: string) => (
         <StatusTag
-          tone={value === "EXPIRED" ? "error" : value === "EXPIRING_SOON" ? "warning" : "success"}
+          tone={statusTone(value, "expiry")}
           label={t(`driverProfile.expiryStatuses.${value}`)}
         />
       ),

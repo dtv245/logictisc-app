@@ -19,7 +19,6 @@ import { I18nextProvider } from "react-i18next";
 import type { i18n as I18nInstance } from "i18next";
 
 import { initializeAppI18n } from "@/locales";
-import { defaultStatusStyles } from "@/components/ui/StatusTag";
 import {
   createSettlementColumns,
   SETTLEMENT_TYPE_TONE_MAP,
@@ -104,18 +103,17 @@ describe("Settlement Columns — UX, Formatting & A11y", () => {
   });
 
   it("cột status và settlementType hiển thị StatusTag với màu ngữ nghĩa WCAG AA", () => {
-    const { container } = renderWithProviders(<TableHarness data={[sample]} />);
+    renderWithProviders(<TableHarness data={[sample]} />);
 
     const statusTags = screen.getAllByRole("status");
     expect(statusTags.length).toBe(2);
 
     // 1. settlementType (ORIGINAL -> processing xanh dương)
     expect(SETTLEMENT_TYPE_TONE_MAP.ORIGINAL).toBe("processing");
-    const dots = container.querySelectorAll(".status-tag__dot");
-    expect(dots[0]).toHaveStyle({ backgroundColor: defaultStatusStyles.processing.dotColor });
+    expect(statusTags[0]).toHaveClass("status-tag--processing");
 
-    // 2. status (APPROVED -> success xanh lá)
-    expect(dots[1]).toHaveStyle({ backgroundColor: defaultStatusStyles.success.dotColor });
+    // 2. status (APPROVED của quyết toán: đã duyệt nhưng chưa chi -> processing xanh dương)
+    expect(statusTags[1]).toHaveClass("status-tag--processing");
   });
 
   it("cột actions hiển thị nút Xem với aria-label chứa mã quyết toán và vùng chạm >= 32px", () => {

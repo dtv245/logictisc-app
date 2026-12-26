@@ -1,32 +1,109 @@
 /**
- * Ánh xạ `<giá trị trạng thái> → StatusTone`.
+ * Tra tông màu của một trạng thái theo cặp (đối tượng, giá trị).
  *
- * Vì sao là một bảng tra cứu dùng chung chứ không phải màu khai tại từng cột:
- * cùng một giá trị mang cùng một ý nghĩa ở mọi resource — `cancelled` của load,
- * của trip và của invoice đều là "kết thúc mà không đạt mục tiêu". Khai màu rải
- * rác ở 15 file columns thì sửa một chỗ là 14 chỗ còn lại lệch.
+ * Cùng một chữ có thể khác nghĩa: `ACTIVE` của chuyến là đã phát lệnh (xanh dương), của khách
+ * hàng là đang hoạt động (xanh lá). Bảng riêng của đối tượng được tra trước, sau đó tới bảng chung.
  *
- * Nguyên tắc xếp tone:
- * - `success`    — đã đạt đích.
- * - `processing` — đang trong luồng, chưa xong và chưa có gì sai.
- * - `warning`    — đang bị chặn hoặc đang chờ; còn cứu được, cần người để ý.
- * - `error`      — kết thúc mà **không** đạt mục tiêu.
- * - `neutral`    — chưa bắt đầu, hoặc không hoạt động; không tốt cũng không xấu.
- *
- * Giá trị lạ rơi về `neutral` chứ không ném lỗi: phần lớn trạng thái trong hệ
- * thống này là cột `text` tự do phía backend, không có enum ràng buộc, nên gặp
- * giá trị chưa biết là chuyện thường — ô đó vẫn phải hiện ra, chỉ là không tô màu.
+ * Giá trị lạ rơi về `neutral` chứ không ném lỗi: nhiều trạng thái ở backend là cột `text` tự do,
+ * ô đó vẫn phải hiện ra, chỉ là không tô màu. Backend thêm trạng thái mới thì thêm vào đây trước.
  */
-
 import type { StatusTone } from "@/types/status.types";
 
+type ToneTable = Readonly<Record<string, StatusTone>>;
+
+/** Đúng các giá trị ở `GET /api/meta/enums` và các enum trạng thái của backend, khoá chữ thường. */
+export const subjectStatusTones = {
+  loads: {
+    draft: "neutral",
+    open: "warning",
+    pending: "warning",
+    assigned: "processing",
+    dispatched: "processing",
+    picked_up: "moving",
+    in_transit: "moving",
+    delivered: "success",
+    completed: "success",
+    cancelled: "neutral",
+  },
+  trips: {
+    draft: "neutral",
+    planned: "warning",
+    active: "processing",
+    dispatched: "processing",
+    in_progress: "moving",
+    in_transit: "moving",
+    completed: "success",
+    cancelled: "neutral",
+  },
+  trucks: {
+    available: "success",
+    active: "processing",
+    on_trip: "processing",
+    in_use: "processing",
+    maintenance: "warning",
+    out_of_service: "neutral",
+    inactive: "neutral",
+  },
+  drivers: {
+    active: "success",
+    available: "success",
+    on_trip: "processing",
+    off_duty: "neutral",
+    on_leave: "warning",
+    suspended: "error",
+    inactive: "neutral",
+    terminated: "neutral",
+  },
+  invoices: {
+    draft: "neutral",
+    pending_approval: "warning",
+    approved: "processing",
+    rejected: "error",
+    issued: "processing",
+    sent: "processing",
+    partially_paid: "moving",
+    paid: "success",
+    cancelled: "neutral",
+  },
+  /** Dùng chung cho quyết toán và bảng lương. */
+  payroll: {
+    draft: "neutral",
+    calculated: "processing",
+    validation_required: "urgent",
+    in_review: "warning",
+    approved: "processing",
+    locked: "processing",
+    payment_scheduled: "moving",
+    paid: "success",
+    cancelled: "neutral",
+  },
+  /** Hạn của giấy tờ. */
+  expiry: {
+    valid: "success",
+    expiring_soon: "warning",
+    expired: "error",
+  },
+  /** Điểm dừng của chuyến. */
+  stops: {
+    pending: "neutral",
+    en_route: "moving",
+    arrived: "warning",
+    service_started: "processing",
+    service_completed: "processing",
+    departed: "success",
+  },
+} as const satisfies Record<string, ToneTable>;
+
+export type StatusSubject = keyof typeof subjectStatusTones;
+
 /**
- * Khoá là chữ **thường**; `statusTone` tự chuẩn hoá trước khi tra.
+ * Bảng chung cho đối tượng chưa có bảng riêng. Khoá là chữ **thường**; `statusTone` tự chuẩn hoá
+ * trước khi tra. Đỏ chỉ dành cho trễ, quá hạn, sự cố và thất bại: đã hủy là xám.
  *
  * Mọi khoá ở đây đều phải có bản dịch trong `forms.options.*` — có test kiểm
  * điều đó, vì tô màu cho một giá trị không dịch được thì ô đó vẫn hiện enum thô.
  */
-export const statusTones: Readonly<Record<string, StatusTone>> = {
+export const statusTones: ToneTable = {
   // success — đã đạt đích
   active: "success",
   available: "success",
@@ -46,9 +123,7 @@ export const statusTones: Readonly<Record<string, StatusTone>> = {
   // processing — đang trong luồng
   assigned: "processing",
   dispatched: "processing",
-  in_transit: "processing",
   issued: "processing",
-  picked_up: "processing",
   processing: "processing",
   invoiced: "processing",
   calculated: "processing",
@@ -58,6 +133,10 @@ export const statusTones: Readonly<Record<string, StatusTone>> = {
   submitted: "processing",
   reviewed: "processing",
   minor: "processing",
+
+  // moving — hàng đang trên đường
+  in_transit: "moving",
+  picked_up: "moving",
 
   // warning — đang chờ hoặc đang bị chặn
   maintenance: "warning",
@@ -72,40 +151,42 @@ export const statusTones: Readonly<Record<string, StatusTone>> = {
   under_review: "warning",
   moderate: "warning",
 
-  // error — kết thúc mà không đạt mục tiêu
-  cancelled: "error",
+  // error — sự cố hoặc thất bại
   failed: "error",
   out_of_service: "error",
-  terminated: "error",
   rejected: "error",
   infeasible: "error",
-  voided: "error",
-  reversed: "error",
   severe: "error",
   serious: "error",
   fatal: "error",
-  deleted: "error",
 
-  // neutral — chưa bắt đầu hoặc không hoạt động
+  // neutral — chưa bắt đầu, đã hủy hoặc không hoạt động
   archived: "neutral",
+  cancelled: "neutral",
+  deleted: "neutral",
   draft: "neutral",
   empty: "neutral",
   inactive: "neutral",
   planned: "neutral",
+  reversed: "neutral",
+  terminated: "neutral",
+  voided: "neutral",
 };
 
-/**
- * Tone cho một giá trị trạng thái bất kỳ. Luôn trả về một tone.
- *
- * Chuẩn hoá hoa/thường vì backend không thống nhất: `LoadStatus.dbValue()` ghi chữ
- * thường, nhưng `DataSeeder` ghi `"Draft"`, `"Issued"`, `"Paid"` viết hoa, và
- * `InvoiceDispatchStatus.matches` phải dùng `equalsIgnoreCase` để bắt cả hai. Nếu
- * tra thẳng thì hoá đơn cũ sẽ không có màu, trong khi hoá đơn mới có.
- */
-export const statusTone = (value: unknown): StatusTone => {
-  if (typeof value !== "string") {
-    return "neutral";
-  }
+const hasTones = (subject: string | undefined): subject is StatusSubject =>
+  subject !== undefined && Object.hasOwn(subjectStatusTones, subject);
 
-  return statusTones[value.trim().toLowerCase()] ?? "neutral";
+/**
+ * Tông của một trạng thái. Luôn trả về một tông.
+ *
+ * Không phân biệt hoa thường: enum của backend là `UPPER_SNAKE_CASE`, còn dữ liệu cũ và form dùng
+ * chữ thường. `subject` nhận cả tên resource bất kỳ; tên không có bảng riêng thì dùng bảng chung.
+ */
+export const statusTone = (value: unknown, subject?: StatusSubject | (string & {})): StatusTone => {
+  if (typeof value !== "string") return "neutral";
+
+  const key = value.trim().toLowerCase();
+  const own: ToneTable = hasTones(subject) ? subjectStatusTones[subject] : {};
+  if (Object.hasOwn(own, key)) return own[key];
+  return Object.hasOwn(statusTones, key) ? statusTones[key] : "neutral";
 };

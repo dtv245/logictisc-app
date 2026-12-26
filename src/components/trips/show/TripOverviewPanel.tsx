@@ -101,7 +101,7 @@ export const TripOverviewPanel = ({
                 {t("trips.detail.status", { defaultValue: "Trạng thái" })}
               </span>
               <div className={styles.kpiValue}>
-                <StatusTag label={statusLabel} tone={statusTone(trip.status)} />
+                <StatusTag label={statusLabel} tone={statusTone(trip.status, "trips")} />
               </div>
               {statusHint ? (
                 <span className={styles.kpiHint}>{statusHint}</span>

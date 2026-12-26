@@ -8,7 +8,7 @@ import type { Container } from "@/types/containers/container.types";
 export const containerStatusMap: Record<string, StatusTone> = {
   empty: "neutral",
   loaded: "success",
-  in_transit: "processing",
+  in_transit: "moving",
   maintenance: "warning",
 };
 

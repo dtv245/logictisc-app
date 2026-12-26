@@ -16,7 +16,6 @@ import {
   dvirStatusMap,
 } from "@/components/dvir/columns";
 import type { DvirReport } from "@/types/dvir/dvir.types";
-import { defaultStatusStyles } from "@/components/ui/StatusTag";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -204,9 +203,8 @@ describe("dvirColumns — Chuẩn hóa UI Báo cáo kiểm tra an toàn xe (DVIR
     const stopIcon = container.querySelector(".anticon-stop");
     expect(stopIcon).toBeInTheDocument();
 
-    // Màu tương phản đạt chuẩn WCAG AA (đỏ đậm #b91c1c trên nền #fef2f2: 5.86:1 >= 4.5:1)
-    expect(defaultStatusStyles.error.color).toBe("#b91c1c");
-    expect(defaultStatusStyles.error.bg).toBe("#fef2f2");
+    // Tương phản của tông đỏ được đo ở statusPalette.test.ts
+    expect(oosStatus).toHaveClass("status-tag--error");
   });
 
   it("cột status map chính xác các trạng thái DVIR: draft (neutral), submitted (processing), reviewed (processing), certified (success)", () => {

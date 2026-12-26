@@ -1,11 +1,12 @@
 /** Đổi giá trị hồ sơ tài xế giữa bản ghi, form và request. */
 import dayjs, { type Dayjs } from "dayjs";
 import type { TFunction } from "i18next";
-import { Tag } from "antd";
 
 import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
 import type { DriverProfileField, DriverProfileSectionDefinition, ProfileRow } from "@/components/drivers/profile/driverProfileSections";
 import { ApiHttpError } from "@/lib/httpError";
+import { statusTone } from "@/utils/statusTone";
+import { StatusTag } from "@/components/ui/StatusTag";
 
 export type ModalMode = "create" | "edit";
 
@@ -43,8 +44,12 @@ export const formatFieldValue = (
   if (value === null || value === undefined || value === "") return "—";
   if (fieldKey === "expiryStatus" || fieldKey === "medicalCertificateExpiryStatus") {
     const status = stringValue(value);
-    const color = status === "EXPIRED" ? "red" : status === "EXPIRING_SOON" ? "orange" : "green";
-    return <Tag color={color}>{t(`driverProfile.expiryStatuses.${status}`, { defaultValue: status })}</Tag>;
+    return (
+      <StatusTag
+        label={t(`driverProfile.expiryStatuses.${status}`, { defaultValue: status })}
+        tone={statusTone(status, "expiry")}
+      />
+    );
   }
   const field = definition.fields.find((item) => item.key === fieldKey);
   if (field?.kind === "date") return formatDateOnly(stringValue(value), { locale, timeZone: "Asia/Ho_Chi_Minh" });

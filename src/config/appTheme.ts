@@ -24,7 +24,21 @@ export const createAppTheme = ({ dark, phone }: { dark: boolean; phone: boolean 
   components: {
     Layout: { ...(dark ? {} : { headerBg: "#ffffff" }), headerHeight: 56, headerPadding: "0 24px" },
     Menu: { itemHeight: 38 },
-    // Chữ vàng và xanh lá mặc định trên nền trắng chỉ tương phản 1,8 và 2,3: dùng màu chữ của tông.
-    ...(dark ? {} : { Typography: { colorWarningText: "#874d00", colorSuccessText: "#237804" } }),
+    // Chữ mặc định của thẻ và chữ cảnh báo quá nhạt (vàng trên trắng chỉ 1,8): dùng cùng bậc màu
+    // chữ với `StatusTag` (xem `utils/statusPalette`).
+    ...(dark
+      ? { Tag: { colorInfo: "#3c89e8", colorError: "#e84749", purple7: "#ab7ae0", geekblue7: "#7f9ef3" } }
+      : {
+          Typography: { colorWarningText: "#874d00", colorSuccessText: "#237804" },
+          Tag: {
+            colorWarning: "#874d00",
+            colorSuccess: "#237804",
+            colorInfo: "#0958d9",
+            gold7: "#874d00",
+            orange7: "#ad4e00",
+            green7: "#237804",
+            cyan7: "#006d75",
+          },
+        }),
   },
 });

@@ -10,7 +10,7 @@ import type { i18n as I18nInstance } from "i18next";
 
 import { initializeAppI18n } from "@/locales";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
-import { tripColumns, tripStatusMap } from "@/components/trips/columns";
+import { tripColumns } from "@/components/trips/columns";
 import type { Trip } from "@/types/trips/trip.types";
 import { formatTripDistanceKm } from "@/utils/trips/tripDisplay";
 
@@ -124,26 +124,20 @@ describe("tripColumns — Chuẩn hóa UI Trips List theo Trucks", () => {
   });
 
   it("cột status map chính xác các trạng thái TripStatus", () => {
-    expect(tripStatusMap.draft).toBe("neutral");
-    expect(tripStatusMap.planned).toBe("neutral");
-    expect(tripStatusMap.dispatched).toBe("processing");
-    expect(tripStatusMap.active).toBe("processing");
-    expect(tripStatusMap.completed).toBe("success");
-    expect(tripStatusMap.cancelled).toBe("error");
-
     const sampleTrips: Trip[] = [
-      { id: "1", number: 1, name: "T1", status: "planned", totalDistance: 10 },
-      { id: "2", number: 2, name: "T2", status: "active", totalDistance: 20 },
-      { id: "3", number: 3, name: "T3", status: "completed", totalDistance: 30 },
-      { id: "4", number: 4, name: "T4", status: "cancelled", totalDistance: 40 },
+      { id: "1", number: 1, name: "T1", status: "PLANNED", totalDistance: 10 },
+      { id: "2", number: 2, name: "T2", status: "ACTIVE", totalDistance: 20 },
+      { id: "3", number: 3, name: "T3", status: "IN_PROGRESS", totalDistance: 30 },
+      { id: "4", number: 4, name: "T4", status: "CANCELLED", totalDistance: 40 },
     ];
 
-    const { container } = renderWithProviders(<TableHarness data={sampleTrips} />);
+    renderWithProviders(<TableHarness data={sampleTrips} />);
 
-    expect(container.querySelector(".status-tag--neutral")).toBeInTheDocument();
-    expect(container.querySelector(".status-tag--processing")).toBeInTheDocument();
-    expect(container.querySelector(".status-tag--success")).toBeInTheDocument();
-    expect(container.querySelector(".status-tag--error")).toBeInTheDocument();
+    // Chữ của chuyến, không phải chữ chung: ACTIVE là đã điều phối, không phải "Hoạt động".
+    expect(screen.getByRole("status", { name: "Đã lên kế hoạch" })).toHaveClass("status-tag--warning");
+    expect(screen.getByRole("status", { name: "Đã điều phối" })).toHaveClass("status-tag--processing");
+    expect(screen.getByRole("status", { name: "Đang vận chuyển" })).toHaveClass("status-tag--moving");
+    expect(screen.getByRole("status", { name: "Đã hủy" })).toHaveClass("status-tag--neutral");
   });
 
   it("cột actions cố định bên phải với chiều rộng 130px", () => {

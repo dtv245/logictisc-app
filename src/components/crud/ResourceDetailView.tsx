@@ -63,7 +63,7 @@ export const ResourceDetailView = ({
   const { i18n, t } = useTranslation();
   const locale = toIntlLocale(i18n.language);
   const getLabel = createLabelResolver(i18n, t, resource);
-  const items = buildDetailItems({ getLabel, i18n, locale, record, t }, definition);
+  const items = buildDetailItems({ getLabel, i18n, locale, record, resource, t }, definition);
   const sections = definition?.sections ?? [];
 
   if (sections.length === 0) {
