@@ -705,6 +705,23 @@
   }
 }
 
+// Ô bảng hai dòng: dòng chính và dòng phụ nhỏ hơn, không tự xuống dòng.
+.two-line-cell {
+  white-space: nowrap;
+
+  > * {
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__sub {
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--color-text-secondary);
+  }
+}
+
 .table-cell-empty {
   color: var(--color-text-tertiary);
   font-weight: v.$font-weight-regular;
