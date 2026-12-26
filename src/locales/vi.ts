@@ -1686,8 +1686,10 @@ export const viMessages = {
     filterButton: "Bộ lọc",
     activeFilters: "Đang lọc:",
     shortcutSearch: "Nhấn / để tìm kiếm",
-    totalCount: "bản ghi",
     apply: "Áp dụng",
+    statusTabs: "Trạng thái",
+    allStatuses: "Tất cả",
+    reset: "Đặt lại",
   },
   columns: {
     actions: "Thao tác",

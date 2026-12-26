@@ -1,4 +1,3 @@
-import { List } from "@refinedev/antd";
 import type { BaseRecord, CrudFilter } from "@refinedev/core";
 import { useCan, useShow } from "@refinedev/core";
 import { Button, Space, Tooltip, type TableProps } from "antd";
@@ -12,18 +11,22 @@ import { useEntityFilters } from "@/hooks/useEntityFilters";
 import { BaseTable } from "@/components/ui/BaseTable";
 import { resolveAsyncState } from "@/utils/asyncStateModel";
 import { AsyncStateView } from "@/components/ui/AsyncState";
+import { RefreshButton } from "@/components/crud/RefreshButton";
 import { ResourceListToolbar } from "@/components/crud/ResourceListToolbar";
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { ResourceEditModal } from "@/components/crud/ResourceEditModal";
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { ResourceActionContext } from "@/components/crud/ResourceActionContext";
 import { ResourceDetailView } from "@/components/crud/ResourceDetailView";
+import { ResourceStatusTabs } from "@/components/crud/ResourceStatusTabs";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import {
   isEditableResourceName,
   resourceFormDefinitions,
 } from "@/lib/crud/resourceForms";
+import { findNavTrail } from "@/config/navigation";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import { DEFAULT_LIST_PAGE, DEFAULT_LIST_PAGE_SIZE, normalizePage, normalizePageSize } from "@/utils/querySerializer";
 import { TableDataContext } from "@/components/crud/TableDataContext";
@@ -112,6 +115,26 @@ export const ResourceListPage = <TData extends BaseRecord>({
   const definition = isEditable ? resourceFormDefinitions[resource] : null;
 
   const resourceLabel = t(`resources.${resource}`);
+  // Tên trang trùng với tên mục trong menu; resource ngoài menu dùng tên riêng của nó.
+  const navTrail = findNavTrail(resource)?.map((key) => t(key));
+
+  // Trạng thái có danh sách giá trị thì thành tab trên thẻ bảng, không nằm trong thẻ lọc nữa.
+  const statusControl = entityFilters.controls.find(
+    (control) => control.field === "status" && control.options,
+  );
+  const filterControls = entityFilters.controls.filter((control) => control !== statusControl);
+  const statusColumn = columns.find(
+    (column) => "dataIndex" in column && column.dataIndex === "status",
+  ) as { statusLabel?: (status: string, translate: typeof t) => string } | undefined;
+  const statusLabelOf = (status: string) =>
+    statusColumn?.statusLabel?.(status, t)
+    ?? translateOptional(i18n, (key) => t(key), statusOptionKey(status), status);
+  const refreshButton = (
+    <RefreshButton
+      isFetching={tableQueryResult.isFetching}
+      onClick={() => void tableQueryResult.refetch()}
+    />
+  );
 
   const showEdit = useCallback(
     (id: string | number) => (onEdit ? onEdit(id) : setEditId(id)),
@@ -150,11 +173,6 @@ export const ResourceListPage = <TData extends BaseRecord>({
         : headerButtons
       : defaultCreateButton;
 
-  const totalCount =
-    typeof tableProps.pagination === "object" && tableProps.pagination?.total !== undefined
-      ? tableProps.pagination.total
-      : (tableQueryResult.data?.total ?? (Array.isArray(tableProps.dataSource) ? tableProps.dataSource.length : undefined));
-
   const safeTableProps: TableProps<TData> = useMemo(() => {
     if (tableProps.pagination === false) {
       return { ...tableProps, pagination: false };
@@ -176,31 +194,36 @@ export const ResourceListPage = <TData extends BaseRecord>({
 
   return (
     <ResourceActionContext.Provider value={actionContext}>
-      <List
-        breadcrumb={<></>}
-        canCreate={false}
-        headerButtons={<></>}
-        headerProps={{ style: { padding: 0 } }}
-        contentProps={{ style: { padding: 0 } }}
-        title={<></>}
-        wrapperProps={{
-          className: "resource-list-page",
-          style: { padding: 0 },
-        }}
-      >
-        <div className="resource-list-card">
+      <div className="resource-list-page">
+        <PageHeader
+          breadcrumb={navTrail}
+          extra={resolvedHeaderButtons}
+          showTitle
+          title={navTrail?.at(-1) ?? resourceLabel}
+        />
+
+        {filterControls.length > 0 ? (
           <ResourceListToolbar
-            controls={entityFilters.controls}
+            controls={filterControls}
             filterValues={entityFilters.value}
-            headerButtons={resolvedHeaderButtons}
-            isFetching={tableQueryResult.isFetching}
             onFilterChange={entityFilters.setFilter}
             onFilterReset={entityFilters.reset}
-            onRefresh={() => void tableQueryResult.refetch()}
             resource={resource}
-            resourceLabel={resourceLabel}
-            totalCount={totalCount}
           />
+        ) : null}
+
+        <div className="resource-list-card">
+          {statusControl?.options ? (
+            <ResourceStatusTabs
+              extra={refreshButton}
+              labelOf={statusLabelOf}
+              onChange={(status) => entityFilters.setFilter(statusControl.field, status)}
+              statuses={statusControl.options}
+              value={entityFilters.value[statusControl.field]}
+            />
+          ) : (
+            <div className="resource-list-card__bar">{refreshButton}</div>
+          )}
 
           {/* Việc xử lý lỗi/đang tải/rỗng của bảng nằm trong `BaseTable` — xem chú thích
               ở đó để biết vì sao chỉ nhánh lỗi mới thay hẳn bảng. */}
@@ -208,6 +231,8 @@ export const ResourceListPage = <TData extends BaseRecord>({
             <BaseTable<TData>
               fitToShell
               columns={localizedColumns}
+              isFiltered={Object.values(entityFilters.value).some(Boolean)}
+              onResetFilters={entityFilters.reset}
               queryResult={{
                 error: tableQueryResult.error,
                 isFetching: tableQueryResult.isFetching,
@@ -217,7 +242,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
             />
           </TableDataContext.Provider>
         </div>
-      </List>
+      </div>
 
       {isEditable && capabilities.edit && !onEdit && (
         <ResourceEditModal

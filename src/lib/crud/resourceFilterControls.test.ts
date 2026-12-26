@@ -18,6 +18,8 @@ import {
 } from "@/lib/crud/resourceFilterControls";
 import { foundationApiResources } from "@/resources/apiResources";
 import { initializeAppI18n } from "@/locales";
+import { statusOptionKey } from "@/utils/statusMatch";
+import { subjectStatusTones } from "@/utils/statusTone";
 import type { i18n as I18nInstance } from "i18next";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -109,7 +111,7 @@ describe("control sinh ra từ khai báo", () => {
     for (const resource of declaredFilterResources()) {
       for (const control of resolveFilterControls(resource)) {
         for (const option of control.options ?? []) {
-          if (!hasKey(`forms.options.${option}`)) {
+          if (!hasKey(`forms.options.${option}`) && !hasKey(statusOptionKey(option))) {
             missing.push(`${resource}.${control.field} → ${option}`);
           }
         }
@@ -117,6 +119,16 @@ describe("control sinh ra từ khai báo", () => {
     }
 
     expect(missing).toEqual([]);
+  });
+
+  it("mọi trạng thái dùng làm tab đều có tông màu của đối tượng đó", () => {
+    for (const resource of ["loads", "trips", "invoices"] as const) {
+      const statuses = resolveFilterControls(resource).find(({ field }) => field === "status")?.options ?? [];
+      expect(statuses.length, resource).toBeGreaterThan(0);
+      for (const status of statuses) {
+        expect(subjectStatusTones[resource], `${resource}.${status}`).toHaveProperty(status.toLowerCase());
+      }
+    }
   });
 
   it("loads có đủ 5 filter của allowlist, kể cả hai field lệch tên với form", () => {

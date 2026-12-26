@@ -2,7 +2,7 @@ import { useCanWithoutCache } from "@refinedev/core";
 import { useEffect, useState } from "react";
 
 import { ALL_NAV_ITEMS } from "@/components/layout/navVisibility";
-import type { NavItem } from "@/components/layout/navConfig";
+import type { NavItem } from "@/config/navigation";
 import type { CurrentUser } from "@/types/auth.types";
 
 type CanCheck = ReturnType<typeof useCanWithoutCache>["can"];

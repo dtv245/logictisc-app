@@ -1685,8 +1685,10 @@ export const enMessages = {
     filterButton: "Filters",
     activeFilters: "Active filters:",
     shortcutSearch: "Press / to search",
-    totalCount: "records",
     apply: "Apply",
+    statusTabs: "Status",
+    allStatuses: "All",
+    reset: "Reset",
   },
   columns: {
     actions: "Actions",
