@@ -203,11 +203,20 @@ describe.each(forms)("$name — lỗi field từ backend", ({ render: renderForm
 });
 
 describe.each(forms.slice(0, 1))("$name — error notification callback", ({ render: renderForm }) => {
-  it("preserves a known business code's specific backend message", async () => {
+  const notify = (message: string) => captured.errorNotification?.(
+    new ApiHttpError({ statusCode: 409, code: "PAYMENT_EXCEEDS_INVOICE_BALANCE", message, requestId: "backend-request" }),
+  );
+
+  it("giữ câu cụ thể của backend khi câu đó cùng ngôn ngữ với giao diện", async () => {
     await renderForm();
-    const message = "Invoice 401: amount 1500 exceeds remaining balance 1000.";
-    const failure = new ApiHttpError({ statusCode: 409, code: "PAYMENT_EXCEEDS_INVOICE_BALANCE", message, requestId: "backend-request" });
-    expect(captured.errorNotification).toBeTypeOf("function");
-    expect(captured.errorNotification?.(failure)).toEqual(expect.objectContaining({ type: "error", description: message }));
+    const message = "Hóa đơn 401: số tiền 1500 vượt quá số dư còn lại 1000.";
+    expect(notify(message)).toEqual(expect.objectContaining({ type: "error", description: message }));
+  });
+
+  it("dịch theo mã khi câu của backend khác ngôn ngữ với giao diện", async () => {
+    await renderForm();
+    expect(notify("Invoice 401: amount 1500 exceeds remaining balance 1000.")).toEqual(
+      expect.objectContaining({ type: "error", description: i18n.t("contractErrors.PAYMENT_EXCEEDS_INVOICE_BALANCE") }),
+    );
   });
 });

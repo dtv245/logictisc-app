@@ -14,6 +14,7 @@ import {
 import { useDelete } from "@refinedev/core";
 import { useTranslation } from "react-i18next";
 
+import { apiErrorText } from "@/utils/apiErrorText";
 import type { Document } from "@/types/documents/document.types";
 import {
   filterAndSortDocuments,
@@ -133,8 +134,7 @@ export const DocumentDropboxView: React.FC = () => {
         errorNotification: false,
       });
     } catch (err) {
-      const apiErr = err as { message?: string };
-      message.error(apiErr?.message || t("documents.dropbox.deleteFailed"));
+      message.error(apiErrorText(err, t, t("documents.dropbox.deleteFailed")));
       setDeletingDocumentId(null);
       return false;
     }
@@ -193,7 +193,7 @@ export const DocumentDropboxView: React.FC = () => {
       {/* 3. Khu vực Kéo thả tệp tin (Dropbox Dropzone) */}
       <DocumentDropboxDropzone
         onFileSelect={(file) => {
-          message.info(`Đã chọn tệp: ${file.name}`);
+          message.info(t("notifications.toasts.fileSelected", { name: file.name }));
         }}
       />
 

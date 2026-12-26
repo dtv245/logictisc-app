@@ -5,12 +5,18 @@ import type { ErrorParams } from "@/types/api.types";
 /** Nhận diện loại thao tác CRUD / Auth */
 export type OperationType = "create" | "update" | "delete" | "read" | "auth" | "unknown";
 
-export interface NotificationError {
+/** Câu lỗi nhận từ API, kèm dữ liệu đủ để dịch lại theo ngôn ngữ giao diện. */
+export interface BackendMessage {
   message: string;
   statusCode: number;
   code?: string;
-  cause?: unknown;
   params?: ErrorParams;
+  /** Câu do Axios sinh ra khi không có phản hồi hợp lệ, không dành cho người dùng. */
+  technical?: boolean;
+}
+
+export interface NotificationError extends BackendMessage {
+  cause?: unknown;
   hasMachineParams?: boolean;
 }
 
@@ -20,9 +26,10 @@ export interface ErrorNotificationContext {
   resourceLabel?: string;
 }
 
-/** Text-only Refine notifications retain their historical presentation at this boundary. */
+/** Text-only Refine notifications, which no longer carry the structured HTTP error. */
 export interface CompatibilityNotificationError {
   kind: "compatibility";
+  t: TFunction;
   statusCode: number | undefined;
   rawMessage: string;
   rawDescription: string;

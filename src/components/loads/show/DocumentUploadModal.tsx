@@ -3,6 +3,7 @@ import { InboxOutlined, UploadOutlined } from "@ant-design/icons";
 import { Button, Form, Input, Modal, Select, Upload, message } from "antd";
 import type { UploadFile } from "antd/es/upload/interface";
 import { useTranslation } from "react-i18next";
+import { apiErrorText } from "@/utils/apiErrorText";
 import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { useDocumentUpload } from "@/hooks/documents/useDocumentUpload";
 import { DOCUMENT_UPLOAD_CONTRACT_CONFIRMED } from "@/api/documents/documents.api";
@@ -64,7 +65,7 @@ const ConfirmedDocumentUploadModal = ({
       if (err.errors) {
         applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, err.errors);
       }
-      message.error(err.message || t("documents.upload.uploadFailed"));
+      message.error(apiErrorText(err, t, t("documents.upload.uploadFailed")));
     },
   });
 

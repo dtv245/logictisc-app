@@ -4,6 +4,7 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { notificationContent } from "@/locales/notificationContent";
 import { loadShowEn } from "@/locales/loadShow";
 import { driverProfileJa } from "@/locales/driverProfile";
 
@@ -1252,6 +1253,7 @@ export const jaMessages = {
     },
   },
   notifications: {
+    ...notificationContent.ja,
     "apiTitles": {
       "create": "{{resource}}を作成できません",
       "update": "{{resource}}を更新できません",

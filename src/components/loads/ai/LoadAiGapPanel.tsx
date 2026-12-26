@@ -22,7 +22,7 @@ import { routes } from "@/constants/routes";
 import { useLoadAiGaps } from "@/hooks/ai/useLoadAiGaps";
 import { ApiHttpError } from "@/lib/httpError";
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
-import { resolveApiErrorMessage } from "@/utils/errorMessages";
+import { apiErrorText } from "@/utils/apiErrorText";
 
 const { Text } = Typography;
 
@@ -57,7 +57,7 @@ export const LoadAiGapPanel = ({ loadId, compact = false }: LoadAiGapPanelProps)
 
   const describeError = (error: unknown): string => {
     if (error instanceof ApiHttpError) {
-      return resolveApiErrorMessage(error.code ?? "", error.params, error.message, t);
+      return apiErrorText(error, t, t("aiGaps.errors.generic"));
     }
     return t("aiGaps.errors.generic");
   };

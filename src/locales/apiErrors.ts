@@ -1,6 +1,8 @@
 /** Shared API code and field translations; interpolation uses safe backend params. */
 export const apiErrorMessages = {
   "en": {
+    // Ngôn ngữ của danh mục này, để biết câu gốc của backend có cùng ngôn ngữ hay không.
+    "language": "en",
     "codes": {
       "VALIDATION_FAILED": "Please check the highlighted fields.",
       "MALFORMED_REQUEST": "The request contains missing or invalid data.",
@@ -92,6 +94,7 @@ export const apiErrorMessages = {
     }
   },
   "vi": {
+    "language": "vi",
     "codes": {
       "VALIDATION_FAILED": "Vui lòng kiểm tra các trường được đánh dấu.",
       "MALFORMED_REQUEST": "Yêu cầu thiếu dữ liệu hoặc có dữ liệu không hợp lệ.",
