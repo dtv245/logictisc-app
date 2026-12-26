@@ -1,115 +1,80 @@
-/** Định nghĩa columns cho Load resource với chuẩn UX/a11y và Design Tokens. */
-import { Link } from "react-router-dom";
-import { Tooltip } from "antd";
-import { routes } from "@/constants/routes";
+/** Các cột của bảng đơn hàng. Backend chỉ sắp xếp được theo số đơn và trạng thái. */
 import { createCrudColumns } from "@/components/crud/crudColumns";
-import { displayValue } from "@/utils/formatters/display";
+import {
+  LoadCargoCell,
+  LoadDistanceCell,
+  LoadFeeCell,
+  LoadNextStepCell,
+  LoadNumberCell,
+  LoadRouteCell,
+  LoadScheduleCell,
+  LoadStatusCell,
+  LoadTruckCell,
+  LoadTypeCell,
+} from "@/components/loads/LoadListCells";
 import type { Load } from "@/types/loads/load.types";
-import { LoadAiOverviewCell } from "@/components/loads/ai/LoadAiOverviewCell";
-import { subjectStatusTones } from "@/utils/statusTone";
+import { loadStatusLabel } from "@/utils/loads/loadStatusLabel";
 
 export const loadColumns = createCrudColumns<Load>(
   "loads",
   [
     {
       dataIndex: "number",
-      titleKey: "columns.loads.number",
+      titleKey: "loadList.columns.number",
       sorter: true,
-      width: 140,
-      minWidth: 120,
-      ellipsis: true,
-      render: (value: unknown, record: Load) => {
-        const text = displayValue(value);
-        if (text === "—") {
-          return <span className="table-cell-empty">—</span>;
-        }
-        return (
-          <Tooltip title={text}>
-            <Link
-              to={routes.resources.loads.show.replace(":id", String(record.id))}
-              className="table-number-link table-cell-ellipsis"
-            >
-              {text}
-            </Link>
-          </Tooltip>
-        );
-      },
+      width: 150,
+      render: (_, load) => <LoadNumberCell load={load} />,
     },
     {
-      dataIndex: "name",
-      titleKey: "columns.loads.name",
-      sorter: true,
-      minWidth: 180,
-      ellipsis: true,
-      render: (value: unknown) => {
-        if (!value || String(value).trim() === "") {
-          return <span className="table-cell-empty">—</span>;
-        }
-        const text = String(value);
-        return (
-          <Tooltip title={text}>
-            <span className="table-cell-ellipsis">{text}</span>
-          </Tooltip>
-        );
-      },
+      dataIndex: "originAddressCity",
+      titleKey: "loadList.columns.route",
+      render: (_, load) => <LoadRouteCell load={load} />,
     },
     {
-      dataIndex: "status",
-      titleKey: "columns.loads.status",
-      status: subjectStatusTones.loads,
-      sorter: true,
-      width: 170,
-      minWidth: 150,
+      dataIndex: "requestedPickupDate",
+      titleKey: "loadList.columns.schedule",
+      render: (_, load) => <LoadScheduleCell load={load} />,
     },
     {
-      dataIndex: "customerName",
-      titleKey: "columns.loads.customerName",
-      minWidth: 180,
-      ellipsis: true,
-      render: (value: unknown, record: Load) => {
-        const text = value ? String(value) : (record.customerId ? String(record.customerId) : "");
-        if (!text.trim()) {
-          return <span className="table-cell-empty">—</span>;
-        }
-        return (
-          <Tooltip title={text}>
-            <span className="table-cell-ellipsis">{text}</span>
-          </Tooltip>
-        );
-      },
+      dataIndex: "weightLbs",
+      titleKey: "loadList.columns.cargo",
+      numeric: true,
+      render: (_, load) => <LoadCargoCell load={load} />,
+    },
+    {
+      dataIndex: "type",
+      titleKey: "loadList.columns.typeSource",
+      render: (_, load) => <LoadTypeCell load={load} />,
     },
     {
       dataIndex: "assignedTruckNumber",
-      titleKey: "columns.loads.assignedTruckNumber",
-      width: 160,
-      minWidth: 140,
-      ellipsis: true,
-      render: (value: unknown) => {
-        if (!value || String(value).trim() === "") {
-          return <span className="table-cell-empty">—</span>;
-        }
-        const text = String(value);
-        return (
-          <Tooltip title={text}>
-            <span className="tabular-nums table-cell-ellipsis">{text}</span>
-          </Tooltip>
-        );
-      },
+      titleKey: "loadList.columns.truck",
+      render: (_, load) => <LoadTruckCell load={load} />,
     },
     {
-      dataIndex: "id",
-      titleKey: "columns.loads.aiAssistant",
-      width: 170,
-      minWidth: 150,
-      render: (_value: unknown, record: Load) => (
-        <LoadAiOverviewCell loadId={record.id} />
-      ),
+      dataIndex: "distance",
+      titleKey: "loadList.columns.distance",
+      numeric: true,
+      render: (_, load) => <LoadDistanceCell load={load} />,
+    },
+    {
+      dataIndex: "deliveryCostAmount",
+      titleKey: "loadList.columns.fee",
+      numeric: true,
+      render: (_, load) => <LoadFeeCell load={load} />,
+    },
+    {
+      dataIndex: "status",
+      titleKey: "loadList.columns.status",
+      status: true,
+      statusLabel: loadStatusLabel,
+      sorter: true,
+      render: (_, load) => <LoadStatusCell load={load} />,
     },
   ],
   {
-    actionsWidth: 130,
+    actionsWidth: 120,
     fixedActions: "right",
+    renderActions: (load) => <LoadNextStepCell load={load} />,
   },
 );
-
-

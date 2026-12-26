@@ -48,8 +48,8 @@ describe("useLocalizedColumns — tiêu đề", () => {
   it("dịch tiêu đề cột sang tiếng Việt", async () => {
     await renderHeadersIn("vi");
 
-    expect(screen.getByText("Số load")).toBeInTheDocument();
-    expect(screen.getByText("Xe phụ trách")).toBeInTheDocument();
+    expect(screen.getByText("Số đơn")).toBeInTheDocument();
+    expect(screen.getByText("Giờ lấy, giao")).toBeInTheDocument();
     expect(screen.getByText("Thao tác")).toBeInTheDocument();
   });
 
@@ -57,26 +57,26 @@ describe("useLocalizedColumns — tiêu đề", () => {
     await renderHeadersIn("en");
 
     expect(screen.getByText("Load No.")).toBeInTheDocument();
-    expect(screen.getByText("Assigned truck")).toBeInTheDocument();
+    expect(screen.getByText("Schedule")).toBeInTheDocument();
     expect(screen.getByText("Actions")).toBeInTheDocument();
   });
 
   it("cập nhật tiêu đề khi đổi ngôn ngữ lúc đang chạy", async () => {
     const { i18n } = await renderHeadersIn("vi");
-    expect(screen.getByText("Số load")).toBeInTheDocument();
+    expect(screen.getByText("Số đơn")).toBeInTheDocument();
 
     await i18n.changeLanguage("en");
 
     await waitFor(() => {
       expect(screen.getByText("Load No.")).toBeInTheDocument();
     });
-    expect(screen.queryByText("Số load")).not.toBeInTheDocument();
+    expect(screen.queryByText("Số đơn")).not.toBeInTheDocument();
   });
 
   it("không để lộ khoá locale ra DOM", async () => {
     await renderHeadersIn("vi");
 
-    expect(screen.queryByText(/columns\.loads\./u)).not.toBeInTheDocument();
+    expect(screen.queryByText(/loadList\.columns\./u)).not.toBeInTheDocument();
     expect(document.body.innerHTML).not.toContain("titleKey");
   });
 });

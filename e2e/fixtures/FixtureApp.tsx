@@ -1,0 +1,76 @@
+/**
+ * Cả app với router, phân quyền và lớp gọi API thật; chỉ phần đăng nhập là giả.
+ * Vai trò và ngôn ngữ lấy từ `window.appFixture`, do bài kiểm thử đặt trước khi tải trang.
+ */
+import { Refine, type AuthProvider } from "@refinedev/core";
+import routerProvider from "@refinedev/react-router-v6";
+import { App as AntdApp } from "antd";
+import { I18nextProvider } from "react-i18next";
+import { BrowserRouter } from "react-router-dom";
+
+import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { setLogisticsApiClient } from "@/lib/apiClient";
+import { initializeAppI18n } from "@/locales";
+import { createAccessControlProvider } from "@/providers/access-control-provider";
+import { normalizeJwtRoles } from "@/providers/access-control-provider/jwtRoles";
+import { createLogisticsDataProvider } from "@/providers/data-provider";
+import { createApiClient } from "@/providers/data-provider/apiClient";
+import { useAntdNotificationProvider } from "@/providers/notification-provider";
+import { createFoundationResources, foundationApiResources, foundationResourcePageRoutes } from "@/resources/apiResources";
+import { AppRouter } from "@/router/AppRouter";
+
+const { locale = "vi", roles = ["ADMIN"] } =
+  (window as { appFixture?: { locale?: string; roles?: string[] } }).appFixture ?? {};
+
+const apiClient = createApiClient({
+  runtimeConfig: { apiBaseUrl: window.location.origin, healthPath: "/api/health", requestTimeoutMs: 5000 },
+  tokenProvider: { getAccessToken: async () => null, refreshAccessToken: async () => null },
+});
+setLogisticsApiClient(apiClient);
+
+const tenant = { id: "e2e-tenant", tenantKey: "e2e-tenant", tenantName: "Tenant kiểm thử" };
+const authProvider: AuthProvider = {
+  check: async () => ({ authenticated: true }),
+  getIdentity: async () => ({
+    id: "e2e-user", openId: "e2e-user", name: "Lê Thị Lan", email: "fixture@example.invalid",
+    tenantId: tenant.id, tenantKey: tenant.tenantKey, tenantName: tenant.tenantName, tenants: [tenant],
+    roles, permissions: [],
+  }),
+  login: async () => ({ success: true }),
+  logout: async () => ({ success: true }),
+  onError: async () => ({}),
+};
+const accessControlProvider = createAccessControlProvider({ getJwtRoles: async () => normalizeJwtRoles(null, roles) });
+const dataProvider = createLogisticsDataProvider({ apiClient, resources: foundationApiResources });
+const i18n = await initializeAppI18n({ locale, fallbackLocale: "en" });
+const resources = createFoundationResources(i18n.t);
+
+const Runtime = () => (
+  <Refine
+    accessControlProvider={accessControlProvider}
+    authProvider={authProvider}
+    dataProvider={dataProvider}
+    notificationProvider={useAntdNotificationProvider()}
+    options={{
+      disableTelemetry: true,
+      reactQuery: { clientConfig: { defaultOptions: { queries: { refetchOnWindowFocus: false, retry: false } } } },
+      syncWithLocation: true,
+    }}
+    resources={resources}
+    routerProvider={routerProvider}
+  >
+    <AppRouter resourcePageRoutes={foundationResourcePageRoutes} />
+  </Refine>
+);
+
+export const FixtureApp = () => (
+  <I18nextProvider i18n={i18n}>
+    <ThemeProvider>
+      <AntdApp notification={{ top: 64 }}>
+        <BrowserRouter>
+          <Runtime />
+        </BrowserRouter>
+      </AntdApp>
+    </ThemeProvider>
+  </I18nextProvider>
+);
