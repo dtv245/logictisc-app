@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/api/payroll/payroll.api";
 import { AppSider } from "@/components/layout/AppSider";
-import { isNavGroup, NAV_ENTRIES } from "@/components/layout/navConfig";
+import { isNavGroup, NAV_ENTRIES } from "@/config/navigation";
 import {
   ALL_NAV_ITEMS,
   filterVisibleEntries,

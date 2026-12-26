@@ -5,7 +5,7 @@ import {
   SEARCH_ONLY_ITEMS,
   type NavEntry,
   type NavItem,
-} from "@/components/layout/navConfig";
+} from "@/config/navigation";
 
 /** Mọi trang mở được từ khung app, gồm cả trang không có mục riêng trong menu. */
 export const ALL_NAV_ITEMS: readonly NavItem[] = [

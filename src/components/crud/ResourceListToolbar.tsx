@@ -1,27 +1,21 @@
-import {
-  FilterOutlined,
-  ReloadOutlined,
-  SearchOutlined,
-} from "@ant-design/icons";
+/** Thẻ lọc của trang danh sách: ô tìm, các bộ lọc và nút đặt lại. Đổi giá trị là lọc ngay. */
+import { FilterOutlined, SearchOutlined } from "@ant-design/icons";
 import {
   Badge,
   Button,
   Grid,
   Input,
   Select,
-  Space,
-  Tag,
   Tooltip,
-  Typography,
   type InputRef,
 } from "antd";
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
@@ -36,10 +30,6 @@ import { SearchField } from "@/components/crud/SearchField";
 export interface ResourceListToolbarProps {
   /** Mã định danh resource (ví dụ "trucks", "loads"). */
   resource: string;
-  /** Tiêu đề hiển thị của resource (ví dụ "Xe tải", "Chuyến hàng"). */
-  resourceLabel: string;
-  /** Tổng số lượng bản ghi hiển thị trên badge. */
-  totalCount?: number;
   /** Cấu hình các bộ lọc của resource. */
   controls: readonly ResourceFilterControl[];
   /** Giá trị bộ lọc đang áp dụng. */
@@ -48,31 +38,21 @@ export interface ResourceListToolbarProps {
   onFilterChange: (field: string, value: string | undefined) => void;
   /** Callback xoá toàn bộ bộ lọc. */
   onFilterReset: () => void;
-  /** Cờ trạng thái đang tải dữ liệu (isFetching từ react-query / Refine). */
-  isFetching?: boolean;
-  /** Callback làm mới dữ liệu từ bảng. */
-  onRefresh?: () => void;
-  /** Nút hành động bổ sung hoặc CreateButton từ Refine. */
-  headerButtons?: ReactNode;
 }
 
 export const ResourceListToolbar = ({
   resource,
-  resourceLabel,
-  totalCount,
   controls,
   filterValues,
   onFilterChange,
   onFilterReset,
-  isFetching = false,
-  onRefresh,
-  headerButtons,
 }: ResourceListToolbarProps) => {
   const { i18n, t } = useTranslation();
   const screens = Grid.useBreakpoint();
   // Dưới md (768px) được coi là mobile / tablet hẹp
   const isMobile = screens.md === false;
 
+  const fieldIdPrefix = useId();
   const searchInputRef = useRef<InputRef>(null);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
@@ -146,6 +126,9 @@ export const ResourceListToolbar = ({
     }).length;
   }, [otherControls, filterValues]);
 
+  // Tính cả tab trạng thái (nằm ngoài thẻ này), vì đặt lại là bỏ hết mọi bộ lọc.
+  const hasActiveFilter = Object.values(filterValues).some(Boolean);
+
   // State tạm thời cho bộ lọc bên trong Drawer trên mobile
   const [drawerDraftValues, setDrawerDraftValues] = useState<
     Record<string, string | undefined>
@@ -177,72 +160,52 @@ export const ResourceListToolbar = ({
     setMobileFilterOpen(false);
   }, [onFilterReset]);
 
-  // Render các control lọc dạng Input / Select / EntityPicker trên Desktop
-  const renderFilterControls = useCallback(
-    (isVertical = false) => {
-      return otherControls.map((control) => {
-        const label = t(control.labelKey);
-        const currentValue = filterValues[control.field];
+  const fieldId = (field: string) => `${fieldIdPrefix}-${field}`;
 
-        // Filter văn bản (`status`, `type`, `countryCode`…) không phải quan hệ.
-        // Dựng `EntityPicker` cho chúng sẽ gọi `getList` với `resource=""` và
-        // data provider ném `RESOURCE_NOT_CONFIGURED`.
-        if (control.kind === "text") {
-          return (
-            <div
-              className="resource-list-toolbar__picker"
-              key={control.field}
-              style={{ width: isVertical ? "100%" : 170 }}
-            >
-              <SearchField
-                control={control}
-                onChange={(next) => onFilterChange(control.field, next)}
-                value={currentValue}
-              />
-            </div>
-          );
-        }
+  const renderControl = (control: ResourceFilterControl) => {
+    const id = fieldId(control.field);
+    const value = filterValues[control.field];
 
-        if (control.kind === "select") {
-          return (
-            <Select
-              allowClear
-              aria-label={label}
-              className="resource-list-toolbar__select"
-              key={control.field}
-              onChange={(next: string | undefined) =>
-                onFilterChange(control.field, next)
-              }
-              options={(control.options ?? []).map((option) => ({
-                label: translateOptional(i18n, (key) => t(key), `forms.options.${option}`, option),
-                value: option,
-              }))}
-              placeholder={label}
-              style={{ width: isVertical ? "100%" : 160 }}
-              value={currentValue}
-            />
-          );
-        }
+    // Filter văn bản (`status`, `countryCode`…) không phải quan hệ. Dựng `EntityPicker` cho
+    // chúng sẽ gọi `getList` với `resource=""` và data provider ném `RESOURCE_NOT_CONFIGURED`.
+    if (control.kind === "text") {
+      return (
+        <SearchField
+          control={control}
+          id={id}
+          onChange={(next) => onFilterChange(control.field, next)}
+          value={value}
+        />
+      );
+    }
 
-        return (
-          <div
-            className="resource-list-toolbar__picker"
-            key={control.field}
-            style={{ width: isVertical ? "100%" : 170 }}
-          >
-            <EntityPicker
-              infiniteScroll
-              onChange={(next) => onFilterChange(control.field, next)}
-              placeholder={label}
-              resource={control.relationResource ?? ""}
-              value={currentValue}
-            />
-          </div>
-        );
-      });
-    },
-    [otherControls, filterValues, onFilterChange, t, i18n],
-  );
+    if (control.kind === "select") {
+      return (
+        <Select
+          allowClear
+          id={id}
+          onChange={(next: string | undefined) => onFilterChange(control.field, next)}
+          options={(control.options ?? []).map((option) => ({
+            label: translateOptional(i18n, (key) => t(key), `forms.options.${option}`, option),
+            value: option,
+          }))}
+          placeholder={t("filters.allStatuses")}
+          value={value}
+        />
+      );
+    }
+
+    return (
+      <EntityPicker
+        id={id}
+        infiniteScroll
+        onChange={(next) => onFilterChange(control.field, next)}
+        placeholder={t("filters.allStatuses")}
+        resource={control.relationResource ?? ""}
+        value={value}
+      />
+    );
+  };
 
   return (
     <div
@@ -251,99 +214,77 @@ export const ResourceListToolbar = ({
       data-resource={resource}
       role="group"
     >
-      {/* KHUNG THANH CÔNG CỤ CHÍNH (DESKTOP 1 HÀNG / MOBILE 2 HÀNG) */}
       <div className="resource-list-toolbar__main">
-        {/* Cụm Tiêu đề & Badge */}
-        <div className="resource-list-toolbar__left">
-          <Typography.Title
-            className="resource-list-toolbar__title"
-            level={4}
+        {searchControl ? (
+          <div className="resource-list-toolbar__field resource-list-toolbar__field--search">
+            <label
+              className="resource-list-toolbar__label"
+              htmlFor={fieldId(searchControl.field)}
+            >
+              {t(searchControl.labelKey)}
+            </label>
+            <Input
+              allowClear
+              id={fieldId(searchControl.field)}
+              onChange={(e) => setDraftSearch(e.target.value)}
+              placeholder={t("filters.searchPlaceholder")}
+              prefix={<SearchOutlined aria-hidden className="resource-list-toolbar__search-icon" />}
+              ref={searchInputRef}
+              suffix={
+                !draftSearch && !isMobile ? (
+                  <Tooltip title={t("filters.shortcutSearch")}>
+                    <kbd className="resource-list-toolbar__kbd">/</kbd>
+                  </Tooltip>
+                ) : undefined
+              }
+              value={draftSearch}
+            />
+          </div>
+        ) : null}
+
+        {otherControls.map((control) => (
+          <div
+            className="resource-list-toolbar__field resource-list-toolbar__field--wide-only"
+            key={control.field}
           >
-            {resourceLabel}
-          </Typography.Title>
-          {totalCount !== undefined ? (
-            <Tag
-              aria-label={`${totalCount} ${t("filters.totalCount", { defaultValue: "bản ghi" })}`}
-              className="resource-list-toolbar__badge"
+            <label
+              className="resource-list-toolbar__label"
+              htmlFor={fieldId(control.field)}
             >
-              {totalCount.toLocaleString()}
-            </Tag>
-          ) : null}
-        </div>
+              {t(control.labelKey)}
+            </label>
+            {renderControl(control)}
+          </div>
+        ))}
 
-        {/* Cụm Công cụ & Thao tác */}
-        <div className="resource-list-toolbar__right">
-          {/* Ô tìm kiếm */}
-          {searchControl ? (
-            <div className="resource-list-toolbar__search-wrapper">
-              <Input
-                allowClear
-                aria-label={t(searchControl.labelKey, { defaultValue: t("filters.search") })}
-                className="resource-list-toolbar__search"
-                onChange={(e) => setDraftSearch(e.target.value)}
-                placeholder={t("filters.searchPlaceholder")}
-                prefix={<SearchOutlined className="resource-list-toolbar__search-icon" />}
-                ref={searchInputRef}
-                suffix={
-                  !draftSearch && !isMobile ? (
-                    <Tooltip title={t("filters.shortcutSearch", { defaultValue: "Nhấn / để tìm kiếm" })}>
-                      <kbd className="resource-list-toolbar__kbd">/</kbd>
-                    </Tooltip>
-                  ) : undefined
-                }
-                value={draftSearch}
-              />
-            </div>
-          ) : null}
+        <Button
+          className="resource-list-toolbar__reset"
+          disabled={!hasActiveFilter}
+          onClick={onFilterReset}
+        >
+          {t("filters.reset")}
+        </Button>
 
-          {/* Trên Desktop: Hiển thị các Select lọc trực tiếp trên hàng */}
-          {otherControls.length > 0 ? (
-            <Space className="resource-list-toolbar__filters" size={8}>
-              {renderFilterControls(false)}
-            </Space>
-          ) : null}
-
-          {/* Trên Mobile: Nút mở ngăn kéo / bộ lọc nếu có control khác ngoài search */}
-          {otherControls.length > 0 ? (
-            <Badge
-              className="resource-list-toolbar__filter-badge-mobile"
-              count={activeOtherCount}
-              offset={[-2, 2]}
-              size="small"
+        {/* Màn hẹp: các bộ lọc nằm trong ngăn kéo. */}
+        {otherControls.length > 0 ? (
+          <Badge
+            className="resource-list-toolbar__filter-badge-mobile"
+            count={activeOtherCount}
+            offset={[-2, 2]}
+            size="small"
+          >
+            <Button
+              className="resource-list-toolbar__filter-btn"
+              icon={<FilterOutlined aria-hidden />}
+              onClick={handleOpenMobileFilter}
             >
-              <Button
-                aria-label={t("filters.filterButton", { defaultValue: "Bộ lọc" })}
-                className="resource-list-toolbar__filter-btn"
-                icon={<FilterOutlined />}
-                onClick={handleOpenMobileFilter}
-              >
-                {t("filters.filterButton", { defaultValue: "Bộ lọc" })}
-              </Button>
-            </Badge>
-          ) : null}
-
-          {/* Nút Làm mới (Refresh) */}
-          {onRefresh ? (
-            <Tooltip title={t("actions.refresh")}>
-              <Button
-                aria-label={t("actions.refresh")}
-                className="resource-list-toolbar__refresh-btn"
-                icon={<ReloadOutlined spin={isFetching} />}
-                onClick={onRefresh}
-              />
-            </Tooltip>
-          ) : null}
-
-          {/* Nút Tạo mới hoặc cụm nút hành động bổ sung */}
-          {headerButtons ? (
-            <div className="resource-list-toolbar__primary-action">
-              {headerButtons}
-            </div>
-          ) : null}
-        </div>
+              {t("filters.filterButton")}
+            </Button>
+          </Badge>
+        ) : null}
       </div>
 
-      {/* DẢI CHIP BỘ LỌC ĐANG ÁP DỤNG (Ẩn hoàn toàn khi không có filter nào active) */}
+      {/* Màn hẹp giấu bộ lọc trong ngăn kéo nên cần dải chip báo đang lọc gì. */}
       <ResourceFilterChips
         filterValues={filterValues}
         onFilterChange={onFilterChange}
@@ -352,7 +293,6 @@ export const ResourceListToolbar = ({
         searchControl={searchControl}
       />
 
-      {/* DRAWER BỘ LỌC TRÊN MOBILE */}
       {otherControls.length > 0 ? (
         <ResourceFilterDrawer
           activeOtherCount={activeOtherCount}

@@ -86,7 +86,7 @@ describe("FilterBar — render", () => {
 
     expect(screen.getByRole("textbox", { name: "Tìm kiếm" })).toBeInTheDocument();
     expect(
-      screen.getByRole("textbox", { name: "Trạng thái" }),
+      screen.getByRole("combobox", { name: "Trạng thái" }),
     ).toBeInTheDocument();
   });
 

@@ -39,11 +39,12 @@ export const useShellTableLayout = (enabled: boolean): UseShellTableLayoutResult
       const style = getComputedStyle(wrapper);
       const padding = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
       const headerHeight = wrapper.querySelector<HTMLElement>(".ant-table-header")?.getBoundingClientRect().height
-        || (wrapper.querySelector<HTMLElement>(".ant-table-thead")?.getBoundingClientRect().height || 44) + 16;
+        || wrapper.querySelector<HTMLElement>(".ant-table-thead")?.getBoundingClientRect().height
+        || 44;
       const pagination = wrapper.querySelector<HTMLElement>(".ant-pagination");
-      const footerHeight = pagination ? (pagination.getBoundingClientRect().height || 32) + 12 : 0;
-      // Chừa khoảng cách hàng và thanh cuộn ngang; footer luôn nằm ngoài thân bảng.
-      const bodyHeight = Math.max(52, Math.floor(height - padding - headerHeight - footerHeight - 24));
+      const footerHeight = pagination ? pagination.getBoundingClientRect().height || 56 : 0;
+      // Chừa chỗ cho thanh cuộn ngang; footer luôn nằm ngoài thân bảng.
+      const bodyHeight = Math.max(52, Math.floor(height - padding - headerHeight - footerHeight - 12));
       setLayout((previous) => previous?.height === height && previous.bodyHeight === bodyHeight
         ? previous : { height, bodyHeight });
     };
@@ -60,7 +61,7 @@ export const useShellTableLayout = (enabled: boolean): UseShellTableLayoutResult
     let observedParts = new Set<HTMLElement>();
     const observeTableParts = () => {
       const nextParts = new Set(wrapper.querySelectorAll<HTMLElement>(".ant-table-header, .ant-table-thead, .ant-pagination"));
-      const toolbar = wrapper.parentElement?.querySelector<HTMLElement>(".resource-list-toolbar");
+      const toolbar = wrapper.closest(".resource-list-page")?.querySelector<HTMLElement>(".resource-list-toolbar");
       if (toolbar) nextParts.add(toolbar);
       for (const element of observedParts) if (!nextParts.has(element)) observer.unobserve(element);
       for (const element of nextParts) if (!observedParts.has(element)) observer.observe(element);

@@ -28,7 +28,6 @@ const renderToolbar = (
 ) => {
   const onFilterChange = vi.fn();
   const onFilterReset = vi.fn();
-  const onRefresh = vi.fn();
 
   const utils = render(
     <I18nextProvider i18n={i18n}>
@@ -36,31 +35,22 @@ const renderToolbar = (
         <ResourceListToolbar
           controls={TRUCK_CONTROLS}
           filterValues={{}}
-          headerButtons={<button type="button">Tạo mới</button>}
-          isFetching={false}
           onFilterChange={onFilterChange}
           onFilterReset={onFilterReset}
-          onRefresh={onRefresh}
           resource="trucks"
-          resourceLabel="Xe tải"
-          totalCount={42}
           {...props}
         />
       </AntdLocaleProvider>
     </I18nextProvider>,
   );
 
-  return { ...utils, onFilterChange, onFilterReset, onRefresh };
+  return { ...utils, onFilterChange, onFilterReset };
 };
 
 describe("ResourceListToolbar — Layout & Render", () => {
-  it("hiển thị tiêu đề, badge số lượng, nút làm mới và nút tạo mới", () => {
+  it("nhãn nhìn thấy được gắn với từng ô lọc", () => {
     renderToolbar();
 
-    expect(screen.getByText("Xe tải")).toBeInTheDocument();
-    expect(screen.getByText("42")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Làm mới" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Tạo mới" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Tìm kiếm" })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Trạng thái" })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Loại" })).toBeInTheDocument();
@@ -72,23 +62,21 @@ describe("ResourceListToolbar — Layout & Render", () => {
     renderToolbar({
       controls: resolveFilterControls("customers"),
       resource: "customers",
-      resourceLabel: "Khách hàng",
     });
 
     expect(screen.getByRole("textbox", { name: "Trạng thái" })).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Trạng thái" })).toBeNull();
   });
 
-  it("phản ánh trạng thái isFetching trên nút Làm mới và gọi onRefresh khi bấm", () => {
-    const { onRefresh } = renderToolbar({ isFetching: true });
+  it("nút Đặt lại chỉ bấm được khi đang lọc", () => {
+    const { onFilterReset, unmount } = renderToolbar();
+    expect(screen.getByRole("button", { name: "Đặt lại" })).toBeDisabled();
+    unmount();
+    expect(onFilterReset).not.toHaveBeenCalled();
 
-    const refreshBtn = screen.getByRole("button", { name: "Làm mới" });
-    expect(refreshBtn).toBeInTheDocument();
-    const spinIcon = refreshBtn.querySelector(".anticon-spin");
-    expect(spinIcon).toBeInTheDocument();
-
-    fireEvent.click(refreshBtn);
-    expect(onRefresh).toHaveBeenCalledTimes(1);
+    const filtered = renderToolbar({ filterValues: { search: "29C" } });
+    fireEvent.click(screen.getByRole("button", { name: "Đặt lại" }));
+    expect(filtered.onFilterReset).toHaveBeenCalledTimes(1);
   });
 });
 

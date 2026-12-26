@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { isNavGroup, type NavItem } from "@/components/layout/navConfig";
+import { isNavGroup, type NavItem } from "@/config/navigation";
 import {
   ALL_NAV_ITEMS,
   filterVisibleEntries,
