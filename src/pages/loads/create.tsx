@@ -87,7 +87,7 @@ export const LoadCreate = () => {
 
   const saveDraft = () => {
     if (draft.save(form.getFieldsValue(true) as Record<string, unknown>)) {
-      void message.success("Đã lưu nháp trên trình duyệt này");
+      void message.success(t("notifications.toasts.draftSaved"));
     }
   };
 
@@ -148,7 +148,7 @@ export const LoadCreate = () => {
               VOLUME_TOLERANCE_M3,
             );
             if (!weight.matches || !volume.matches) {
-              void message.error("Tổng trọng lượng/thể tích các dòng hàng chưa khớp với tổng của đơn. Hãy sửa trước khi tạo.");
+              void message.error(t("notifications.toasts.loadItemsMismatch"));
               return;
             }
             pendingItemsRef.current = items;

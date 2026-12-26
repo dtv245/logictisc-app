@@ -1,6 +1,7 @@
 /**
- * Builds Refine error notifications while the structured HTTP error is still
- * available. Backend sentences are preserved; standalone codes use locales.
+ * Builds Refine error notifications in the current UI language. Backend sentences
+ * are preserved only when they are written in that language; otherwise the error
+ * code picks the translation.
  */
 import type { OpenNotificationParams } from "@refinedev/core";
 import axios from "axios";
@@ -8,10 +9,9 @@ import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 import type { CompatibilityNotificationError, ErrorNotificationContext, NotificationContent, NotificationError, StructuredNotificationError } from "@/types/notificationProvider.types";
 
-import { compatibilityT } from "@/locales/notificationCompatibility";
 import { isRecord, readApiResponse } from "@/utils/envelope";
 import { ApiHttpError, normalizeHttpError } from "@/lib/httpError";
-import { resolveApiErrorMessage } from "@/utils/errorMessages";
+import { getStatusFallback, getTransportKind, localizeBackendMessage, resolveApiErrorMessage } from "@/utils/errorMessages";
 
 const ERROR_LOCALE_KEYS: Record<string, string> = {
   ERR_NETWORK: "notifications.apiFallback.network",
@@ -76,26 +76,10 @@ const readNotificationError = (error: unknown): NotificationError => {
 const getCodeLocaleKey = (code?: string): string | undefined =>
   code && Object.hasOwn(ERROR_LOCALE_KEYS, code) ? ERROR_LOCALE_KEYS[code] : undefined;
 
-const getTransportKind = (error: NotificationError): "network" | "timeout" | undefined => {
-  // statusCode 0 also covers local exceptions; only explicit transport codes
-  // identify an actual connection failure.
-  if (error.statusCode !== 0) return undefined;
-  if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") return "timeout";
-  if (error.code === "ERR_NETWORK" || error.code === "NETWORK_ERROR") return "network";
-  return undefined;
-};
-
-const getStatusFallback = (statusCode: number): string => {
-  switch (statusCode) {
-    case 400:
-    case 422: return "validation";
-    case 401: return "unauthorized";
-    case 403: return "forbidden";
-    case 404: return "notFound";
-    case 409: return "conflict";
-    case 504: return "timeout";
-    default: return statusCode >= 500 && statusCode < 600 ? "server" : "generic";
-  }
+/** Bản dịch của một mã lỗi đứng riêng; `undefined` khi chuỗi không phải mã đã biết. */
+export const translateErrorCode = (code: string, t: TFunction): string | undefined => {
+  const localeKey = getCodeLocaleKey(code);
+  return resolveApiErrorMessage(code, {}, localeKey ? t(localeKey, { defaultValue: "" }) : "", t) || undefined;
 };
 
 /** Shared status mapping; compatibility hints apply only to existing text-only callers. */
@@ -118,23 +102,27 @@ const getNotificationKind = (error: NotificationError, compatibility?: Compatibi
 };
 
 const getCompatibilityFailureTitle = (input: CompatibilityNotificationError, server: boolean): ReactNode => {
-  if (/\(mã:\s*\)/i.test(input.rawMessage)) {
-    return input.rawMessage.replace(/\s*\(mã:\s*\)/i, "").trim() || "Đã xảy ra lỗi";
+  const { t, rawMessage, resourceLabel } = input;
+  const emptyStatus = /\s*\((?:mã|status code):\s*\)/i;
+  if (emptyStatus.test(rawMessage)) {
+    return rawMessage.replace(emptyStatus, "").trim() || t("notifications.apiTitles.generic");
   }
   const entry = ([
     ["There was an error creating", "Create"],
     ["Error when updating", "Update"],
     ["Error when deleting", "Delete"],
-  ] as const).find(([prefix]) => input.rawMessage.startsWith(prefix));
+  ] as const).find(([prefix]) => rawMessage.startsWith(prefix));
   if (!entry) return input.message;
-  const key = `${server ? "server" : "failure"}${entry[1]}${input.resourceLabel ? "Resource" : ""}`;
-  return compatibilityT(key, { resource: input.resourceLabel });
+  const key = `${server ? "server" : "failure"}${entry[1]}${resourceLabel ? "Resource" : ""}`;
+  return t(`notifications.presentation.${key}`, { resource: resourceLabel });
 };
 
 const getCompatibilityContent = (input: CompatibilityNotificationError, kind: string): NotificationContent => {
-  const { rawDescription: code, statusCode, description } = input;
+  const { t, rawDescription: code, statusCode, description } = input;
   const fallback = (title: string, detail: string): NotificationContent => ({
-    message: compatibilityT(title), description: compatibilityT(detail), duration: 6,
+    message: t(`notifications.presentation.${title}`),
+    description: t(`notifications.presentation.${detail}`),
+    duration: 6,
   });
   const original = { message: input.message, description, duration: 6 };
   if (kind === "network" || kind === "timeout") return fallback(`${kind}Title`, `${kind}Description`);
@@ -166,7 +154,7 @@ const getCompatibilityContent = (input: CompatibilityNotificationError, kind: st
     return {
       message: getCompatibilityFailureTitle(input, true),
       description: !description || description === "INTERNAL_SERVER_ERROR" || description === "INTERNAL_ERROR"
-        ? compatibilityT("serverDescription", { statusCode }) : description,
+        ? t("notifications.presentation.serverDescription", { statusCode }) : description,
       duration: 6,
     };
   }
@@ -177,10 +165,9 @@ const getErrorDescription = (error: NotificationError, t: TFunction): string => 
   const transportKind = getTransportKind(error);
   if (transportKind) return t(`notifications.apiFallback.${transportKind}`);
 
-  // Shared transport codes have a machine contract. Domain sentences without a
-  // shared catalogue entry keep their legacy detail below.
+  // Shared codes have a machine contract, so their translation wins over the sentence.
   if (error.code && error.hasMachineParams) {
-    return resolveApiErrorMessage(error.code, error.params, error.message, t);
+    return resolveApiErrorMessage(error.code, error.params, localizeBackendMessage(error, t), t);
   }
 
   // Axios supplies technical text when there is no valid backend envelope.
@@ -191,8 +178,9 @@ const getErrorDescription = (error: NotificationError, t: TFunction): string => 
   const messageLocaleKey = getCodeLocaleKey(message);
   const standaloneTranslation = resolveApiErrorMessage(message, error.params, message, t);
   const isStandaloneCode = Boolean(messageLocaleKey) || standaloneTranslation !== message;
-  if (!hasTechnicalMessage && message && message !== error.code && !isStandaloneCode) {
-    return error.message;
+  if (message && message !== error.code && !isStandaloneCode) {
+    const { statusCode, code, params } = error;
+    return localizeBackendMessage({ message: error.message, statusCode, code, params, technical: hasTechnicalMessage }, t);
   }
 
   const code = isStandaloneCode ? message : error.code;

@@ -1,3 +1,4 @@
+import { notificationContent } from "@/locales/notificationContent";
 import { loadShowVi } from "@/locales/loadShow";
 import { apiErrorMessages } from "@/locales/apiErrors";
 import { driverProfileVi } from "@/locales/driverProfile";
@@ -1871,6 +1872,7 @@ export const viMessages = {
     },
   },
   notifications: {
+    ...notificationContent.vi,
     "apiTitles": {
       "create": "Không thể tạo {{resource}}",
       "update": "Không thể cập nhật {{resource}}",
