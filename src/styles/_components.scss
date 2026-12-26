@@ -1045,32 +1045,27 @@
   }
 }
 
-// Resource Detail View
-.resource-detail-view {
-  width: 100%;
-  max-width: 100%;
+.quick-view-drawer .ant-drawer-title .ant-tag {
+  font-weight: v.$font-weight-normal;
+}
 
-  .ant-descriptions-item-label {
-    font-size: v.$font-size-xs;
-    font-weight: v.$font-weight-medium;
-    color: var(--color-text-secondary);
-    white-space: normal;
-    word-break: break-word;
+// Chi tiết bản ghi trong ngăn xem nhanh
+.resource-detail-view {
+  .ant-descriptions-header {
+    margin-bottom: 8px;
+  }
+
+  .ant-descriptions-title {
+    font-size: v.$font-size-base;
+  }
+
+  .ant-descriptions-item-label,
+  .ant-descriptions-item-content {
     overflow-wrap: anywhere;
   }
 
   .ant-descriptions-item-content {
-    font-size: v.$font-size-sm;
-    color: var(--color-text);
-    word-break: break-word;
-    overflow-wrap: anywhere;
-  }
-
-  @media (max-width: 576px) {
-    .ant-descriptions-item-label,
-    .ant-descriptions-item-content {
-      padding: 8px 12px !important;
-    }
+    min-width: 0;
   }
 }
 

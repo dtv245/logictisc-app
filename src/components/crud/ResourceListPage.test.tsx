@@ -5,11 +5,10 @@
  *
  * 1. Bảng lỗi thì **thay hẳn** bảng, không hiện một dải `Alert` phía trên một bảng
  *    rỗng — "chưa tải được" và "không có dữ liệu" là hai chuyện khác nhau.
- * 2. Modal xem chi tiết dùng chung bộ bốn trạng thái. Trước đây nhánh lỗi bị bỏ
- *    sót: fetch hỏng thì modal render form với `initialValues` undefined, trông y
- *    hệt một bản ghi rỗng.
+ * 2. Ngăn xem nhanh nằm trên địa chỉ trang (`?view=<id>`) và có đủ các tình trạng: đang
+ *    tải, lỗi, không có quyền, có dữ liệu.
  *
- * `useTable`/`useShow`/`useModalForm` được mock để dựng thẳng từng trạng thái —
+ * `useTable`/`useOne`/`useModalForm` được mock để dựng thẳng từng trạng thái —
  * đây là unit test cho nhánh render, không phải test tích hợp với Refine.
  */
 
@@ -18,9 +17,10 @@ import { ResourceListPage } from "@/components/crud/ResourceListPage";
 import { initializeAppI18n } from "@/locales";
 import { ApiHttpError } from "@/lib/httpError";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -38,11 +38,12 @@ const tableHeader = () =>
   screen.queryByRole("columnheader", { name: TABLE_MARKER });
 
 const state = vi.hoisted(() => ({
+  canShow: true,
+  dataSource: [] as unknown[],
   refetchShow: vi.fn(),
   refetchTable: vi.fn(),
   setCurrent: vi.fn(),
   setFilters: vi.fn(),
-  showId: undefined as string | undefined,
   showQueryResult: {} as Record<string, unknown>,
   tableFilters: [] as unknown[],
   tableQueryResult: {} as Record<string, unknown>,
@@ -50,19 +51,16 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@refinedev/core", () => ({
   queryKeys: (resource: string) => ({ resourceAll: ["default", resource] }),
-  useCan: () => ({ data: { can: true } }),
+  useCan: ({ action }: { action: string }) => ({
+    data: { can: action === "show" ? state.canShow : true },
+  }),
   useDataProvider: () => () => ({
     getList: vi.fn(async () => ({ data: [], total: 0 })),
     getOne: vi.fn(),
   }),
-  // `EntityPicker` bản cuộn vô hạn (dùng trong toolbar) nạp bản ghi đã chọn qua `useOne`
-  // để hiển thị nhãn khi giá trị nằm ngoài các trang đã tải.
-  useOne: () => ({ data: undefined, isLoading: false }),
-  useShow: () => ({
-    queryResult: state.showQueryResult,
-    setShowId: vi.fn(),
-    showId: state.showId,
-  }),
+  // `EntityPicker` trong thẻ lọc cũng nạp bản ghi đã chọn qua `useOne`.
+  useOne: ({ resource }: { resource: string }) =>
+    resource === "loads" ? state.showQueryResult : { data: undefined, isLoading: false },
   useWarnAboutChange: () => ({
     setWarnWhen: vi.fn(),
     warnWhen: false,
@@ -75,7 +73,9 @@ vi.mock("@refinedev/antd", () => ({
   DeleteButton: () => null,
   EditButton: () => null,
   List: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  ShowButton: () => null,
+  ShowButton: ({ children, recordItemId, resource }: { children: ReactNode; recordItemId: string; resource: string }) => (
+    <a href={`/${resource}/show/${recordItemId}`}>{children}</a>
+  ),
   useModalForm: () => ({
     formLoading: false,
     formProps: {},
@@ -88,7 +88,7 @@ vi.mock("@refinedev/antd", () => ({
     filters: state.tableFilters,
     setCurrent: state.setCurrent,
     setFilters: state.setFilters,
-    tableProps: { dataSource: [], loading: false, pagination: false },
+    tableProps: { dataSource: state.dataSource, loading: false, pagination: false },
     tableQueryResult: state.tableQueryResult,
   }),
 }));
@@ -97,7 +97,9 @@ const columns = [
   { dataIndex: "number", key: "number", title: TABLE_MARKER },
 ] as unknown as Parameters<typeof ResourceListPage>[0]["columns"];
 
-async function renderList() {
+const Address = () => <output data-testid="address">{useLocation().search}</output>;
+
+async function renderList(address = "/loads") {
   const i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
@@ -105,7 +107,10 @@ async function renderList() {
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
         <AntdLocaleProvider>
-          <ResourceListPage columns={columns} onEdit={vi.fn()} resource="loads" />
+          <MemoryRouter initialEntries={[address]}>
+            <ResourceListPage columns={columns} onEdit={vi.fn()} resource="loads" />
+            <Address />
+          </MemoryRouter>
         </AntdLocaleProvider>
       </I18nextProvider>
     </QueryClientProvider>,
@@ -117,7 +122,8 @@ beforeEach(() => {
   state.refetchTable.mockReset();
   state.setCurrent.mockReset();
   state.setFilters.mockReset();
-  state.showId = undefined;
+  state.canShow = true;
+  state.dataSource = [];
   state.tableFilters = [];
   state.tableQueryResult = {
     isFetching: false,
@@ -246,66 +252,80 @@ describe("ResourceListPage — khung trang", () => {
   });
 });
 
-describe("ResourceListPage — modal xem chi tiết", () => {
-  it("hiện form khi tải được bản ghi", async () => {
-    state.showId = "1";
+describe("ResourceListPage — ngăn xem nhanh", () => {
+  const loaded = () => {
     state.showQueryResult = {
-      data: { data: { id: "1", name: "Load 1" } },
-      isFetching: false,
+      data: { data: { id: "1", name: "Load 1", distance: 100, status: "DELIVERED" } },
       refetch: state.refetchShow,
     };
+  };
 
-    await renderList();
+  it("mở từ link, hiện tên, trạng thái, số liệu có đơn vị và nút mở trang đầy đủ", async () => {
+    loaded();
+    await renderList("/loads?view=1");
 
-    // Tiêu đề lấy nhãn resource từ locale, không phải tên resource thô.
-    expect(screen.getByText("Xem Chuyến hàng")).toBeInTheDocument();
+    const drawer = screen.getByRole("dialog", { name: /^Load 1/ });
+    expect(within(drawer).getAllByText("Đã giao").length).toBeGreaterThan(0);
+    expect(within(drawer).getByText("160,9 km")).toBeInTheDocument();
+    expect(within(drawer).getByRole("link", { name: "Mở đầy đủ" })).toHaveAttribute("href", "/loads/show/1");
   });
 
-  it("hiện trạng thái đang tải thay vì form rỗng", async () => {
-    state.showId = "1";
-    state.showQueryResult = {
-      isFetching: true,
-      refetch: state.refetchShow,
-    };
+  it("bấm một dòng thì mở ngăn trên địa chỉ trang, đóng thì trả lại địa chỉ cũ", async () => {
+    loaded();
+    state.dataSource = [{ id: "1", number: "DH-1" }];
+    await renderList("/loads?tab=x");
 
-    await renderList();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("DH-1"));
+    expect(screen.getByTestId("address")).toHaveTextContent("?tab=x&view=1");
+
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Đóng" }));
+    await waitFor(() => expect(screen.getByTestId("address").textContent).toBe("?tab=x"));
+  });
+
+  it("mở từ link rồi đóng bằng Esc thì chỉ bỏ tham số xem, giữ bộ lọc", async () => {
+    loaded();
+    await renderList("/loads?view=1&tab=x");
+
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape", keyCode: 27 });
+    await waitFor(() => expect(screen.getByTestId("address").textContent).toBe("?tab=x"));
+  });
+
+  it("hiện trạng thái đang tải thay vì ngăn rỗng", async () => {
+    state.showQueryResult = { isLoading: true, refetch: state.refetchShow };
+    await renderList("/loads?view=1");
 
     // `AsyncStateView` phát cùng một thông điệp qua cả text lẫn vùng aria-live.
-    expect(
-      screen.getAllByText("Đang tải nội dung").length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByText("Đang tải nội dung").length).toBeGreaterThan(0);
   });
 
-  it("hiện lỗi thay vì form rỗng khi fetch bản ghi hỏng", async () => {
-    state.showId = "1";
-    state.showQueryResult = {
-      // `Error` thật, vì `AsyncStateView` chỉ lấy message khi chắc chắn là `Error`.
-      error: new Error("show-boom"),
-      isFetching: false,
-      refetch: state.refetchShow,
-    };
+  it("lỗi tải thì báo lỗi và cho thử lại", async () => {
+    state.showQueryResult = { error: new Error("show-boom"), refetch: state.refetchShow };
+    await renderList("/loads?view=1");
 
-    await renderList();
-
-    // Trước đây nhánh này render form với `initialValues` undefined — nhìn như bản
-    // ghi rỗng, không có cách nào biết là đã hỏng.
     expect(screen.getByText("show-boom")).toBeInTheDocument();
-    expect(screen.getByText("Không thể tải nội dung")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+    expect(state.refetchShow).toHaveBeenCalledTimes(1);
   });
 
   it("không hiện '[object Object]' khi lỗi không phải Error", async () => {
-    state.showId = "1";
-    state.showQueryResult = {
-      error: { message: "show-boom" },
-      isFetching: false,
-      refetch: state.refetchShow,
-    };
-
-    await renderList();
+    state.showQueryResult = { error: { message: "show-boom" }, refetch: state.refetchShow };
+    await renderList("/loads?view=1");
 
     expect(screen.getByText("Không thể tải nội dung")).toBeInTheDocument();
-    expect(
-      screen.queryByText(/\[object Object\]/u),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/\[object Object\]/u)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["vai trò không được xem", false, undefined],
+    ["backend trả 403", true, new ApiHttpError({ message: "denied", statusCode: 403, code: "ACCESS_DENIED", requestId: "r-1" })],
+  ])("%s thì báo không có quyền và không hiện dữ liệu", async (_name, canShow, error) => {
+    loaded();
+    state.canShow = canShow;
+    state.showQueryResult = { ...state.showQueryResult, error };
+    await renderList("/loads?view=1");
+
+    expect(screen.getByText("Không có quyền truy cập")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Mở đầy đủ" })).not.toBeInTheDocument();
   });
 });

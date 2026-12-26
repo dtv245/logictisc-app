@@ -26,6 +26,19 @@ test("Load list create modal opens by Enter, traps focus, closes by Escape and r
   await expectModalKeyboardFlow(page, trigger, modal);
 });
 
+test("Load quick view opens from the row's view button or the row itself, and Escape gives focus back", async ({ page }) => {
+  await page.goto("/e2e/fixtures/sider-fixture.html?route=%2Floads");
+  const row = page.locator("tr.ant-table-row").first();
+  const drawer = page.getByRole("dialog", { name: /^48291/ });
+  await expectModalKeyboardFlow(page, row.locator(".table-action-btn--show"), drawer);
+
+  await row.getByText("Acme Retail").click();
+  await expect(drawer).toBeVisible();
+  await drawer.getByText("Mở đầy đủ").click();
+  await expect(page.getByRole("tab").first()).toBeVisible();
+  await expect(drawer).toBeHidden();
+});
+
 test("Optimization confirmation modal supports keyboard focus, Escape and focus restoration", async ({ page }) => {
   await page.goto("/e2e/fixtures/keyboard-focus.html");
   const trigger = page.getByRole("button", { name: "Open optimization confirmation" });
