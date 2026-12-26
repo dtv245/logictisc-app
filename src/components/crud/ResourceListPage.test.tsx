@@ -99,7 +99,9 @@ const columns = [
 
 const Address = () => <output data-testid="address">{useLocation().search}</output>;
 
-async function renderList(address = "/loads") {
+type QuickView = Parameters<typeof ResourceListPage>[0]["quickView"];
+
+async function renderList(address = "/loads", quickView?: QuickView) {
   const i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
@@ -108,7 +110,7 @@ async function renderList(address = "/loads") {
       <I18nextProvider i18n={i18n}>
         <AntdLocaleProvider>
           <MemoryRouter initialEntries={[address]}>
-            <ResourceListPage columns={columns} onEdit={vi.fn()} resource="loads" />
+            <ResourceListPage columns={columns} onEdit={vi.fn()} quickView={quickView} resource="loads" />
             <Address />
           </MemoryRouter>
         </AntdLocaleProvider>
@@ -289,6 +291,18 @@ describe("ResourceListPage — ngăn xem nhanh", () => {
 
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape", keyCode: 27 });
     await waitFor(() => expect(screen.getByTestId("address").textContent).toBe("?tab=x"));
+  });
+
+  it("màn có ngăn riêng thì ngăn đó nhận bản ghi đang xem và nút đóng, ngăn chung không hiện", async () => {
+    loaded();
+    await renderList("/loads?view=1&tab=x", ({ id, onClose }) => (
+      <button onClick={onClose} type="button">{`ngăn riêng ${id ?? "đang đóng"}`}</button>
+    ));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "ngăn riêng 1" }));
+    expect(await screen.findByRole("button", { name: "ngăn riêng đang đóng" })).toBeInTheDocument();
+    expect(screen.getByTestId("address").textContent).toBe("?tab=x");
   });
 
   it("hiện trạng thái đang tải thay vì ngăn rỗng", async () => {

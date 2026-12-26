@@ -39,6 +39,8 @@ interface ResourceListPageProps<TData extends BaseRecord> {
   initialFilters?: CrudFilter[];
   /** Màn có form riêng thì mở trang sửa ở đây thay cho popup sửa dựng từ định nghĩa trường. */
   onEdit?: (id: string | number) => void;
+  /** Ngăn xem nhanh riêng của màn; bỏ trống thì dùng ngăn chung dựng từ định nghĩa trường. */
+  quickView?: (props: { id?: string; onClose: () => void }) => ReactNode;
 }
 
 export const ResourceListPage = <TData extends BaseRecord>({
@@ -47,6 +49,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
   headerButtons,
   initialFilters,
   onEdit,
+  quickView,
 }: ResourceListPageProps<TData>) => {
   const { i18n, t } = useTranslation();
   const localizedColumns = useLocalizedColumns(columns);
@@ -245,19 +248,23 @@ export const ResourceListPage = <TData extends BaseRecord>({
         />
       )}
 
-      <ResourceQuickView
-        definition={definition ?? undefined}
-        id={viewId}
-        isEditable={canEditRecord}
-        onClose={closeView}
-        onEdit={(id) => {
-          // Trang sửa riêng là một địa chỉ mới, nên Quay lại sẽ về đúng ngăn đang xem.
-          if (!onEdit) closeView();
-          showEdit(id);
-        }}
-        resource={resource}
-        statusLabelOf={statusLabelOf}
-      />
+      {quickView ? (
+        quickView({ id: viewId, onClose: closeView })
+      ) : (
+        <ResourceQuickView
+          definition={definition ?? undefined}
+          id={viewId}
+          isEditable={canEditRecord}
+          onClose={closeView}
+          onEdit={(id) => {
+            // Trang sửa riêng là một địa chỉ mới, nên Quay lại sẽ về đúng ngăn đang xem.
+            if (!onEdit) closeView();
+            showEdit(id);
+          }}
+          resource={resource}
+          statusLabelOf={statusLabelOf}
+        />
+      )}
     </ResourceActionContext.Provider>
   );
 };
