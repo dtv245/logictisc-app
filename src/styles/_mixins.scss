@@ -153,7 +153,7 @@
   font-size: $size;
   font-weight: $weight;
   line-height: v.$line-height-tight;
-  color: v.$color-text;
+  color: var(--color-text);
 }
 
 // =============================================================================
@@ -163,8 +163,8 @@
 @mixin card-surface(
   $radius: v.$radius-lg,
   $shadow: v.$shadow-card,
-  $bg: v.$color-bg-container,
-  $border: 1px solid v.$color-border-secondary
+  $bg: var(--color-bg-container),
+  $border: 1px solid var(--color-border-secondary)
 ) {
   background: $bg;
   border-radius: $radius;
@@ -215,7 +215,7 @@
 // 5. ACCESSIBILITY & INTERACTION
 // =============================================================================
 
-@mixin focus-ring($color: v.$color-primary, $offset: 2px) {
+@mixin focus-ring($color: var(--color-primary), $offset: 2px) {
   outline: 2px solid $color;
   outline-offset: $offset;
 }
@@ -237,6 +237,6 @@
   transition: background-color v.$transition-fast;
 
   &:hover {
-    background-color: v.$color-bg-hover;
+    background-color: var(--color-bg-hover);
   }
 }

@@ -23,6 +23,7 @@ import type { DriverDirectoryItem } from "@/types/drivers/driver-profile.types";
 import { StatusTag } from "@/components/ui/StatusTag";
 import type { StatusTone } from "@/types/status.types";
 import { statusTone } from "@/utils/statusTone";
+import { AVATAR_COLORS } from "@/utils/avatarColors";
 import "./DriverDirectoryList.scss";
 
 export interface DriverDirectoryPagination {
@@ -92,7 +93,6 @@ const DriverItemComponent = ({ driver, locale, onOpenProfile }: DriverItemProps)
   const email = driver.email?.trim();
   const phone = driver.phoneNumber?.trim();
   const address = driverAddress(driver);
-  const palette = [token.colorPrimary, token.colorSuccess, token.colorWarning, token.colorError, token.colorInfo];
   const rowStyle: CSSProperties & { "--driver-row-hover": string } = {
     borderColor: token.colorBorder,
     "--driver-row-hover": token.colorFillTertiary,
@@ -129,7 +129,7 @@ const DriverItemComponent = ({ driver, locale, onOpenProfile }: DriverItemProps)
             className="driver-directory-avatar"
             size={48}
             style={{
-              backgroundColor: palette[nameHash(fullName) % palette.length],
+              backgroundColor: AVATAR_COLORS[nameHash(fullName) % AVATAR_COLORS.length],
               color: token.colorTextLightSolid,
               flex: "0 0 auto",
             }}
