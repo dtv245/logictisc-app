@@ -11,8 +11,6 @@ import type {
   TmsLoadRiskReason,
   TmsOperationalRiskLoadDto,
   TmsOperationsSummary,
-  TmsQueueCounts,
-  TmsQueueFilter,
   TmsRiskLevel,
   TmsShipmentView,
 } from "@/types/tms-flow/tmsFlow.types";
@@ -173,67 +171,6 @@ export const sortTmsQueue = (
       left.number - right.number,
   );
 
-export const matchesTmsQuery = (
-  shipment: TmsShipmentView,
-  query: string,
-): boolean => {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return true;
-  return [
-    String(shipment.number),
-    shipment.name,
-    shipment.customerName,
-    shipment.originCity,
-    shipment.destinationCity,
-    shipment.originAddress,
-    shipment.destinationAddress,
-  ].some((value) => value.toLowerCase().includes(needle));
-};
-
-export const selectTmsQueue = (
-  shipments: readonly TmsShipmentView[],
-  filter: TmsQueueFilter,
-  query: string,
-  approvalLoadIds: ReadonlySet<string>,
-): TmsShipmentView[] => {
-  const filtered = shipments.filter((shipment) => {
-    if (shipment.status === "cancelled") return false;
-    const hasServerRiskReasons = Boolean(
-      shipment.riskReasons && shipment.riskReasons.length > 0,
-    );
-    if (
-      filter !== "all" &&
-      shipment.status === "delivered" &&
-      !(filter === "at-risk" && hasServerRiskReasons)
-    ) {
-      return false;
-    }
-    if (!matchesTmsQuery(shipment, query)) return false;
-    if (filter === "at-risk") return shipment.risk !== "none" || hasServerRiskReasons;
-    if (filter === "unassigned") return !shipment.assignedTruckId;
-    if (filter === "approvals" || filter === "ai-pending") return approvalLoadIds.has(shipment.id);
-    if (filter === "overdue") return getTmsOverdue(shipment.raw).reasons.length > 0;
-    if (filter === "in-transit") return shipment.status === "in_transit";
-    return true;
-  });
-  return sortTmsQueue(filtered);
-};
-
-export const selectTmsCounts = (
-  shipments: readonly TmsShipmentView[],
-  approvalCount: number,
-): TmsQueueCounts => {
-  const active = shipments.filter(
-    (shipment) => shipment.status !== "delivered" && shipment.status !== "cancelled",
-  );
-  return {
-    all: active.length,
-    atRisk: active.filter((shipment) => shipment.risk !== "none").length,
-    unassigned: active.filter((shipment) => !shipment.assignedTruckId).length,
-    approvals: approvalCount,
-  };
-};
-
 export const summarizeTmsLoads = (
   shipments: readonly TmsShipmentView[],
   now: Date = new Date(),
@@ -261,16 +198,3 @@ export const summarizeTmsLoads = (
  */
 export const countTmsRiskQueue = (summary: TmsOperationsSummary): number =>
   summary.delayed + summary.atRisk;
-
-/** Earliest due load that is delayed or inside the risk window. */
-export const selectPrimaryRiskShipment = (
-  shipments: readonly TmsShipmentView[],
-): TmsShipmentView | undefined =>
-  sortTmsQueue(
-    shipments.filter(
-      (shipment) =>
-        shipment.risk !== "none" &&
-        shipment.status !== "delivered" &&
-        shipment.status !== "cancelled",
-    ),
-  )[0];

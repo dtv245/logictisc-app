@@ -313,6 +313,7 @@ export function usePendingSuggestions(options: TmsQueryOptions = {}) {
   return useQuery({
     queryKey: tmsKeys.pending(tenant?.tenantKey),
     queryFn: fetchPendingSuggestions,
+    enabled: options.enabled ?? true,
     staleTime: refreshIntervalMs,
     refetchInterval: refreshIntervalMs,
     refetchIntervalInBackground: false,
@@ -328,7 +329,7 @@ export function useLoadAiStatuses(loadIds: readonly string[], options: TmsQueryO
   return useQuery({
     queryKey: tmsKeys.aiStatuses(tenant?.tenantKey, loadIds),
     queryFn: () => fetchLoadAiStatuses(loadIds),
-    enabled: loadIds.length > 0,
+    enabled: loadIds.length > 0 && (options.enabled ?? true),
     staleTime: refreshIntervalMs,
     refetchInterval: refreshIntervalMs,
     refetchIntervalInBackground: false,

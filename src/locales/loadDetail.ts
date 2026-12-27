@@ -57,7 +57,6 @@ export const loadDetail = {
       details: "Chi tiết tài chính",
       error: "Không tải được chi phí và lãi",
     },
-    ai: "Đề xuất của AI cho đơn {{number}}",
     documents: { title: "Chứng từ", capturedAt: "Ngày chụp", empty: "Chưa có biên bản giao hàng hay chứng từ nào" },
     events: {
       title: "Nhật ký đơn",
@@ -213,7 +212,6 @@ export const loadDetail = {
       details: "Financial details",
       error: "Could not load cost and profit",
     },
-    ai: "AI suggestions for order {{number}}",
     documents: { title: "Documents", capturedAt: "Captured at", empty: "No proof of delivery or other document yet" },
     events: {
       title: "Order log",
@@ -369,7 +367,6 @@ export const loadDetail = {
       details: "収支の詳細",
       error: "費用と利益を読み込めませんでした",
     },
-    ai: "注文 {{number}} のAI提案",
     documents: { title: "書類", capturedAt: "撮影日時", empty: "配達証明などの書類はまだありません" },
     events: {
       title: "注文の履歴",

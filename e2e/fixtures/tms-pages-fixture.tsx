@@ -12,8 +12,8 @@ import { initializeAppI18n } from "../../src/locales";
 import { ThemeProvider } from "../../src/components/layout/ThemeProvider";
 import { AppLayout } from "../../src/components/layout/AppLayout";
 import { OperationsDashboardPage } from "../../src/pages/dashboard/OperationsDashboardPage";
-import { DispatchWorkspacePage } from "../../src/pages/tms-flow/DispatchWorkspacePage";
-import { LegacyDispatchTabRedirect } from "../../src/router/LegacyDispatchTabRedirect";
+import { DispatchPage } from "../../src/pages/tms-flow/DispatchPage";
+import { LiveTrackingPage } from "../../src/pages/tms-flow/LiveTrackingPage";
 import { TmsFlowRoot } from "../../src/router/TmsFlowRoot";
 import { canJwtRolesAccess } from "../../src/providers/access-control-provider/roleMatrix";
 import "../../src/styles/global.scss";
@@ -93,9 +93,8 @@ root.render(
                 <Route element={<AppLayout />}>
                   <Route path="/tms" element={<TmsFlowRoot />}>
                     <Route index element={<OperationsDashboardPage />} />
-                    <Route path="dispatch" element={<DispatchWorkspacePage />} />
-                    <Route path="approvals" element={<LegacyDispatchTabRedirect tab="approvals" />} />
-                    <Route path="live-tracking" element={<LegacyDispatchTabRedirect tab="tracking" />} />
+                    <Route path="dispatch" element={<DispatchPage />} />
+                    <Route path="live-tracking" element={<LiveTrackingPage />} />
                   </Route>
                 </Route>
               </Routes>

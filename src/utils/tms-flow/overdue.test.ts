@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatTmsOverdueDuration, getTmsOverdue } from "@/utils/tms-flow/overdue";
+import { getTmsOverdue } from "@/utils/tms-flow/overdue";
 import type { LoadResponse } from "@/types/loads/load.dto";
 
 const NOW = Date.parse("2026-11-06T12:00:00.000Z");
@@ -64,10 +64,5 @@ describe("getTmsOverdue", () => {
       pickedUpAt: "2026-11-05T13:00:00.000Z",
       requestedDeliveryDate: "2026-11-07T12:00:00.000Z",
     }), NOW).reasons).toEqual([]);
-  });
-
-  it("formats delay in whole days or hours", () => {
-    expect(formatTmsOverdueDuration(20 * 86_400_000)).toEqual({ amount: 20, unit: "days" });
-    expect(formatTmsOverdueDuration(2.8 * 3_600_000)).toEqual({ amount: 2, unit: "hours" });
   });
 });

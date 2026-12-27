@@ -90,7 +90,7 @@ describe("notification header integration", () => {
 
   it("opens the screen that handles the notification, or the full page without permission", async () => {
     const overdue: Notification = { ...item, message: "Lô 1021 (Rice): late", eventType: "LOAD_OVERDUE", severity: "HIGH" };
-    for (const [role, address] of [["DISPATCHER", "/tms/dispatch?filter=at-risk&q=1021"], ["DRIVER", "/notifications"]]) {
+    for (const [role, address] of [["DISPATCHER", "/tms/dispatch?q=1021"], ["DRIVER", "/notifications"]]) {
       const view = await renderFinance(<><NotificationHeaderIcon /><Address /></>, async () => 0, { role, listRequest: listProvider(() => [overdue]) });
       fireEvent.click(await screen.findByRole("button", { name: "Notifications" }));
       fireEvent.click(await screen.findByRole("button", { name: "Recent shipment (Unread)" }));

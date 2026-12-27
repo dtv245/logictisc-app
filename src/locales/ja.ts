@@ -4,6 +4,7 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { dispatchBoard } from "@/locales/dispatchBoard";
 import { notificationCenter } from "@/locales/notificationCenter";
 import { tripDetail } from "@/locales/tripDetail";
 import { tripList } from "@/locales/tripList";
@@ -266,6 +267,7 @@ export const jaMessages = {
   loadList: loadList.ja,
   addressFields: addressFields.ja,
   loadDetail: loadDetail.ja,
+  dispatchBoard: dispatchBoard.ja,
   loadForm: loadForm.ja,
   larkBase: {
     notSynced: "未同期",
