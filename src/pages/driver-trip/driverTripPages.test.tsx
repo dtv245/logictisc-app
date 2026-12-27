@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DriverTripSourceContext, type DriverTripSource } from "@/hooks/driver-trip/driverTripSource";
+import { DriverProofPage } from "@/pages/driver-trip/DriverProofPage";
 import { DriverStopPage } from "@/pages/driver-trip/DriverStopPage";
 import { DriverTripHome } from "@/pages/driver-trip/DriverTripHome";
 import { DriverTripRoot } from "@/pages/driver-trip/DriverTripRoot";
@@ -31,6 +32,7 @@ const open = (source: DriverTripSource | null, url = "/t/abc") =>
         <Route element={<DriverTripRoot />}>
           <Route element={<DriverTripHome />} index />
           <Route element={<DriverStopPage />} path="stops/:stopId" />
+          <Route element={<DriverProofPage />} path="stops/:stopId/proof" />
         </Route>
       </Routes>
     </DriverTripSourceContext.Provider>,
@@ -39,19 +41,27 @@ const open = (source: DriverTripSource | null, url = "/t/abc") =>
 
 /** Điện thoại đang đứng ở đây. */
 const standAt = (latitude: number, longitude: number) =>
-  vi.stubGlobal("navigator", Object.assign(Object.create(navigator) as Navigator, {
-    geolocation: { getCurrentPosition: (done: PositionCallback) => done({ coords: { latitude, longitude } } as GeolocationPosition) },
-  }));
+  Object.defineProperty(navigator, "geolocation", {
+    configurable: true,
+    value: { getCurrentPosition: (done: PositionCallback) => done({ coords: { latitude, longitude } } as GeolocationPosition) },
+  });
+const takePhoto = (index = 0) => {
+  const photo = new File(["ảnh"], `anh-${index}.jpg`, { type: "image/jpeg" });
+  fireEvent.change(document.querySelectorAll('input[type="file"]')[index], { target: { files: [photo] } });
+  return photo;
+};
 /** Tên so theo phần chữ, vì nút vừa hết xoay còn giữ biểu tượng chờ trong jsdom. */
 const press = async (name: string) => fireEvent.click(await screen.findByRole("button", { name: new RegExp(name) }));
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date", "setTimeout", "clearTimeout"] });
   vi.setSystemTime(new Date().setHours(13, 0, 0, 0));
+  URL.createObjectURL = vi.fn(() => "blob:anh");
+  URL.revokeObjectURL = vi.fn();
 });
 afterEach(() => {
   vi.useRealTimers();
-  vi.unstubAllGlobals();
+  Reflect.deleteProperty(navigator, "geolocation");
   localStorage.clear();
 });
 
@@ -197,5 +207,83 @@ describe("điểm dừng", () => {
   it("mở thẳng điểm chưa tới lượt thì quay về chuyến", async () => {
     await open(createSource(createDriverTrip("on-the-way")), "/t/abc/stops/s-5");
     expect(await screen.findByText("Chào anh An")).toBeVisible();
+  });
+});
+
+describe("chụp biên bản", () => {
+  const PROOF = "/t/abc/stops/s-4/proof";
+  /** Đã dỡ đủ hàng ở Kho Cái Răng, chỉ còn chụp biên bản. */
+  const unloaded = () => {
+    const trip = createDriverTrip("on-the-way");
+    const at = trip.startsAt;
+    return { ...trip, stops: trip.stops.map((stop) => (stop.id === "s-4" ? { ...stop, times: { arrived: at, counted: at, started: at } } : stop)) };
+  };
+  const openWithPhoto = async (source = createSource(unloaded())) => {
+    await open(source, PROOF);
+    await screen.findByRole("button", { name: /Mở camera/ });
+    const photo = takePhoto();
+    await screen.findByText("Ảnh rõ, đọc được số đơn");
+    return { photo, source };
+  };
+
+  it("có ảnh và đủ thông tin thì gửi, ghi giờ rời điểm và quay về chuyến", async () => {
+    standAt(9.985, 105.773);
+    const { photo, source } = await openWithPhoto();
+    expect(await screen.findByText(/Chụp tại Kho Cái Răng, 13:00/)).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Người ký nhận"), { target: { value: " Nguyễn Đăng Khoa " } });
+    await press("Gửi và đi điểm tiếp theo");
+    expect(await screen.findByRole("link", { name: /Đi đến điểm 5/ })).toBeVisible();
+    expect(source.send).toHaveBeenCalledWith("abc", expect.objectContaining({
+      damaged: 0, photos: [photo], received: 5, refusalReason: null, signerName: "Nguyễn Đăng Khoa", stopId: "s-4", type: "proof",
+    }));
+  });
+
+  it("thiếu người ký, hoặc nhận cộng hỏng không bằng số kiện giao thì chưa gửi", async () => {
+    const { source } = await openWithPhoto();
+    fireEvent.change(screen.getByLabelText("Kiện hỏng"), { target: { value: "2" } });
+    await press("Gửi và đi điểm tiếp theo");
+    expect(await screen.findByText("Nhập tên người ký nhận")).toBeInTheDocument();
+    expect(screen.getByText("Nhận cộng hỏng phải bằng 5 kiện")).toBeInTheDocument();
+    expect(screen.getByText("Chụp ít nhất một ảnh kiện hỏng")).toBeInTheDocument();
+    expect(source.send).not.toHaveBeenCalled();
+  });
+
+  it("có kiện hỏng thì gửi kèm ảnh kiện hỏng", async () => {
+    const { photo, source } = await openWithPhoto();
+    fireEvent.change(screen.getByLabelText("Người ký nhận"), { target: { value: "Khoa" } });
+    fireEvent.change(screen.getByLabelText("Số kiện nhận"), { target: { value: "4" } });
+    fireEvent.change(screen.getByLabelText("Kiện hỏng"), { target: { value: "1" } });
+    await screen.findByRole("button", { name: "Chụp ảnh" });
+    const broken = takePhoto(0);
+    await screen.findByRole("button", { name: "Bỏ ảnh 1" });
+    await press("Gửi và đi điểm tiếp theo");
+    await waitFor(() => expect(source.send).toHaveBeenCalledWith("abc", expect.objectContaining({ damaged: 1, photos: [photo, broken], received: 4 })));
+  });
+
+  it("người nhận không ký thì phải ghi lý do và gọi văn phòng trước khi rời đi", async () => {
+    const { source } = await openWithPhoto();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Người nhận không ký" }));
+    expect(await screen.findByRole("link", { name: /Gọi chị Lan/ })).toBeInTheDocument();
+    // Không ký thì không đòi chữ ký trong ảnh.
+    expect(screen.queryByText("Có chữ ký người nhận")).toBeNull();
+    fireEvent.change(await screen.findByLabelText("Lý do không ký"), { target: { value: "Đòi hóa đơn trước" } });
+    await press("Gửi biên bản");
+    expect(await screen.findByRole("button", { name: /Rời đi/ })).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent("Đòi hóa đơn trước");
+    expect(source.send).toHaveBeenCalledWith("abc", expect.objectContaining({ refusalReason: "Đòi hóa đơn trước", signerName: null }));
+  });
+
+  it("ảnh mờ thì nhắc chụp lại; không kiểm tra được thì vẫn gửi được", async () => {
+    const source = createSource(unloaded());
+    source.checkProof.mockResolvedValueOnce({ hasSignature: false, isReadable: false }).mockRejectedValueOnce(new Error("offline"));
+    await open(source, PROOF);
+    await screen.findByRole("button", { name: /Mở camera/ });
+    takePhoto();
+    expect(await screen.findByText(/Ảnh mờ, chưa đọc được số đơn/)).toBeVisible();
+    expect(screen.getByText("Chưa thấy chữ ký người nhận")).toBeVisible();
+    vi.setSystemTime(new Date().setHours(13, 2, 0, 0));
+    takePhoto();
+    expect(await screen.findByText(/Chưa kiểm tra được ảnh/)).toBeVisible();
+    expect(screen.getByRole("button", { name: /Gửi và đi điểm tiếp theo/ })).toBeEnabled();
   });
 });

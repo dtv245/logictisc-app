@@ -97,13 +97,12 @@ export const DriverStopPage = () => {
     >
       <OutboxNotice {...outbox} />
       {stop.refusalReason ? (
-        <Alert
-          action={trip.dispatcher ? <CallButton phone={trip.dispatcher.phone}>{text("call", { name: trip.dispatcher.name })}</CallButton> : null}
-          description={stop.refusalReason}
-          message={text("refused")}
-          showIcon
-          type="error"
-        />
+        <>
+          <Alert description={stop.refusalReason} message={text("refused")} type="error" />
+          {trip.dispatcher ? (
+            <CallButton block danger phone={trip.dispatcher.phone}>{text("call", { name: trip.dispatcher.name })}</CallButton>
+          ) : null}
+        </>
       ) : null}
       <StopMap badge={badge} stop={stop} trip={trip} />
       <StopCard stop={stop} />
