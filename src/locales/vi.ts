@@ -2,8 +2,8 @@ import { notificationCenter } from "@/locales/notificationCenter";
 import { tripDetail } from "@/locales/tripDetail";
 import { tripList } from "@/locales/tripList";
 import { notificationContent } from "@/locales/notificationContent";
+import { loadDetail } from "@/locales/loadDetail";
 import { loadList } from "@/locales/loadList";
-import { loadShowVi } from "@/locales/loadShow";
 import { apiErrorMessages } from "@/locales/apiErrors";
 import { driverProfileVi } from "@/locales/driverProfile";
 import { driverAttendanceVi } from "@/locales/driverAttendance";
@@ -415,8 +415,8 @@ export const viMessages = {
 
   ...shared,
   driverProfile: driverProfileVi,
-  loadShow: loadShowVi,
   loadList: loadList.vi,
+  loadDetail: loadDetail.vi,
   tripDetail: tripDetail.vi,
   tripList: tripList.vi,
   driverAttendance: driverAttendanceVi,

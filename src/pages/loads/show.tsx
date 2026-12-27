@@ -1,126 +1,145 @@
-/**
- * LoadShow (/loads/show/:id) — hồ sơ chi tiết Load (TMS-05).
- * Trang chỉ ghép các khối trong components/loads/show; mỗi tab chỉ mount (và gọi API) khi được mở.
- */
-import { LoadLarkSyncPanel } from "@/components/loads/show/LoadLarkSyncPanel";
-import { Show } from "@refinedev/antd";
+/** Chi tiết đơn hàng: tình trạng và việc kế tiếp, chứng từ, hàng, nhật ký, tuyến, hồ sơ liên quan, tiền. */
 import { useCan, useShow } from "@refinedev/core";
-import { Alert, Button, Tabs } from "antd";
-import { useState } from "react";
+import { Card, Col, Flex, Row, Skeleton } from "antd";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 
 import { LoadAiPanel } from "@/components/loads/ai/LoadAiPanel";
-import { LoadDocumentsPanel } from "@/components/loads/show/LoadDocumentsPanel";
-import { LoadExceptionsPanel } from "@/components/loads/show/LoadExceptionsPanel";
 import { LoadFinancialPanel } from "@/components/loads/finance/LoadFinancialPanel";
-import { LoadTimelinePanel } from "@/components/loads/show/LoadTimelinePanel";
-import { LoadDispatchTab } from "@/components/loads/show/LoadDispatchTab";
-import { LoadMetrics } from "@/components/loads/show/LoadMetrics";
-import { LoadOverviewTab } from "@/components/loads/show/LoadOverviewTab";
-import { LoadProgress } from "@/components/loads/show/LoadProgress";
+import { LoadDocumentsPanel } from "@/components/loads/show/LoadDocumentsPanel";
+import { LoadEventsCard } from "@/components/loads/show/LoadEventsCard";
+import { LoadExceptionReportModal } from "@/components/loads/show/LoadExceptionReportModal";
+import { LoadExceptionsCard } from "@/components/loads/show/LoadExceptionsCard";
+import { LoadItemsCard } from "@/components/loads/show/LoadItemsCard";
+import { LoadLarkCard } from "@/components/loads/show/LoadLarkCard";
+import { LoadMissingInfoCard } from "@/components/loads/show/LoadMissingInfoCard";
+import { LoadMoneyCard } from "@/components/loads/show/LoadMoneyCard";
+import { LoadRelatedCard } from "@/components/loads/show/LoadRelatedCard";
+import { LoadRouteCard } from "@/components/loads/show/LoadRouteCard";
 import { LoadShowHeader } from "@/components/loads/show/LoadShowHeader";
+import { LoadSummaryCard } from "@/components/loads/show/LoadSummaryCard";
+import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
+import { QuickViewDrawer } from "@/components/ui/QuickViewDrawer";
 import { useAiFeatures } from "@/hooks/ai/useAiFeatures";
+import { useLoadJourney } from "@/hooks/loads/useLoadJourney";
+import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import type { Load } from "@/types/loads/load.types";
-import { deriveRisk } from "@/utils/tms-flow/status";
+import { apiErrorText } from "@/utils/apiErrorText";
 
-const LOAD_SHOW_TABS = new Set(["overview", "dispatch", "progress", "documents", "financial", "ai", "exceptions", "lark-base"]);
-/** Khóa tab cũ vẫn mở đúng tab mới (link đã chia sẻ trước đây). */
-const LEGACY_TABS: Record<string, string> = { trip: "dispatch", timeline: "progress" };
+/** `?tab=` của các link trong app và link đã chia sẻ trước đây: thẻ cần cuộn tới. */
+const SECTIONS: Readonly<Record<string, string>> = {
+  dispatch: "load-related",
+  documents: "load-documents",
+  exceptions: "load-exceptions",
+  "lark-base": "load-lark-base",
+  missing: "load-missing",
+  progress: "load-events",
+  timeline: "load-events",
+  trip: "load-related",
+};
 
-const requestedTab = () => {
-  const raw = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).get("tab");
-  const key = raw ? (LEGACY_TABS[raw] ?? raw) : null;
-  return key && LOAD_SHOW_TABS.has(key) ? key : "overview";
+/** Người dùng được xem ít nhất một phần tài chính; từng phần tự kiểm tra quyền lần nữa. */
+const useCanViewFinance = () => {
+  const cost = useCan({ resource: "shipment-costs", action: "COST_VIEW" });
+  const accessorial = useCan({ resource: "accessorials", action: "ACCESSORIAL_VIEW" });
+  const profit = useCan({ resource: "profitability", action: "PROFITABILITY_VIEW" });
+  const rating = useCan({ resource: "rates", action: "RATE_PREVIEW" });
+  return [cost, accessorial, profit, rating].some(({ data }) => data?.can === true);
+};
+
+const LoadDetail = ({ load }: { load: Load }) => {
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const [isReporting, setIsReporting] = useState(false);
+  const journey = useLoadJourney(load);
+  const { enabled: isAiEnabled } = useAiFeatures();
+  const canSyncLark = useCan({ resource: "loads", action: "LARK_BASE_SYNC" }).data?.can === true;
+  const canViewFinance = useCanViewFinance();
+
+  const tab = params.get("tab") ?? "";
+  const section = SECTIONS[tab];
+  useEffect(() => {
+    if (section) document.getElementById(section)?.scrollIntoView({ block: "start" });
+  }, [section]);
+
+  const showTab = (next?: string) =>
+    setParams((current) => {
+      const updated = new URLSearchParams(current);
+      if (next) updated.set("tab", next);
+      else updated.delete("tab");
+      return updated;
+    }, { replace: true });
+
+  return (
+    <main className="resource-list-page" data-testid="load-show-page">
+      <LoadShowHeader load={load} onReportException={() => setIsReporting(true)} />
+      <LoadSummaryCard journey={journey} load={load} />
+
+      <Row gutter={[16, 16]}>
+        <Col xl={16} xs={24}>
+          <Flex gap={16} vertical>
+            <LoadMissingInfoCard load={load} />
+            <LoadExceptionsCard loadId={load.id} />
+            <LoadDocumentsPanel loadId={load.id} />
+            <LoadItemsCard load={load} />
+            <LoadEventsCard loadId={load.id} />
+          </Flex>
+        </Col>
+        <Col xl={8} xs={24}>
+          <Flex gap={16} vertical>
+            <LoadRouteCard journey={journey} load={load} />
+            <LoadRelatedCard journey={journey} load={load} onOpenAi={isAiEnabled ? () => showTab("ai") : undefined} />
+            <LoadMoneyCard load={load} onOpenDetails={canViewFinance ? () => showTab("financial") : undefined} />
+            {canSyncLark ? <LoadLarkCard loadId={load.id} /> : null}
+          </Flex>
+        </Col>
+      </Row>
+
+      <LoadExceptionReportModal loadId={load.id} onClose={() => setIsReporting(false)} open={isReporting} />
+      <QuickViewDrawer
+        onClose={() => showTab()}
+        open={tab === "financial" && canViewFinance}
+        title={t("loadDetail.money.title")}
+        wide
+      >
+        <LoadFinancialPanel loadId={load.id} />
+      </QuickViewDrawer>
+      <QuickViewDrawer
+        onClose={() => showTab()}
+        open={tab === "ai" && isAiEnabled}
+        title={t("loadDetail.ai", { number: load.number })}
+        wide
+      >
+        <LoadAiPanel loadId={load.id} />
+      </QuickViewDrawer>
+    </main>
+  );
 };
 
 export const LoadShow = () => {
   const { t } = useTranslation();
-  const { id } = useParams<{ id: string }>();
-  const { queryResult } = useShow<Load, ApiError>({
-    resource: "loads",
-    id,
-    queryOptions: {
-      enabled: Boolean(id),
-    },
-  });
-  const [activeTab, setActiveTab] = useState<string>(requestedTab);
-  const { enabled: isAiEnabled } = useAiFeatures();
-  const larkAccess = useCan({ resource: "loads", action: "LARK_BASE_SYNC" });
-  const costAccess = useCan({ resource: "shipment-costs", action: "COST_VIEW" });
-  const accessorialAccess = useCan({ resource: "accessorials", action: "ACCESSORIAL_VIEW" });
-  const profitAccess = useCan({ resource: "profitability", action: "PROFITABILITY_VIEW" });
-  const ratingAccess = useCan({ resource: "rates", action: "RATE_PREVIEW" });
-  // Tab Tài chính hiện khi có ít nhất một khối tài chính được phép (LoadFinancialPanel tự lọc từng khối).
-  const canViewFinancial = [costAccess, accessorialAccess, profitAccess, ratingAccess].some((access) => access.data?.can === true);
-
+  const { queryResult } = useShow<Load, ApiError>({ resource: "loads" });
+  const { error } = queryResult;
   const load = queryResult.data?.data;
-  const loadId = load?.id ? String(load.id) : "";
 
+  if (error instanceof ApiHttpError && error.statusCode === 403) return <ForbiddenState />;
   if (queryResult.isError) {
     return (
-      <Alert
-        action={
-          <Button onClick={() => void queryResult.refetch()} size="small">
-            {t("actions.retry")}
-          </Button>
-        }
-        description={queryResult.error?.message}
-        message={t("crud.loadError")}
-        showIcon
-        type="error"
+      <QueryErrorState
+        description={apiErrorText(error, t, t("crud.loadError"))}
+        onRetry={() => void queryResult.refetch()}
+        retrying={queryResult.isFetching}
       />
     );
   }
-
   if (queryResult.isLoading || !load) {
     return (
-      <Show isLoading={true}>
-        <div style={{ minHeight: 200 }} />
-      </Show>
+      <Card>
+        <Skeleton active paragraph={{ rows: 8 }} />
+      </Card>
     );
   }
-
-  // Tab được yêu cầu nhưng người dùng không có quyền xem → quay về Tổng quan thay vì trang trống.
-  const hiddenTabs = new Set([
-    ...(larkAccess.data?.can === true ? [] : ["lark-base"]),
-    ...(isAiEnabled ? [] : ["ai"]),
-    ...(canViewFinancial ? [] : ["financial"]),
-  ]);
-  const currentTab = hiddenTabs.has(activeTab) ? "overview" : activeTab;
-  const risk = deriveRisk(load);
-  const lazy = (key: string, view: () => JSX.Element) => (currentTab === key ? view() : null);
-
-  const tabItems = [
-    { key: "overview", label: t("loadShow.tabs.overview"), children: lazy("overview", () => <LoadOverviewTab load={load} />) },
-    { key: "dispatch", label: t("loadShow.tabs.dispatch"), children: lazy("dispatch", () => <LoadDispatchTab load={load} />) },
-    { key: "progress", label: t("loadShow.tabs.progress"), children: lazy("progress", () => <LoadTimelinePanel loadId={loadId} />) },
-    { key: "documents", label: t("loadShow.tabs.documents"), children: lazy("documents", () => <LoadDocumentsPanel key={loadId} loadId={loadId} />) },
-    ...(canViewFinancial
-      ? [{ key: "financial", label: t("loadShow.tabs.financial"), children: lazy("financial", () => <LoadFinancialPanel loadId={loadId} />) }]
-      : []),
-    ...(isAiEnabled ? [{ key: "ai", label: t("loadShow.tabs.ai"), children: lazy("ai", () => <LoadAiPanel loadId={loadId} />) }] : []),
-    { key: "exceptions", label: t("loadShow.tabs.exceptions"), children: lazy("exceptions", () => <LoadExceptionsPanel loadId={loadId} />) },
-    ...(larkAccess.data?.can === true
-      ? [{ key: "lark-base", label: "Lark Base", children: lazy("lark-base", () => <LoadLarkSyncPanel key={loadId} loadId={loadId} />) }]
-      : []),
-  ];
-
-  return (
-    <Show
-      isLoading={queryResult.isLoading}
-      breadcrumb={null}
-      goBack={null}
-      // Refine thay null bằng tiêu đề/nút mặc định (Edit không kiểm tra trạng thái khóa) → tắt hẳn; LoadShowHeader thay thế.
-      headerButtons={() => null}
-      title={false}
-      data-testid="load-show-page"
-    >
-      <LoadShowHeader load={load} risk={risk} onOpenTab={setActiveTab} canOpenFinancial={canViewFinancial} />
-      <LoadProgress load={load} risk={risk} />
-      <LoadMetrics load={load} />
-      <Tabs activeKey={currentTab} onChange={setActiveTab} items={tabItems} data-testid="load-detail-tabs" />
-    </Show>
-  );
+  return <LoadDetail key={load.id} load={load} />;
 };

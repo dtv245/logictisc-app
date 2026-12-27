@@ -8,8 +8,8 @@ import { notificationCenter } from "@/locales/notificationCenter";
 import { tripDetail } from "@/locales/tripDetail";
 import { tripList } from "@/locales/tripList";
 import { notificationContent } from "@/locales/notificationContent";
+import { loadDetail } from "@/locales/loadDetail";
 import { loadList } from "@/locales/loadList";
-import { loadShowEn } from "@/locales/loadShow";
 import { driverProfileJa } from "@/locales/driverProfile";
 
 const shared = {
@@ -261,8 +261,21 @@ export const jaMessages = {
 
   ...shared,
   driverProfile: driverProfileJa,
-  loadShow: loadShowEn,
   loadList: loadList.ja,
+  loadDetail: loadDetail.ja,
+  larkBase: {
+    notSynced: "未同期",
+    pending: "同期待ち",
+    synced: "同期済み",
+    error: "同期エラー",
+    conflict: "競合",
+    missing: "Baseに見つかりません",
+    lastSynced: "最終同期",
+    noData: "同期状態がありません",
+    recreateConfirm: "Baseから消えたレコードを作り直しますか？",
+    recreate: "レコードを再送信",
+    push: "Baseへ同期",
+  },
   tripDetail: tripDetail.ja,
   tripList: tripList.ja,
   fleet: {

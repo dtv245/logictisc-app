@@ -2,8 +2,8 @@ import { notificationCenter } from "@/locales/notificationCenter";
 import { tripDetail } from "@/locales/tripDetail";
 import { tripList } from "@/locales/tripList";
 import { notificationContent } from "@/locales/notificationContent";
+import { loadDetail } from "@/locales/loadDetail";
 import { loadList } from "@/locales/loadList";
-import { loadShowEn } from "@/locales/loadShow";
 import { apiErrorMessages } from "@/locales/apiErrors";
 import { driverProfileEn } from "@/locales/driverProfile";
 import { driverAttendanceEn } from "@/locales/driverAttendance";
@@ -415,8 +415,8 @@ export const enMessages = {
 
   ...shared,
   driverProfile: driverProfileEn,
-  loadShow: loadShowEn,
   loadList: loadList.en,
+  loadDetail: loadDetail.en,
   tripDetail: tripDetail.en,
   tripList: tripList.en,
   driverAttendance: driverAttendanceEn,

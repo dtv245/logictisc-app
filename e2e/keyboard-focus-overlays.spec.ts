@@ -30,15 +30,15 @@ test("Load list create button works from the keyboard and opens the create page"
 });
 
 test("Load quick view opens from the load number or the row itself, and Escape gives focus back", async ({ page }) => {
-  await page.goto("/e2e/fixtures/sider-fixture.html?route=%2Floads");
+  await openOrders(page, "/loads");
   const row = page.locator("tr.ant-table-row").first();
-  const drawer = page.getByRole("dialog", { name: /48291/ });
-  await expectModalKeyboardFlow(page, row.getByRole("link", { name: "48291", exact: true }), drawer);
+  const drawer = page.getByRole("dialog", { name: /1024/ });
+  await expectModalKeyboardFlow(page, row.getByRole("link", { name: "1024", exact: true }), drawer);
 
-  await row.getByText("Acme Retail").click();
+  await row.getByText("Minh Phát").click();
   await expect(drawer).toBeVisible();
   await drawer.getByText("Mở đầy đủ").click();
-  await expect(page.getByRole("tab").first()).toBeVisible();
+  await expect(page.getByTestId("load-show-page")).toBeVisible();
   await expect(drawer).toBeHidden();
 });
 
@@ -56,14 +56,9 @@ test("Documents detail drawer supports keyboard focus, Escape and focus restorat
 
 // Nút thông báo trong thanh bên đã bị gỡ ở lần thiết kế lại sidebar (2b3e4c6), nên không còn bài kiểm tra popover thông báo.
 
-test("Load detail tabs remain keyboard operable; no overlay exists to trap or restore focus", async ({ page }) => {
-  await page.goto("/e2e/fixtures/sider-fixture.html?route=%2Floads%2Fshow%2F101");
-  const timeline = page.getByRole("tab").nth(1);
-  await timeline.focus();
-  await page.keyboard.press("Enter");
-  await expect(timeline).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("tabpanel")).toBeVisible();
-  await expect(page.locator(".ant-modal, .ant-drawer")).toHaveCount(0);
+test("Load detail opens its financial drawer from the keyboard, and Escape gives focus back", async ({ page }) => {
+  await openOrders(page, "/loads/show/00000000-0000-4000-8000-000000001022");
+  await expectModalKeyboardFlow(page, page.getByTestId("load-open-finance"), page.getByRole("dialog", { name: "Tiền của đơn" }));
 });
 
 test("finance menu group opens and closes with Enter and keeps focus on its title", async ({ page }) => {

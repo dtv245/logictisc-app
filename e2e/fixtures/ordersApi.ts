@@ -46,6 +46,33 @@ export const ordersApi = (loads: Load[] = orders()): AppApi => ({
   "GET /api/loads/:id/items": ({ params }) => ({
     loadId: params.id, items: [{ id: "i1", lineNo: 1, description: "Thùng", quantity: 5, unit: "CARTON" }],
   }),
+  "GET /api/loads/:id/timeline": ({ params }) => {
+    const load = loads.find((item) => item.id === params.id);
+    const events = [
+      load?.deliveredAt && { id: "e3", eventType: "DELIVERED", newStatus: "DELIVERED", occurredAt: load.deliveredAt, source: "DRIVER", note: "Giao đủ hàng, xe rời điểm giao" },
+      load?.pickedUpAt && { id: "e2", eventType: "PICKED_UP", newStatus: "IN_TRANSIT", occurredAt: load.pickedUpAt, source: "DRIVER" },
+      { id: "e1", eventType: "CREATED", newStatus: "OPEN", occurredAt: at(-48), source: "DISPATCHER" },
+    ].filter(Boolean);
+    return { loadId: params.id, loadNumber: String(load?.number), currentStatus: load?.status, events };
+  },
+  "GET /api/loads/:id/exceptions": [],
+  "GET /api/loads/:id/eta": ({ params }) =>
+    params.id === id(1021)
+      ? { loadId: params.id, tripId: "p1", available: true, computedAt: at(0), deliveryEta: at(0.8), deliveryEtaSource: "ROUTED", deliveryLateMinutes: 84, limitations: ["SERVICE_TIME_NOT_MODELLED"] }
+      : { loadId: params.id, available: false, limitations: [] },
+  "GET /api/loads/:id/financial-summary": ({ params }) => {
+    const metric = (value: number) => ({ availability: "AVAILABLE", unit: "CURRENCY", value });
+    return {
+      loadId: params.id, currency: "VND", actualRevenue: 0, actualCost: 1_150_000,
+      allocatedProfitMetric: metric(750_000), contributionMarginMetric: metric(750_000),
+    };
+  },
+  "GET /api/lark/base/loads/:id/sync": ({ params }) => ({ loadId: params.id, state: "SYNCED", lastSyncedAt: at(-2) }),
+  "GET /api/documents": ({ query: { loadId } }) =>
+    paged(loadId === id(1022) ? [{
+      id: "d1", ownerType: "load", loadId, fileName: "bien-ban-1022.jpg", description: "Biên bản giao hàng có chữ ký",
+      type: "proof_of_delivery", status: "active", capturedAt: at(-5),
+    }] : []),
   "GET /api/customers/:id": ({ params }) => ({ id: params.id, name: "Khách", contactName: "Lê Thu Hà", contactPhone: "0909 123 456" }),
   "GET /api/trucks/:id": ({ params }) => ({
     id: params.id, number: "51D-117.03", licensePlate: "51D-117.03", status: "IN_USE", type: "BOX_TRUCK", vehicleCapacity: 8000,

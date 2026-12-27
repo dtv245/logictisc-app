@@ -78,7 +78,7 @@ test("đơn thiếu thông tin: nhập ngay trong ngăn, lưu xong thì điều 
   const drawer = page.getByRole("dialog", { name: /^Đơn 1026/u });
   await expect(drawer.getByText("Còn thiếu 4 thông tin")).toBeVisible();
   await expect(drawer.getByText("Chặn", { exact: true })).toHaveCount(1);
-  await expect(drawer.getByRole("link", { name: "Gọi" })).toHaveAttribute("href", "tel:0909 123 456");
+  await expect(drawer.getByRole("link", { name: "Gọi" })).toHaveAttribute("href", "tel:0909123456");
   const save = drawer.getByRole("button", { name: "Lưu và kiểm tra lại" });
   await expect(save).toBeDisabled();
 

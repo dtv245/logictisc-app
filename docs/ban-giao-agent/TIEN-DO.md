@@ -7,7 +7,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 1 | A | M-02 Đơn hàng /loads | xong | feat/ui-van-hanh | Số đếm trên tab, tab Thiếu POD, tab Tin của khách: backend chưa có API |
 | 2 | A | M-06 Chuyến xe /trips | xong | feat/ui-van-hanh | Cột tài xế, điểm xong, điểm kế tiếp, giờ dự kiến, hàng trên bảng: danh sách chuyến của backend chưa trả. Tab Trễ, Báo khách, Chi phí, Vì sao trễ: chưa có API |
 | 3 | A | M-07 Chi tiết chuyến /trips/show/:id | xong | feat/ui-van-hanh | Phát lệnh, hoàn thành chuyến, hủy chuyến, POD, link Zalo, Đủ điều kiện chạy, giờ lái, cước và chi phí của chuyến, in giấy vận tải: chưa có API |
-| 4 | A | M-04 Chi tiết đơn /loads/show/:id | chưa làm | feat/ui-van-hanh | |
+| 4 | A | M-04 Chi tiết đơn /loads/show/:id | xong | feat/ui-van-hanh | Tải và xác nhận POD, AI đọc ảnh POD, mã và trạng thái từng kiện, in tem QR, bảng kê của khách: chưa có API. Nhật ký đơn đã nối API nhưng backend chưa ghi sự kiện nào |
 | 5 | A | M-03 Tạo đơn /loads/create | chưa làm | feat/ui-van-hanh | |
 | 6 | A | M-05 Điều phối /tms/dispatch | chưa làm | feat/ui-van-hanh | |
 | 7 | A | M-15 Bản đồ xe /tms/live-tracking | chưa làm | feat/ui-van-hanh | |
@@ -59,6 +59,11 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Kiểm tra đủ điều kiện chạy: `GET /api/trips/{id}/readiness` trả 11 mục `{ code, passed, detail }` (M-07)
 - Biên bản giao hàng (POD): `POST /api/trip-stops/{id}/pod` nhận ảnh, người ký; `POST /api/trip-stops/{id}/pod/confirm` (M-07, TX-03)
 - Sửa mốc giờ của điểm dừng: `PUT /api/trip-stops/{id}/times` kèm lý do (M-07)
+- Ghi nhật ký đơn: `GET /api/loads/{id}/timeline` đã có nhưng không có chỗ nào ghi vào bảng `load_events`. Cần ghi khi tạo đơn, gán chuyến, phát lệnh, lấy hàng, giao hàng, hủy; trả thêm `actorName` (M-04)
+- Lọc hóa đơn theo đơn: thêm `loadId` cho `GET /api/invoices`, trả trạng thái thu tiền, để có bước Lập hóa đơn và Thu tiền trên trang đơn (M-04)
+- Ngày tạo và người tạo đơn: thêm `createdAt, createdByName` vào `LoadView` (M-04)
+- AI đọc ảnh biên bản: `GET /api/loads/{id}/pod` trả ảnh, bốn mục so khớp (số đơn, số kiện, giờ ký, chữ ký) với kết quả khớp hay lệch; xác nhận gửi `{ receiverName, receivedQuantity }` và khóa biên bản (M-04)
+- Từng kiện hàng: `GET /api/loads/{id}/packages` trả mã kiện, kg, giờ lên xe, giờ xuống xe, trạng thái (M-04)
 
 ## Tự quyết
 
@@ -68,3 +73,6 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Tên gọi: đổi "Chuyến hàng" thành "Đơn hàng", "Chuyến đi" thành "Chuyến xe", "Bến bãi" thành "Kho bãi", "Xe tải" thành "Xe" trong thông báo và popup cho trùng với menu.
 - M-06: các cột cần điểm dừng chỉ có trong ngăn xem nhanh, không gọi thêm API cho từng dòng của bảng, vì giờ dự kiến phải tính lại đường đi cho mỗi chuyến.
 - M-07: bỏ ba tab, đưa hết về một trang như bản vẽ. Phân công tài xế mở trong ngăn bên phải. Mốc giờ bấm nhầm chưa sửa được nên màn nói rõ điều đó trước khi bấm.
+- M-04: bỏ tám tab, đưa về một trang như bản vẽ. Thanh bước có năm bước (tạo, gán chuyến, lấy, giao, hoàn tất) vì ba bước POD, hóa đơn, thu tiền chưa có API. Link cũ dạng `?tab=` vẫn mở đúng phần.
+- M-04: xếp lại điểm dừng và phân công tài xế chỉ còn ở trang chuyến xe, để mỗi việc có một chỗ làm.
+- M-04: sửa lỗi cũ, thẻ Lark Base luôn trống trạng thái vì app đọc nhầm lớp bọc của câu trả lời.

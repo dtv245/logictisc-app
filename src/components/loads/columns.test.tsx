@@ -125,7 +125,7 @@ describe("bảng đơn hàng", () => {
     ]);
 
     const step = (name: string) => screen.findByRole("link", { name });
-    expect(await step("Bổ sung: đơn 1026")).toHaveAttribute("href", "/loads/show/b?tab=ai");
+    expect(await step("Bổ sung: đơn 1026")).toHaveAttribute("href", "/loads/show/b?tab=missing");
     expect(await step("Điều phối: đơn 1024")).toHaveAttribute("href", "/tms/dispatch?shipment=a");
     expect(await step("Theo dõi: đơn 1021")).toHaveAttribute("href", "/tms/dispatch?tab=tracking&truck=t9&shipment=c");
     expect(await step("Lập hóa đơn: đơn 1022")).toHaveAttribute("href", "/loads/show/d?tab=financial");

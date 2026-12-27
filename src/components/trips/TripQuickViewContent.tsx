@@ -126,7 +126,7 @@ export const TripQuickViewContent = ({ situation, trip }: TripQuickViewContentPr
         {situation.etaLimitations.length > 0 ? (
           <Typography.Text style={{ display: "block", fontSize: 12, marginTop: 8 }} type="secondary">
             {situation.etaLimitations
-              .map((code) => t(`loadShow.eta.limitations.${code}`, { defaultValue: code }))
+              .map((code) => t(`loadDetail.eta.limitations.${code}`, { defaultValue: code }))
               .join(" · ")}
           </Typography.Text>
         ) : null}

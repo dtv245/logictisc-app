@@ -74,7 +74,7 @@ export const routes = {
 
 /**
  * Đường dẫn hồ sơ chi tiết Load — màn chi tiết duy nhất của một Load
- * (`/tms/shipments/:id` cũ chỉ còn redirect về đây). `tab` mở thẳng một tab của LoadShow.
+ * (`/tms/shipments/:id` cũ chỉ còn redirect về đây). `tab` mở thẳng một phần của trang (tài chính, đề xuất AI) hoặc cuộn tới một thẻ.
  */
 export const loadShowPath = (loadId: string, tab?: string): string => {
   const path = routes.resources.loads.show.replace(":id", encodeURIComponent(loadId));

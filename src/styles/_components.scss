@@ -1089,6 +1089,91 @@
   }
 }
 
+/* Thẻ chỉ chứa một bảng: bảng chạm hai mép thẻ, chữ cột đầu thẳng với tên thẻ. */
+.table-card.ant-card {
+  > .ant-card-body {
+    padding: 0;
+  }
+
+  .ant-table-wrapper .ant-table-container tr > .ant-table-cell:first-child {
+    padding-inline-start: 24px;
+  }
+
+  .ant-table-wrapper .ant-table-container tr > .ant-table-cell:last-child {
+    padding-inline-end: 24px;
+  }
+
+  .ant-table-tbody > .ant-table-row:last-child > .ant-table-cell {
+    border-bottom: 0;
+  }
+
+  .ant-table-pagination.ant-pagination {
+    margin-inline: 24px;
+  }
+
+  .two-line-cell {
+    white-space: normal;
+
+    > * {
+      max-width: 420px;
+    }
+  }
+
+  .ant-empty {
+    margin: 0;
+    padding: 24px;
+  }
+}
+
+.table-card__state.ant-skeleton,
+.table-card__state.ant-alert {
+  width: auto;
+  margin: 24px;
+}
+
+/* Bản đồ của đơn tràn hai mép thẻ, hai mốc lấy và giao nằm dưới. */
+.load-route-card.ant-card > .ant-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 0;
+
+  .tms-panel--bare {
+    margin-inline: -24px;
+    border-radius: 0;
+  }
+
+  .two-line-cell {
+    white-space: normal;
+
+    > * {
+      max-width: none;
+    }
+  }
+
+  .ant-timeline-item-last {
+    padding-bottom: 0;
+
+    .ant-timeline-item-content {
+      min-height: 0;
+    }
+  }
+}
+
+.related-list.ant-list .ant-list-item {
+  gap: 12px;
+  justify-content: space-between;
+  padding: 12px 0;
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  .two-line-cell__sub .ant-typography {
+    font-size: inherit;
+  }
+}
+
 .missing-info-card {
   display: flex;
   flex-direction: column;
