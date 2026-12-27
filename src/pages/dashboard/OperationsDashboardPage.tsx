@@ -9,17 +9,20 @@ import { useSearchParams } from "react-router-dom";
 
 import { BusinessTab } from "@/components/dashboard/BusinessTab";
 import { OperationsTab } from "@/components/dashboard/OperationsTab";
+import { PhoneTasks } from "@/components/dashboard/PhoneTasks";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { routes } from "@/constants/routes";
 import { useOperationsToday } from "@/hooks/dashboard/useOperationsToday";
 import { useOverviewFormat } from "@/hooks/dashboard/useOverviewFormat";
+import { useLarkShell } from "@/hooks/lark/useLarkShell";
+import { useNarrowScreen } from "@/hooks/useNarrowScreen";
 
 import "./Overview.scss";
 
 const TITLE_ID = "overview-title";
 
-export function OperationsDashboardPage() {
+const Overview = () => {
   const { t } = useTranslation();
   const { dayOf, time } = useOverviewFormat();
   const queryClient = useQueryClient();
@@ -83,4 +86,10 @@ export function OperationsDashboardPage() {
       ) : operations}
     </main>
   );
+};
+
+/** Mở trong Lark trên điện thoại thì chỉ còn bốn con số và danh sách việc. */
+export function OperationsDashboardPage() {
+  const isPhone = useNarrowScreen();
+  return useLarkShell() && isPhone ? <PhoneTasks /> : <Overview />;
 }

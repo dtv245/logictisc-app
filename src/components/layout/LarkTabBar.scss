@@ -1,0 +1,34 @@
+/* Thanh chuyển mục ở đáy khi mở app trong Lark trên điện thoại. */
+.lark-tab-bar {
+  display: flex;
+  flex: none;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--color-bg-container);
+  border-top: 1px solid var(--color-border-secondary);
+}
+
+.lark-tab-bar__tab {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 6px 4px;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  .anticon {
+    font-size: 20px;
+  }
+
+  &[aria-current="page"] {
+    color: var(--color-primary);
+  }
+}

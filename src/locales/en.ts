@@ -1,3 +1,4 @@
+import { larkShell } from "@/locales/larkShell";
 import { larkSettings } from "@/locales/larkSettings";
 import { aiSettings } from "@/locales/aiSettings";
 import { payrollRuns } from "@/locales/payrollRuns";
@@ -171,6 +172,7 @@ export const enMessages = {
   payments: payments.en,
   profit: profit.en,
   driverSettlements: driverSettlements.en,
+  larkShell: larkShell.en,
   larkSettings: larkSettings.en,
   aiSettings: aiSettings.en,
   payrollRuns: payrollRuns.en,
