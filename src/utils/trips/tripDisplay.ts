@@ -48,14 +48,14 @@ export const getTripStatusLabel = (
     case "DRAFT":
       return t("trips.statusLabels.DRAFT", { defaultValue: "Bản nháp" });
     case "PLANNED":
-      return t("trips.statusLabels.PLANNED", { defaultValue: "Đã lên kế hoạch" });
+      return t("trips.statusLabels.PLANNED", { defaultValue: "Chờ phát lệnh" });
     // Chuyến ACTIVE là đã phát lệnh, chưa chạy; đang chạy là IN_PROGRESS.
     case "ACTIVE":
     case "DISPATCHED":
-      return t("trips.statusLabels.DISPATCHED", { defaultValue: "Đã điều phối" });
+      return t("trips.statusLabels.DISPATCHED", { defaultValue: "Đã phát lệnh" });
     case "IN_TRANSIT":
     case "IN_PROGRESS":
-      return t("trips.statusLabels.IN_TRANSIT", { defaultValue: "Đang vận chuyển" });
+      return t("trips.statusLabels.IN_TRANSIT", { defaultValue: "Đang chạy" });
     case "COMPLETED":
     case "DELIVERED":
       return t("trips.statusLabels.COMPLETED", { defaultValue: "Hoàn thành" });
@@ -305,6 +305,17 @@ export const formatTripDistanceKm = (
     maximumFractionDigits: 1,
   });
 };
+
+/** Số km không kèm đơn vị, cho cột bảng đã ghi "Km" ở tiêu đề. */
+export const formatTripKm = (miles: number | null | undefined, locale = "vi-VN"): string =>
+  miles === null || miles === undefined || !Number.isFinite(Number(miles))
+    ? "—"
+    : convertDistance(Number(miles), "mi", "km").toLocaleString(locale, { maximumFractionDigits: 0 });
+
+/** Quãng đường kế hoạch; bản ghi cũ chỉ có `totalDistance`. */
+export const plannedTripMiles = (
+  trip: Pick<Trip, "plannedDistanceMiles" | "totalDistance">,
+): number | null | undefined => trip.plannedDistanceMiles ?? trip.totalDistance;
 
 export const formatMilesWithKmHint = (
   miles: number | null | undefined,

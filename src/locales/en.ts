@@ -1,4 +1,5 @@
 import { notificationCenter } from "@/locales/notificationCenter";
+import { tripList } from "@/locales/tripList";
 import { notificationContent } from "@/locales/notificationContent";
 import { loadList } from "@/locales/loadList";
 import { loadShowEn } from "@/locales/loadShow";
@@ -415,6 +416,7 @@ export const enMessages = {
   driverProfile: driverProfileEn,
   loadShow: loadShowEn,
   loadList: loadList.en,
+  tripList: tripList.en,
   driverAttendance: driverAttendanceEn,
   fleet: {
     "title": "Fleet Reports",
@@ -2432,9 +2434,9 @@ export const enMessages = {
     },
     statusLabels: {
       DRAFT: "Draft",
-      PLANNED: "Planned",
+      PLANNED: "Awaiting dispatch",
       DISPATCHED: "Dispatched",
-      IN_TRANSIT: "In transit",
+      IN_TRANSIT: "In progress",
       COMPLETED: "Completed",
       CANCELLED: "Cancelled",
     },

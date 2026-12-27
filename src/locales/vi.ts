@@ -1,4 +1,5 @@
 import { notificationCenter } from "@/locales/notificationCenter";
+import { tripList } from "@/locales/tripList";
 import { notificationContent } from "@/locales/notificationContent";
 import { loadList } from "@/locales/loadList";
 import { loadShowVi } from "@/locales/loadShow";
@@ -415,6 +416,7 @@ export const viMessages = {
   driverProfile: driverProfileVi,
   loadShow: loadShowVi,
   loadList: loadList.vi,
+  tripList: tripList.vi,
   driverAttendance: driverAttendanceVi,
   fleet: {
     "title": "Báo cáo đội xe",
@@ -2432,9 +2434,9 @@ export const viMessages = {
     },
     statusLabels: {
       DRAFT: "Bản nháp",
-      PLANNED: "Đã lên kế hoạch",
-      DISPATCHED: "Đã điều phối",
-      IN_TRANSIT: "Đang vận chuyển",
+      PLANNED: "Chờ phát lệnh",
+      DISPATCHED: "Đã phát lệnh",
+      IN_TRANSIT: "Đang chạy",
       COMPLETED: "Hoàn thành",
       CANCELLED: "Đã hủy",
     },
