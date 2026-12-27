@@ -1,7 +1,6 @@
 import type { MapboxLngLat } from "@/types/tms-flow/mapbox.types";
 
 const WAIT_MS = 8000;
-const FRESH_MS = 30_000;
 
 /** Vị trí của điện thoại; `null` khi người dùng không cho phép hoặc máy không bắt được. */
 export const readDevicePosition = (): Promise<MapboxLngLat | null> =>
@@ -13,6 +12,6 @@ export const readDevicePosition = (): Promise<MapboxLngLat | null> =>
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => resolve([coords.longitude, coords.latitude]),
       () => resolve(null),
-      { enableHighAccuracy: true, maximumAge: FRESH_MS, timeout: WAIT_MS },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: WAIT_MS },
     );
   });

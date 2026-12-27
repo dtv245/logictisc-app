@@ -34,7 +34,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 28 | D | LK-03 App trong Lark, điện thoại | xong | feat/ui-man-moi | Sau cờ larkShell, mặc định tắt. Bốn con số, việc của tôi, thanh chuyển mục ở đáy. Số đơn thiếu POD để trống vì chưa có API |
 | 29 | D | TX-01 Chuyến hôm nay /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink, mặc định tắt. Đủ tình trạng, giữ thao tác khi mất sóng; app thật báo chưa kết nối vì chưa có API |
 | 30 | D | TX-02 Điểm dừng /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink. Từng bước một nút lớn, đứng xa hơn 500 m thì hỏi lại, mất sóng giữ giờ bấm. Chưa có API |
-| 31 | D | TX-03 Chụp biên bản /t/:token | chưa làm | feat/ui-man-moi | |
+| 31 | D | TX-03 Chụp biên bản /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink. Đủ ảnh, chữ ký, kiện hỏng, không ký. Chưa có API nhận và đọc ảnh |
 | 32 | D | TX-04 Báo sự cố /t/:token | chưa làm | feat/ui-man-moi | |
 
 ## Pull request
@@ -167,6 +167,8 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Giấy vận tải điện tử (TX-01): `waybillUrl` là địa chỉ mở được trên điện thoại tài xế không cần đăng nhập, để trống khi chưa phát hành
 - Ghi mốc giờ ở điểm dừng (TX-02): `POST /api/driver-trip/{token}/stops/{stopId}/steps` gửi `{ step: arrived|started|counted|departed, at, position: [lng, lat] | null }`; chỉ sửa được điểm của đúng chuyến đó. Backend đã có lệnh đến, xong, rời điểm nhưng phải đăng nhập; cần thêm mốc bắt đầu bốc, dỡ và đếm đủ kiện
 - Vị trí xe và giờ dự kiến trên link (TX-02): `position`, `toNextStopKm`, `etaAt` trong `GET /api/driver-trip/{token}` phải tính lại theo vị trí mới nhất, trang đọc lại mỗi 30 giây
+- Đọc thử ảnh biên bản (TX-03): `POST /api/driver-trip/{token}/stops/{stopId}/proof/check` gửi tệp ảnh, trả `{ isReadable, hasSignature }` trong vài giây, để tài xế kịp chụp lại tại chỗ
+- Gửi biên bản (TX-03): `POST /api/driver-trip/{token}/stops/{stopId}/proof` dạng multipart gồm `photos[]` (ảnh đầu là biên bản, các ảnh sau là kiện hỏng) và `{ at, position, signerName | refusalReason, received, damaged }`; lưu ảnh vào tài liệu của đơn, chờ văn phòng xác nhận POD. Có chữ ký thì ghi luôn giờ rời điểm; không ký thì báo điều phối viên và chưa rời điểm. Cần nhận ảnh chụp thẳng từ điện thoại (thường 5 đến 12 MB)
 
 ## Tự quyết
 
@@ -293,3 +295,8 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - TX-02: điểm lấy hàng có bốn bước (đến, bốc hàng, đếm đủ, rời đi), không chụp biên bản; điểm nghỉ có hai bước (đến, rời đi). Bản vẽ chỉ có hình điểm giao
 - TX-02: điện thoại không cho định vị thì vẫn ghi giờ đến, không hỏi lại, vì không đo được khoảng cách
 - TX-02: "Chỉ đường" mở Google Maps với tọa độ của điểm, không gửi thông tin nào khác
+- TX-03: nút "Chụp biên bản giao hàng" ở TX-02 mở camera ngay, chụp xong mới sang màn này; tải lại trang thì ảnh mất và màn có nút "Mở camera"
+- TX-03: máy không đọc được ảnh, hoặc mất sóng, thì vẫn gửi được, màn ghi "văn phòng sẽ xem lại"; bản vẽ chỉ có hình lúc ảnh đạt
+- TX-03: không điền sẵn tên người ký, để không ai gửi nhầm tên người khác; số kiện nhận điền sẵn bằng số kiện của đơn vì tài xế vừa bấm "Đã dỡ đủ"
+- TX-03: "Không ký" là ô chọn dưới tên người ký; chọn thì đổi thành ô lý do và hiện nút gọi điều phối viên. Gửi xong vẫn ở lại điểm dừng, tài xế gọi văn phòng rồi mới bấm "Rời đi"
+- Bản đồ dùng chung: sửa lỗi có từ trước, chuyển nhanh giữa hai màn có bản đồ thì tuyến và điểm dừng không hiện
