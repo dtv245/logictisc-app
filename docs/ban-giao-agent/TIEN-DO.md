@@ -33,7 +33,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 27 | D | LK-02 App trong Lark, máy tính | xong | feat/ui-man-moi | Sau cờ larkShell, mặc định tắt. Bỏ đầu trang của app, menu còn biểu tượng. Tự đăng nhập chưa có vì thiếu API |
 | 28 | D | LK-03 App trong Lark, điện thoại | xong | feat/ui-man-moi | Sau cờ larkShell, mặc định tắt. Bốn con số, việc của tôi, thanh chuyển mục ở đáy. Số đơn thiếu POD để trống vì chưa có API |
 | 29 | D | TX-01 Chuyến hôm nay /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink, mặc định tắt. Đủ tình trạng, giữ thao tác khi mất sóng; app thật báo chưa kết nối vì chưa có API |
-| 30 | D | TX-02 Điểm dừng /t/:token | chưa làm | feat/ui-man-moi | |
+| 30 | D | TX-02 Điểm dừng /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink. Từng bước một nút lớn, đứng xa hơn 500 m thì hỏi lại, mất sóng giữ giờ bấm. Chưa có API |
 | 31 | D | TX-03 Chụp biên bản /t/:token | chưa làm | feat/ui-man-moi | |
 | 32 | D | TX-04 Báo sự cố /t/:token | chưa làm | feat/ui-man-moi | |
 
@@ -165,6 +165,8 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Xem chuyến (TX-01): `GET /api/driver-trip/{token}` trả `{ number, origin, destination, startsAt, finishAt, truckPlate, driverName, dispatcher: { name, phone }, acceptBefore, acceptedAt, distanceKm, toNextStopKm, packages, weightKg, advance: { amount, currency }, route: [[lng, lat]], position: { label, point }, waybillUrl, incident, stops: [{ id, kind: pickup|delivery|rest, place, area, address, customer, contact: { name, phone }, loadNumber, etaAt, dueAt, restMinutes, packages, weightKg, note, point, isChanged, refusalReason, times: { arrived, started, counted, signed, departed } }] }`. `driverName`, `dispatcher.name`, `contact.name` là cách gọi sẵn ("anh An", "chị Lan")
 - Nhận chuyến (TX-01): `POST /api/driver-trip/{token}/accept` gửi `{ at }`; quá `acceptBefore` mà chưa nhận thì báo điều phối viên
 - Giấy vận tải điện tử (TX-01): `waybillUrl` là địa chỉ mở được trên điện thoại tài xế không cần đăng nhập, để trống khi chưa phát hành
+- Ghi mốc giờ ở điểm dừng (TX-02): `POST /api/driver-trip/{token}/stops/{stopId}/steps` gửi `{ step: arrived|started|counted|departed, at, position: [lng, lat] | null }`; chỉ sửa được điểm của đúng chuyến đó. Backend đã có lệnh đến, xong, rời điểm nhưng phải đăng nhập; cần thêm mốc bắt đầu bốc, dỡ và đếm đủ kiện
+- Vị trí xe và giờ dự kiến trên link (TX-02): `position`, `toNextStopKm`, `etaAt` trong `GET /api/driver-trip/{token}` phải tính lại theo vị trí mới nhất, trang đọc lại mỗi 30 giây
 
 ## Tự quyết
 
@@ -287,3 +289,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - TX-01: giấy vận tải mở ở tab mới theo địa chỉ backend trả; chưa có thì nút Mở bị khóa và ghi "Văn phòng chưa phát hành"
 - TX-01: bản đồ nhỏ chỉ để nhìn, không nhận cú vuốt, để tay lướt trang không bị kẹt
 - TX-01: quá giờ nhận chuyến thì hiện dòng nhắc, bản vẽ không có hình cho tình trạng này
+- TX-02: chỉ mở được điểm đang tới lượt; điểm khác, hoặc chuyến chưa nhận, thì quay về màn chuyến
+- TX-02: điểm lấy hàng có bốn bước (đến, bốc hàng, đếm đủ, rời đi), không chụp biên bản; điểm nghỉ có hai bước (đến, rời đi). Bản vẽ chỉ có hình điểm giao
+- TX-02: điện thoại không cho định vị thì vẫn ghi giờ đến, không hỏi lại, vì không đo được khoảng cách
+- TX-02: "Chỉ đường" mở Google Maps với tọa độ của điểm, không gửi thông tin nào khác

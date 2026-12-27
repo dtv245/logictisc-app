@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DriverTripSourceContext, type DriverTripSource } from "@/hooks/driver-trip/driverTripSource";
+import { DriverStopPage } from "@/pages/driver-trip/DriverStopPage";
 import { DriverTripHome } from "@/pages/driver-trip/DriverTripHome";
 import { DriverTripRoot } from "@/pages/driver-trip/DriverTripRoot";
 import { renderWithRefine } from "@/tests/fixtures/renderWithRefine";
@@ -29,11 +30,20 @@ const open = (source: DriverTripSource | null, url = "/t/abc") =>
       <Routes>
         <Route element={<DriverTripRoot />}>
           <Route element={<DriverTripHome />} index />
+          <Route element={<DriverStopPage />} path="stops/:stopId" />
         </Route>
       </Routes>
     </DriverTripSourceContext.Provider>,
     { at: { path: "/t/:token/*", url } },
   );
+
+/** Điện thoại đang đứng ở đây. */
+const standAt = (latitude: number, longitude: number) =>
+  vi.stubGlobal("navigator", Object.assign(Object.create(navigator) as Navigator, {
+    geolocation: { getCurrentPosition: (done: PositionCallback) => done({ coords: { latitude, longitude } } as GeolocationPosition) },
+  }));
+/** Tên so theo phần chữ, vì nút vừa hết xoay còn giữ biểu tượng chờ trong jsdom. */
+const press = async (name: string) => fireEvent.click(await screen.findByRole("button", { name: new RegExp(name) }));
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date", "setTimeout", "clearTimeout"] });
@@ -41,6 +51,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   localStorage.clear();
 });
 
@@ -134,5 +145,57 @@ describe("chuyến hôm nay", () => {
     expect(await screen.findByText("Đã xong chuyến")).toBeVisible();
     expect(screen.getByText("Văn phòng chưa phát hành")).toBeVisible();
     expect(screen.queryByRole("link", { name: /điểm/ })).toBeNull();
+  });
+});
+
+describe("điểm dừng", () => {
+  const AT_STOP = "/t/abc/stops/s-4";
+
+  it("bấm lần lượt từng bước, mỗi bước ghi một mốc giờ", async () => {
+    standAt(9.985, 105.773);
+    vi.setSystemTime(new Date().setHours(18, 46, 0, 0));
+    const source = createSource(createDriverTrip("on-the-way"));
+    await open(source, AT_STOP);
+    expect(await screen.findByText("Điểm 4 trên 5, giao hàng")).toBeVisible();
+    expect(screen.getByText("Sớm 40 phút")).toBeVisible();
+    expect(screen.getByRole("link", { name: /Chỉ đường/ })).toHaveAttribute("href", expect.stringContaining("destination=9.985,105.773"));
+
+    await press("Đã đến nơi");
+    expect(await screen.findByText("Đã đến, 18:46")).toBeVisible();
+    // Đến rồi thì không cần chỉ đường và lời dặn gọi trước nữa.
+    expect(screen.queryByRole("link", { name: /Chỉ đường/ })).toBeNull();
+    await press("Bắt đầu dỡ hàng");
+    expect(await screen.findByText("Dỡ hàng, bắt đầu 18:46")).toBeVisible();
+    await press("Đã dỡ đủ 5 kiện");
+    expect(await screen.findByRole("button", { name: /Chụp biên bản giao hàng/ })).toBeVisible();
+    await waitFor(() => expect(source.send).toHaveBeenCalledTimes(3));
+    expect(source.send.mock.calls.map(([, action]) => action)).toMatchObject([
+      { position: [105.773, 9.985], step: "arrived", stopId: "s-4" }, { step: "started" }, { step: "counted" },
+    ]);
+  });
+
+  it("còn cách xa hơn 500 m thì hỏi lại trước khi ghi giờ đến", async () => {
+    standAt(10.05, 105.8);
+    const source = createSource(createDriverTrip("on-the-way"));
+    await open(source, AT_STOP);
+    await press("Đã đến nơi");
+    await screen.findByRole("dialog", { name: "Bạn còn cách Kho Cái Răng 7,8 km" });
+    expect(source.send).not.toHaveBeenCalled();
+    await press("Vẫn ghi đã đến");
+    expect(await screen.findByRole("button", { name: /Bắt đầu dỡ hàng/ })).toBeVisible();
+  });
+
+  it("điểm lấy hàng không cần biên bản, rời đi thì quay về chuyến", async () => {
+    const trip = createDriverTrip("on-the-way");
+    const at = trip.startsAt;
+    const stops = trip.stops.map((stop) => (stop.id === "s-1" ? { ...stop, times: { arrived: at, counted: at, started: at } } : stop));
+    await open(createSource({ ...trip, stops }), "/t/abc/stops/s-1");
+    await press("Rời đi");
+    expect(await screen.findByText("Chào anh An")).toBeVisible();
+  });
+
+  it("mở thẳng điểm chưa tới lượt thì quay về chuyến", async () => {
+    await open(createSource(createDriverTrip("on-the-way")), "/t/abc/stops/s-5");
+    expect(await screen.findByText("Chào anh An")).toBeVisible();
   });
 });

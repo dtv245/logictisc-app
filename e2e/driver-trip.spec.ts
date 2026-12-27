@@ -32,3 +32,17 @@ test("chuyến hôm nay: mất sóng vẫn nhận chuyến được, có mạng 
   await expect(page.getByText(/1 việc chưa tới văn phòng/)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+test("điểm dừng: đứng xa thì hỏi lại, rồi đi hết các bước dỡ hàng", async ({ context, page }) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 10.05, longitude: 105.8 });
+  await openApp(page, "/t/on-the-way", DRIVER);
+  await page.getByRole("link", { name: "Đi đến điểm 4, còn 12 km" }).click();
+  await page.getByRole("button", { name: "Đã đến nơi" }).click();
+  await expect(page.getByRole("dialog", { name: "Bạn còn cách Kho Cái Răng 7,8 km" })).toBeVisible();
+  await page.getByRole("button", { name: "Vẫn ghi đã đến" }).click();
+  await page.getByRole("button", { name: "Bắt đầu dỡ hàng" }).click();
+  await page.getByRole("button", { name: "Đã dỡ đủ 5 kiện" }).click();
+  await expect(page.getByRole("button", { name: "Chụp biên bản giao hàng" })).toBeVisible();
+  await expectNoRawTranslationKeys(page);
+});
