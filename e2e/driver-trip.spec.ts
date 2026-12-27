@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { openApp } from "./fixtures/appApi";
 import { expectNoRawTranslationKeys } from "./fixtures/assertNoRawTranslationKeys";
+import { isMapboxTokenMissing } from "./fixtures/mapboxToken";
 
 const FLAGS = ["driverTripLink"];
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
@@ -53,8 +54,10 @@ test("điểm dừng: đứng xa thì hỏi lại, rồi đi hết các bước 
   await page.getByLabel("Người ký nhận").fill("Nguyễn Đăng Khoa");
   await page.getByRole("button", { name: "Gửi và đi điểm tiếp theo" }).click();
   await expect(page.getByRole("link", { name: "Đi đến điểm 5, còn 12 km" })).toBeVisible();
-  // Bản đồ dùng lại từ màn trước vẫn phải vẽ đủ hai đầu tuyến.
-  await expect(page.getByRole("group", { name: "Xong 20:15" })).toBeAttached();
+  // Bản đồ dùng lại từ màn trước vẫn phải vẽ đủ hai đầu tuyến; không có khóa thì phải nói rõ thay vì để trống.
+  await expect(
+    isMapboxTokenMissing ? page.getByText("Chưa có khóa bản đồ Mapbox") : page.getByRole("group", { name: "Xong 20:15" }),
+  ).toBeAttached();
 });
 
 test("báo sự cố: đủ hai câu trả lời thì gửi, thấy văn phòng xử lý rồi chạy tiếp", async ({ page }) => {

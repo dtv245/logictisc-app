@@ -44,7 +44,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | A Vận hành | https://github.com/dtv245/logictisc-app/pull/26 | xanh; dtv245 đã gộp vào main ngày 27/12/2026 |
 | B Đội xe và khách hàng | https://github.com/dtv245/logictisc-app/pull/27 | xanh; dtv245 đã gộp vào main ngày 27/12/2026 |
 | C Tài chính và lương | https://github.com/dtv245/logictisc-app/pull/28 | xanh (cả hai việc) |
-| D Màn còn thiếu | | |
+| D Màn còn thiếu | https://github.com/dtv245/logictisc-app/pull/29 | đang chạy lại |
 
 ## API cần backend làm
 
@@ -308,3 +308,5 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - TX-04: điện thoại không cho định vị thì gửi vị trí gần nhất của xe và ghi rõ; không có cả hai thì nhắc ghi chỗ đỗ vào phần mô tả
 - TX-04: chỉ ghi "Văn phòng đã nhận" khi máy chủ đã nhận; còn nằm trên điện thoại thì ghi "Đang gửi cho văn phòng"
 - TX-04: nút "Sửa xong, chạy tiếp" chỉ dùng cho xe hỏng, năm loại còn lại ghi "Xử lý xong, chạy tiếp"
+- TX-01 đến TX-04: việc bị văn phòng từ chối (ví dụ chuyến đã giao xe khác) thì có nút "Bỏ việc này" cạnh nút gửi lại, để không chặn các việc bấm sau đó
+- TX-03, TX-04: còn ảnh chưa gửi mà đóng trang thì trình duyệt hỏi lại, vì ảnh không lưu lại được trên điện thoại
