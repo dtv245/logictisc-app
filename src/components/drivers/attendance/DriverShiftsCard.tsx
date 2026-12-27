@@ -5,12 +5,10 @@ import dayjs from "dayjs";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { ShiftDetailsDrawer } from "@/components/drivers/attendance/ShiftDetails";
-import { ShiftFormModal, VoidShiftModal } from "@/components/drivers/attendance/ShiftDialogs";
+import { ShiftActionDialog, type ShiftAction } from "@/components/drivers/attendance/ShiftActionDialog";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { useDriverShifts } from "@/hooks/drivers/useDriverShifts";
 import { useShiftText } from "@/hooks/drivers/useShiftText";
-import { useDialogSession } from "@/hooks/useDialogSession";
 import type { AttendanceShiftView } from "@/types/drivers/driver-attendance.types";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { resolvePresetRange } from "@/utils/drivers/attendance";
@@ -18,13 +16,6 @@ import { displayValue } from "@/utils/formatters/display";
 import { DATE_DISPLAY_FORMAT } from "@/utils/forms/dateField";
 
 const PRESETS = ["today", "last7Days", "thisWeek", "thisMonth"] as const;
-
-const DIALOGS = { form: ShiftFormModal, view: ShiftDetailsDrawer, void: VoidShiftModal } as const;
-
-interface ShiftAction {
-  kind: keyof typeof DIALOGS;
-  shift?: AttendanceShiftView;
-}
 
 interface DriverShiftsCardProps {
   canEdit: boolean;
@@ -36,7 +27,6 @@ export const DriverShiftsCard = ({ canEdit, driverId }: DriverShiftsCardProps) =
   const { day, duration, status, time } = useShiftText();
   const [range, setRange] = useState(() => resolvePresetRange("thisWeek"));
   const [action, setAction] = useState<ShiftAction>();
-  const { id, shown } = useDialogSession(action);
   const { data, error, isError, isFetching, isLoading, refetch } = useDriverShifts(driverId, range);
   const title = (key: string) => t(`driverAttendance.columns.${key}`);
 
@@ -64,13 +54,13 @@ export const DriverShiftsCard = ({ canEdit, driverId }: DriverShiftsCardProps) =
         <Dropdown
           menu={{
             items: [
-              { key: "view", label: t("driverProfile.actions.view"), onClick: () => setAction({ kind: "view", shift }) },
-              // Backend chỉ cho sửa ca đã có giờ ra.
-              ...(canEdit && shift.status === "COMPLETED"
-                ? [{ key: "edit", label: t("driverAttendance.form.editTitle"), onClick: () => setAction({ kind: "form", shift }) }]
-                : []),
+              { key: "view", label: t("driverProfile.actions.view"), onClick: () => setAction({ driverId, kind: "view", shift }) },
               ...(canEdit && shift.status !== "VOIDED"
-                ? [{ danger: true, key: "void", label: t("driverAttendance.void.action"), onClick: () => setAction({ kind: "void", shift }) }]
+                ? [{
+                    key: "edit",
+                    label: t(`driverAttendance.form.${shift.status === "COMPLETED" ? "editTitle" : "closeTitle"}`),
+                    onClick: () => setAction({ driverId, kind: "form", shift }),
+                  }, { danger: true, key: "void", label: t("driverAttendance.void.action"), onClick: () => setAction({ driverId, kind: "void", shift }) }]
                 : []),
             ],
           }}
@@ -114,7 +104,6 @@ export const DriverShiftsCard = ({ canEdit, driverId }: DriverShiftsCardProps) =
     );
   };
 
-  const Dialog = DIALOGS[shown?.kind ?? "form"];
   return (
     <Card
       className="table-card"
@@ -135,7 +124,7 @@ export const DriverShiftsCard = ({ canEdit, driverId }: DriverShiftsCardProps) =
             value={[dayjs(range.from), dayjs(range.to)]}
           />
           {canEdit ? (
-            <Button icon={<PlusOutlined />} onClick={() => setAction({ kind: "form" })}>
+            <Button icon={<PlusOutlined />} onClick={() => setAction({ driverId, kind: "form" })}>
               {t("driverAttendance.form.createTitle")}
             </Button>
           ) : null}
@@ -144,15 +133,7 @@ export const DriverShiftsCard = ({ canEdit, driverId }: DriverShiftsCardProps) =
       title={t("driverAttendance.shifts")}
     >
       {body()}
-      {shown ? (
-        <Dialog
-          driverId={driverId}
-          key={id}
-          onClose={() => setAction(undefined)}
-          open={action !== undefined}
-          shift={shown.shift}
-        />
-      ) : null}
+      <ShiftActionDialog action={action} canEdit={canEdit} onChange={setAction} />
     </Card>
   );
 };

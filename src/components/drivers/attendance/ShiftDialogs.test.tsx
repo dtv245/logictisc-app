@@ -89,6 +89,53 @@ describe("ShiftFormModal", () => {
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByLabelText(/Lý do/)).toHaveValue("Sửa giờ");
   });
+
+  describe("ghi giờ ra cho ca còn mở", () => {
+    const openShift = shiftFixture({ checkOutAt: null, checkOutLocation: null, checkOutNote: null, status: "OPEN" });
+    const suggestion = { checkOutAt: "2026-12-16T09:40:00Z", reason: "Quên chấm giờ ra, lấy theo giờ kết thúc chuyến 306" };
+    const show = (onClose = vi.fn()) =>
+      renderWithRefine(<ShiftFormModal driverId="driver-1" onClose={onClose} open shift={openShift} suggestion={suggestion} />);
+
+    it("hủy ca cũ rồi ghi ca mới với giờ và lý do điền sẵn", async () => {
+      vi.mocked(driverAttendanceApi.voidShift).mockResolvedValue(openShift);
+      vi.mocked(driverAttendanceApi.createManualShift).mockResolvedValue(shiftFixture());
+      const onClose = vi.fn();
+      await show(onClose);
+      fireEvent.click(saveButton());
+
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(driverAttendanceApi.voidShift).toHaveBeenCalledWith("driver-1", "shift-1", { reason: suggestion.reason });
+      expect(driverAttendanceApi.createManualShift).toHaveBeenCalledWith("driver-1", expect.objectContaining({
+        checkInAt: "2026-12-16T08:00:00+07:00", checkOutAt: "2026-12-16T16:40:00+07:00", reason: suggestion.reason,
+      }));
+      expect(driverAttendanceApi.updateShift).not.toHaveBeenCalled();
+    });
+
+    it("ca mới bị từ chối thì báo rõ, bấm lưu lần nữa không hủy ca cũ hai lần", async () => {
+      vi.mocked(driverAttendanceApi.voidShift).mockResolvedValue(openShift);
+      vi.mocked(driverAttendanceApi.createManualShift)
+        .mockRejectedValueOnce(new ApiHttpError({ code: "ATTENDANCE_SHIFT_OVERLAP", message: "Overlap", requestId: null, statusCode: 409 }))
+        .mockResolvedValue(shiftFixture());
+      const onClose = vi.fn();
+      await show(onClose);
+      fireEvent.click(saveButton());
+      expect(await screen.findByText(/Ca cũ đã hủy nhưng ca có giờ ra mới chưa ghi được/)).toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+
+      // Biểu tượng đang tải còn nằm lại trong nút vì jsdom không chạy hiệu ứng.
+      fireEvent.click(screen.getByRole("button", { name: /Lưu$/ }));
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(driverAttendanceApi.voidShift).toHaveBeenCalledTimes(1);
+      expect(driverAttendanceApi.createManualShift).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it("ghi ca từ bảng cả đội thì phải chọn tài xế", async () => {
+    await renderWithRefine(<ShiftFormModal onClose={vi.fn()} open />);
+    fireEvent.click(saveButton());
+    expect(await screen.findByText("Chọn tài xế.")).toBeInTheDocument();
+    expect(driverAttendanceApi.createManualShift).not.toHaveBeenCalled();
+  });
 });
 
 describe("VoidShiftModal", () => {

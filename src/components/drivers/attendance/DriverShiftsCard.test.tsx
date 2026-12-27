@@ -26,12 +26,13 @@ describe("DriverShiftsCard", () => {
     for (const text of ["08:00", "16:00", "30 phút", "8 giờ", "Kho A"]) expect(screen.getByText(text)).toBeInTheDocument();
   });
 
-  it("ca chưa có giờ ra thì chỉ hủy được, không sửa được", async () => {
+  it("ca chưa có giờ ra thì ghi giờ ra hoặc hủy, không sửa thẳng", async () => {
     await show([shiftFixture({ checkOutAt: null, status: "OPEN" })]);
 
     expect(await screen.findByText("Chưa ra")).toBeInTheDocument();
     await openMenu();
     expect(await screen.findByRole("menuitem", { name: "Hủy ca" })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Ghi giờ ra" })).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "Sửa ca làm" })).not.toBeInTheDocument();
   });
 

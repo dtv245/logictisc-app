@@ -176,6 +176,9 @@ const shared = {
     },
   },
   actions: {
+    create: "新規作成",
+    save: "保存",
+    list: "一覧",
     retry: "再試行",
     goHome: "ホームへ戻る",
     confirm: "確認",

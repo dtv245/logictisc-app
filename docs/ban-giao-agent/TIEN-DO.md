@@ -18,7 +18,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 12 | B | M-08 Thêm tài xế /drivers/create | xong | feat/ui-doi-xe | Form một trang, danh sách điều kiện nhận chuyến, lưu từng phần và lưu lại phần lỗi. Chưa có tải ảnh, đọc bằng lái từ ảnh (thiếu API). |
 | 13 | B | M-08 Khách hàng /customers | xong | feat/ui-doi-xe | Danh sách, ngăn xem nhanh, trang khách và form theo khung chung; mở đơn, hóa đơn từ trang khách thì chọn sẵn khách |
 | 14 | B | M-08 Kho bãi /terminals | xong | feat/ui-doi-xe | Bảng địa điểm cạnh bản đồ đánh số, ngăn chi tiết, trang địa điểm có container, form ba ngôn ngữ; form đơn hàng nhắc khi hẹn ngoài giờ kho mở cửa |
-| 15 | B | M-08 Chấm công /drivers/attendance | chưa làm | feat/ui-doi-xe | |
+| 15 | B | M-08 Chấm công /drivers/attendance | xong | feat/ui-doi-xe | Bảng công theo tuần, tháng; nhắc ca thiếu giờ ra kèm giờ kết thúc chuyến cuối; thêm, sửa, hủy ca; xuất Excel |
 | 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | chưa làm | feat/ui-doi-xe | |
 | 17 | B | M-14 Tài liệu /documents | chưa làm | feat/ui-doi-xe | |
 | 18 | C | M-10 Hóa đơn /invoices | chưa làm | feat/ui-tai-chinh | |
@@ -113,6 +113,10 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Kho bãi: loại xe vào được, người phụ trách và thời gian xếp dỡ trung bình. Đề xuất thêm vào `TerminalView` và lệnh tạo, sửa các trường `maxTruckType`, `contactName`, `contactPhone`, `averageLoadingMinutes`.
 - Kho bãi: địa điểm thuộc khách nào. Đề xuất thêm trường `customerId` và tham số lọc `GET /api/terminals?customerId=`.
 - Kho bãi: số xe đang đỗ. Đề xuất `GET /api/terminals/{id}/trucks`, trả `[{ truckId, licensePlate, arrivedAt }]`. Hiện web tự tính từ vị trí mới nhất của xe.
+- Chấm công: ghi giờ ra cho ca còn mở. Đề xuất `POST /api/drivers/{driverId}/attendance/shifts/{shiftId}/close`, gửi `{ checkOutAt, breakMinutes, reason, expectedVersion }`, trả `AttendanceShiftView`. Hiện web phải hủy ca cũ rồi ghi ca mới bằng hai lệnh.
+- Chấm công: ca làm của cả đội trong một lần gọi. Đề xuất `GET /api/drivers/attendance/shifts?from=&to=&page=&pageSize=`, trả từng tài xế kèm `shifts`. Hiện web gọi riêng cho từng tài xế.
+- Chấm công: giờ lái trong tuần, tách khỏi giờ làm. Đề xuất thêm `totalDrivingMinutes` vào `DriverAttendanceOverviewRowView`.
+- Chấm công: chặn sửa ca trong kỳ lương đã khóa. Đề xuất ba lệnh ghi, sửa, hủy ca trả 409 `PAY_PERIOD_LOCKED`. Hiện backend chưa kiểm tra.
 
 ## Tự quyết
 
@@ -176,3 +180,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Kho bãi: giữ trang riêng của địa điểm để xem container đang nằm ở đó, vì bản vẽ chỉ có ngăn chi tiết.
 - Kho bãi: bỏ dữ liệu minh họa mở bằng `?preview=mock` vì dữ liệu mẫu chỉ được nằm trong e2e/fixtures.
 - Tạo đơn: giờ hẹn ngoài giờ mở cửa của kho thì chỉ nhắc dưới ô giờ, không chặn lưu.
+- Chấm công: cột cuối là giờ làm trong tuần, không phải giờ lái, vì backend chưa có giờ lái.
+- Chấm công: nút "Ghi giờ ra 16:40" mở form điền sẵn giờ và lý do thay vì ghi ngay, vì lệnh này hủy ca cũ và không hoàn tác được.
+- Chấm công: bỏ câu "quá 48 giờ một tuần là làm thêm" vì backend tính làm thêm theo từng ca; bỏ nhãn "Xe ngừng chạy" và "Trực bãi" vì ca làm không lưu loại, ngày không có ca ghi "Không có ca".
+- Chấm công: tuần có cả Chủ nhật; xem theo tháng thì hiện số tổng mỗi tài xế thay vì 31 cột ngày.

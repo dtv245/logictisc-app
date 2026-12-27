@@ -608,6 +608,13 @@
   color: var(--color-text-secondary);
 }
 
+/* Nội dung một ô bảng bấm được, đứng thẳng hàng với chữ thường của cột. */
+.table-cell-button.ant-btn {
+  height: auto;
+  padding: 2px 8px;
+  margin-inline: -9px;
+}
+
 .table-number-link {
   font-weight: v.$font-weight-medium;
   color: var(--color-link);
@@ -1106,6 +1113,10 @@
 .table-card__note.ant-typography {
   margin: 0;
   padding: 16px 24px;
+}
+
+.ant-table-wrapper + .table-card__note.ant-typography {
+  border-top: 1px solid var(--color-border-secondary);
 }
 
 /* Khung bên phải của form dài đi theo khi cuộn. */
