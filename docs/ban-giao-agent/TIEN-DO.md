@@ -20,7 +20,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 14 | B | M-08 Kho bãi /terminals | xong | feat/ui-doi-xe | Bảng địa điểm cạnh bản đồ đánh số, ngăn chi tiết, trang địa điểm có container, form ba ngôn ngữ; form đơn hàng nhắc khi hẹn ngoài giờ kho mở cửa |
 | 15 | B | M-08 Chấm công /drivers/attendance | xong | feat/ui-doi-xe | Bảng công theo tuần, tháng; nhắc ca thiếu giờ ra kèm giờ kết thúc chuyến cuối; thêm, sửa, hủy ca; xuất Excel |
 | 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | xong | feat/ui-doi-xe | Giấy tờ tài xế theo mốc 30, 7, 90 ngày, lọc theo loại, mở đúng phần giấy tờ, xuất Excel; chưa có giấy quá hạn và giấy tờ xe vì thiếu API |
-| 17 | B | M-14 Tài liệu /documents | đang làm | feat/ui-doi-xe |  |
+| 17 | B | M-14 Tài liệu /documents | xong | feat/ui-doi-xe | Danh sách theo tám loại, lọc theo đơn hàng và xe, ngăn xem, mở hồ sơ gốc, xóa; chưa tải lên, xem trước, tải về vì thiếu API |
 | 18 | C | M-10 Hóa đơn /invoices | chưa làm | feat/ui-tai-chinh | |
 | 19 | C | M-10 Lập hóa đơn /invoices/create | chưa làm | feat/ui-tai-chinh | |
 | 20 | C | M-11 Thanh toán /payments | chưa làm | feat/ui-tai-chinh | |
@@ -120,6 +120,10 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Giấy tờ đến hạn: giấy đã quá hạn. Đề xuất thêm tham số `includeExpired=true` cho `GET /api/drivers/expiring`, trả cả dòng có `daysUntilExpiry` âm. Hiện backend chỉ trả giấy từ hôm nay trở đi, nên màn này chưa có tab Quá hạn.
 - Giấy tờ đến hạn: giấy tờ xe và bảng giá khách hàng. Đề xuất `GET /api/expiring-documents?days=&ownerType=DRIVER|TRUCK|CUSTOMER&page=&pageSize=`, trả thêm `ownerType`, `ownerId`, `ownerName`.
 - Giấy tờ đến hạn: lịch nhắc 30 và 7 ngày. Đề xuất `GET, PUT /api/settings/expiry-reminders`, dữ liệu `{ daysBefore: [30, 7] }`.
+- Tài liệu: tải lên, xem trước và tải về. Đề xuất `POST /api/documents` (multipart: file, type, loadId, truckId, employeeId, description), `GET /api/documents/{id}/content` trả nội dung tệp.
+- Tài liệu: tên hồ sơ gốc và ngày tải lên. Đề xuất `DocumentView` trả thêm `ownerLabel` (số đơn, biển số, tên tài xế) và `createdAt`; hiện app phải đọc từng đơn, xe, tài xế để lấy tên.
+- Tài liệu: tìm theo tên tệp, lọc theo người tải lên và đếm theo loại. Đề xuất thêm `search`, `uploadedById` cho `GET /api/documents` và `GET /api/documents/counts` trả `{ loại: số tệp }`.
+- Tài liệu: POD đã xác nhận. Đề xuất `DocumentView` trả thêm `podConfirmedAt`; backend từ chối xóa POD đã xác nhận.
 
 ## Tự quyết
 
@@ -190,3 +194,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Giấy tờ đến hạn: thay tab Quá hạn, Xe, Tài xế, Khách hàng bằng mốc 30, 7 và 90 ngày vì backend mới có giấy tờ tài xế còn hạn; lọc loại giấy nằm trên cột Giấy tờ.
 - Giấy tờ đến hạn: bỏ câu "App nhắc trước 30 và 7 ngày" vì chưa có lịch nhắc; khung đỏ ghi thêm giấy đã quá hạn xem ở hồ sơ tài xế.
 - Tổng quan: giấy tờ còn 0 ngày ghi "hết hạn hôm nay" thay vì "đã hết hạn", vì hôm đó giấy vẫn dùng được.
+- Tài liệu: tab theo tám loại backend đang lưu; không có tab Hợp đồng vì chưa có loại này. Ô tìm và người tải lên thay bằng lọc theo đơn hàng và theo xe.
+- Tài liệu: POD nào cũng không có nút Xóa, vì backend chưa cho biết POD đã xác nhận hay chưa mà xóa nhầm thì mất bằng chứng giao hàng.
+- Tài liệu: chỗ xem trước ghi rõ app chưa mở được nội dung tệp. Địa chỉ /documents/show/:id mở danh sách kèm ngăn xem của tài liệu đó.
+- Sửa lỗi chung gặp khi làm: ô lọc theo xe ở Đơn hàng và Chuyến xe hiện mã dài thay vì biển số; chọn nhiều bộ lọc trên điện thoại chỉ giữ bộ lọc cuối.

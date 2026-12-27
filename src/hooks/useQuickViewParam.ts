@@ -38,5 +38,12 @@ export const useQuickViewParam = () => {
     );
   }, [navigate, openedHere, setSearchParams]);
 
-  return { closeView, openView, viewId };
+  /** Cho `<Link>`: giữ bộ lọc và trang đang xem, mở được ở tab mới. */
+  const viewLink = (id: string | number) => {
+    const params = new URLSearchParams(searchParams);
+    params.set(VIEW_PARAM, String(id));
+    return { state: { openedQuickView: true }, to: `?${params}` };
+  };
+
+  return { closeView, openView, viewId, viewLink };
 };

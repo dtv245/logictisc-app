@@ -27,6 +27,7 @@ import {
 } from "@/lib/crud/resourceForms";
 import type { ResourceFormField } from "@/types/crud/resourceForm.types";
 import { CUSTOMER_STATUSES } from "@/utils/customers/customerDisplay";
+import { DOCUMENT_STATUSES, DOCUMENT_TYPES } from "@/utils/documents/documentDisplay";
 import { DRIVER_AVAILABILITIES, DRIVER_STATUSES } from "@/utils/drivers/driverDisplay";
 import { TERMINAL_TYPES } from "@/utils/terminals/terminalDisplay";
 import { TRUCK_STATUSES, TRUCK_TYPES } from "@/utils/trucks/truckDisplay";
@@ -126,6 +127,12 @@ const filterDeclarations: Readonly<
   terminals: [
     { field: "search", placeholderKey: "terminals.searchHint" },
     { field: "type", labelKey: "terminals.info.type", optionLabels: "terminals.types", options: TERMINAL_TYPES },
+  ],
+  documents: [
+    { field: "type", isTabs: true, labelKey: "documents.columns.type", optionLabels: "documents.types", options: DOCUMENT_TYPES },
+    { field: "status", labelKey: "documents.columns.status", optionLabels: "documents.status", options: DOCUMENT_STATUSES },
+    { field: "loadId", labelKey: "documents.filterLoad", relationResource: "loads" },
+    { field: "truckId", labelKey: "documents.filterTruck", relationResource: "trucks" },
   ],
 };
 

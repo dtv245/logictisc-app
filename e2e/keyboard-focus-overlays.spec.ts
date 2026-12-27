@@ -51,7 +51,7 @@ test("Optimization confirmation modal supports keyboard focus, Escape and focus 
 test("Documents detail drawer supports keyboard focus, Escape and focus restoration", async ({ page }) => {
   await page.goto("/e2e/fixtures/keyboard-focus.html");
   const trigger = page.getByRole("button", { name: "Open documents drawer" });
-  await expectModalKeyboardFlow(page, trigger, page.getByRole("dialog", { name: "Chi tiết tài liệu" }));
+  await expectModalKeyboardFlow(page, trigger, page.getByRole("dialog", { name: "bill-of-lading.pdf" }));
 });
 
 // Nút thông báo trong thanh bên đã bị gỡ ở lần thiết kế lại sidebar (2b3e4c6), nên không còn bài kiểm tra popover thông báo.

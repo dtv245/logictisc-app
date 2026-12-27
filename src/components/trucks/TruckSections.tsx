@@ -12,7 +12,7 @@ import type { useTruckPapers } from "@/hooks/trucks/useTruckPapers";
 import type { useTruckTrips } from "@/hooks/trucks/useTruckTrips";
 import type { Document } from "@/types/documents/document.types";
 import type { Truck } from "@/types/trucks/truck.types";
-import { documentTypeLabelKey } from "@/utils/documents/documentType";
+import { documentTypeLabel } from "@/utils/documents/documentDisplay";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { displayValue } from "@/utils/formatters/display";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
@@ -27,10 +27,8 @@ type TruckPapers = ReturnType<typeof useTruckPapers>;
 const usePaperText = () => {
   const { i18n, t } = useTranslation();
   const date = (value: string) => formatDateOnly(value, { locale: toIntlLocale(i18n.language) });
-  const name = (paper: Document) => {
-    const typeKey = documentTypeLabelKey(paper.type);
-    return paper.description?.trim() || (typeKey && t(typeKey, { defaultValue: "" })) || paper.fileName;
-  };
+  const name = (paper: Document) =>
+    paper.description?.trim() || (paper.type && documentTypeLabel(paper.type, t)) || paper.fileName;
   return { date, name };
 };
 
