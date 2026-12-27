@@ -54,10 +54,6 @@ vi.mock("@/hooks/trips/useTripPlanning", () => ({
   }),
 }));
 
-vi.mock("@/components/trips/show/TripStopActions", () => ({
-  TripStopActions: () => null,
-}));
-
 import { TripStopsTimeline } from "@/components/trips/show/TripStopsTimeline";
 
 const LocationProbe = () => {

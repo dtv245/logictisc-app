@@ -221,3 +221,10 @@ export function formatTimeAndDay(
     ? `${formatTimeOnly(value, { locale })} ${formatDayMonth(value, locale)}`
     : EMPTY_VALUE_PLACEHOLDER;
 }
+
+/** Giờ của việc trong ngày; khác hôm nay thì kèm ngày tháng. */
+export function formatTimeNearNow(value: string, locale?: string, now = new Date()): string {
+  return new Date(value).toDateString() === now.toDateString()
+    ? formatTimeOnly(value, { locale })
+    : formatTimeAndDay(value, locale);
+}

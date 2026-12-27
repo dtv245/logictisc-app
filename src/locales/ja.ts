@@ -4,6 +4,7 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { fleetMap } from "@/locales/fleetMap";
 import { dispatchBoard } from "@/locales/dispatchBoard";
 import { notificationCenter } from "@/locales/notificationCenter";
 import { tripDetail } from "@/locales/tripDetail";
@@ -268,6 +269,7 @@ export const jaMessages = {
   addressFields: addressFields.ja,
   loadDetail: loadDetail.ja,
   dispatchBoard: dispatchBoard.ja,
+  fleetMap: fleetMap.ja,
   loadForm: loadForm.ja,
   larkBase: {
     notSynced: "未同期",
@@ -962,6 +964,26 @@ export const jaMessages = {
     },
   },
   trips: {
+    stopTypes: {
+      PICKUP: "集荷",
+      DELIVERY: "配達",
+      TERMINAL: "中継ターミナル",
+      BREAK: "休憩",
+      OTHER: "経由地",
+    },
+    stopStatuses: {
+      PENDING: "未着手",
+      EN_ROUTE: "移動中",
+      ARRIVED: "到着済み",
+      SERVICE_STARTED: "積み下ろし中",
+      SERVICE_COMPLETED: "積み下ろし完了",
+      DEPARTED: "出発済み",
+    },
+    duration: {
+      minutesOnly: "{{minutes}}分",
+      hoursOnly: "{{hours}}時間",
+      hoursMinutes: "{{hours}}時間{{minutes}}分",
+    },
     statusLabels: {
       DRAFT: "下書き",
       PLANNED: "配車指示待ち",

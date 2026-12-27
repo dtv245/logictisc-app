@@ -1,4 +1,4 @@
-import { MAP_ICON_PALETTE, MAP_ICONS, type MapIconId } from "@/lib/mapbox/mapIcons";
+import type { MapIconId } from "@/lib/mapbox/mapIcons";
 import type { LocatedTerminal } from "@/hooks/tms-flow/useMapTerminals";
 import type { TerminalType } from "@/types/terminals/terminal.dto";
 import type { Terminal } from "@/types/terminals/terminal.types";
@@ -43,25 +43,20 @@ export function buildTerminalPopupHtml(
   terminal: LocatedTerminal,
   labels: { type: string; workingHours: string },
 ): string {
-  const color = MAP_ICON_PALETTE[MAP_ICONS[terminalIconId(terminal.type)].color].light;
   const address = formatTerminalAddress(terminal as unknown as Terminal);
   const open = formatHour(terminal.workingHoursOpen);
   const close = formatHour(terminal.workingHoursClose);
   return `
-    <div style="font-size:13px;line-height:1.45;color:#0f172a;max-width:240px;">
-      <div style="font-size:11px;font-weight:700;color:${color};text-transform:uppercase;letter-spacing:.02em;">
-        ${escapeHtml(labels.type)} · ${escapeHtml(terminal.code)}
-      </div>
-      <div style="font-weight:600;color:#1e293b;">${escapeHtml(terminal.name)}</div>
-      ${address ? `<div style="color:#475569;margin-top:2px;">${escapeHtml(address)}</div>` : ""}
+    <div class="map-popup">
+      <div class="map-popup__type">${escapeHtml(labels.type)} · ${escapeHtml(terminal.code)}</div>
+      <strong>${escapeHtml(terminal.name)}</strong>
+      ${address ? `<div>${escapeHtml(address)}</div>` : ""}
       ${
         open && close
-          ? `<div style="color:#475569;margin-top:2px;">${escapeHtml(labels.workingHours)}: ${escapeHtml(open)}–${escapeHtml(close)}</div>`
+          ? `<div>${escapeHtml(labels.workingHours)}: ${escapeHtml(open)}–${escapeHtml(close)}</div>`
           : ""
       }
-      <div style="color:#64748b;margin-top:4px;font-size:11px;font-family:monospace;">
-        ${terminal.latitude.toFixed(6)}, ${terminal.longitude.toFixed(6)}
-      </div>
+      <div class="map-popup__type">${terminal.latitude.toFixed(6)}, ${terminal.longitude.toFixed(6)}</div>
     </div>
   `;
 }

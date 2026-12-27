@@ -1,5 +1,5 @@
 import mapboxgl from "mapbox-gl";
-import { useEffect, useMemo, useRef, useState, type MutableRefObject, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 
 import { env } from "@/config/env";
@@ -9,7 +9,9 @@ import { logger } from "@/lib/logger";
 import { validateMapboxPublicToken } from "@/utils/tms-flow/mapbox";
 
 const DEFAULT_MAP_CENTER: [number, number] = [106.660172, 10.762622];
-const DEFAULT_MAP_ZOOM = 4;
+const DEFAULT_MAP_ZOOM = 8;
+const MIN_MAP_ZOOM = 4;
+const DARK_STYLE_URL = "mapbox://styles/mapbox/dark-v11";
 
 interface MapLifecycleRecord {
   map: mapboxgl.Map;
@@ -80,15 +82,14 @@ const takeParkedMapRecord = (
 
 interface SharedMapInstanceOptions {
   mapElementRef: RefObject<HTMLDivElement>;
-  /** Padding đã áp dụng gần nhất; xóa khi dựng lại bản đồ để tính lại từ đầu. */
-  lastPaddingRef: MutableRefObject<string>;
+  isDark: boolean;
   mapReuseGraceMs: number;
 }
 
 /** Dựng hoặc dùng lại bản đồ Mapbox chung, theo dõi lúc tải xong, lỗi style và mất WebGL. */
 export function useSharedMapInstance({
+  isDark,
   mapElementRef,
-  lastPaddingRef,
   mapReuseGraceMs,
 }: SharedMapInstanceOptions) {
   const { t } = useTranslation();
@@ -108,7 +109,7 @@ export function useSharedMapInstance({
 
   const rawToken = env.mapboxAccessToken;
   const tokenValidation = useMemo(() => validateMapboxPublicToken(rawToken), [rawToken]);
-  const styleUrl = env.mapboxStyleUrl;
+  const styleUrl = isDark ? DARK_STYLE_URL : env.mapboxStyleUrl;
 
   useEffect(() => {
     translateRef.current = t;
@@ -117,7 +118,6 @@ export function useSharedMapInstance({
   useEffect(() => {
     loadedRef.current = false;
     webglLostRef.current = false;
-    lastPaddingRef.current = "";
 
     if (!tokenValidation.valid || !tokenValidation.token) {
       return undefined;
@@ -156,13 +156,14 @@ export function useSharedMapInstance({
           // Perf: no MSAA, no tile fade, no unnecessary world copies/cache.
           // These do not change map content, only how quickly it paints.
           antialias: false,
+          attributionControl: false,
           center: DEFAULT_MAP_CENTER,
           collectResourceTiming: false,
           container: holder,
           fadeDuration: 0,
+          language: "vi",
           maxTileCacheSize: 96,
-          minZoom: DEFAULT_MAP_ZOOM,
-          pitch: 45,
+          minZoom: MIN_MAP_ZOOM,
           refreshExpiredTiles: false,
           renderWorldCopies: false,
           style: styleUrl,
@@ -170,13 +171,16 @@ export function useSharedMapInstance({
         });
         mapRecord = { map, holder, styleKey, mounted: true };
         sharedMapRecord = mapRecord;
-        map.addControl(new mapboxgl.NavigationControl(), "bottom-right");
+        map.addControl(new mapboxgl.AttributionControl({ compact: true }), "bottom-left");
+        // Tên nơi trên bản đồ phải đọc được theo chiều đọc thường.
+        map.dragRotate.disable();
+        map.touchZoomRotate.disableRotation();
       }
       mapRef.current = map;
       canvas = map.getCanvas();
     } catch {
       logger.warn("[MapShell] Map initialization failed.");
-      queueMicrotask(() => setMapError(translateRef.current("tmsDashboard.mapUnavailable")));
+      queueMicrotask(() => setMapError(translateRef.current("fleetMap.map.unavailable")));
       return undefined;
     }
 
@@ -205,7 +209,7 @@ export function useSharedMapInstance({
       logger.warn("[MapShell] WebGL context lost; map layers paused until restoration.");
       loadedRef.current = false;
       setLoadedMap(null);
-      setMapError(translateRef.current("tmsDashboard.mapUnavailable"));
+      setMapError(translateRef.current("fleetMap.map.unavailable"));
 
       // If the context does not come back, release it and stop Mapbox from
       // retrying forever (Firefox can otherwise log context loss each frame and
@@ -240,7 +244,7 @@ export function useSharedMapInstance({
     const handleError = (event: mapboxgl.ErrorEvent) => {
       if (!disposed && !loadedRef.current && event.error) {
         logger.warn("[MapShell] Map style failed to load.");
-        setMapError(translateRef.current("tmsDashboard.mapUnavailable"));
+        setMapError(translateRef.current("fleetMap.map.unavailable"));
       }
     };
     // Shared icon set (registerMapIcons): loaded now if the style is ready and
@@ -279,16 +283,18 @@ export function useSharedMapInstance({
       }
       if (mapRef.current === map) mapRef.current = null;
       loadedRef.current = false;
+      // Đổi sáng, tối thì bản đồ cũ bị bỏ; lớp vẽ phải rời nó trước khi bản đồ mới tải xong.
+      setLoadedMap(null);
     };
-  }, [lastPaddingRef, mapElementRef, mapReuseGraceMs, styleUrl, tokenValidation.reason, tokenValidation.token, tokenValidation.valid, webglSupported]);
+  }, [mapElementRef, mapReuseGraceMs, styleUrl, tokenValidation.reason, tokenValidation.token, tokenValidation.valid, webglSupported]);
 
   const fallbackMessage = mapError ?? (
     !tokenValidation.valid || !tokenValidation.token
       ? tokenValidation.reason === "missing"
-        ? t("tmsDashboard.mapTokenMissing")
-        : t("tmsDashboard.mapUnavailable")
+        ? t("fleetMap.map.noToken")
+        : t("fleetMap.map.unavailable")
       : !styleUrl || !webglSupported
-        ? t("tmsDashboard.mapUnavailable")
+        ? t("fleetMap.map.unavailable")
         : undefined
   );
 

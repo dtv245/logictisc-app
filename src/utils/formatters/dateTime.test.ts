@@ -7,6 +7,7 @@ import {
   formatDateOnly,
   formatDateTime,
   formatInstant,
+  formatTimeNearNow,
   serializeInstant,
 } from "@/utils/formatters/dateTime";
 
@@ -88,5 +89,14 @@ describe("formatDateTime", () => {
   it("falls back gracefully for invalid datetime strings without throwing", () => {
     expect(formatDateTime("malformed-timestamp")).toBe("—");
     expect(formatDateTime("malformed-timestamp", { fallback: "Invalid" })).toBe("Invalid");
+  });
+});
+
+describe("formatTimeNearNow", () => {
+  const now = new Date(2026, 11, 27, 8, 0);
+
+  it("việc trong ngày chỉ ghi giờ, khác ngày thì ghi thêm ngày", () => {
+    expect(formatTimeNearNow(new Date(2026, 11, 27, 13, 5).toISOString(), "vi-VN", now)).toBe("13:05");
+    expect(formatTimeNearNow(new Date(2026, 11, 28, 6, 30).toISOString(), "vi-VN", now)).toMatch(/^06:30 28\/12$/);
   });
 });

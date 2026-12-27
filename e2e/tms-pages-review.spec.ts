@@ -230,6 +230,7 @@ async function installTmsFixture(page: Page): Promise<string[]> {
         "GET /api/loads/dispatch-board/risk",
         "GET /api/loads/dispatch-board/unassigned",
         "GET /api/trucks",
+        "GET /api/trips",
         // Bản đồ vẽ kho bãi khi có khóa Mapbox.
         "GET /api/terminals",
         "GET /api/ai/dispatch/pending",
@@ -300,6 +301,10 @@ async function installTmsFixture(page: Page): Promise<string[]> {
         await fulfillJson(route, { data: { items: [], totalItems: 0, totalPages: 0, currentPage: 1, pageSize: 20 } });
         return;
       }
+      if (url.pathname === "/api/trips" && request.method() === "GET") {
+        await fulfillJson(route, { data: { items: [], totalItems: 0, totalPages: 0, currentPage: 1, pageSize: 100 } });
+        return;
+      }
       if (url.pathname === "/api/trucks" && request.method() === "GET") {
         await fulfillJson(route, { data: { items: trucks, totalItems: trucks.length, totalPages: 1, currentPage: 1, pageSize: 100 } });
         return;
@@ -358,22 +363,19 @@ async function expectPageMarker(page: Page, marker: string): Promise<void> {
   await expect(page.getByText(marker, { exact: false }).first()).toBeVisible();
 }
 
-async function expectMapWorkspaceFilled(page: Page): Promise<void> {
-  const viewportHeight = page.viewportSize()?.height ?? 0;
-  const mapBounds = await page.locator(".map-shell").boundingBox();
-  expect(mapBounds?.height ?? 0, "map should fill the available route height").toBeGreaterThan(viewportHeight * 0.75);
-}
-
-async function expectResponsiveRouteMarker(
-  page: Page,
-  route: (typeof routes)[number],
-  width: number,
-): Promise<void> {
-  if (isMapWorkspace(route.path) && width < 1200) {
-    await expect(page.locator(".map-shell__mobile-controls")).toBeVisible();
+/** Màn rộng: danh sách và bản đồ cao bằng nhau, vừa hết khung nhìn. Điện thoại: bản đồ nằm trên danh sách. */
+async function expectMapBesideList(page: Page, width: number): Promise<void> {
+  const map = await page.locator(".map-shell").boundingBox();
+  const list = await page.getByTestId("live-tracking-list").boundingBox();
+  expect(map && list, "map and list should both be visible").toBeTruthy();
+  if (!map || !list) return;
+  if (width < 768) {
+    expect(map.y + map.height).toBeLessThanOrEqual(list.y);
     return;
   }
-  await expectPageMarker(page, route.marker);
+  expect(map.x).toBeGreaterThanOrEqual(list.x + list.width);
+  expect(map.y + map.height).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0);
+  expect(map.height).toBeGreaterThan(560);
 }
 
 test("TMS deep links render after refresh and have no unauthenticated API failures", async ({ page }) => {
@@ -392,13 +394,13 @@ test("TMS deep links render after refresh and have no unauthenticated API failur
     await page.goto(route.path);
     await expectPageMarker(page, route.marker);
     if (isMapWorkspace(route.path)) {
-      await expectMapWorkspaceFilled(page);
+      await expectMapBesideList(page, page.viewportSize()?.width ?? 0);
     }
     await expect(page).toHaveURL(new RegExp(`${escapeRegExp(route.path)}(?:[?&].*)?$`));
     await page.reload();
     await expectPageMarker(page, route.marker);
     if (isMapWorkspace(route.path)) {
-      await expectMapWorkspaceFilled(page);
+      await expectMapBesideList(page, page.viewportSize()?.width ?? 0);
     }
   }
 
@@ -480,9 +482,9 @@ test("captures each mounted TMS page at responsive target widths", async ({ page
 
     for (const width of testViewports) {
       await page.setViewportSize({ width, height: 900 });
-      await expectResponsiveRouteMarker(page, route, width);
+      await expectPageMarker(page, route.marker);
       if (isMapWorkspace(route.path)) {
-        await expectMapWorkspaceFilled(page);
+        await expectMapBesideList(page, width);
       }
       const overflow = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,

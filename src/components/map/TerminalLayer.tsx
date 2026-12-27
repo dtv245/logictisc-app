@@ -13,16 +13,13 @@ import { type LocatedTerminal, useMapTerminals } from "@/hooks/tms-flow/useMapTe
 const TERMINAL_SOURCE_ID = "terminals";
 const TERMINAL_LAYER_ID = "terminal-places";
 const TERMINAL_TEXT_FONT = ["DIN Offc Pro Medium", "Arial Unicode MS Bold"];
-/**
- * Overlay layers that must stay above the terminal icons. A terminal layer
- * re-added after a style reload is inserted below the first one present.
- */
-const OVERLAY_LAYER_PREFIXES = ["dispatch-", "trip-", "vehicle-"];
+/** Tuyến của xe luôn nằm trên icon kho, kể cả khi lớp kho được dựng lại sau. */
+const OVERLAY_LAYER_PREFIX = "fleet-";
 
 function firstOverlayLayerId(map: MapboxMap): string | undefined {
   return map
     .getStyle()
-    .layers?.find((layer) => OVERLAY_LAYER_PREFIXES.some((prefix) => layer.id.startsWith(prefix)))?.id;
+    .layers?.find((layer) => layer.id.startsWith(OVERLAY_LAYER_PREFIX))?.id;
 }
 
 function addTerminalLayer(map: MapboxMap, terminals: readonly LocatedTerminal[]) {
@@ -91,7 +88,7 @@ export function TerminalLayer({ terminals }: { terminals: readonly LocatedTermin
           .setHTML(
             buildTerminalPopupHtml(terminal, {
               type: translate(`forms.options.${terminal.type}`, { defaultValue: terminal.type }),
-              workingHours: translate("tmsDispatch.map.terminalWorkingHours"),
+              workingHours: translate("fleetMap.map.workingHours"),
             }),
           )
           .addTo(map);
