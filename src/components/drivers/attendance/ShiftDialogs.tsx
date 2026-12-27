@@ -4,6 +4,7 @@ import { Alert, Col, DatePicker, Form, Input, Modal, Row, Typography } from "ant
 import dayjs, { type Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 
+import { EntityPicker } from "@/components/forms/EntityPicker";
 import { FleetPicker } from "@/components/forms/FleetPicker";
 import { NumberInput } from "@/components/forms/NumberInput";
 import { useDriverFormat } from "@/hooks/drivers/useDriverFormat";
@@ -14,26 +15,32 @@ import { apiErrorText } from "@/utils/apiErrorText";
 import { ATTENDANCE_TIME_ZONE, toAttendanceApiInstant, toZonedDayjs } from "@/utils/drivers/attendance";
 import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { DATE_TIME_DISPLAY_FORMAT } from "@/utils/forms/dateField";
+import { driverLabel } from "@/utils/forms/relationLabels";
 
 interface ShiftFormValues extends Omit<ManualShiftRequest, "checkInAt" | "checkOutAt" | "timezone"> {
   checkInAt: Dayjs;
   checkOutAt: Dayjs;
+  driverId?: string;
 }
 
-interface ShiftDialogProps {
-  driverId: string;
+export interface ShiftDialogProps {
+  /** Bỏ trống thì form có thêm ô chọn tài xế. */
+  driverId?: string;
   onClose: () => void;
   open: boolean;
   shift?: AttendanceShiftView;
+  /** Giờ ra và lý do điền sẵn cho ca quên chấm giờ ra. */
+  suggestion?: { checkOutAt: string; reason: string };
 }
 
-const toFormValues = (shift?: AttendanceShiftView): Partial<ShiftFormValues> =>
+const toFormValues = ({ shift, suggestion }: Pick<ShiftDialogProps, "shift" | "suggestion">): Partial<ShiftFormValues> =>
   shift
     ? {
+        reason: suggestion?.reason,
         breakMinutes: shift.breakMinutes,
         checkInAt: toZonedDayjs(shift.checkInAt, ATTENDANCE_TIME_ZONE),
         checkInLocation: shift.checkInLocation ?? undefined,
-        checkOutAt: toZonedDayjs(shift.checkOutAt, ATTENDANCE_TIME_ZONE),
+        checkOutAt: toZonedDayjs(shift.checkOutAt ?? suggestion?.checkOutAt, ATTENDANCE_TIME_ZONE),
         checkOutLocation: shift.checkOutLocation ?? undefined,
         note: shift.checkOutNote ?? undefined,
         tripId: shift.tripId ?? undefined,
@@ -57,13 +64,14 @@ const toRequest = ({ checkInAt, checkOutAt, ...values }: ShiftFormValues): Manua
   };
 };
 
-const useSaveShift = (driverId: string, onClose: () => void) => {
+const useSaveShift = (onClose: () => void) => {
   const { t } = useTranslation();
   const { open } = useNotification();
-  const { error, isLoading, mutateAsync } = useShiftMutation(driverId);
+  const { error, isHalfDone, isLoading, mutateAsync } = useShiftMutation();
   return {
     alert: error ? (
       <Alert
+        description={isHalfDone ? t("driverAttendance.form.halfDone") : undefined}
         message={apiErrorText(error, t, t("driverAttendance.saveError"))}
         showIcon
         style={{ marginBottom: 16 }}
@@ -93,17 +101,19 @@ const ReasonField = () => {
   );
 };
 
-/** Có `shift` là sửa ca đó, không có là ghi ca mới. */
-export const ShiftFormModal = ({ driverId, onClose, open, shift }: ShiftDialogProps) => {
+/** Có `shift` là sửa ca đó (hoặc ghi giờ ra nếu ca còn mở), không có là ghi ca mới. */
+export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: ShiftDialogProps) => {
   const { t } = useTranslation();
   const [form] = Form.useForm<ShiftFormValues>();
-  const { alert, isLoading, save } = useSaveShift(driverId, onClose);
+  const { alert, isLoading, save } = useSaveShift(onClose);
   const text = (key: string) => t(`driverAttendance.form.${key}`);
+  const isClosing = Boolean(shift) && shift?.status !== "COMPLETED";
 
-  const submit = async (values: ShiftFormValues) => {
-    if (isLoading) return;
+  const submit = async ({ driverId: chosenDriver, ...values }: ShiftFormValues) => {
+    const owner = driverId ?? chosenDriver;
+    if (isLoading || !owner) return;
     try {
-      await save({ body: toRequest(values), shift }, text("saved"));
+      await save({ body: toRequest(values), driverId: owner, shift }, text("saved"));
     } catch (reason) {
       applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, (reason as ApiError).errors ?? {});
     }
@@ -144,17 +154,22 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift }: ShiftDialogPr
       onCancel={onClose}
       onOk={() => form.submit()}
       open={open}
-      title={text(shift ? "editTitle" : "createTitle")}
+      title={text(isClosing ? "closeTitle" : shift ? "editTitle" : "createTitle")}
       width={720}
     >
-      {alert}
+      {alert ?? (isClosing ? <Alert message={text("closeHint")} showIcon style={{ marginBottom: 16 }} type="info" /> : null)}
       <Form<ShiftFormValues>
         form={form}
-        initialValues={toFormValues(shift)}
+        initialValues={toFormValues({ shift, suggestion })}
         layout="vertical"
         onFinish={(values) => void submit(values)}
         scrollToFirstError={{ block: "center" }}
       >
+        {driverId === undefined ? (
+          <Form.Item label={text("driver")} name="driverId" rules={[{ message: text("driverRequired"), required: true }]}>
+            <EntityPicker labelFormat={driverLabel} placeholder={text("chooseDriver")} resource="drivers" />
+          </Form.Item>
+        ) : null}
         <Row gutter={16}>
           {time("checkInAt")}
           {time("checkOutAt")}
@@ -197,11 +212,11 @@ export const VoidShiftModal = ({ driverId, onClose, open, shift }: ShiftDialogPr
   const { t } = useTranslation();
   const { date } = useDriverFormat();
   const [form] = Form.useForm<{ reason: string }>();
-  const { alert, isLoading, save } = useSaveShift(driverId, onClose);
+  const { alert, isLoading, save } = useSaveShift(onClose);
   const submit = ({ reason }: { reason: string }) => {
-    if (!shift || isLoading) return;
+    if (!driverId || !shift || isLoading) return;
     // Lỗi đã hiện ngay trong cửa sổ.
-    void save({ reason: reason.trim(), shift }, t("driverAttendance.void.done")).catch(() => undefined);
+    void save({ driverId, reason: reason.trim(), shift }, t("driverAttendance.void.done")).catch(() => undefined);
   };
 
   return (

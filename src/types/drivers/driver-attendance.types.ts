@@ -144,4 +144,4 @@ export interface AttendanceOverviewQuery extends AttendanceRangeQuery {
   pageSize?: number;
 }
 
-export type AttendanceRangePreset = "today" | "last7Days" | "thisWeek" | "thisMonth" | "custom";
+export type AttendanceRangePreset = "today" | "last7Days" | "thisWeek" | "thisMonth";

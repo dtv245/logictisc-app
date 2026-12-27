@@ -1,5 +1,5 @@
 /** Ngăn chi tiết một ca: các lần nghỉ, xe, ghi chú và lịch sử sửa công. */
-import { Descriptions, Drawer, type DescriptionsProps } from "antd";
+import { Button, Descriptions, Drawer, Flex, type DescriptionsProps } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -88,20 +88,34 @@ const ShiftFacts = ({ shift }: { shift: AttendanceShiftView }) => {
 };
 
 interface ShiftDetailsDrawerProps {
+  /** Tên tài xế, khi ngăn mở từ bảng công cả đội. */
+  driverName?: string;
   onClose: () => void;
+  /** Bỏ trống thì chỉ xem. */
+  onEdit?: () => void;
+  onVoid?: () => void;
   open: boolean;
   shift?: AttendanceShiftView;
 }
 
-export const ShiftDetailsDrawer = ({ onClose, open, shift }: ShiftDetailsDrawerProps) => {
+export const ShiftDetailsDrawer = ({ driverName, onClose, onEdit, onVoid, open, shift }: ShiftDetailsDrawerProps) => {
   const { t } = useTranslation();
   const { day, status } = useShiftText();
+  const isEditable = shift !== undefined && shift.status !== "VOIDED" && onEdit !== undefined;
   return (
     <Drawer
       extra={shift ? <StatusTag {...status(shift)} /> : null}
+      footer={isEditable ? (
+        <Flex gap={8} justify="end">
+          <Button danger onClick={onVoid}>{t("driverAttendance.void.action")}</Button>
+          <Button onClick={onEdit} type="primary">
+            {t(`driverAttendance.form.${shift.status === "COMPLETED" ? "editTitle" : "closeTitle"}`)}
+          </Button>
+        </Flex>
+      ) : null}
       onClose={onClose}
       open={open}
-      title={shift ? t("driverAttendance.details.title", { day: day(shift.workDate) }) : ""}
+      title={shift ? [driverName, t("driverAttendance.details.title", { day: day(shift.workDate) })].filter(Boolean).join(", ") : ""}
       width={480}
     >
       {shift ? <ShiftFacts shift={shift} /> : null}

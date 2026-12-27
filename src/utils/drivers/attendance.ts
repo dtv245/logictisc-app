@@ -1,9 +1,6 @@
 import dayjs, { type Dayjs } from "dayjs";
 
-import type {
-  AttendanceRangePreset,
-  AttendanceShiftStatus,
-} from "@/types/drivers/driver-attendance.types";
+import type { AttendanceRangePreset } from "@/types/drivers/driver-attendance.types";
 
 export const ATTENDANCE_TIME_ZONE = "Asia/Ho_Chi_Minh";
 
@@ -71,7 +68,7 @@ export const addDays = (date: string, days: number): string => {
 };
 
 export const resolvePresetRange = (
-  preset: Exclude<AttendanceRangePreset, "custom">,
+  preset: AttendanceRangePreset,
   timeZone: string = ATTENDANCE_TIME_ZONE,
   now: Date = new Date(),
 ): AttendanceDateRange => {
@@ -98,22 +95,6 @@ export const resolvePresetRange = (
     case "last7Days":
     default:
       return { from: addDays(today, -6), to: today };
-  }
-};
-
-export const shiftStatusTone = (
-  status: AttendanceShiftStatus,
-): "success" | "processing" | "warning" | "error" | "neutral" => {
-  switch (status) {
-    case "OPEN":
-      return "processing";
-    case "ON_BREAK":
-      return "warning";
-    case "COMPLETED":
-      return "success";
-    case "VOIDED":
-    default:
-      return "neutral";
   }
 };
 
