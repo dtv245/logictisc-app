@@ -72,12 +72,15 @@ export const routes = {
   },
 } as const;
 
+/** Thay `:id` trong một địa chỉ của `routes.resources` bằng mã bản ghi. */
+export const recordPath = (pattern: string, id: string): string => pattern.replace(":id", encodeURIComponent(id));
+
 /**
  * Đường dẫn hồ sơ chi tiết Load — màn chi tiết duy nhất của một Load
  * (`/tms/shipments/:id` cũ chỉ còn redirect về đây). `tab` mở thẳng một phần của trang (tài chính, đề xuất AI) hoặc cuộn tới một thẻ.
  */
 export const loadShowPath = (loadId: string, tab?: string): string => {
-  const path = routes.resources.loads.show.replace(":id", encodeURIComponent(loadId));
+  const path = recordPath(routes.resources.loads.show, loadId);
   return tab ? `${path}?tab=${encodeURIComponent(tab)}` : path;
 };
 

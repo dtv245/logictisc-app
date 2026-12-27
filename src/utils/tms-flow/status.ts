@@ -10,7 +10,6 @@ import type { LoadResponse } from "@/types/loads/load.dto";
 import type {
   TmsLoadRiskReason,
   TmsOperationalRiskLoadDto,
-  TmsOperationsSummary,
   TmsRiskLevel,
   TmsShipmentView,
 } from "@/types/tms-flow/tmsFlow.types";
@@ -24,17 +23,6 @@ const parseTime = (value?: string | null): number | undefined => {
 
 const addressLine = (...parts: Array<string | null | undefined>): string =>
   parts.map((part) => part?.trim()).filter(Boolean).join(", ");
-
-const isSameLocalDay = (value: string | undefined, now: Date): boolean => {
-  const time = parseTime(value);
-  if (time === undefined) return false;
-  const date = new Date(time);
-  return (
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate()
-  );
-};
 
 export const isTerminalLoad = (load: LoadResponse): boolean =>
   Boolean(load.cancelledAt || load.deliveredAt);
@@ -170,31 +158,3 @@ export const sortTmsQueue = (
       deliveryRank(left) - deliveryRank(right) ||
       left.number - right.number,
   );
-
-export const summarizeTmsLoads = (
-  shipments: readonly TmsShipmentView[],
-  now: Date = new Date(),
-): TmsOperationsSummary => {
-  const active = shipments.filter(
-    (shipment) => shipment.status !== "delivered" && shipment.status !== "cancelled",
-  );
-  return {
-    active: active.length,
-    inTransit: active.filter((shipment) => shipment.status === "in_transit").length,
-    deliveredToday: shipments.filter(
-      (shipment) =>
-        shipment.status === "delivered" && isSameLocalDay(shipment.deliveredAt, now),
-    ).length,
-    delayed: active.filter((shipment) => shipment.risk === "delayed").length,
-    atRisk: active.filter((shipment) => shipment.risk === "at_risk").length,
-    unassigned: active.filter((shipment) => !shipment.assignedTruckId).length,
-  };
-};
-
-/**
- * At-risk queue shown by Dispatch and the operations KPI: past-due loads plus
- * loads due inside the risk window. `delayed` stays a strict subset so screens
- * can still explain the two buckets separately.
- */
-export const countTmsRiskQueue = (summary: TmsOperationsSummary): number =>
-  summary.delayed + summary.atRisk;

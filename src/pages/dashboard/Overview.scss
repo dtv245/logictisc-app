@@ -1,0 +1,478 @@
+/* Tổng quan: các thẻ xếp thành hàng, thẻ nào bị ẩn vì không có quyền thì thẻ cùng hàng giãn ra lấp chỗ. */
+.overview-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.overview-toolbar,
+.overview-kpis {
+  flex: 1 1 100%;
+}
+
+.overview-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.overview-kpis,
+.overview-rows,
+.overview-statuses,
+.overview-bars,
+.overview-aging,
+.overview-legend,
+.overview-vehicles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.overview-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 16px;
+
+  > li,
+  a {
+    display: grid;
+  }
+
+  @media (max-width: 575.98px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+.overview-kpi.ant-card .ant-card-body {
+  padding: 16px;
+
+  @media (max-width: 575.98px) {
+    padding: 12px;
+  }
+}
+
+.overview-kpi__head {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+  color: var(--color-text-secondary);
+}
+
+.overview-kpi__value {
+  color: var(--color-text);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 32px;
+
+  small {
+    font-weight: 400;
+    font-size: 14px;
+  }
+}
+
+.overview-kpi__error {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--color-text-secondary);
+}
+
+.overview-kpi__sub {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.overview-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  border-radius: 6px;
+}
+
+.overview-card {
+  // Bớt 0,1px để làm tròn không đẩy thẻ cuối xuống hàng.
+  --third: calc((100% - 32px) / 3 - 0.1px);
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+
+  @media (min-width: 992px) {
+    flex-basis: var(--third);
+
+    &--full {
+      flex-basis: 100%;
+    }
+
+    &--half {
+      flex-basis: calc(50% - 8px);
+    }
+
+    &--two-thirds {
+      flex-basis: calc(var(--third) * 2 + 16px);
+    }
+  }
+
+  > .ant-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    > .ant-card-body {
+      flex: 1;
+      min-width: 0;
+      padding: 16px 24px;
+    }
+  }
+
+  // Cột đầu và cột cuối của bảng thẳng hàng với tên thẻ.
+  .ant-table.ant-table-middle tr > .ant-table-cell:first-child {
+    padding-inline-start: 24px;
+  }
+
+  .ant-table.ant-table-middle tr > .ant-table-cell:last-child {
+    padding-inline-end: 24px;
+  }
+
+  .ant-card-extra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    justify-content: flex-end;
+    font-weight: 400;
+  }
+
+  @media (max-width: 767.98px) {
+    > .ant-card > .ant-card-head,
+    > .ant-card > .ant-card-body {
+      padding-inline: 16px;
+    }
+
+    .ant-table.ant-table-middle tr > .ant-table-cell:first-child {
+      padding-inline-start: 16px;
+    }
+
+    .ant-table.ant-table-middle tr > .ant-table-cell:last-child {
+      padding-inline-end: 16px;
+    }
+
+    .ant-card-head-wrapper {
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      padding: 12px 0;
+    }
+
+    .ant-card-head-title {
+      flex: none;
+      padding: 0;
+    }
+
+    .ant-card-extra {
+      justify-content: flex-start;
+      margin: 0;
+      padding: 0;
+    }
+  }
+}
+
+.overview-card__title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.overview-card__state.ant-empty,
+.overview-card__state.ant-alert,
+.overview-card__state.ant-skeleton {
+  width: auto;
+  margin: 0;
+}
+
+// Thẻ có bảng nằm sát viền thì câu báo vẫn phải cách viền.
+.overview-card--flush .overview-card__state {
+  margin: 16px 24px;
+}
+
+.overview-card__more {
+  padding: 12px 16px;
+}
+
+.overview-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  + .overview-row {
+    border-top: 1px solid var(--color-border-secondary);
+  }
+}
+
+.overview-row__text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  .ant-typography {
+    font-size: 12px;
+  }
+}
+
+.overview-row__end {
+  flex: none;
+}
+
+.overview-map__canvas {
+  height: 600px;
+
+  @media (max-width: 767.98px) {
+    height: 360px;
+  }
+}
+
+.overview-vehicles {
+  width: 100%;
+  max-width: 560px;
+  max-height: 360px;
+  overflow-y: auto;
+  text-align: start;
+
+  > li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-border-secondary);
+  }
+
+  > li > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.overview-clickable {
+  cursor: pointer;
+}
+
+.overview-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.overview-suggestion {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 16px;
+  padding: 12px;
+  border: 1px solid;
+  border-radius: 6px;
+
+  > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+}
+
+.overview-schedule {
+  overflow-x: auto;
+}
+
+.overview-schedule__grid {
+  min-width: 560px;
+}
+
+.overview-schedule__lane {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 4px 0;
+  border-top: 1px solid var(--color-border-secondary);
+
+  > div:last-child {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  &--head {
+    border-top: 0;
+
+    > div:last-child {
+      min-height: 20px;
+    }
+
+    > div span {
+      position: absolute;
+      color: var(--color-text-secondary);
+      font-size: 12px;
+      transform: translateX(-50%);
+
+      &:first-child {
+        transform: none;
+      }
+
+      &:last-child {
+        transform: translateX(-100%);
+      }
+    }
+  }
+}
+
+.overview-schedule__bar {
+  position: absolute;
+  height: 28px;
+  padding: 0 8px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 26px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: 1px solid;
+  border-radius: 4px;
+
+  &--suggested {
+    border-style: dashed;
+  }
+}
+
+.overview-schedule__lane .ant-typography {
+  font-size: 12px;
+}
+
+.overview-schedule__stopped {
+  flex: 1;
+  padding: 0 8px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 28px;
+  background: var(--color-bg-hover);
+  border-radius: 4px;
+}
+
+.overview-schedule__now {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+}
+
+.overview-statuses a {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 32px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  color: var(--color-text);
+
+  strong {
+    text-align: end;
+  }
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+
+.overview-statuses__track,
+.overview-bars__track {
+  height: 8px;
+  background: var(--color-bg-hover);
+  border-radius: 4px;
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+  }
+}
+
+.overview-activity.ant-timeline {
+  padding-top: 4px;
+}
+
+.overview-legend {
+  display: flex;
+  gap: 16px;
+  color: var(--color-text-secondary);
+
+  > li {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  > li > span {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+}
+
+.overview-bars > li {
+  > div:first-child {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  + li {
+    margin-top: 12px;
+  }
+}
+
+.overview-segments {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 12px;
+
+  > span {
+    flex-basis: 4px;
+    height: 24px;
+    overflow: hidden;
+    font-size: 12px;
+    line-height: 24px;
+    text-align: center;
+    border-radius: 4px;
+  }
+}
+
+.overview-aging {
+  margin-bottom: 12px;
+
+  > li {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-top: 1px solid var(--color-border-secondary);
+  }
+}
+
+.overview-aging__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+}

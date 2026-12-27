@@ -35,3 +35,7 @@ export const statusColors = (tone: StatusTone, token: GlobalToken): StatusColors
         : { text: "#595959", background: "#fafafa", border: token.colorBorder };
   }
 };
+
+/** Hai màu của biểu đồ có hai dãy số, theo thứ tự cố định. Không dùng màu dành cho trạng thái. */
+export const chartColors = (token: GlobalToken): readonly [string, string] =>
+  [token.blue6, isDarkTheme(token) ? token.orange6 : token.orange7];

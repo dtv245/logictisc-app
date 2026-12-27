@@ -11,7 +11,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 5 | A | M-03 Tạo đơn /loads/create | xong | feat/ui-van-hanh | Điền nhanh từ tin nhắn, mã kiện và tem, dài × rộng × cao mỗi kiện, khung giờ lấy giao, giá trị khai báo, yêu cầu giữ lạnh / không chồng / bửng nâng, hạn mức nợ: chưa có API nên không hiện |
 | 6 | A | M-05 Điều phối /tms/dispatch | xong | feat/ui-van-hanh | Ba bước chọn đơn, lộ trình, chọn xe; kiểm 10 điều kiện; tab Đề xuất trước đây; link cũ tự chuyển |
 | 7 | A | M-15 Bản đồ xe /tms/live-tracking | xong | feat/ui-van-hanh | Danh sách, bản đồ, thẻ xe; giao diện tối; điện thoại; lỗi, trống, không quyền, không có khóa Mapbox |
-| 8 | A | M-01 Tổng quan /tms | chưa làm | feat/ui-van-hanh | |
+| 8 | A | M-01 Tổng quan /tms | xong | feat/ui-van-hanh | Tab vận hành và tab kinh doanh. KPI, bản đồ, việc cần làm, chuyến, lịch xe, tài xế, sự cố, giấy tờ; báo cáo tháng và nút xuất. |
 | 9 | B | M-08 Xe /trucks | chưa làm | feat/ui-doi-xe | |
 | 10 | B | M-08 Tài xế /drivers | chưa làm | feat/ui-doi-xe | |
 | 11 | B | M-08 Hồ sơ tài xế /drivers/:id | chưa làm | feat/ui-doi-xe | |
@@ -79,6 +79,14 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Xe (GET /api/trucks): thêm locationUpdatedAt (giờ ghi nhận vị trí), currentLocationName (tên nơi đang đứng), speedKmh, heading. Thiếu thì Bản đồ xe không biết xe nào mất tín hiệu và không ghi được “Trống, ở …”.
 - Chuyến: thêm số km thực đi và số giờ lái liên tục của tài xế, để Bản đồ xe ghi được km thật và cảnh báo sắp hết giờ lái.
 - Chuyến: một lời gọi trả điểm dừng và giờ dự kiến của nhiều chuyến (ví dụ GET /api/trips/tracking?status=IN_PROGRESS). Hiện mỗi chuyến phải gọi hai lần nên chỉ theo dõi tối đa 30 chuyến.
+- Việc cần làm gộp sẵn: GET /api/operations/tasks, trả danh sách {kind, severity, title, recordId, dueAt}
+- Giấy tờ đã quá hạn và giấy tờ của xe trong GET /api/drivers/expiring (thêm includeExpired, ownerType)
+- Đếm đơn theo trạng thái trong kỳ: GET /api/loads/status-counts?from&to, trả {status, count}[]
+- Giờ lái liên tục, giờ lái tuần, phép còn của từng tài xế: GET /api/drivers/hours-summary?date
+- GET /api/reports/profitability/by-lane nhận thêm from và to
+- Danh sách sự cố đang mở toàn đội xe: GET /api/loads/exceptions?status=OPEN
+- Danh sách đơn đã giao thiếu POD: GET /api/loads?missingPod=true
+- Hỏi đáp AI chỉ đọc số liệu: POST /api/ai/ask, gửi {question}, trả {answer, sources}
 
 ## Tự quyết
 
@@ -106,3 +114,10 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Bản đồ xe: số km còn lại tính theo đường bộ (OSRM) từ chỗ xe đang đứng; xe ở xa đường đi quá 5 km, hoặc chưa lấy được đường bộ, thì không ghi km.
 - Bản đồ xe: chuyến đã phát lệnh (ACTIVE) tính vào nhóm “Chạy”; xe trống ghi “Chưa có chuyến”; xe ngừng có nút “Mở hồ sơ xe” vì chưa có dữ liệu giấy tờ theo xe.
 - Bản đồ xe: gỡ các bảng trượt, dòng thời gian và bản đồ nghiêng 45° của màn cũ; địa chỉ cũ có vehicleFilter=moving, risk, available vẫn mở đúng nhóm.
+- M-01: ô "Đơn thiếu POD" thay bằng "Sự cố đang mở" vì backend chưa có danh sách đơn thiếu POD.
+- M-01: bỏ cột lái liên tục, lái tuần và phép còn vì chưa có API; bảng tài xế ghi giờ làm hôm nay từ chấm công.
+- M-01: "Đơn theo trạng thái" tính trên mọi đơn, không theo tháng, vì API đơn chưa lọc theo tháng.
+- M-01: thẻ nào vai trò không được đọc thì ẩn (kế toán không thấy chuyến, tài xế, giấy tờ); thẻ cùng hàng giãn ra.
+- M-01: chưa có chi phí được duyệt thì lãi gộp để trống, không coi là lãi trọn doanh thu.
+- M-01: tuyến có lãi nhất tính trên mọi đơn từ trước tới nay vì báo cáo theo tuyến chưa nhận khoảng ngày; màn ghi rõ.
+- M-01: chưa làm "Hỏi AI". Bỏ mục in trang của màn cũ, giữ xuất Excel và CSV.

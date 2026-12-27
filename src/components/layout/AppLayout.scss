@@ -32,16 +32,3 @@
 .app-route-transition {
   width: 100%;
 }
-
-/* Bảng tổng quan trên màn rộng vừa khít phần còn lại, các khung bên trong tự cuộn. */
-@media (min-width: 1200px) and (min-height: 700px) {
-  .app-content:has(.tms-dashboard-page) {
-    height: 100%;
-
-    .app-route-transition,
-    .tms-dashboard-page {
-      height: 100%;
-      min-height: 0;
-    }
-  }
-}
