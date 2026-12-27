@@ -30,6 +30,7 @@ import { ApiHttpError } from "@/lib/httpError";
 import type { CustomerView } from "@/types/handoff.generated";
 import type { Load } from "@/types/loads/load.types";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
+import { telHref } from "@/utils/formatters/phone";
 import { resolveAsyncState } from "@/utils/asyncStateModel";
 import { resolveApiErrorMessage } from "@/utils/errorMessages";
 import { loadAlert, loadNextStep, placeName, shortDuration } from "@/utils/loads/loadListRow";
@@ -202,7 +203,7 @@ const LoadFacts = ({ load }: LoadProps) => {
               <span>
                 {customer?.contactName}
                 {customer?.contactName && phone ? ", " : null}
-                {phone ? <Typography.Link href={`tel:${phone}`}>{phone}</Typography.Link> : null}
+                {phone ? <Typography.Link href={telHref(phone)}>{phone}</Typography.Link> : null}
               </span>
             ),
           ],

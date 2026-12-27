@@ -8,11 +8,13 @@ import type { TripSituationState } from "@/hooks/trips/useTripSituation";
 import type { Trip } from "@/types/trips/trip.types";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { telHref } from "@/utils/formatters/phone";
 import { isStatus } from "@/utils/statusMatch";
 import {
   formatStopAddress,
   formatTripDistanceKm,
   getStopTypeMeta,
+  isClosedTripStatus,
   plannedTripMiles,
 } from "@/utils/trips/tripDisplay";
 
@@ -39,7 +41,7 @@ export const TripQuickViewContent = ({ situation, trip }: TripQuickViewContentPr
   const time = (value?: string | null) => formatDateTime(value, { locale });
   const text = (key: string) => t(`tripList.quickView.${key}`);
   const loading = t("asyncState.loading");
-  const { doneCount, drivers, driversQuery, etaQuery, nextEta, nextStop, stops, stopsQuery } = situation;
+  const { doneCount, driver, driversQuery, etaQuery, nextEta, nextStop, stops, stopsQuery } = situation;
 
   const progress: Row = [
     "progress",
@@ -78,10 +80,17 @@ export const TripQuickViewContent = ({ situation, trip }: TripQuickViewContentPr
   const driverText = () => {
     if (driversQuery.isLoading) return loading;
     if (driversQuery.isError) return text("driversError");
-    return drivers.map((driver) => driver.driverName).join(", ") || text("noDriver");
+    const names = [driver.main, ...driver.others].flatMap((item) => (item ? [item.driverName] : []));
+    return names.join(", ") || text("noDriver");
   };
 
-  const planned = formatTripDistanceKm(plannedTripMiles(trip), locale);
+  const plannedMiles = plannedTripMiles(trip);
+  const planned = formatTripDistanceKm(plannedMiles, locale);
+  // Chỉ có nghĩa khi xe đang chạy và backend đã ghi số km đã chạy.
+  const remainingMiles =
+    plannedMiles != null && trip.actualDistanceMiles != null && !isClosedTripStatus(trip.status)
+      ? Math.max(0, Number(plannedMiles) - Number(trip.actualDistanceMiles))
+      : null;
   const journeyRows: Row[] = [
     [
       "distance",
@@ -93,6 +102,9 @@ export const TripQuickViewContent = ({ situation, trip }: TripQuickViewContentPr
             planned,
           }),
     ],
+    ...(remainingMiles === null
+      ? []
+      : [["remaining", text("remaining"), formatTripDistanceKm(remainingMiles, locale)] satisfies Row]),
     ["empty", text("emptyDistance"), formatTripDistanceKm(trip.emptyMiles, locale)],
     [
       "dispatched",
@@ -123,6 +135,9 @@ export const TripQuickViewContent = ({ situation, trip }: TripQuickViewContentPr
         rows={[
           ["truck", text("truck"), trip.truckNumber?.trim() || text("noTruck")],
           ["driver", text("driver"), driverText()],
+          ...(driver.phone
+            ? [["phone", text("phone"), <Typography.Link href={telHref(driver.phone)} key="phone">{driver.phone}</Typography.Link>] satisfies Row]
+            : []),
         ]}
         title={text("vehicle")}
       />

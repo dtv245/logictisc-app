@@ -84,7 +84,7 @@ export const TripQuickView = ({ id, onClose }: TripQuickViewProps) => {
           </Flex>
         ) : null
       }
-      title={trip ? String(trip.number) : t("crud.viewTitle", { resource: t("resources.trips") })}
+      title={trip ? t("tripList.quickView.title", { number: trip.number }) : t("crud.viewTitle", { resource: t("resources.trips") })}
     >
       {isForbidden ? (
         <ForbiddenState />
