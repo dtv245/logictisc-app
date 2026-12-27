@@ -77,6 +77,15 @@
   }
 }
 
+/* Màn điện thoại không có chỗ trỏ chuột để đọc phần bị cắt, nên chữ dài phải xuống dòng. */
+.driver-screen .two-line-cell {
+  white-space: normal;
+
+  > * {
+    max-width: none;
+  }
+}
+
 /* Bản đồ nhỏ chỉ để nhìn: không nhận cú vuốt, để tay lướt trang không bị kẹt. */
 .driver-map {
   overflow: hidden;
@@ -293,4 +302,96 @@
   color: var(--color-success-text);
   background: var(--color-success-bg);
   border: 1px solid var(--color-success-border);
+}
+
+.driver-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .ant-card .ant-form-item:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.driver-types.ant-radio-group {
+  display: grid;
+  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+
+  .ant-radio-button-wrapper {
+    display: flex;
+    justify-content: center;
+    height: auto;
+    min-height: 72px;
+    padding: 8px 4px;
+    font-size: 14px;
+    line-height: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    &::before {
+      display: none;
+    }
+
+    > span:last-child {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+  }
+
+  .anticon {
+    font-size: 20px;
+  }
+
+  .ant-radio-button-wrapper-checked,
+  .ant-radio-button-wrapper-checked:hover {
+    color: var(--color-error-text);
+    background: var(--color-error-bg);
+    border-color: var(--color-error);
+  }
+}
+
+.driver-question.ant-form-item {
+  .ant-form-item-row {
+    align-items: center;
+  }
+
+  .ant-form-item-control {
+    text-align: end;
+  }
+
+  .ant-form-item-label {
+    text-align: start;
+
+    > label::after {
+      display: none;
+    }
+  }
+}
+
+.driver-result.ant-result {
+  padding: 8px 0;
+
+  .ant-result-icon {
+    margin-bottom: 16px;
+  }
+
+  .two-line-cell {
+    align-items: center;
+    justify-items: center;
+  }
+}
+
+.driver-timeline.ant-timeline {
+  margin-top: 8px;
+
+  .ant-timeline-item:last-child {
+    padding-bottom: 0;
+  }
 }

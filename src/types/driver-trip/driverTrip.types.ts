@@ -44,6 +44,8 @@ export const DRIVER_INCIDENT_TYPES = [
 export type DriverIncidentType = (typeof DRIVER_INCIDENT_TYPES)[number];
 
 export interface DriverIncidentProgress {
+  /** Để trống với việc chưa làm. */
+  at: string | null;
   detail: string | null;
   state: "done" | "doing" | "todo";
   title: string;

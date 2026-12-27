@@ -1,6 +1,6 @@
 /** Dữ liệu mẫu của trang tài xế: chỉ sống trong kiểm thử, giữ trong bộ nhớ để bấm thử được. */
 import type { DriverTripSource } from "@/hooks/driver-trip/driverTripSource";
-import type { DriverStop, DriverTrip } from "@/types/driver-trip/driverTrip.types";
+import type { DriverIncidentProgress, DriverStop, DriverTrip } from "@/types/driver-trip/driverTrip.types";
 import type { MapboxLngLat } from "@/types/tms-flow/mapbox.types";
 import { applyDriverAction } from "@/utils/driver-trip/driverTrip";
 
@@ -69,6 +69,17 @@ export const createDriverTrip = (stage: "new" | "on-the-way" = "new"): DriverTri
   };
 };
 
+/** Văn phòng nhận báo cáo rồi xử lý từng bước. */
+const handling = (sentAt: string): DriverIncidentProgress[] => {
+  const after = (minutes: number) => new Date(Date.parse(sentAt) + minutes * 60_000).toISOString();
+  return [
+    { at: sentAt, detail: "Vị trí Cái Bè", state: "done", title: "anh An báo sự cố" },
+    { at: after(1), detail: "Đang gọi cứu hộ", state: "done", title: "chị Lan đã nhận" },
+    { at: after(6), detail: "Khoảng nửa giờ nữa tới nơi", state: "doing", title: "cứu hộ đang đến" },
+    { at: null, detail: "Chị Lan sẽ báo Minh Phát", state: "todo", title: "Báo khách giờ giao mới" },
+  ];
+};
+
 /** Mã `on-the-way` mở chuyến đang chạy, `expired` là link hết hạn, `broken` là máy chủ lỗi, còn lại là chuyến mới. */
 export const createDriverTripSample = (): DriverTripSource => {
   const trips = new Map<string, DriverTrip>();
@@ -82,7 +93,9 @@ export const createDriverTripSample = (): DriverTripSource => {
     },
     send: async (token, action) => {
       if (!navigator.onLine) throw new TypeError("Failed to fetch");
-      trips.set(token, applyDriverAction(find(token), action));
+      const next = applyDriverAction(find(token), action);
+      const incident = next.incident && { ...next.incident, progress: next.incident.progress ?? handling(next.incident.sentAt) };
+      trips.set(token, { ...next, incident });
     },
   };
 };

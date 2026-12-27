@@ -56,3 +56,20 @@ test("điểm dừng: đứng xa thì hỏi lại, rồi đi hết các bước 
   // Bản đồ dùng lại từ màn trước vẫn phải vẽ đủ hai đầu tuyến.
   await expect(page.getByRole("group", { name: "Xong 20:15" })).toBeAttached();
 });
+
+test("báo sự cố: đủ hai câu trả lời thì gửi, thấy văn phòng xử lý rồi chạy tiếp", async ({ page }) => {
+  await openApp(page, "/t/on-the-way/incident", DRIVER);
+  await page.getByText("Xe hỏng").click();
+  await page.locator("#canDrive").getByText("Không").click();
+  await page.locator("#hasInjury").getByText("Có").click();
+  await expect(page.getByRole("link", { name: "Gọi cấp cứu 115" })).toBeVisible();
+  await page.locator("#hasInjury").getByText("Không").click();
+  await expect(page.getByRole("link", { name: "Gọi cấp cứu 115" })).toHaveCount(0);
+  await expectNoRawTranslationKeys(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Gửi cho điều phối viên" }).click();
+  await expect(page.getByText("Văn phòng đã nhận")).toBeVisible();
+  await expectNoRawTranslationKeys(page);
+  await page.getByRole("button", { name: "Sửa xong, chạy tiếp" }).click();
+  await expect(page.getByText("Điểm 4 trên 5, giao hàng")).toBeVisible();
+});

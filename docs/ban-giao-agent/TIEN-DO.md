@@ -35,7 +35,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 29 | D | TX-01 Chuyến hôm nay /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink, mặc định tắt. Đủ tình trạng, giữ thao tác khi mất sóng; app thật báo chưa kết nối vì chưa có API |
 | 30 | D | TX-02 Điểm dừng /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink. Từng bước một nút lớn, đứng xa hơn 500 m thì hỏi lại, mất sóng giữ giờ bấm. Chưa có API |
 | 31 | D | TX-03 Chụp biên bản /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink. Đủ ảnh, chữ ký, kiện hỏng, không ký. Chưa có API nhận và đọc ảnh |
-| 32 | D | TX-04 Báo sự cố /t/:token | chưa làm | feat/ui-man-moi | |
+| 32 | D | TX-04 Báo sự cố /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink. Sáu loại, hai câu hỏi, ảnh, vị trí, theo dõi xử lý. Chưa có API |
 
 ## Pull request
 
@@ -169,6 +169,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Vị trí xe và giờ dự kiến trên link (TX-02): `position`, `toNextStopKm`, `etaAt` trong `GET /api/driver-trip/{token}` phải tính lại theo vị trí mới nhất, trang đọc lại mỗi 30 giây
 - Đọc thử ảnh biên bản (TX-03): `POST /api/driver-trip/{token}/stops/{stopId}/proof/check` gửi tệp ảnh, trả `{ isReadable, hasSignature }` trong vài giây, để tài xế kịp chụp lại tại chỗ
 - Gửi biên bản (TX-03): `POST /api/driver-trip/{token}/stops/{stopId}/proof` dạng multipart gồm `photos[]` (ảnh đầu là biên bản, các ảnh sau là kiện hỏng) và `{ at, position, signerName | refusalReason, received, damaged }`; lưu ảnh vào tài liệu của đơn, chờ văn phòng xác nhận POD. Có chữ ký thì ghi luôn giờ rời điểm; không ký thì báo điều phối viên và chưa rời điểm. Cần nhận ảnh chụp thẳng từ điện thoại (thường 5 đến 12 MB)
+- Báo sự cố từ link (TX-04): `POST /api/driver-trip/{token}/incidents` dạng multipart gồm `photos[]` và `{ at, type: BREAKDOWN|ACCIDENT|DELAY|DAMAGE|SHORTAGE|REFUSED, canDrive, hasInjury, description, position }`; tạo sự cố cho các đơn trên chuyến và gửi thông báo đỏ `LOAD_EXCEPTION`. `description` có thể để trống, backend hiện bắt buộc `reason`
+- Tiến độ xử lý sự cố (TX-04): `incident` trong `GET /api/driver-trip/{token}` trả `{ type, description, sentAt, progress: [{ at, title, detail, state: done|doing|todo }] }`; văn phòng cần chỗ ghi từng bước xử lý, hiện chưa có
+- Chạy tiếp sau sự cố (TX-04): `POST /api/driver-trip/{token}/incidents/resume` gửi `{ at }`; đóng sự cố, tính lại giờ đến và báo khách
 
 ## Tự quyết
 
@@ -300,3 +303,8 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - TX-03: không điền sẵn tên người ký, để không ai gửi nhầm tên người khác; số kiện nhận điền sẵn bằng số kiện của đơn vì tài xế vừa bấm "Đã dỡ đủ"
 - TX-03: "Không ký" là ô chọn dưới tên người ký; chọn thì đổi thành ô lý do và hiện nút gọi điều phối viên. Gửi xong vẫn ở lại điểm dừng, tài xế gọi văn phòng rồi mới bấm "Rời đi"
 - Bản đồ dùng chung: sửa lỗi có từ trước, chuyển nhanh giữa hai màn có bản đồ thì tuyến và điểm dừng không hiện
+- TX-04: không chọn sẵn loại sự cố và hai câu trả lời như bản vẽ, tài xế phải tự chọn, để không báo nhầm "không ai bị thương"
+- TX-04: có người bị thương thì nút "Gọi cấp cứu 115" nằm đầu hàng nút ở đáy, luôn thấy dù đang cuộn tới đâu
+- TX-04: điện thoại không cho định vị thì gửi vị trí gần nhất của xe và ghi rõ; không có cả hai thì nhắc ghi chỗ đỗ vào phần mô tả
+- TX-04: chỉ ghi "Văn phòng đã nhận" khi máy chủ đã nhận; còn nằm trên điện thoại thì ghi "Đang gửi cho văn phòng"
+- TX-04: nút "Sửa xong, chạy tiếp" chỉ dùng cho xe hỏng, năm loại còn lại ghi "Xử lý xong, chạy tiếp"
