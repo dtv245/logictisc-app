@@ -8,6 +8,7 @@ import { routes } from "@/constants/routes";
 import { useOverviewFormat } from "@/hooks/dashboard/useOverviewFormat";
 import type { TmsLoadsSnapshot } from "@/hooks/tms-flow/useTmsQueries";
 import type { CardState } from "@/types/dashboard/overview.types";
+import { listFilterUrl } from "@/utils/listFilterUrl";
 import { loadStatusLabel } from "@/utils/loads/loadStatusLabel";
 import { statusColors } from "@/utils/statusPalette";
 import { statusTone } from "@/utils/statusTone";
@@ -16,10 +17,7 @@ const STATUSES = [
   "DRAFT", "OPEN", "ASSIGNED", "DISPATCHED", "PICKED_UP", "IN_TRANSIT", "DELIVERED", "COMPLETED", "CANCELLED",
 ];
 
-const listPath = (status: string) => {
-  const filter = { "filters[0][field]": "status", "filters[0][operator]": "eq", "filters[0][value]": status };
-  return `${routes.resources.loads.list}?${new URLSearchParams(filter)}`;
-};
+const listPath = (status: string) => listFilterUrl(routes.resources.loads.list, "status", status);
 
 export const LoadStatusCard = ({ snapshot, state }: { snapshot?: TmsLoadsSnapshot; state: CardState }) => {
   const { t } = useTranslation();

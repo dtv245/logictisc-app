@@ -1,3 +1,4 @@
+import { customers } from "@/locales/customers";
 import { driverAttendance } from "@/locales/driverAttendance";
 import { driverProfile } from "@/locales/driverProfile";
 import { drivers } from "@/locales/drivers";
@@ -153,6 +154,7 @@ export const enMessages = {
   drivers: drivers.en,
   driverProfile: driverProfile.en,
   driverAttendance: driverAttendance.en,
+  customers: customers.en,
   loadForm: loadForm.en,
   tripDetail: tripDetail.en,
   tripList: tripList.en,
@@ -1405,12 +1407,6 @@ export const enMessages = {
       loadId: "Load",
       isTenantChat: "Tenant chat",
       lastMessageAt: "Last message",
-    },
-    customers: {
-      name: "Customer name",
-      email: "Email",
-      phone: "Phone",
-      status: "Status",
     },
     documents: {
       fileName: "File name",

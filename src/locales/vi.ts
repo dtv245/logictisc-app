@@ -1,3 +1,4 @@
+import { customers } from "@/locales/customers";
 import { driverAttendance } from "@/locales/driverAttendance";
 import { driverProfile } from "@/locales/driverProfile";
 import { drivers } from "@/locales/drivers";
@@ -153,6 +154,7 @@ export const viMessages = {
   drivers: drivers.vi,
   driverProfile: driverProfile.vi,
   driverAttendance: driverAttendance.vi,
+  customers: customers.vi,
   loadForm: loadForm.vi,
   tripDetail: tripDetail.vi,
   tripList: tripList.vi,
@@ -1406,12 +1408,6 @@ export const viMessages = {
       loadId: "Load",
       isTenantChat: "Chat tenant",
       lastMessageAt: "Tin nhắn cuối",
-    },
-    customers: {
-      name: "Tên khách hàng",
-      email: "Email",
-      phone: "Điện thoại",
-      status: "Trạng thái",
     },
     documents: {
       fileName: "Tên file",

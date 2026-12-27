@@ -1,105 +1,115 @@
-/**
- * CustomerShow — Trang chi tiết khách hàng theo quy tắc UX:
- * Header với StatusTag, thẻ thông tin tổng quan dạng Descriptions column={3}.
- */
-
-import { Show } from "@refinedev/antd";
-import { useShow } from "@refinedev/core";
-import { Alert, Button, Card, Descriptions, Space, Typography } from "antd";
+/** Trang một khách: việc đang chạy, còn nợ bao nhiêu, cách tính tiền; đủ để trả lời trong một cuộc gọi. */
+import { PlusOutlined } from "@ant-design/icons";
+import { useCan, useShow } from "@refinedev/core";
+import { Card, Col, Flex, Row, Skeleton } from "antd";
 import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router-dom";
+
+import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
+import { CustomerInvoicesCard, CustomerLoadsCard, CustomerPlacesCard } from "@/components/customers/CustomerActivityCards";
+import {
+  CustomerBilling,
+  CustomerContact,
+  CustomerInfo,
+  CustomerOverdueAlert,
+} from "@/components/customers/CustomerSections";
+import { CustomerStats } from "@/components/customers/CustomerStats";
+import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusTag } from "@/components/ui/StatusTag";
-import { getCustomerStatusLabel } from "@/constants/customerStatus";
-import { statusTone } from "@/utils/statusTone";
+import { recordPath, routes } from "@/constants/routes";
+import { useCustomerActivity } from "@/hooks/customers/useCustomerActivity";
+import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import type { Customer } from "@/types/customers/customer.types";
+import { apiErrorText } from "@/utils/apiErrorText";
+import { customerStatusLabel } from "@/utils/customers/customerDisplay";
+import { statusTone } from "@/utils/statusTone";
+
+const useCanCreate = (resource: "invoices" | "loads") =>
+  useCan({ action: "create", resource }).data?.can === true && getResourceCapabilities(resource).create;
 
 export const CustomerShow = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { queryResult } = useShow<Customer, ApiError>({ resource: "customers" });
-
+  const { error } = queryResult;
   const customer = queryResult.data?.data;
+  const activity = useCustomerActivity(customer);
+  const canEdit = useCan({ action: "edit", resource: "customers" }).data?.can === true && getResourceCapabilities("customers").edit;
+  const canCreateLoad = useCanCreate("loads");
+  const canCreateInvoice = useCanCreate("invoices");
 
+  if (error instanceof ApiHttpError && error.statusCode === 403) return <ForbiddenState />;
   if (queryResult.isError) {
     return (
-      <Alert
-        action={
-          <Button onClick={() => void queryResult.refetch()} size="small">
-            {t("actions.retry", "Thử lại")}
-          </Button>
-        }
-        description={queryResult.error?.message}
-        message="Không thể tải thông tin khách hàng"
-        showIcon
-        type="error"
+      <QueryErrorState
+        description={apiErrorText(error, t, t("crud.loadError"))}
+        onRetry={() => void queryResult.refetch()}
+        retrying={queryResult.isFetching}
       />
     );
   }
-
-  if (queryResult.isLoading || !customer) {
+  if (!customer) {
     return (
-      <Show isLoading={true}>
-        <div style={{ minHeight: 200 }} />
-      </Show>
+      <Card>
+        <Skeleton active paragraph={{ rows: 8 }} />
+      </Card>
     );
   }
 
-  const fullAddress = [
-    customer.addressLine1,
-    customer.addressLine2,
-    customer.addressCity,
-    customer.addressState,
-    customer.addressZipCode,
-    customer.addressCountry,
-  ]
-    .filter(Boolean)
-    .join(", ");
-
+  const { customers, invoices, loads } = routes.resources;
+  const forCustomer = `?${new URLSearchParams({ customerId: customer.id })}`;
   return (
-    <Show
-      isLoading={queryResult.isLoading}
-      title={
-        <Space align="center" wrap>
-          <Typography.Title level={4} style={{ margin: 0 }}>
-            {customer.name}
-          </Typography.Title>
-          <StatusTag label={getCustomerStatusLabel(customer.status)} tone={statusTone(customer.status)} />
-          {customer.isVatExempt && <StatusTag label="Miễn thuế VAT" tone="processing" />}
-        </Space>
-      }
-    >
-      <Card
-        variant="borderless"
-        style={{
-          borderRadius: 8,
-          boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.03)",
-        }}
-        title="Thông tin đối tác khách hàng"
-      >
-        <Descriptions bordered column={{ xs: 1, sm: 2, md: 3 }}>
-          <Descriptions.Item label="Tên khách hàng">{customer.name}</Descriptions.Item>
-          <Descriptions.Item label="Trạng thái">
-            <StatusTag label={getCustomerStatusLabel(customer.status)} tone={statusTone(customer.status)} />
-          </Descriptions.Item>
-          <Descriptions.Item label="Mã số thuế">{customer.taxId || "—"}</Descriptions.Item>
-          <Descriptions.Item label="Mã khách hàng">{customer.code || "—"}</Descriptions.Item>
-          <Descriptions.Item label="Người liên hệ">{customer.contactName || "—"}</Descriptions.Item>
-          <Descriptions.Item label="SĐT người liên hệ">{customer.contactPhone || "—"}</Descriptions.Item>
-
-          <Descriptions.Item label="Email liên hệ">{customer.email || "—"}</Descriptions.Item>
-          <Descriptions.Item label="Số điện thoại">{customer.phone || "—"}</Descriptions.Item>
-          <Descriptions.Item label="Miễn thuế VAT">
-            {customer.isVatExempt ? <StatusTag label="Có" tone="success" /> : <StatusTag label="Không" tone="neutral" />}
-          </Descriptions.Item>
-
-          <Descriptions.Item label="Địa chỉ trụ sở" span={3}>
-            {fullAddress || "—"}
-          </Descriptions.Item>
-
-          <Descriptions.Item label="Ghi chú" span={3}>
-            {customer.notes || "—"}
-          </Descriptions.Item>
-        </Descriptions>
-      </Card>
-    </Show>
+    <main className="resource-list-page" data-testid="customer-show-page">
+      <PageHeader
+        breadcrumb={[<Link key="customers" to={customers.list}>{t("navigation.items.customers")}</Link>, customer.name]}
+        extra={
+          <Flex gap={8} wrap>
+            {canCreateInvoice ? (
+              <LinkButton to={`${invoices.create}${forCustomer}`}>{t("customers.createInvoice")}</LinkButton>
+            ) : null}
+            {canCreateLoad ? (
+              <LinkButton icon={<PlusOutlined />} to={`${loads.create}${forCustomer}`} type="primary">
+                {t("customers.createLoad")}
+              </LinkButton>
+            ) : null}
+          </Flex>
+        }
+        onBack={() => navigate(customers.list)}
+        showTitle
+        summary={customer.code ? t("customers.codeValue", { value: customer.code }) : undefined}
+        tag={<StatusTag label={customerStatusLabel(customer.status, t)} tone={statusTone(customer.status)} />}
+        title={customer.name}
+      />
+      <CustomerOverdueAlert activity={activity} customer={customer} />
+      <CustomerStats activity={activity} />
+      <Row gutter={[16, 16]}>
+        <Col lg={16} xs={24}>
+          <Flex gap={16} vertical>
+            {activity.loads.canList ? <CustomerLoadsCard activity={activity} customerId={customer.id} /> : null}
+            {activity.invoices.canList ? <CustomerInvoicesCard activity={activity} customerId={customer.id} /> : null}
+          </Flex>
+        </Col>
+        <Col lg={8} xs={24}>
+          <Flex gap={16} vertical>
+            <Card
+              extra={canEdit ? <Link to={recordPath(customers.edit, customer.id)}>{t("actions.edit")}</Link> : null}
+              title={t("customers.info.title")}
+            >
+              <CustomerInfo customer={customer} />
+            </Card>
+            <Card title={t("customers.info.contact")}>
+              <CustomerContact customer={customer} />
+            </Card>
+            <Card title={t("customers.info.billing")}>
+              <CustomerBilling customer={customer} />
+            </Card>
+            <CustomerPlacesCard activity={activity} />
+          </Flex>
+        </Col>
+      </Row>
+    </main>
   );
 };

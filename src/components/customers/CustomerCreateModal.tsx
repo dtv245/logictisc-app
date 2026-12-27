@@ -30,7 +30,7 @@ export interface CustomerCreateModalProps {
  */
 export const CustomerCreateModal = ({ trigger, onCreated }: CustomerCreateModalProps) => {
   const { t } = useTranslation();
-  const resourceLabel = t("resources.customers", { defaultValue: "Khách hàng" });
+  const resourceLabel = t("resources.customers");
   const [addressExpanded, setAddressExpanded] = useState(false);
 
   const { form, formProps, formId, show, submit, frameProps } = useResourceCreateModal<CustomerView & BaseRecord>({
@@ -53,14 +53,9 @@ export const CustomerCreateModal = ({ trigger, onCreated }: CustomerCreateModalP
       {trigger(show)}
       <ResourceModalFrame
         {...frameProps}
-        cancelText={t("actions.cancel", "Hủy")}
         formId={formId}
-        okText="Tạo khách hàng"
-        subtitle={t("crud.createSubtitle", {
-          resource: resourceLabel,
-          defaultValue: "Điền thông tin đối tác khách hàng để thêm mới vào hệ thống.",
-        })}
-        title={t("crud.createTitle", { resource: resourceLabel })}
+        okText={t("customers.create")}
+        title={t("customers.create")}
         width={860}
       >
         <CustomerForm

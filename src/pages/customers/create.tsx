@@ -1,46 +1,18 @@
-/**
- * CustomerCreate — Màn hình tạo mới khách hàng (trang riêng fallback).
- */
+/** Thêm khách hàng. */
+import { useTranslation } from "react-i18next";
 
-import { Create, useForm } from "@refinedev/antd";
-import type { BaseRecord } from "@refinedev/core";
-import { useNavigate } from "react-router-dom";
-import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import type { ApiError } from "@/types/api.types";
-import { routes } from "@/constants/routes";
-import { buildResourceMutation } from "@/lib/crud/resourceMutation";
+import { EntityCreatePage } from "@/components/crud/EntityFormPage";
 import { CustomerForm } from "@/components/customers/CustomerForm";
+import { customerFieldErrors } from "@/utils/customers/customerDisplay";
 
 export const CustomerCreate = () => {
-  const navigate = useNavigate();
-
-  const { form, formProps, saveButtonProps } = useForm<
-    BaseRecord,
-    ApiError,
-    Record<string, unknown>
-  >({
-    action: "create",
-    redirect: "list",
-    resource: "customers",
-    onMutationError: (error) => {
-      applyBackendFieldErrors(form, error.errors ?? {});
-    },
-  });
-
+  const { t } = useTranslation();
   return (
-    <Create
-      breadcrumb={false}
-      footerButtons={() => null}
-      saveButtonProps={saveButtonProps}
-      title="Thêm mới khách hàng"
-    >
-      <CustomerForm
-        form={form}
-        saveButtonProps={saveButtonProps}
-        onCancel={() => navigate(routes.resources.customers.list)}
-        onFinish={(values) => void formProps.onFinish?.(buildResourceMutation("customers", values))}
-        onValuesChange={formProps.onValuesChange}
-      />
-    </Create>
+    <EntityCreatePage
+      Form={CustomerForm}
+      fieldErrorsOf={(error) => customerFieldErrors(error, t)}
+      resource="customers"
+      title={t("customers.create")}
+    />
   );
 };

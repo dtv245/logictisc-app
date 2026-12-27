@@ -1,4 +1,9 @@
+/**
+ * Form khách hàng, dùng chung cho hộp thêm nhanh, trang thêm và trang sửa.
+ * Trạng thái chỉ hiện khi sửa vì khách mới luôn đang hoạt động; địa chỉ và ghi chú thu gọn trong hộp thêm nhanh.
+ */
 import { Col, Collapse, Form, Input, Row, Segmented, Select, Switch } from "antd";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { AddressFields } from "@/components/forms/AddressFields";
@@ -6,8 +11,8 @@ import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
 import { NumberInput } from "@/components/forms/NumberInput";
 import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from "@/constants/currency";
-import { CUSTOMER_STATUS_OPTIONS } from "@/constants/customerStatus";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
+import { CUSTOMER_STATUSES, customerStatusLabel } from "@/utils/customers/customerDisplay";
 
 export interface CustomerFormProps extends EntityFormProps {
   addressExpanded?: boolean;
@@ -17,204 +22,177 @@ export interface CustomerFormProps extends EntityFormProps {
 const toCustomerCode = (value: unknown) =>
   typeof value === "string" ? value.toUpperCase().replace(/\s+/g, "") : value;
 
-/**
- * CustomerForm — Form khách hàng dùng chung cho popup tạo mới, trang tạo và trang sửa.
- *
- * - Trạng thái chỉ hiện khi sửa; khách hàng mới luôn đang hoạt động.
- * - Địa chỉ và ghi chú là phần tùy chọn nên được thu gọn.
- */
+const Half = ({ children }: { children: ReactNode }) => <Col md={12} xs={24}>{children}</Col>;
+
 export const CustomerForm = ({
+  addressExpanded,
+  disabled,
   form,
   formId,
   initialValues,
+  isEdit = false,
+  isModal = false,
+  onAddressExpandedChange,
+  onCancel,
   onFinish,
   onValuesChange,
   saveButtonProps,
-  disabled,
-  isEdit = false,
-  isModal = false,
-  onCancel,
-  addressExpanded,
-  onAddressExpandedChange,
 }: CustomerFormProps) => {
   const { t } = useTranslation();
-  const defaultValues = {
-    status: "ACTIVE",
-    isVatExempt: false,
-    ...(isEdit ? {} : { defaultCurrency: DEFAULT_CURRENCY }),
-    ...initialValues,
-  };
+  const text = (key: string) => t(`customers.form.${key}`);
+  const example = (value: string) => t("customers.form.example", { value });
+  const maxLength = (max: number) => ({ max, message: t("customers.form.tooLong", { max }) });
+
+  const address = (
+    <>
+      <AddressFields includeCoordinates={false} prefix="address" required={false} />
+      <Form.Item label={t("customers.info.notes")} name="notes">
+        <Input.TextArea placeholder={text("notesHint")} rows={3} />
+      </Form.Item>
+    </>
+  );
 
   return (
     <Form
       disabled={disabled}
       form={form}
       id={formId}
+      initialValues={{
+        isVatExempt: false,
+        status: "ACTIVE",
+        ...(isEdit ? {} : { defaultCurrency: DEFAULT_CURRENCY }),
+        ...initialValues,
+      }}
       layout="vertical"
-      validateTrigger="onBlur"
-      scrollToFirstError
-      initialValues={defaultValues}
       onFinish={onFinish}
       onValuesChange={onValuesChange}
+      scrollToFirstError
+      validateTrigger="onBlur"
     >
-      <div style={{ maxWidth: 1000, margin: "0 auto" }}>
-        <FormSection
-          title="Thông tin doanh nghiệp"
-          description="Tên, mã và mã số thuế của khách hàng"
-        >
-          <Row gutter={[24, 0]}>
-            <Col xs={24} md={isEdit ? 12 : 24}>
+      <FormSection title={text("company")}>
+        <Row gutter={[24, 0]}>
+          <Col md={isEdit ? 12 : 24} xs={24}>
+            <Form.Item
+              label={text("name")}
+              name="name"
+              rules={[{ message: text("nameRequired"), required: true, whitespace: true }]}
+            >
+              <Input placeholder={example("Công ty TNHH Minh Phát")} />
+            </Form.Item>
+          </Col>
+          {isEdit ? (
+            <Half>
               <Form.Item
-                label="Tên khách hàng / Doanh nghiệp"
-                name="name"
-                rules={[{ required: true, whitespace: true, message: "Vui lòng nhập tên khách hàng" }]}
+                label={t("customers.info.status")}
+                name="status"
+                rules={[{ message: text("statusRequired"), required: true }]}
               >
-                <Input placeholder="Ví dụ: Công ty TNHH Tiếp vận Toàn Cầu" />
+                <Segmented
+                  block
+                  options={CUSTOMER_STATUSES.map((value) => ({ label: customerStatusLabel(value, t), value }))}
+                />
               </Form.Item>
-            </Col>
+            </Half>
+          ) : (
+            <Form.Item hidden name="status">
+              <Input />
+            </Form.Item>
+          )}
+          <Half>
+            <Form.Item
+              extra={text("codeHint")}
+              label={t("customers.info.code")}
+              name="code"
+              normalize={toCustomerCode}
+              rules={[{ message: text("codeInvalid"), pattern: /^[A-Z0-9][A-Z0-9_-]{0,31}$/ }]}
+            >
+              <Input maxLength={32} placeholder={example("MINHPHAT")} />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item label={t("customers.info.taxId")} name="taxId">
+              <Input placeholder={example("0312345678")} />
+            </Form.Item>
+          </Half>
+        </Row>
+      </FormSection>
 
-            {isEdit ? (
-              <Col xs={24} md={12}>
-                <Form.Item
-                  label="Trạng thái hợp tác"
-                  name="status"
-                  rules={[{ required: true, message: "Vui lòng chọn trạng thái" }]}
-                >
-                  <Segmented block options={[...CUSTOMER_STATUS_OPTIONS]} />
-                </Form.Item>
-              </Col>
-            ) : (
-              <Form.Item hidden name="status">
-                <Input />
-              </Form.Item>
-            )}
+      <FormSection title={t("customers.info.contact")}>
+        <Row gutter={[24, 0]}>
+          <Half>
+            <Form.Item
+              label={t("customers.info.email")}
+              name="email"
+              rules={[{ message: text("emailInvalid"), type: "email" }]}
+            >
+              <Input placeholder={example("ketoan@congty.vn")} />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item label={t("customers.info.phone")} name="phone">
+              <Input inputMode="tel" placeholder={example("028 3822 1234")} />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item label={t("customers.info.contactName")} name="contactName" rules={[maxLength(200)]}>
+              <Input placeholder={example("Lê Thu Hà")} />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item label={t("customers.info.contactPhone")} name="contactPhone" rules={[maxLength(50)]}>
+              <Input inputMode="tel" placeholder={example("0901 234 567")} />
+            </Form.Item>
+          </Half>
+        </Row>
+      </FormSection>
 
-            <Col xs={24} md={12}>
-              <Form.Item
-                label="Mã khách hàng"
-                name="code"
-                normalize={toCustomerCode}
-                rules={[
-                  {
-                    pattern: /^[A-Z0-9][A-Z0-9_-]{0,31}$/,
-                    message: "Tối đa 32 ký tự gồm chữ, số, '-' hoặc '_'",
-                  },
-                ]}
-                extra="Mã viết tắt dùng khi điều phối, không trùng với khách khác"
-              >
-                <Input maxLength={32} placeholder="Ví dụ: MINHPHAT" />
-              </Form.Item>
-            </Col>
+      <FormSection title={t("customers.info.billing")}>
+        <Row gutter={[24, 0]}>
+          <Half>
+            <Form.Item
+              extra={text("termsHint")}
+              label={t("customers.info.terms")}
+              name="paymentTermsDays"
+              rules={[{ message: text("termsInvalid"), min: 0, type: "number" }]}
+            >
+              <NumberInput min={0} placeholder={example("30")} precision={0} unit={text("day")} />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item label={t("customers.info.currency")} name="defaultCurrency">
+              <Select options={CURRENCY_OPTIONS} />
+            </Form.Item>
+          </Half>
+          <Col span={24}>
+            <Form.Item label={t("customers.vatExempt")} name="isVatExempt" valuePropName="checked">
+              <Switch checkedChildren={t("common.yes")} unCheckedChildren={t("common.no")} />
+            </Form.Item>
+          </Col>
+        </Row>
+      </FormSection>
 
-            <Col xs={24} md={12}>
-              <Form.Item label="Mã số thuế" name="taxId">
-                <Input placeholder="Ví dụ: 0312345678" />
-              </Form.Item>
-            </Col>
-          </Row>
-        </FormSection>
-
-        <FormSection title="Liên hệ" description="Nơi nhận hóa đơn và người phụ trách phía khách hàng">
-          <Row gutter={[24, 0]}>
-            <Col xs={24} md={12}>
-              <Form.Item
-                label="Email liên hệ"
-                name="email"
-                rules={[{ type: "email", message: "Email không đúng định dạng" }]}
-              >
-                <Input placeholder="Ví dụ: ketoan@congty.vn" />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} md={12}>
-              <Form.Item label="Số điện thoại" name="phone">
-                <Input placeholder="Ví dụ: 028 3822 1234" />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} md={12}>
-              <Form.Item label="Người liên hệ" name="contactName" rules={[{ max: 200, message: "Tối đa 200 ký tự" }]}>
-                <Input placeholder="Ví dụ: Nguyễn Văn A (Kế toán)" />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} md={12}>
-              <Form.Item
-                label="Số điện thoại người liên hệ"
-                name="contactPhone"
-                rules={[{ max: 50, message: "Tối đa 50 ký tự" }]}
-              >
-                <Input placeholder="Ví dụ: 0901 234 567" />
-              </Form.Item>
-            </Col>
-          </Row>
-        </FormSection>
-
-        <FormSection title="Thanh toán" description="Điều khoản dùng khi lập hóa đơn cho khách hàng">
-          <Row gutter={[24, 0]}>
-            <Col xs={24} md={12}>
-              <Form.Item
-                label="Thời hạn thanh toán"
-                name="paymentTermsDays"
-                rules={[{ type: "number", min: 0, message: "Số ngày thanh toán không được âm" }]}
-                extra="Số ngày được nợ kể từ ngày phát hành hóa đơn"
-              >
-                <NumberInput min={0} placeholder="Ví dụ: 30" precision={0} unit="ngày" />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} md={12}>
-              <Form.Item label="Tiền tệ mặc định" name="defaultCurrency">
-                <Select options={CURRENCY_OPTIONS} placeholder="Chọn tiền tệ" />
-              </Form.Item>
-            </Col>
-
-            <Col span={24}>
-              <Form.Item
-                label="Miễn thuế VAT"
-                name="isVatExempt"
-                valuePropName="checked"
-                extra="Bật nếu khách hàng thuộc đối tượng được miễn thuế"
-              >
-                <Switch checkedChildren="Có" unCheckedChildren="Không" />
-              </Form.Item>
-            </Col>
-          </Row>
-        </FormSection>
-
-        <FormSection title="Địa chỉ & ghi chú" description="Địa chỉ trụ sở và lưu ý hợp đồng (tùy chọn)">
+      <FormSection title={text("address")}>
+        {isModal ? (
           <Collapse
             ghost
-            {...(addressExpanded !== undefined
-              ? {
+            {...(addressExpanded === undefined
+              ? {}
+              : {
                   activeKey: addressExpanded ? ["address"] : [],
-                  onChange: (keys) => onAddressExpandedChange?.(keys.includes("address")),
-                }
-              : {})}
-            items={[
-              {
-                key: "address",
-                forceRender: true,
-                label: "Nhập địa chỉ trụ sở và ghi chú",
-                children: (
-                  <>
-                    <AddressFields prefix="address" includeCoordinates={false} required={false} />
-                    <Form.Item label="Ghi chú" name="notes">
-                      <Input.TextArea rows={3} placeholder="Điều khoản thanh toán, người nhận hóa đơn…" />
-                    </Form.Item>
-                  </>
-                ),
-              },
-            ]}
+                  onChange: (keys: string | string[]) => onAddressExpandedChange?.(keys.includes("address")),
+                })}
+            items={[{ children: address, forceRender: true, key: "address", label: text("addressMore") }]}
           />
-        </FormSection>
-      </div>
+        ) : (
+          address
+        )}
+      </FormSection>
 
-      {!isModal && (
+      {isModal ? null : (
         <FormFooterBar
           onCancel={onCancel}
           saveButtonProps={saveButtonProps}
-          saveText={isEdit ? t("crud.saveChanges", "Lưu thay đổi") : "Tạo khách hàng"}
+          saveText={isEdit ? t("crud.saveChanges") : t("customers.create")}
         />
       )}
     </Form>
