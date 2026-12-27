@@ -83,6 +83,16 @@ export const subjectStatusTones = {
     expiring_soon: "warning",
     expired: "error",
   },
+  /** Vi phạm giao thông và tai nạn trong hồ sơ tài xế. */
+  incidents: {
+    open: "urgent",
+    reported: "urgent",
+    under_review: "warning",
+    disputed: "warning",
+    resolved: "success",
+    closed: "success",
+    cancelled: "neutral",
+  },
   /** Điểm dừng của chuyến. */
   stops: {
     pending: "neutral",

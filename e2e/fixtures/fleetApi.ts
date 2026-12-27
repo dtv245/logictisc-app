@@ -2,7 +2,7 @@
 import { at, failure, paged, uuid, type AppApi } from "./appApi";
 import { drivers as baseDrivers, trips, tripsApi, trucks as baseTrucks } from "./tripsApi";
 
-const day = (days: number) => at(days * 24).slice(0, 10);
+export const day = (days: number) => at(days * 24).slice(0, 10);
 
 const MODELS = [
   ["Isuzu", "NQR75", 2020, "RLENQR75L7201170"], ["Hino", "FC", 2020, "RLHFC9JL7L1003057"], ["Hino", "FC", 2022, "RLHFC9JP7N1004821"],
@@ -60,7 +60,7 @@ export const drivers = () => [
     userId: uuid(55 + index),
   })),
 ].map((driver) => ({
-  ...driver, joinedDate: "2023-03-02", salaryType: "SHARE_OF_GROSS", salaryAmount: 0.18, salaryCurrency: "VND", roleId: null, roleName: "Tài xế",
+  ...driver, joinedDate: "2023-03-02", salaryType: "MONTHLY", salaryAmount: 6_000_000, salaryCurrency: "VND", roleId: null, roleName: "Tài xế",
   addressLine1: "12 Đường số 5", addressLine2: null, addressCity: "Thủ Đức", addressState: "Hồ Chí Minh", addressZipCode: null, addressCountry: "VN",
 }));
 
@@ -72,7 +72,7 @@ const EXPIRY: Record<string, [license: number, health: number]> = {
   [uuid(51)]: [320, 176], [uuid(52)]: [630, 64], [uuid(53)]: [960, 17], [uuid(54)]: [2700, 136], [uuid(55)]: [510, 124], [uuid(56)]: [-4, 240],
 };
 const statusOf = (days: number) => (days < 0 ? "EXPIRED" : days <= 30 ? "EXPIRING_SOON" : "VALID");
-const record = (n: number, driverId: string) => ({ id: uuid(n), driverId, active: true, createdAt: at(-9000), lastModifiedAt: at(-9000), documentId: null });
+export const record = (n: number, driverId: string) => ({ id: uuid(n), driverId, active: true, createdAt: at(-9000), lastModifiedAt: at(-9000), documentId: null });
 
 const shiftRow = (driverId: string, driverName: string, minutes: number, checkInHours: number | null) => ({
   driverId, driverName, totalShifts: minutes || checkInHours !== null ? 1 : 0, completedShifts: minutes && checkInHours === null ? 1 : 0,

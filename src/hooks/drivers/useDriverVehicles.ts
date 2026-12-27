@@ -31,5 +31,10 @@ export const useDriverVehicles = () => {
     return found;
   }, [dispatched.data, running.data, trucks.data]);
 
-  return { byDriver, vehicles: useMemo(() => [...byDriver.values()].map(({ vehicle }) => vehicle), [byDriver]) };
+  return {
+    byDriver,
+    isLoading: canListTrucks && trucks.isLoading,
+    refetch: () => void Promise.all([trucks.refetch(), running.refetch(), dispatched.refetch()]),
+    vehicles: useMemo(() => [...byDriver.values()].map(({ vehicle }) => vehicle), [byDriver]),
+  };
 };

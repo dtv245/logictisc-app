@@ -93,6 +93,21 @@ export const drivers = {
       ON_LEAVE: "Tài xế đang nghỉ phép.",
       SUSPENDED: "Tài xế đang tạm ngưng.",
     },
+    salaryTypes: {
+      PER_MILE: "Theo km",
+      PER_TRIP: "Theo chuyến",
+      HOURLY: "Theo giờ",
+      MONTHLY: "Lương tháng",
+    },
+    salaryUnits: {
+      PER_MILE: "km",
+      PER_TRIP: "chuyến",
+      HOURLY: "giờ",
+      MONTHLY: "tháng",
+    },
+    salary: {
+      none: "Chưa nhập",
+    },
   },
   en: {
     searchHint: "First name, last name or email",
@@ -187,6 +202,21 @@ export const drivers = {
       ON_LEAVE: "The driver is on leave.",
       SUSPENDED: "The driver is suspended.",
     },
+    salaryTypes: {
+      PER_MILE: "Per km",
+      PER_TRIP: "Per trip",
+      HOURLY: "Hourly",
+      MONTHLY: "Monthly",
+    },
+    salaryUnits: {
+      PER_MILE: "km",
+      PER_TRIP: "trip",
+      HOURLY: "hour",
+      MONTHLY: "month",
+    },
+    salary: {
+      none: "Not set",
+    },
   },
   ja: {
     searchHint: "姓・名・メール",
@@ -280,6 +310,21 @@ export const drivers = {
       paper: "{{name}}が期限切れのため割り当てできません。",
       ON_LEAVE: "ドライバーは休暇中です。",
       SUSPENDED: "ドライバーは停止中です。",
+    },
+    salaryTypes: {
+      PER_MILE: "距離制",
+      PER_TRIP: "便ごと",
+      HOURLY: "時給",
+      MONTHLY: "月給",
+    },
+    salaryUnits: {
+      PER_MILE: "km",
+      PER_TRIP: "便",
+      HOURLY: "時間",
+      MONTHLY: "月",
+    },
+    salary: {
+      none: "未設定",
     },
   },
 } as const;

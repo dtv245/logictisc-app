@@ -142,18 +142,10 @@ export const createFoundationResources = (
     });
 
 export const foundationResourcePageRoutes: ResourcePageRoute[] =
-  appResourcePageRoutes.filter((route) => {
-    // Một resource có nhiều route con (create/edit/show), nên segment đầu tiên
-    // là khóa ổn định để lọc toàn bộ route của resource đó.
-    const firstSegment = route.path.split("/").filter(Boolean)[0];
-    return Boolean(
-      firstSegment &&
-      supportedNames.has(firstSegment) &&
-      (route.action !== "create" || getResourceCapabilities(firstSegment).create) &&
-      (route.action !== "edit" || getResourceCapabilities(firstSegment).edit) &&
-      !(
-        readOnlyResourceNames.has(firstSegment) &&
-        (route.action === "create" || route.action === "edit")
-      ),
-    );
-  });
+  // Lọc theo resource chứ không theo đoạn đầu của đường dẫn: `/driver-profiles/:driverId` thuộc `drivers`.
+  appResourcePageRoutes.filter(({ action, resource }) =>
+    supportedNames.has(resource) &&
+    (action !== "create" || getResourceCapabilities(resource).create) &&
+    (action !== "edit" || getResourceCapabilities(resource).edit) &&
+    !(readOnlyResourceNames.has(resource) && (action === "create" || action === "edit")),
+  );

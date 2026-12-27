@@ -1141,6 +1141,11 @@
   margin: 24px;
 }
 
+.table-card__note.ant-typography {
+  margin: 0;
+  padding: 16px 24px;
+}
+
 /* Form đơn hàng: phần tóm tắt đi theo khi cuộn; bảng dòng hàng không có khoảng trống dưới từng ô. */
 .load-form__aside {
   position: sticky;
@@ -1831,4 +1836,32 @@
   flex: none;
   background: var(--color-primary-light);
   color: var(--color-primary);
+}
+
+/* Thẻ đầu trang có hàng tab ở đáy: gạch chân của tab trùng với mép thẻ. */
+.tabbed-card.ant-card {
+  > .ant-card-body {
+    padding-block-end: 0;
+  }
+
+  .ant-tabs {
+    margin-block-start: 8px;
+  }
+
+  .ant-tabs-nav {
+    margin: 0;
+
+    &::before {
+      border: 0;
+    }
+  }
+}
+
+.condition-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }

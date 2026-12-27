@@ -30,10 +30,12 @@ export interface RenderWithRefineOptions {
   failures?: Record<string, Error>;
   /** Bản ghi theo tên resource, dùng cho cả danh sách và chi tiết; không khai báo thì rỗng. */
   lists?: Record<string, BaseRecord[]>;
+  /** Các `<Route>` khác, để kiểm tra màn chuyển đi đâu. */
+  others?: ReactNode;
 }
 
 export async function renderWithRefine(node: ReactNode, {
-  at, canCreate = true, created, denied = [], failures = {}, lists = {},
+  at, canCreate = true, created, denied = [], failures = {}, lists = {}, others,
 }: RenderWithRefineOptions = {}) {
   const i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "vi" });
   const create = vi.fn(async ({ variables }: { resource: string; variables: Record<string, unknown> }) => ({
@@ -80,7 +82,7 @@ export async function renderWithRefine(node: ReactNode, {
                 resources={at ? appResources : RESOURCES}
                 routerProvider={at ? routerProvider : undefined}
               >
-                {at ? <Routes><Route element={node} path={at.path} /></Routes> : node}
+                {at ? <Routes><Route element={node} path={at.path} />{others}</Routes> : node}
               </Refine>
             </QueryClientProvider>
           </AntdApp>

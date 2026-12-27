@@ -1,3 +1,5 @@
+import { driverAttendance } from "@/locales/driverAttendance";
+import { driverProfile } from "@/locales/driverProfile";
 import { drivers } from "@/locales/drivers";
 import { trucks } from "@/locales/trucks";
 import { overview } from "@/locales/overview";
@@ -12,8 +14,6 @@ import { loadDetail } from "@/locales/loadDetail";
 import { loadForm } from "@/locales/loadForm";
 import { loadList } from "@/locales/loadList";
 import { apiErrorMessages } from "@/locales/apiErrors";
-import { driverProfileEn } from "@/locales/driverProfile";
-import { driverAttendanceEn } from "@/locales/driverAttendance";
 
 /**
  * English dictionary — single source for the `en` locale.
@@ -143,7 +143,6 @@ export const enMessages = {
   "invoiceDetail": {"title": "Invoice detail", "lines": "Invoice lines", "noLines": "This invoice has no lines.", "immutable": "Rated and issued invoices change only through billing commands.", "payments": "Payments", "noPayments": "No payments recorded yet.", "purpose": "Document purpose", "snapshot": "Accepted rating snapshot", "parent": "Parent invoice", "chain": "Billing chain", "notes": "Notes", "subtotal": "Subtotal", "taxTotal": "Tax", "total": "Total", "lineDescription": "Description", "lineType": "Line type", "lineQuantity": "Quantity", "lineAmount": "Amount", "lineTax": "Line tax", "paymentStatus": "Status", "paymentAmount": "Amount", "paymentRecordedAt": "Recorded at", "paymentReference": "Reference"},
 
   ...shared,
-  driverProfile: driverProfileEn,
   loadList: loadList.en,
   addressFields: addressFields.en,
   loadDetail: loadDetail.en,
@@ -152,10 +151,11 @@ export const enMessages = {
   overview: overview.en,
   trucks: trucks.en,
   drivers: drivers.en,
+  driverProfile: driverProfile.en,
+  driverAttendance: driverAttendance.en,
   loadForm: loadForm.en,
   tripDetail: tripDetail.en,
   tripList: tripList.en,
-  driverAttendance: driverAttendanceEn,
   fleet: {
     "title": "Fleet Reports",
     "scopeHelp": "Choose a published policy, explicit truck IDs and a reporting period. Missing history remains unavailable.",
