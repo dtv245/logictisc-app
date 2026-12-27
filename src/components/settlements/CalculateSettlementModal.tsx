@@ -1,124 +1,69 @@
-/** Calculation uses explicit driver/period selection and preserves the form while pending. */
-import { CalculatorOutlined } from "@ant-design/icons";
-import { Form, Modal, Select } from "antd";
+/** Tính quyết toán của một tài xế trong một kỳ đang mở. */
+import { Form, Modal, Select, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
-import type { CalculateSettlementPayload } from "@/types/settlements/settlement.dto";
-import {
-  useCalculateSettlement,
-  usePayPeriods,
-} from "@/hooks/settlements/settlement.query";
-import { EntityPicker } from "@/components/forms/EntityPicker";
+import { useCalculateSettlement, usePayPeriods } from "@/hooks/settlements/settlement.query";
+import { useSettlementDrivers } from "@/hooks/settlements/useSettlementDrivers";
+import { useSettlementText } from "@/hooks/settlements/useSettlementText";
+import type { CalculateSettlementPayload, DriverSettlementView } from "@/types/settlements/settlement.dto";
+import { isStatus } from "@/utils/statusMatch";
 
-export interface CalculateSettlementModalProps {
-  open: boolean;
+interface CalculateSettlementModalProps {
   onClose: () => void;
-  onSuccess?: () => void;
+  onSuccess: (settlement: DriverSettlementView) => void;
+  open: boolean;
 }
 
-export const CalculateSettlementModal = ({
-  open,
-  onClose,
-  onSuccess,
-}: CalculateSettlementModalProps) => {
+const CalculateForm = ({ onClose, onSuccess }: Omit<CalculateSettlementModalProps, "open">) => {
   const { t } = useTranslation();
+  const text = (key: string) => t(`driverSettlements.form.${key}`);
   const [form] = Form.useForm<CalculateSettlementPayload>();
-  const { payPeriods, isLoading: isPeriodsLoading } = usePayPeriods();
+  const { periodText } = useSettlementText();
+  const { isLoading: isLoadingPeriods, payPeriods } = usePayPeriods();
+  const drivers = useSettlementDrivers();
   const { calculateSettlement, isCalculating } = useCalculateSettlement();
+  const openPeriods = payPeriods.filter(({ status }) => isStatus(status, "OPEN"));
 
-  const handleOk = async () => {
-    try {
-      const values = await form.validateFields();
-      const result = await calculateSettlement(values);
-      if (result) {
-        form.resetFields();
-        onClose();
-        onSuccess?.();
-      }
-    } catch {
-      // Form validation errors handled by antd
-    }
-  };
-
-  const handleCancel = () => {
-    if (isCalculating) return;
-    form.resetFields();
-    onClose();
+  const submit = async (values: CalculateSettlementPayload) => {
+    const settlement = await calculateSettlement(values);
+    if (settlement) onSuccess(settlement);
   };
 
   return (
     <Modal
-      title={
-        <span>
-          <CalculatorOutlined style={{ marginRight: 8 }} />
-          {t("settlements.calculateModalTitle", "Calculate Driver Settlement")}
-        </span>
-      }
-      open={open}
-      onOk={handleOk}
-      onCancel={handleCancel}
-      confirmLoading={isCalculating}
       cancelButtonProps={{ disabled: isCalculating }}
-      maskClosable={!isCalculating}
+      cancelText={t("actions.cancel")}
+      closable={!isCalculating}
+      confirmLoading={isCalculating}
       keyboard={!isCalculating}
-      style={{ maxWidth: "calc(100vw - 32px)" }}
-      okText={t("settlements.calculateAction", "Calculate")}
-      cancelText={t("common.cancel", "Cancel")}
+      maskClosable={!isCalculating}
+      okText={text("submit")}
+      onCancel={onClose}
+      onOk={form.submit}
+      open
+      title={text("title")}
     >
-      <Form form={form} layout="vertical">
+      <Typography.Paragraph type="secondary">{text("text")}</Typography.Paragraph>
+      <Form form={form} layout="vertical" onFinish={(values) => void submit(values)}>
         <Form.Item
+          extra={drivers.isLimited ? text("driverLimited") : undefined}
+          label={text("driver")}
           name="driverId"
-          label={t("settlements.driver", "Driver")}
-          rules={[
-            {
-              required: true,
-              message: t(
-                "settlements.errors.driverRequired",
-                "Please select a driver"
-              ),
-            },
-          ]}
+          rules={[{ message: text("driverRequired"), required: true }]}
         >
-          <EntityPicker
-            placeholder={t(
-              "settlements.filters.selectDriver",
-              "Select Driver"
-            )}
-            resource="drivers"
-            pageSize={50}
-            labelFormat={(driver) => {
-              const name = `${String(driver.firstName ?? "")} ${String(driver.lastName ?? "")}`.trim();
-              return name || String(driver.email ?? driver.id ?? "");
-            }}
-          />
+          <Select loading={drivers.isLoading} optionFilterProp="label" options={drivers.choices} placeholder={text("driverHint")} showSearch />
         </Form.Item>
-
-        <Form.Item
-          name="payPeriodId"
-          label={t("settlements.payPeriod", "Pay Period")}
-          rules={[
-            {
-              required: true,
-              message: t(
-                "settlements.errors.payPeriodRequired",
-                "Please select a pay period"
-              ),
-            },
-          ]}
-        >
+        <Form.Item label={text("period")} name="payPeriodId" rules={[{ message: text("periodRequired"), required: true }]}>
           <Select
-            loading={isPeriodsLoading}
-            placeholder={t(
-              "settlements.filters.selectPayPeriod",
-              "Select Pay Period"
-            )}
-            options={payPeriods.map((p) => ({
-              label: `${p.periodCode} (${p.startDate} ~ ${p.endDate})`,
-              value: p.id,
-            }))}
+            loading={isLoadingPeriods}
+            notFoundContent={isLoadingPeriods ? undefined : text("noPeriod")}
+            options={openPeriods.map((period) => ({ label: periodText(period), value: period.id }))}
+            placeholder={text("periodHint")}
           />
         </Form.Item>
       </Form>
     </Modal>
   );
 };
+
+export const CalculateSettlementModal = ({ open, ...props }: CalculateSettlementModalProps) => (open ? <CalculateForm {...props} /> : null);

@@ -19,7 +19,7 @@ import type {
 import type { AxiosRequestConfig } from "axios";
 
 import { ApiHttpError } from "@/lib/httpError";
-import { readPagedResponse } from "@/utils/envelope";
+import { readMetaPagedResponse, readPagedResponse } from "@/utils/envelope";
 import { assertRelativeApiPath } from "@/utils/apiPath";
 import {
   serializeCustomQuery,
@@ -119,9 +119,12 @@ export const createLogisticsDataProvider = ({
           {
             params: query,
             signal: coordinatedRequest.signal,
+            ...(definition.hasPageInMeta ? { logistics: { responseMode: "raw" as const } } : {}),
           },
         );
-        const page = readPagedResponse<TData>(response.data);
+        const page = definition.hasPageInMeta
+          ? readMetaPagedResponse<TData>(response.data)
+          : readPagedResponse<TData>(response.data);
 
         if (!page) {
           throw createProtocolError("INVALID_PAGED_RESPONSE");

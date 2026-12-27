@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { readApiResponse, readPagedResponse } from "@/utils/envelope";
+import { readApiResponse, readMetaPagedResponse, readPagedResponse } from "@/utils/envelope";
 
 const meta = {
   timestamp: "2026-07-27T03:00:00Z",
@@ -99,6 +99,25 @@ describe("readPagedResponse", () => {
         pageSize: 101,
       }),
     ).toBeNull();
+  });
+});
+
+describe("readMetaPagedResponse", () => {
+  const pagination = { hasNext: true, hasPrevious: false, page: 1, size: 20, total: 41, totalPages: 3 };
+  const envelope = (changes: object = {}) => ({
+    success: true, code: "OK", message: "", data: [{ id: "widget-1" }], errors: [], meta: { ...meta, pagination }, ...changes,
+  });
+
+  it("reads rows from data and page counts from meta", () => {
+    expect(readMetaPagedResponse(envelope())).toEqual({
+      items: [{ id: "widget-1" }], totalItems: 41, totalPages: 3, currentPage: 1, pageSize: 20,
+    });
+  });
+
+  it("rejects missing page counts, a non-list and a failed response", () => {
+    expect(readMetaPagedResponse(envelope({ meta }))).toBeNull();
+    expect(readMetaPagedResponse(envelope({ data: { id: "widget-1" } }))).toBeNull();
+    expect(readMetaPagedResponse(envelope({ success: false }))).toBeNull();
   });
 });
 

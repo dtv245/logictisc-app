@@ -12,7 +12,7 @@ import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { routes } from "@/constants/routes";
 import type { CustomerView } from "@/types/handoff.generated";
 import type { Load } from "@/types/loads/load.types";
-import "@/components/loads/shipping-confirmation.scss";
+import "@/styles/print-sheet.scss";
 
 export function ShippingConfirmationPage() {
   const { id } = useParams<{ id: string }>();
@@ -35,8 +35,8 @@ export function ShippingConfirmationPage() {
 
   const detailPath = routes.resources.loads.show.replace(":id", encodeURIComponent(String(load.id)));
   return (
-    <div className="shipping-confirmation-page">
-      <div className="shipping-confirmation-page__toolbar">
+    <div className="print-page">
+      <div className="print-page__toolbar">
         <Button onClick={() => navigate(detailPath)}>← Quay lại Load</Button>
         <Space wrap>
           <Typography.Text type="secondary">Tải PDF: bấm "In / Tải PDF" rồi chọn "Lưu thành PDF".</Typography.Text>

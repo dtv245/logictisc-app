@@ -63,6 +63,7 @@ export const routes = {
     settlements: {
       ...createCrudRoutes("settlements"),
       show: "/settlements/:id",
+      print: "/settlements/:id/print",
       policies: "/settlements/policies",
       policyShow: "/settlements/policies/:id",
     },
@@ -83,6 +84,8 @@ export const loadShowPath = (loadId: string, tab?: string): string => {
   const path = recordPath(routes.resources.loads.show, loadId);
   return tab ? `${path}?tab=${encodeURIComponent(tab)}` : path;
 };
+
+export const settlementPath = (id: string): string => recordPath(routes.resources.settlements.show, id);
 
 /** Mở form ghi tiền về, chọn sẵn hóa đơn. */
 export const recordPaymentPath = (invoiceId: string): string =>

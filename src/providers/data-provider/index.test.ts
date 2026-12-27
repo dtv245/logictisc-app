@@ -127,6 +127,22 @@ describe("createLogisticsDataProvider", () => {
     });
   });
 
+  it("reads the page counts of an array list from the envelope meta", async () => {
+    const adapter = createAdapter((config) => {
+      const envelope = createEnvelope([{ id: "widget-1" }]);
+      return createResponse(config, {
+        ...envelope,
+        meta: { ...envelope.meta, pagination: { hasNext: true, hasPrevious: false, page: 1, size: 20, total: 41, totalPages: 3 } },
+      });
+    });
+    const provider = createLogisticsDataProvider({
+      apiClient: createApiClient({ runtimeConfig, tokenProvider: { getAccessToken: async () => null, refreshAccessToken: async () => null }, adapter }),
+      resources: { widgets: { ...resources.widgets, hasPageInMeta: true } },
+    });
+    await expect(provider.getList({ resource: "widgets", pagination: { current: 1, pageSize: 20 } }))
+      .resolves.toEqual({ data: [{ id: "widget-1" }], total: 41 });
+  });
+
   it("uses the contract PUT method and safely encodes item IDs", async () => {
     let observedMethod: string | undefined;
     let observedUrl: string | undefined;

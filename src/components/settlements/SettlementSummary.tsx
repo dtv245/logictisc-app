@@ -1,30 +1,38 @@
-/** Read-only settlement amounts and immutable policy/parent references returned by the backend. */
-import { Alert, Descriptions } from "antd";
+/** Tổng của kỳ, đúng số backend trả, và việc cần làm tiếp. */
+import { Card, Descriptions, Flex, Typography } from "antd";
 import { useTranslation } from "react-i18next";
-import { StatusTag } from "@/components/ui/StatusTag";
-import { statusTone } from "@/utils/statusTone";
-import { financialAmount } from "@/utils/formatters/financialDisplay";
+
+import { useSettlementText } from "@/hooks/settlements/useSettlementText";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
 
-export function SettlementSummary({ settlement: s }: { settlement: DriverSettlementView }) {
-  const { t, i18n } = useTranslation();
+const isZero = (value: number | string | null | undefined) => !value || Number(value) === 0;
+
+export const SettlementSummary = ({ settlement }: { settlement: DriverSettlementView }) => {
+  const { t } = useTranslation();
+  const { deduction, money } = useSettlementText();
+  const { currency, deductionAmount, grossEarnings, policyVersion, reimbursementAmount, settlementNet, status } = settlement;
+  const text = (key: string, values?: Record<string, unknown>) => t(`driverSettlements.totals.${key}`, values);
+  const step = status === "PAYMENT_SCHEDULED" || status === "PAID" ? "LOCKED" : status;
+
+  const items = [
+    { children: money(grossEarnings, currency), key: "earnings" },
+    ...(isZero(reimbursementAmount) ? [] : [{ children: money(reimbursementAmount, currency), key: "reimbursements" }]),
+    ...(isZero(deductionAmount) ? [] : [{ children: deduction(deductionAmount, currency), key: "deductions" }]),
+  ];
+
   return (
-    <div className="settlement-summary">
-      {s.validationReason && <Alert type="warning" showIcon style={{ marginBottom: 16 }} message={t("settlements.statuses.validation_required")} description={s.validationReason} />}
-      <Descriptions bordered column={{ xs: 1, sm: 2, lg: 3 }} className="settlement-descriptions" items={[
-        { key: "number", label: t("settlements.settlementNumber"), children: <span className="break-all">{s.settlementNumber}</span> },
-        { key: "driver", label: t("settlements.driver"), children: <span className="break-word">{s.driverName ?? s.driverId}</span> },
-        { key: "period", label: t("settlements.payPeriod"), children: s.payPeriodCode ?? s.payPeriodId },
-        { key: "status", label: t("finance.workflowStatus"), children: <StatusTag label={t(`settlements.statuses.${s.status.toLowerCase()}`, { defaultValue: s.status })} tone={statusTone(s.status, "payroll")} /> },
-        { key: "type", label: t("settlements.type"), children: t(`settlements.types.${s.settlementType.toLowerCase()}`) },
-        { key: "gross", label: t("settlements.gross"), children: <span className="tabular-nums font-semibold">{financialAmount(s.grossEarnings, s.currency, i18n.language)}</span> },
-        { key: "deductions", label: t("settlements.deductions"), children: <span className="tabular-nums">{financialAmount(s.deductionAmount, s.currency, i18n.language)}</span> },
-        { key: "reimbursements", label: t("settlements.reimbursements"), children: <span className="tabular-nums">{financialAmount(s.reimbursementAmount, s.currency, i18n.language)}</span> },
-        { key: "net", label: t("settlements.net"), children: <strong className="tabular-nums" style={{ fontWeight: 700, fontSize: 16, color: "#1677ff" }}>{financialAmount(s.settlementNet, s.currency, i18n.language)}</strong> },
-        { key: "currency", label: t("finance.currency"), children: s.currency },
-        { key: "policy", label: t("settlements.workflow.policyVersion"), children: <span className="break-all">{`${s.policyId ?? "—"} / ${s.policyVersion ?? "—"}`}</span> },
-        { key: "parent", label: t("settlements.workflow.parent"), children: <span className="break-all">{s.parentSettlementId ?? "—"}</span> },
-      ]} />
-    </div>
+    <Card title={text("title")}>
+      <Flex gap={16} vertical>
+        <Descriptions className="money-summary" column={1} items={items.map((item) => ({ ...item, label: text(item.key) }))} size="small" />
+        <Flex align="center" gap={8} justify="space-between" wrap>
+          <Typography.Text strong>{text("net")}</Typography.Text>
+          <Typography.Text className="tabular-nums" strong style={{ fontSize: 20 }}>{money(settlementNet, currency)}</Typography.Text>
+        </Flex>
+        {status === "CANCELLED" || status === "REVERSED" ? null : (
+          <Typography.Text type="secondary">{text(`next.${step}`)}</Typography.Text>
+        )}
+        {policyVersion ? <Typography.Text type="secondary">{text("policyVersion", { version: policyVersion })}</Typography.Text> : null}
+      </Flex>
+    </Card>
   );
-}
+};

@@ -87,6 +87,9 @@ const SettlementListPage = lazy(() =>
 const SettlementShowPage = lazy(() =>
   import("@/pages/settlements/SettlementShow").then((module) => ({ default: module.SettlementShow })),
 );
+const SettlementPrintPage = lazy(() =>
+  import("@/pages/settlements/SettlementPrint").then((module) => ({ default: module.SettlementPrint })),
+);
 const DriverPayPolicyListPage = lazy(() =>
   import("@/pages/settlements/DriverPayPolicyList").then((module) => ({
     default: module.DriverPayPolicyList,
@@ -187,6 +190,14 @@ export const AppRouter = ({
             element={
               <ResourceAccessBoundary action="show" resource="loads">
                 <ShippingConfirmationPage />
+              </ResourceAccessBoundary>
+            }
+          />
+          <Route
+            path={routes.resources.settlements.print}
+            element={
+              <ResourceAccessBoundary action="SETTLEMENT_VIEW" resource="settlements">
+                <SettlementPrintPage />
               </ResourceAccessBoundary>
             }
           />

@@ -1,115 +1,52 @@
-/** Settlement line/source details use the detail DTO; no row-level getOne waterfall. */
-import { Table, Tooltip } from "antd";
-import type { ColumnsType } from "antd/es/table";
+/** Các khoản không thuộc chuyến nào: công theo giờ, hoàn trả, khoản trừ; và mọi khoản của bản điều chỉnh. */
+import { Card, Table, type TableColumnsType } from "antd";
 import { useTranslation } from "react-i18next";
+
+import { SettlementMoneyCell } from "@/components/settlements/SettlementCells";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { financialAmount } from "@/utils/formatters/financialDisplay";
+import { TwoLineCell } from "@/components/ui/TwoLineCell";
+import type { SettlementLineView, SettlementType } from "@/types/settlements/settlement.dto";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { settlementLineDisplay } from "@/utils/settlements/settlementLineDisplay";
-import type { SettlementLineView } from "@/types/settlements/settlement.dto";
+import { settlementLineNote } from "@/utils/settlements/settlementRows";
 
-export function SettlementLinesTable({ lines, sourceOnly = false }: { lines: SettlementLineView[]; sourceOnly?: boolean }) {
-  const { t, i18n } = useTranslation();
-  const locale = toIntlLocale(i18n.language);
-  const columns: ColumnsType<SettlementLineView> = sourceOnly ? [
-    {
-      title: t("settlements.workflow.load"),
-      dataIndex: "loadId",
-      width: 170,
-      minWidth: 140,
-      ellipsis: true,
-      render: (value: string | null) =>
-        value ? (
-          <Tooltip title={value}>
-            <span className="table-cell-ellipsis">{value}</span>
-          </Tooltip>
-        ) : (
-          <span>—</span>
-        ),
-    },
-    {
-      title: t("settlements.workflow.trip"),
-      dataIndex: "tripId",
-      width: 170,
-      minWidth: 140,
-      ellipsis: true,
-      render: (value: string | null) =>
-        value ? (
-          <Tooltip title={value}>
-            <span className="table-cell-ellipsis">{value}</span>
-          </Tooltip>
-        ) : (
-          <span>—</span>
-        ),
-    },
-    {
-      title: t("finance.source"),
-      dataIndex: "sourceId",
-      width: 180,
-      minWidth: 150,
-      ellipsis: true,
-      render: (value: string | null) =>
-        value ? (
-          <Tooltip title={value}>
-            <span className="table-cell-ellipsis">{value}</span>
-          </Tooltip>
-        ) : (
-          <span>—</span>
-        ),
-    },
-  ] : [
-    {
-      title: t("settlements.workflow.lineClass"),
-      dataIndex: "lineClass",
-      width: 150,
-      minWidth: 130,
-      ellipsis: true,
-      render: (value: string) => {
-        const text = t(`settlements.workflow.lineClasses.${value}`, { defaultValue: value });
-        return (
-          <Tooltip title={text}>
-            <span className="table-cell-ellipsis">{text}</span>
-          </Tooltip>
-        );
-      },
-    },
-    {
-      title: t("settlements.workflow.lineType"),
-      dataIndex: "lineType",
-      width: 140,
-      minWidth: 120,
-      ellipsis: true,
-      render: (value: string | null) =>
-        value ? (
-          <Tooltip title={value}>
-            <span className="table-cell-ellipsis">{value}</span>
-          </Tooltip>
-        ) : (
-          "—"
-        ),
-    },
-    {
-      title: t("settlements.workflow.description"),
-      dataIndex: "description",
-      width: 200,
-      minWidth: 160,
-      ellipsis: true,
-      render: (value: string | null) =>
-        value ? (
-          <Tooltip title={value}>
-            <span className="table-cell-ellipsis">{value}</span>
-          </Tooltip>
-        ) : (
-          "—"
-        ),
-    },
-    { title: t("loads.financial.quantity"), width: 130, minWidth: 110, align: "right", render: (_, row) => <span className="tabular-nums">{settlementLineDisplay(row, t, locale).quantity}</span> },
-    { title: t("settlements.workflow.rate"), width: 130, minWidth: 110, align: "right", render: (_, row) => <span className="tabular-nums">{settlementLineDisplay(row, t, locale).rate}</span> },
-    { title: t("loads.financial.amount"), width: 140, minWidth: 120, align: "right", render: (_, row) => <span className="tabular-nums font-semibold">{financialAmount(row.amount, row.currency, i18n.language)}</span> },
-  ];
-  return (
-    <div className="settlement-table-wrapper">
-      <Table rowKey="id" dataSource={lines} columns={columns} pagination={false} scroll={{ x: sourceOnly ? 520 : 890 }} locale={{ emptyText: <EmptyState /> }} size="middle" />
-    </div>
-  );
+interface SettlementLinesTableProps {
+  lines: readonly SettlementLineView[];
+  settlementType: SettlementType;
 }
+
+export const SettlementLinesTable = ({ lines, settlementType }: SettlementLinesTableProps) => {
+  const { i18n, t } = useTranslation();
+  const locale = toIntlLocale(i18n.language);
+  const text = (key: string) => t(`driverSettlements.others.${key}`);
+  const nameOf = ({ lineType }: SettlementLineView) => t(`driverSettlements.lines.${lineType}`, { defaultValue: lineType });
+
+  const columns: TableColumnsType<SettlementLineView> = [
+    { key: "name", render: (_, line) => <TwoLineCell main={nameOf(line)} sub={settlementLineNote(line, settlementType)} />, title: text("name") },
+    { align: "right", className: "tabular-nums", key: "quantity", render: (_, line) => settlementLineDisplay(line, t, locale).quantity, title: text("quantity") },
+    { align: "right", className: "tabular-nums", key: "rate", render: (_, line) => settlementLineDisplay(line, t, locale).rate, title: text("rate") },
+    {
+      align: "right",
+      className: "tabular-nums",
+      key: "amount",
+      render: (_, { amount, currency, lineClass }) => (
+        <SettlementMoneyCell currency={currency} isDeduction={lineClass === "DEDUCTION"} isStrong value={amount} />
+      ),
+      title: text("amount"),
+    },
+  ];
+
+  return (
+    <Card className="table-card" title={text(settlementType === "ORIGINAL" ? "title" : "adjustmentTitle")}>
+      <Table<SettlementLineView>
+        columns={columns}
+        dataSource={lines}
+        locale={{ emptyText: <EmptyState title={t("driverSettlements.trips.none")} /> }}
+        pagination={false}
+        rowKey="id"
+        scroll={{ x: "max-content" }}
+        size="middle"
+      />
+    </Card>
+  );
+};

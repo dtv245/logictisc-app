@@ -1,6 +1,5 @@
 /**
- * Responsive styling for Driver Settlements & Pay Policies
- * LogisticsX Settlement Workflow
+ * Màn Chính sách lương; quyết toán đã theo khung chung nên không dùng tệp này.
  */
 @use "@/styles/variables" as v;
 @use "@/styles/mixins" as m;
@@ -29,47 +28,6 @@
   }
 }
 
-.settlement-list__header {
-  margin-bottom: 20px;
-
-  @include m.respond-to("mobile") {
-    margin-bottom: 16px;
-  }
-}
-
-.settlement-list__header-title {
-  .ant-typography {
-    word-break: break-word;
-  }
-}
-
-.settlement-list__header-actions {
-  display: flex;
-  justify-content: flex-end;
-
-  @include m.respond-to("mobile") {
-    justify-content: flex-start;
-    width: 100%;
-  }
-}
-
-.settlement-list__actions-space {
-  width: 100%;
-  justify-content: flex-end;
-
-  @include m.respond-to("mobile") {
-    justify-content: flex-start;
-
-    .ant-space-item {
-      flex: 1 1 auto;
-
-      .ant-btn {
-        width: 100%;
-      }
-    }
-  }
-}
-
 .settlement-table-wrapper {
   width: 100%;
   max-width: 100%;
@@ -82,59 +40,6 @@
 
   .ant-table {
     font-size: 13px;
-  }
-}
-
-.settlement-detail__actions-container {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  margin-bottom: 8px;
-
-  @include m.respond-to("mobile") {
-    flex-direction: column;
-    align-items: stretch;
-
-    .ant-space {
-      width: 100%;
-    }
-
-    .ant-btn {
-      width: 100%;
-    }
-  }
-}
-
-.settlement-detail__secondary-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-
-  @include m.respond-to("mobile") {
-    width: 100%;
-
-    .ant-space-item {
-      flex: 1 1 auto;
-
-      .ant-btn {
-        width: 100%;
-      }
-    }
-  }
-}
-
-.settlement-detail__tabs {
-  max-width: 100%;
-
-  .ant-tabs-nav {
-    max-width: 100%;
-  }
-
-  .ant-tabs-nav-wrap {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
   }
 }
 
@@ -206,15 +111,6 @@
     word-break: break-word;
     font-size: 16px;
     font-weight: 600;
-  }
-}
-
-.settlement-filter-card {
-  margin-bottom: 16px;
-
-  .ant-card-head-wrapper {
-    flex-wrap: wrap;
-    gap: 8px;
   }
 }
 

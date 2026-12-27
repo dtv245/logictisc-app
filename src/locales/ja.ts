@@ -4,6 +4,7 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { driverSettlements } from "@/locales/driverSettlements";
 import { profit } from "@/locales/profit";
 import { payments } from "@/locales/payments";
 import { invoices } from "@/locales/invoices";
@@ -298,6 +299,7 @@ export const jaMessages = {
   invoices: invoices.ja,
   payments: payments.ja,
   profit: profit.ja,
+  driverSettlements: driverSettlements.ja,
   loadForm: loadForm.ja,
   larkBase: {
     notSynced: "未同期",
@@ -1265,7 +1267,7 @@ export const jaMessages = {
       pendingBackendDesc: "積載インシデントおよび例外レポート用のエンドポイントはまだバックエンド API で利用できません (BLOCKED_BACKEND)。表示する例外はありません。",
     },
   },
-  resources: { notifications: "通知" },
+  resources: { notifications: "通知", settlements: "精算" },
   notifications: {
     ...notificationContent.ja,
     center: notificationCenter.ja,
@@ -1462,13 +1464,7 @@ export const jaMessages = {
 },
   settlements: {
     workflow: {
-      "lines": "明細",
-      "sourceWork": "作業ソース",
-      "history": "調整 / 取消仕訳",
       "audit": "監査",
-      "auditLimit": "利用可能な証拠は計算、承認、ロックの日時です。完全なイベント履歴は利用できません。",
-      "policyVersion": "ポリシー / バージョン",
-      "parent": "元の精算",
       "load": "積荷",
       "trip": "運行",
       "lineClass": "明細区分",
@@ -1479,23 +1475,12 @@ export const jaMessages = {
       "lineTypePlaceholder": "例: SAFETY_BONUS",
       "selectLoad": "積荷を検索して選択（任意）",
       "selectTrip": "運行を検索して選択（任意）",
-      "rate": "単価",
-      "submitReview": "レビューに提出",
-      "approve": "精算を承認",
-      "lock": "精算をロック",
-      "resolveValidation": "検証を解決",
-      "requireValidation": "検証を依頼",
       "adjustments": "調整を作成",
-      "reversal": "取消仕訳を作成",
-      "confirmAction": "この精算操作を確定しますか？",
       "reasonRequired": "許容される長さで理由を入力してください。",
       "positiveAmount": "正の金額を入力してください。",
       "correctionNotice": "元の精算に紐付く別の精算を作成します。ロック済みの履歴は変更されません。",
       "actionSuccess": "精算操作が完了しました",
       "actionFailed": "精算操作に失敗しました",
-      "approvedAt": "承認日時",
-      "lockedAt": "ロック日時",
-      "back": "精算一覧へ戻る",
       "lineClasses": {
         "EARNING": "収入",
         "DEDUCTION": "控除",
@@ -1593,40 +1578,19 @@ export const jaMessages = {
     primaryRate: "報酬単価",
     versionsCount: "バージョン",
     closeBtn: "閉じる",
-    title: "ドライバー精算",
-    listSubtitle: "ドライバーの報酬計算と精算をレビュー、承認、管理します。",
-    payPoliciesBtn: "給与ポリシー",
-    calculateBtn: "精算計算",
-    calculateModalTitle: "ドライバー精算の計算",
-    calculateAction: "計算する",
     calculateSuccess: "精算が正常に計算されました",
     calculateError: "精算の計算に失敗しました",
-    loadError: "精算の読み込みに失敗しました",
-    searchPlaceholder: "精算番号、ドライバー、または給与期間で検索",
-    settlementNumber: "精算番号",
     driver: "ドライバー",
     payPeriod: "給与期間",
-    type: "種別",
     gross: "総支給額",
     deductions: "控除額",
-    reimbursements: "立替経費精算",
     net: "差引支給額",
-    calculatedAt: "計算日時",
     stats: {
-      totalSettlements: "精算合計件数",
-      totalGross: "総支給額合計",
-      totalNet: "差引支給額合計",
     },
     filters: {
-      title: "精算フィルター",
-      selectPayPeriod: "給与期間を選択",
       selectDriver: "ドライバーを選択",
-      selectStatus: "ステータスを選択",
-      selectType: "種別を選択",
     },
     errors: {
-      driverRequired: "ドライバーを選択してください",
-      payPeriodRequired: "給与期間を選択してください",
     },
     statuses: {
       calculated: "計算済み",
@@ -1640,9 +1604,6 @@ export const jaMessages = {
       cancelled: "キャンセル",
     },
     types: {
-      original: "当初",
-      adjustment: "調整",
-      reversal: "取消",
     },
     createPolicySubtitle: "精算時にドライバーへ支払う金額を決めます。",
     newVersionNotice: "バージョン {{version}} は {{from}} から有効です。新しいバージョンはその翌日以降に開始します。コードと対象範囲は変わりません。",
@@ -1689,6 +1650,7 @@ export const jaMessages = {
       STOP: "停車",
       PERIOD: "期間",
       CHARGE: "件",
+      ITEM: "件",
       ADJUSTMENT: "件",
     },
   },

@@ -23,7 +23,7 @@ describe("settlement queries", () => {
     const request = vi.fn(async (x: CustomParams) => { expect(x.url).toBe("/api/driver-settlements"); return [settlement]; });
     await renderFinance(<ListProbe />, request); expect(await screen.findByText("1")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Filter" })); await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
-    expect(request.mock.calls[1]?.[0].query).toEqual({ driverId: settlement.driverId, payPeriodId: settlement.payPeriodId, status: "LOCKED", settlementType: "ORIGINAL" });
+    expect(request.mock.calls[1]?.[0].query).toEqual({ pageSize: "100", driverId: settlement.driverId, payPeriodId: settlement.payPeriodId, status: "LOCKED", settlementType: "ORIGINAL" });
   });
   it("keeps calculation single-flight and invalidates only the current tenant settlement list", async () => {
     let resolve: (value: unknown) => void = () => undefined;

@@ -169,16 +169,21 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
     : []),
 ];
 
-/** Khoá tên của nhóm (nếu có) và của mục chứa resource; `undefined` khi resource không có trong menu. */
-export const findNavTrail = (
-  resource: string,
-): readonly string[] | undefined => {
+const findTrail = (matches: (item: NavItem) => boolean): readonly string[] | undefined => {
   for (const entry of NAV_ENTRIES) {
     const items = isNavGroup(entry) ? entry.items : [entry];
-    const item = items.find((candidate) => candidate.resource === resource);
+    const item = items.find(matches);
     if (item) {
       return isNavGroup(entry) ? [entry.labelKey, item.labelKey] : [item.labelKey];
     }
   }
   return undefined;
 };
+
+/**
+ * Khoá tên của nhóm (nếu có) và của mục chứa resource; `undefined` khi resource không có trong menu.
+ * Mục mượn quyền của resource khác (Tổng quan mượn quyền xem đơn) chỉ xét sau cùng.
+ */
+export const findNavTrail = (resource: string): readonly string[] | undefined =>
+  findTrail((item) => item.resource === resource)
+  ?? findTrail((item) => !item.resource && item.permission?.resource === resource);
