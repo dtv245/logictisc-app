@@ -15,17 +15,6 @@ const SALARY_DIGITS = 2;
 
 export const SALARY_TYPES = ["PER_MILE", "PER_TRIP", "HOURLY", "MONTHLY"] as const;
 
-const SALARY_UNITS: Record<string, string> = {
-  PER_MILE: "km",
-  PER_TRIP: "chuyến",
-  HOURLY: "giờ",
-  MONTHLY: "tháng",
-};
-
-/** Mức lương được tính trên đơn vị nào: "km", "chuyến", "giờ", "tháng". */
-export const salaryUnit = (salaryType: unknown): string | undefined =>
-  SALARY_UNITS[String(salaryType ?? "").toUpperCase()];
-
 interface SalaryFields {
   salaryAmount?: number | string | null;
   salaryCurrency?: string | null;

@@ -7,8 +7,16 @@ import type {
   DriverLicenseView,
 } from "@/types/drivers/driver-profile.types";
 import type { StatusTone } from "@/types/status.types";
-import { daysUntil } from "@/utils/drivers/driverDetailFormatters";
 import { statusTone } from "@/utils/statusTone";
+
+const daysUntil = (date: string, now: Date): number | null => {
+  const timestamp = Date.parse(date);
+  if (!Number.isFinite(timestamp)) return null;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const expiry = new Date(timestamp);
+  const expiryDay = new Date(expiry.getFullYear(), expiry.getMonth(), expiry.getDate()).getTime();
+  return Math.ceil((expiryDay - today) / 86_400_000);
+};
 
 interface DatedPaper {
   active: boolean;

@@ -785,6 +785,7 @@ export const jaMessages = {
     },
   },
   common: {
+    condition: { ok: "達成", warn: "要確認", fail: "未達成" },
     back: "戻る",
     logout: "サインアウト",
     changeTenant: "会社を変更",

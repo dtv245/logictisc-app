@@ -24,7 +24,6 @@ const EditHarness = ({ onFinish }: { onFinish: (values: Record<string, unknown>)
     <DriverForm
       form={form}
       initialValues={record}
-      isEdit
       onFinish={onFinish}
       saveButtonProps={{ onClick: () => form.submit() }}
     />
@@ -37,9 +36,9 @@ describe("DriverForm khi sửa", () => {
   it("hiện hồ sơ theo cách người dùng đọc: ngày DD/MM/YYYY, trạng thái tiếng Việt, lương theo km", async () => {
     await renderWithRefine(<EditHarness onFinish={vi.fn()} />);
 
-    expect(screen.getByLabelText(/Ngày bắt đầu làm việc/i)).toHaveValue("01/05/2024");
-    expect(screen.getByText("Đang nghỉ phép")).toBeInTheDocument();
-    expect(await screen.findByLabelText(/Đơn giá theo km/i)).toHaveValue("3.000");
+    expect(screen.getByLabelText(/Ngày vào làm/)).toHaveValue("01/05/2024");
+    expect(screen.getByText("Nghỉ phép")).toBeInTheDocument();
+    expect(await screen.findByLabelText(/Mức lương/)).toHaveValue("3.000");
     expect(screen.getByText("VND/km")).toBeInTheDocument();
     expect(screen.getByLabelText(/Thành phố/i)).toHaveValue("Hà Nội");
   });
@@ -48,7 +47,7 @@ describe("DriverForm khi sửa", () => {
     const onFinish = vi.fn();
     await renderWithRefine(<EditHarness onFinish={onFinish} />);
 
-    fillField(/Tên tài xế/i, "Bình An");
+    fillField(/^Tên$/, "Bình An");
     save();
     await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
     expect(onFinish.mock.calls[0][0]).toMatchObject({
@@ -62,7 +61,7 @@ describe("DriverForm khi sửa", () => {
     const onFinish = vi.fn();
     await renderWithRefine(<EditHarness onFinish={onFinish} />);
 
-    fillField(/Đơn giá theo km/i, "3500");
+    fillField(/Mức lương/, "3500");
     save();
     await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
     expect(onFinish.mock.calls[0][0].salaryAmount).toBe(5632.7);

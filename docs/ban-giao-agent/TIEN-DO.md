@@ -15,7 +15,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 9 | B | M-08 Xe /trucks | xong | feat/ui-doi-xe | Danh sách, ngăn xem nhanh có bản đồ, hồ sơ, thêm và sửa xe. Cột Tháng này, Bảo dưỡng tới, Giấy tờ gần hết hạn nhất, lọc tải trọng và thể tích thùng: backend chưa có |
 | 10 | B | M-08 Tài xế /drivers | xong | feat/ui-doi-xe | Danh sách có tab đếm số người, ngăn xem nhanh có bản đồ, giấy tờ và điều kiện nhận chuyến. Lái liên tục, giờ lái tuần, km tháng, phép còn trên bảng, lọc hạng bằng và giấy tờ: backend chưa có |
 | 11 | B | M-08 Hồ sơ tài xế /drivers/:id | xong | feat/ui-doi-xe | Bảy tab. Bỏ mã nhân viên, giờ lái, xem ảnh giấy tờ, tạm ứng, phiếu lương và yêu cầu đổi tài khoản vì chưa có API |
-| 12 | B | M-08 Thêm tài xế /drivers/create | chưa làm | feat/ui-doi-xe | |
+| 12 | B | M-08 Thêm tài xế /drivers/create | xong | feat/ui-doi-xe | Form một trang, danh sách điều kiện nhận chuyến, lưu từng phần và lưu lại phần lỗi. Chưa có tải ảnh, đọc bằng lái từ ảnh (thiếu API). |
 | 13 | B | M-08 Khách hàng /customers | chưa làm | feat/ui-doi-xe | |
 | 14 | B | M-08 Kho bãi /terminals | chưa làm | feat/ui-doi-xe | |
 | 15 | B | M-08 Chấm công /drivers/attendance | chưa làm | feat/ui-doi-xe | |
@@ -101,6 +101,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Vi phạm của tài xế: thêm nơi xảy ra và số chuyến vào GET /api/drivers/{id}/violations; tai nạn thêm số chuyến.
 - Tạm ứng và phiếu lương theo tài xế: GET /api/trip-advances?driverId=… và GET /api/payslips?driverId=….
 - Số bằng lái khi sửa: PUT /api/drivers/{id}/licenses/{licenseId} nên từ chối chuỗi đã che dạng ****4821 như các số khác; hiện nó ghi đè số thật bằng chuỗi che.
+- Tài xế: tải ảnh giấy tờ (bằng lái hai mặt, giấy khám, CCCD) khi đang thêm tài xế, và đọc bằng lái từ ảnh. Đề xuất `POST /api/drivers/{id}/documents` (ảnh, loại giấy) và `POST /api/ai/license-ocr` (ảnh) trả hạng, số, ngày cấp, ngày hết hạn.
+- Tài xế: lưu cả hồ sơ trong một lần. Đề xuất `POST /api/drivers/intake` nhận tài xế kèm bằng lái, giấy khám, hợp đồng, tài khoản, liên hệ; lỗi thì không tạo gì. Hiện màn phải gửi từng phần.
+- Tài xế: báo trùng số điện thoại hoặc CCCD ngay khi nhập. Đề xuất `GET /api/drivers/check?phone=&nationalId=` trả có trùng hay không. Email nên cho phép để trống, vì nhiều tài xế không dùng email.
 
 ## Tự quyết
 
@@ -148,3 +151,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Chấm công: ca đang mở quá 16 giờ ghi là thiếu giờ ra; làm đủ giờ ca chuẩn thì ghi Đủ công, ngắn hơn ghi Đã xong ca.
 - Sửa bằng lái mà không đổi số thì gửi trống ô số bằng để backend giữ số đang lưu; trước đây gửi lại chuỗi đã che làm mất số thật.
 - Mở lại được trang hồ sơ nhân sự /driver-profiles/:driverId từ bảng lương: trước đây bản chạy thật bỏ sót đường dẫn này nên liên kết ra 404. Quyền xem giữ nguyên. Ai xem được hồ sơ đầy đủ thì chuyển thẳng tới tab Lương.
+- Thêm tài xế: không tự lưu bản nháp trong trình duyệt, vì form có số CCCD và số tài khoản.
+- Thêm tài xế: họ tên nhập một ô, chữ cuối là tên. Lưu thiếu giấy tờ thì ghi tình trạng Hết ca; đủ hết mới cho ghi Sẵn sàng.
+- Thêm tài xế: không hỏi cách tính tiền chuyến, vì phần này do chính sách trả công quyết định. Hợp đồng và tài khoản ngân hàng chỉ hiện với người có quyền xem hồ sơ lương.
+- Thêm tài xế: hạng bằng được so với tải trọng của xe thường lái (B đến 3.500 kg, C1 đến 7.500 kg, trên nữa là C). Trang sửa chỉ gồm thông tin gốc, giấy tờ sửa ở tab của hồ sơ.

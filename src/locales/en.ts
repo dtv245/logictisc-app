@@ -868,6 +868,7 @@ export const enMessages = {
     },
   },
   common: {
+    condition: { ok: "Met", warn: "Needs attention", fail: "Not met" },
     back: "Back",
     navigate: "Navigate",
     navigatePlaceholder: "Navigate...",

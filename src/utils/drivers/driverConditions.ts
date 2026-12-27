@@ -1,9 +1,8 @@
 /** Các điều kiện để một tài xế nhận chuyến, xếp theo thứ tự hiện trên hồ sơ. */
 import { WEEKLY_WORK_MINUTES } from "@/constants/workHours";
 import type { DriverAvailability } from "@/types/drivers/driver-profile.types";
+import type { ConditionState } from "@/types/status.types";
 import type { DriverPaperKind, PaperDue } from "@/utils/drivers/driverPapers";
-
-export type ConditionState = "fail" | "ok" | "warn";
 
 export interface DriverCondition {
   kind: "availability" | "trip" | "week" | DriverPaperKind;

@@ -871,6 +871,7 @@ export const viMessages = {
     },
   },
   common: {
+    condition: { ok: "Đạt", warn: "Cần chú ý", fail: "Không đạt" },
     back: "Quay lại",
     navigate: "Chuyển trang",
     navigatePlaceholder: "Chuyển trang...",

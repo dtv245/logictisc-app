@@ -1,4 +1,5 @@
 /** Thẻ đầu hồ sơ: ảnh đại diện, sáu thông tin hay cần nhất và hàng tab. */
+import { useOne, type BaseRecord } from "@refinedev/core";
 import { Card, Col, Descriptions, Row, Tabs, type TabsProps } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -29,13 +30,24 @@ export const DriverSummaryCard = ({ activeTab, driver, onTabChange, readiness, t
   const phone = driver.phoneNumber?.trim();
   const trip = current ?? next;
   const truck = assigned?.vehicle.truck;
+  // Chưa xe nào ghi tên người này thì lấy xe thường lái trong tình trạng của tài xế.
+  const usualTruckId = truck ? undefined : readiness.data?.status?.defaultVehicleId ?? undefined;
+  const usual = useOne<BaseRecord>({
+    errorNotification: false,
+    id: usualTruckId,
+    queryOptions: { enabled: Boolean(usualTruckId), retry: false },
+    resource: "trucks",
+  });
+  const vehicle = truck
+    ? { id: truck.id, plate: assigned?.vehicle.plate }
+    : usualTruckId && usual.data ? { id: usualTruckId, plate: String(usual.data.data.licensePlate ?? usual.data.data.number ?? "") } : null;
 
   const items = [
     { key: "phone", children: phone ? <a href={telHref(phone)}>{phone}</a> : "—" },
     {
       key: "vehicle",
-      children: truck ? (
-        <Link to={recordPath(routes.resources.trucks.show, truck.id)}>{assigned?.vehicle.plate}</Link>
+      children: vehicle ? (
+        <Link to={recordPath(routes.resources.trucks.show, vehicle.id)}>{vehicle.plate}</Link>
       ) : t("drivers.noVehicle"),
     },
     {

@@ -1,8 +1,8 @@
 /** Đủ điều kiện nhận chuyến chưa, từng điều kiện đạt hay không và vì sao. */
-import { CheckCircleFilled, CloseCircleFilled, ExclamationCircleFilled } from "@ant-design/icons";
-import { Alert, Button, Card, Flex, Skeleton, theme } from "antd";
+import { Alert, Button, Card, Flex, Skeleton } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { ConditionIcon } from "@/components/ui/ConditionIcon";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { TwoLineCell } from "@/components/ui/TwoLineCell";
 import { WEEKLY_WORK_MINUTES } from "@/constants/workHours";
@@ -12,24 +12,8 @@ import type { DriverHours } from "@/hooks/drivers/useDriverHours";
 import type { DriverReadiness } from "@/hooks/drivers/useDriverReadiness";
 import type { DriverTrips } from "@/hooks/drivers/useDriverTrips";
 import type { OpenRecordAction } from "@/types/drivers/driverRecordAction.types";
-import { driverConditions, type ConditionState } from "@/utils/drivers/driverConditions";
+import { driverConditions } from "@/utils/drivers/driverConditions";
 import { displayValue } from "@/utils/formatters/display";
-import { statusColors } from "@/utils/statusPalette";
-
-const ICONS = { fail: CloseCircleFilled, ok: CheckCircleFilled, warn: ExclamationCircleFilled } as const;
-const TONES = { fail: "error", ok: "success", warn: "warning" } as const;
-
-const ConditionIcon = ({ state }: { state: ConditionState }) => {
-  const { t } = useTranslation();
-  const { token } = theme.useToken();
-  const Icon = ICONS[state];
-  return (
-    <Icon
-      aria-label={t(`driverProfile.conditions.state.${state}`)}
-      style={{ color: statusColors(TONES[state], token).text, marginBlockStart: 4 }}
-    />
-  );
-};
 
 interface DriverConditionsCardProps {
   hours: DriverHours;
