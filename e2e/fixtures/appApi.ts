@@ -39,6 +39,8 @@ export interface AppFixture {
   dark?: boolean;
   locale?: string;
   roles?: string[];
+  /** Mở app khi chưa đăng nhập. */
+  signedOut?: boolean;
 }
 
 const matchPath = (pattern: string, pathname: string): Record<string, string> | null => {
@@ -55,18 +57,18 @@ const matchPath = (pattern: string, pathname: string): Record<string, string> | 
 };
 
 /** Trả về danh sách lượt gọi API dạng `GET /api/trips?page=1`, dài ra theo thời gian. */
-export const openApp = async (page: Page, address: string, { api = {}, dark, locale, roles }: AppFixture = {}) => {
+export const openApp = async (page: Page, address: string, { api = {}, dark, ...fixture }: AppFixture = {}) => {
   const calls: string[] = [];
   const handlers = Object.entries(api).map(([key, handler]) => {
     const [method, pattern] = key.split(" ");
     return { handler, method, pattern };
   });
   await page.addInitScript(
-    ({ dark: isDark, ...fixture }) => {
-      Object.assign(window, { appFixture: fixture });
+    ({ dark: isDark, ...appFixture }) => {
+      Object.assign(window, { appFixture });
       if (isDark) localStorage.setItem("logistics_theme", "dark");
     },
-    { dark, locale, roles },
+    { dark, ...fixture },
   );
   await page.route((url) => !url.pathname.startsWith("/e2e/"), async (route) => {
     const request = route.request();
