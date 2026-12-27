@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
 import { FleetMap } from "@/components/map/FleetMap";
+import { FleetVehicleCard } from "@/components/map/FleetVehicleCard";
 import { FleetList } from "@/components/tms-flow/FleetList";
-import { FleetVehicleCard } from "@/components/tms-flow/FleetVehicleCard";
 import type { useFleet } from "@/hooks/tms-flow/useFleet";
 import { useFleetRoutes } from "@/hooks/tms-flow/useFleetRoutes";
 import type { FleetFilter } from "@/types/tms-flow/fleet.types";

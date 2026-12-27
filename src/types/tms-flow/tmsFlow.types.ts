@@ -42,15 +42,6 @@ export interface TmsOperationalRiskLoadDto {
   riskReasons: TmsLoadRiskReason[];
 }
 
-export interface TmsOperationsSummary {
-  active: number;
-  inTransit: number;
-  deliveredToday: number;
-  delayed: number;
-  atRisk: number;
-  unassigned: number;
-}
-
 export interface TmsLoadCollection {
   items: LoadResponse[];
   /** True when the client stopped paginating before reaching `totalItems`. */

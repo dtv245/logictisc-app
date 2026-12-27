@@ -1,4 +1,4 @@
-/** Bản đồ đội xe: mỗi xe một dấu, mỗi chuyến đang chạy một tuyến. Chọn một xe thì chỉ còn tuyến của xe đó. */
+/** Bản đồ đội xe: mỗi xe một dấu, mỗi chuyến đang chạy một tuyến. Chọn một xe thì chỉ còn xe đó, trừ khi `keepsOthers`. */
 import { CheckOutlined } from "@ant-design/icons";
 import { Grid, theme } from "antd";
 import type { ReactNode } from "react";
@@ -25,6 +25,10 @@ const MAX_LABELLED = 40;
 const OVERLAY_SPACE = 360;
 
 interface FleetMapProps {
+  /** Thay cho bản đồ khi bản đồ không hiện được. */
+  fallback?: ReactNode;
+  /** Chọn một xe thì các xe khác vẫn còn trên bản đồ. */
+  keepsOthers?: boolean;
   onSelect: (truckId: string) => void;
   /** Thẻ của xe đang chọn, nằm bên trái bản đồ. */
   overlay?: ReactNode;
@@ -38,33 +42,45 @@ interface FleetMapProps {
 
 const NARROW_PADDING: MapPadding = { bottom: 72, left: 40, right: 56, top: 40 };
 
-export const FleetMap = ({ onSelect, overlay, routes, selected, testId, vehicles, viewKey = "" }: FleetMapProps) => {
+export const FleetMap = ({
+  fallback,
+  keepsOthers = false,
+  onSelect,
+  overlay,
+  routes,
+  selected,
+  testId,
+  vehicles,
+  viewKey = "",
+}: FleetMapProps) => {
   const { token } = theme.useToken();
   const { t } = useTranslation();
   const { stopLabel, stopPlace, stopTime } = useFleetFormat();
   const isWide = Grid.useBreakpoint().md === true;
   const isDark = isDarkTheme(token);
 
-  const shown = selected ? [selected] : vehicles;
+  /** Xe duy nhất trên bản đồ: vẽ đủ từng điểm dừng và ôm trọn tuyến của xe đó. */
+  const only = keepsOthers ? undefined : selected;
+  const shown = only ? [only] : vehicles;
   const located = shown.flatMap((vehicle) => (vehicle.position ? [{ ...vehicle, position: vehicle.position }] : []));
   const lines = shown.flatMap(({ state, truck }) => {
     const route = routes.get(truck.id);
     return route
-      ? [{ color: fleetColor(state, isDark), done: route.done, isFaded: !selected, remaining: route.remaining }]
+      ? [{ color: fleetColor(state, isDark), done: route.done, isFaded: truck.id !== selected?.truck.id, remaining: route.remaining }]
       : [];
   });
   const stops = shown.flatMap(({ etas, state, stops: tripStops, truck }) => {
     const color = fleetColor(state, isDark);
     const all = locatedStops(tripStops);
-    return (selected ? all : all.slice(-1)).map(({ point, stop }) => {
+    return (only ? all : all.slice(-1)).map(({ point, stop }) => {
       const isDone = isStatus(stop.status, "departed");
       const eta = etas.find((item) => item.stopId === stop.id);
       return {
-        badge: selected ? String(tripStops.indexOf(stop) + 1) : "B",
+        badge: only ? String(tripStops.indexOf(stop) + 1) : "B",
         color,
         isDone,
         key: `${truck.id}-${stop.id}`,
-        label: selected ? stopLabel(stop, eta) : [stopPlace(stop), stopTime(stop)].filter(Boolean).join(" "),
+        label: only ? stopLabel(stop, eta) : [stopPlace(stop), stopTime(stop)].filter(Boolean).join(" "),
         point,
       };
     });
@@ -72,7 +88,7 @@ export const FleetMap = ({ onSelect, overlay, routes, selected, testId, vehicles
   const points: MapboxLngLat[] = [
     ...located.map(({ position }) => position),
     ...stops.map(({ point }) => point),
-    ...(selected ? lines.flatMap(({ done, remaining }) => [...done, ...remaining]) : []),
+    ...(only ? lines.flatMap(({ done, remaining }) => [...done, ...remaining]) : []),
   ];
 
   // Dấu ở phần ba bên phải thì ghi nhãn sang trái để không bị mép bản đồ cắt.
@@ -87,7 +103,7 @@ export const FleetMap = ({ onSelect, overlay, routes, selected, testId, vehicles
     : NARROW_PADDING;
 
   return (
-    <MapShell overlay={overlay} testId={testId}>
+    <MapShell fallback={fallback} overlay={overlay} testId={testId}>
       <MapTerminals />
       <FleetRouteLayer lines={lines} />
       {stops.map(({ badge, color, isDone, key, label, point }) => (
@@ -121,7 +137,7 @@ export const FleetMap = ({ onSelect, overlay, routes, selected, testId, vehicles
         </MapMarker>
       ))}
       <MapView
-        focusKey={[selected?.truck.id ?? viewKey, lines.length > 0, points.length > 0, isWide].join("|")}
+        focusKey={[only?.truck.id ?? viewKey, lines.length > 0, points.length > 0, isWide].join("|")}
         padding={padding}
         points={points}
       />

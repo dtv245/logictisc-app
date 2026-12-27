@@ -35,4 +35,9 @@ describe("fetchTripPlans", () => {
     expect(Object.keys(plans)).toEqual(["t1", "t2"]);
     expect(plans.t2).toMatchObject({ etas: [], stops: [{ id: "c" }] });
   });
+
+  it("chuyến chờ phát lệnh chỉ cần điểm dừng nên không hỏi giờ dự kiến", async () => {
+    const { t1 } = await fetchTripPlans(["t1"], { withEta: false });
+    expect(t1).toMatchObject({ etas: [], stops: [{ id: "a" }, { id: "b" }] });
+  });
 });

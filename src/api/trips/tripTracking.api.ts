@@ -6,12 +6,18 @@ import type { TripPlan } from "@/types/tms-flow/fleet.types";
 import type { TripEtaView } from "@/types/trips/tripPlanning.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 
-const fetchTripPlan = async (tripId: string, signal?: AbortSignal): Promise<TripPlan> => {
+interface TripPlanOptions {
+  signal?: AbortSignal;
+  /** Chuyến chưa phát lệnh chưa có giờ dự kiến nên không cần hỏi. */
+  withEta?: boolean;
+}
+
+const fetchTripPlan = async (tripId: string, { signal, withEta = true }: TripPlanOptions): Promise<TripPlan> => {
   const http = getLogisticsApiClient().instance;
   const [stops, eta] = await Promise.all([
     http.get<TripStopExecution[]>(TRIP_EXECUTION_ENDPOINTS.stops(tripId), { params: { page: 1, pageSize: 100 }, signal }),
     // Không tính được giờ dự kiến thì vẫn dùng điểm dừng.
-    http.get<TripEtaView>(TRIP_PLANNING_ENDPOINTS.tripEta(tripId), { signal }).catch(() => null),
+    withEta ? http.get<TripEtaView>(TRIP_PLANNING_ENDPOINTS.tripEta(tripId), { signal }).catch(() => null) : null,
   ]);
   return {
     etas: eta?.data.stops ?? [],
@@ -22,9 +28,9 @@ const fetchTripPlan = async (tripId: string, signal?: AbortSignal): Promise<Trip
 /** Chuyến nào chưa đọc được điểm dừng thì vắng mặt trong kết quả. */
 export const fetchTripPlans = async (
   tripIds: readonly string[],
-  signal?: AbortSignal,
+  options: TripPlanOptions = {},
 ): Promise<Record<string, TripPlan>> => {
-  const plans = await Promise.allSettled(tripIds.map((tripId) => fetchTripPlan(tripId, signal)));
+  const plans = await Promise.allSettled(tripIds.map((tripId) => fetchTripPlan(tripId, options)));
   return Object.fromEntries(
     plans.flatMap((plan, index) => (plan.status === "fulfilled" ? [[tripIds[index], plan.value]] : [])),
   );

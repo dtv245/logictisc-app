@@ -3,12 +3,10 @@ import { describe, expect, it } from "vitest";
 import type { LoadResponse } from "@/types/loads/load.dto";
 import type { TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
 import {
-  countTmsRiskQueue,
   deriveOperationalRiskLevel,
   deriveOperationalStatus,
   deriveRisk,
   sortTmsQueue,
-  summarizeTmsLoads,
   toTmsRiskShipment,
   toTmsShipment,
 } from "@/utils/tms-flow/status";
@@ -188,50 +186,6 @@ describe("sortTmsQueue", () => {
       "late",
       "missing",
     ]);
-  });
-});
-
-describe("summarizeTmsLoads", () => {
-  it("summarizes active, in transit, delivered today, delayed, at risk and unassigned", () => {
-    const today = new Date(2026, 9, 22, 12, 0, 0);
-    const deliveredToday = makeView({
-      id: "done",
-      status: "delivered",
-      risk: "none",
-      deliveredAt: new Date(2026, 9, 22, 9, 0, 0).toISOString(),
-      assignedTruckId: "truck-1",
-    });
-    const deliveredYesterday = makeView({
-      id: "old",
-      status: "delivered",
-      risk: "none",
-      deliveredAt: new Date(2026, 9, 21, 9, 0, 0).toISOString(),
-      assignedTruckId: "truck-1",
-    });
-    const views = [
-      makeView({ id: "delayed", risk: "delayed" }),
-      makeView({ id: "risk", risk: "at_risk", assignedTruckId: "truck-1" }),
-      makeView({
-        id: "transit",
-        status: "in_transit",
-        risk: "none",
-        assignedTruckId: "truck-2",
-      }),
-      deliveredToday,
-      deliveredYesterday,
-    ];
-
-    const summary = summarizeTmsLoads(views, today);
-    expect(summary).toEqual({
-      active: 3,
-      inTransit: 1,
-      deliveredToday: 1,
-      delayed: 1,
-      atRisk: 1,
-      unassigned: 1,
-    });
-    // At-risk queue = past due + due inside the window, matching Dispatch.
-    expect(countTmsRiskQueue(summary)).toBe(2);
   });
 });
 

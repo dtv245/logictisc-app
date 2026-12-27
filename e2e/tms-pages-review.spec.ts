@@ -238,6 +238,8 @@ async function installTmsFixture(page: Page): Promise<string[]> {
         "GET /api/ai/features",
         // The app header asks for expiring driver documents on every page.
         "GET /api/drivers/expiring",
+        "GET /api/drivers/attendance/overview",
+        "GET /api/notifications",
         ...loads.flatMap((load) => [
           `GET /api/loads/${load.id}`,
           `GET /api/ai/loads/${load.id}/status`,
@@ -352,7 +354,7 @@ async function installTmsFixture(page: Page): Promise<string[]> {
 
 async function expectPageMarker(page: Page, marker: string): Promise<void> {
   if (marker === "tms-dashboard") {
-    await expect(page.locator(".tms-dashboard-page")).toBeVisible();
+    await expect(page.locator(".overview-page")).toBeVisible();
     return;
   }
   if (["dispatch-board", "live-tracking-list"].includes(marker)) {
@@ -421,12 +423,12 @@ test("keeps one active map canvas and valid loading markup across TMS navigation
 
   await page.goto("/tms");
   await expectPageMarker(page, "tms-dashboard");
-  await expect(page.locator("canvas.mapboxgl-canvas")).toHaveCount(0);
+  await expect(page.locator("canvas.mapboxgl-canvas")).toHaveCount(1);
   for (const [label, url, canvases] of [
     ["Điều phối", /\/tms\/dispatch(?:\?.*)?$/, 1],
     ["Bản đồ xe", /\/tms\/live-tracking(?:\?.*)?$/, 1],
     ["Điều phối", /\/tms\/dispatch(?:\?.*)?$/, 1],
-    ["Tổng quan", /\/tms(?:\?.*)?$/, 0],
+    ["Tổng quan", /\/tms(?:\?.*)?$/, 1],
   ] as const) {
     await page.getByRole("menuitem", { name: new RegExp(`^${label}`) }).click();
     await expect(page).toHaveURL(url);
@@ -502,7 +504,7 @@ test("captures each mounted TMS page at responsive target widths", async ({ page
   expect(unexpectedApiRequests).toEqual([]);
 });
 
-test("captures the redesigned dashboard at 1440px and 1920px", async ({ page }) => {
+test("captures the overview at 1440px and 1920px", async ({ page }) => {
   fs.mkdirSync(screenshotDirectory, { recursive: true });
   await installTmsFixture(page);
 

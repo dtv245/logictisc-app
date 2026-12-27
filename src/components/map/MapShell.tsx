@@ -12,6 +12,8 @@ import "./MapShell.css";
 interface MapShellProps {
   /** Lớp vẽ trên bản đồ, chỉ dựng khi bản đồ đã tải xong. */
   children?: ReactNode;
+  /** Hiện dưới câu báo khi không có bản đồ. */
+  fallback?: ReactNode;
   /** Bản đồ rời màn còn được giữ lại chừng này để màn sau dùng tiếp. */
   mapReuseGraceMs?: number;
   /** Thẻ nằm đè lên bản đồ, vẫn hiện khi bản đồ hỏng. */
@@ -21,6 +23,7 @@ interface MapShellProps {
 
 export function MapShell({
   children,
+  fallback,
   mapReuseGraceMs = MAP_REUSE_GRACE_MS,
   overlay,
   testId = "map-shell",
@@ -54,6 +57,7 @@ export function MapShell({
         <div className="map-shell__fallback" role="status">
           <MapPin aria-hidden="true" size={28} />
           <p>{fallbackMessage}</p>
+          {fallback}
         </div>
       ) : null}
       {loadedMap && !fallbackMessage ? <MapContext.Provider value={loadedMap}>{children}</MapContext.Provider> : null}
