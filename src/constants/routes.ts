@@ -14,6 +14,8 @@ const createCrudRoutes = (resource: string) => ({
 export const routes = {
   callback: "/auth/callback",
   diagnostics: "/diagnostics",
+  /** Trang của tài xế, mở bằng link có mã riêng, không cần đăng nhập. */
+  driverTrip: "/t/:token",
   forbidden: "/403",
   /** Tự chuyển tới mục đầu tiên người dùng được xem (`HomeRedirect`). */
   home: "/",

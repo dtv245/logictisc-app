@@ -32,7 +32,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 26 | D | LK-05 Kết nối Lark /settings | xong | feat/ui-man-moi | Sau cờ larkSettings, mặc định tắt. Đủ thao tác và tình trạng trên dữ liệu mẫu trong e2e; app thật báo chưa kết nối vì chưa có API |
 | 27 | D | LK-02 App trong Lark, máy tính | xong | feat/ui-man-moi | Sau cờ larkShell, mặc định tắt. Bỏ đầu trang của app, menu còn biểu tượng. Tự đăng nhập chưa có vì thiếu API |
 | 28 | D | LK-03 App trong Lark, điện thoại | xong | feat/ui-man-moi | Sau cờ larkShell, mặc định tắt. Bốn con số, việc của tôi, thanh chuyển mục ở đáy. Số đơn thiếu POD để trống vì chưa có API |
-| 29 | D | TX-01 Chuyến hôm nay /t/:token | chưa làm | feat/ui-man-moi | |
+| 29 | D | TX-01 Chuyến hôm nay /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink, mặc định tắt. Đủ tình trạng, giữ thao tác khi mất sóng; app thật báo chưa kết nối vì chưa có API |
 | 30 | D | TX-02 Điểm dừng /t/:token | chưa làm | feat/ui-man-moi | |
 | 31 | D | TX-03 Chụp biên bản /t/:token | chưa làm | feat/ui-man-moi | |
 | 32 | D | TX-04 Báo sự cố /t/:token | chưa làm | feat/ui-man-moi | |
@@ -161,6 +161,10 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Liên kết nhân viên với Lark (LK-05): `GET /api/lark/people?query` trả `[{ id, name, email }]`; `PUT /api/employees/{id}/lark-account` gửi `{ personId }`; `DELETE /api/employees/{id}/lark-account`
 - 9 loại thông báo mới cho bot (LK-05): `LOAD_WITHOUT_TRUCK, DRIVING_LIMIT_NEAR, TRUCK_SIGNAL_LOST, LOAD_DELIVERED, DISPATCH_PROPOSAL_READY, TRUCK_DOCUMENT_EXPIRED, POD_MISSING, INVOICE_OVERDUE, PAYMENT_UNMATCHED`; và giờ gửi theo mức, vì bot hiện gửi ngay mọi tin
 - Số đơn đã giao mà thiếu biên bản (LK-03, và thẻ ở Tổng quan): `GET /api/loads/pod-summary` trả `{ missing }`; màn đang ghi "Chưa có số liệu"
+- Trang tài xế, cách mở (TX-01 đến TX-04): mọi API dưới đây nằm ở `/api/driver-trip/{token}`, không cần đăng nhập; mã trong link chỉ mở đúng một chuyến và hết hạn sau khi xong chuyến. Mã sai hoặc hết hạn trả 404. Mỗi lần gửi có `at` là giờ tài xế bấm (có thể sớm hơn giờ máy chủ nhận vì mất sóng); gửi lại cùng một việc thì giữ giờ đầu tiên, không ghi thêm
+- Xem chuyến (TX-01): `GET /api/driver-trip/{token}` trả `{ number, origin, destination, startsAt, finishAt, truckPlate, driverName, dispatcher: { name, phone }, acceptBefore, acceptedAt, distanceKm, toNextStopKm, packages, weightKg, advance: { amount, currency }, route: [[lng, lat]], position: { label, point }, waybillUrl, incident, stops: [{ id, kind: pickup|delivery|rest, place, area, address, customer, contact: { name, phone }, loadNumber, etaAt, dueAt, restMinutes, packages, weightKg, note, point, isChanged, refusalReason, times: { arrived, started, counted, signed, departed } }] }`. `driverName`, `dispatcher.name`, `contact.name` là cách gọi sẵn ("anh An", "chị Lan")
+- Nhận chuyến (TX-01): `POST /api/driver-trip/{token}/accept` gửi `{ at }`; quá `acceptBefore` mà chưa nhận thì báo điều phối viên
+- Giấy vận tải điện tử (TX-01): `waybillUrl` là địa chỉ mở được trên điện thoại tài xế không cần đăng nhập, để trống khi chưa phát hành
 
 ## Tự quyết
 
@@ -277,3 +281,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - LK-03: màn "Việc cần làm" nằm ở `/tms`, thay cho Tổng quan khi mở trong Lark trên điện thoại; cùng nguồn việc và cùng chữ với thẻ "Việc cần làm" ở Tổng quan
 - LK-03: "Báo khách" ở bản vẽ chưa có API, nên việc chuyến trễ dẫn tới chuyến ("Xem chuyến")
 - LK-03: "Thêm" mở menu đầy đủ của app; mục nào vai trò không được xem thì không có trong thanh dưới
+- TX-01 đến TX-04: bốn màn nằm dưới cùng một link: `/t/:token`, `/t/:token/stops/:stopId`, `/t/:token/stops/:stopId/proof`, `/t/:token/incident`, để nút quay lại của điện thoại chạy đúng
+- TX-01 đến TX-04: bấm gì thì màn đổi ngay và giữ giờ bấm trên điện thoại; mất sóng thì tự gửi lại khi có mạng, đóng trình duyệt vẫn còn. Riêng việc có ảnh chỉ giữ khi trang còn mở, màn nhắc điều này
+- TX-01: "Chào anh An", "Gọi chị Lan" dùng cách gọi văn phòng ghi sẵn trong dữ liệu; app không tự đoán anh hay chị
+- TX-01: giấy vận tải mở ở tab mới theo địa chỉ backend trả; chưa có thì nút Mở bị khóa và ghi "Văn phòng chưa phát hành"
+- TX-01: bản đồ nhỏ chỉ để nhìn, không nhận cú vuốt, để tay lướt trang không bị kẹt
+- TX-01: quá giờ nhận chuyến thì hiện dòng nhắc, bản vẽ không có hình cho tình trạng này

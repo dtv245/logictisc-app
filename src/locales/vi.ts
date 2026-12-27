@@ -1,3 +1,4 @@
+import { driverTrip } from "@/locales/driverTrip";
 import { larkShell } from "@/locales/larkShell";
 import { larkSettings } from "@/locales/larkSettings";
 import { aiSettings } from "@/locales/aiSettings";
@@ -172,6 +173,7 @@ export const viMessages = {
   payments: payments.vi,
   profit: profit.vi,
   driverSettlements: driverSettlements.vi,
+  driverTrip: driverTrip.vi,
   larkShell: larkShell.vi,
   larkSettings: larkSettings.vi,
   aiSettings: aiSettings.vi,

@@ -17,11 +17,13 @@ const MapButton = ({ icon, label, onClick }: { icon: ReactNode; label: string; o
 interface MapViewProps {
   /** Khung nhìn chỉ đổi khi khóa này đổi, để dữ liệu tải lại không kéo bản đồ khỏi chỗ đang xem. */
   focusKey: string;
+  /** Bản đồ nhỏ chỉ để nhìn thì không cần nút. */
+  hasButtons?: boolean;
   padding: MapPadding;
   points: readonly MapboxLngLat[];
 }
 
-export const MapView = ({ focusKey, padding, points }: MapViewProps) => {
+export const MapView = ({ focusKey, hasButtons = true, padding, points }: MapViewProps) => {
   const { t } = useTranslation();
   const map = useMap();
   const targetRef = useRef({ padding, points });
@@ -48,6 +50,7 @@ export const MapView = ({ focusKey, padding, points }: MapViewProps) => {
     return () => window.cancelAnimationFrame(frame);
   }, [focus, focusKey]);
 
+  if (!hasButtons) return null;
   return (
     <div className="map-buttons">
       <MapButton icon={<PlusOutlined />} label={t("fleetMap.map.zoomIn")} onClick={() => map.zoomIn()} />
