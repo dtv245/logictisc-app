@@ -16,6 +16,17 @@ const toAmount = (value: unknown, currency: string): Decimal =>
   new Decimal(typeof value === "number" || (typeof value === "string" && value !== "") ? value : 0)
     .toDecimalPlaces(currencyFractionDigits(currency));
 
+/** Các mức thuế giá trị gia tăng đang dùng, tính bằng phần trăm. */
+export const TAX_RATES = [0, 5, 8, 10] as const;
+
+/** Tiền thuế của một mức, làm tròn theo số lẻ của loại tiền. */
+export const taxOf = (subtotal: unknown, rate: number, currency: string): number =>
+  toAmount(toAmount(subtotal, currency).times(rate).dividedBy(100).toNumber(), currency).toNumber();
+
+/** Mức thuế khớp đúng với tiền thuế đã nhập; không có thì là thuế tự nhập. */
+export const taxRateOf = (subtotal: unknown, tax: unknown, currency: string): number | undefined =>
+  TAX_RATES.find((rate) => taxOf(subtotal, rate, currency) === toAmount(tax, currency).toNumber());
+
 /** Giá trị form → payload: cả ba số tiền cùng một loại tiền, tổng luôn bằng trước thuế cộng thuế. */
 export const toInvoiceApi = (values: Values) => {
   const currency = String(values.subtotalCurrency || DEFAULT_CURRENCY);

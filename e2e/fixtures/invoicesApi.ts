@@ -46,6 +46,9 @@ export const invoicesApi = (extra: AppApi = {}): AppApi => ({
     paged(invoices().filter((item) => (!status || item.status === status) && (!type || item.type === type) && (!customerId || item.customerId === customerId))),
   "GET /api/invoices/:id": ({ params }) => invoices().find(({ id }) => id === params.id) ?? failure(404, "NOT_FOUND"),
   "GET /api/invoices/:id/lines": ({ params }) => lines().filter(({ invoiceId }) => invoiceId === params.id),
+  // Đơn 1019 chưa có POD.
+  "GET /api/documents": ({ query: { loadId, type } }) =>
+    paged(loadId && loadId !== uuid(1019) ? [{ id: uuid(6000), loadId, type: type ?? "proof_of_delivery", status: "ACTIVE", fileName: "bien-ban-giao-hang.jpg" }] : []),
   "POST /api/invoices": ({ body }) => ({ ...invoice(92, {}), ...(body as object) }),
   "PUT /api/invoices/:id": ({ body, params }) => ({ ...(body as object), id: params.id }),
   "GET /api/payments": ({ query: { invoiceId, status } }) =>
