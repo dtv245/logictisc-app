@@ -1,3 +1,4 @@
+import { driverTrip } from "@/locales/driverTrip";
 import { larkShell } from "@/locales/larkShell";
 import { larkSettings } from "@/locales/larkSettings";
 import { aiSettings } from "@/locales/aiSettings";
@@ -304,6 +305,7 @@ export const jaMessages = {
   payments: payments.ja,
   profit: profit.ja,
   driverSettlements: driverSettlements.ja,
+  driverTrip: driverTrip.ja,
   larkShell: larkShell.ja,
   larkSettings: larkSettings.ja,
   aiSettings: aiSettings.ja,

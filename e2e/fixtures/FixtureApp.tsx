@@ -18,10 +18,12 @@ import { createApiClient } from "@/providers/data-provider/apiClient";
 import { useAntdNotificationProvider } from "@/providers/notification-provider";
 import { createFoundationResources, foundationApiResources, foundationResourcePageRoutes } from "@/resources/apiResources";
 import { AppRouter } from "@/router/AppRouter";
+import { DriverTripSourceContext } from "@/hooks/driver-trip/driverTripSource";
 import { LarkSettingsSourceContext } from "@/hooks/lark/larkSettingsSource";
 import { RuntimeConfigContext } from "@/config/runtimeConfigContext";
 import type { RuntimeConfig } from "@/config/types";
 
+import { createDriverTripSample } from "./driverTripSample";
 import { createLarkSettingsSample } from "./larkSettingsSample";
 import { createRefineI18nProvider } from "@/providers/i18n-provider";
 
@@ -35,6 +37,7 @@ interface FixtureOptions {
 const { flags = [], locale = "vi", roles = ["ADMIN"], samples = false, signedOut = false } =
   (window as { appFixture?: FixtureOptions }).appFixture ?? {};
 const runtimeConfig = { featureFlags: Object.fromEntries(flags.map((flag) => [flag, true])) } as unknown as RuntimeConfig;
+const driverTrip = samples ? createDriverTripSample() : null;
 const larkSettings = samples ? createLarkSettingsSample() : null;
 
 const apiClient = createApiClient({
@@ -86,16 +89,18 @@ const Runtime = () => (
 
 export const FixtureApp = () => (
   <RuntimeConfigContext.Provider value={runtimeConfig}>
-    <LarkSettingsSourceContext.Provider value={larkSettings}>
-      <I18nextProvider i18n={i18n}>
-        <ThemeProvider>
-          <AntdApp notification={{ top: 64 }}>
-            <BrowserRouter>
-              <Runtime />
-            </BrowserRouter>
-          </AntdApp>
-        </ThemeProvider>
-      </I18nextProvider>
-    </LarkSettingsSourceContext.Provider>
+    <DriverTripSourceContext.Provider value={driverTrip}>
+      <LarkSettingsSourceContext.Provider value={larkSettings}>
+        <I18nextProvider i18n={i18n}>
+          <ThemeProvider>
+            <AntdApp notification={{ top: 64 }}>
+              <BrowserRouter>
+                <Runtime />
+              </BrowserRouter>
+            </AntdApp>
+          </ThemeProvider>
+        </I18nextProvider>
+      </LarkSettingsSourceContext.Provider>
+    </DriverTripSourceContext.Provider>
   </RuntimeConfigContext.Provider>
 );

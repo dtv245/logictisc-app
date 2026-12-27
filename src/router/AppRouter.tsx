@@ -111,6 +111,8 @@ const ForbiddenPage = lazy(() =>
     default: module.ForbiddenPage,
   })),
 );
+const DriverTripRoot = lazy(() => import("@/pages/driver-trip/DriverTripRoot").then((module) => ({ default: module.DriverTripRoot })));
+const DriverTripHome = lazy(() => import("@/pages/driver-trip/DriverTripHome").then((module) => ({ default: module.DriverTripHome })));
 const AiSettingsPage = lazy(() => import("@/pages/settings/AiSettingsPage").then((module) => ({ default: module.AiSettingsPage })));
 const LarkSettingsPage = lazy(() => import("@/pages/settings/LarkSettingsPage").then((module) => ({ default: module.LarkSettingsPage })));
 const SettingsPage = lazy(() => import("@/pages/settings/SettingsPage").then((module) => ({ default: module.SettingsPage })));
@@ -151,6 +153,7 @@ export const AppRouter = ({
   resourcePageRoutes = appResourcePageRoutes,
 }: AppRouterProps) => {
   // Cờ tắt thì không có route, địa chỉ rơi xuống trang 404 chung.
+  const hasDriverTrip = useFeatureFlag("driverTripLink");
   const hasLarkSettings = useFeatureFlag("larkSettings");
 
   return (
@@ -187,6 +190,13 @@ export const AppRouter = ({
         <Route path={routes.callback} element={<LarkCallbackPage />} />
         <Route path={routes.forbidden} element={<ForbiddenPage />} />
         <Route path={routes.notFound} element={<NotFoundPage />} />
+
+        {/* Tài xế không có tài khoản: mã trong link chỉ mở đúng một chuyến. */}
+        {hasDriverTrip ? (
+          <Route path={routes.driverTrip} element={<DriverTripRoot />}>
+            <Route index element={<DriverTripHome />} />
+          </Route>
+        ) : null}
 
         <Route element={<ProtectedRoute />}>
           <Route path={routes.selectTenant} element={<SelectTenantPage />} />
