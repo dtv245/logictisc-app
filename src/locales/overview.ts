@@ -81,7 +81,7 @@ export const overview = {
       },
       expiring: {
         title: "{{type}} của {{name}} còn {{duration}}",
-        expired: "{{type}} của {{name}} đã hết hạn",
+        today: "{{type}} của {{name}} hết hạn hôm nay",
         sub: "Hết hạn {{date}}",
         action: "Xem hồ sơ",
       },
@@ -177,7 +177,6 @@ export const overview = {
       empty: "Không có giấy tờ nào đến hạn trong {{days}} ngày tới.",
       sub: "{{type}}, hết hạn {{date}}",
       left: "Còn {{duration}}",
-      expired: "Đã hết hạn",
     },
     activity: {
       title: "Hoạt động gần đây",
@@ -357,7 +356,7 @@ export const overview = {
       },
       expiring: {
         title: "{{type}} of {{name}}: {{duration}} left",
-        expired: "{{type}} of {{name}} has expired",
+        today: "{{type}} of {{name}} expires today",
         sub: "Expires {{date}}",
         action: "View profile",
       },
@@ -453,7 +452,6 @@ export const overview = {
       empty: "No papers expire in the next {{days}} days.",
       sub: "{{type}}, expires {{date}}",
       left: "{{duration}} left",
-      expired: "Expired",
     },
     activity: {
       title: "Recent activity",
@@ -633,7 +631,7 @@ export const overview = {
       },
       expiring: {
         title: "{{name}} の{{type}}：残り {{duration}}",
-        expired: "{{name}} の{{type}}は期限切れ",
+        today: "{{name}} の{{type}}は本日が期限",
         sub: "期限 {{date}}",
         action: "プロフィール",
       },
@@ -729,7 +727,6 @@ export const overview = {
       empty: "今後 {{days}} 日以内に期限が来る書類はありません。",
       sub: "{{type}}、期限 {{date}}",
       left: "残り {{duration}}",
-      expired: "期限切れ",
     },
     activity: {
       title: "最近の活動",

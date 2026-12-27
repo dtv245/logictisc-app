@@ -86,18 +86,19 @@ const attendance = () => [
   shiftRow(uuid(54), "Đỗ Mạnh Hùng", 0, null), shiftRow(uuid(55), "Võ Thành Đạt", 310, null), shiftRow(uuid(56), "Phạm Văn Dũng", 0, null),
 ];
 
-const expiring = () => Object.entries(EXPIRY).flatMap(([driverId, [license, health]], index) =>
-  ([["LICENSE", license], ["HEALTH_CHECK", health]] as const)
-    .filter(([, days]) => days >= 0 && days <= 90)
+/** Như backend: chỉ có giấy còn hạn, hết hạn trước đứng trước. */
+const expiring = ({ days: within, type: wanted }: Record<string, string>) => Object.entries(EXPIRY).flatMap(([driverId, [license, health]], index) =>
+  ([["LICENSE", license], ["HEALTH_CHECK", health], ...(driverId === uuid(53) ? [["LICENSE_MEDICAL_CERTIFICATE", 6] as const] : [])] as const)
+    .filter(([type, days]) => days >= 0 && days <= Number(within) && (!wanted || type === wanted))
     .map(([type, days]) => ({
-      itemId: uuid(700 + index), driverId, driverName: "", type, itemName: "", expiryDate: day(days), daysUntilExpiry: days, expiryStatus: statusOf(days),
-    })));
+      itemId: uuid(700 + index), driverId, driverName: drivers().find(({ id }) => id === driverId)?.fullName ?? "", type, itemName: "", expiryDate: day(days), daysUntilExpiry: days, expiryStatus: statusOf(days),
+    }))).sort((left, right) => left.daysUntilExpiry - right.daysUntilExpiry);
 
 export const driversApi = (rows = drivers()): AppApi => ({
   ...trucksApi(),
   "GET /api/drivers": ({ query: { availability, search } }) => paged(rows.filter((driver) =>
     (!availability || AVAILABILITY[driver.id] === availability) && (!search || driver.fullName.toLowerCase().includes(search.toLowerCase())))),
-  "GET /api/drivers/expiring": paged(rows.length ? expiring() : []),
+  "GET /api/drivers/expiring": ({ query }) => paged(rows.length ? expiring(query) : []),
   "GET /api/drivers/attendance/overview": paged(rows.length ? attendance() : []),
   "GET /api/drivers/:id": ({ params }) => rows.find((driver) => driver.id === params.id) ?? failure(404, "NOT_FOUND"),
   "GET /api/drivers/:id/operational-status": ({ params }) => (AVAILABILITY[params.id] ? {

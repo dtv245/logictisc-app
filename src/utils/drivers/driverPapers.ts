@@ -50,6 +50,13 @@ export const paperDue = (
   return { days, state: days === 0 ? "today" : "left", tone };
 };
 
+/** Màu nhắc theo số ngày còn lại: trong 7 ngày là gấp, trong 30 ngày là sắp tới. */
+export const expiryTone = (daysLeft: number): StatusTone => {
+  if (daysLeft < 0) return "error";
+  if (daysLeft <= 7) return "urgent";
+  return daysLeft <= 30 ? "warning" : "neutral";
+};
+
 /** Giấy sắp hết hạn sớm nhất của từng tài xế. */
 export const nearestExpiring = (
   items: readonly DriverExpiringItemView[],

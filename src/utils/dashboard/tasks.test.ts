@@ -54,7 +54,7 @@ describe("buildTasks", () => {
   });
 
   it("nhắc giấy tờ còn dưới 7 ngày và ca mở quá 16 giờ, việc gấp đứng trước", () => {
-    const paper = (itemId: string, daysUntilExpiry: number) => ({ daysUntilExpiry, itemId }) as DriverExpiringItemView;
+    const paper = (itemId: string, daysUntilExpiry: number) => ({ daysUntilExpiry, itemId, type: "LICENSE" }) as DriverExpiringItemView;
     const shift = (driverId: string, hours: number) =>
       ({ activeShiftCheckInAt: at(-hours), driverId }) as DriverAttendanceOverviewRowView;
     const list = tasks({
@@ -63,7 +63,7 @@ describe("buildTasks", () => {
       waiting: [load("26", { weightLbs: null })],
     });
     expect(list.map(({ key, tone }) => [key, tone])).toEqual([
-      ["expiring-hom-nay", "error"], ["expiring-gan", "urgent"], ["weight-26", "warning"], ["shift-quen", "warning"],
+      ["expiring-gan-LICENSE", "urgent"], ["expiring-hom-nay-LICENSE", "urgent"], ["weight-26", "warning"], ["shift-quen", "warning"],
     ]);
   });
 });

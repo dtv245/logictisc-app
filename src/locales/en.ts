@@ -1,3 +1,4 @@
+import { expiringPapers } from "@/locales/expiringPapers";
 import { terminals } from "@/locales/terminals";
 import { customers } from "@/locales/customers";
 import { driverAttendance } from "@/locales/driverAttendance";
@@ -156,6 +157,7 @@ export const enMessages = {
   driverProfile: driverProfile.en,
   driverAttendance: driverAttendance.en,
   customers: customers.en,
+  expiringPapers: expiringPapers.en,
   terminals: terminals.en,
   loadForm: loadForm.en,
   tripDetail: tripDetail.en,
@@ -1262,6 +1264,10 @@ export const enMessages = {
     roles: "Roles",
   },
   navigation: {
+    badges: {
+      suggestions: "{{count}} AI suggestions awaiting approval",
+      expiringPapers: "{{count}} driver papers expire soon",
+    },
     collapseSider: "Collapse navigation",
     expandSider: "Expand navigation",
     zones: {

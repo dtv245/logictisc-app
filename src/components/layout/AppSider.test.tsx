@@ -139,7 +139,10 @@ describe("AppSider", () => {
   });
 
   it("nhóm đang đóng hiện tổng số việc, mở ra thì số nằm ở từng mục", () => {
-    renderSider({ liveBadges: { "app:tms-dispatch": { count: 3 }, "app:driver-expiring": { count: 4 } } });
+    renderSider({ liveBadges: {
+      "app:tms-dispatch": { count: 3, tooltipKey: "navigation.badges.suggestions" },
+      "app:driver-expiring": { count: 4, tooltipKey: "navigation.badges.expiringPapers" },
+    } });
     expect(screen.getByTestId("live-badge-app:tms-dispatch")).toHaveTextContent("3");
     expect(screen.queryByTestId("live-badge-zone:operations")).not.toBeInTheDocument();
     expect(screen.getByTestId("live-badge-zone:fleet")).toHaveTextContent("4");

@@ -16,7 +16,7 @@ import { EXPIRING_DAYS } from "@/hooks/dashboard/useOperationsToday";
 import type { CardState, OpenIncident } from "@/types/dashboard/overview.types";
 import type { DriverExpiringItemView } from "@/types/drivers/driver-profile.types";
 import type { Notification } from "@/types/notifications/notifications.types";
-import type { StatusTone } from "@/types/status.types";
+import { expiryTone } from "@/utils/drivers/driverPapers";
 import { statusColors } from "@/utils/statusPalette";
 
 const SHOWN_ROWS = 4;
@@ -64,11 +64,6 @@ export const IncidentsCard = ({ hasMore, items, now, state }: WatchCardProps<Ope
   );
 };
 
-const expiryTone = (days: number): StatusTone => {
-  if (days <= 0) return "error";
-  return days <= 7 ? "urgent" : "warning";
-};
-
 export const ExpiringCard = ({ items, state }: WatchCardProps<DriverExpiringItemView>) => {
   const { t } = useTranslation();
   const { date, days } = useOverviewFormat();
@@ -86,14 +81,14 @@ export const ExpiringCard = ({ items, state }: WatchCardProps<DriverExpiringItem
             end={
               <StatusTag
                 label={daysUntilExpiry <= 0
-                  ? t("overview.expiring.expired")
+                  ? t("drivers.paper.state.today")
                   : t("overview.expiring.left", { duration: days(daysUntilExpiry) })}
                 tone={expiryTone(daysUntilExpiry)}
               />
             }
             icon={<SafetyCertificateOutlined />}
-            key={itemId}
-            sub={t("overview.expiring.sub", { date: date(expiryDate), type: t(`driverProfile.expiring.types.${type}`) })}
+            key={`${itemId}-${type}`}
+            sub={t("overview.expiring.sub", { date: date(expiryDate), type: t(`drivers.paper.${type}`) })}
             title={<Link to={recordPath(routes.resources.drivers.show, driverId)}>{driverName}</Link>}
             tone={expiryTone(daysUntilExpiry)}
           />

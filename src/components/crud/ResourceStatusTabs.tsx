@@ -8,6 +8,8 @@ import { isStatus } from "@/utils/statusMatch";
 const ALL = "all";
 
 interface ResourceStatusTabsProps {
+  /** Tên tab đầu, mặc định là "Tất cả". */
+  allLabel?: string;
   /** Số bản ghi của từng tab, `all` là tab đầu; tab không có số thì không ghi gì. */
   counts?: Readonly<Record<string, number>>;
   /** Nút phụ ở góc phải hàng tab. */
@@ -20,6 +22,7 @@ interface ResourceStatusTabsProps {
 }
 
 export const ResourceStatusTabs = ({
+  allLabel,
   counts,
   extra,
   labelOf,
@@ -56,7 +59,7 @@ export const ResourceStatusTabs = ({
       aria-label={t("filters.statusTabs")}
       className="resource-list-tabs"
       items={[
-        { key: ALL, label: tabLabel(ALL, t("filters.allStatuses")) },
+        { key: ALL, label: tabLabel(ALL, allLabel ?? t("filters.allStatuses")) },
         ...statuses.map((status) => ({ key: status, label: tabLabel(status, labelOf(status)) })),
       ]}
       onChange={(key) => onChange(key === ALL ? undefined : key)}

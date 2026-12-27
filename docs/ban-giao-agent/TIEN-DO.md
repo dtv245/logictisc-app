@@ -19,7 +19,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 13 | B | M-08 Khách hàng /customers | xong | feat/ui-doi-xe | Danh sách, ngăn xem nhanh, trang khách và form theo khung chung; mở đơn, hóa đơn từ trang khách thì chọn sẵn khách |
 | 14 | B | M-08 Kho bãi /terminals | xong | feat/ui-doi-xe | Bảng địa điểm cạnh bản đồ đánh số, ngăn chi tiết, trang địa điểm có container, form ba ngôn ngữ; form đơn hàng nhắc khi hẹn ngoài giờ kho mở cửa |
 | 15 | B | M-08 Chấm công /drivers/attendance | xong | feat/ui-doi-xe | Bảng công theo tuần, tháng; nhắc ca thiếu giờ ra kèm giờ kết thúc chuyến cuối; thêm, sửa, hủy ca; xuất Excel |
-| 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | chưa làm | feat/ui-doi-xe | |
+| 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | xong | feat/ui-doi-xe | Giấy tờ tài xế theo mốc 30, 7, 90 ngày, lọc theo loại, mở đúng phần giấy tờ, xuất Excel; chưa có giấy quá hạn và giấy tờ xe vì thiếu API |
 | 17 | B | M-14 Tài liệu /documents | chưa làm | feat/ui-doi-xe | |
 | 18 | C | M-10 Hóa đơn /invoices | chưa làm | feat/ui-tai-chinh | |
 | 19 | C | M-10 Lập hóa đơn /invoices/create | chưa làm | feat/ui-tai-chinh | |
@@ -117,6 +117,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Chấm công: ca làm của cả đội trong một lần gọi. Đề xuất `GET /api/drivers/attendance/shifts?from=&to=&page=&pageSize=`, trả từng tài xế kèm `shifts`. Hiện web gọi riêng cho từng tài xế.
 - Chấm công: giờ lái trong tuần, tách khỏi giờ làm. Đề xuất thêm `totalDrivingMinutes` vào `DriverAttendanceOverviewRowView`.
 - Chấm công: chặn sửa ca trong kỳ lương đã khóa. Đề xuất ba lệnh ghi, sửa, hủy ca trả 409 `PAY_PERIOD_LOCKED`. Hiện backend chưa kiểm tra.
+- Giấy tờ đến hạn: giấy đã quá hạn. Đề xuất thêm tham số `includeExpired=true` cho `GET /api/drivers/expiring`, trả cả dòng có `daysUntilExpiry` âm. Hiện backend chỉ trả giấy từ hôm nay trở đi, nên màn này chưa có tab Quá hạn.
+- Giấy tờ đến hạn: giấy tờ xe và bảng giá khách hàng. Đề xuất `GET /api/expiring-documents?days=&ownerType=DRIVER|TRUCK|CUSTOMER&page=&pageSize=`, trả thêm `ownerType`, `ownerId`, `ownerName`.
+- Giấy tờ đến hạn: lịch nhắc 30 và 7 ngày. Đề xuất `GET, PUT /api/settings/expiry-reminders`, dữ liệu `{ daysBefore: [30, 7] }`.
 
 ## Tự quyết
 
@@ -184,3 +187,6 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Chấm công: nút "Ghi giờ ra 16:40" mở form điền sẵn giờ và lý do thay vì ghi ngay, vì lệnh này hủy ca cũ và không hoàn tác được.
 - Chấm công: bỏ câu "quá 48 giờ một tuần là làm thêm" vì backend tính làm thêm theo từng ca; bỏ nhãn "Xe ngừng chạy" và "Trực bãi" vì ca làm không lưu loại, ngày không có ca ghi "Không có ca".
 - Chấm công: tuần có cả Chủ nhật; xem theo tháng thì hiện số tổng mỗi tài xế thay vì 31 cột ngày.
+- Giấy tờ đến hạn: thay tab Quá hạn, Xe, Tài xế, Khách hàng bằng mốc 30, 7 và 90 ngày vì backend mới có giấy tờ tài xế còn hạn; lọc loại giấy nằm trên cột Giấy tờ.
+- Giấy tờ đến hạn: bỏ câu "App nhắc trước 30 và 7 ngày" vì chưa có lịch nhắc; khung đỏ ghi thêm giấy đã quá hạn xem ở hồ sơ tài xế.
+- Tổng quan: giấy tờ còn 0 ngày ghi "hết hạn hôm nay" thay vì "đã hết hạn", vì hôm đó giấy vẫn dùng được.

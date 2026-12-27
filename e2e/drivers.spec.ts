@@ -115,3 +115,21 @@ test("thêm tài xế: phần lỗi giữ nguyên dữ liệu, lưu lại chỉ 
   await expect(page).toHaveURL(new RegExp(`/drivers/show/${AN}`));
   expect(sent).toEqual(["driver", "profile 079088004821", "contact", "profile 079088004822", "status OFF_DUTY"]);
 });
+
+test("giấy tờ đến hạn: lọc theo loại, tải Excel và mở đúng phần giấy tờ của tài xế", async ({ page }) => {
+  const calls = await openApp(page, "/drivers/expiring", { api: driversApi() });
+  await expect(page.getByText("Còn 6 ngày")).toBeVisible();
+
+  await page.getByRole("columnheader", { name: "Giấy tờ" }).getByRole("button").click();
+  await page.getByRole("menuitem", { name: "Khám sức khỏe" }).click();
+  await page.getByRole("button", { name: "Đồng ý" }).click();
+  await expect(page.getByText("Còn 6 ngày")).toBeHidden();
+  expect(calls.some((call) => call.includes("/api/drivers/expiring?") && call.includes("type=HEALTH_CHECK"))).toBe(true);
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Xuất Excel" }).click();
+  expect((await download).suggestedFilename()).toBe("giay-to-den-han_30-ngay.xlsx");
+
+  await page.getByRole("link", { name: "Cập nhật giấy tờ của Nguyễn Văn An" }).click();
+  await expect(page).toHaveURL(new RegExp(`/drivers/show/${AN}\\?tab=papers`));
+});
