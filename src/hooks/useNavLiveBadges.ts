@@ -3,7 +3,7 @@
  * Cung cấp:
  * 1. Số lượng đề xuất điều phối AI chờ duyệt, gắn vào mục menu Điều phối (`app:tms-dispatch`)
  *    vì tab Chờ duyệt nằm trong màn Điều phối.
- * 2. Số lượng tài xế sắp hết hạn giấy phép lái xe/chứng chỉ (`app:driver-expiring`).
+ * 2. Số giấy tờ của tài xế sắp hết hạn (`app:driver-expiring`).
  */
 
 import { createContext, useContext } from "react";
@@ -12,13 +12,10 @@ import { fetchPendingSuggestions } from "@/api/tms-flow/tmsFlow.api";
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 
-export type NavBadgeStatus = "warning" | "error" | "info" | "success";
-
 export type NavBadge = {
-  count?: number;
-  dot?: boolean;
-  status?: NavBadgeStatus;
-  tooltip?: string;
+  count: number;
+  /** Câu hiện khi rê chuột vào mục menu, nhận `count`. */
+  tooltipKey: string;
 };
 
 export type NavBadgesMap = Record<string, NavBadge>;
@@ -69,7 +66,7 @@ export const useNavLiveBadges = (
     retry: false,
   });
 
-  // 2. Số lượng tài xế sắp hết hạn giấy tờ trong vòng 30 ngày
+  // 2. Số giấy tờ của tài xế hết hạn trong vòng 30 ngày
   const expiringQuery = useQuery({
     queryKey: ["drivers", "expiring-count", 30],
     queryFn: ({ signal }) =>
@@ -89,8 +86,7 @@ export const useNavLiveBadges = (
   if (pendingCount > 0) {
     badges["app:tms-dispatch"] = {
       count: pendingCount,
-      status: "warning",
-      tooltip: `${pendingCount} đề xuất AI chờ duyệt`,
+      tooltipKey: "navigation.badges.suggestions",
     };
   }
 
@@ -98,8 +94,7 @@ export const useNavLiveBadges = (
   if (expiringCount > 0) {
     badges["app:driver-expiring"] = {
       count: expiringCount,
-      status: "error",
-      tooltip: `${expiringCount} tài xế sắp hết hạn giấy tờ`,
+      tooltipKey: "navigation.badges.expiringPapers",
     };
   }
 

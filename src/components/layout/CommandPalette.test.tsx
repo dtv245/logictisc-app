@@ -50,7 +50,7 @@ const type = (input: HTMLElement, value: string) => fireEvent.change(input, { ta
 
 describe("CommandPalette", () => {
   it("lúc mở hiện các màn hình được phép xem và chưa gọi API", () => {
-    renderPalette(new Set(["app:tms-dispatch", "app:pay-policies"]), { "app:tms-dispatch": { count: 8 } });
+    renderPalette(new Set(["app:tms-dispatch", "app:pay-policies"]), { "app:tms-dispatch": { count: 8, tooltipKey: "navigation.badges.suggestions" } });
     expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
       "Điều phối8",
       "Chính sách lương tài xế",

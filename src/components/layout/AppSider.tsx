@@ -58,11 +58,15 @@ export const AppSider = ({
     </span>
   );
   const countOf = (item: NavItem) => liveBadges[item.key]?.count ?? 0;
+  const titleOf = (item: NavItem) => {
+    const badge = liveBadges[item.key];
+    return badge ? t(badge.tooltipKey, { count: badge.count }) : t(item.labelKey);
+  };
   const toMenuItem = (item: NavItem) => ({
     key: item.key,
     icon: item.icon,
     label: renderLabel(item.key, item.labelKey, countOf(item)),
-    title: liveBadges[item.key]?.tooltip ?? t(item.labelKey),
+    title: titleOf(item),
     ...(item.key === active?.itemKey ? { "aria-current": "page" as const } : {}),
   });
   const items: MenuProps["items"] = entries.map((entry) => {

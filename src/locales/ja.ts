@@ -4,6 +4,7 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { expiringPapers } from "@/locales/expiringPapers";
 import { terminals } from "@/locales/terminals";
 import { customers } from "@/locales/customers";
 import { driverAttendance } from "@/locales/driverAttendance";
@@ -133,6 +134,10 @@ const shared = {
     description: "ページが移動したか、存在しなくなった可能性があります。",
   },
   navigation: {
+    badges: {
+      suggestions: "承認待ちのAI提案 {{count}}件",
+      expiringPapers: "期限が近いドライバーの書類 {{count}}件",
+    },
     collapseSider: "メニューを折りたたむ",
     expandSider: "メニューを広げる",
     zones: {
@@ -284,6 +289,7 @@ export const jaMessages = {
   driverProfile: driverProfile.ja,
   driverAttendance: driverAttendance.ja,
   customers: customers.ja,
+  expiringPapers: expiringPapers.ja,
   terminals: terminals.ja,
   loadForm: loadForm.ja,
   larkBase: {

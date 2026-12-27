@@ -1,3 +1,4 @@
+import { expiringPapers } from "@/locales/expiringPapers";
 import { terminals } from "@/locales/terminals";
 import { customers } from "@/locales/customers";
 import { driverAttendance } from "@/locales/driverAttendance";
@@ -156,6 +157,7 @@ export const viMessages = {
   driverProfile: driverProfile.vi,
   driverAttendance: driverAttendance.vi,
   customers: customers.vi,
+  expiringPapers: expiringPapers.vi,
   terminals: terminals.vi,
   loadForm: loadForm.vi,
   tripDetail: tripDetail.vi,
@@ -1265,6 +1267,10 @@ export const viMessages = {
     roles: "Vai trò & Quyền hạn",
   },
   navigation: {
+    badges: {
+      suggestions: "{{count}} đề xuất AI chờ duyệt",
+      expiringPapers: "{{count}} giấy tờ của tài xế sắp hết hạn",
+    },
     collapseSider: "Thu gọn thanh điều hướng",
     expandSider: "Mở rộng thanh điều hướng",
     zones: {

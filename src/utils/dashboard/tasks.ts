@@ -7,6 +7,7 @@ import type { Load } from "@/types/loads/load.types";
 import type { StatusTone } from "@/types/status.types";
 import type { FleetVehicle } from "@/types/tms-flow/fleet.types";
 import type { TmsAiSuggestion } from "@/types/tms-flow/tmsFlow.types";
+import { expiryTone } from "@/utils/drivers/driverPapers";
 import { loadAlert } from "@/utils/loads/loadListRow";
 
 /** Giấy tờ còn hạn lâu hơn mức này chỉ nằm ở thẻ "Giấy tờ đến hạn". */
@@ -106,7 +107,7 @@ export const buildTasks = ({
 
   for (const item of expiring) {
     if (item.daysUntilExpiry > EXPIRING_TASK_DAYS) continue;
-    tasks.push({ item, key: `expiring-${item.itemId}`, kind: "expiring", tone: item.daysUntilExpiry <= 0 ? "error" : "urgent" });
+    tasks.push({ item, key: `expiring-${item.itemId}-${item.type}`, kind: "expiring", tone: expiryTone(item.daysUntilExpiry) });
   }
 
   for (const row of attendance) {
