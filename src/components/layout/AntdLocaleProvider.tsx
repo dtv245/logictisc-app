@@ -6,14 +6,17 @@
  * người dùng đã chọn tiếng Việt. Chỉ text của *dự án* đi qua i18next; text của
  * *antd* phải đi qua `ConfigProvider.locale`.
  *
+ * Lấy gói từ `antd/es`: bản CommonJS ở `antd/locale` qua Vite thành `{ default: … }`, nên antd
+ * không đọc được và quay về tiếng Anh.
+ *
  * `i18n.language` có thể là "en-US" nên phải cắt theo dấu gạch, không so khớp tuyệt đối.
  */
 
 import { ConfigProvider, type ThemeConfig } from "antd";
 import type { Locale } from "antd/es/locale";
-import enUS from "antd/locale/en_US";
-import jaJP from "antd/locale/ja_JP";
-import viVN from "antd/locale/vi_VN";
+import enUS from "antd/es/locale/en_US";
+import jaJP from "antd/es/locale/ja_JP";
+import viVN from "antd/es/locale/vi_VN";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
