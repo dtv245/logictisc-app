@@ -19,7 +19,7 @@ import { apiErrorText } from "@/utils/apiErrorText";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 
 type Values = Record<string, unknown>;
-type EntityResource = "customers" | "drivers" | "invoices" | "terminals" | "trucks";
+type EntityResource = "customers" | "drivers" | "invoices" | "payments" | "terminals" | "trucks";
 type FieldErrors = Record<string, string[] | undefined>;
 
 interface EntityPageProps {

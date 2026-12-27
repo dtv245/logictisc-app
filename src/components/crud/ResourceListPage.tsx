@@ -44,6 +44,8 @@ interface ResourceListPageProps<TData extends BaseRecord> {
   columns: ColumnsType<TData>;
   resource: string;
   headerButtons?: ReactNode | ((props: { defaultButtons: ReactNode }) => ReactNode);
+  /** Khối nằm dưới bảng; có khối này thì bảng cao theo số dòng thay vì lấp hết màn hình. */
+  footer?: ReactNode;
   /** Bộ lọc khởi tạo của bảng (ví dụ lọc chuyến theo xe từ `?truck=`). */
   initialFilters?: CrudFilter[];
   /** Màn có form riêng thì mở trang sửa ở đây thay cho popup sửa dựng từ định nghĩa trường. */
@@ -60,6 +62,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
   aside,
   cardTitle,
   columns,
+  footer,
   resource,
   headerButtons,
   initialFilters,
@@ -227,7 +230,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
           ở đó để biết vì sao chỉ nhánh lỗi mới thay hẳn bảng. */}
       <TableDataContext.Provider value={(safeTableProps.dataSource as unknown as BaseRecord[]) ?? []}>
         <BaseTable<TData>
-          fitToShell
+          fitToShell={!footer}
           columns={localizedColumns}
           isFiltered={Object.values(entityFilters.value).some(Boolean)}
           onResetFilters={entityFilters.reset}
@@ -274,6 +277,8 @@ export const ResourceListPage = <TData extends BaseRecord>({
             </Col>
           </Row>
         ) : tableCard}
+
+        {footer}
       </div>
 
       {isEditable && capabilities.edit && !onEdit && (

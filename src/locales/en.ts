@@ -1,3 +1,4 @@
+import { payments } from "@/locales/payments";
 import { invoices } from "@/locales/invoices";
 import { documents } from "@/locales/documents";
 import { expiringPapers } from "@/locales/expiringPapers";
@@ -140,7 +141,7 @@ export const enMessages = {
     },
   },
   "contractAlignment": {"instantHelp": "ISO date and time with offset, for example 2026-10-07T09:00:00+07:00", "runtimePending": "Waiting for backend runtime verification", "employeeRequired": "Your account needs a mapped employee to use this workflow.", "draftKept": "Your draft is preserved. Read the current server values and choose how to resolve the conflict.", "compareServer": "Compare current values", "draft": "Draft", "server": "Current server value", "useServer": "Discard draft and use current server values"},
-  "paymentCommands": {"correctRejected": "Correct rejected command", "pendingOnly": "Only a pending payment can be edited or cancelled.", "pendingHelp": "Creating a pending payment reserves invoice balance. Collection is confirmed by the server separately.", "frozenRetry": "The previous result is unresolved. Retry sends the original command and key.", "saved": "Payment command recorded", "clearDescription": "Clear description"},
+  "paymentCommands": {"correctRejected": "Correct rejected command"},
   "messaging": {"notMember": "Access denied. This conversation requires current membership.", "conversation": "Conversation", "previous": "Previous page", "next": "Next page", "empty": "No messages", "name": "Conversation name", "create": "Create private conversation", "content": "Message", "send": "Send message"},
   "contractErrors": {"PAYMENT_AMOUNT_INVALID": "Enter a positive amount with at most two decimal places.", "DECIMAL_PRECISION_UNSUPPORTED": "This amount cannot be represented exactly by this client. No rounded value was sent.", "CONTRACT_VERSION_UNAVAILABLE": "This backend has not supplied an editable version.", "COMMAND_INTENT_FROZEN": "Resolve the original command before starting a different intent.", "CONCURRENT_MODIFICATION_CONFLICT": "This record changed while you were editing.", "PAYMENT_IDEMPOTENCY_CONFLICT": "This key belongs to a different payment intent.", "PAYMENT_EXCEEDS_INVOICE_BALANCE": "The payment exceeds the current invoice balance.", "CURRENCY_MISMATCH": "Currencies do not match.", "INVOICE_IMMUTABLE_HISTORY": "Use billing commands to correct financial history.", "LOAD_PICKUP_DATE_CONFLICT": "The pickup business date changed. Read the current date and audit reference."},
   "billingCommands": {"componentType": "Component", "sourceId": "Source line identity", "taxAmount": "Assessed tax amount", "removeTaxLine": "Remove tax allocation", "addTaxLine": "Add tax allocation", "accept": "Accept rating snapshot", "generate": "Generate primary invoice", "issue": "Issue invoice", "taxRequirement": "Tax requirement", "snapshotId": "Accepted snapshot", "reasonCode": "Reason code", "sourceReference": "Authoritative source reference", "assessmentId": "Tax assessment", "lineTaxes": "Line tax allocations", "reason": "Reason", "accepted": "Accepted snapshot recorded"},
@@ -162,6 +163,7 @@ export const enMessages = {
   terminals: terminals.en,
   documents: documents.en,
   invoices: invoices.en,
+  payments: payments.en,
   loadForm: loadForm.en,
   tripDetail: tripDetail.en,
   tripList: tripList.en,
@@ -1481,13 +1483,6 @@ export const enMessages = {
       title: "Title",
       isRead: "Read",
       createdDate: "Created",
-    },
-    payments: {
-      status: "Status",
-      referenceNumber: "Reference No.",
-      amount: "Amount",
-      invoiceId: "Invoice",
-      recordedAt: "Recorded at",
     },
     trips: {
       number: "Trip No.",

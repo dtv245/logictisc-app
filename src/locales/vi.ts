@@ -1,3 +1,4 @@
+import { payments } from "@/locales/payments";
 import { invoices } from "@/locales/invoices";
 import { documents } from "@/locales/documents";
 import { expiringPapers } from "@/locales/expiringPapers";
@@ -140,7 +141,7 @@ export const viMessages = {
     },
   },
   "contractAlignment": {"instantHelp": "Ngày giờ ISO có múi giờ, ví dụ 2026-10-07T09:00:00+07:00", "runtimePending": "Đang chờ xác minh runtime backend", "employeeRequired": "Tài khoản cần liên kết với nhân viên để sử dụng luồng này.", "draftKept": "Bản nháp được giữ nguyên. Đọc dữ liệu hiện tại trên server và chọn cách giải quyết xung đột.", "compareServer": "So sánh dữ liệu hiện tại", "draft": "Bản nháp", "server": "Dữ liệu hiện tại trên server", "useServer": "Bỏ bản nháp và dùng dữ liệu hiện tại trên server"},
-  "paymentCommands": {"correctRejected": "Sửa command đã bị từ chối", "pendingOnly": "Chỉ khoản thanh toán đang chờ mới được sửa hoặc hủy.", "pendingHelp": "Tạo khoản thanh toán đang chờ sẽ giữ số dư hóa đơn. Server xác nhận việc thu tiền riêng.", "frozenRetry": "Chưa xác định kết quả lần gửi trước. Thử lại sẽ gửi đúng command và khóa ban đầu.", "saved": "Đã ghi nhận command thanh toán", "clearDescription": "Xóa mô tả"},
+  "paymentCommands": {"correctRejected": "Sửa command đã bị từ chối"},
   "messaging": {"notMember": "Không có quyền truy cập. Hội thoại yêu cầu tư cách thành viên hiện tại.", "conversation": "Hội thoại", "previous": "Trang trước", "next": "Trang sau", "empty": "Chưa có tin nhắn", "name": "Tên hội thoại", "create": "Tạo hội thoại riêng", "content": "Tin nhắn", "send": "Gửi tin nhắn"},
   "contractErrors": {"PAYMENT_AMOUNT_INVALID": "Nhập số tiền dương với tối đa hai chữ số thập phân.", "DECIMAL_PRECISION_UNSUPPORTED": "Client không biểu diễn chính xác được số tiền này. Chưa gửi giá trị làm tròn.", "CONTRACT_VERSION_UNAVAILABLE": "Backend chưa cung cấp version để chỉnh sửa.", "COMMAND_INTENT_FROZEN": "Xác định kết quả command ban đầu trước khi tạo ý định khác.", "CONCURRENT_MODIFICATION_CONFLICT": "Bản ghi đã thay đổi trong lúc chỉnh sửa.", "PAYMENT_IDEMPOTENCY_CONFLICT": "Khóa này thuộc về một ý định thanh toán khác.", "PAYMENT_EXCEEDS_INVOICE_BALANCE": "Khoản thanh toán vượt số dư hóa đơn hiện tại.", "CURRENCY_MISMATCH": "Tiền tệ không khớp.", "INVOICE_IMMUTABLE_HISTORY": "Dùng command billing để điều chỉnh lịch sử tài chính.", "LOAD_PICKUP_DATE_CONFLICT": "Ngày lấy hàng nghiệp vụ đã thay đổi. Đọc lại ngày và mã audit hiện tại."},
   "billingCommands": {"componentType": "Thành phần", "sourceId": "Định danh dòng nguồn", "taxAmount": "Số thuế đã đánh giá", "removeTaxLine": "Xóa phân bổ thuế", "addTaxLine": "Thêm phân bổ thuế", "accept": "Chấp nhận snapshot định giá", "generate": "Tạo hóa đơn chính", "issue": "Phát hành hóa đơn", "taxRequirement": "Yêu cầu thuế", "snapshotId": "Snapshot đã chấp nhận", "reasonCode": "Mã lý do", "sourceReference": "Tham chiếu nguồn có thẩm quyền", "assessmentId": "Đánh giá thuế", "lineTaxes": "Phân bổ thuế từng dòng", "reason": "Lý do", "accepted": "Đã ghi nhận snapshot chấp nhận"},
@@ -162,6 +163,7 @@ export const viMessages = {
   terminals: terminals.vi,
   documents: documents.vi,
   invoices: invoices.vi,
+  payments: payments.vi,
   loadForm: loadForm.vi,
   tripDetail: tripDetail.vi,
   tripList: tripList.vi,
@@ -1482,13 +1484,6 @@ export const viMessages = {
       title: "Tiêu đề",
       isRead: "Đã đọc",
       createdDate: "Ngày tạo",
-    },
-    payments: {
-      status: "Trạng thái",
-      referenceNumber: "Mã tham chiếu",
-      amount: "Số tiền",
-      invoiceId: "Hóa đơn",
-      recordedAt: "Thời điểm ghi nhận",
     },
     trips: {
       number: "Số trip",

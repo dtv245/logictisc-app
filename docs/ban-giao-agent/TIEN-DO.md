@@ -23,7 +23,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 17 | B | M-14 Tài liệu /documents | xong | feat/ui-doi-xe | Danh sách theo tám loại, lọc theo đơn hàng và xe, ngăn xem, mở hồ sơ gốc, xóa; chưa tải lên, xem trước, tải về vì thiếu API |
 | 18 | C | M-10 Hóa đơn /invoices | xong | feat/ui-tai-chinh | Bốn ô số, tab theo trạng thái, việc làm tiếp trên từng dòng, ngăn xem có các khoản và lịch sử thu, xuất Excel. Tìm theo số hóa đơn, lọc theo kỳ, tab Quá hạn, cột Còn phải thu, số đếm trên tab, đơn chưa vào hóa đơn, soạn lời nhắc nợ: backend chưa có |
 | 19 | C | M-10 Lập hóa đơn /invoices/create | xong | feat/ui-tai-chinh | Một hóa đơn gắn một đơn; gộp nhiều đơn chờ backend |
-| 20 | C | M-11 Thanh toán /payments | chưa làm | feat/ui-tai-chinh | |
+| 20 | C | M-11 Thanh toán /payments | xong | feat/ui-tai-chinh | Bỏ phần đọc sao kê và gợi ý ghép tiền vì chưa có API |
 | 21 | C | M-11 Lợi nhuận /finance/profitability | chưa làm | feat/ui-tai-chinh | |
 | 22 | C | M-12 Quyết toán /settlements | chưa làm | feat/ui-tai-chinh | |
 | 23 | C | M-13 Bảng lương /payroll | chưa làm | feat/ui-tai-chinh | |
@@ -131,6 +131,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - POST /api/invoices/statements: gộp nhiều đơn của một khách thành bảng kê. Gửi customerId, từ ngày, đến ngày, danh sách loadId, hạn trả; trả hóa đơn nháp kèm từng dòng đơn. Màn Lập hóa đơn
 - POST /api/invoices/{id}/send-statement và POST /api/invoices/{id}/customer-confirmation: gửi khách xác nhận bảng kê và ghi lại câu trả lời. Màn Lập hóa đơn
 - Trường hasPod trong danh sách GET /api/loads, để màn Lập hóa đơn khỏi hỏi tài liệu của từng đơn
+- POST /api/payments/statements: nhận tệp sao kê, trả từng khoản tiền kèm hóa đơn gợi ý và lý do; POST /api/payments/{id}/settle: xác nhận phiếu đã đối chiếu. Hiện không có lệnh nào đưa phiếu sang Đã đối chiếu nên nợ của khách không giảm. Màn Thanh toán
+- GET /api/payments: thêm số phiếu, tên khách, cách trả; lọc theo khách và theo ngày; trả tổng tiền của kết quả lọc. Màn Thanh toán
+- GET /api/reports/receivables/aging: thêm bảng theo từng khách. Màn Thanh toán mới có số của cả công ty
 
 ## Tự quyết
 
@@ -213,3 +216,6 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Lập hóa đơn: mỗi hóa đơn chọn một đơn vì backend chưa gộp. Bỏ ô Kỳ, bước khách xác nhận và nút Phát hành hóa đơn điện tử vì chưa có API
 - Lập hóa đơn: đơn thiếu POD không chọn được, đúng phiếu. Ai không được xem tài liệu thì vẫn chọn được vì app không biết đơn có POD hay chưa. Ô Khách hàng vẫn không bắt buộc như trước
 - Lập hóa đơn: thuế điền sẵn 8% theo bản vẽ, đổi mức khác hoặc tự nhập được. Từ 01/01/2027 kế toán cần xác nhận mức mới
+- Thanh toán: bỏ thẻ Tiền vừa về và nút Tải sao kê vì chưa có API. Phiếu thu không có số nên dùng ngày giờ ghi làm đường mở phiếu
+- Ghi phiếu thu: số tiền điền sẵn bằng số còn ghi được, đã trừ cả phiếu đang chờ đúng cách backend tính. Backend bắt buộc địa chỉ người trả nên lấy sẵn từ hồ sơ khách, thiếu thì mở ô để điền
+- Phiếu thu mở trong ngăn bên phải, địa chỉ cũ /payments/show/:id chuyển về danh sách kèm ngăn xem
