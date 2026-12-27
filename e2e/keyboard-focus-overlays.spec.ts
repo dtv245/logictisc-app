@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { openOrders } from "./fixtures/ordersApi";
+
 async function expectModalKeyboardFlow(page: Page, trigger: Locator, overlay: Locator, openKey: "Enter" | "Space" = "Enter") {
   await trigger.focus();
   await page.keyboard.press(openKey);
@@ -18,19 +20,20 @@ async function expectModalKeyboardFlow(page: Page, trigger: Locator, overlay: Lo
   await expect(trigger).toBeFocused();
 }
 
-test("Load list create modal opens by Enter, traps focus, closes by Escape and restores its trigger", async ({ page }) => {
-  await page.goto("/e2e/fixtures/sider-fixture.html?route=%2Floads");
-  const trigger = page.locator(".page-heading__extra button");
-  const modal = page.locator(".resource-form-modal:visible");
-  await expect(trigger).toBeVisible();
-  await expectModalKeyboardFlow(page, trigger, modal);
+test("Load list create button works from the keyboard and opens the create page", async ({ page }) => {
+  await openOrders(page, "/loads");
+  const trigger = page.getByRole("link", { name: "Tạo đơn hàng" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/loads\/create$/u);
+  await expect(page.locator(".resource-form-modal")).toHaveCount(0);
 });
 
-test("Load quick view opens from the row's view button or the row itself, and Escape gives focus back", async ({ page }) => {
+test("Load quick view opens from the load number or the row itself, and Escape gives focus back", async ({ page }) => {
   await page.goto("/e2e/fixtures/sider-fixture.html?route=%2Floads");
   const row = page.locator("tr.ant-table-row").first();
-  const drawer = page.getByRole("dialog", { name: /^48291/ });
-  await expectModalKeyboardFlow(page, row.locator(".table-action-btn--show"), drawer);
+  const drawer = page.getByRole("dialog", { name: /48291/ });
+  await expectModalKeyboardFlow(page, row.getByRole("link", { name: "48291", exact: true }), drawer);
 
   await row.getByText("Acme Retail").click();
   await expect(drawer).toBeVisible();
