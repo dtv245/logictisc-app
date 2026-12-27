@@ -7,7 +7,7 @@ import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { EntityPicker } from "@/components/forms/EntityPicker";
 import { FormSection } from "@/components/forms/FormSection";
 import { MoneyInput } from "@/components/forms/MoneyInput";
-import { SettlementError } from "@/components/settlements/SettlementError";
+import { CommandError } from "@/components/ui/CommandError";
 import type { UseSettlementActionsResult } from "@/hooks/settlements/useSettlementActions";
 import { ApiHttpError } from "@/lib/httpError";
 import type { SettlementAdjustmentPayload } from "@/types/settlements/settlement.dto";
@@ -62,7 +62,7 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
       setIdempotencyKey(crypto.randomUUID());
       onCreated(result.id);
     } catch (error) {
-      // Lỗi chung hiện ở `SettlementError` ngay trong hộp thoại, ở đây chỉ gắn lỗi vào từng ô.
+      // Lỗi chung hiện ở `CommandError` ngay trong hộp thoại, ở đây chỉ gắn lỗi vào từng ô.
       if (!(error instanceof ApiHttpError) || !error.errors) return;
       applyBackendFieldErrors(
         {
@@ -188,7 +188,7 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
             </Col>
           </Row>
         </FormSection>
-        <SettlementError error={actions.error} />
+        <CommandError error={actions.error} />
       </Form>
     </ResourceModalFrame>
   );

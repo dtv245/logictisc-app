@@ -73,8 +73,10 @@ describe("hợp đồng khoá locale", () => {
     const vi = new Set(flatten(viMessages));
     const en = new Set(flatten(enMessages));
 
+    // Khoá đếm số lượng nằm dưới dạng `_other` (và `_one`), i18next tự chọn theo `count`.
+    const has = (keys: Set<string>, key: string) => keys.has(key) || keys.has(`${key}_other`);
     const missing = [...referencedKeys()]
-      .filter(([key]) => !vi.has(key) || !en.has(key))
+      .filter(([key]) => !has(vi, key) || !has(en, key))
       .map(([key, file]) => `${key} (${file})`)
       .sort();
 

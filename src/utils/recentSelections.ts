@@ -56,6 +56,17 @@ export const rememberRecentSelection = (
   return next;
 };
 
+/** Bỏ một giá trị khỏi danh sách gần đây. */
+export const forgetRecentSelection = (storage: SelectionStorage, key: string, value: string): string[] => {
+  const next = readRecentSelections(storage, key).filter((item) => item !== value);
+  try {
+    storage.setItem(key, JSON.stringify(next));
+  } catch {
+    // Storage bị chặn: lần mở sau giá trị vẫn còn.
+  }
+  return next;
+};
+
 /** Sắp xếp ổn định: giá trị nằm trong `preferred` lên trước theo đúng thứ tự. */
 export const orderByPreference = <T>(
   items: readonly T[],

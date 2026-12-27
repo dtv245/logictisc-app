@@ -1,3 +1,4 @@
+import { payrollRuns } from "@/locales/payrollRuns";
 /**
  * Japanese dictionary — single source for the `ja` locale.
  *
@@ -300,6 +301,7 @@ export const jaMessages = {
   payments: payments.ja,
   profit: profit.ja,
   driverSettlements: driverSettlements.ja,
+  payrollRuns: payrollRuns.ja,
   loadForm: loadForm.ja,
   larkBase: {
     notSynced: "未同期",
@@ -1323,122 +1325,22 @@ export const jaMessages = {
     "viewAll": "すべて表示"
 },
   payslips: {
-    "title": "給与明細",
-    "issuedAt": "発行日時",
-    "immutable": "発行済み給与明細・読み取り専用",
-    "unavailable": "利用不可",
-    "paymentUnavailable": "現在の支払状況は利用できません",
-    "issuanceSeparate": "給与明細の発行は支払成功の証明ではありません。",
-    "calculationUnavailable": "計算結果は利用できません",
-    "snapshotUnavailable": "給与明細の保存データが利用不可または無効です。",
     "downloadPdf": "PDFをダウンロード",
-    "pdfError": "給与明細PDFをダウンロードできません。",
     "errors": {
         "PAYSLIP_PDF_UNAVAILABLE": "この給与明細の保存済みPDFは利用できません。"
     }
 },
   payroll: {
-    resolutionSource: "解決ソース",
-    resolutionSources: { WORK_PAYROLL_OVERRIDE: "作業の上書き", EMPLOYEE_PROFILE: "従業員プロファイル", TENANT_DEFAULT: "テナント既定値" },
-
-    "paymentActionSuccess": "支払操作が完了しました",
-    "retryPayment": "支払の再試行を予定",
-    "schedulePayment": "支払を予定",
-    "dispatchPayment": "支払を実行",
-    "paymentConfirm": "設定済みプロバイダーで計算済みの手取り額を送金することを確認してください。",
-    "paymentMethod": "支払方法",
-    "bankTransfer": "銀行振込",
-    "stripe": "Stripe",
-    "destination": "送金先参照",
-    "reconcileEvidence": "銀行証跡を照合",
-    "reconcileConfirm": "銀行証跡と支払結果を確認してください。金額・通貨・送金先はサーバーが検証します。",
-    "bankSource": "銀行ソース",
-    "transactionReference": "取引参照",
-    "counterpartyReference": "取引先参照",
-    "evidenceReference": "証跡参照",
-    "reason": "理由",
-    "bankOutcome": "銀行結果",
-    "occurredAt": "取引日時",
-    "reconciliation": "支払照合",
-    "caseId": "照合ケースID",
-    "paymentId": "支払ID",
-
-    "title": "給与計算",
-    "openRun": "給与計算を開く",
-    "runId": "給与計算ID",
-    "periodId": "給与期間ID",
-    "periodScope": "1. 給与期間と通貨",
-    "periodScopeHelp": "給与期間ID、ISO通貨コード、有効適用日を指定します。",
-    "settlementsScope": "2. 参照精算範囲",
-    "settlementsScopeHelp": "給与計算に集計する参照精算のUUIDを入力します。",
-    "openAnother": "別の給与計算を開く",
-    "effectiveDate": "適用日",
-    "sourceSettlements": "元の精算ID",
-    "invalidId": "有効なUUIDを入力してください。",
-    "invalidIds": "精算UUIDをカンマまたは空白で区切って入力してください。",
-    "invalidCurrency": "3文字の通貨コードを入力してください。",
-    "drivers": "ドライバー",
-    "validation": "検証",
-    "payments": "支払",
-    "grossAmount": "総支給額",
-    "incomeTaxAmount": "所得税",
-    "insuranceAmount": "保険",
-    "otherDeductionAmount": "その他控除",
-    "reimbursementAmount": "払戻額",
-    "netAmount": "差引支給額",
-    "country": "国",
-    "subdivision": "地域 / 行政区分",
-    "locality": "所在地",
-    "workerClassification": "労働者分類",
-    "policyVersion": "ポリシー / バージョン",
-    "validationComplete": "検証完了",
-    "validationIncomplete": "確定する前に検証の問題を解決してください。",
-    "confirmAction": "この給与操作を確認しますか？",
-    "actionSuccess": "給与操作が完了しました",
-    "actionFailed": "給与操作に失敗しました",
-    "auditLimit": "利用可能な証跡：計算、承認、ロック、完了の日時。",
-    "calculatedAt": "計算日時",
-    "approvedAt": "承認日時",
-    "lockedAt": "ロック日時",
-    "completedAt": "完了日時",
-    "attempt": "試行",
-    "paymentStatus": "支払状況",
-    "provider": "プロバイダー",
-    "reference": "マスク済み参照",
-    "failure": "失敗",
-    "scheduledAt": "予定日時",
-    "succeededAt": "成功日時",
-    "actions": {
-        "calculate": "給与を計算",
-        "recalculate": "給与を再計算",
-        "submit-review": "レビューに提出",
-        "approve": "給与を承認",
-        "lock": "給与をロック"
-    },
-    "statuses": {
-        "CALCULATED": "計算済み",
-        "VALIDATION_REQUIRED": "検証が必要",
-        "IN_REVIEW": "レビュー中",
-        "APPROVED": "承認済み",
-        "LOCKED": "ロック済み",
-        "PAYMENT_SCHEDULED": "支払予定",
-        "COMPLETED": "完了",
-        "PAYMENT_PENDING": "支払待ち",
-        "PAYMENT_FAILED": "支払失敗",
-        "PAID": "支払済み",
-        "NO_PAYMENT_REQUIRED": "送金不要"
-    },
-    "paymentStates": {
-        "PENDING": "保留",
-        "SCHEDULED": "予定済み",
-        "SUBMITTED": "送信済み",
-        "PROCESSING": "処理中",
-        "SUCCEEDED": "成功",
-        "FAILED": "失敗",
-        "RETRY_SCHEDULED": "再試行予定",
-        "RECONCILIATION_REQUIRED": "照合が必要"
-    },
     "errors": {
+        "PAYROLL_WORKER_CLASSIFICATION_NOT_CONFIGURED": "給与設定に就労区分が登録されていません。",
+        "PAYROLL_POLICY_AMBIGUOUS": "有効な給与規程が複数あり、適用するものを決められません。",
+        "PAYROLL_RECOVERY_POLICY_REQUIRED": "期間内の報酬・控除・立替がマイナスで、回収方法が決まっていません。",
+        "PAYROLL_NET_RECOVERY_POLICY_REQUIRED": "控除が報酬を上回り、差引支給額がマイナスになります。",
+        "PAYROLL_TAX_RESULT_INVALID": "税計算の結果を読み取れませんでした。",
+        "PAYROLL_TAX_RESULT_UNAVAILABLE": "税計算の結果がまだ返っていません。",
+        "PAYMENT_CASE_UNRESOLVED": "この支払の結果が確定していません。明細を確認して結果を記録してください。",
+        "PAYMENT_LATE_OUTCOME_REQUIRES_RECONCILIATION": "銀行からの結果通知が遅れて届きました。記録する前に明細を確認してください。",
+        "PAYMENT_LATE_FAILURE_REQUIRES_RECONCILIATION": "支払済みと記録した後に銀行から失敗の通知がありました。記録する前に明細を確認してください。",
         "CONFLICT_409": "給与データの競合が検出されたか、状態が変更されました。更新して確認してください。",
         "PAYMENT_ALREADY_SUCCEEDED": "支払は成功済みです。",
         "PAYMENT_PROVIDER_NOT_CONFIGURED": "支払を実行する前にプロバイダーを設定してください。",
@@ -1457,10 +1359,6 @@ export const jaMessages = {
         "PAYROLL_ALREADY_LOCKED": "給与はロック済みです。",
         "CURRENCY_MISMATCH": "元データの通貨が給与と一致しません。"
     },
-    "workers": {
-        "EMPLOYEE": "従業員",
-        "CONTRACTOR": "請負業者"
-    }
 },
   settlements: {
     workflow: {
@@ -1585,12 +1483,8 @@ export const jaMessages = {
     gross: "総支給額",
     deductions: "控除額",
     net: "差引支給額",
-    stats: {
-    },
     filters: {
       selectDriver: "ドライバーを選択",
-    },
-    errors: {
     },
     statuses: {
       calculated: "計算済み",
@@ -1602,8 +1496,6 @@ export const jaMessages = {
       paid: "支払い済み",
       reversed: "取消済み",
       cancelled: "キャンセル",
-    },
-    types: {
     },
     createPolicySubtitle: "精算時にドライバーへ支払う金額を決めます。",
     newVersionNotice: "バージョン {{version}} は {{from}} から有効です。新しいバージョンはその翌日以降に開始します。コードと対象範囲は変わりません。",

@@ -87,6 +87,12 @@ export const loadShowPath = (loadId: string, tab?: string): string => {
 
 export const settlementPath = (id: string): string => recordPath(routes.resources.settlements.show, id);
 
+export const payrollPath = (id: string): string => recordPath(routes.payrollShow, id);
+
+/** Mở form lập bảng lương, chọn sẵn kỳ. */
+export const preparePayrollPath = (payPeriodId: string): string =>
+  `${routes.payroll}?payPeriodId=${encodeURIComponent(payPeriodId)}`;
+
 /** Mở form ghi tiền về, chọn sẵn hóa đơn. */
 export const recordPaymentPath = (invoiceId: string): string =>
   `${routes.resources.payments.create}?invoiceId=${encodeURIComponent(invoiceId)}`;

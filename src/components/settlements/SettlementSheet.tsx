@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useSettlementPeriod } from "@/hooks/settlements/useSettlementPeriod";
 import { useSettlementText } from "@/hooks/settlements/useSettlementText";
 import { useSettlementTripNames } from "@/hooks/settlements/useSettlementTripNames";
 import type { SettlementTripsResult } from "@/hooks/settlements/useSettlementTrips";
@@ -22,7 +23,8 @@ const SIGNERS = ["signDriver", "signPreparer", "signApprover"] as const;
 export const SettlementSheet = ({ others, records, settlement }: SettlementSheetProps) => {
   const { i18n, t } = useTranslation();
   const { tenant } = useCurrentTenant();
-  const { day, deduction, driver, km, money, period } = useSettlementText();
+  const { day, deduction, driver, km, money } = useSettlementText();
+  const period = useSettlementPeriod();
   const nameOf = useSettlementTripNames();
   const printedAt = useMemo(() => new Date().toISOString(), []);
   const locale = toIntlLocale(i18n.language);

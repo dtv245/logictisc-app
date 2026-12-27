@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import { StatusTag } from "@/components/ui/StatusTag";
 import { settlementPath } from "@/constants/routes";
+import { useSettlementPeriod } from "@/hooks/settlements/useSettlementPeriod";
 import { useSettlementText } from "@/hooks/settlements/useSettlementText";
 import type { DriverSettlementView, SettlementStatus } from "@/types/settlements/settlement.dto";
 import { statusTone } from "@/utils/statusTone";
@@ -18,7 +19,7 @@ export const SettlementDriverCell = ({ settlement }: { settlement: DriverSettlem
   return <Link className="table-number-link" to={settlementPath(settlement.id)}>{driver(settlement)}</Link>;
 };
 
-export const SettlementPeriodCell = ({ settlement }: { settlement: DriverSettlementView }) => <>{useSettlementText().period(settlement)}</>;
+export const SettlementPeriodCell = ({ settlement }: { settlement: DriverSettlementView }) => <>{useSettlementPeriod()(settlement)}</>;
 
 export const SettlementTypeCell = ({ settlement: { settlementType } }: { settlement: DriverSettlementView }) => (
   <>{useTranslation().t(`driverSettlements.types.${settlementType}`, { defaultValue: settlementType })}</>

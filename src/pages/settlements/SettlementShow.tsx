@@ -9,7 +9,7 @@ import { SettlementActions, type SettlementDialog } from "@/components/settlemen
 import { SettlementAdjustments } from "@/components/settlements/SettlementAdjustments";
 import { SettlementStatusTag } from "@/components/settlements/SettlementCells";
 import { SettlementCheckAlert } from "@/components/settlements/SettlementCheckAlert";
-import { SettlementError } from "@/components/settlements/SettlementError";
+import { CommandError } from "@/components/ui/CommandError";
 import { SettlementLinesTable } from "@/components/settlements/SettlementLinesTable";
 import { SettlementReasonModal } from "@/components/settlements/SettlementReasonModal";
 import { SettlementSteps } from "@/components/settlements/SettlementSteps";
@@ -20,6 +20,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { routes, settlementPath } from "@/constants/routes";
 import { useSettlement } from "@/hooks/settlements/settlement.query";
 import { useSettlementActions } from "@/hooks/settlements/useSettlementActions";
+import { useSettlementPeriod } from "@/hooks/settlements/useSettlementPeriod";
 import { useSettlementText } from "@/hooks/settlements/useSettlementText";
 import { useSettlementTrips } from "@/hooks/settlements/useSettlementTrips";
 import { ApiHttpError } from "@/lib/httpError";
@@ -31,7 +32,8 @@ import { isUuid } from "@/utils/uuid";
 const SettlementDetail = ({ settlement }: { settlement: DriverSettlementView }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { driver, period } = useSettlementText();
+  const { driver } = useSettlementText();
+  const period = useSettlementPeriod();
   const actions = useSettlementActions(settlement);
   const [dialog, setDialog] = useState<{ kind: SettlementDialog; reason?: string }>();
   const { others, trips: rows } = useMemo(() => splitSettlementLines(settlement), [settlement]);
@@ -61,7 +63,7 @@ const SettlementDetail = ({ settlement }: { settlement: DriverSettlementView }) 
         tag={<SettlementStatusTag status={status} />}
         title={title}
       />
-      {dialog ? null : <SettlementError error={actions.error} />}
+      {dialog ? null : <CommandError error={actions.error} />}
       <SettlementSteps settlement={settlement} />
       <SettlementCheckAlert
         actions={actions}

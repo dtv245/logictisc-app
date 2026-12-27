@@ -1,9 +1,8 @@
-/** Cách ghi kỳ lương, số tiền và số km của quyết toán theo ngôn ngữ đang chọn. */
+/** Cách ghi ngày của kỳ, số tiền và số km của quyết toán theo ngôn ngữ đang chọn. */
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
-import { usePayPeriods } from "@/hooks/settlements/settlement.query";
 import type { DriverSettlementView, PayPeriodView } from "@/types/settlements/settlement.dto";
 import { perKmFractionDigits } from "@/utils/drivers/driverPayPolicy";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
@@ -26,11 +25,9 @@ const readAmount = (value: Amount) => {
 export const useSettlementText = () => {
   const { i18n, t } = useTranslation();
   const { date, instantDay, number } = useCustomerFormat();
-  const { payPeriods } = usePayPeriods();
 
   return useMemo(() => {
-    const byId = new Map(payPeriods.map((period) => [period.id, period]));
-    const periodText = ({ endDate, startDate }: PayPeriodView) =>
+    const periodText = ({ endDate, startDate }: Pick<PayPeriodView, "endDate" | "startDate">) =>
       t("driverSettlements.period", { from: date(startDate), to: date(endDate) });
     const locale = toIntlLocale(i18n.language);
     /** Giữ nguyên số thập phân backend trả, không đổi qua số thực. */
@@ -47,11 +44,6 @@ export const useSettlementText = () => {
       /** Số dặm của backend ghi thành km, tròn số. */
       km: (miles: number) => number(Math.round(milesToKm(miles))),
       money,
-      /** Ngày đầu đến ngày cuối; chưa đọc được kỳ thì ghi mã kỳ. */
-      period: ({ payPeriodCode, payPeriodId }: Pick<DriverSettlementView, "payPeriodCode" | "payPeriodId">) => {
-        const period = byId.get(payPeriodId);
-        return period ? periodText(period) : (payPeriodCode ?? "—");
-      },
       percent: (share: number) => share.toLocaleString(locale, { maximumFractionDigits: 0, style: "percent" }),
       periodText,
       ratePerKm: (perMile: number, currency: string) => {
@@ -59,5 +51,5 @@ export const useSettlementText = () => {
         return formatMoney(perMileToPerKm(perMile, digits), { currency, locale, maximumFractionDigits: digits });
       },
     };
-  }, [date, i18n.language, instantDay, number, payPeriods, t]);
+  }, [date, i18n.language, instantDay, number, t]);
 };

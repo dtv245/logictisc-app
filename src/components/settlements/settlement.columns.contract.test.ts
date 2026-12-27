@@ -2,6 +2,7 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useSettlementPeriod } from "@/hooks/settlements/useSettlementPeriod";
 import { useSettlementText } from "@/hooks/settlements/useSettlementText";
 import { driverSettlements } from "@/locales/driverSettlements";
 import { setTestLocale } from "@/tests/testLocale";
@@ -45,7 +46,7 @@ describe("số liệu của quyết toán", () => {
   });
 
   it("ghi kỳ lương bằng ngày, chưa đọc được kỳ thì ghi mã kỳ", () => {
-    const { period } = text();
+    const period = renderHook(() => useSettlementPeriod()).result.current;
     expect(period({ payPeriodCode: "PP-2026-10A", payPeriodId: "pp-1" })).toBe("10/01/2026 to 10/15/2026");
     expect(period({ payPeriodCode: "PP-2026-09B", payPeriodId: "pp-0" })).toBe("PP-2026-09B");
     expect(period({ payPeriodCode: null, payPeriodId: "pp-0" })).toBe("—");
