@@ -8,20 +8,11 @@ const asDate = (value: DateInput): Date | null => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
-/**
- * Giờ giao phải sau giờ lấy. Trả về thông điệp lỗi tiếng Việt hoặc `null`.
- * Bỏ trống một trong hai mốc thì không chặn (field ngày là tuỳ chọn ở BE).
- */
-export const validateDeliveryAfterPickup = (
-  pickup: DateInput,
-  delivery: DateInput,
-): string | null => {
+/** Giờ giao phải sau giờ lấy. Bỏ trống một trong hai mốc thì không chặn (backend cho phép trống). */
+export const isDeliveryAfterPickup = (pickup: DateInput, delivery: DateInput): boolean => {
   const pickupDate = asDate(pickup);
   const deliveryDate = asDate(delivery);
-  if (!pickupDate || !deliveryDate) return null;
-  return deliveryDate.getTime() > pickupDate.getTime()
-    ? null
-    : "Thời gian giao hàng phải sau thời gian lấy hàng";
+  return !pickupDate || !deliveryDate || deliveryDate.getTime() > pickupDate.getTime();
 };
 
 /** Cộng số phút vào mốc thời gian; trả `null` nếu đầu vào không hợp lệ. */

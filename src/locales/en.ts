@@ -2,7 +2,9 @@ import { notificationCenter } from "@/locales/notificationCenter";
 import { tripDetail } from "@/locales/tripDetail";
 import { tripList } from "@/locales/tripList";
 import { notificationContent } from "@/locales/notificationContent";
+import { addressFields } from "@/locales/addressFields";
 import { loadDetail } from "@/locales/loadDetail";
+import { loadForm } from "@/locales/loadForm";
 import { loadList } from "@/locales/loadList";
 import { apiErrorMessages } from "@/locales/apiErrors";
 import { driverProfileEn } from "@/locales/driverProfile";
@@ -416,7 +418,9 @@ export const enMessages = {
   ...shared,
   driverProfile: driverProfileEn,
   loadList: loadList.en,
+  addressFields: addressFields.en,
   loadDetail: loadDetail.en,
+  loadForm: loadForm.en,
   tripDetail: tripDetail.en,
   tripList: tripList.en,
   driverAttendance: driverAttendanceEn,
@@ -2540,7 +2544,6 @@ export const enMessages = {
 
   loads: {
     immutable: { title: "Loads in status {{status}} cannot be edited", description: "Delivered, completed and cancelled loads keep their data. Open the load details instead.", backToDetail: "View load details" },
-    editTitle: "Edit load",
     redesign: {
       planTitle: "Vehicle & loading plan",
       assignedTruck: "Assigned truck: {{number}}",

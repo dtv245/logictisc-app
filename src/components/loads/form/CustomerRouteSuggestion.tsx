@@ -1,7 +1,9 @@
 import { useList } from "@refinedev/core";
-import { Alert, Button, Form, Tooltip, type FormInstance } from "antd";
+import { Alert, Button, Form, type FormInstance } from "antd";
+import { useTranslation } from "react-i18next";
 
 import type { Load } from "@/types/loads/load.types";
+import { placeName } from "@/utils/loads/loadListRow";
 import { isUsableCoordinate } from "@/utils/routeEstimate";
 
 /** Các field địa chỉ có thể tái sử dụng từ đơn gần nhất của cùng khách hàng. */
@@ -20,9 +22,6 @@ const ROUTE_FIELDS = [
   "destinationAddressCountry",
 ] as const;
 
-const placeLabel = (city?: string | null, state?: string | null, line1?: string | null) =>
-  [city, state].filter(Boolean).join(", ") || line1 || "—";
-
 const hasRoute = (load: Load): boolean =>
   Boolean(load.originAddressLine1 && load.destinationAddressLine1);
 
@@ -38,6 +37,7 @@ export interface CustomerRouteSuggestionProps {
  * chưa chạm tới.
  */
 export function CustomerRouteSuggestion({ form }: CustomerRouteSuggestionProps) {
+  const { t } = useTranslation();
   const customerId = Form.useWatch("customerId", form) as string | undefined;
 
   const query = useList<Load>({
@@ -96,36 +96,17 @@ export function CustomerRouteSuggestion({ form }: CustomerRouteSuggestionProps) 
     }
   };
 
-  const routeDescription = `${placeLabel(
-    route.originAddressCity,
-    route.originAddressState,
-    route.originAddressLine1,
-  )} → ${placeLabel(
-    route.destinationAddressCity,
-    route.destinationAddressState,
-    route.destinationAddressLine1,
-  )}`;
-
   return (
     <Alert
-      action={
-        <Button onClick={applyRoute} size="small" type="link">
-          Áp dụng
-        </Button>
-      }
-      description={
-        <Tooltip title={routeDescription}>
-          <span
-            className="table-cell-ellipsis"
-            style={{ maxWidth: "100%", verticalAlign: "bottom" }}
-          >
-            {routeDescription}
-          </span>
-        </Tooltip>
-      }
-      message={`Tuyến gần nhất của khách hàng (đơn #${route.number})`}
+      action={<Button onClick={applyRoute} size="small">{t("loadForm.suggestion.apply")}</Button>}
+      data-testid="load-route-suggestion"
+      message={t("loadForm.suggestion.message", {
+        number: route.number,
+        from: placeName(route.originAddressCity, route.originAddressState) || route.originAddressLine1,
+        to: placeName(route.destinationAddressCity, route.destinationAddressState) || route.destinationAddressLine1,
+      })}
       showIcon
-      style={{ marginBottom: 16 }}
+      style={{ marginBottom: 24 }}
       type="info"
     />
   );

@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   estimateRoadDistanceFallback,
   LOAD_SERVICE_TYPES,
-  formatEstimatedDistance,
   haversineDistanceMeters,
 } from "@/utils/loads/loadPricing";
 
@@ -24,16 +23,10 @@ describe("loadPricing", () => {
     expect(fallback!.source).toBe("fallback");
   });
 
-  it("hiển thị theo mét khi < 1 km và theo km kèm mét khi >= 1 km", () => {
-    expect(formatEstimatedDistance(750)).toBe("750 m");
-    expect(formatEstimatedDistance(15_400)).toContain("km");
-    expect(formatEstimatedDistance(15_400)).toContain("15.400 m");
-  });
-
   it("không còn bảng giá viết cứng: loại dịch vụ chỉ có mã và nhãn", () => {
     expect(LOAD_SERVICE_TYPES.map((item) => item.code)).toEqual(["STANDARD", "EXPEDITED", "REEFER", "FLATBED"]);
     for (const item of LOAD_SERVICE_TYPES) {
-      expect(Object.keys(item).sort()).toEqual(["code", "description", "label"]);
+      expect(Object.keys(item).sort()).toEqual(["code", "label"]);
     }
   });
 });

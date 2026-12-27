@@ -1,5 +1,6 @@
-import { Button } from "antd";
-import { useState } from "react";
+import { Button, Flex } from "antd";
+import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { AutoOpen } from "@/components/ui/AutoOpen";
 import { EntityPicker } from "@/components/forms/EntityPicker";
@@ -22,6 +23,10 @@ const browserStorage = (): SelectionStorage | null => {
 };
 
 export interface TerminalSelectProps {
+  /** Lối tắt khác đặt cạnh nút tạo mới. */
+  actions?: ReactNode;
+  /** `Form.Item` truyền vào để nhãn trỏ đúng ô. */
+  id?: string;
   value?: string;
   onChange?: (value: string | undefined) => void;
   placeholder?: string;
@@ -40,9 +45,11 @@ export interface TerminalSelectProps {
  * Hỗ trợ tìm kiếm phía server, giới hạn 50 lựa chọn và debounce 300ms.
  */
 export const TerminalSelect = ({
+  actions,
+  id,
   value,
   onChange,
-  placeholder = "Chọn bến bãi / cảng (Terminal)...",
+  placeholder,
   disabled = false,
   required = false,
   style,
@@ -50,6 +57,7 @@ export const TerminalSelect = ({
   excludeIds,
   allowCreate = false,
 }: TerminalSelectProps) => {
+  const { t } = useTranslation();
   const [recentIds, setRecentIds] = useState<string[]>(() => {
     const storage = browserStorage();
     return storage ? readRecentSelections(storage, RECENT_TERMINALS_KEY) : [];
@@ -73,10 +81,11 @@ export const TerminalSelect = ({
   return (
     <div style={style} className={className}>
       <EntityPicker
+        {...(id ? { id } : {})}
         resource="terminals"
         value={value}
         onChange={handleChange}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("loadForm.stop.placeholder")}
         disabled={disabled}
         required={required}
         excludeValues={excludeIds}
@@ -84,16 +93,21 @@ export const TerminalSelect = ({
         preferredValues={recentIds}
         labelFormat={(r) => (r.name ? `${r.name} (${r.code ?? ""})` : String(r.id ?? ""))}
       />
-      {allowCreate && (
-        <Button
-          onClick={() => setCreateRequest((current) => current + 1)}
-          size="small"
-          style={{ paddingInline: 0 }}
-          type="link"
-        >
-          + Tạo bến bãi mới
-        </Button>
-      )}
+      {allowCreate || actions ? (
+        <Flex gap={16} wrap>
+          {actions}
+          {allowCreate ? (
+            <Button
+              onClick={() => setCreateRequest((current) => current + 1)}
+              size="small"
+              style={{ paddingInline: 0 }}
+              type="link"
+            >
+              {t("loadForm.stop.createTerminal")}
+            </Button>
+          ) : null}
+        </Flex>
+      ) : null}
       {allowCreate && createRequest > 0 && (
         <TerminalCreateModal
           key={createRequest}

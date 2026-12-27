@@ -15,6 +15,12 @@ describe("formatDurationMinutes", () => {
     expect(formatDurationMinutes(30, "en-US")).toBe("30m");
   });
 
+  it("formats Japanese durations", () => {
+    expect(formatDurationMinutes(510, "ja")).toBe("8時間30分");
+    expect(formatDurationMinutes(480, "ja")).toBe("8時間");
+    expect(formatDurationMinutes(30, "ja")).toBe("30分");
+  });
+
   it("shows a dash for missing values and clamps negatives", () => {
     expect(formatDurationMinutes(null)).toBe("—");
     expect(formatDurationMinutes(undefined)).toBe("—");

@@ -1,166 +1,179 @@
 /**
- * LoadCreate — wizard tạo Load: Vận chuyển → Hàng hóa → Cước & xác nhận.
- * Lưu thành công thì hiện popup bước tiếp theo (không tự điều hướng). "Lưu nháp" giữ form
- * trên trình duyệt này khi chưa đủ dữ liệu bắt buộc của backend.
+ * Tạo đơn hàng trên một trang. Lưu xong thì sang màn Điều phối với đơn vừa tạo, hoặc ở lại nhập đơn kế tiếp.
+ * Backend chỉ nhận đơn đủ trường bắt buộc, nên bản nháp được giữ trên trình duyệt này.
  */
-import { Create, useForm } from "@refinedev/antd";
+import { useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
-import { Alert, Button, message } from "antd";
-import dayjs from "dayjs";
-import { useRef, useState } from "react";
+import { Alert, App, Button, Flex } from "antd";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { prepareCreateLoadValues } from "@/api/loads/geocode.api";
-import { routes } from "@/constants/routes";
-import { LoadCreatedModal, type LoadCreatedItemsNotice } from "@/components/loads/form/LoadCreatedModal";
-import { LoadForm } from "@/components/loads/form/LoadForm";
-import { LOAD_FORM_DEFAULTS } from "@/components/loads/form/loadFormConfig";
+import { LoadCreateActions, type LoadCreateIntent } from "@/components/loads/form/LoadCreateActions";
+import { LoadCreatedBanner, type CreatedLoad } from "@/components/loads/form/LoadCreatedBanner";
 import { buildLoadCreatePayload } from "@/components/loads/form/loadCreatePayload";
-import { useLoadDraft, restoreLoadDraftValues } from "@/hooks/loads/useLoadDraft";
+import { LoadForm } from "@/components/loads/form/LoadForm";
+import { loadCreateDefaults } from "@/components/loads/form/loadFormConfig";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { routes } from "@/constants/routes";
+import { restoreLoadDraftValues, useLoadDraft } from "@/hooks/loads/useLoadDraft";
+import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import { useReplaceLoadItems } from "@/hooks/loads/useLoadItems";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import type { ApiError } from "@/types/api.types";
 import type { LoadView } from "@/types/handoff.generated";
-import type { LoadItemFormRow, LoadItemRequest } from "@/types/loads/loadItems.types";
+import type { LoadGoodsRow } from "@/types/loads/loadItems.types";
 import { apiErrorText } from "@/utils/apiErrorText";
-import { VOLUME_TOLERANCE_M3, WEIGHT_TOLERANCE_KG, checkMeasure, toLoadItemRequests } from "@/utils/loads/loadItemsPayload";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { goodsTotals, toItemRows } from "@/utils/loads/loadGoods";
+import { toLoadItemRequests } from "@/utils/loads/loadItemsPayload";
+import { buildTmsUrl } from "@/utils/tms-flow/navigation";
 
 export const LoadCreate = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const isSubmittingRef = useRef(false);
-  const [isPreparing, setIsPreparing] = useState(false);
-  const [created, setCreated] = useState<LoadView | null>(null);
-  const [formKey, setFormKey] = useState(0);
+  const { message } = App.useApp();
+  const { dayTime } = useLoadFormat();
+  const employeeId = useCurrentUser().data?.employeeId;
   const draft = useLoadDraft();
-  const pendingItemsRef = useRef<LoadItemRequest[]>([]);
-  const [itemsNotice, setItemsNotice] = useState<LoadCreatedItemsNotice | null>(null);
   const replaceLoadItems = useReplaceLoadItems();
+  const intent = useRef<LoadCreateIntent>("next");
+  const isSubmittingRef = useRef(false);
+  const [savingAs, setSavingAs] = useState<LoadCreateIntent | null>(null);
+  const [created, setCreated] = useState<CreatedLoad | null>(null);
+  /** Đổi khóa để dựng lại form trống, kể cả các khối đang mở. */
+  const [formKey, setFormKey] = useState(0);
 
-  const { form, formProps, saveButtonProps } = useForm<LoadView & BaseRecord, ApiError, Record<string, unknown>>({
+  const { form, formProps, onFinish } = useForm<LoadView & BaseRecord, ApiError, Record<string, unknown>>({
     action: "create",
     redirect: false,
     resource: "loads",
     warnWhenUnsavedChanges: true,
-    // Lỗi từng field hiển thị ngay dưới ô nhập; toast chung chỉ cho lỗi không gắn được vào field.
+    // Lỗi từng ô hiện ngay dưới ô nhập; thông báo chung chỉ cho lỗi không gắn được vào ô nào.
     errorNotification: (error) => {
       if (hasBackendFieldErrors(error)) return false;
-      return createApiErrorNotification(error, t, {
-        operation: "create",
-        resourceLabel: t("resources.loads", "đơn hàng"),
-      });
+      return createApiErrorNotification(error, t, { operation: "create", resourceLabel: t("resources.loads") });
     },
     successNotification: false,
-    onMutationError: (error) => {
-      applyBackendFieldErrors(form, error.errors ?? {});
-    },
-    onMutationSuccess: (data) => {
-      draft.clear();
-      const load = (data?.data as LoadView | undefined) ?? null;
-      setCreated(load);
-      const items = pendingItemsRef.current;
-      pendingItemsRef.current = [];
-      if (load?.id && items.length) {
-        // Load đã tạo xong; dòng hàng lưu riêng (PUT /items). Lỗi không làm mất Load: báo để nhập lại ở trang chi tiết.
-        replaceLoadItems(String(load.id), items)
-          .then((saved) => setItemsNotice({ type: "success", message: `Đã lưu ${saved.items.length} dòng hàng.` }))
-          .catch((error: unknown) =>
-            setItemsNotice({
-              type: "warning",
-              message: `Chưa lưu được chi tiết hàng hóa (${apiErrorText(error, t, "lỗi không xác định")}). Đơn hàng đã được tạo; nhập lại ở tab Tổng quan của đơn.`,
-            }),
-          );
-      }
-    },
+    onMutationError: (error) => applyBackendFieldErrors(form, error.errors ?? {}),
   });
 
-  const isBusy = Boolean(saveButtonProps.loading) || isPreparing;
+  // Người đang nhập thường cũng là người điều phối đơn; vẫn đổi được.
+  useEffect(() => {
+    if (employeeId && !form.getFieldValue("assignedDispatcherId")) form.setFieldValue("assignedDispatcherId", employeeId);
+  }, [employeeId, form, formKey]);
 
-  const resetForNewLoad = () => {
-    setCreated(null);
-    setItemsNotice(null);
+  const startNextLoad = () => {
     form.resetFields();
     setFormKey((current) => current + 1);
   };
 
-  const saveDraft = () => {
-    if (draft.save(form.getFieldsValue(true) as Record<string, unknown>)) {
-      void message.success(t("notifications.toasts.draftSaved"));
+  const create = async (values: Record<string, unknown>) => {
+    const goods = values.items as LoadGoodsRow[] | undefined;
+    const { volumeM3, weightKg } = goodsTotals(goods);
+    const prepared = await prepareCreateLoadValues({ ...values, volumeM3, weightKg });
+    const load = (await onFinish(buildLoadCreatePayload(prepared)))?.data;
+    if (!load?.id) return;
+    draft.clear();
+
+    // Đơn đã tạo xong; dòng hàng lưu bằng một lệnh riêng nên lỗi ở đây không làm mất đơn.
+    const items = toLoadItemRequests(toItemRows(goods));
+    const itemsError = items.length === 0
+      ? undefined
+      : await replaceLoadItems(String(load.id), items).then(() => undefined, (error: unknown) => apiErrorText(error, t, t("loadForm.created.unknownReason")));
+
+    if (intent.current === "dispatch" && !itemsError) {
+      void message.success(t("loadForm.created.title", { number: load.number }));
+      navigate(buildTmsUrl("dispatch", { shipmentId: String(load.id) }));
+      return;
+    }
+    startNextLoad();
+    setCreated({ load, ...(itemsError ? { itemsError } : {}) });
+    window.scrollTo?.({ top: 0 });
+  };
+
+  const submit = async (values: Record<string, unknown>) => {
+    if (isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    setSavingAs(intent.current);
+    try {
+      await create(values);
+    } catch {
+      // onMutationError và errorNotification đã báo; form giữ nguyên để sửa rồi lưu lại.
+    } finally {
+      isSubmittingRef.current = false;
+      setSavingAs(null);
     }
   };
 
+  const { offered } = draft;
+  const readValues = () => form.getFieldsValue(true) as Record<string, unknown>;
+  const saveDraft = () => {
+    if (draft.save(readValues())) void message.success(t("notifications.toasts.draftSaved"));
+  };
+
   return (
-    <Create breadcrumb={false} footerButtons={() => null} saveButtonProps={{ ...saveButtonProps, loading: isBusy }} title="Tạo đơn hàng mới">
-      {draft.draft && (
-        <Alert
-          type="info"
-          showIcon
-          style={{ marginBottom: 16 }}
-          data-testid="load-draft-banner"
-          message={`Có bản nháp lưu lúc ${dayjs(draft.draft.savedAt).format("DD/MM/YYYY HH:mm")}`}
-          action={
-            <>
-              <Button
-                size="small"
-                type="primary"
-                onClick={() => {
-                  form.setFieldsValue({ ...LOAD_FORM_DEFAULTS, ...restoreLoadDraftValues(draft.draft!) });
-                }}
-              >
-                Khôi phục
-              </Button>
-              <Button size="small" style={{ marginInlineStart: 8 }} onClick={draft.clear}>
-                Bỏ nháp
-              </Button>
-            </>
-          }
-        />
-      )}
-      <LoadForm
-        key={formKey}
-        footerActions={
-          draft.available ? (
-            <Button disabled={isBusy} onClick={saveDraft} data-testid="load-save-draft">
-              Lưu nháp
-            </Button>
-          ) : null
-        }
-        form={form}
-        onValuesChange={formProps.onValuesChange}
-        saveButtonProps={{ ...saveButtonProps, loading: isBusy }}
-        onCancel={() => navigate(routes.resources.loads.list)}
-        onFinish={async (values) => {
-          if (isSubmittingRef.current) return;
-          isSubmittingRef.current = true;
-          setIsPreparing(true);
-          try {
-            const items = toLoadItemRequests(values.items as LoadItemFormRow[] | undefined);
-            const weight = checkMeasure(
-              (values.items as LoadItemFormRow[] | undefined ?? []).filter((row) => row?.description?.trim()).map((row) => row.weightKg),
-              (values.weightKg as number | null | undefined) ?? null,
-              WEIGHT_TOLERANCE_KG,
-            );
-            const volume = checkMeasure(
-              (values.items as LoadItemFormRow[] | undefined ?? []).filter((row) => row?.description?.trim()).map((row) => row.volumeM3),
-              (values.volumeM3 as number | null | undefined) ?? null,
-              VOLUME_TOLERANCE_M3,
-            );
-            if (!weight.matches || !volume.matches) {
-              void message.error(t("notifications.toasts.loadItemsMismatch"));
-              return;
-            }
-            pendingItemsRef.current = items;
-            const sanitized = await prepareCreateLoadValues(values);
-            await formProps.onFinish?.(buildLoadCreatePayload(sanitized));
-          } finally {
-            isSubmittingRef.current = false;
-            setIsPreparing(false);
-          }
-        }}
+    <main className="resource-list-page" data-testid="load-create-page">
+      <PageHeader
+        breadcrumb={[
+          t("navigation.zones.operations"),
+          <Link key="loads" to={routes.resources.loads.list}>{t("navigation.items.loads")}</Link>,
+          t("loadForm.createTitle"),
+        ]}
+        onBack={() => navigate(routes.resources.loads.list)}
+        showTitle
+        summary={draft.savedAt ? t("loadForm.draft.savedAt", { time: dayTime(draft.savedAt) }) : undefined}
+        title={t("loadForm.createTitle")}
       />
-      <LoadCreatedModal load={created} onClose={resetForNewLoad} itemsNotice={itemsNotice} />
-    </Create>
+
+      {created ? <LoadCreatedBanner created={created} onClose={() => setCreated(null)} /> : null}
+
+      {offered ? (
+        <Alert
+          action={
+            <Flex gap={8} wrap>
+              <Button onClick={draft.clear}>{t("loadForm.draft.discard")}</Button>
+              <Button
+                onClick={() => {
+                  form.setFieldsValue({ ...loadCreateDefaults(), ...restoreLoadDraftValues(offered) } as Parameters<typeof form.setFieldsValue>[0]);
+                  draft.resume();
+                }}
+                type="primary"
+              >
+                {t("loadForm.draft.restore")}
+              </Button>
+            </Flex>
+          }
+          className="action-alert"
+          data-testid="load-draft-banner"
+          message={t("loadForm.draft.offered", { time: dayTime(offered.savedAt) })}
+          showIcon
+          type="info"
+        />
+      ) : null}
+
+      <LoadForm
+        form={form}
+        key={formKey}
+        onFinish={(values) => void submit(values)}
+        onValuesChange={(changed, values) => {
+          formProps.onValuesChange?.(changed, values);
+          draft.autosave(readValues);
+        }}
+        renderActions={(isReady) => (
+          <LoadCreateActions
+            isReady={isReady}
+            onSave={(next) => {
+              intent.current = next;
+              form.submit();
+            }}
+            onSaveDraft={draft.available ? saveDraft : undefined}
+            savingAs={savingAs}
+          />
+        )}
+      />
+    </main>
   );
 };

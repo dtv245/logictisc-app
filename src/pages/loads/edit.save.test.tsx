@@ -59,9 +59,9 @@ describe("LoadEdit gửi PUT", () => {
     const { update } = await renderWithRefine(<Routes><Route element={<LoadEdit />} path="*" /></Routes>, {
       lists: { loads: [load], customers: [{ id: "customer-1", name: "Minh Phát" }] },
     });
-    await waitFor(() => expect(screen.getByLabelText(/Tên đơn hàng/)).toHaveValue(stored.name));
+    await waitFor(() => expect(screen.getByLabelText(/Tên đơn/)).toHaveValue(stored.name));
 
-    fillField(/Ghi chú đơn hàng/, "Gọi trước 1 tiếng");
+    fillField(/Ghi chú cho tài xế/, "Gọi trước 1 tiếng");
     fireEvent.click(screen.getByRole("button", { name: "Lưu thay đổi" }));
 
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
