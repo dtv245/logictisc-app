@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useOverviewFormat } from "@/hooks/dashboard/useOverviewFormat";
-import type { DriverStop } from "@/types/driver-trip/driverTrip.types";
+import type { DriverStep, DriverStop } from "@/types/driver-trip/driverTrip.types";
 import type { StatusTone } from "@/types/status.types";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { formatMoney } from "@/utils/formatters/money";
@@ -16,9 +16,16 @@ export const useDriverTripText = () => {
 
   return useMemo(() => {
     const text = (key: string, values?: Record<string, unknown>) => t(`driverTrip.${key}`, values);
-    const join = (...parts: (string | null)[]) => parts.filter(Boolean).join(", ");
+    const join = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(", ");
     const packages = (count: number | null) => (count === null ? null : text("packages", { count }));
     const weight = (kg: number | null) => (kg === null ? null : `${number(kg)} kg`);
+
+    /** Có bước ghi khác nhau tùy điểm lấy, điểm giao hay điểm nghỉ. */
+    const stepText = (group: "stepActions" | "stepNames", { kind, packages: count }: DriverStop, step: DriverStep) => {
+      const variant = `${kind}.${step}`;
+      const key = i18n.exists(`driverTrip.${group}.${variant}`) ? variant : step;
+      return text(`${group}.${key}`, { what: packages(count) ?? text("goods") });
+    };
 
     return {
       /** "5 kiện, 4.000 kg". */
@@ -29,6 +36,12 @@ export const useDriverTripText = () => {
         formatMoney(amount, { currency, locale: toIntlLocale(i18n.language) }),
       packages,
       shortDay,
+      /** Chữ trên nút lớn. */
+      stepAction: (stop: DriverStop, step: DriverStep) => stepText("stepActions", stop, step),
+      /** "Dỡ hàng, bắt đầu 18:52". */
+      stepDone: (stop: DriverStop, step: DriverStep, at: string) =>
+        text(`stepDone.${step}`, { step: stepText("stepNames", stop, step), time: time(at) }),
+      stepName: (stop: DriverStop, step: DriverStep) => stepText("stepNames", stop, step),
       /** Dòng phụ trong danh sách điểm dừng: "Cái Răng, trước 19:30". */
       stopNote: ({ area, dueAt, kind, packages: count, place }: DriverStop) =>
         join(area ?? place, kind === "delivery" && dueAt ? text("before", { time: time(dueAt) }) : packages(count)),

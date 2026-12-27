@@ -113,6 +113,7 @@ const ForbiddenPage = lazy(() =>
 );
 const DriverTripRoot = lazy(() => import("@/pages/driver-trip/DriverTripRoot").then((module) => ({ default: module.DriverTripRoot })));
 const DriverTripHome = lazy(() => import("@/pages/driver-trip/DriverTripHome").then((module) => ({ default: module.DriverTripHome })));
+const DriverStopPage = lazy(() => import("@/pages/driver-trip/DriverStopPage").then((module) => ({ default: module.DriverStopPage })));
 const AiSettingsPage = lazy(() => import("@/pages/settings/AiSettingsPage").then((module) => ({ default: module.AiSettingsPage })));
 const LarkSettingsPage = lazy(() => import("@/pages/settings/LarkSettingsPage").then((module) => ({ default: module.LarkSettingsPage })));
 const SettingsPage = lazy(() => import("@/pages/settings/SettingsPage").then((module) => ({ default: module.SettingsPage })));
@@ -195,6 +196,7 @@ export const AppRouter = ({
         {hasDriverTrip ? (
           <Route path={routes.driverTrip} element={<DriverTripRoot />}>
             <Route index element={<DriverTripHome />} />
+            <Route path="stops/:stopId" element={<DriverStopPage />} />
           </Route>
         ) : null}
 

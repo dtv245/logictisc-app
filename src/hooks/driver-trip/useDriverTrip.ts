@@ -7,6 +7,7 @@ import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 
 import { DriverTripSourceContext } from "@/hooks/driver-trip/driverTripSource";
+import type { ProofPhoto } from "@/hooks/driver-trip/useProofPhoto";
 import type { DriverAction, DriverTrip } from "@/types/driver-trip/driverTrip.types";
 import { hasPhotos, readOutbox, writeOutbox } from "@/utils/driver-trip/driverOutbox";
 import { applyDriverAction } from "@/utils/driver-trip/driverTrip";
@@ -95,6 +96,9 @@ export const useDriverTrip = (token: string) => {
 /** Phần các màn con dùng, khi chuyến đã tải xong. */
 export interface DriverTripView {
   loadedAt: number;
+  /** Ảnh biên bản vừa chụp, chưa gửi. */
+  photo: ProofPhoto | null;
+  takePhoto: (stopId: string, file: File) => void;
   outbox: ReturnType<typeof useDriverTrip>["outbox"];
   record: (action: DriverAction) => void;
   token: string;

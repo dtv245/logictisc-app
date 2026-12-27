@@ -5,15 +5,17 @@ import { Outlet, useParams } from "react-router-dom";
 
 import { DriverScreen } from "@/components/driver-trip/DriverScreen";
 import { useDriverTrip, type DriverTripView } from "@/hooks/driver-trip/useDriverTrip";
+import { useProofPhoto } from "@/hooks/driver-trip/useProofPhoto";
 import { isClientError } from "@/utils/isClientError";
 
 const TripLoader = ({ token }: { token: string }) => {
   const { t } = useTranslation();
   const { data, error, isConnected, loadedAt, outbox, record, refetch } = useDriverTrip(token);
+  const { photo, takePhoto } = useProofPhoto();
   const text = (key: string) => t(`driverTrip.${key}`);
 
   if (data) {
-    const view: DriverTripView = { loadedAt, outbox, record, token, trip: data };
+    const view: DriverTripView = { loadedAt, outbox, photo, record, takePhoto, token, trip: data };
     return <Outlet context={view} />;
   }
   if (!isConnected) {

@@ -34,6 +34,7 @@ export const driverTrip = {
     advance: "Tạm ứng",
     map: {
       route: "Tuyến của chuyến {{number}}",
+      stop: "Đường đến {{place}}",
     },
     pickupAt: "Lấy {{time}}",
     finishAt: "Xong {{time}}",
@@ -69,6 +70,7 @@ export const driverTrip = {
     incident: {
       open: "Đang có sự cố chưa xử lý xong",
       view: "Xem",
+      button: "Sự cố",
     },
     outbox: {
       title_one: "{{count}} việc chưa tới văn phòng",
@@ -78,6 +80,65 @@ export const driverTrip = {
       stayOpen: "Giữ trang này mở tới khi gửi xong ảnh.",
       retry: "Gửi lại",
     },
+    stopNumber: {
+      pickup: "Điểm {{number}} trên {{total}}, lấy hàng",
+      delivery: "Điểm {{number}} trên {{total}}, giao hàng",
+      rest: "Điểm {{number}} trên {{total}}, nghỉ",
+    },
+    load: "đơn {{number}}",
+    you: "Bạn",
+    arrivedAt: "Đến {{time}}",
+    schedule: "Dự kiến, hẹn",
+    cargoOf: {
+      pickup: "Lấy",
+      delivery: "Giao",
+    },
+    directions: "Chỉ đường",
+    stepsTitle: "Lần lượt bấm",
+    goods: "hàng",
+    stepNames: {
+      arrived: "Đã đến",
+      pickup: {
+        started: "Bốc hàng",
+        counted: "Đếm đủ {{what}}",
+      },
+      delivery: {
+        started: "Dỡ hàng",
+        counted: "Đếm đủ {{what}}",
+      },
+      signed: "Chụp biên bản có chữ ký",
+      departed: "Rời đi",
+    },
+    stepDone: {
+      arrived: "{{step}}, {{time}}",
+      started: "{{step}}, bắt đầu {{time}}",
+      counted: "{{step}}, xong {{time}}",
+      signed: "{{step}}, {{time}}",
+      departed: "{{step}}, {{time}}",
+    },
+    stepActions: {
+      arrived: "Đã đến nơi",
+      pickup: {
+        started: "Bắt đầu bốc hàng",
+        counted: "Đã bốc đủ {{what}}",
+      },
+      delivery: {
+        started: "Bắt đầu dỡ hàng",
+        counted: "Đã dỡ đủ {{what}}",
+      },
+      signed: "Chụp biên bản giao hàng",
+      departed: "Rời đi",
+      rest: {
+        departed: "Nghỉ xong, đi tiếp",
+      },
+    },
+    far: {
+      title: "Bạn còn cách {{place}} {{distance}}",
+      hint: "Vẫn ghi là đã đến? Văn phòng sẽ thấy vị trí lúc bạn bấm.",
+      confirm: "Vẫn ghi đã đến",
+      cancel: "Chưa đến",
+    },
+    refused: "Người nhận không ký. Gọi điều phối viên trước khi rời đi.",
   },
   en: {
     title: "Your trip",
@@ -113,6 +174,7 @@ export const driverTrip = {
     advance: "Advance",
     map: {
       route: "Route of trip {{number}}",
+      stop: "Way to {{place}}",
     },
     pickupAt: "Pick up {{time}}",
     finishAt: "Done {{time}}",
@@ -148,6 +210,7 @@ export const driverTrip = {
     incident: {
       open: "An incident is still open",
       view: "View",
+      button: "Incident",
     },
     outbox: {
       title_one: "{{count}} item has not reached the office",
@@ -157,6 +220,65 @@ export const driverTrip = {
       stayOpen: "Keep this page open until the photos are sent.",
       retry: "Send again",
     },
+    stopNumber: {
+      pickup: "Stop {{number}} of {{total}}, pickup",
+      delivery: "Stop {{number}} of {{total}}, delivery",
+      rest: "Stop {{number}} of {{total}}, rest",
+    },
+    load: "order {{number}}",
+    you: "You",
+    arrivedAt: "Arrived {{time}}",
+    schedule: "Expected, due",
+    cargoOf: {
+      pickup: "Pick up",
+      delivery: "Deliver",
+    },
+    directions: "Directions",
+    stepsTitle: "Press in order",
+    goods: "goods",
+    stepNames: {
+      arrived: "Arrived",
+      pickup: {
+        started: "Loading",
+        counted: "Count {{what}}",
+      },
+      delivery: {
+        started: "Unloading",
+        counted: "Count {{what}}",
+      },
+      signed: "Photo of the signed receipt",
+      departed: "Leave",
+    },
+    stepDone: {
+      arrived: "{{step}}, {{time}}",
+      started: "{{step}}, started {{time}}",
+      counted: "{{step}}, done {{time}}",
+      signed: "{{step}}, {{time}}",
+      departed: "{{step}}, {{time}}",
+    },
+    stepActions: {
+      arrived: "I have arrived",
+      pickup: {
+        started: "Start loading",
+        counted: "Loaded {{what}}",
+      },
+      delivery: {
+        started: "Start unloading",
+        counted: "Unloaded {{what}}",
+      },
+      signed: "Photograph the delivery receipt",
+      departed: "Leave",
+      rest: {
+        departed: "Rested, continue",
+      },
+    },
+    far: {
+      title: "You are {{distance}} from {{place}}",
+      hint: "Record the arrival anyway? The office will see where you pressed.",
+      confirm: "Record arrival",
+      cancel: "Not yet",
+    },
+    refused: "The recipient did not sign. Call your dispatcher before leaving.",
   },
   ja: {
     title: "担当の運行",
@@ -192,6 +314,7 @@ export const driverTrip = {
     advance: "前渡金",
     map: {
       route: "運行 {{number}} の経路",
+      stop: "{{place}}までの経路",
     },
     pickupAt: "集荷 {{time}}",
     finishAt: "完了 {{time}}",
@@ -227,6 +350,7 @@ export const driverTrip = {
     incident: {
       open: "対応中のトラブルがあります",
       view: "見る",
+      button: "トラブル",
     },
     outbox: {
       title_one: "{{count}} 件が未送信です",
@@ -236,5 +360,64 @@ export const driverTrip = {
       stayOpen: "写真の送信が終わるまでこのページを閉じないでください。",
       retry: "再送信",
     },
+    stopNumber: {
+      pickup: "{{total}} か所中 {{number}} か所目、集荷",
+      delivery: "{{total}} か所中 {{number}} か所目、配達",
+      rest: "{{total}} か所中 {{number}} か所目、休憩",
+    },
+    load: "受注 {{number}}",
+    you: "現在地",
+    arrivedAt: "{{time}} 到着",
+    schedule: "予定・期限",
+    cargoOf: {
+      pickup: "集荷",
+      delivery: "配達",
+    },
+    directions: "道案内",
+    stepsTitle: "順番に押す",
+    goods: "貨物",
+    stepNames: {
+      arrived: "到着",
+      pickup: {
+        started: "積み込み",
+        counted: "{{what}}を確認",
+      },
+      delivery: {
+        started: "荷下ろし",
+        counted: "{{what}}を確認",
+      },
+      signed: "署名入り受領書の撮影",
+      departed: "出発",
+    },
+    stepDone: {
+      arrived: "{{step}}、{{time}}",
+      started: "{{step}}、{{time}} 開始",
+      counted: "{{step}}、{{time}} 完了",
+      signed: "{{step}}、{{time}}",
+      departed: "{{step}}、{{time}}",
+    },
+    stepActions: {
+      arrived: "到着した",
+      pickup: {
+        started: "積み込み開始",
+        counted: "{{what}}の積み込み完了",
+      },
+      delivery: {
+        started: "荷下ろし開始",
+        counted: "{{what}}の荷下ろし完了",
+      },
+      signed: "受領書を撮影",
+      departed: "出発する",
+      rest: {
+        departed: "休憩終了、出発",
+      },
+    },
+    far: {
+      title: "{{place}}まで {{distance}} あります",
+      hint: "それでも到着として記録しますか？押した場所は事務所に伝わります。",
+      confirm: "到着を記録",
+      cancel: "まだ",
+    },
+    refused: "受取人が署名していません。出発前に配車担当に電話してください。",
   },
 } as const;

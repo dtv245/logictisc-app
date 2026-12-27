@@ -165,3 +165,28 @@
 .driver-screen__loading {
   margin-top: 96px;
 }
+
+.driver-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.driver-muted {
+  color: var(--color-text-secondary);
+}
+
+.driver-pair {
+  display: flex;
+  gap: 8px;
+
+  > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* Các bước xếp sát nhau để thấy đủ năm bước trên màn điện thoại. */
+.driver-screen .ant-steps-vertical .ant-steps-item-content {
+  min-height: 36px;
+}
