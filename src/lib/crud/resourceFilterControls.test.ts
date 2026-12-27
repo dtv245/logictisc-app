@@ -105,13 +105,16 @@ describe("control sinh ra từ khai báo", () => {
     }
   });
 
-  it("option của select đều dịch được qua forms.options.*", () => {
+  it("option của select đều dịch được qua nhóm chữ của nó hoặc forms.options.*", () => {
     const missing: string[] = [];
 
     for (const resource of declaredFilterResources()) {
       for (const control of resolveFilterControls(resource)) {
         for (const option of control.options ?? []) {
-          if (!hasKey(`forms.options.${option}`) && !hasKey(statusOptionKey(option))) {
+          const known = control.optionLabels
+            ? hasKey(`${control.optionLabels}.${option}`)
+            : hasKey(`forms.options.${option}`) || hasKey(statusOptionKey(option));
+          if (!known) {
             missing.push(`${resource}.${control.field} → ${option}`);
           }
         }

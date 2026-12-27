@@ -6,9 +6,9 @@ import { useCan, useList } from "@refinedev/core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { driverAttendanceApi } from "@/api/drivers/driver-attendance.api";
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
 import { fetchTripPlans } from "@/api/trips/tripTracking.api";
+import { useAttendanceToday } from "@/hooks/drivers/useAttendanceToday";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import { useMinuteClock } from "@/hooks/useMinuteClock";
 import { useDispatchPermissions } from "@/hooks/tms-flow/useDispatchSuggestion";
@@ -29,7 +29,6 @@ import type { TmsAiSuggestion } from "@/types/tms-flow/tmsFlow.types";
 import type { Trip } from "@/types/trips/trip.types";
 import { buildTasks, urgentWaitingLoads } from "@/utils/dashboard/tasks";
 import { buildTruckSchedule, driversOfToday, openIncidents, tripsOfToday } from "@/utils/dashboard/today";
-import { ATTENDANCE_TIME_ZONE, formatDateInZone } from "@/utils/drivers/attendance";
 
 const REFRESH_MS = 60_000;
 const SLOW_REFRESH_MS = 5 * 60_000;
@@ -101,18 +100,7 @@ export const useOperationsToday = () => {
     refetchInterval: SLOW_REFRESH_MS,
     retry: false,
   });
-  const today = formatDateInZone(new Date(now), ATTENDANCE_TIME_ZONE);
-  const attendance = useQuery({
-    enabled: can.attendance,
-    queryFn: ({ signal }) =>
-      driverAttendanceApi.getOverview(
-        { from: today, page: 1, pageSize: 100, timezone: ATTENDANCE_TIME_ZONE, to: today },
-        signal,
-      ),
-    queryKey: ["drivers", "attendance-overview", tenantKey, today],
-    refetchInterval: REFRESH_MS,
-    retry: false,
-  });
+  const attendance = useAttendanceToday(can.attendance);
   const notifications = useList<Notification, ApiError>({
     errorNotification: false,
     pagination: { current: 1, pageSize: 5 },

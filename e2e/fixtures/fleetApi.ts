@@ -1,6 +1,6 @@
 /** Dữ liệu mẫu của nhóm Đội xe: xe, giấy tờ xe và kho bãi. */
 import { at, failure, paged, uuid, type AppApi } from "./appApi";
-import { trips, tripsApi, trucks as baseTrucks } from "./tripsApi";
+import { drivers as baseDrivers, trips, tripsApi, trucks as baseTrucks } from "./tripsApi";
 
 const day = (days: number) => at(days * 24).slice(0, 10);
 
@@ -47,4 +47,70 @@ export const trucksApi = (rows = trucks()): AppApi => ({
   "PUT /api/trucks/:id": ({ body, params }) => ({ ...rows.find((truck) => truck.id === params.id), ...body, version: 2 }),
   "GET /api/terminals": paged(terminals()),
   "GET /api/documents": ({ query: { truckId } }) => paged(papers().filter((item) => !truckId || item.truckId === truckId)),
+});
+
+const PEOPLE = [
+  ["Võ Thành", "Đạt", "0938 204 415", "dat@example.invalid"], ["Phạm Văn", "Dũng", "0908 771 350", "dung@example.invalid"],
+] as const;
+
+export const drivers = () => [
+  ...baseDrivers,
+  ...PEOPLE.map(([firstName, lastName, phoneNumber, email], index) => ({
+    ...baseDrivers[0], email, firstName, fullName: `${firstName} ${lastName}`, id: uuid(55 + index), lastName, phone: phoneNumber, phoneNumber,
+    userId: uuid(55 + index),
+  })),
+].map((driver) => ({
+  ...driver, joinedDate: "2023-03-02", salaryType: "SHARE_OF_GROSS", salaryAmount: 0.18, salaryCurrency: "VND", roleId: null, roleName: "Tài xế",
+  addressLine1: "12 Đường số 5", addressLine2: null, addressCity: "Thủ Đức", addressState: "Hồ Chí Minh", addressZipCode: null, addressCountry: "VN",
+}));
+
+const AVAILABILITY: Record<string, string> = {
+  [uuid(51)]: "ON_TRIP", [uuid(52)]: "ON_TRIP", [uuid(53)]: "AVAILABLE", [uuid(54)]: "AVAILABLE", [uuid(55)]: "AVAILABLE", [uuid(56)]: "OFF_DUTY",
+};
+
+const EXPIRY: Record<string, [license: number, health: number]> = {
+  [uuid(51)]: [320, 176], [uuid(52)]: [630, 64], [uuid(53)]: [960, 17], [uuid(54)]: [2700, 136], [uuid(55)]: [510, 124], [uuid(56)]: [-4, 240],
+};
+const statusOf = (days: number) => (days < 0 ? "EXPIRED" : days <= 30 ? "EXPIRING_SOON" : "VALID");
+const record = (n: number, driverId: string) => ({ id: uuid(n), driverId, active: true, createdAt: at(-9000), lastModifiedAt: at(-9000), documentId: null });
+
+const shiftRow = (driverId: string, driverName: string, minutes: number, checkInHours: number | null) => ({
+  driverId, driverName, totalShifts: minutes || checkInHours !== null ? 1 : 0, completedShifts: minutes && checkInHours === null ? 1 : 0,
+  activeShifts: checkInHours === null ? 0 : 1, totalGrossMinutes: minutes, totalBreakMinutes: 0, totalNetWorkMinutes: minutes,
+  totalRegularMinutes: Math.min(minutes, 480), totalOvertimeMinutes: Math.max(0, minutes - 480),
+  activeShiftStatus: checkInHours === null ? null : "OPEN", activeShiftCheckInAt: checkInHours === null ? null : at(checkInHours),
+});
+
+const attendance = () => [
+  shiftRow(uuid(51), "Trần Quốc Bảo", 245, -4.1), shiftRow(uuid(52), "Lê Minh Tuấn", 278, -4.6), shiftRow(uuid(53), "Nguyễn Văn An", 92, -1.5),
+  shiftRow(uuid(54), "Đỗ Mạnh Hùng", 0, null), shiftRow(uuid(55), "Võ Thành Đạt", 310, null), shiftRow(uuid(56), "Phạm Văn Dũng", 0, null),
+];
+
+const expiring = () => Object.entries(EXPIRY).flatMap(([driverId, [license, health]], index) =>
+  ([["LICENSE", license], ["HEALTH_CHECK", health]] as const)
+    .filter(([, days]) => days >= 0 && days <= 90)
+    .map(([type, days]) => ({
+      itemId: uuid(700 + index), driverId, driverName: "", type, itemName: "", expiryDate: day(days), daysUntilExpiry: days, expiryStatus: statusOf(days),
+    })));
+
+export const driversApi = (rows = drivers()): AppApi => ({
+  ...trucksApi(),
+  "GET /api/drivers": ({ query: { availability, search } }) => paged(rows.filter((driver) =>
+    (!availability || AVAILABILITY[driver.id] === availability) && (!search || driver.fullName.toLowerCase().includes(search.toLowerCase())))),
+  "GET /api/drivers/expiring": paged(rows.length ? expiring() : []),
+  "GET /api/drivers/attendance/overview": paged(rows.length ? attendance() : []),
+  "GET /api/drivers/:id": ({ params }) => rows.find((driver) => driver.id === params.id) ?? failure(404, "NOT_FOUND"),
+  "GET /api/drivers/:id/operational-status": ({ params }) => (AVAILABILITY[params.id] ? {
+    driverId: params.id, availability: AVAILABILITY[params.id], defaultVehicleId: null, currentTripId: null, leaveBalanceDays: 9,
+    lastKnownLatitude: 10.7801, lastKnownLongitude: 106.7702, lastKnownAt: at(-0.1), createdAt: at(-900), lastModifiedAt: at(-1),
+  } : failure(404, "NOT_FOUND")),
+  "GET /api/drivers/:id/licenses": ({ params }) => paged([{
+    ...record(600, params.id), licenseNumber: "******4821", licenseClass: "C", endorsements: null, issuingCountry: "VN", issuingRegion: null,
+    issuedDate: "2019-08-14", expiryDate: day(EXPIRY[params.id][0]), expiryStatus: statusOf(EXPIRY[params.id][0]), medicalCertificateExpiryDate: null,
+    issuedPlace: "Sở GTVT TP.HCM", remainingPoints: 12, frontImageDocumentId: null, backImageDocumentId: null, medicalCertificateExpiryStatus: null,
+  }]),
+  "GET /api/drivers/:id/health-checks": ({ params }) => paged([{
+    ...record(601, params.id), checkedDate: "2026-01-12", expiryDate: day(EXPIRY[params.id][1]), facility: "Bệnh viện Thủ Đức", conclusion: "FIT",
+    expiryStatus: statusOf(EXPIRY[params.id][1]),
+  }]),
 });

@@ -1,3 +1,4 @@
+import { drivers } from "@/locales/drivers";
 import { trucks } from "@/locales/trucks";
 import { overview } from "@/locales/overview";
 import { fleetMap } from "@/locales/fleetMap";
@@ -150,6 +151,7 @@ export const enMessages = {
   fleetMap: fleetMap.en,
   overview: overview.en,
   trucks: trucks.en,
+  drivers: drivers.en,
   loadForm: loadForm.en,
   tripDetail: tripDetail.en,
   tripList: tripList.en,

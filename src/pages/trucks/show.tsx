@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
-import { TruckMap } from "@/components/trucks/TruckMap";
+import { TruckMap } from "@/components/map/TruckMap";
 import { TruckActivity, TruckAlerts, TruckInfo, TruckPapersList } from "@/components/trucks/TruckSections";
 import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
 import { LinkButton } from "@/components/ui/LinkButton";
