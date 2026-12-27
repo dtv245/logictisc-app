@@ -12,7 +12,7 @@ interface ResourceDeleteButtonProps extends Omit<DeleteButtonProps, "recordItemI
   resource: string;
 }
 
-export const ResourceDeleteButton = ({ record, resource, ...props }: ResourceDeleteButtonProps) => {
+export const ResourceDeleteButton = ({ children, record, resource, ...props }: ResourceDeleteButtonProps) => {
   const { t } = useTranslation();
   const recordName = getRecordDisplayName(record);
   const resourceLabel = t(`resources.${resource}`);
@@ -47,6 +47,8 @@ export const ResourceDeleteButton = ({ record, resource, ...props }: ResourceDel
         }
         return createApiErrorNotification(error, t, { key, operation: "delete", resourceLabel });
       }}
-    />
+    >
+      {children ?? t("actions.delete")}
+    </DeleteButton>
   );
 };
