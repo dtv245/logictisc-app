@@ -74,3 +74,44 @@ test("hồ sơ tài xế trên điện thoại không cuộn ngang ở tab nào"
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), tab).toBeLessThanOrEqual(0);
   }
 });
+
+test("thêm tài xế: phần lỗi giữ nguyên dữ liệu, lưu lại chỉ gửi phần chưa xong", async ({ page }) => {
+  let isTaken = true;
+  const sent: string[] = [];
+  const note = (name: string, result: object) => () => {
+    sent.push(name);
+    return result;
+  };
+  await openApp(page, "/drivers/create", {
+    api: driverProfileApi({
+      "POST /api/drivers": note("driver", { id: AN }),
+      "POST /api/drivers/:id/emergency-contacts": note("contact", { id: AN }),
+      "PUT /api/drivers/:id/operational-status": ({ body }) => note(`status ${String(body.availability)}`, body)(),
+      "PUT /api/drivers/:id/profile": ({ body }) => {
+        sent.push(`profile ${String(body.nationalIdNumber)}`);
+        return isTaken ? { __failure: { code: "DRIVER_PROFILE_IDENTIFIER_CONFLICT", message: "Identifier exists", status: 409 } } : body;
+      },
+    }),
+  });
+
+  await expect(page.getByRole("button", { name: "Lưu và cho nhận chuyến" })).toBeDisabled();
+  await page.locator("#fullName").fill("Huỳnh Tấn Phát");
+  await page.locator("#phoneNumber").fill("0935 662 180");
+  await page.locator("#email").fill("phat@example.invalid");
+  await page.getByLabel("Số CCCD").fill("079088004821");
+  await page.getByLabel("Mức lương").fill("6000000");
+  await page.locator("#groups_emergency-contacts_fullName").fill("Trần Thị Mai");
+  await page.getByLabel("Quan hệ").fill("Vợ");
+  await page.getByLabel("Số điện thoại").fill("0933 204 881");
+  await page.getByRole("button", { name: "Lưu hồ sơ, bổ sung sau" }).click();
+
+  await expect(page.getByText("Thông tin cá nhân: Đã có hồ sơ tài xế khác dùng các số định danh này.")).toBeVisible();
+  await expect(page.locator("#fullName")).toBeDisabled();
+  await expect(page.getByLabel("Số CCCD")).toHaveValue("079088004821");
+
+  isTaken = false;
+  await page.getByLabel("Số CCCD").fill("079088004822");
+  await page.getByRole("button", { name: "Lưu hồ sơ, bổ sung sau" }).click();
+  await expect(page).toHaveURL(new RegExp(`/drivers/show/${AN}`));
+  expect(sent).toEqual(["driver", "profile 079088004821", "contact", "profile 079088004822", "status OFF_DUTY"]);
+});

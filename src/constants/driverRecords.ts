@@ -11,6 +11,8 @@ export type DriverRecordFieldKind =
   | "document"
   /** Không hiện trên form, nhưng khi sửa phải gửi lại đúng giá trị đang lưu vì PUT ghi đè cả bản ghi. */
   | "hidden"
+  /** Hạng bằng lái: gợi ý các hạng thường gặp, vẫn gõ được hạng khác. */
+  | "licenseClass"
   | "money"
   | "number"
   | "select"
@@ -33,6 +35,8 @@ export interface DriverRecordField {
    */
   blankKeepsStored?: boolean;
   editOnly?: boolean;
+  /** Khóa tên ô, dùng khi tên theo `key` dễ lẫn với ô của nhóm khác trên cùng form. */
+  label?: string;
   max?: number;
   maxLength?: number;
   min?: number;
@@ -119,7 +123,7 @@ export const DRIVER_RECORD_SECTIONS: Record<DriverSectionKey, DriverRecordSectio
   },
   licenses: {
     fields: [
-      { key: "licenseClass", required: true, maxLength: 64 },
+      { key: "licenseClass", kind: "licenseClass", required: true, maxLength: 64 },
       { key: "licenseNumber", required: true, maxLength: 64, blankKeepsStored: true },
       { key: "issuedDate", kind: "day", required: true, pastOrPresent: true },
       { key: "expiryDate", kind: "day", required: true },

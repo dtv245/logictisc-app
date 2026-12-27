@@ -29,7 +29,7 @@ interface EntityPageProps {
   resource: EntityResource;
 }
 
-interface FrameProps {
+export interface EntityFormFrameProps {
   backTo: string;
   children: ReactNode;
   description?: ReactNode;
@@ -39,7 +39,8 @@ interface FrameProps {
   title: string;
 }
 
-const Frame = ({ backTo, children, description, record, resource, title }: FrameProps) => {
+/** Đường dẫn, tên trang và nút quay lại, dùng chung cho mọi trang thêm và sửa. */
+export const EntityFormFrame = ({ backTo, children, description, record, resource, title }: EntityFormFrameProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const trail = (findNavTrail(resource) ?? []).map((key) => t(key));
@@ -74,7 +75,7 @@ export const EntityCreatePage = ({ description, fieldErrorsOf, Form, resource, t
   });
 
   return (
-    <Frame backTo={list} description={description} resource={resource} title={title}>
+    <EntityFormFrame backTo={list} description={description} resource={resource} title={title}>
       <Form
         form={form}
         onCancel={() => navigate(list)}
@@ -82,7 +83,7 @@ export const EntityCreatePage = ({ description, fieldErrorsOf, Form, resource, t
         onValuesChange={formProps.onValuesChange}
         saveButtonProps={saveButtonProps}
       />
-    </Frame>
+    </EntityFormFrame>
   );
 };
 
@@ -123,7 +124,7 @@ export const EntityEditPage = ({ fieldErrorsOf, Form, nameOf, resource, titleOf 
   const detail = record?.id ? recordPath(show, String(record.id)) : list;
   const name = record ? nameOf(record) : "";
   return (
-    <Frame
+    <EntityFormFrame
       backTo={detail}
       record={<Link key="record" to={detail}>{name}</Link>}
       resource={resource}
@@ -150,6 +151,6 @@ export const EntityEditPage = ({ fieldErrorsOf, Form, nameOf, resource, titleOf 
           <Skeleton active paragraph={{ rows: 8 }} />
         </Card>
       )}
-    </Frame>
+    </EntityFormFrame>
   );
 };

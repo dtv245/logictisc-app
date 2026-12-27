@@ -1146,12 +1146,13 @@
   padding: 16px 24px;
 }
 
-/* Form đơn hàng: phần tóm tắt đi theo khi cuộn; bảng dòng hàng không có khoảng trống dưới từng ô. */
-.load-form__aside {
+/* Khung bên phải của form dài đi theo khi cuộn. */
+.form-aside {
   position: sticky;
   top: 80px;
 }
 
+/* Bảng dòng hàng không có khoảng trống dưới từng ô. */
 .goods-table .ant-form-item {
   margin-bottom: 0;
 }
