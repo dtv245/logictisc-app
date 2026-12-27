@@ -1,0 +1,24 @@
+.fleet-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+
+  h3.ant-typography {
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .ant-timeline {
+    margin-top: 8px;
+  }
+
+  .ant-timeline-item-last {
+    padding-bottom: 0;
+  }
+
+  .ant-timeline-item-last > .ant-timeline-item-content {
+    min-height: 0;
+  }
+}

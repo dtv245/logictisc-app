@@ -131,7 +131,7 @@ describe("LoadRoutePricingPanel", () => {
     view.rerender(<Harness />);
     await waitFor(() => expect(formRef.current!.getFieldValue("deliveryCostAmount")).toBeUndefined());
     expect(formRef.current!.getFieldValue("pricingQuote")).toBeUndefined();
-    expect(screen.getByText(/báo giá cũ hết hiệu lực/)).toBeInTheDocument();
+    expect(screen.getByText(/đang tính lại cước/)).toBeInTheDocument();
   });
 
   it("báo lỗi chưa có bảng giá và cho thử lại; không tự bịa giá", async () => {

@@ -1,5 +1,5 @@
 /**
- * Ngăn xem nhanh bên phải, rộng 480 (điện thoại thì đầy màn).
+ * Ngăn bên phải, rộng 480, hoặc 960 khi chứa bảng (điện thoại thì đầy màn).
  * antd lo phần đóng bằng Esc và giữ focus trong ngăn.
  */
 import { Drawer, Flex, Typography } from "antd";
@@ -13,6 +13,8 @@ interface QuickViewDrawerProps {
   /** Nhãn trạng thái cạnh tên. */
   tag?: ReactNode;
   title: string;
+  /** Ngăn rộng, cho nội dung có bảng. */
+  wide?: boolean;
 }
 
 export const QuickViewDrawer = ({
@@ -22,6 +24,7 @@ export const QuickViewDrawer = ({
   open,
   tag,
   title,
+  wide = false,
 }: QuickViewDrawerProps) => {
   // antd chỉ trả focus sau khi trượt xong, nên nhấn Esc lúc ngăn còn đang mở là mất chỗ đứng.
   useLayoutEffect(() => {
@@ -53,7 +56,7 @@ export const QuickViewDrawer = ({
           {tag}
         </Flex>
       }
-      width="min(480px, 100vw)"
+      width={wide ? "min(960px, 100vw)" : "min(480px, 100vw)"}
     >
       {children}
     </Drawer>

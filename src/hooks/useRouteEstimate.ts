@@ -54,7 +54,7 @@ export function useRouteEstimate(
     queryKey: ["load-route-estimate", debouncedKey, includeGeometry],
     queryFn: async ({ signal }) => {
       if (!debouncedOrigin || !debouncedDestination) return null;
-      return fetchRouteEstimate(debouncedOrigin, debouncedDestination, { includeGeometry, signal });
+      return fetchRouteEstimate([debouncedOrigin, debouncedDestination], { includeGeometry, signal });
     },
     enabled: queryEnabled,
     staleTime: 10 * 60 * 1000,

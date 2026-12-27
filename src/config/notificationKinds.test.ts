@@ -37,13 +37,13 @@ describe("notification kinds", () => {
   });
 
   it("opens dispatch on the load named in the message", () => {
-    expect(hrefOf("LOAD_OVERDUE")).toBe("/tms/dispatch?filter=at-risk&q=1021");
-    expect(hrefOf("LOAD_DELIVERY_RISK")).toBe("/tms/dispatch?filter=at-risk&q=1021");
+    expect(hrefOf("LOAD_OVERDUE")).toBe("/tms/dispatch?q=1021");
+    expect(hrefOf("LOAD_DELIVERY_RISK")).toBe("/tms/dispatch?q=1021");
     expect(hrefOf("LOAD_EXCEPTION")).toBe("/tms/dispatch?q=1021");
   });
 
   it("opens the plain queue when the message has no load number", () => {
-    expect(hrefOf("LOAD_OVERDUE", { message: "Còn 2 đơn chưa giao" })).toBe("/tms/dispatch?filter=at-risk");
+    expect(hrefOf("LOAD_OVERDUE", { message: "Còn 2 đơn chưa giao" })).toBe("/tms/dispatch");
     expect(hrefOf("LOAD_EXCEPTION", { message: "Còn 2 đơn chưa giao" })).toBe("/tms/dispatch");
   });
 

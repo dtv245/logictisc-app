@@ -21,8 +21,10 @@ const tripA = {
   id: "11111111-1111-4111-8111-111111111111",
   number: 4001,
   name: "Bắc Nam",
-  status: "active",
+  status: "IN_PROGRESS",
   totalDistance: 750,
+  actualDistanceMiles: 310,
+  emptyMiles: 12,
   truckId: "truck-1",
   truckNumber: "TRK-99",
   dispatchedAt: "2026-11-14T02:00:00Z",
@@ -31,11 +33,10 @@ const tripB = {
   id: "22222222-2222-4222-8222-222222222222",
   number: 4002,
   name: "Miền Trung",
-  status: "planned",
+  status: "PLANNED",
   totalDistance: 420,
   truckId: "truck-2",
   truckNumber: "TRK-12",
-  dispatchedAt: "2026-11-14T03:00:00Z",
 };
 const stops = [
   {
@@ -44,7 +45,7 @@ const stops = [
     loadId: "load-1",
     order: 1,
     type: "PICKUP",
-    status: "PENDING",
+    status: "DEPARTED",
     addressCity: "Hồ Chí Minh",
     latitude: 10.762622,
     longitude: 106.660172,
@@ -57,9 +58,40 @@ const stops = [
     type: "DELIVERY",
     status: "PENDING",
     addressCity: "Hà Nội",
+    appointmentEnd: "2026-11-15T08:00:00Z",
     latitude: 21.028511,
     longitude: 105.804817,
   },
+];
+
+const truck = {
+  id: "truck-1",
+  number: "TRK-99",
+  licensePlate: "51C-000.00",
+  status: "IN_USE",
+  currentLocationLatitude: 16.054407,
+  currentLocationLongitude: 108.202164,
+};
+const eta = {
+  tripId: tripA.id,
+  tripStatus: "IN_PROGRESS",
+  computedAt: "2026-11-14T06:00:00Z",
+  serviceMinutesPerStop: 0,
+  limitations: ["SERVICE_TIME_NOT_MODELLED"],
+  stops: [
+    {
+      stopId: "s2",
+      type: "DELIVERY",
+      order: 2,
+      status: "PENDING",
+      etaSource: "ROUTED",
+      eta: "2026-11-15T08:35:00Z",
+      lateMinutes: 35,
+    },
+  ],
+};
+const drivers = [
+  { id: "a1", tripId: tripA.id, driverId: "d1", driverName: "Tài xế mẫu", assignmentType: "PRIMARY", isActive: true },
 ];
 
 const authProvider = {
@@ -89,8 +121,8 @@ const dataProvider = {
     const data = [tripA, tripB].filter((trip) => !truckId || trip.truckId === truckId);
     return { data, total: data.length };
   },
-  getOne: async ({ id }: { id: string }) => ({
-    data: id === tripB.id ? tripB : tripA,
+  getOne: async ({ id, resource }: { id: string; resource: string }) => ({
+    data: resource === "trucks" ? truck : id === tripB.id ? tripB : tripA,
   }),
   getMany: async () => ({ data: [] }),
   create: async () => ({ data: {} }),
@@ -98,7 +130,9 @@ const dataProvider = {
   deleteOne: async () => ({ data: {} }),
   getApiUrl: () => "/api",
   custom: async ({ url }: { url: string }) => {
-    if (url.includes("/stops")) return { data: stops };
+    if (url.endsWith("/stops")) return { data: stops };
+    if (url.endsWith("/eta")) return { data: eta };
+    if (url.endsWith("/drivers")) return { data: drivers };
     return { data: {} };
   },
 } as any;
@@ -118,7 +152,7 @@ root.render(
                 disableTelemetry: true,
                 reactQuery: { clientConfig: { defaultOptions: { queries: { retry: false } } } },
               }}
-              resources={[{ name: "trips", list: "/trips" }]}
+              resources={[{ name: "trips", list: "/trips", show: "/trips/show/:id", edit: "/trips/edit/:id" }]}
             >
               <Routes>
                 <Route element={<AppLayout />}>

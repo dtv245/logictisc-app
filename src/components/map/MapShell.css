@@ -1,446 +1,243 @@
+/* Khung bản đồ và các phần nằm trên bản đồ: thẻ xe, nút phóng to, chú thích, dấu xe. */
 .map-shell {
   position: relative;
   isolation: isolate;
   width: 100%;
   height: 100%;
   min-width: 0;
-  min-height: 0;
   overflow: hidden;
-  background: #edf2f7;
+  background: var(--color-bg-layout);
 }
 
 .map-shell__map {
   position: absolute;
-  z-index: 0;
   inset: 0;
+}
+
+.map-shell__canvas-holder {
+  position: relative;
   width: 100%;
   height: 100%;
 }
 
-.map-shell__overlay {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  pointer-events: none;
-}
-
-.map-shell__top {
-  position: absolute;
-  z-index: 3;
-  inset: 16px 16px auto;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  pointer-events: none;
-}
-
-.map-shell__top-content,
-.map-shell__mobile-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  pointer-events: auto;
-}
-
-.map-shell__panel {
-  position: absolute;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: calc(100% - 32px);
-  overflow: auto;
-  padding: 14px;
-  border: 1px solid rgb(203 213 225 / 74%);
-  border-radius: 16px;
-  background: rgb(255 255 255 / 86%);
-  box-shadow: 0 12px 36px rgb(15 23 42 / 16%);
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
-  backdrop-filter: blur(16px) saturate(145%);
-  pointer-events: auto;
-  scrollbar-width: thin;
-}
-
-.map-shell__panel .tms-panel {
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.map-shell__panel--left,
-.map-shell__panel--right {
-  top: 84px;
-  bottom: 16px;
-  width: min(360px, calc(100% - 32px));
-}
-
-.map-shell__panel--left {
-  left: 16px;
-}
-
-.map-shell__panel--right {
-  right: 16px;
-}
-
-.map-shell__panel--bottom {
-  position: relative;
-  inset: auto;
-  width: 100%;
-  max-height: min(34vh, 300px);
-}
-
-.map-shell__collapse,
-.map-shell__reopen,
-.map-shell__bottom-toggle {
-  min-width: 40px;
-  min-height: 40px;
-  pointer-events: auto;
-}
-
-.map-shell__collapse {
-  align-self: flex-end;
-  margin: -4px -4px 0 0;
-}
-
-.map-shell__reopen {
-  position: absolute;
-  z-index: 4;
-  top: 90px;
-}
-
-.map-shell__reopen--left {
-  left: 16px;
-}
-
-.map-shell__reopen--right {
-  right: 16px;
-}
-
-.map-shell__bottom {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  left: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  pointer-events: none;
-  transition: left 0.2s ease, right 0.2s ease;
-}
-
-@media (min-width: 1200px) {
-  .map-shell__bottom.has-left {
-    left: calc(360px + 28px);
-  }
-
-  .map-shell__bottom.has-right {
-    right: calc(360px + 28px);
-  }
-}
-
-.map-shell__bottom-toggle {
-  align-self: flex-end;
-  border: 1px solid rgb(203 213 225 / 74%);
-  background: rgb(255 255 255 / 88%);
-  box-shadow: 0 6px 20px rgb(15 23 42 / 14%);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-}
-
-.map-shell__bottom .map-shell__panel--bottom {
-  width: min(760px, 100%);
-}
-
 .map-shell__fallback {
   position: absolute;
-  z-index: 1;
   inset: 0;
   display: flex;
   flex-direction: column;
+  gap: 8px;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   padding: 24px;
-  color: #334155;
-  background: #f8fafc;
+  color: var(--color-text-secondary);
   text-align: center;
-  pointer-events: none;
+}
+
+.map-shell--overlay .map-shell__fallback {
+  padding-left: 348px;
 }
 
 .map-shell__fallback p {
-  max-width: 520px;
-  margin: 0;
-  font-size: 16px;
-}
-
-.map-shell__fallback-icon {
-  color: #475569;
-  font-size: 28px;
-  line-height: 1;
-}
-
-.map-shell__fallback-route {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: min(760px, 100%);
-  overflow-wrap: anywhere;
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-.map-shell__fallback-route p {
+  max-width: 420px;
   margin: 0;
 }
 
-.map-shell__dispatch-status,
-.map-shell__route-summary,
-.map-shell__no-vehicles,
-.map-shell__legend {
+.map-shell__overlay {
   position: absolute;
   z-index: 3;
-  pointer-events: auto;
-  border: 1px solid rgb(203 213 225 / 76%);
-  border-radius: 12px;
-  color: #0f172a;
-  background: rgb(255 255 255 / 88%);
-  box-shadow: 0 8px 24px rgb(15 23 42 / 14%);
-  -webkit-backdrop-filter: blur(14px) saturate(145%);
-  backdrop-filter: blur(14px) saturate(145%);
+  top: 12px;
+  left: 12px;
+  width: 312px;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  background: var(--color-bg-container);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
 }
 
-/* Status + legend stack as one column below the measured top overlay. */
-.map-shell__hud {
+.map-buttons {
   position: absolute;
-  z-index: 3;
-  top: calc(var(--map-shell-top-height, 44px) + 38px);
-  left: 50%;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  width: min(640px, calc(100% - 32px));
-  pointer-events: none;
-  transform: translateX(-50%);
+  gap: 4px;
 }
 
-.map-shell__hud > .map-shell__dispatch-status,
-.map-shell__hud > .map-shell__legend {
-  position: static;
-  transform: none;
-  pointer-events: auto;
-}
-
-/* Accessible text equivalent of the route badge; the bottom route panel
-   already shows the same numbers, so it must not add visual noise. */
-.map-shell__hud > [data-testid="dispatch-map-text-summary"] {
+.fleet-legend {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.map-shell__hud > .map-shell__dispatch-status {
-  width: min(460px, 100%);
-}
-
-.map-shell__hud > .map-shell__legend {
-  width: auto;
-  max-width: 100%;
-}
-
-.map-shell__dispatch-status {
-  top: calc(var(--map-shell-top-height, 44px) + 38px);
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  width: min(460px, calc(100% - 32px));
-  padding: 10px 14px;
-  font-size: 14px;
-  line-height: 1.45;
-  transform: translateX(-50%);
-}
-
-.map-shell__dispatch-status strong {
-  display: flex;
-  gap: 6px;
-  align-items: flex-start;
-}
-
-.map-shell__route-summary {
-  right: 50%;
-  bottom: 16px;
-  padding: 8px 12px;
-  font-size: 13px;
-  transform: translateX(50%);
-}
-
-.map-shell__legend {
-  top: calc(var(--map-shell-top-height, 44px) + 94px);
-  left: 50%;
+  z-index: 2;
+  right: 12px;
+  bottom: 12px;
   display: flex;
   flex-wrap: wrap;
+  gap: 4px 12px;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 12px;
+  line-height: 20px;
+  list-style: none;
+  background: var(--color-bg-container);
+  border-radius: 6px;
+  box-shadow: var(--shadow-md);
+}
+
+.fleet-legend > li {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.fleet-legend__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.fleet-legend__line {
+  width: 18px;
+  border-top: 4px solid;
+}
+
+.fleet-legend__line--dotted {
+  border-top-style: dotted;
+}
+
+.fleet-dot {
+  display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  gap: 6px 16px;
-  max-width: min(680px, calc(100% - 32px));
-  padding: 8px 14px;
-  font-size: 13px;
-  line-height: 1.4;
-  transform: translateX(-50%);
-}
-
-.map-shell__legend b {
-  font-weight: 700;
-}
-
-.map-legend__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-/* Pins and trucks are SVGs from the map icon set (MapLegendIcons); no box of their own. */
-.map-legend__pin {
-  display: inline-flex;
-  flex-shrink: 0;
-}
-
-.map-legend__truck {
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.map-legend__line {
-  display: inline-block;
-  width: 22px;
-  height: 4px;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-
-.map-shell__legend-route {
-  flex-basis: 100%;
-  color: #475569;
-  text-align: center;
-}
-
-.map-shell__no-vehicles {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
+  width: 30px;
+  height: 30px;
+  color: #fff;
   font-size: 14px;
+  border: 2px solid var(--color-bg-container);
+  border-radius: 50%;
+  box-shadow: var(--shadow-md);
 }
 
-.tms-live-tracking__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  pointer-events: auto;
+/* Nền vàng, và mọi màu ở giao diện tối, sáng quá nên chữ trắng không đọc được. */
+.fleet-dot--dark-icon {
+  color: rgb(0 0 0 / 88%);
 }
 
-.tms-live-tracking__left {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 0;
+.fleet-marker {
+  z-index: 1;
 }
 
-.map-shell .mapboxgl-ctrl-bottom-right {
+.fleet-marker:has(.fleet-marker__button) {
   z-index: 2;
 }
 
-@media (max-width: 1199.98px) {
-  .map-shell__top {
-    inset: 12px 12px auto;
-  }
-
-  .map-shell__panel--bottom {
-    max-height: 30vh;
-  }
-
-  .map-shell__route-summary {
-    right: 50%;
-    bottom: 12px;
-    transform: translateX(50%);
-  }
+.fleet-marker:has(.fleet-marker__button:hover),
+.fleet-marker:has(.fleet-marker__button:focus-visible),
+.fleet-marker:has(.fleet-marker__button[aria-pressed="true"]) {
+  z-index: 3;
 }
 
-@media (max-width: 767.98px) {
-  .map-shell__top {
-    inset: 12px 12px auto 64px;
+.fleet-marker__button {
+  position: relative;
+  display: flex;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.fleet-marker__button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.fleet-marker__button[aria-pressed="true"] .fleet-dot {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  outline: 2px solid var(--color-primary);
+}
+
+.fleet-marker__label {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 6px);
+  padding: 0 8px;
+  color: var(--color-text);
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+  background: var(--color-bg-container);
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 4px;
+  transform: translateY(-50%);
+}
+
+.fleet-marker--flip .fleet-marker__label {
+  right: calc(100% + 6px);
+  left: auto;
+}
+
+.fleet-marker__label--plate {
+  font-weight: 600;
+}
+
+.fleet-marker--quiet .fleet-marker__button:not(:hover, :focus-visible) .fleet-marker__label {
+  display: none;
+}
+
+.fleet-stop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--color-bg-container);
+  border: 2px solid;
+  border-radius: 50%;
+}
+
+.fleet-stop--done {
+  color: var(--color-bg-container);
+}
+
+.map-shell .mapboxgl-popup-content {
+  color: var(--color-text);
+  background: var(--color-bg-container);
+}
+
+.map-shell .mapboxgl-popup-tip {
+  border-top-color: var(--color-bg-container);
+  border-bottom-color: var(--color-bg-container);
+}
+
+.map-popup {
+  max-width: 240px;
+  line-height: 20px;
+}
+
+.map-popup__type {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+@media (max-width: 767px) {
+  /* Chú thích chiếm cả đáy bản đồ, logo Mapbox bắt buộc phải thấy nên chuyển lên trên. */
+  .map-shell .mapboxgl-ctrl-bottom-left {
+    top: 0;
+    bottom: auto;
   }
 
-  .map-shell__top-content {
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-
-  .map-shell__mobile-controls {
-    flex: 0 0 auto;
-  }
-
-  .map-shell__bottom {
+  .fleet-legend {
     right: 8px;
     bottom: 8px;
-    left: 8px;
-  }
-
-  .map-shell__panel--bottom {
-    max-height: 28vh;
-  }
-
-  .map-shell__legend {
-    right: auto;
-    bottom: auto;
-    left: 50%;
-    gap: 4px 8px;
+    gap: 0 10px;
     max-width: calc(100% - 16px);
+    padding: 4px 8px;
     font-size: 11px;
-    transform: translateX(-50%);
   }
-
-  .map-shell__route-summary {
-    right: 50%;
-    bottom: 76px;
-    max-width: calc(100% - 16px);
-    transform: translateX(50%);
-  }
-
-}
-
-/* Vehicle hover tooltip (VehicleLayer); replaces the removed legend box. */
-.map-vehicle-tooltip .mapboxgl-popup-content {
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.map-vehicle-tooltip__content strong {
-  display: block;
-  font-size: 13px;
-}
-
-.map-vehicle-tooltip__muted {
-  color: #5b6470;
-}
-
-.map-vehicle-tooltip__stale {
-  margin-top: 2px;
-  color: #b45309;
-  font-weight: 600;
 }

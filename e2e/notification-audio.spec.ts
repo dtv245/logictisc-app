@@ -23,7 +23,7 @@ test("notification audio waits for a user gesture", async ({ page }) => {
     }
   });
 
-  await page.goto("/e2e/fixtures/dashboard-panels.html?view=brief");
+  await page.goto("/e2e/fixtures/reduced-motion-overlays.html");
   await page.evaluate(async () => {
     const path = "/src/utils/notifications/notificationSound.ts";
     const sound = await import(/* @vite-ignore */ path);

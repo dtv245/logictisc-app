@@ -1,6 +1,5 @@
 /**
  * Hàm thuần chuẩn hóa hiển thị thông tin chuyến xe (Trip) và điểm dừng (Stop):
- * - Chuẩn hóa tiêu đề tránh lặp mã số chuyến (VD: "Chuyến 5001 · ..." không nối thêm "#5001")
  * - Dịch trạng thái chuyến, loại điểm dừng, trạng thái điểm dừng, vai trò tài xế
  * - Khử trùng địa chỉ (VD: "Hồ Chí Minh, Hồ Chí Minh" -> "Hồ Chí Minh")
  * - Định dạng thời lượng hành trình & thời gian dừng rõ ràng
@@ -17,28 +16,6 @@ import { statusTone } from "@/utils/statusTone";
 const normalizeKey = (value?: string | null): string =>
   (value ?? "").trim().toUpperCase().replace(/[\s-]+/g, "_");
 
-export const formatTripTitle = (
-  trip: Pick<Trip, "name" | "number">,
-  fallbackPrefix: string,
-): string => {
-  const cleanName = trip.name?.trim() ?? "";
-  const hasNumber = trip.number !== undefined && trip.number !== null;
-  const numberStr = hasNumber ? String(trip.number) : "";
-
-  if (!cleanName) {
-    return hasNumber ? `${fallbackPrefix} #${numberStr}` : fallbackPrefix;
-  }
-
-  if (!hasNumber) {
-    return cleanName;
-  }
-
-  const containsNumber = new RegExp(`(^|[^\\d])${numberStr}([^\\d]|$)`).test(
-    cleanName,
-  );
-  return containsNumber ? cleanName : `${cleanName} #${numberStr}`;
-};
-
 export const getTripStatusLabel = (
   status: string | null | undefined,
   t: TFunction,
@@ -48,14 +25,14 @@ export const getTripStatusLabel = (
     case "DRAFT":
       return t("trips.statusLabels.DRAFT", { defaultValue: "Bản nháp" });
     case "PLANNED":
-      return t("trips.statusLabels.PLANNED", { defaultValue: "Đã lên kế hoạch" });
+      return t("trips.statusLabels.PLANNED", { defaultValue: "Chờ phát lệnh" });
     // Chuyến ACTIVE là đã phát lệnh, chưa chạy; đang chạy là IN_PROGRESS.
     case "ACTIVE":
     case "DISPATCHED":
-      return t("trips.statusLabels.DISPATCHED", { defaultValue: "Đã điều phối" });
+      return t("trips.statusLabels.DISPATCHED", { defaultValue: "Đã phát lệnh" });
     case "IN_TRANSIT":
     case "IN_PROGRESS":
-      return t("trips.statusLabels.IN_TRANSIT", { defaultValue: "Đang vận chuyển" });
+      return t("trips.statusLabels.IN_TRANSIT", { defaultValue: "Đang chạy" });
     case "COMPLETED":
     case "DELIVERED":
       return t("trips.statusLabels.COMPLETED", { defaultValue: "Hoàn thành" });
@@ -64,45 +41,6 @@ export const getTripStatusLabel = (
       return t("trips.statusLabels.CANCELLED", { defaultValue: "Đã hủy" });
     default:
       return status?.trim() || "—";
-  }
-};
-
-export const getTripStatusHint = (
-  status: string | null | undefined,
-  t: TFunction,
-): string => {
-  const key = normalizeKey(status);
-  switch (key) {
-    case "DRAFT":
-      return t("trips.statusHints.DRAFT", {
-        defaultValue: "Chuyến đang soạn thảo, chưa phát hành điều phối",
-      });
-    case "PLANNED":
-      return t("trips.statusHints.PLANNED", {
-        defaultValue: "Đã lập lộ trình, chờ xuất bến",
-      });
-    case "ACTIVE":
-    case "DISPATCHED":
-      return t("trips.statusHints.DISPATCHED", {
-        defaultValue: "Đã giao lệnh vận hành cho xe và tài xế",
-      });
-    case "IN_TRANSIT":
-    case "IN_PROGRESS":
-      return t("trips.statusHints.IN_TRANSIT", {
-        defaultValue: "Phương tiện đang di chuyển trên tuyến",
-      });
-    case "COMPLETED":
-    case "DELIVERED":
-      return t("trips.statusHints.COMPLETED", {
-        defaultValue: "Chuyến đã hoàn tất toàn bộ lộ trình",
-      });
-    case "CANCELLED":
-    case "CANCELED":
-      return t("trips.statusHints.CANCELLED", {
-        defaultValue: "Chuyến đã bị hủy bỏ",
-      });
-    default:
-      return "";
   }
 };
 
@@ -246,17 +184,6 @@ export const formatTripDuration = (
   });
 };
 
-export const computeTripDurationMinutes = (
-  startIso?: string | null,
-  endIso?: string | null,
-): number | null => {
-  if (!startIso || !endIso) return null;
-  const start = Date.parse(startIso);
-  const end = Date.parse(endIso);
-  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return null;
-  return Math.round((end - start) / 60000);
-};
-
 export const isClosedTripStatus = (status?: string | null): boolean => {
   const key = normalizeKey(status);
   return key === "COMPLETED" || key === "DELIVERED" || key === "CANCELLED" || key === "CANCELED";
@@ -306,16 +233,14 @@ export const formatTripDistanceKm = (
   });
 };
 
-export const formatMilesWithKmHint = (
-  miles: number | null | undefined,
-  locale = "vi-VN",
-): { primary: string; kmHint: string | null } => {
-  if (miles === null || miles === undefined || !Number.isFinite(Number(miles))) {
-    return { primary: "—", kmHint: null };
-  }
-  const numeric = Number(miles);
-  const primary = formatDistance(numeric, "mi", { locale });
-  const km = convertDistance(numeric, "mi", "km");
-  const kmFormatted = km.toLocaleString(locale, { maximumFractionDigits: 1 });
-  return { primary, kmHint: `≈ ${kmFormatted} km` };
-};
+/** Số km không kèm đơn vị, cho cột bảng đã ghi "Km" ở tiêu đề. */
+export const formatTripKm = (miles: number | null | undefined, locale = "vi-VN"): string =>
+  miles === null || miles === undefined || !Number.isFinite(Number(miles))
+    ? "—"
+    : convertDistance(Number(miles), "mi", "km").toLocaleString(locale, { maximumFractionDigits: 0 });
+
+/** Quãng đường kế hoạch; bản ghi cũ chỉ có `totalDistance`. */
+export const plannedTripMiles = (
+  trip: Pick<Trip, "plannedDistanceMiles" | "totalDistance">,
+): number | null | undefined => trip.plannedDistanceMiles ?? trip.totalDistance;
+

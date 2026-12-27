@@ -113,3 +113,23 @@ export interface ExecutiveReportWorkbookData {
   costs: ReportBlock<CostBreakdownReport>;
   receivables: ReportBlock<ReceivablesAgingReport>;
 }
+
+export interface DriverRankingItem {
+  completedLoads: number;
+  driverId: string;
+  driverName: string;
+  /** Từ 0 tới 100. */
+  onTimePercent: number;
+  rank: number;
+  revenue: number;
+  /** Từ 0 tới 100. */
+  score: number;
+  totalMiles: number;
+}
+
+/** `/api/reports/drivers/ranking`: xếp hạng tài xế trong kỳ. */
+export interface DriverRankingReport {
+  drivers: DriverRankingItem[];
+  /** Backend đang trả số mẫu, không phải số thật. */
+  isMock: boolean;
+}

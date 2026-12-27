@@ -37,7 +37,7 @@ const dataProvider = {
   deleteOne: async () => ({ data: {} as any }),
   getApiUrl: () => "/api",
   custom: async ({ url }: { url: string }) => {
-    if (url.includes("notification")) return { data: [] };
+    if (url.includes("notification") || url.endsWith("/exceptions")) return { data: [] };
     if (url.includes("fleet/policies")) return { data: [] };
     if (url.includes("trucks")) return { data: [] };
     if (url.includes("dashboard")) return { data: {} };

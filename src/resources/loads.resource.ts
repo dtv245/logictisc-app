@@ -5,7 +5,7 @@ import { createResourceConfig } from "@/lib/resourceConfig";
 
 export const loadsResource = createResourceConfig({
   icon: CarOutlined,
-  label: "Chuyến hàng",
+  label: "Đơn hàng",
   name: "loads",
   routes: routes.resources.loads,
 });

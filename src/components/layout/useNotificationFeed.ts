@@ -21,6 +21,8 @@ export const useNotificationFeed = () => {
 
   const { data, isLoading, isError, error, refetch, isFetching } =
     useList<Notification>({
+      // Chuông tự báo lỗi trong bảng tin; mỗi phút hiện thêm một hộp báo thì chỉ gây nhiễu.
+      errorNotification: false,
       resource: "notifications",
       pagination: { current: 1, pageSize: PAGE_SIZE },
       queryOptions: {

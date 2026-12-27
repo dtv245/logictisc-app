@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/react";
 import i18n from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter } from "react-router-dom";
-import type { ReactNode } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { initializeAppI18n } from "@/locales";
@@ -14,9 +13,6 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("@refinedev/antd", () => ({
-  Edit: ({ children, title }: { children: ReactNode; title: ReactNode }) => (
-    <section><h1>{title}</h1>{children}</section>
-  ),
   useForm: () => ({
     form: state.form,
     formProps: {},
@@ -51,12 +47,16 @@ describe("LoadEdit", () => {
     state.record = undefined;
   });
 
-  it.each(["DELIVERED", "CANCELLED", "COMPLETED"])("blocks editing a load in final status %s", (status) => {
+  it.each([
+    ["DELIVERED", "Đã giao"],
+    ["CANCELLED", "Đã hủy"],
+    ["COMPLETED", "Hoàn tất"],
+  ])("blocks editing a load in final status %s", (status, label) => {
     state.record = { id: "load-1", status };
 
     renderEdit();
 
-    expect(screen.getByTestId("load-immutable-alert")).toHaveTextContent(`trạng thái ${status}`);
+    expect(screen.getByTestId("load-immutable-alert")).toHaveTextContent(label);
     expect(screen.queryByTestId("load-form")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Xem chi tiết đơn hàng/ })).toHaveAttribute("href", "/loads/show/load-1");
   });

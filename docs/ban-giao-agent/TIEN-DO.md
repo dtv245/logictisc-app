@@ -1,0 +1,123 @@
+# Tiến độ dựng giao diện
+
+Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang làm`, `xong`, `kẹt`.
+
+| Số | Nhóm | Màn | Trạng thái | Nhánh | Chưa làm và lý do |
+|---|---|---|---|---|---|
+| 1 | A | M-02 Đơn hàng /loads | xong | feat/ui-van-hanh | Số đếm trên tab, tab Thiếu POD, tab Tin của khách: backend chưa có API |
+| 2 | A | M-06 Chuyến xe /trips | xong | feat/ui-van-hanh | Cột tài xế, điểm xong, điểm kế tiếp, giờ dự kiến, hàng trên bảng: danh sách chuyến của backend chưa trả. Tab Trễ, Báo khách, Chi phí, Vì sao trễ: chưa có API |
+| 3 | A | M-07 Chi tiết chuyến /trips/show/:id | xong | feat/ui-van-hanh | Phát lệnh, hoàn thành chuyến, hủy chuyến, POD, link Zalo, Đủ điều kiện chạy, giờ lái, cước và chi phí của chuyến, in giấy vận tải: chưa có API |
+| 4 | A | M-04 Chi tiết đơn /loads/show/:id | xong | feat/ui-van-hanh | Tải và xác nhận POD, AI đọc ảnh POD, mã và trạng thái từng kiện, in tem QR, bảng kê của khách: chưa có API. Nhật ký đơn đã nối API nhưng backend chưa ghi sự kiện nào |
+| 5 | A | M-03 Tạo đơn /loads/create | xong | feat/ui-van-hanh | Điền nhanh từ tin nhắn, mã kiện và tem, dài × rộng × cao mỗi kiện, khung giờ lấy giao, giá trị khai báo, yêu cầu giữ lạnh / không chồng / bửng nâng, hạn mức nợ: chưa có API nên không hiện |
+| 6 | A | M-05 Điều phối /tms/dispatch | xong | feat/ui-van-hanh | Ba bước chọn đơn, lộ trình, chọn xe; kiểm 10 điều kiện; tab Đề xuất trước đây; link cũ tự chuyển |
+| 7 | A | M-15 Bản đồ xe /tms/live-tracking | xong | feat/ui-van-hanh | Danh sách, bản đồ, thẻ xe; giao diện tối; điện thoại; lỗi, trống, không quyền, không có khóa Mapbox |
+| 8 | A | M-01 Tổng quan /tms | xong | feat/ui-van-hanh | Tab vận hành và tab kinh doanh. KPI, bản đồ, việc cần làm, chuyến, lịch xe, tài xế, sự cố, giấy tờ; báo cáo tháng và nút xuất. |
+| 9 | B | M-08 Xe /trucks | chưa làm | feat/ui-doi-xe | |
+| 10 | B | M-08 Tài xế /drivers | chưa làm | feat/ui-doi-xe | |
+| 11 | B | M-08 Hồ sơ tài xế /drivers/:id | chưa làm | feat/ui-doi-xe | |
+| 12 | B | M-08 Thêm tài xế /drivers/create | chưa làm | feat/ui-doi-xe | |
+| 13 | B | M-08 Khách hàng /customers | chưa làm | feat/ui-doi-xe | |
+| 14 | B | M-08 Kho bãi /terminals | chưa làm | feat/ui-doi-xe | |
+| 15 | B | M-08 Chấm công /drivers/attendance | chưa làm | feat/ui-doi-xe | |
+| 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | chưa làm | feat/ui-doi-xe | |
+| 17 | B | M-14 Tài liệu /documents | chưa làm | feat/ui-doi-xe | |
+| 18 | C | M-10 Hóa đơn /invoices | chưa làm | feat/ui-tai-chinh | |
+| 19 | C | M-10 Lập hóa đơn /invoices/create | chưa làm | feat/ui-tai-chinh | |
+| 20 | C | M-11 Thanh toán /payments | chưa làm | feat/ui-tai-chinh | |
+| 21 | C | M-11 Lợi nhuận /finance/profitability | chưa làm | feat/ui-tai-chinh | |
+| 22 | C | M-12 Quyết toán /settlements | chưa làm | feat/ui-tai-chinh | |
+| 23 | C | M-13 Bảng lương /payroll | chưa làm | feat/ui-tai-chinh | |
+| 24 | D | LK-01 Đăng nhập /login | chưa làm | feat/ui-man-moi | |
+| 25 | D | CD-01 Cài đặt AI /settings | chưa làm | feat/ui-man-moi | |
+| 26 | D | LK-05 Kết nối Lark /settings | chưa làm | feat/ui-man-moi | |
+| 27 | D | LK-02 App trong Lark, máy tính | chưa làm | feat/ui-man-moi | |
+| 28 | D | LK-03 App trong Lark, điện thoại | chưa làm | feat/ui-man-moi | |
+| 29 | D | TX-01 Chuyến hôm nay /t/:token | chưa làm | feat/ui-man-moi | |
+| 30 | D | TX-02 Điểm dừng /t/:token | chưa làm | feat/ui-man-moi | |
+| 31 | D | TX-03 Chụp biên bản /t/:token | chưa làm | feat/ui-man-moi | |
+| 32 | D | TX-04 Báo sự cố /t/:token | chưa làm | feat/ui-man-moi | |
+
+## Pull request
+
+| Nhóm | PR | CI |
+|---|---|---|
+| A Vận hành | | |
+| B Đội xe và khách hàng | | |
+| C Tài chính và lương | | |
+| D Màn còn thiếu | | |
+
+## API cần backend làm
+
+- Đếm đơn theo trạng thái: `GET /api/loads/counts?search&customerId` trả `{ "status": số đơn }`, để ghi số trên tab (M-02)
+- Lọc đơn thiếu POD: thêm `missingPod=true` cho `GET /api/loads` (M-02)
+- Tin của khách: `GET /api/customer-messages?page&pageSize` trả nguồn (Zalo, email, Lark), nội dung, kết luận của AI (đơn mới, trùng đơn, hỏi giá), các trường đọc được; `POST /api/customer-messages/{id}/dismiss` (M-02, M-03)
+- Luật thiếu trọng lượng trong GapRuleEngine, mức Chặn, để đơn thiếu kg không xếp xe được (M-02)
+- Bảng chuyến xe: thêm `driverName, stopsDone, stopsTotal, nextStop { type, city, eta, appointmentEnd, lateMinutes }, weightLbs, itemCount` vào `TripView` của `GET /api/trips`; thêm lọc `late=true`, `driverId`, `from`, `to` (M-06)
+- Báo khách khi trễ: `POST /api/trips/{id}/delay-notices` gửi `{ loadId, etaFrom, etaTo, message }`, trả tin đã gửi (M-06)
+- Chi phí chuyến có ảnh hóa đơn: `GET /api/trips/{id}/expenses`, tải và đọc ảnh, duyệt (M-06)
+- Lệnh của chuyến: `POST /api/trips/{id}/dispatch`, `/complete`, `/cancel` (gửi `{ version, reason? }`, trả `TripView`). Khi điểm cuối đã rời thì chuyến không còn đứng ở trạng thái cũ (M-07)
+- Kiểm tra đủ điều kiện chạy: `GET /api/trips/{id}/readiness` trả 11 mục `{ code, passed, detail }` (M-07)
+- Biên bản giao hàng (POD): `POST /api/trip-stops/{id}/pod` nhận ảnh, người ký; `POST /api/trip-stops/{id}/pod/confirm` (M-07, TX-03)
+- Sửa mốc giờ của điểm dừng: `PUT /api/trip-stops/{id}/times` kèm lý do (M-07)
+- Ghi nhật ký đơn: `GET /api/loads/{id}/timeline` đã có nhưng không có chỗ nào ghi vào bảng `load_events`. Cần ghi khi tạo đơn, gán chuyến, phát lệnh, lấy hàng, giao hàng, hủy; trả thêm `actorName` (M-04)
+- Lọc hóa đơn theo đơn: thêm `loadId` cho `GET /api/invoices`, trả trạng thái thu tiền, để có bước Lập hóa đơn và Thu tiền trên trang đơn (M-04)
+- Ngày tạo và người tạo đơn: thêm `createdAt, createdByName` vào `LoadView` (M-04)
+- AI đọc ảnh biên bản: `GET /api/loads/{id}/pod` trả ảnh, bốn mục so khớp (số đơn, số kiện, giờ ký, chữ ký) với kết quả khớp hay lệch; xác nhận gửi `{ receiverName, receivedQuantity }` và khóa biên bản (M-04)
+- Từng kiện hàng: `GET /api/loads/{id}/packages` trả mã kiện, kg, giờ lên xe, giờ xuống xe, trạng thái (M-04)
+- Đọc tin của khách để điền đơn (M-03): `POST /api/ai/loads/extract`, gửi `{ text?, fileId? }`, trả các trường của đơn kèm câu gốc và độ chắc chắn từng trường; che số điện thoại và thông tin cá nhân trước khi gửi cho AI
+- Kiện hàng của đơn (M-03): `LoadItem` thêm `lengthCm`, `widthCm`, `heightCm`, `stackable`, `needsCold`; mã từng kiện để in tem QR: `GET /api/loads/{id}/packages` trả `[{ code, itemId, index }]`
+- Khung giờ lấy và giao (M-03): `pickupWindowStart/End`, `deliveryWindowStart/End` trên đơn; hiện chỉ có một mốc giờ mỗi đầu
+- Giá trị hàng khai báo và yêu cầu xe có bửng nâng (M-03): `declaredValueAmount`, `declaredValueCurrency`, `needsLiftgate` trên đơn
+- Bản nháp đơn thiếu thông tin lưu trên máy chủ (M-03): `POST /api/loads/drafts` nhận đơn chưa đủ trường bắt buộc; hiện bản nháp chỉ nằm trên trình duyệt
+- Hạn mức nợ của khách khi tạo đơn (M-03): `GET /api/customers/{id}/credit` trả `{ limit, used, overdue }`
+- M-05 | POST /api/ai/dispatch/runs nhận loadIds (nhiều đơn một lần) và trả đề xuất ghép chuyến.
+- M-05 | GET /api/ai/dispatch/decisions?status&loadId&truckId&q&page: danh sách đề xuất kèm số đơn, người quyết định, lúc quyết định, lý do từ chối, lý do không duyệt được, hạn dùng (expiresAt).
+- M-05 | Trong từng đề xuất: điểm từng tiêu chí, lãi dự kiến, danh sách điều kiện đã kiểm kèm kết quả; danh sách xe bị loại kèm lý do và cách gỡ (hiện chỉ có câu chữ).
+- M-05 | loadId và số đơn trong GET /api/ai/dispatch/sessions; lưu notes khi duyệt; lọc tải trọng ngay lúc chấm xe.
+- M-05 | Thể tích thùng xe và hạn giấy tờ xe trong GET /api/trucks/{id}; GET /api/loads?number= để tìm đơn theo số.
+- M-05 | Xếp thử cả ngày mai: POST /api/ai/dispatch/plan gửi ngày, trả các chuyến đề xuất.
+- Xe (GET /api/trucks): thêm locationUpdatedAt (giờ ghi nhận vị trí), currentLocationName (tên nơi đang đứng), speedKmh, heading. Thiếu thì Bản đồ xe không biết xe nào mất tín hiệu và không ghi được “Trống, ở …”.
+- Chuyến: thêm số km thực đi và số giờ lái liên tục của tài xế, để Bản đồ xe ghi được km thật và cảnh báo sắp hết giờ lái.
+- Chuyến: một lời gọi trả điểm dừng và giờ dự kiến của nhiều chuyến (ví dụ GET /api/trips/tracking?status=IN_PROGRESS). Hiện mỗi chuyến phải gọi hai lần nên chỉ theo dõi tối đa 30 chuyến.
+- Việc cần làm gộp sẵn: GET /api/operations/tasks, trả danh sách {kind, severity, title, recordId, dueAt}
+- Giấy tờ đã quá hạn và giấy tờ của xe trong GET /api/drivers/expiring (thêm includeExpired, ownerType)
+- Đếm đơn theo trạng thái trong kỳ: GET /api/loads/status-counts?from&to, trả {status, count}[]
+- Giờ lái liên tục, giờ lái tuần, phép còn của từng tài xế: GET /api/drivers/hours-summary?date
+- GET /api/reports/profitability/by-lane nhận thêm from và to
+- Danh sách sự cố đang mở toàn đội xe: GET /api/loads/exceptions?status=OPEN
+- Danh sách đơn đã giao thiếu POD: GET /api/loads?missingPod=true
+- Hỏi đáp AI chỉ đọc số liệu: POST /api/ai/ask, gửi {question}, trả {answer, sources}
+
+## Tự quyết
+
+- M-02: tab trạng thái theo đúng các trạng thái backend có, thay cho nhóm Chờ xe, Đang chạy trong bản vẽ, vì API chỉ lọc được một trạng thái mỗi lần.
+- M-02: thiếu trọng lượng ghi là Nhắc, không phải Chặn như bản vẽ, vì backend chưa có luật chặn. Vẫn nhập được ngay trong ngăn.
+- M-02: giá cước, địa chỉ, tọa độ, hàng nguy hiểm sửa ở form đầy đủ, không nhập trong ngăn, vì các ô đó kéo theo tính giá và bản đồ.
+- Tên gọi: đổi "Chuyến hàng" thành "Đơn hàng", "Chuyến đi" thành "Chuyến xe", "Bến bãi" thành "Kho bãi", "Xe tải" thành "Xe" trong thông báo và popup cho trùng với menu.
+- M-06: các cột cần điểm dừng chỉ có trong ngăn xem nhanh, không gọi thêm API cho từng dòng của bảng, vì giờ dự kiến phải tính lại đường đi cho mỗi chuyến.
+- M-07: bỏ ba tab, đưa hết về một trang như bản vẽ. Phân công tài xế mở trong ngăn bên phải. Mốc giờ bấm nhầm chưa sửa được nên màn nói rõ điều đó trước khi bấm.
+- M-04: bỏ tám tab, đưa về một trang như bản vẽ. Thanh bước có năm bước (tạo, gán chuyến, lấy, giao, hoàn tất) vì ba bước POD, hóa đơn, thu tiền chưa có API. Link cũ dạng `?tab=` vẫn mở đúng phần.
+- M-04: xếp lại điểm dừng và phân công tài xế chỉ còn ở trang chuyến xe, để mỗi việc có một chỗ làm.
+- M-04: sửa lỗi cũ, thẻ Lark Base luôn trống trạng thái vì app đọc nhầm lớp bọc của câu trả lời.
+- M-03: bỏ ba bước, tạo và sửa đơn dùng chung một form trên một trang; phần tóm tắt nằm cột phải
+- M-03: cột kích thước kiện đổi thành "m³ mỗi kiện" và ngày giờ gộp một ô, vì backend chỉ nhận thể tích và một mốc giờ
+- M-03: tên đơn để trống thì app đặt theo tuyến (ví dụ "Dĩ An → Cái Răng"), vì backend bắt buộc có tên mà bản vẽ không có ô này
+- M-03: nút "Lưu và điều phối ngay" chỉ mở khi đủ 5 điều kiện: khách và hai điểm, giờ (giờ giao không sớm hơn giờ xe tới được), hàng, trọng lượng, cước
+- M-03: trang Điều phối dùng nút sang trang tạo đơn thay cho popup; popup báo tạo thành công đổi thành dải báo trên đầu trang như bản vẽ
+- M-05: mỗi lần xếp cho một đơn, vì backend chỉ nhận một đơn cho mỗi đề xuất; ô chọn nhiều đơn trong bản vẽ thành nút tròn.
+- M-05: chỉ liệt kê các điều kiện app đối chiếu được (10 dòng). Quá tải, thiếu biển báo hàng nguy hiểm, xe không trống thì khóa nút duyệt; giấy tờ tài xế sắp hết hạn, hết hạn hoặc thiếu thì phải tích "đã đọc" mới duyệt được.
+- M-05: nút duyệt là "Duyệt, xếp vào chuyến" vì backend tự đưa đơn vào chuyến nháp của xe hoặc tạo chuyến mới; duyệt xong mở chuyến đó.
+- M-05: khung tím "AI viết" chỉ hiện khi backend nói lời giải thích do AI viết; không hỏi lý do khi chọn xe hạng 2 vì backend không lưu ghi chú lúc duyệt.
+- M-05: bỏ duyệt hàng loạt, bỏ bảng AI thứ hai nằm trong chi tiết đơn; mọi việc duyệt nằm ở Điều phối. Bộ lọc cũ ?filter= không còn tác dụng, ?q=số đơn thì chọn đúng đơn đó hoặc báo đơn không còn chờ xe.
+- M-05: tab Đề xuất trước đây chưa có lọc theo tình trạng, tìm kiếm, cột người duyệt; chưa làm tab "Cả ngày mai".
+- Bản đồ xe: tóm tắt ghi “N xe, tải lúc HH:mm” vì backend chưa trả giờ ghi nhận vị trí; bỏ mục “Mất tín hiệu” khỏi chú thích.
+- Bản đồ xe: số km còn lại tính theo đường bộ (OSRM) từ chỗ xe đang đứng; xe ở xa đường đi quá 5 km, hoặc chưa lấy được đường bộ, thì không ghi km.
+- Bản đồ xe: chuyến đã phát lệnh (ACTIVE) tính vào nhóm “Chạy”; xe trống ghi “Chưa có chuyến”; xe ngừng có nút “Mở hồ sơ xe” vì chưa có dữ liệu giấy tờ theo xe.
+- Bản đồ xe: gỡ các bảng trượt, dòng thời gian và bản đồ nghiêng 45° của màn cũ; địa chỉ cũ có vehicleFilter=moving, risk, available vẫn mở đúng nhóm.
+- M-01: ô "Đơn thiếu POD" thay bằng "Sự cố đang mở" vì backend chưa có danh sách đơn thiếu POD.
+- M-01: bỏ cột lái liên tục, lái tuần và phép còn vì chưa có API; bảng tài xế ghi giờ làm hôm nay từ chấm công.
+- M-01: "Đơn theo trạng thái" tính trên mọi đơn, không theo tháng, vì API đơn chưa lọc theo tháng.
+- M-01: thẻ nào vai trò không được đọc thì ẩn (kế toán không thấy chuyến, tài xế, giấy tờ); thẻ cùng hàng giãn ra.
+- M-01: chưa có chi phí được duyệt thì lãi gộp để trống, không coi là lãi trọn doanh thu.
+- M-01: tuyến có lãi nhất tính trên mọi đơn từ trước tới nay vì báo cáo theo tuyến chưa nhận khoảng ngày; màn ghi rõ.
+- M-01: chưa làm "Hỏi AI". Bỏ mục in trang của màn cũ, giữ xuất Excel và CSV.

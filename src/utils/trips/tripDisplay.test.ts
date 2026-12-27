@@ -4,11 +4,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { setTestLocale } from "@/tests/testLocale";
 
 import {
-  computeTripDurationMinutes,
   formatStopAddress,
   formatTripDistanceKm,
   formatTripDuration,
-  formatTripTitle,
   getAssignmentRoleLabel,
   getStopStatusMeta,
   getStopTypeMeta,
@@ -20,19 +18,6 @@ import {
 describe("tripDisplay helpers", () => {
   beforeEach(async () => {
     await setTestLocale("vi");
-  });
-
-  it("avoids duplicating trip number when trip name already contains it", () => {
-    expect(
-      formatTripTitle(
-        { name: "Chuyến 5001 · Thực phẩm Xanh Việt", number: 5001 },
-        "Chuyến đi",
-      ),
-    ).toBe("Chuyến 5001 · Thực phẩm Xanh Việt");
-
-    expect(
-      formatTripTitle({ name: "Tuyến Bắc Nam", number: 38 }, "Chuyến đi"),
-    ).toBe("Tuyến Bắc Nam #38");
   });
 
   it("deduplicates repeated city/state segments in stop addresses", () => {
@@ -56,7 +41,7 @@ describe("tripDisplay helpers", () => {
   it("localizes trip status, stop type, stop status, and driver role", () => {
     const t = i18next.t.bind(i18next);
     expect(getTripStatusLabel("COMPLETED", t)).toBe("Hoàn thành");
-    expect(getTripStatusLabel("DISPATCHED", t)).toBe("Đã điều phối");
+    expect(getTripStatusLabel("DISPATCHED", t)).toBe("Đã phát lệnh");
     expect(getStopTypeMeta("pickup", t).label).toBe("Lấy hàng");
     expect(getStopTypeMeta("break", t).label).toBe("Nghỉ giữa chặng");
     expect(getStopTypeMeta("delivery", t).label).toBe("Giao hàng");
@@ -66,12 +51,7 @@ describe("tripDisplay helpers", () => {
 
   it("formats transit duration cleanly in Vietnamese", () => {
     const t = i18next.t.bind(i18next);
-    const mins = computeTripDurationMinutes(
-      "2026-05-06T04:00:00+07:00",
-      "2026-05-07T20:00:00+07:00",
-    );
-    expect(mins).toBe(2400);
-    expect(formatTripDuration(mins, t)).toBe("40 giờ");
+    expect(formatTripDuration(2400, t)).toBe("40 giờ");
     expect(formatTripDuration(95, t)).toBe("1 giờ 35 phút");
     expect(formatTripDuration(45, t)).toBe("45 phút");
   });

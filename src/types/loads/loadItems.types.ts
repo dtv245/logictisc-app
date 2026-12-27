@@ -39,3 +39,12 @@ export interface LoadItemFormRow {
   weightKg?: number | null;
   volumeM3?: number | null;
 }
+
+/** Một dòng hàng lúc tạo đơn: nhập số đo của MỘT kiện, app tự nhân với số kiện. */
+export interface LoadGoodsRow {
+  description?: string;
+  quantity?: number;
+  unit?: LoadItemUnit;
+  kgEach?: number | null;
+  m3Each?: number | null;
+}

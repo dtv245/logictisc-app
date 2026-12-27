@@ -23,6 +23,8 @@ import { env } from "@/config/env";
 import { TmsMapFallback } from "@/components/map/TmsMapFallback";
 import { TmsMapSummary } from "@/components/map/TmsMapSummary";
 import { TmsMapLegend } from "@/components/map/TmsMapLegend";
+// Bản đồ này dùng cả ở ngoài các trang /tms, nên tự nạp kiểu dáng của nó.
+import "@/styles/tms-flow.scss";
 
 const LazyMapboxDispatchMapCanvas = React.lazy(
   () => import("@/components/map/MapboxDispatchMapCanvas"),
@@ -45,6 +47,12 @@ export interface TmsFlowMapProps {
   };
   /** Bản đồ tổng quan chỉ hiển thị xe và giữ mức zoom đủ gần khu vực vận hành. */
   overviewMode?: boolean;
+  /** Bản nhỏ cho ngăn xem nhanh: chỉ có bản đồ, bỏ khung, khối chữ và chú thích bên dưới. */
+  compact?: boolean;
+  /** Chiều cao bản đồ ở bản nhỏ. */
+  mapHeight?: number;
+  /** Chữ của nút căn giữa; mặc định nói về lô hàng đang chọn. */
+  recenterLabel?: string;
   /** Lô hàng đang chọn ở màn điều phối. */
   selectedLoad?: DispatchLoadStopSource | null;
   /** Điểm dừng khác của chuyến, vẽ thành chấm đánh số (tuyến vẫn là A → B). */
@@ -77,6 +85,9 @@ export function TmsFlowMap({
   testId,
   routeFallback,
   overviewMode = false,
+  compact = false,
+  mapHeight = 220,
+  recenterLabel,
   selectedLoad,
   waypoints,
   dispatchVehicles = EMPTY_DISPATCH_VEHICLES,
@@ -218,11 +229,12 @@ export function TmsFlowMap({
         } ${t("tmsDispatch.map.checkLoadAddressHint")}.`
       : null,
     routeFailure ? t("tmsDispatch.map.routeCalculationFailed") : null,
-    selectedLoad && !hasAssignedTruck ? t("tmsDispatch.map.noTruckAssigned") : null,
+    // Ngăn xem nhanh đã nói đơn có xe hay chưa.
+    selectedLoad && !hasAssignedTruck && !compact ? t("tmsDispatch.map.noTruckAssigned") : null,
     selectedLoad && hasAssignedTruck && !assignedVehicle
       ? t("tmsDispatch.map.noAssignedVehicleLocation")
       : null,
-    selectedLoad && pickupValid && deliveryValid && isRouteLoading
+    selectedLoad && pickupValid && deliveryValid && isRouteLoading && !compact
       ? t("tmsDispatch.map.routeLoading")
       : null,
   ].filter((message): message is string => Boolean(message));
@@ -249,13 +261,16 @@ export function TmsFlowMap({
       ? `${routeFallback.origin} → ${routeFallback.destination}`
       : null;
 
+  const canvasHeight = compact ? mapHeight : 320;
+
   return (
     <FlowPanel
-      subtitle={subtitle}
+      className={compact ? "tms-panel--bare" : undefined}
+      subtitle={compact ? undefined : subtitle}
       testId={testId}
-      title={title ?? t("tmsDispatch.map.title")}
+      title={compact ? undefined : (title ?? t("tmsDispatch.map.title"))}
     >
-      <div className="tms-map" data-testid="tms-mapbox-container">
+      <div className={compact ? "tms-map tms-map--compact" : "tms-map"} data-testid="tms-mapbox-container">
         {canRenderMapbox && mapStatusMessages.length > 0 ? (
           <div
             className="tms-map__status-banner"
@@ -273,8 +288,9 @@ export function TmsFlowMap({
           className="tms-map__canvas"
           style={{
             position: "relative",
-            minHeight: overviewMode ? 500 : 320,
+            minHeight: overviewMode ? 500 : canvasHeight,
             ...(overviewMode ? { height: 500 } : {}),
+            ...(compact ? { height: canvasHeight } : {}),
           }}
         >
           {canRenderMapbox ? (
@@ -284,7 +300,7 @@ export function TmsFlowMap({
                   data-testid="mapbox-loading-skeleton"
                   style={{
                     width: "100%",
-                    height: 320,
+                    height: canvasHeight,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -298,6 +314,7 @@ export function TmsFlowMap({
             >
               <LazyMapboxDispatchMapCanvas
                 accessToken={tokenValidation.token as string}
+                compact={compact}
                 overviewMode={overviewMode}
                 focusedVehicleId={highlightedVehicleId}
                 isDarkTheme={isDarkTheme}
@@ -307,9 +324,9 @@ export function TmsFlowMap({
                 waypoints={waypoints}
                 routeCoordinates={effectiveRouteCoords}
                 isFallbackStraightLine={isFallbackStraightLine || isRouteError}
-                routeBadgeText={routeBadgeText}
+                routeBadgeText={compact ? null : routeBadgeText}
                 vehicles={normalizedVehicles}
-                recenterLabel={t("tmsDispatch.map.recenterToLoad")}
+                recenterLabel={recenterLabel ?? t("tmsDispatch.map.recenterToLoad")}
                 zoomInLabel={t("tmsDispatch.map.zoomIn")}
                 zoomOutLabel={t("tmsDispatch.map.zoomOut")}
                 pickupTitle={t("tmsDispatch.map.origin")}
@@ -344,7 +361,7 @@ export function TmsFlowMap({
         ) : null}
 
         {/* Khối tóm tắt tuyến đường rõ ràng ngay dưới bản đồ */}
-        {selectedLoad && stopInfo ? (
+        {selectedLoad && stopInfo && !compact ? (
           <TmsMapSummary
             assignedTruckValue={assignedTruckValue}
             assignedVehicle={assignedVehicle}
@@ -356,7 +373,7 @@ export function TmsFlowMap({
         ) : null}
 
         {/* Thanh chú thích bản đồ đồng bộ màu sắc & ký hiệu với ghim thực tế */}
-        <TmsMapLegend />
+        {compact ? null : <TmsMapLegend />}
       </div>
     </FlowPanel>
   );

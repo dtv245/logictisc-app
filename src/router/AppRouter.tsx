@@ -22,7 +22,7 @@ import {
   type ResourcePageRoute,
 } from "@/resources/registry";
 import { FullPageLoader } from "@/router/FullPageLoader";
-import { LegacyDispatchTabRedirect } from "@/router/LegacyDispatchTabRedirect";
+import { LegacyDispatchLink } from "@/router/LegacyDispatchLink";
 import { ProtectedRoute } from "@/router/ProtectedRoute";
 import { TenantGuard } from "@/router/TenantGuard";
 
@@ -68,10 +68,11 @@ const TmsOperationsDashboardPage = lazy(() =>
     default: module.OperationsDashboardPage,
   })),
 );
-const TmsDispatchWorkspacePage = lazy(() =>
-  import("@/pages/tms-flow/DispatchWorkspacePage").then((module) => ({
-    default: module.DispatchWorkspacePage,
-  })),
+const TmsDispatchPage = lazy(() =>
+  import("@/pages/tms-flow/DispatchPage").then((module) => ({ default: module.DispatchPage })),
+);
+const TmsLiveTrackingPage = lazy(() =>
+  import("@/pages/tms-flow/LiveTrackingPage").then((module) => ({ default: module.LiveTrackingPage })),
 );
 const TmsShipmentRedirectPage = lazy(() =>
   import("@/router/ShipmentRedirectPage").then((module) => ({
@@ -201,9 +202,9 @@ export const AppRouter = ({
               }
             >
               <Route index element={<TmsOperationsDashboardPage />} />
-              <Route path="dispatch" element={<TmsDispatchWorkspacePage />} />
-              <Route path="approvals" element={<LegacyDispatchTabRedirect tab="approvals" />} />
-              <Route path="live-tracking" element={<LegacyDispatchTabRedirect tab="tracking" />} />
+              <Route path="dispatch" element={<LegacyDispatchLink><TmsDispatchPage /></LegacyDispatchLink>} />
+              <Route path="approvals" element={<LegacyDispatchLink />} />
+              <Route path="live-tracking" element={<TmsLiveTrackingPage />} />
               {/* Link cũ: chi tiết lô hàng đã gộp vào hồ sơ Load (tab Điều phối). */}
               <Route path="shipments/:shipmentId" element={<TmsShipmentRedirectPage />} />
             </Route>
@@ -244,15 +245,7 @@ export const AppRouter = ({
             <Route path={routes.payroll} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollEntryPage /></ResourceAccessBoundary>} />
             {PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED && <Route path={routes.payrollReconciliation} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollReconciliationPage /></ResourceAccessBoundary>} />}
             <Route path={routes.payrollShow} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollRunShowPage /></ResourceAccessBoundary>} />
-            <Route
-              path={routes.resources.loads.list}
-              element={
-                <ResourceAccessBoundary action="list" resource="loads">
-                  <Navigate to={routes.tmsFlow.dispatch} replace />
-                </ResourceAccessBoundary>
-              }
-            />
-            {resourcePageRoutes.filter(({ resource, action }) => resource !== "conversations" && !(resource === "loads" && action === "list") && (action !== "create" || getResourceCapabilities(resource).create) && (action !== "edit" || getResourceCapabilities(resource).edit)).map(({ action, component, path, resource }) => (
+            {resourcePageRoutes.filter(({ resource, action }) => resource !== "conversations" && (action !== "create" || getResourceCapabilities(resource).create) && (action !== "edit" || getResourceCapabilities(resource).edit)).map(({ action, component, path, resource }) => (
               <Route
                 element={
                   <ResourceAccessBoundary

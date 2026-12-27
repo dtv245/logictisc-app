@@ -1,10 +1,14 @@
 import { expect, test } from "@playwright/test";
 
+import { openApp } from "./fixtures/appApi";
+import { overviewApi } from "./fixtures/overviewApi";
+
 test("reduces dashboard transitions and animations when requested by the browser", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/e2e/fixtures/dashboard-panels.html");
+  await openApp(page, "/tms", { api: overviewApi() });
+  await expect(page.locator(".overview-schedule__bar").first()).toBeVisible();
 
-  const durations = await page.locator(".ops-dashboard-header button, .ops-brief-card button, .ops-timeline-block").evaluateAll((elements) => elements.map((element) => {
+  const durations = await page.locator(".overview-page .ant-btn, .overview-kpi, .overview-schedule__bar").evaluateAll((elements) => elements.map((element) => {
     const style = getComputedStyle(element);
     return [...style.transitionDuration.split(","), ...style.animationDuration.split(",")]
       .map((duration) => Number.parseFloat(duration));

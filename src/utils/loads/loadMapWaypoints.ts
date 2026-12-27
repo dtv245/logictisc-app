@@ -10,13 +10,14 @@ const DONE_STATUSES = new Set(["SERVICE_COMPLETED", "DEPARTED"]);
 
 export function tripStopsToWaypoints(
   stops: TripStopExecution[],
-  currentLoadId: string,
+  /** Đơn đang xem; `null` là lấy mọi điểm được đưa vào. */
+  currentLoadId: string | null,
   labels: { pickup: string; delivery: string },
 ): DispatchMapWaypoint[] {
   return [...stops]
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     .map((stop, index) => ({ stop, sequence: stop.order ?? index + 1 }))
-    .filter(({ stop }) => String(stop.loadId ?? "") !== currentLoadId)
+    .filter(({ stop }) => currentLoadId === null || String(stop.loadId ?? "") !== currentLoadId)
     .filter(({ stop }) => isValidCoordinatePair(stop.latitude ?? null, stop.longitude ?? null))
     .map(({ stop, sequence }) => {
       const kind: DispatchMapWaypoint["kind"] = String(stop.type).toUpperCase() === "PICKUP" ? "pickup" : "delivery";

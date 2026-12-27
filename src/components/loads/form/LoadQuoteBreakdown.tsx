@@ -1,17 +1,17 @@
 /**
- * Bảng chi tiết báo giá tạm tính do backend trả về (POST /api/rating/quote).
+ * Tình trạng và cách tính báo giá tạm tính do backend trả về (POST /api/rating/quote).
  * Chỉ hiển thị — không cộng trừ tiền ở frontend; tổng là `subtotal` của backend.
  */
-import { Alert, Button, Descriptions, Space, Table, Tag, Typography } from "antd";
+import { Alert, Button, Collapse, Descriptions, Flex, Table, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { quoteErrorMessage } from "@/components/loads/form/loadQuoteMessages";
 import type { LoadQuoteMissingInput, LoadQuoteStatus } from "@/hooks/loads/useLoadQuote";
 import type { ApiHttpError } from "@/lib/httpError";
-import { quoteErrorMessage } from "@/components/loads/form/loadQuoteMessages";
 import type { LoadQuote, LoadQuoteLine } from "@/types/loads/loadQuote.types";
-import { formatMoney } from "@/utils/formatters/money";
 import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { formatMoney } from "@/utils/formatters/money";
 
 export interface LoadQuoteBreakdownProps {
   status: LoadQuoteStatus;
@@ -22,110 +22,100 @@ export interface LoadQuoteBreakdownProps {
   onRetry: () => void;
 }
 
-const MISSING_LABEL: Record<LoadQuoteMissingInput, string> = {
-  customer: "khách hàng",
-  pickupDate: "ngày lấy hàng",
-  route: "tọa độ điểm lấy và điểm giao",
-};
-
-const lineLabel = (line: LoadQuoteLine): string => {
-  if (line.componentType === "LINEHAUL") return "Cước vận chuyển theo bảng giá";
-  if (line.componentType === "FSC") return "Phụ phí nhiên liệu";
-  if (line.componentType === "ACCESSORIAL") return `Phụ phí: ${line.description}`;
-  return line.description;
-};
-
 export function LoadQuoteBreakdown({ status, quote, previousQuote, missing, error, onRetry }: LoadQuoteBreakdownProps) {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const locale = toIntlLocale(i18n.language);
   const money = (value: number | string, currency: string) => formatMoney(value, { locale, currency });
+  const lineLabel = ({ componentType, description }: LoadQuoteLine): string => {
+    if (componentType === "LINEHAUL") return t("loadForm.quote.linehaul");
+    if (componentType === "FSC") return t("loadForm.quote.fuel");
+    if (componentType === "ACCESSORIAL") return t("loadForm.quote.accessorial", { name: description });
+    return description;
+  };
 
   if (status === "incomplete") {
     return (
-      <Typography.Text type="secondary" data-testid="load-quote-incomplete">
-        Nhập {missing.map((item) => MISSING_LABEL[item]).join(", ")} để hệ thống tự báo giá.
+      <Typography.Text data-testid="load-quote-incomplete" type="secondary">
+        {t("loadForm.quote.incomplete", { parts: missing.map((item) => t(`loadForm.quote.missing.${item}`)).join(", ") })}
       </Typography.Text>
     );
   }
   if (status === "error" && error) {
     return (
       <Alert
-        type="warning"
-        showIcon
+        action={<Button onClick={onRetry} size="small">{t("actions.retry")}</Button>}
         data-testid="load-quote-error"
-        message="Chưa báo giá được"
-        description={quoteErrorMessage(error)}
-        action={<Button size="small" onClick={onRetry}>Thử lại</Button>}
+        description={quoteErrorMessage(error, t)}
+        message={t("loadForm.quote.failed")}
+        showIcon
+        type="warning"
       />
     );
   }
 
   const shown = quote ?? previousQuote;
   if (!shown) {
-    return <Alert type="info" showIcon data-testid="load-quote-pending" message="Đang tính cước theo bảng giá…" />;
+    return <Alert data-testid="load-quote-pending" message={t("loadForm.quote.pending")} showIcon type="info" />;
   }
 
   return (
-    <Space direction="vertical" style={{ width: "100%" }} data-testid="load-quote-breakdown">
-      {status === "stale" && (
-        <Alert type="info" showIcon message="Thông tin đã thay đổi — báo giá cũ hết hiệu lực, đang tính lại…" />
-      )}
-      {status === "expired" && (
+    <Flex data-testid="load-quote-breakdown" gap={8} vertical>
+      {status === "stale" ? <Alert message={t("loadForm.quote.stale")} showIcon type="info" /> : null}
+      {status === "expired" ? (
         <Alert
-          type="warning"
+          action={<Button onClick={onRetry} size="small">{t("loadForm.quote.recalculate")}</Button>}
+          message={t("loadForm.quote.expired")}
           showIcon
-          message="Báo giá đã hết hạn"
-          action={<Button size="small" onClick={onRetry}>Tính lại cước</Button>}
+          type="warning"
         />
-      )}
-      <Table<LoadQuoteLine>
-        size="small"
-        pagination={false}
-        rowKey={(line, index) => `${line.componentType}-${line.sourceId ?? index}`}
-        style={status === "stale" ? { opacity: 0.45 } : undefined}
-        dataSource={shown.lines}
-        columns={[
-          { title: "Khoản mục", key: "label", render: (_value, line) => lineLabel(line) },
+      ) : null}
+      <Collapse
+        className="form-more"
+        ghost
+        items={[
           {
-            title: "Số tiền",
-            key: "amount",
-            align: "right",
-            render: (_value, line) => money(line.amount, line.currency),
+            key: "quote",
+            forceRender: true,
+            label: (
+              <Typography.Text type="secondary">
+                {t("loadForm.quote.title", { version: shown.ruleVersion })}
+              </Typography.Text>
+            ),
+            children: (
+              <Flex gap={12} style={status === "stale" ? { opacity: 0.45 } : undefined} vertical>
+                <Table<LoadQuoteLine>
+                  columns={[
+                    { title: t("loadForm.quote.item"), key: "label", render: (_value, line) => lineLabel(line) },
+                    { title: t("loadForm.quote.amount"), key: "amount", align: "right", render: (_value, line) => money(line.amount, line.currency) },
+                  ]}
+                  dataSource={shown.lines}
+                  pagination={false}
+                  rowKey={(line) => `${line.componentType}-${line.sourceId ?? line.description}`}
+                  size="small"
+                  summary={() => (
+                    <Table.Summary.Row>
+                      <Table.Summary.Cell index={0}><strong>{t("loadForm.quote.total")}</strong></Table.Summary.Cell>
+                      <Table.Summary.Cell align="right" index={1}>
+                        <strong data-testid="load-quote-total">{money(shown.subtotal, shown.currency)}</strong>
+                      </Table.Summary.Cell>
+                    </Table.Summary.Row>
+                  )}
+                />
+                <Descriptions
+                  column={{ xs: 1, md: 2 }}
+                  items={[
+                    { key: "method", label: t("loadForm.quote.method"), children: t(shown.method === "PER_MILE" ? "loadForm.quote.perDistance" : "loadForm.quote.flat") },
+                    { key: "date", label: t("loadForm.quote.pricingDate"), children: formatDateOnly(shown.pricingDate, { locale }) },
+                    { key: "at", label: t("loadForm.quote.calculatedAt"), children: formatDateTime(shown.calculatedAt, { locale }) },
+                    { key: "tax", label: t("loadForm.quote.tax"), children: t("loadForm.quote.taxLater") },
+                  ]}
+                  size="small"
+                />
+              </Flex>
+            ),
           },
         ]}
-        summary={() => (
-          <>
-            <Table.Summary.Row>
-              <Table.Summary.Cell index={0}>Thuế</Table.Summary.Cell>
-              <Table.Summary.Cell index={1} align="right">
-                <Typography.Text type="secondary">Kế toán xác định khi lập hóa đơn</Typography.Text>
-              </Table.Summary.Cell>
-            </Table.Summary.Row>
-            <Table.Summary.Row>
-              <Table.Summary.Cell index={0}>
-                <strong>Tổng cước tạm tính (chưa gồm thuế)</strong>
-              </Table.Summary.Cell>
-              <Table.Summary.Cell index={1} align="right">
-                <strong data-testid="load-quote-total">{money(shown.subtotal, shown.currency)}</strong>
-              </Table.Summary.Cell>
-            </Table.Summary.Row>
-          </>
-        )}
       />
-      <Descriptions size="small" column={{ xs: 1, md: 2 }}>
-        <Descriptions.Item label="Loại giá">
-          <Tag color="blue">Tạm tính — chưa xác nhận</Tag>
-        </Descriptions.Item>
-        <Descriptions.Item label="Tiền tệ">{shown.currency}</Descriptions.Item>
-        <Descriptions.Item label="Bảng giá">
-          {shown.method === "PER_MILE" ? "Theo quãng đường" : "Trọn gói"} · phiên bản {shown.ruleVersion}
-        </Descriptions.Item>
-        <Descriptions.Item label="Ngày áp giá">{formatDateOnly(shown.pricingDate, { locale })}</Descriptions.Item>
-        <Descriptions.Item label="Thời điểm báo giá">{formatDateTime(shown.calculatedAt, { locale })}</Descriptions.Item>
-        <Descriptions.Item label="Nguồn">
-          Máy chủ{shown.route ? ` · tuyến đường ${shown.route.provider.toUpperCase()}` : ""}
-        </Descriptions.Item>
-      </Descriptions>
-    </Space>
+    </Flex>
   );
 }

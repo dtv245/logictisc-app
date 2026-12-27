@@ -81,8 +81,8 @@ describe("hợp đồng khoá locale", () => {
     expect(missing).toEqual([]);
   });
 
-  it("các key Operations panels và copy Load/AI mới có parity ở cả ba locale", () => {
-    const panelPaths = [enMessages, viMessages, jaMessages].map((messages) => flatten(messages.dashboard.opsView.panels).sort());
+  it("các key của màn Tổng quan và chữ của Load/AI có đủ ở cả ba ngôn ngữ", () => {
+    const panelPaths = [enMessages, viMessages, jaMessages].map((messages) => flatten(messages.overview).sort());
     const loadKeys = ["aiAnalysisLabel", "sourceLabel", "customerFallback", "back", "breadcrumb", "loadLabel", "callDriver", "truckAlt", "riskCount"];
     const loadValues = [enMessages, viMessages, jaMessages].map((messages) => loadKeys.map((key) => (messages.loads.redesign as Record<string, unknown>)[key]));
     const aiHelp = [enMessages, viMessages, jaMessages].map((messages) => messages.aiDispatch.customProviderApiKeyHelp);

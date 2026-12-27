@@ -8,7 +8,6 @@
 
 export type TmsNavigationTarget =
   | "dispatch"
-  | "approvals"
   | "liveTracking"
   | "trips"
   | "tripShow"
@@ -19,15 +18,8 @@ export interface TmsNavigationContext {
   readonly truckId?: string | null;
   readonly tripId?: string | null;
   readonly decisionId?: string | null;
-  readonly filter?: string | null;
-  readonly q?: string | null;
-  /** Bộ lọc đội xe của tab Theo dõi xe (`all|moving|risk|available`); `all` không ghi lên URL. */
+  /** Bộ lọc đội xe của Bản đồ xe (`all|running|free|stopped`); `all` không ghi lên URL. */
   readonly vehicleFilter?: string | null;
   readonly pageSize?: number | string | null;
   readonly current?: number | string | null;
-  /**
-   * Last `/tms/dispatch` search string, used as the base for filter/q so a
-   * "back to dispatch" action restores the queue the user left.
-   */
-  readonly baseDispatchSearch?: string | null;
 }

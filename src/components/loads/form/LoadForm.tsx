@@ -1,208 +1,95 @@
 /**
- * LoadForm — form tạo/sửa Load.
+ * LoadForm — form tạo và sửa đơn hàng trên một trang: khách và tuyến, hàng hóa, cước và ghi chú,
+ * bên phải là phần tóm tắt cùng các nút lưu.
  *
- * - Trang tạo mới: wizard 3 bước (Vận chuyển → Hàng hóa → Cước & xác nhận), quay lại sửa được;
- *   mỗi bước chỉ validate field của bước đó. Mọi bước luôn được mount (ẩn bằng CSS) để giá trị,
- *   watcher và báo giá không bị mất khi chuyển bước.
- * - Popup tạo nhanh / trang sửa: một trang liền gồm đủ các nhóm.
- * - Giao diện dùng km/kg/m³ (`distanceKm`, `weightKg`, `volumeM3`); trang gọi `toLoadApiUnits`
- *   trước khi gửi và `fromLoadApiUnits` khi nạp bản ghi.
+ * Giao diện dùng km/kg/m³ (`distanceKm`, `weightKg`, `volumeM3`); trang gọi `toLoadApiUnits`
+ * trước khi gửi và `fromLoadApiUnits` khi nạp bản ghi.
  */
-import { Button, Col, Form, type FormProps, Input, Row, Space, Steps } from "antd";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Card, Col, Flex, Form, Input, Row } from "antd";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { FormFooterBar } from "@/components/forms/FormFooterBar";
-import { FormSection } from "@/components/forms/FormSection";
-import { LOAD_FORM_DEFAULTS, LOAD_STEP_FIELDS } from "@/components/loads/form/loadFormConfig";
-import {
-  LoadAssignmentSection,
-  LoadCargoSection,
-  LoadGeneralSection,
-  LoadStopSection,
-} from "@/components/loads/form/LoadFormSections";
+import { LOAD_FORM_DEFAULTS, loadCreateDefaults } from "@/components/loads/form/loadFormConfig";
+import { LoadCargoSection } from "@/components/loads/form/LoadCargoSection";
+import { LoadGeneralSection } from "@/components/loads/form/LoadGeneralSection";
 import { LoadRoutePricingPanel } from "@/components/loads/form/LoadRoutePricingPanel";
-import { LoadReviewSummary } from "@/components/loads/form/LoadReviewSummary";
 import { LoadSummaryPanel } from "@/components/loads/form/LoadSummaryPanel";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
+import { loadRouteName } from "@/utils/loads/loadRouteName";
 
-export interface LoadFormProps extends EntityFormProps {
-  onFinishFailed?: FormProps["onFinishFailed"];
-  /** Hành động phụ ở góc trái footer (Lưu nháp, Lưu & tạo tiếp…). */
-  footerActions?: ReactNode;
+export interface LoadFormProps
+  extends Pick<EntityFormProps, "disabled" | "form" | "initialValues" | "isEdit" | "onFinish" | "onValuesChange"> {
+  /** Các nút lưu dưới phần tóm tắt; `isReady` là đơn đã đủ thông tin để xếp xe. */
+  renderActions: (isReady: boolean) => ReactNode;
 }
 
-
-const STEP_TITLES = ["Thông tin vận chuyển", "Hàng hóa", "Cước & xác nhận"];
-/** Thời gian chặn submit sau khi vừa sang bước xác nhận (đủ dài cho một cú bấm đúp). */
-export const WIZARD_SUBMIT_GUARD_MS = 800;
-
 export const LoadForm = ({
-  form,
-  formId,
-  initialValues,
-  onFinish,
-  onFinishFailed,
-  onValuesChange,
-  saveButtonProps,
   disabled,
+  form,
+  initialValues,
   isEdit = false,
-  isModal = false,
-  onCancel,
-  footerActions,
+  onFinish,
+  onValuesChange,
+  renderActions,
 }: LoadFormProps) => {
   const { t } = useTranslation();
-  const isWizard = !isEdit && !isModal;
-  const [step, setStep] = useState(0);
   const [manualPricingOverride, setManualPricingOverride] = useState(false);
-  const defaultValues = useMemo(() => ({ ...LOAD_FORM_DEFAULTS, ...initialValues }), [initialValues]);
-  const isLastStep = step === STEP_TITLES.length - 1;
-  // Nút "Tiếp tục" đổi thành "Tạo đơn hàng" ngay tại chỗ khi sang bước cuối: bấm đúp sẽ
-  // rơi vào nút submit và tạo Load khi người dùng chưa xem bước xác nhận. Khóa nút (và chặn submit,
-  // kể cả Enter) trong một khoảng ngắn sau khi vào bước cuối.
-  const [confirmArmed, setConfirmArmed] = useState(true);
-  const confirmArmedRef = useRef(true);
-  const armTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(armTimer.current), []);
-  const changeStep = (next: number) => {
-    setStep(next);
-    if (!isWizard || next !== STEP_TITLES.length - 1) return;
-    window.clearTimeout(armTimer.current);
-    confirmArmedRef.current = false;
-    setConfirmArmed(false);
-    armTimer.current = window.setTimeout(() => {
-      confirmArmedRef.current = true;
-      setConfirmArmed(true);
-    }, WIZARD_SUBMIT_GUARD_MS);
-  };
-  const handleFinish = (values: Record<string, unknown>) => {
-    if (isWizard && !confirmArmedRef.current) return;
-    onFinish?.(values);
-  };
-
-  const goNext = async () => {
-    try {
-      await form.validateFields(LOAD_STEP_FIELDS[step]);
-      changeStep(Math.min(step + 1, STEP_TITLES.length - 1));
-      window.scrollTo?.({ top: 0 });
-    } catch {
-      // antd hiển thị lỗi ngay dưới từng ô; giữ nguyên bước hiện tại.
-    }
-  };
-
-  // Bước sau chỉ mở khi các bước trước hợp lệ; bấm lùi luôn được.
-  const goTo = async (target: number) => {
-    if (target <= step) {
-      changeStep(target);
-      return;
-    }
-    for (let index = step; index < target; index += 1) {
-      try {
-        await form.validateFields(LOAD_STEP_FIELDS[index]);
-      } catch {
-        changeStep(index);
-        return;
-      }
-    }
-    changeStep(target);
-  };
-
-  const stepStyle = (index: number) => (isWizard && index !== step ? { display: "none" } : undefined);
-
-  const pricing = (
-    <FormSection id="charges-assignment" title="Cước vận chuyển" description="Giá do hệ thống tính theo bảng giá của doanh nghiệp">
-      <LoadRoutePricingPanel
-        form={form}
-        isEdit={isEdit}
-        manualOverride={manualPricingOverride}
-        // PUT /api/loads chưa nhận lý do sửa giá, nên chỉ cho nhập giá tay lúc tạo đơn.
-        onToggleManualOverride={isEdit ? undefined : setManualPricingOverride}
-      />
-      <LoadAssignmentSection />
-    </FormSection>
+  const defaultValues = useMemo(
+    () => ({ ...(isEdit ? LOAD_FORM_DEFAULTS : loadCreateDefaults()), ...initialValues }),
+    [initialValues, isEdit],
   );
+
+  const handleFinish = (values: Record<string, unknown>) => {
+    const name = String(values.name ?? "").trim() || loadRouteName(values);
+    onFinish?.({ ...values, name });
+  };
 
   return (
     <Form
-      disabled={disabled}
+      disabled={disabled ?? false}
       form={form}
-      id={formId}
-      layout="vertical"
-      validateTrigger="onBlur"
-      scrollToFirstError
       initialValues={defaultValues}
+      layout="vertical"
       onFinish={handleFinish}
-      onFinishFailed={onFinishFailed}
       onValuesChange={onValuesChange}
+      scrollToFirstError={{ behavior: "smooth", block: "center" }}
+      validateTrigger="onBlur"
     >
-      <Form.Item name="isInProximity" hidden>
-        <Input />
-      </Form.Item>
-      <Form.Item name="expectedVersion" hidden>
-        <Input />
-      </Form.Item>
+      <Form.Item hidden name="isInProximity"><Input /></Form.Item>
+      <Form.Item hidden name="expectedVersion"><Input /></Form.Item>
 
-      {isWizard && (
-        <Steps
-          current={step}
-          onChange={(target) => void goTo(target)}
-          items={STEP_TITLES.map((title) => ({ title }))}
-          style={{ marginBottom: 24 }}
-          data-testid="load-form-steps"
-        />
-      )}
-
-      <Row gutter={[24, 0]}>
-        <Col xs={24} lg={isModal ? 24 : 17} xl={isModal ? 24 : 18}>
-          <div style={stepStyle(0)} data-testid="load-step-0">
+      <Row gutter={[16, 16]}>
+        <Col lg={17} xs={24}>
+          <Flex gap={16} vertical>
             <LoadGeneralSection form={form} isEdit={isEdit} />
-            <LoadStopSection form={form} kind="pickup" standalone={isWizard} />
-            <LoadStopSection form={form} kind="delivery" standalone={isWizard} />
-          </div>
-          <div style={stepStyle(1)} data-testid="load-step-1">
-            <LoadCargoSection form={form} showItems={isWizard} />
-          </div>
-          <div style={stepStyle(2)} data-testid="load-step-2">
-            {pricing}
-            {isWizard && <LoadReviewSummary form={form} manualOverride={manualPricingOverride} />}
+            <LoadCargoSection form={form} isEdit={isEdit} />
+            <Card title={t("loadForm.price.title")}>
+              <LoadRoutePricingPanel
+                form={form}
+                isEdit={isEdit}
+                manualOverride={manualPricingOverride}
+                // PUT /api/loads chưa nhận lý do sửa giá, nên chỉ cho nhập giá tay lúc tạo đơn.
+                {...(isEdit ? {} : { onToggleManualOverride: setManualPricingOverride })}
+              >
+                <Col md={8} xs={24}>
+                  <Form.Item
+                    label={t("loadForm.notes.label")}
+                    name="notes"
+                    rules={[{ max: 2000, message: t("loadForm.maxLength", { max: 2000 }) }]}
+                  >
+                    <Input.TextArea autoSize={{ minRows: 1, maxRows: 6 }} placeholder={t("loadForm.notes.placeholder")} />
+                  </Form.Item>
+                </Col>
+              </LoadRoutePricingPanel>
+            </Card>
+          </Flex>
+        </Col>
+        <Col lg={7} xs={24}>
+          <div className="load-form__aside">
+            <LoadSummaryPanel form={form} isEdit={isEdit} renderActions={renderActions} />
           </div>
         </Col>
-        {!isModal && (
-          <Col xs={24} lg={7} xl={6}>
-            <div style={{ position: "sticky", top: 88 }}>
-              <LoadSummaryPanel form={form} />
-            </div>
-          </Col>
-        )}
       </Row>
-
-      {!isModal && (
-        <FormFooterBar
-          extra={
-            <Space wrap>
-              {isWizard && step > 0 && (
-                <Button onClick={() => changeStep(step - 1)} data-testid="load-step-back">
-                  Quay lại
-                </Button>
-              )}
-              {footerActions}
-            </Space>
-          }
-          onCancel={onCancel}
-          saveButtonProps={
-            isWizard && !isLastStep
-              ? { htmlType: "button", onClick: () => void goNext(), children: "Tiếp tục" }
-              : { ...saveButtonProps, onClick: undefined, disabled: Boolean(saveButtonProps?.disabled) || (isWizard && !confirmArmed) }
-          }
-          saveText={
-            isWizard && !isLastStep
-              ? "Tiếp tục"
-              : isEdit
-                ? t("crud.saveChanges", "Lưu thay đổi")
-                : "Tạo đơn hàng"
-          }
-        />
-      )}
     </Form>
   );
 };

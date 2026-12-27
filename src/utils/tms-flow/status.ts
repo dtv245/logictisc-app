@@ -10,9 +10,6 @@ import type { LoadResponse } from "@/types/loads/load.dto";
 import type {
   TmsLoadRiskReason,
   TmsOperationalRiskLoadDto,
-  TmsOperationsSummary,
-  TmsQueueCounts,
-  TmsQueueFilter,
   TmsRiskLevel,
   TmsShipmentView,
 } from "@/types/tms-flow/tmsFlow.types";
@@ -26,17 +23,6 @@ const parseTime = (value?: string | null): number | undefined => {
 
 const addressLine = (...parts: Array<string | null | undefined>): string =>
   parts.map((part) => part?.trim()).filter(Boolean).join(", ");
-
-const isSameLocalDay = (value: string | undefined, now: Date): boolean => {
-  const time = parseTime(value);
-  if (time === undefined) return false;
-  const date = new Date(time);
-  return (
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate()
-  );
-};
 
 export const isTerminalLoad = (load: LoadResponse): boolean =>
   Boolean(load.cancelledAt || load.deliveredAt);
@@ -172,105 +158,3 @@ export const sortTmsQueue = (
       deliveryRank(left) - deliveryRank(right) ||
       left.number - right.number,
   );
-
-export const matchesTmsQuery = (
-  shipment: TmsShipmentView,
-  query: string,
-): boolean => {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return true;
-  return [
-    String(shipment.number),
-    shipment.name,
-    shipment.customerName,
-    shipment.originCity,
-    shipment.destinationCity,
-    shipment.originAddress,
-    shipment.destinationAddress,
-  ].some((value) => value.toLowerCase().includes(needle));
-};
-
-export const selectTmsQueue = (
-  shipments: readonly TmsShipmentView[],
-  filter: TmsQueueFilter,
-  query: string,
-  approvalLoadIds: ReadonlySet<string>,
-): TmsShipmentView[] => {
-  const filtered = shipments.filter((shipment) => {
-    if (shipment.status === "cancelled") return false;
-    const hasServerRiskReasons = Boolean(
-      shipment.riskReasons && shipment.riskReasons.length > 0,
-    );
-    if (
-      filter !== "all" &&
-      shipment.status === "delivered" &&
-      !(filter === "at-risk" && hasServerRiskReasons)
-    ) {
-      return false;
-    }
-    if (!matchesTmsQuery(shipment, query)) return false;
-    if (filter === "at-risk") return shipment.risk !== "none" || hasServerRiskReasons;
-    if (filter === "unassigned") return !shipment.assignedTruckId;
-    if (filter === "approvals" || filter === "ai-pending") return approvalLoadIds.has(shipment.id);
-    if (filter === "overdue") return getTmsOverdue(shipment.raw).reasons.length > 0;
-    if (filter === "in-transit") return shipment.status === "in_transit";
-    return true;
-  });
-  return sortTmsQueue(filtered);
-};
-
-export const selectTmsCounts = (
-  shipments: readonly TmsShipmentView[],
-  approvalCount: number,
-): TmsQueueCounts => {
-  const active = shipments.filter(
-    (shipment) => shipment.status !== "delivered" && shipment.status !== "cancelled",
-  );
-  return {
-    all: active.length,
-    atRisk: active.filter((shipment) => shipment.risk !== "none").length,
-    unassigned: active.filter((shipment) => !shipment.assignedTruckId).length,
-    approvals: approvalCount,
-  };
-};
-
-export const summarizeTmsLoads = (
-  shipments: readonly TmsShipmentView[],
-  now: Date = new Date(),
-): TmsOperationsSummary => {
-  const active = shipments.filter(
-    (shipment) => shipment.status !== "delivered" && shipment.status !== "cancelled",
-  );
-  return {
-    active: active.length,
-    inTransit: active.filter((shipment) => shipment.status === "in_transit").length,
-    deliveredToday: shipments.filter(
-      (shipment) =>
-        shipment.status === "delivered" && isSameLocalDay(shipment.deliveredAt, now),
-    ).length,
-    delayed: active.filter((shipment) => shipment.risk === "delayed").length,
-    atRisk: active.filter((shipment) => shipment.risk === "at_risk").length,
-    unassigned: active.filter((shipment) => !shipment.assignedTruckId).length,
-  };
-};
-
-/**
- * At-risk queue shown by Dispatch and the operations KPI: past-due loads plus
- * loads due inside the risk window. `delayed` stays a strict subset so screens
- * can still explain the two buckets separately.
- */
-export const countTmsRiskQueue = (summary: TmsOperationsSummary): number =>
-  summary.delayed + summary.atRisk;
-
-/** Earliest due load that is delayed or inside the risk window. */
-export const selectPrimaryRiskShipment = (
-  shipments: readonly TmsShipmentView[],
-): TmsShipmentView | undefined =>
-  sortTmsQueue(
-    shipments.filter(
-      (shipment) =>
-        shipment.risk !== "none" &&
-        shipment.status !== "delivered" &&
-        shipment.status !== "cancelled",
-    ),
-  )[0];
