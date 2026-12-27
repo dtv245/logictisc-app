@@ -256,6 +256,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
             filterValues={entityFilters.value}
             onFilterChange={entityFilters.setFilter}
             onFilterReset={entityFilters.reset}
+            onFiltersApply={entityFilters.setFilters}
             resource={resource}
           />
         ) : null}

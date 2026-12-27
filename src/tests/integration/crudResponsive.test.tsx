@@ -182,6 +182,7 @@ describe("Responsive CRUD Infrastructure", () => {
               filterValues={{ status: "active" }}
               onFilterChange={onFilterChange}
               onFilterReset={onFilterReset}
+              onFiltersApply={vi.fn()}
               resource="trucks"
             />
           </AntdLocaleProvider>

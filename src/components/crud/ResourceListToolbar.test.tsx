@@ -2,7 +2,7 @@ import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
 import { ResourceListToolbar } from "@/components/crud/ResourceListToolbar";
 import { resolveFilterControls } from "@/lib/crud/resourceFilterControls";
 import { initializeAppI18n } from "@/locales";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { i18n as I18nInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -28,6 +28,7 @@ const renderToolbar = (
 ) => {
   const onFilterChange = vi.fn();
   const onFilterReset = vi.fn();
+  const onFiltersApply = vi.fn();
 
   const utils = render(
     <I18nextProvider i18n={i18n}>
@@ -37,6 +38,7 @@ const renderToolbar = (
           filterValues={{}}
           onFilterChange={onFilterChange}
           onFilterReset={onFilterReset}
+          onFiltersApply={onFiltersApply}
           resource="trucks"
           {...props}
         />
@@ -44,7 +46,7 @@ const renderToolbar = (
     </I18nextProvider>,
   );
 
-  return { ...utils, onFilterChange, onFilterReset };
+  return { ...utils, onFilterChange, onFilterReset, onFiltersApply };
 };
 
 describe("ResourceListToolbar — Layout & Render", () => {
@@ -162,13 +164,13 @@ describe("ResourceListToolbar — Active Filter Chips", () => {
 
   it("hiển thị chip cho search và select, bấm x xoá từng chip, bấm Xoá bộ lọc reset hết", () => {
     const { onFilterChange, onFilterReset } = renderToolbar({
-      filterValues: { search: "Hà Nội", status: "active", type: "flatbed" },
+      filterValues: { search: "Hà Nội", status: "active", type: "FLATBED" },
     });
 
     expect(screen.getByText("Đang lọc:")).toBeInTheDocument();
     expect(screen.getByText('"Hà Nội"')).toBeInTheDocument();
     expect(screen.getByText("Loại thùng:")).toBeInTheDocument();
-    expect(screen.getByText("Sàn phẳng")).toBeInTheDocument();
+    expect(screen.getByText("Sàn phẳng", { selector: ".resource-list-toolbar__chip-value" })).toBeInTheDocument();
     expect(screen.getByText("Trạng thái:")).toBeInTheDocument();
 
     // Xoá 1 chip
@@ -217,5 +219,23 @@ describe("ResourceListToolbar — Mobile Filter Drawer", () => {
     await waitFor(() => {
       expect(document.querySelector(".ant-drawer-open")).toBeNull();
     });
+  });
+
+  it("áp dụng nhiều bộ lọc trong một lượt, giá trị hiện bằng chữ của màn", async () => {
+    const { onFilterChange, onFiltersApply } = renderToolbar({ controls: resolveFilterControls("drivers") });
+    fireEvent.click(screen.getByRole("button", { name: "Bộ lọc" }));
+    const drawer = document.querySelector(".resource-list-toolbar__drawer") as HTMLElement;
+
+    const choose = async (label: string, option: string) => {
+      fireEvent.mouseDown(within(drawer).getByRole("combobox", { name: label }));
+      fireEvent.click(await screen.findByTitle(option));
+    };
+    await choose("Tình trạng", "Sẵn sàng");
+    await choose("Nhân sự", "Đang làm việc");
+    fireEvent.click(within(drawer).getByRole("button", { name: "Áp dụng" }));
+
+    expect(onFiltersApply).toHaveBeenCalledTimes(1);
+    expect(onFiltersApply).toHaveBeenCalledWith({ availability: "AVAILABLE", status: "ACTIVE" });
+    expect(onFilterChange).not.toHaveBeenCalled();
   });
 });
