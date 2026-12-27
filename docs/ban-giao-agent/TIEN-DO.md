@@ -12,7 +12,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 6 | A | M-05 Điều phối /tms/dispatch | xong | feat/ui-van-hanh | Ba bước chọn đơn, lộ trình, chọn xe; kiểm 10 điều kiện; tab Đề xuất trước đây; link cũ tự chuyển |
 | 7 | A | M-15 Bản đồ xe /tms/live-tracking | xong | feat/ui-van-hanh | Danh sách, bản đồ, thẻ xe; giao diện tối; điện thoại; lỗi, trống, không quyền, không có khóa Mapbox |
 | 8 | A | M-01 Tổng quan /tms | xong | feat/ui-van-hanh | Tab vận hành và tab kinh doanh. KPI, bản đồ, việc cần làm, chuyến, lịch xe, tài xế, sự cố, giấy tờ; báo cáo tháng và nút xuất. |
-| 9 | B | M-08 Xe /trucks | chưa làm | feat/ui-doi-xe | |
+| 9 | B | M-08 Xe /trucks | xong | feat/ui-doi-xe | Danh sách, ngăn xem nhanh có bản đồ, hồ sơ, thêm và sửa xe. Cột Tháng này, Bảo dưỡng tới, Giấy tờ gần hết hạn nhất, lọc tải trọng và thể tích thùng: backend chưa có |
 | 10 | B | M-08 Tài xế /drivers | chưa làm | feat/ui-doi-xe | |
 | 11 | B | M-08 Hồ sơ tài xế /drivers/:id | chưa làm | feat/ui-doi-xe | |
 | 12 | B | M-08 Thêm tài xế /drivers/create | chưa làm | feat/ui-doi-xe | |
@@ -41,7 +41,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 
 | Nhóm | PR | CI |
 |---|---|---|
-| A Vận hành | | |
+| A Vận hành | https://github.com/dtv245/logictisc-app/pull/26 | xanh; dtv245 đã gộp vào main ngày 27/12/2026 |
 | B Đội xe và khách hàng | | |
 | C Tài chính và lương | | |
 | D Màn còn thiếu | | |
@@ -87,6 +87,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Danh sách sự cố đang mở toàn đội xe: GET /api/loads/exceptions?status=OPEN
 - Danh sách đơn đã giao thiếu POD: GET /api/loads?missingPod=true
 - Hỏi đáp AI chỉ đọc số liệu: POST /api/ai/ask, gửi {question}, trả {answer, sources}
+- Xe: giấy tờ có hạn (đăng kiểm, bảo hiểm, phù hiệu) nằm ngay trong GET /api/trucks: nearestExpiry { type, date, status }, để bảng xe ghi được cột giấy tờ (M-08)
+- Xe: đăng kiểm mới, POST /api/trucks/{id}/inspections gửi { inspectedAt, expiryDate, fileId }, trả giấy tờ mới; hiện chỉ xem được giấy tờ đã gắn với xe ở Tài liệu (M-08)
+- Xe: thể tích thùng (volumeM3), lịch bảo dưỡng (nextServiceKm, odometerKm), số chuyến và km trong tháng trong TruckView; lọc theo tải trọng và tìm theo tên tài xế trong GET /api/trucks (M-08)
 
 ## Tự quyết
 
@@ -121,3 +124,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-01: chưa có chi phí được duyệt thì lãi gộp để trống, không coi là lãi trọn doanh thu.
 - M-01: tuyến có lãi nhất tính trên mọi đơn từ trước tới nay vì báo cáo theo tuyến chưa nhận khoảng ngày; màn ghi rõ.
 - M-01: chưa làm "Hỏi AI". Bỏ mục in trang của màn cũ, giữ xuất Excel và CSV.
+- M-08 Xe: vị trí ghi theo kho gần nhất tính từ tọa độ ("Gần Bãi xe Sóng Thần", "Cách Kho Cát Lái 51 km") vì backend chưa trả địa chỉ và giờ ghi nhận.
+- M-08 Xe: giấy tờ của xe lấy từ Tài liệu đã gắn với xe. Dải đỏ báo giấy tờ quá hạn; dải vàng báo xe bị chặn theo tình trạng của xe, vì backend chặn xếp chuyến theo tình trạng chứ chưa theo đăng kiểm.
+- M-08 Xe: nút chính của ngăn là Mở hồ sơ xe, thay cho Cập nhật đăng kiểm mới chưa có API. Không có nút xóa xe, đúng bản vẽ.
+- M-08 Xe: form thêm xe bắt buộc nhập tải trọng, không điền sẵn 20.000 kg như trước, để xe không mang số liệu không ai nhập.

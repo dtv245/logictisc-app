@@ -1,3 +1,4 @@
+import { trucks } from "@/locales/trucks";
 import { overview } from "@/locales/overview";
 import { fleetMap } from "@/locales/fleetMap";
 import { dispatchBoard } from "@/locales/dispatchBoard";
@@ -148,6 +149,7 @@ export const viMessages = {
   dispatchBoard: dispatchBoard.vi,
   fleetMap: fleetMap.vi,
   overview: overview.vi,
+  trucks: trucks.vi,
   loadForm: loadForm.vi,
   tripDetail: tripDetail.vi,
   tripList: tripList.vi,

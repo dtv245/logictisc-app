@@ -1,78 +1,55 @@
-import {
-  Col,
-  Form,
-  Input,
-  InputNumber,
-  Row,
-  Select,
-  Switch,
-} from "antd";
+/**
+ * Form xe, dùng chung cho hộp thêm nhanh, trang thêm và trang sửa. Tải trọng nhập và gửi bằng kg.
+ * Tình trạng chỉ hiện khi sửa vì xe mới luôn sẵn sàng.
+ */
+import { Col, Form, Input, InputNumber, Row, Select, Switch } from "antd";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+
 import { EntityPicker } from "@/components/forms/EntityPicker";
 import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
 import { NumberInput } from "@/components/forms/NumberInput";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
+import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { driverLabel } from "@/utils/forms/relationLabels";
-import { getVehicleStatusMeta, getVehicleTypeLabel } from "@/utils/vehicle";
+import { TRUCK_STATUSES, TRUCK_TYPES, truckStatusLabel, truckTypeLabel } from "@/utils/trucks/truckDisplay";
 
-const TRUCK_STATUS_OPTIONS = ["AVAILABLE", "IN_USE", "MAINTENANCE", "OUT_OF_SERVICE"].map((value) => ({
-  label: getVehicleStatusMeta(value).label,
-  value,
-}));
-
-const TRUCK_TYPE_OPTIONS = ["SEMI_TRUCK", "FLATBED", "BOX_TRUCK", "TANKER", "REEFER"].map((value) => ({
-  label: getVehicleTypeLabel(value),
-  value,
-}));
-
-/** Xe không có chứng chỉ ADR thì không giữ lại phân lớp và số biển cam cũ. */
+/** Xe không được chở hàng nguy hiểm thì không giữ lại nhóm hàng và số biển cam cũ. */
 const NO_ADR_DETAILS = {
   adrEquipmentAllowedClasses: undefined,
   adrEquipmentOrangePlateNumber: undefined,
 };
 
-/**
- * TruckForm — Form xe tải dùng chung cho popup tạo mới, trang tạo và trang sửa.
- *
- * - Tải trọng nhập bằng kg và gửi nguyên: backend lưu `vehicleCapacity` bằng kg.
- * - Trạng thái chỉ hiện khi sửa; xe mới luôn ở trạng thái sẵn sàng.
- * - Ô phân lớp và số biển cam chỉ hiện khi bật chứng chỉ ADR.
- */
+const DEFAULT_VALUES = {
+  adrEquipmentIsAdrCertified: false,
+  isHazmatPlacarded: false,
+  status: "AVAILABLE",
+  type: "BOX_TRUCK",
+};
+
+const Half = ({ children }: { children: ReactNode }) => <Col md={12} xs={24}>{children}</Col>;
+
 export const TruckForm = ({
+  disabled,
   form,
   formId,
   initialValues,
-  onFinish,
-  onValuesChange,
-  saveButtonProps,
-  disabled,
   isEdit = false,
   isModal = false,
   onCancel,
+  onFinish,
+  onValuesChange,
+  saveButtonProps,
 }: EntityFormProps) => {
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
   const isAdrCertified = Form.useWatch("adrEquipmentIsAdrCertified", form);
   const mainDriverId = Form.useWatch("mainDriverId", form);
+  const text = (key: string) => t(`trucks.form.${key}`);
+  const example = (value: string) => t("trucks.form.example", { value });
 
-  const currentYear = new Date().getFullYear();
-
-  const defaultValues = {
-    status: "AVAILABLE",
-    type: "SEMI_TRUCK",
-    vehicleCapacity: 20000,
-    isHazmatPlacarded: false,
-    adrEquipmentIsAdrCertified: false,
-    ...initialValues,
-  };
-
-  const handleValuesChange = (
-    changedValues: Record<string, unknown>,
-  ) => {
-    if (
-      "adrEquipmentIsAdrCertified" in changedValues &&
-      !changedValues.adrEquipmentIsAdrCertified
-    ) {
+  const handleValuesChange = (changedValues: Record<string, unknown>) => {
+    if ("adrEquipmentIsAdrCertified" in changedValues && !changedValues.adrEquipmentIsAdrCertified) {
       form.setFieldsValue(NO_ADR_DETAILS);
     }
     // Đọc lại từ form để bản nháp không giữ phân lớp và biển cam vừa xóa.
@@ -84,221 +61,151 @@ export const TruckForm = ({
       disabled={disabled}
       form={form}
       id={formId}
+      initialValues={{ ...DEFAULT_VALUES, ...initialValues }}
       layout="vertical"
-      validateTrigger="onBlur"
-      scrollToFirstError
-      initialValues={defaultValues}
-      onValuesChange={handleValuesChange}
       onFinish={(values: Record<string, unknown>) =>
         onFinish?.(values.adrEquipmentIsAdrCertified ? values : { ...values, ...NO_ADR_DETAILS })
       }
+      onValuesChange={handleValuesChange}
+      scrollToFirstError
+      validateTrigger="onBlur"
     >
-      <div style={{ maxWidth: 1000, margin: "0 auto" }}>
-        {/* Section 1: Thông số & Định danh phương tiện */}
-        <FormSection
-          title="Thông số & Định danh phương tiện"
-          description="Mã số xe, loại phương tiện, tải trọng và thông số đăng kiểm"
-        >
-          <Row gutter={[24, 0]}>
-            <Col xs={24} md={12}>
-              <Form.Item
-                label="Số hiệu xe / Mã xe"
-                name="number"
-                rules={[{ required: true, message: "Vui lòng nhập số hiệu xe" }]}
-              >
-                <Input placeholder="Ví dụ: TRK-102" />
+      <FormSection title={text("identity")}>
+        <Row gutter={[24, 0]}>
+          <Half>
+            <Form.Item
+              extra={text("numberHint")}
+              label={text("number")}
+              name="number"
+              rules={[{ message: text("numberRequired"), required: true, whitespace: true }]}
+            >
+              <Input placeholder={example("51C-482.16")} />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item label={text("plate")} name="licensePlate">
+              <Input placeholder={example("51C-482.16")} />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item label={text("type")} name="type" rules={[{ message: text("typeRequired"), required: true }]}>
+              <Select options={TRUCK_TYPES.map((value) => ({ label: truckTypeLabel(value, t), value }))} />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item
+              label={text("capacity")}
+              name="vehicleCapacity"
+              rules={[{ message: text("capacityRequired"), required: true }]}
+            >
+              <NumberInput min={0} placeholder={example((8000).toLocaleString(toIntlLocale(i18n.language)))} precision={0} unit="kg" />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item label={text("make")} name="make">
+              <Input placeholder={example("Hino")} />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item label={text("model")} name="model">
+              <Input placeholder={example("FC")} />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item label={text("year")} name="year">
+              <InputNumber max={new Date().getFullYear() + 1} min={1990} style={{ width: "100%" }} />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item label={text("vin")} name="vin" normalize={(value?: string) => value?.toUpperCase()}>
+              <Input maxLength={17} placeholder={text("vinHint")} />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item label={text("plateState")} name="licensePlateState">
+              <Input maxLength={50} />
+            </Form.Item>
+          </Half>
+          {isEdit ? (
+            <Half>
+              <Form.Item label={text("status")} name="status" rules={[{ message: text("statusRequired"), required: true }]}>
+                <Select options={TRUCK_STATUSES.map((value) => ({ label: truckStatusLabel(value, t), value }))} />
               </Form.Item>
-            </Col>
+            </Half>
+          ) : (
+            <Form.Item hidden name="status">
+              <Input />
+            </Form.Item>
+          )}
+        </Row>
+      </FormSection>
 
-            <Col xs={24} md={12}>
-              <Form.Item
-                label="Loại phương tiện"
-                name="type"
-                rules={[{ required: true, message: "Vui lòng chọn loại xe" }]}
-              >
-                <Select options={TRUCK_TYPE_OPTIONS} placeholder="Chọn loại xe" />
-              </Form.Item>
-            </Col>
+      <FormSection title={text("drivers")}>
+        <Row gutter={[24, 0]}>
+          <Half>
+            <Form.Item label={text("mainDriver")} name="mainDriverId">
+              <EntityPicker labelFormat={driverLabel} placeholder={text("chooseDriver")} resource="drivers" />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item
+              dependencies={["mainDriverId"]}
+              label={text("coDriver")}
+              name="secondaryDriverId"
+              rules={[
+                ({ getFieldValue }) => ({
+                  validator: (_, value) =>
+                    value && value === getFieldValue("mainDriverId")
+                      ? Promise.reject(new Error(text("sameDriver")))
+                      : Promise.resolve(),
+                }),
+              ]}
+            >
+              <EntityPicker
+                excludeValues={mainDriverId ? [mainDriverId] : undefined}
+                labelFormat={driverLabel}
+                placeholder={text("chooseDriver")}
+                resource="drivers"
+              />
+            </Form.Item>
+          </Half>
+        </Row>
+      </FormSection>
 
-            <Col xs={24} md={12}>
-              <Form.Item
-                label="Tải trọng xe"
-                name="vehicleCapacity"
-                rules={[{ required: true, message: "Vui lòng nhập tải trọng" }]}
-              >
-                <NumberInput min={0} placeholder="Ví dụ: 20.000" precision={0} unit="kg" />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} md={12}>
-              <Form.Item label="Năm sản xuất" name="year">
-                <InputNumber
-                  min={1990}
-                  max={currentYear + 1}
-                  style={{ width: "100%" }}
-                  placeholder={String(currentYear)}
-                />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} md={12}>
-              <Form.Item label="Hãng sản xuất" name="make">
-                <Input placeholder="Ví dụ: Hyundai" />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} md={12}>
-              <Form.Item label="Dòng xe" name="model">
-                <Input placeholder="Ví dụ: HD320" />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} md={12}>
-              <Form.Item label="Biển số đăng ký" name="licensePlate">
-                <Input placeholder="Ví dụ: 29H-123.45" />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} md={12}>
-              <Form.Item label="Tỉnh / Thành phố cấp biển" name="licensePlateState">
-                <Input placeholder="Ví dụ: Hà Nội" maxLength={50} />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} md={isEdit ? 12 : 24}>
-              <Form.Item label="Số khung (VIN)" name="vin">
-                <Input
-                  placeholder="17 ký tự"
-                  maxLength={17}
-                  style={{ textTransform: "uppercase" }}
-                />
-              </Form.Item>
-            </Col>
-
-            {isEdit ? (
-              <Col xs={24} md={12}>
-                <Form.Item
-                  label="Trạng thái vận hành"
-                  name="status"
-                  rules={[{ required: true, message: "Vui lòng chọn trạng thái" }]}
-                >
-                  <Select options={TRUCK_STATUS_OPTIONS} placeholder="Chọn trạng thái" />
+      <FormSection title={text("hazmat")}>
+        <Row gutter={[24, 0]}>
+          <Half>
+            <Form.Item label={text("placard")} name="isHazmatPlacarded" valuePropName="checked">
+              <Switch />
+            </Form.Item>
+          </Half>
+          <Half>
+            <Form.Item label={text("adr")} name="adrEquipmentIsAdrCertified" valuePropName="checked">
+              <Switch />
+            </Form.Item>
+          </Half>
+          {isAdrCertified ? (
+            <>
+              <Half>
+                <Form.Item extra={text("classesHint")} label={text("classes")} name="adrEquipmentAllowedClasses">
+                  <Input />
                 </Form.Item>
-              </Col>
-            ) : (
-              <Form.Item hidden name="status">
-                <Input />
-              </Form.Item>
-            )}
-          </Row>
-        </FormSection>
+              </Half>
+              <Half>
+                <Form.Item label={text("orangePlate")} name="adrEquipmentOrangePlateNumber">
+                  <Input placeholder={example("33/1203")} />
+                </Form.Item>
+              </Half>
+            </>
+          ) : null}
+        </Row>
+      </FormSection>
 
-        {/* Section 2: Phân công tài xế */}
-        <FormSection
-          title="Phân công tài xế phụ trách"
-          description="Thiết lập tài xế chính và tài xế phụ gắn liền với phương tiện"
-        >
-          <Row gutter={[24, 0]}>
-            <Col xs={24} md={12}>
-              <Form.Item label="Tài xế chính" name="mainDriverId">
-                <EntityPicker
-                  resource="drivers"
-                  placeholder="Tìm và chọn tài xế chính"
-                  labelFormat={driverLabel}
-                />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} md={12}>
-              <Form.Item
-                dependencies={["mainDriverId"]}
-                label="Tài xế phụ"
-                name="secondaryDriverId"
-                rules={[
-                  ({ getFieldValue }) => ({
-                    validator(_, value) {
-                      if (!value || value !== getFieldValue("mainDriverId")) {
-                        return Promise.resolve();
-                      }
-                      return Promise.reject(
-                        new Error("Tài xế phụ không được trùng với tài xế chính"),
-                      );
-                    },
-                  }),
-                ]}
-              >
-                <EntityPicker
-                  excludeValues={mainDriverId ? [mainDriverId] : undefined}
-                  resource="drivers"
-                  placeholder="Tìm và chọn tài xế phụ (tùy chọn)"
-                  labelFormat={driverLabel}
-                />
-              </Form.Item>
-            </Col>
-          </Row>
-        </FormSection>
-
-        {/* Section 3: Tiêu chuẩn an toàn & Chứng chỉ ADR */}
-        <FormSection
-          title="Tiêu chuẩn an toàn & Chứng chỉ ADR"
-          description="Biển cảnh báo hàng nguy hiểm và thiết bị tiêu chuẩn chuyên chở hóa chất"
-        >
-          <Row gutter={[24, 0]}>
-            <Col xs={24} md={12}>
-              <Form.Item
-                label="Biển cảnh báo hàng nguy hiểm"
-                name="isHazmatPlacarded"
-                valuePropName="checked"
-                extra="Phương tiện được trang bị khung treo biển cảnh báo nguy hiểm"
-              >
-                <Switch checkedChildren="Có" unCheckedChildren="Không" />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} md={12}>
-              <Form.Item
-                label="Chứng chỉ thiết bị ADR"
-                name="adrEquipmentIsAdrCertified"
-                valuePropName="checked"
-                extra="Bật nếu phương tiện đạt tiêu chuẩn vận chuyển hàng nguy hiểm ADR"
-              >
-                <Switch checkedChildren="Đạt" unCheckedChildren="Không" />
-              </Form.Item>
-            </Col>
-
-            {/* Ô phụ thuộc chỉ hiển thị khi bật chứng chỉ ADR */}
-            {isAdrCertified && (
-              <>
-                <Col xs={24} md={12}>
-                  <Form.Item
-                    label="Phân lớp ADR được phép chở"
-                    name="adrEquipmentAllowedClasses"
-                    extra="Các lớp hàng nguy hiểm được cấp phép, cách nhau bằng dấu phẩy"
-                  >
-                    <Input placeholder="Ví dụ: 3, 4.1, 8" />
-                  </Form.Item>
-                </Col>
-
-                <Col xs={24} md={12}>
-                  <Form.Item
-                    label="Số biển cam ADR"
-                    name="adrEquipmentOrangePlateNumber"
-                    extra="Số hiệu trên bảng biển màu cam theo quy định ADR"
-                  >
-                    <Input placeholder="Ví dụ: 33/1203" />
-                  </Form.Item>
-                </Col>
-              </>
-            )}
-          </Row>
-        </FormSection>
-      </div>
-
-      {!isModal && (
+      {isModal ? null : (
         <FormFooterBar
           onCancel={onCancel}
           saveButtonProps={saveButtonProps}
-          saveText={isEdit ? t("crud.saveChanges", "Lưu thay đổi") : t("actions.create_trucks", "Tạo xe tải")}
+          saveText={isEdit ? text("save") : t("trucks.create")}
         />
       )}
     </Form>

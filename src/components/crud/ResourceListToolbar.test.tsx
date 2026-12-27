@@ -53,19 +53,19 @@ describe("ResourceListToolbar — Layout & Render", () => {
 
     expect(screen.getByRole("textbox", { name: "Tìm kiếm" })).toBeInTheDocument();
     expect(screen.getByRole("combobox", { name: "Trạng thái" })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Loại" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Loại thùng" })).toBeInTheDocument();
   });
 
   it("ô tìm dùng câu gợi ý riêng của màn khi có, không thì dùng câu chung", () => {
     const { unmount } = renderToolbar();
-    expect(screen.getByPlaceholderText(i18n.t("filters.searchPlaceholder"))).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(i18n.t("trucks.searchHint"))).toBeInTheDocument();
     unmount();
 
     renderToolbar({
       controls: TRUCK_CONTROLS.map((control) =>
-        control.kind === "search" ? { ...control, placeholderKey: "filters.reset" } : control),
+        control.kind === "search" ? { ...control, placeholderKey: undefined } : control),
     });
-    expect(screen.getByPlaceholderText(i18n.t("filters.reset"))).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(i18n.t("filters.searchPlaceholder"))).toBeInTheDocument();
   });
 
   it("filter văn bản render Input thay vì EntityPicker với resource rỗng", () => {
@@ -167,8 +167,9 @@ describe("ResourceListToolbar — Active Filter Chips", () => {
 
     expect(screen.getByText("Đang lọc:")).toBeInTheDocument();
     expect(screen.getByText('"Hà Nội"')).toBeInTheDocument();
+    expect(screen.getByText("Loại thùng:")).toBeInTheDocument();
+    expect(screen.getByText("Sàn phẳng")).toBeInTheDocument();
     expect(screen.getByText("Trạng thái:")).toBeInTheDocument();
-    expect(screen.getByText("Loại:")).toBeInTheDocument();
 
     // Xoá 1 chip
     const removeIcons = screen.getAllByLabelText("Xóa");

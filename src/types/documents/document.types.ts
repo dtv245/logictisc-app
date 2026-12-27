@@ -52,6 +52,8 @@ export interface Document {
   capturedAt?: string | null;
   notes?: string | null;
   truckId?: string | null;
+  expiryDate?: string | null;
+  expiryStatus?: "EXPIRED" | "EXPIRING_SOON" | "VALID" | null;
 }
 
 /** Liên kết công khai có thời hạn để theo dõi chuyến hàng. */

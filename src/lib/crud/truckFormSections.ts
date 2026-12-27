@@ -1,14 +1,7 @@
 /** Các nhóm trường của form xe tải. */
 import type { ResourceFormSection } from "@/types/crud/resourceForm.types";
 import { nextYear } from "@/lib/crud/resourceFormFields";
-
-export const TRUCK_TYPES = [
-  "SEMI_TRUCK",
-  "FLATBED",
-  "BOX_TRUCK",
-  "TANKER",
-  "REEFER",
-] as const;
+import { TRUCK_TYPES } from "@/utils/trucks/truckDisplay";
 
 export const TRUCK_STATUSES = [
   "available",

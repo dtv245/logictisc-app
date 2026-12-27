@@ -1,161 +1,91 @@
-import { useCan, useShow } from "@refinedev/core";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
-import type { Truck } from "@/types/trucks/truck.types";
-
+import { TruckQuickView } from "@/components/trucks/TruckQuickView";
+import { ApiHttpError } from "@/lib/httpError";
 import { TruckShow } from "@/pages/trucks/show";
+import { renderWithRefine, type RenderWithRefineOptions } from "@/tests/fixtures/renderWithRefine";
 
-vi.mock("@refinedev/core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@refinedev/core")>();
-  return {
-    ...actual,
-    useCan: vi.fn(() => ({ data: { can: true } })),
-    useShow: vi.fn(),
-  };
+vi.mock("@/components/trucks/TruckMap", () => ({ TruckMap: () => <div data-testid="truck-map" /> }));
+
+const TRUCK = {
+  id: "t1", number: "51C-290.45", licensePlate: "51C-290.45", type: "BOX_TRUCK", status: "OUT_OF_SERVICE", make: "Hino", model: "FG", year: 2017,
+  vehicleCapacity: 10_000, vin: "RLHFG8JM7H1002904", mainDriverId: "d1", mainDriverName: "Phạm Văn Dũng", secondaryDriverName: null,
+  isHazmatPlacarded: false, adrEquipmentIsAdrCertified: false,
+};
+const PAPERS = [
+  { id: "p1", fileName: "bh.pdf", description: "Bảo hiểm trách nhiệm dân sự", type: "insurance", expiryDate: "2027-07-15", expiryStatus: "VALID" },
+  { id: "p2", fileName: "dk.pdf", description: "Đăng kiểm", type: "inspection", expiryDate: "2026-12-20", expiryStatus: "EXPIRED" },
+];
+
+const open = (options: RenderWithRefineOptions = {}) =>
+  renderWithRefine(<TruckShow />, {
+    at: { path: "/trucks/show/:id", url: "/trucks/show/t1" },
+    lists: { documents: PAPERS, trips: [], trucks: [TRUCK] },
+    ...options,
+  });
+const forbidden = new ApiHttpError({ code: "FORBIDDEN", message: "", requestId: "r", statusCode: 403 });
+const broken = new ApiHttpError({ code: "INTERNAL_ERROR", message: "", requestId: "r", statusCode: 500 });
+
+describe("Hồ sơ xe", () => {
+  it("nói vì sao xe không chạy được, rồi tới thông tin xe và giấy tờ", async () => {
+    await open();
+
+    expect(await screen.findByRole("heading", { name: "51C-290.45" })).toBeInTheDocument();
+    expect(screen.getByText("Xe đang ngừng chạy")).toBeInTheDocument();
+    expect(await screen.findByText("Đăng kiểm hết hạn 20/12/2026")).toBeInTheDocument();
+    expect(screen.getByText("Thùng kín 10 tấn")).toBeInTheDocument();
+    expect(screen.getByText("RLHFG8JM7H1002904")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Phạm Văn Dũng" })).toHaveAttribute("href", "/drivers/show/d1");
+    // Giấy sắp hết hạn đứng trước.
+    expect([...document.querySelectorAll(".truck-paper")].map((item) => item.textContent)).toEqual([
+      "Đăng kiểmHết hạn 20/12/2026Quá hạn",
+      "Bảo hiểm trách nhiệm dân sựHết hạn 15/07/2027Còn hạn",
+    ]);
+  });
+
+  it("không có nút nào chỉ hiện thông báo", async () => {
+    await open();
+    await screen.findByRole("heading", { name: "51C-290.45" });
+    expect(screen.queryByText("Lịch sử đăng kiểm")).toBeNull();
+    expect(screen.queryByText("Vô hiệu hóa xe")).toBeNull();
+    expect(await screen.findByRole("link", { name: /Sửa xe/ })).toHaveAttribute("href", "/trucks/edit/t1");
+  });
+
+  it("người không được xem chuyến và tài liệu thì không thấy các phần đó", async () => {
+    await open({ denied: ["trips:list", "documents:list", "trucks:edit"] });
+    await screen.findByRole("heading", { name: "51C-290.45" });
+    expect(screen.queryByText("Chuyến hiện tại")).toBeNull();
+    expect(screen.queryByText("Giấy tờ")).toBeNull();
+    expect(screen.queryByRole("link", { name: /Sửa xe/ })).toBeNull();
+  });
+
+  it("không có quyền xem xe thì nói rõ, lỗi máy chủ thì cho thử lại", async () => {
+    const { unmount } = await open({ failures: { "trucks:show": forbidden } });
+    expect(await screen.findByRole("heading", { level: 3, name: /không có quyền/i })).toBeInTheDocument();
+    unmount();
+
+    await open({ failures: { "trucks:show": broken } });
+    expect(await screen.findByRole("button", { name: "Thử lại" })).toBeInTheDocument();
+  });
+
+  it("lỗi đọc giấy tờ chỉ báo ở phần giấy tờ", async () => {
+    await open({ failures: { "documents:list": broken } });
+    expect(await screen.findByText("Chưa tải được giấy tờ.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "51C-290.45" })).toBeInTheDocument();
+  });
 });
 
-const mockedUseShow = vi.mocked(useShow);
-const mockedUseCan = vi.mocked(useCan);
+describe("Ngăn xem nhanh xe", () => {
+  it("có lối sang hồ sơ và form sửa, đóng thì báo cho danh sách", async () => {
+    const onClose = vi.fn();
+    await renderWithRefine(<TruckQuickView id="t1" onClose={onClose} />, { lists: { trucks: [TRUCK] } });
 
-const fullTruck: Truck = {
-  id: "truck-001",
-  number: "TRK-102",
-  type: "SEMI_TRUCK",
-  status: "in_use",
-  vehicleCapacity: 46_000,
-  make: "Freightliner",
-  model: "Cascadia",
-  year: 2024,
-  vin: "1FUJGLDR5CSBM1234",
-  licensePlate: "29H-12345",
-  licensePlateState: "HN",
-  mainDriverId: "driver-1",
-  mainDriverName: "Nguyễn Văn An",
-  secondaryDriverId: "driver-2",
-  secondaryDriverName: "Trần Minh Đức",
-  isHazmatPlacarded: true,
-  adrEquipmentIsAdrCertified: true,
-  adrEquipmentAllowedClasses: "3, 8",
-  currentLocationLatitude: 21.02776,
-  currentLocationLongitude: 105.83416,
-  version: 4,
-};
-
-const renderTruckShow = () =>
-  render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <TruckShow />
-    </MemoryRouter>,
-  );
-
-describe("TruckShow page", () => {
-  beforeEach(() => {
-    mockedUseCan.mockReturnValue({ data: { can: true } } as never);
-  });
-
-  it("renders Vietnamese labels, KPIs, ADR classes, drivers, and GPS without raw emojis", () => {
-    mockedUseShow.mockReturnValue({
-      queryResult: {
-        data: { data: fullTruck },
-        isLoading: false,
-        isFetching: false,
-        isError: false,
-        refetch: vi.fn(),
-      },
-    } as never);
-
-    renderTruckShow();
-
-    expect(screen.getByTestId("truck-show-number")).toHaveTextContent("#TRK-102");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Freightliner Cascadia (2024)",
-    );
-    expect(screen.getAllByText("Đang vận hành").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Xe đầu kéo").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("46.000 kg").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Có biển Hazmat").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Đạt chuẩn ADR").length).toBeGreaterThan(0);
-    expect(screen.getByText("Lớp 3")).toBeInTheDocument();
-    expect(screen.getByText("Lớp 8")).toBeInTheDocument();
-    expect(screen.getAllByText("Nguyễn Văn An").length).toBeGreaterThan(0);
-    expect(screen.getByText("Trần Minh Đức")).toBeInTheDocument();
-    expect(screen.getAllByText("21.02776° N, 105.83416° E").length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /Mở trên Google Maps/i })).toHaveAttribute(
-      "href",
-      expect.stringContaining("google.com/maps"),
-    );
-    expect(screen.queryByText(/Hazmat Placarded/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/ADR Certified/i)).not.toBeInTheDocument();
-  });
-
-  it("renders clean fallbacks when optional fields are missing without empty parentheses", () => {
-    mockedUseShow.mockReturnValue({
-      queryResult: {
-        data: {
-          data: {
-            id: "truck-002",
-            number: "TRK-205",
-            type: "BOX_TRUCK",
-            status: "available",
-            vehicleCapacity: 15_000,
-            licensePlate: "51C-88899",
-            licensePlateState: null,
-            make: null,
-            model: null,
-            year: null,
-            vin: null,
-            mainDriverId: null,
-            mainDriverName: null,
-            secondaryDriverId: null,
-            secondaryDriverName: null,
-            isHazmatPlacarded: false,
-            adrEquipmentIsAdrCertified: false,
-            adrEquipmentAllowedClasses: null,
-            currentLocationLatitude: null,
-            currentLocationLongitude: null,
-          } satisfies Truck,
-        },
-        isLoading: false,
-        isFetching: false,
-        isError: false,
-        refetch: vi.fn(),
-      },
-    } as never);
-
-    renderTruckShow();
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Xe tải thùng · TRK-205",
-    );
-    expect(screen.getAllByText("Sẵn sàng").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("51C-88899").length).toBeGreaterThan(0);
-    expect(screen.queryByText(/\(\)/)).not.toBeInTheDocument();
-    expect(screen.getByText("Chưa phân công tài xế chính")).toBeInTheDocument();
-    expect(screen.getByText("Không có tài xế phụ")).toBeInTheDocument();
-    expect(screen.getByText("Chưa có dữ liệu định vị")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Mở trên Google Maps/i })).not.toBeInTheDocument();
-  });
-
-  it("renders error alert and allows retrying", () => {
-    const refetch = vi.fn();
-    mockedUseShow.mockReturnValue({
-      queryResult: {
-        data: undefined,
-        isLoading: false,
-        isFetching: false,
-        isError: true,
-        error: { message: "Không tìm thấy xe" },
-        refetch,
-      },
-    } as never);
-
-    renderTruckShow();
-
-    expect(screen.getByText("Không thể tải thông tin phương tiện")).toBeInTheDocument();
-    expect(screen.getByText("Không tìm thấy xe")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Thử lại/i }));
-    expect(refetch).toHaveBeenCalledTimes(1);
+    const drawer = await screen.findByRole("dialog");
+    expect(await within(drawer).findByRole("link", { name: "Mở hồ sơ xe" })).toHaveAttribute("href", "/trucks/show/t1");
+    expect(within(drawer).getByRole("link", { name: /Sửa xe/ })).toHaveAttribute("href", "/trucks/edit/t1");
+    expect(within(drawer).getByTestId("truck-map")).toBeInTheDocument();
+    fireEvent.click(within(drawer).getByRole("button", { name: /close|đóng/i }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 });
