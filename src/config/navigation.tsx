@@ -139,10 +139,18 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     resource: "documents",
   },
   {
-    key: "app:settings",
+    key: "zone:settings",
     icon: <SettingOutlined aria-hidden />,
     labelKey: "settings.title",
-    route: routes.settings,
+    items: [
+      { key: "app:settings", labelKey: "settings.general", route: routes.settings },
+      {
+        key: "app:ai-settings",
+        labelKey: "settings.ai",
+        route: routes.aiSettings,
+        permission: { resource: "settings", action: "AI_SETTINGS_VIEW" },
+      },
+    ],
   },
 ];
 

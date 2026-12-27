@@ -1,0 +1,31 @@
+/* Cài đặt AI: các thẻ trong một hàng cao bằng nhau, danh sách dấu có và không. */
+.ai-settings__card.ant-card {
+  height: 100%;
+}
+
+.ai-settings__marks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+}
+
+.ai-settings__yes {
+  color: var(--color-success);
+}
+
+.ai-settings__no {
+  color: var(--color-error);
+}
+
+.ai-settings__note.ant-typography {
+  margin: 12px 0 0;
+}

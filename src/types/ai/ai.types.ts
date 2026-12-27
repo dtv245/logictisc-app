@@ -57,28 +57,6 @@ export interface AiDispatchSessionDetail extends AiDispatchSession {
   decisions: TmsAiSuggestion[];
 }
 
-export interface AiRun {
-  id: string;
-  loadId?: string | null;
-  type: string;
-  status: string;
-  model: string;
-  promptVersion: string;
-  tokens?: number | null; // Bảo mật: chỉ trả về/hiển thị khi có quyền canViewRuns
-  cost?: number | null;   // Bảo mật: chỉ trả về/hiển thị khi có quyền canViewRuns
-  latencyMs: number;
-  error?: string | null;
-  createdAt: string;
-}
-
-export interface AiRunPage {
-  items: AiRun[];
-  totalItems: number;
-  totalPages: number;
-  currentPage: number;
-  pageSize: number;
-}
-
 /** Mức độ gap theo GapRuleEngine của backend: BLOCKING chặn điều phối, WARNING chỉ cảnh báo. */
 export type AiGapSeverity = "BLOCKING" | "WARNING";
 

@@ -9,7 +9,7 @@ vi.mock("@/lib/apiClient", () => ({
   getLogisticsApiClient: () => ({ instance: axiosMock }),
 }));
 
-import { fetchAiDispatchSession, fetchAiDispatchSessions } from "@/api/ai/ai.api";
+import { fetchAiDispatchSession, fetchAiDispatchSessions, fetchAiRuns, fetchAiSettings } from "@/api/ai/ai.api";
 
 const envelope = (data: unknown) => ({ data: { data } });
 
@@ -55,5 +55,45 @@ describe("AI API adapters", () => {
     axiosMock.get.mockResolvedValueOnce(envelope({ id: "session-1", summary: "Chưa đủ dữ liệu" }));
 
     await expect(fetchAiDispatchSession("session-1")).resolves.toMatchObject({ decisions: [], summary: "Chưa đủ dữ liệu" });
+  });
+
+  const features = {
+    activeModel: "", autonomousModeLocked: true, cooldownMinutes: 10, dispatchOptimization: true,
+    gapDetection: false, llmProvider: "None", maxAsks: 5, maxTokens: 4096,
+  };
+
+  it("gộp cài đặt của công ty với mặc định của máy chủ, chưa nối dịch vụ AI thì không có tên dịch vụ", async () => {
+    axiosMock.get.mockImplementation(async (path: string) =>
+      envelope(path === "/api/ai/config" ? { dispatchEnabled: true, gapEnabled: true } : features));
+
+    const settings = await fetchAiSettings();
+
+    expect(settings).toEqual({
+      cooldownMinutes: 10, defaults: { dispatchEnabled: true, gapEnabled: true }, dispatchEnabled: true,
+      gapEnabled: false, isAutonomousLocked: true, maxAsks: 5, maxTokens: 4096,
+    });
+  });
+
+  it("đọc cài đặt AI lỗi thì ném lỗi ra, không coi như đang tắt", async () => {
+    axiosMock.get.mockRejectedValue(new Error("mất mạng"));
+
+    await expect(fetchAiSettings()).rejects.toThrow("mất mạng");
+  });
+
+  it("đọc nhật ký AI theo bộ lọc, đổi số trang sang cách đếm từ 0 của backend", async () => {
+    axiosMock.get.mockResolvedValueOnce(envelope({
+      items: [{
+        createdAt: "2026-12-27T02:00:00Z", id: "run-1", inputTokens: 1800, latencyMs: 2400, loadId: null,
+        modelName: "llama", outputTokens: 320, promptVersion: "groq_llm_evidence_rerank_v1",
+        resultSummary: "ok", runType: "DISPATCH_OPTIMIZATION", status: "SUCCESS",
+      }],
+      totalItems: 21,
+    }));
+
+    const runs = await fetchAiRuns({ page: 2, size: 20, status: "SUCCESS" });
+
+    expect(axiosMock.get).toHaveBeenCalledWith("/api/ai/runs", expect.objectContaining({ params: { page: 1, size: 20, status: "SUCCESS", type: undefined } }));
+    expect(runs.totalItems).toBe(21);
+    expect(runs.items[0]).toMatchObject({ id: "run-1", loadId: undefined, source: "groq_llm_evidence_rerank_v1", type: "DISPATCH_OPTIMIZATION" });
   });
 });
