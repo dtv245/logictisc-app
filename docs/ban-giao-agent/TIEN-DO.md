@@ -30,7 +30,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 24 | D | LK-01 Đăng nhập /login | xong | feat/ui-man-moi | Giao diện theo bản vẽ, luồng đăng nhập giữ nguyên. Chưa có: tự đăng nhập khi mở trong Lark, tên người quản lý khi tài khoản chưa được cấp quyền, vì thiếu API |
 | 25 | D | CD-01 Cài đặt AI /settings | xong | feat/ui-man-moi | 4 tab, chỉ xem, đọc từ ba API. Đã bỏ hộp cũ và xóa khóa lưu trong trình duyệt. Chưa có: tab Kết quả 30 ngày, lưu cài đặt, vì thiếu API |
 | 26 | D | LK-05 Kết nối Lark /settings | xong | feat/ui-man-moi | Sau cờ larkSettings, mặc định tắt. Đủ thao tác và tình trạng trên dữ liệu mẫu trong e2e; app thật báo chưa kết nối vì chưa có API |
-| 27 | D | LK-02 App trong Lark, máy tính | chưa làm | feat/ui-man-moi | |
+| 27 | D | LK-02 App trong Lark, máy tính | xong | feat/ui-man-moi | Sau cờ larkShell, mặc định tắt. Bỏ đầu trang của app, menu còn biểu tượng. Tự đăng nhập chưa có vì thiếu API |
 | 28 | D | LK-03 App trong Lark, điện thoại | chưa làm | feat/ui-man-moi | |
 | 29 | D | TX-01 Chuyến hôm nay /t/:token | chưa làm | feat/ui-man-moi | |
 | 30 | D | TX-02 Điểm dừng /t/:token | chưa làm | feat/ui-man-moi | |
@@ -270,3 +270,6 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - LK-05: khi chưa có API, màn chỉ hiện câu "chưa kết nối với máy chủ", không vẽ thẻ rỗng, để không ai tưởng Lark đang tắt
 - LK-05: giờ gửi của từng mức (ngoài giờ, trong ca, gộp) lấy từ dữ liệu, không ghi cứng, vì backend hiện gửi ngay mọi tin
 - LK-05: "Xem từng loại" dẫn tới trang Thông báo, nơi có chú giải bốn mức
+- LK-02: nhận ra app đang mở trong Lark qua tên trình duyệt (`Lark/` hoặc `Feishu/`), vì chưa có SDK của Lark trong app
+- LK-02: khung ngoài của Lark (thanh trái, đầu trang của Lark) là của Lark nên không vẽ lại; app chỉ bỏ đầu trang của mình và thu menu còn biểu tượng, bấm vẫn mở rộng được
+- Kiểm thử e2e: đặt giờ cố định 10:00 sáng hôm nay cho mọi bài, vì chạy lúc khuya thì dữ liệu mẫu rơi sang ngày khác và bài của màn Tổng quan bị hỏng
