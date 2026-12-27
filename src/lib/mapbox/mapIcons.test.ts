@@ -18,7 +18,6 @@ import {
   placeIconLayer,
   vehicleHeadingLayer,
   vehicleIconLayer,
-  vehicleLocationLayer,
 } from "@/lib/mapbox/registerMapIcons";
 
 describe("mapIcons", () => {
@@ -123,12 +122,7 @@ describe("mapIcons", () => {
     expect(JSON.stringify(layer.filter)).toContain('["!",["boolean",["get","selected"],false]]');
   });
 
-  it("chỉ xe đang chọn có chấm vị trí, biển số và mũi tên hướng đi", () => {
-    const location = vehicleLocationLayer("l", "s", "light");
-    expect(JSON.stringify(location.filter)).toContain('["boolean",["get","selected"],false]');
-    expect(location.layout?.["text-field"]).toEqual(["get", "plate"]);
-    expect(location.layout?.["icon-anchor"]).toBe("center");
-    expect(JSON.stringify(location.layout?.["icon-image"])).toContain("ceta-vehicle-location-lost");
+  it("chỉ xe đang chọn và còn tín hiệu có mũi tên hướng đi", () => {
     const heading = vehicleHeadingLayer("h", "s", "dark");
     expect(JSON.stringify(heading.filter)).toContain('["boolean",["get","selected"],false]');
     expect(JSON.stringify(heading.filter)).toContain("signal_lost");

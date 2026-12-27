@@ -18,7 +18,7 @@ export interface TmsNavigationContext {
   readonly truckId?: string | null;
   readonly tripId?: string | null;
   readonly decisionId?: string | null;
-  /** Bộ lọc đội xe của Bản đồ xe (`all|moving|risk|available`); `all` không ghi lên URL. */
+  /** Bộ lọc đội xe của Bản đồ xe (`all|running|free|stopped`); `all` không ghi lên URL. */
   readonly vehicleFilter?: string | null;
   readonly pageSize?: number | string | null;
   readonly current?: number | string | null;

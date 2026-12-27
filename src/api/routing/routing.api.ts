@@ -15,12 +15,11 @@ import { env } from "@/config/env";
 export const routingBaseUrl = (): string => env.routingApiUrl;
 
 export async function fetchRouteEstimate(
-  origin: GeoCoordinate,
-  destination: GeoCoordinate,
+  points: readonly GeoCoordinate[],
   { includeGeometry = false, signal }: { includeGeometry?: boolean; signal?: AbortSignal } = {},
 ): Promise<RouteEstimate | null> {
   const response = await fetch(
-    buildOsrmRouteUrl(routingBaseUrl(), origin, destination, { includeGeometry }),
+    buildOsrmRouteUrl(routingBaseUrl(), points, { includeGeometry }),
     { signal, headers: { Accept: "application/json" } },
   );
   if (!response.ok) {

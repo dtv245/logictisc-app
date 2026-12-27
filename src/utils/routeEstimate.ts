@@ -43,15 +43,14 @@ export const coordinatesDiffer = (
   );
 };
 
-/** URL OSRM route/v1 cho đúng 2 điểm, trả về JSON gọn (không polyline). */
+/** URL OSRM route/v1 đi qua các điểm theo thứ tự, trả về JSON gọn (không polyline). */
 export const buildOsrmRouteUrl = (
   baseUrl: string,
-  origin: GeoCoordinate,
-  destination: GeoCoordinate,
+  points: readonly GeoCoordinate[],
   options: { includeGeometry?: boolean } = {},
 ): string => {
   const normalized = baseUrl.replace(/\/+$/, "");
-  const path = `${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}`;
+  const path = points.map(({ latitude, longitude }) => `${longitude},${latitude}`).join(";");
   const url = new URL(`${normalized}/${path}`);
   url.searchParams.set("overview", options.includeGeometry ? "full" : "false");
   if (options.includeGeometry) url.searchParams.set("geometries", "geojson");

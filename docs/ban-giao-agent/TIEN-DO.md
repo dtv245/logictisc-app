@@ -10,7 +10,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 4 | A | M-04 Chi tiết đơn /loads/show/:id | xong | feat/ui-van-hanh | Tải và xác nhận POD, AI đọc ảnh POD, mã và trạng thái từng kiện, in tem QR, bảng kê của khách: chưa có API. Nhật ký đơn đã nối API nhưng backend chưa ghi sự kiện nào |
 | 5 | A | M-03 Tạo đơn /loads/create | xong | feat/ui-van-hanh | Điền nhanh từ tin nhắn, mã kiện và tem, dài × rộng × cao mỗi kiện, khung giờ lấy giao, giá trị khai báo, yêu cầu giữ lạnh / không chồng / bửng nâng, hạn mức nợ: chưa có API nên không hiện |
 | 6 | A | M-05 Điều phối /tms/dispatch | xong | feat/ui-van-hanh | Ba bước chọn đơn, lộ trình, chọn xe; kiểm 10 điều kiện; tab Đề xuất trước đây; link cũ tự chuyển |
-| 7 | A | M-15 Bản đồ xe /tms/live-tracking | chưa làm | feat/ui-van-hanh | |
+| 7 | A | M-15 Bản đồ xe /tms/live-tracking | xong | feat/ui-van-hanh | Danh sách, bản đồ, thẻ xe; giao diện tối; điện thoại; lỗi, trống, không quyền, không có khóa Mapbox |
 | 8 | A | M-01 Tổng quan /tms | chưa làm | feat/ui-van-hanh | |
 | 9 | B | M-08 Xe /trucks | chưa làm | feat/ui-doi-xe | |
 | 10 | B | M-08 Tài xế /drivers | chưa làm | feat/ui-doi-xe | |
@@ -76,6 +76,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-05 | loadId và số đơn trong GET /api/ai/dispatch/sessions; lưu notes khi duyệt; lọc tải trọng ngay lúc chấm xe.
 - M-05 | Thể tích thùng xe và hạn giấy tờ xe trong GET /api/trucks/{id}; GET /api/loads?number= để tìm đơn theo số.
 - M-05 | Xếp thử cả ngày mai: POST /api/ai/dispatch/plan gửi ngày, trả các chuyến đề xuất.
+- Xe (GET /api/trucks): thêm locationUpdatedAt (giờ ghi nhận vị trí), currentLocationName (tên nơi đang đứng), speedKmh, heading. Thiếu thì Bản đồ xe không biết xe nào mất tín hiệu và không ghi được “Trống, ở …”.
+- Chuyến: thêm số km thực đi và số giờ lái liên tục của tài xế, để Bản đồ xe ghi được km thật và cảnh báo sắp hết giờ lái.
+- Chuyến: một lời gọi trả điểm dừng và giờ dự kiến của nhiều chuyến (ví dụ GET /api/trips/tracking?status=IN_PROGRESS). Hiện mỗi chuyến phải gọi hai lần nên chỉ theo dõi tối đa 30 chuyến.
 
 ## Tự quyết
 
@@ -99,3 +102,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-05: khung tím "AI viết" chỉ hiện khi backend nói lời giải thích do AI viết; không hỏi lý do khi chọn xe hạng 2 vì backend không lưu ghi chú lúc duyệt.
 - M-05: bỏ duyệt hàng loạt, bỏ bảng AI thứ hai nằm trong chi tiết đơn; mọi việc duyệt nằm ở Điều phối. Bộ lọc cũ ?filter= không còn tác dụng, ?q=số đơn thì chọn đúng đơn đó hoặc báo đơn không còn chờ xe.
 - M-05: tab Đề xuất trước đây chưa có lọc theo tình trạng, tìm kiếm, cột người duyệt; chưa làm tab "Cả ngày mai".
+- Bản đồ xe: tóm tắt ghi “N xe, tải lúc HH:mm” vì backend chưa trả giờ ghi nhận vị trí; bỏ mục “Mất tín hiệu” khỏi chú thích.
+- Bản đồ xe: số km còn lại tính theo đường bộ (OSRM) từ chỗ xe đang đứng; xe ở xa đường đi quá 5 km, hoặc chưa lấy được đường bộ, thì không ghi km.
+- Bản đồ xe: chuyến đã phát lệnh (ACTIVE) tính vào nhóm “Chạy”; xe trống ghi “Chưa có chuyến”; xe ngừng có nút “Mở hồ sơ xe” vì chưa có dữ liệu giấy tờ theo xe.
+- Bản đồ xe: gỡ các bảng trượt, dòng thời gian và bản đồ nghiêng 45° của màn cũ; địa chỉ cũ có vehicleFilter=moving, risk, available vẫn mở đúng nhóm.

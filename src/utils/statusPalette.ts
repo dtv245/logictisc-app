@@ -10,7 +10,7 @@ export interface StatusColors {
 }
 
 /** `darkAlgorithm` của antd đặt màu gốc của nền là đen. */
-const isDark = (token: GlobalToken): boolean => token.colorBgBase === "#000";
+export const isDarkTheme = (token: GlobalToken): boolean => token.colorBgBase === "#000";
 
 export const statusColors = (tone: StatusTone, token: GlobalToken): StatusColors => {
   switch (tone) {
@@ -28,9 +28,9 @@ export const statusColors = (tone: StatusTone, token: GlobalToken): StatusColors
       return { text: token.green8, background: token.green1, border: token.green3 };
     case "suggestion":
       // Tím bậc 7 trên nền tối không đủ tương phản.
-      return { text: isDark(token) ? token.purple8 : token.purple7, background: token.purple1, border: token.purple3 };
+      return { text: isDarkTheme(token) ? token.purple8 : token.purple7, background: token.purple1, border: token.purple3 };
     case "neutral":
-      return isDark(token)
+      return isDarkTheme(token)
         ? { text: token.colorTextSecondary, background: token.colorFillQuaternary, border: token.colorBorder }
         : { text: "#595959", background: "#fafafa", border: token.colorBorder };
   }
