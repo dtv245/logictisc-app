@@ -23,6 +23,8 @@ export const useTruckTrips = (truckId: string | undefined) => {
     canList,
     isError: query.isError,
     isLoading: query.isLoading,
+    refetch: () => void query.refetch(),
+    trips,
     ...useMemo(() => summarizeTruckTrips(trips, new Date()), [trips]),
   };
 };

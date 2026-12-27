@@ -1,9 +1,4 @@
-import type {
-  DriverComplianceStatusView,
-  DriverExpiryStatus,
-} from "@/types/drivers/driver-profile.types";
-
-export interface DriverStatusMeta {
+interface DriverStatusMeta {
   label: string;
 }
 
@@ -18,16 +13,6 @@ const DRIVER_STATUS_MAP: Record<string, DriverStatusMeta> = {
   TERMINATED: { label: "Đã nghỉ việc" },
 };
 
-const DRIVER_ROLE_MAP: Record<string, string> = {
-  DRIVER: "Tài xế",
-  DISPATCHER: "Điều phối viên",
-  ADMIN: "Quản trị viên",
-  PAYROLL: "Chuyên viên tính lương",
-  PAYROLL_MANAGER: "Quản lý tính lương",
-  ACCOUNTANT: "Kế toán",
-  FLEET_MANAGER: "Quản lý đội xe",
-};
-
 const SALARY_TYPE_MAP: Record<string, string> = {
   // Backend lưu đơn giá theo dặm; mọi màn hình nhập và xem theo km (xem `driverSalary.ts`).
   PER_MILE: "Theo quãng đường (km)",
@@ -38,19 +23,6 @@ const SALARY_TYPE_MAP: Record<string, string> = {
   HOURLY: "Theo giờ làm việc",
   FIXED: "Lương cố định",
   PERCENTAGE: "Theo phần trăm cước",
-};
-
-const TRIP_STATUS_MAP: Record<string, string> = {
-  PLANNED: "Đã lập kế hoạch",
-  SCHEDULED: "Đã lên lịch",
-  DISPATCHED: "Đã điều phối",
-  ACTIVE: "Đang chạy",
-  IN_TRANSIT: "Đang vận chuyển",
-  IN_PROGRESS: "Đang thực hiện",
-  COMPLETED: "Hoàn thành",
-  DELIVERED: "Đã giao hàng",
-  CANCELLED: "Đã hủy",
-  CANCELED: "Đã hủy",
 };
 
 export const getDriverStatusMeta = (
@@ -65,75 +37,12 @@ export const getDriverStatusMeta = (
   );
 };
 
-export const formatDriverRole = (
-  roleName: string | null | undefined,
-): string => {
-  if (!roleName?.trim()) return "Tài xế";
-  const normalized = roleName.trim().toUpperCase().replace(/\s+/g, "_");
-  return DRIVER_ROLE_MAP[normalized] ?? roleName;
-};
-
 export const formatSalaryType = (
   salaryType: string | null | undefined,
 ): string => {
   if (!salaryType?.trim()) return "Chưa cập nhật";
   const normalized = salaryType.trim().toUpperCase().replace(/\s+/g, "_");
   return SALARY_TYPE_MAP[normalized] ?? salaryType;
-};
-
-export const formatTripStatusLabel = (
-  status: string | null | undefined,
-): string => {
-  if (!status?.trim()) return "—";
-  const normalized = status.trim().toUpperCase().replace(/\s+/g, "_");
-  return TRIP_STATUS_MAP[normalized] ?? status;
-};
-
-export const formatDriverTenure = (
-  joinedDate: string | null | undefined,
-  now = new Date(),
-): string | null => {
-  if (!joinedDate) return null;
-  const start = new Date(joinedDate);
-  if (!Number.isFinite(start.getTime())) return null;
-  let months =
-    (now.getFullYear() - start.getFullYear()) * 12 +
-    (now.getMonth() - start.getMonth());
-  if (now.getDate() < start.getDate()) months -= 1;
-  months = Math.max(0, months);
-  const years = Math.floor(months / 12);
-  const remMonths = months % 12;
-  if (years === 0 && remMonths === 0) return "Mới gia nhập";
-  if (years === 0) return `${remMonths} tháng`;
-  if (remMonths === 0) return `${years} năm`;
-  return `${years} năm ${remMonths} tháng`;
-};
-
-export interface ComplianceDisplayMeta {
-  label: string;
-  tone: "success" | "warning" | "error" | "neutral";
-}
-
-export const formatComplianceStatus = (
-  compliance: DriverComplianceStatusView | null | undefined,
-): ComplianceDisplayMeta => {
-  if (!compliance || !compliance.hasActiveRecord) {
-    return { label: "Chưa cập nhật", tone: "neutral" };
-  }
-  if (compliance.expiryStatus === "EXPIRED") {
-    return { label: "Đã hết hạn", tone: "error" };
-  }
-  if (compliance.expiryStatus === "EXPIRING_SOON") {
-    return { label: "Sắp hết hạn", tone: "warning" };
-  }
-  return { label: "Còn hiệu lực", tone: "success" };
-};
-
-export const formatMinutes = (minutes: number | null | undefined): string => {
-  if (minutes === null || minutes === undefined || !Number.isFinite(minutes)) return "—";
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = Math.max(0, Math.floor(minutes % 60));
-  return `${hours}h ${remainingMinutes}m`;
 };
 
 export const daysUntil = (date: string | null | undefined, now = new Date()): number | null => {
@@ -144,11 +53,4 @@ export const daysUntil = (date: string | null | undefined, now = new Date()): nu
   const expiry = new Date(timestamp);
   const expiryDay = new Date(expiry.getFullYear(), expiry.getMonth(), expiry.getDate()).getTime();
   return Math.ceil((expiryDay - today) / 86_400_000);
-};
-
-export const getExpiryTagColor = (status: DriverExpiryStatus | null | undefined): string => {
-  if (status === "EXPIRED") return "red";
-  if (status === "EXPIRING_SOON") return "orange";
-  if (status === "VALID") return "green";
-  return "default";
 };

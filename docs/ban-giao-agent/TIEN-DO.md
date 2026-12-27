@@ -14,7 +14,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 8 | A | M-01 Tổng quan /tms | xong | feat/ui-van-hanh | Tab vận hành và tab kinh doanh. KPI, bản đồ, việc cần làm, chuyến, lịch xe, tài xế, sự cố, giấy tờ; báo cáo tháng và nút xuất. |
 | 9 | B | M-08 Xe /trucks | xong | feat/ui-doi-xe | Danh sách, ngăn xem nhanh có bản đồ, hồ sơ, thêm và sửa xe. Cột Tháng này, Bảo dưỡng tới, Giấy tờ gần hết hạn nhất, lọc tải trọng và thể tích thùng: backend chưa có |
 | 10 | B | M-08 Tài xế /drivers | xong | feat/ui-doi-xe | Danh sách có tab đếm số người, ngăn xem nhanh có bản đồ, giấy tờ và điều kiện nhận chuyến. Lái liên tục, giờ lái tuần, km tháng, phép còn trên bảng, lọc hạng bằng và giấy tờ: backend chưa có |
-| 11 | B | M-08 Hồ sơ tài xế /drivers/:id | chưa làm | feat/ui-doi-xe | |
+| 11 | B | M-08 Hồ sơ tài xế /drivers/:id | xong | feat/ui-doi-xe | Bảy tab. Bỏ mã nhân viên, giờ lái, xem ảnh giấy tờ, tạm ứng, phiếu lương và yêu cầu đổi tài khoản vì chưa có API |
 | 12 | B | M-08 Thêm tài xế /drivers/create | chưa làm | feat/ui-doi-xe | |
 | 13 | B | M-08 Khách hàng /customers | chưa làm | feat/ui-doi-xe | |
 | 14 | B | M-08 Kho bãi /terminals | chưa làm | feat/ui-doi-xe | |
@@ -93,6 +93,14 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Danh sách tài xế (GET /api/drivers): thêm availability, currentTruck, currentTrip, licenseClass, licenseExpiry, nearestExpiry { type, date }, leaveBalanceDays, monthTrips, monthKm cho từng dòng; hiện app phải gọi thêm 6 lượt để biết tình trạng (M-08)
 - Danh sách tài xế: tìm theo số điện thoại và cả họ tên ("Nguyễn Văn An"); hiện backend chỉ tìm trong họ, tên hoặc email riêng lẻ; lọc theo hạng bằng và theo giấy sắp hết hạn (M-08)
 - Tình trạng tài xế (Đang chạy, Sẵn sàng) tự đổi theo chuyến và ca làm; hiện chỉ đổi khi có người nhập tay (M-08)
+- Danh sách chuyến theo tài xế: GET /api/trips?driverId=…, trả thêm điểm giao cuối, giao đúng hẹn hay trễ, đã có ảnh ký nhận chưa và tiền chuyến. Hiện màn phải lấy chuyến theo xe tài xế đang giữ.
+- Giờ lái liên tục và giờ lái trong tuần của tài xế: GET /api/drivers/{id}/driving-hours, trả số phút lái liên tục, trong ngày, trong tuần. Hiện chỉ có giờ làm từ chấm công.
+- Mã nhân viên của tài xế: thêm trường employeeCode vào GET /api/drivers và /api/drivers/{id}.
+- Yêu cầu đổi tài khoản nhận lương: POST /api/drivers/{id}/bank-account-requests (ngân hàng, số tài khoản, chủ tài khoản, lý do), người khác duyệt bằng /approve hoặc /reject; tài khoản trả thêm cờ đã xác minh.
+- Xem ảnh giấy tờ của tài xế: GET /api/documents/{id}/content trả tệp hoặc đường dẫn tạm. Hiện chỉ có tên tệp.
+- Vi phạm của tài xế: thêm nơi xảy ra và số chuyến vào GET /api/drivers/{id}/violations; tai nạn thêm số chuyến.
+- Tạm ứng và phiếu lương theo tài xế: GET /api/trip-advances?driverId=… và GET /api/payslips?driverId=….
+- Số bằng lái khi sửa: PUT /api/drivers/{id}/licenses/{licenseId} nên từ chối chuỗi đã che dạng ****4821 như các số khác; hiện nó ghi đè số thật bằng chuỗi che.
 
 ## Tự quyết
 
@@ -134,3 +142,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-08 Tài xế: cột Vị trí ghi chỗ của xe người đó đang giữ, vì danh sách chưa trả vị trí tài xế. Ngăn xem nhanh ghi vị trí điện thoại tài xế báo gần nhất nếu có.
 - M-08 Tài xế: thay cột Lái liên tục, Tháng, Phép bằng cột Hôm nay (giờ vào ca, giờ đã làm) lấy từ chấm công.
 - M-08 Tài xế: nút Xếp chuyến khóa khi bằng lái hoặc giấy khám sức khỏe quá hạn, đang nghỉ phép, tạm ngưng; thiếu giấy trong hồ sơ thì chỉ nhắc. Nút mở Điều phối, chưa chọn sẵn tài xế vì đề xuất xếp theo đơn.
+- Hồ sơ tài xế, tab Chuyến: lấy chuyến của xe tài xế đang giữ và ghi rõ điều đó dưới bảng, vì backend chưa lọc chuyến theo tài xế.
+- Khám sức khỏe kết luận không đạt chỉ hiện đỏ ở điều kiện nhận chuyến, không khóa thêm nút Xếp chuyến, để không đổi quy tắc nghiệp vụ. Khóa nút vẫn theo quy tắc cũ: giấy quá hạn, nghỉ phép, tạm dừng.
+- Giấy tờ, liên hệ, tài khoản đã ngưng dùng vẫn hiện, kèm nhãn Ngưng dùng và xếp cuối, để còn tra lại.
+- Chấm công: ca đang mở quá 16 giờ ghi là thiếu giờ ra; làm đủ giờ ca chuẩn thì ghi Đủ công, ngắn hơn ghi Đã xong ca.
+- Sửa bằng lái mà không đổi số thì gửi trống ô số bằng để backend giữ số đang lưu; trước đây gửi lại chuỗi đã che làm mất số thật.
+- Mở lại được trang hồ sơ nhân sự /driver-profiles/:driverId từ bảng lương: trước đây bản chạy thật bỏ sót đường dẫn này nên liên kết ra 404. Quyền xem giữ nguyên. Ai xem được hồ sơ đầy đủ thì chuyển thẳng tới tab Lương.

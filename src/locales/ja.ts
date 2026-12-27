@@ -4,6 +4,8 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { driverAttendance } from "@/locales/driverAttendance";
+import { driverProfile } from "@/locales/driverProfile";
 import { drivers } from "@/locales/drivers";
 import { trucks } from "@/locales/trucks";
 import { overview } from "@/locales/overview";
@@ -17,7 +19,6 @@ import { addressFields } from "@/locales/addressFields";
 import { loadDetail } from "@/locales/loadDetail";
 import { loadForm } from "@/locales/loadForm";
 import { loadList } from "@/locales/loadList";
-import { driverProfileJa } from "@/locales/driverProfile";
 
 const shared = {
   forms: { options: {
@@ -267,7 +268,6 @@ export const jaMessages = {
   "invoiceDetail": {"title": "請求書の詳細", "lines": "請求明細", "noLines": "この請求書には明細がありません。", "immutable": "料金確定済みおよび発行済みの請求書は請求コマンドでのみ変更できます。", "payments": "支払い", "noPayments": "支払いはまだありません。", "purpose": "証憑種別", "snapshot": "承認済み料金スナップショット", "parent": "元の請求書", "chain": "請求チェーン", "notes": "メモ", "subtotal": "小計", "taxTotal": "税額", "total": "合計", "lineDescription": "内容", "lineType": "明細種別", "lineQuantity": "数量", "lineAmount": "金額", "lineTax": "明細税額", "paymentStatus": "ステータス", "paymentAmount": "金額", "paymentRecordedAt": "記録日時", "paymentReference": "参照"},
 
   ...shared,
-  driverProfile: driverProfileJa,
   loadList: loadList.ja,
   addressFields: addressFields.ja,
   loadDetail: loadDetail.ja,
@@ -276,6 +276,8 @@ export const jaMessages = {
   overview: overview.ja,
   trucks: trucks.ja,
   drivers: drivers.ja,
+  driverProfile: driverProfile.ja,
+  driverAttendance: driverAttendance.ja,
   loadForm: loadForm.ja,
   larkBase: {
     notSynced: "未同期",

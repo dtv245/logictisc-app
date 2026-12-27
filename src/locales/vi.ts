@@ -1,3 +1,5 @@
+import { driverAttendance } from "@/locales/driverAttendance";
+import { driverProfile } from "@/locales/driverProfile";
 import { drivers } from "@/locales/drivers";
 import { trucks } from "@/locales/trucks";
 import { overview } from "@/locales/overview";
@@ -12,8 +14,6 @@ import { loadDetail } from "@/locales/loadDetail";
 import { loadForm } from "@/locales/loadForm";
 import { loadList } from "@/locales/loadList";
 import { apiErrorMessages } from "@/locales/apiErrors";
-import { driverProfileVi } from "@/locales/driverProfile";
-import { driverAttendanceVi } from "@/locales/driverAttendance";
 
 /**
  * Vietnamese dictionary — single source for the `vi` locale.
@@ -143,7 +143,6 @@ export const viMessages = {
   "invoiceDetail": {"title": "Chi tiết hóa đơn", "lines": "Dòng hóa đơn", "noLines": "Hóa đơn chưa có dòng chi tiết.", "immutable": "Hóa đơn rated và hóa đơn đã phát hành chỉ được điều chỉnh bằng billing command.", "payments": "Thanh toán", "noPayments": "Chưa có khoản thanh toán nào.", "purpose": "Loại chứng từ", "snapshot": "Snapshot giá đã chấp nhận", "parent": "Hóa đơn gốc", "chain": "Chuỗi hóa đơn", "notes": "Ghi chú", "subtotal": "Tạm tính", "taxTotal": "Thuế", "total": "Tổng cộng", "lineDescription": "Diễn giải", "lineType": "Loại dòng", "lineQuantity": "Số lượng", "lineAmount": "Thành tiền", "lineTax": "Thuế dòng", "paymentStatus": "Trạng thái", "paymentAmount": "Số tiền", "paymentRecordedAt": "Thời điểm ghi nhận", "paymentReference": "Tham chiếu"},
 
   ...shared,
-  driverProfile: driverProfileVi,
   loadList: loadList.vi,
   addressFields: addressFields.vi,
   loadDetail: loadDetail.vi,
@@ -152,10 +151,11 @@ export const viMessages = {
   overview: overview.vi,
   trucks: trucks.vi,
   drivers: drivers.vi,
+  driverProfile: driverProfile.vi,
+  driverAttendance: driverAttendance.vi,
   loadForm: loadForm.vi,
   tripDetail: tripDetail.vi,
   tripList: tripList.vi,
-  driverAttendance: driverAttendanceVi,
   fleet: {
     "title": "Báo cáo đội xe",
     "scopeHelp": "Chọn policy đã công bố, ID xe cụ thể và kỳ báo cáo. Lịch sử thiếu vẫn hiển thị chưa có dữ liệu.",

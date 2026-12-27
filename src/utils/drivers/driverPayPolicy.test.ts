@@ -9,6 +9,7 @@ import {
   formatPayRate,
   formatPercentDisplay,
   formatRate,
+  payPolicyInEffect,
   percentToRatio,
   ratioToPercent,
   toPayPolicyFormValues,
@@ -168,5 +169,17 @@ describe("driverPayPolicy", () => {
     it("chưa có số thì để dấu gạch", () => {
       expect(formatRate(null, { currency: "VND", locale: "vi-VN", unit: "giờ" })).toBe("—");
     });
+  });
+});
+
+describe("payPolicyInEffect", () => {
+  const own = { ...policy, driverId: "driver-1", id: "rieng" };
+  const old = { ...own, effectiveTo: "2026-06-30", id: "cu" };
+
+  it("chính sách riêng còn hiệu lực được ưu tiên, không có thì dùng chính sách chung", () => {
+    expect(payPolicyInEffect([policy, old, own], "driver-1", "2026-12-27")?.id).toBe("rieng");
+    expect(payPolicyInEffect([policy, old], "driver-1", "2026-12-27")?.id).toBe("pol-1");
+    expect(payPolicyInEffect([own], "driver-2", "2026-12-27")).toBeUndefined();
+    expect(payPolicyInEffect([{ ...policy, active: false }], "driver-1", "2026-12-27")).toBeUndefined();
   });
 });

@@ -1,118 +1,54 @@
-/**
- * Tab "Chuyến đi" của tài xế dùng quan hệ đã xác minh:
- * trucks.main_driver_id → GET /api/trips?truckId=...
- *
- * Việc tìm xe được tách thành `findTruckForDriver` (quét có giới hạn) vì
- * /api/trucks không có filter theo tài xế; test ở đây kiểm tra cách tab dùng
- * kết quả đó, không lặp lại logic quét.
- */
-
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const harness = vi.hoisted(() => ({
-  hasTruck: true,
-  calls: [] as Array<{
-    resource: string;
-    filters?: Array<{ field: string; operator: string; value: unknown }>;
-    enabled?: boolean;
-  }>,
-}));
-
-vi.mock("@tanstack/react-query", () => ({
-  useQuery: () => ({
-    data: harness.hasTruck
-      ? {
-          id: "truck-1",
-          number: "TRK-101",
-          licensePlate: "51C-123.45",
-          mainDriverId: "driver-1",
-          secondaryDriverId: null,
-          status: "available",
-          type: "tractor",
-          vehicleCapacity: 30000,
-          isHazmatPlacarded: false,
-        }
-      : null,
-    isLoading: false,
-    isError: false,
-    error: null,
-  }),
-}));
-
-vi.mock("@/hooks/useCurrentTenant", () => ({
-  useCurrentTenant: () => ({ tenant: { tenantKey: "demo" } }),
-}));
-
-vi.mock("@refinedev/core", () => ({
-  useList: (args: {
-    resource: string;
-    filters?: Array<{ field: string; operator: string; value: unknown }>;
-    queryOptions?: { enabled?: boolean };
-  }) => {
-    harness.calls.push({
-      resource: args.resource,
-      filters: args.filters,
-      enabled: args.queryOptions?.enabled,
-    });
-    return {
-      data: {
-        data: [
-          {
-            id: "trip-1",
-            number: 38,
-            name: "Bắc Nam",
-            status: "active",
-            totalDistance: 120,
-            dispatchedAt: "2026-11-14T08:00:00Z",
-            completedAt: null,
-          },
-        ],
-      },
-      isLoading: false,
-      isError: false,
-      error: null,
-    };
-  },
-}));
-
 import { DriverTripsTab } from "@/components/drivers/profile/DriverTripsTab";
+import { useDriverTrips } from "@/hooks/drivers/useDriverTrips";
+import { tripFixture } from "@/tests/fixtures/driverRecords";
+import { renderWithRefine, type RenderWithRefineOptions } from "@/tests/fixtures/renderWithRefine";
 
-const renderTab = () =>
-  render(
-    <MemoryRouter>
-      <DriverTripsTab driverId="driver-1" />
-    </MemoryRouter>,
-  );
+const truck = { id: "truck-1", licensePlate: "51C-482.16", mainDriverId: "driver-1", number: "TRK-101", secondaryDriverId: null, status: "available" };
+const trucks = vi.hoisted(() => ({ items: [] as object[] }));
+vi.mock("@/hooks/tms-flow/useTmsQueries", () => ({ useTmsTrucks: () => ({ data: trucks, refetch: vi.fn() }) }));
+
+const Tab = () => <DriverTripsTab trips={useDriverTrips("driver-1")} />;
+const show = (options: RenderWithRefineOptions = {}) =>
+  renderWithRefine(<Tab />, {
+    lists: { trips: [tripFixture({ actualDistanceMiles: 62.14, dispatchedAt: new Date().toISOString() })] },
+    ...options,
+  });
+
+const filtersOf = (getList: Awaited<ReturnType<typeof show>>["getList"]) => getList.mock.calls.map(([{ filters }]) => filters);
 
 describe("DriverTripsTab", () => {
   beforeEach(() => {
-    harness.hasTruck = true;
-    harness.calls = [];
+    trucks.items = [truck];
   });
 
-  it("lists the trips of the truck the driver is assigned to", () => {
-    renderTab();
+  it("liệt kê chuyến của xe tài xế đang giữ và cộng km trong tháng", async () => {
+    const { getList } = await show();
 
-    expect(screen.getByText(/TRK-101/)).toBeInTheDocument();
-    expect(screen.getByText("38")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "38" })).toHaveAttribute("href", "/trips/show/trip-1");
     expect(screen.getByText("Bắc Nam")).toBeInTheDocument();
-
-    const tripsCall = harness.calls.find((call) => call.resource === "trips");
-    expect(tripsCall?.filters).toEqual([
-      { field: "truckId", operator: "eq", value: "truck-1" },
-    ]);
+    expect(screen.getByText(/1 chuyến, 100 km/)).toBeInTheDocument();
+    expect(screen.getByText(/51C-482\.16/)).toBeInTheDocument();
+    expect(filtersOf(getList)).toContainEqual([{ field: "truckId", operator: "eq", value: "truck-1" }]);
   });
 
-  it("explains that a driver without an assigned truck has no trips to show", () => {
-    harness.hasTruck = false;
-    renderTab();
+  it("tài xế chưa giữ xe nào thì nói rõ và không hỏi danh sách chuyến", async () => {
+    trucks.items = [{ ...truck, mainDriverId: "driver-2" }];
+    const { getList } = await show();
 
-    expect(
-      screen.getByText(/chưa được gán xe chính hoặc xe phụ/i),
-    ).toBeInTheDocument();
-    const tripsCalls = harness.calls.filter((call) => call.resource === "trips");
-    expect(tripsCalls.every((call) => call.enabled === false)).toBe(true);
+    expect(await screen.findByText(/chưa giữ xe nào/)).toBeInTheDocument();
+    expect(JSON.stringify(filtersOf(getList))).not.toContain("truckId");
+  });
+
+  it("tải lỗi thì cho thử lại", async () => {
+    const failures: Record<string, Error> = { "trips:list": new Error("Hỏng") };
+    await show({ failures });
+    const retry = await screen.findByRole("button", { name: "Thử lại" });
+    delete failures["trips:list"];
+    fireEvent.click(retry);
+
+    expect(await screen.findByRole("link", { name: "38" })).toBeInTheDocument();
   });
 });
