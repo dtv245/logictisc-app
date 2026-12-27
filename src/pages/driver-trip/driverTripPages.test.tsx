@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DriverTripSourceContext, type DriverTripSource } from "@/hooks/driver-trip/driverTripSource";
+import { DriverIncidentPage } from "@/pages/driver-trip/DriverIncidentPage";
 import { DriverProofPage } from "@/pages/driver-trip/DriverProofPage";
 import { DriverStopPage } from "@/pages/driver-trip/DriverStopPage";
 import { DriverTripHome } from "@/pages/driver-trip/DriverTripHome";
@@ -31,6 +32,7 @@ const open = (source: DriverTripSource | null, url = "/t/abc") =>
       <Routes>
         <Route element={<DriverTripRoot />}>
           <Route element={<DriverTripHome />} index />
+          <Route element={<DriverIncidentPage />} path="incident" />
           <Route element={<DriverStopPage />} path="stops/:stopId" />
           <Route element={<DriverProofPage />} path="stops/:stopId/proof" />
         </Route>
@@ -139,6 +141,17 @@ describe("chuyến hôm nay", () => {
     expect(source.send).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Gửi lại" }));
     await waitFor(() => expect(source.send).toHaveBeenCalledTimes(2));
+  });
+
+  it("bỏ việc bị từ chối thì màn trở về đúng với dữ liệu của văn phòng", async () => {
+    const source = createSource(createDriverTrip());
+    source.send.mockRejectedValueOnce(Object.assign(new Error("Chuyến đã giao cho xe khác"), { statusCode: 409 }));
+    await open(source);
+    await press("Nhận chuyến");
+    await press("Bỏ việc này");
+    expect(await screen.findByRole("button", { name: "Nhận chuyến" })).toBeVisible();
+    expect(localStorage.getItem("driver-trip:abc")).toBeNull();
+    expect(source.send).toHaveBeenCalledTimes(1);
   });
 
   it("quá giờ nhận thì nhắc, điểm vừa đổi thì đánh dấu", async () => {
@@ -285,5 +298,66 @@ describe("chụp biên bản", () => {
     takePhoto();
     expect(await screen.findByText(/Chưa kiểm tra được ảnh/)).toBeVisible();
     expect(screen.getByRole("button", { name: /Gửi và đi điểm tiếp theo/ })).toBeEnabled();
+  });
+});
+
+describe("báo sự cố", () => {
+  const INCIDENT = "/t/abc/incident";
+  const answer = (question: string, choice: "Có" | "Không") =>
+    fireEvent.click(within(screen.getByLabelText(question)).getByRole("radio", { name: choice }));
+
+  it("chưa chọn loại và chưa trả lời hai câu thì chưa gửi; tai nạn thì bắt buộc có ảnh", async () => {
+    const source = createSource(createDriverTrip("on-the-way"));
+    await open(source, INCIDENT);
+    await press("Gửi cho điều phối viên");
+    expect(await screen.findByText("Chọn loại sự cố")).toBeInTheDocument();
+    expect(screen.getAllByText("Chọn Có hoặc Không")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("radio", { name: "Tai nạn" }));
+    await press("Gửi cho điều phối viên");
+    expect(await screen.findByText("Tai nạn hoặc hàng hỏng thì phải có ảnh")).toBeInTheDocument();
+    expect(source.send).not.toHaveBeenCalled();
+  });
+
+  it("có người bị thương thì nút gọi 115 đứng đầu", async () => {
+    await open(createSource(createDriverTrip("on-the-way")), INCIDENT);
+    await screen.findByText("Có ai bị thương?");
+    expect(screen.queryByRole("link", { name: /115/ })).toBeNull();
+    answer("Có ai bị thương?", "Có");
+    const call = await screen.findByRole("link", { name: /Gọi cấp cứu 115/ });
+    expect(call).toHaveAttribute("href", "tel:115");
+    expect(call.compareDocumentPosition(screen.getByRole("button", { name: "Gửi cho điều phối viên" }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("gửi kèm giờ và vị trí, chờ văn phòng nhận rồi chạy tiếp", async () => {
+    standAt(10.34, 106.03);
+    const trip = createDriverTrip("on-the-way");
+    const source = createSource(trip);
+    await open(source, INCIDENT);
+    fireEvent.click(await screen.findByRole("radio", { name: "Xe hỏng" }));
+    answer("Xe còn chạy được?", "Không");
+    answer("Có ai bị thương?", "Không");
+    fireEvent.change(screen.getByLabelText("Mô tả"), { target: { value: "Nổ lốp sau bên trái" } });
+    await screen.findByText("Lúc 13:00");
+    await press("Gửi cho điều phối viên");
+    // Máy chủ mẫu chưa ghi tiến độ nào: coi như văn phòng chưa xác nhận đã nhận.
+    expect(await screen.findByText("Đang gửi cho văn phòng")).toBeVisible();
+    expect(source.send).toHaveBeenCalledWith("abc", expect.objectContaining({
+      canDrive: false, description: "Nổ lốp sau bên trái", hasInjury: false, incidentType: "BREAKDOWN", photos: [], position: [106.03, 10.34], type: "incident",
+    }));
+    await press("Sửa xong, chạy tiếp");
+    expect(await screen.findByText("Điểm 4 trên 5, giao hàng")).toBeVisible();
+  });
+
+  it("văn phòng cập nhật thì thấy ai đang xử lý", async () => {
+    const trip = createDriverTrip("on-the-way");
+    const progress = [
+      { at: trip.startsAt, detail: "Đang gọi cứu hộ", state: "done" as const, title: "chị Lan đã nhận" },
+      { at: null, detail: null, state: "todo" as const, title: "Báo khách giờ giao mới" },
+    ];
+    await open(createSource({ ...trip, incident: { description: "Nổ lốp", progress, sentAt: trip.startsAt, type: "BREAKDOWN" } }), INCIDENT);
+    expect(await screen.findByText("Văn phòng đã nhận")).toBeVisible();
+    expect(screen.getByText("14:00 chị Lan đã nhận")).toBeVisible();
+    expect(screen.getByText("Báo khách giờ giao mới")).toBeVisible();
+    expect(screen.getByRole("link", { name: /Gọi chị Lan, điều phối viên/ })).toBeVisible();
   });
 });

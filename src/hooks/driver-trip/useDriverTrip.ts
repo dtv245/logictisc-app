@@ -37,6 +37,11 @@ export const useDriverTrip = (token: string) => {
 
   const record = useCallback((action: DriverAction) => setPending((current) => [...current, action]), []);
   const retry = useCallback(() => setFailure(null), []);
+  /** Bỏ việc văn phòng đã từ chối, để các việc sau không kẹt lại phía sau nó. */
+  const skip = useCallback(() => {
+    setPending((current) => current.slice(1));
+    setFailure(null);
+  }, []);
 
   useEffect(() => writeOutbox(token, pending), [pending, token]);
 
@@ -86,6 +91,7 @@ export const useDriverTrip = (token: string) => {
       error: isRefused ? failure : null,
       mustStayOpen: pending.some(hasPhotos),
       retry,
+      skip,
     },
     record,
     refetch: trip.refetch,
