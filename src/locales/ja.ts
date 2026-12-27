@@ -8,7 +8,9 @@ import { notificationCenter } from "@/locales/notificationCenter";
 import { tripDetail } from "@/locales/tripDetail";
 import { tripList } from "@/locales/tripList";
 import { notificationContent } from "@/locales/notificationContent";
+import { addressFields } from "@/locales/addressFields";
 import { loadDetail } from "@/locales/loadDetail";
+import { loadForm } from "@/locales/loadForm";
 import { loadList } from "@/locales/loadList";
 import { driverProfileJa } from "@/locales/driverProfile";
 
@@ -262,7 +264,9 @@ export const jaMessages = {
   ...shared,
   driverProfile: driverProfileJa,
   loadList: loadList.ja,
+  addressFields: addressFields.ja,
   loadDetail: loadDetail.ja,
+  loadForm: loadForm.ja,
   larkBase: {
     notSynced: "未同期",
     pending: "同期待ち",
@@ -1169,7 +1173,6 @@ export const jaMessages = {
 
   loads: {
     immutable: { title: "ステータス {{status}} のロードは編集できません", description: "配達済み・完了・キャンセル済みのロードはデータを変更できません。ロードの詳細を表示してください。", backToDetail: "ロードの詳細を表示" },
-    editTitle: "ロードを編集",
     redesign: {
       planTitle: "車両と積載計画",
       assignedTruck: "割り当てトラック: {{number}}",

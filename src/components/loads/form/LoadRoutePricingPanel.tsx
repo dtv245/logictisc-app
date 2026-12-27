@@ -1,5 +1,5 @@
 /**
- * Khối "Cước vận chuyển" của form Load.
+ * Cước của form đơn hàng.
  *
  * - Giá do backend tính (POST /api/rating/quote) theo bảng giá của tenant; frontend không
  *   giữ đơn giá hay công thức. Khi đầu vào đổi, giá cũ bị xóa khỏi ô cước ngay để không
@@ -8,9 +8,9 @@
  * - Sửa giá tay chỉ dành cho người có quyền `rates:RATE_OVERRIDE` và bắt buộc nhập lý do.
  */
 import { useCan } from "@refinedev/core";
-import { Button, Col, Flex, Form, Input, Row, Select, Space, Tag, Typography, type FormInstance } from "antd";
+import { Button, Col, Form, Input, Row, Typography, type FormInstance } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { MoneyInput } from "@/components/forms/MoneyInput";
@@ -19,27 +19,18 @@ import { LoadQuoteBreakdown } from "@/components/loads/form/LoadQuoteBreakdown";
 import { LOAD_PRICING_CURRENCY } from "@/components/loads/form/loadFormConfig";
 import { useLoadQuote } from "@/hooks/loads/useLoadQuote";
 import { useRouteEstimate } from "@/hooks/useRouteEstimate";
-import { formatDurationMinutes } from "@/utils/duration";
-import {
-  estimateRoadDistanceFallback,
-  formatEstimatedDistance,
-  LOAD_SERVICE_TYPES,
-  METERS_PER_MILE,
-} from "@/utils/loads/loadPricing";
-import { coordinateFieldNames } from "@/utils/forms/coordinateFields";
-import { coordinatesDiffer, isUsableCoordinate } from "@/utils/routeEstimate";
+import { coordinateFieldNames, readCoordinate } from "@/utils/forms/coordinateFields";
+import { estimateRoadDistanceFallback, METERS_PER_MILE } from "@/utils/loads/loadPricing";
+import { coordinatesDiffer } from "@/utils/routeEstimate";
 
 export interface LoadRoutePricingPanelProps {
+  /** Ô nằm cùng hàng với cước, ví dụ ghi chú cho tài xế. */
+  children?: ReactNode;
   form: FormInstance;
   isEdit?: boolean;
   manualOverride?: boolean;
   onToggleManualOverride?: (nextManual: boolean) => void;
 }
-
-const toCoordinate = (latitude: unknown, longitude: unknown) => {
-  const candidate = { latitude: Number(latitude), longitude: Number(longitude) };
-  return isUsableCoordinate(candidate) ? candidate : null;
-};
 
 const toBusinessDate = (value: unknown): string | null => {
   if (!value) return null;
@@ -59,6 +50,7 @@ const PRICE_INPUT_FIELDS = [...ROUTE_INPUT_FIELDS, "customerId", "requestedPicku
 const roundKm = (meters: number) => Math.round((meters / 1000) * 10) / 10;
 
 export function LoadRoutePricingPanel({
+  children,
   form,
   isEdit = false,
   manualOverride = false,
@@ -76,8 +68,14 @@ export function LoadRoutePricingPanel({
   const overrideAccess = useCan({ resource: "rates", action: "RATE_OVERRIDE" });
   const canOverride = Boolean(overrideAccess.data?.can);
 
-  const origin = useMemo(() => toCoordinate(originLat, originLng), [originLat, originLng]);
-  const destination = useMemo(() => toCoordinate(destLat, destLng), [destLat, destLng]);
+  const origin = useMemo(
+    () => readCoordinate({ originLocationLatitude: originLat, originLocationLongitude: originLng }, "originLocation"),
+    [originLat, originLng],
+  );
+  const destination = useMemo(
+    () => readCoordinate({ destinationLocationLatitude: destLat, destinationLocationLongitude: destLng }, "destinationLocation"),
+    [destLat, destLng],
+  );
   const hasRoute = coordinatesDiffer(origin, destination);
 
   // Khi sửa, giữ cước và cự ly đã lưu cho tới khi người dùng đổi đầu vào tính giá.
@@ -91,43 +89,21 @@ export function LoadRoutePricingPanel({
     origin,
     destination,
   });
-  const { estimate: clientRoute, isLoading: routeLoading } = useRouteEstimate(origin, destination);
+  const { estimate: clientRoute } = useRouteEstimate(origin, destination, { includeGeometry: true });
 
-  // Ưu tiên quãng đường máy chủ dùng để tính giá; nếu chưa có thì dùng tuyến OSRM/ước lượng phía trình duyệt.
-  const route = useMemo(() => {
-    const serverRoute = quoteState.quote?.route;
-    if (serverRoute) {
-      return {
-        meters: Number(serverRoute.distanceMeters),
-        minutes: Math.round(serverRoute.durationSeconds / 60),
-        source: "Máy chủ (dùng để tính giá)",
-      };
-    }
+  // Ưu tiên quãng đường máy chủ dùng để tính giá; nếu chưa có thì dùng tuyến OSRM hoặc đường chim bay nhân hệ số.
+  const serverMeters = quoteState.quote?.route?.distanceMeters;
+  const meters = useMemo(() => {
+    if (serverMeters !== undefined) return Number(serverMeters);
     if (!hasRoute) return null;
-    if (clientRoute) {
-      return {
-        meters: Math.round(clientRoute.distanceMiles * METERS_PER_MILE),
-        minutes: clientRoute.durationMinutes,
-        source: "Tuyến đường bộ OSRM",
-      };
-    }
-    const fallback = estimateRoadDistanceFallback(origin, destination);
-    return fallback ? { meters: fallback.distanceMeters, minutes: fallback.durationMinutes, source: "Ước lượng đường chim bay × 1,25" } : null;
-  }, [clientRoute, destination, hasRoute, origin, quoteState.quote?.route]);
+    if (clientRoute) return Math.round(clientRoute.distanceMiles * METERS_PER_MILE);
+    return estimateRoadDistanceFallback(origin, destination)?.distanceMeters ?? null;
+  }, [clientRoute, destination, hasRoute, origin, serverMeters]);
 
   useEffect(() => {
-    if (manualOverride || keepsSavedPrice || !route) return;
-    form.setFieldValue("distanceKm", roundKm(route.meters));
-  }, [form, keepsSavedPrice, manualOverride, route]);
-
-  // Đơn cũ có thể mang loại không còn cho chọn mới (FTL, LTL…): vẫn phải hiện đúng tên.
-  const serviceOptions = LOAD_SERVICE_TYPES.map(({ code, label, description }) => ({
-    value: code as string,
-    label: `${label} — ${description}`,
-  }));
-  if (serviceType && !serviceOptions.some(({ value }) => value === serviceType)) {
-    serviceOptions.push({ value: serviceType, label: t(`forms.options.${serviceType}`, serviceType) });
-  }
+    if (manualOverride || keepsSavedPrice || meters === null) return;
+    form.setFieldValue("distanceKm", roundKm(meters));
+  }, [form, keepsSavedPrice, manualOverride, meters]);
 
   const { status, quote } = quoteState;
   useEffect(() => {
@@ -141,102 +117,70 @@ export function LoadRoutePricingPanel({
     form.setFieldValue("pricingQuote", undefined);
   }, [form, keepsSavedPrice, manualOverride, quote, status]);
 
-  const lockedStyle = manualOverride ? undefined : { backgroundColor: "#f5f7fa" };
+  const priceSource = manualOverride ? "manual" : keepsSavedPrice ? "saved" : "quoted";
+  const lock = manualOverride ? {} : { readOnly: true, variant: "filled" as const };
 
   return (
-    <div data-testid="load-route-pricing-panel" className="load-pricing-panel">
-      <Form.Item name="deliveryCostCurrency" hidden>
-        <Input />
-      </Form.Item>
+    <div data-testid="load-route-pricing-panel">
+      <Form.Item hidden name="deliveryCostCurrency"><Input /></Form.Item>
       {/* Đăng ký field để onFinish trả về báo giá (antd chỉ trả các field có Form.Item);
           thiếu nó payload mất `pricing` và backend coi giá là chưa kiểm chứng. */}
-      <Form.Item name="pricingQuote" hidden noStyle />
-      <Row gutter={[16, 8]}>
-        <Col xs={24} md={12}>
-          <Form.Item label="Loại dịch vụ" name="type" rules={[{ required: true, message: "Vui lòng chọn loại dịch vụ" }]}>
-            <Select
-              placeholder="Chọn loại dịch vụ"
-              options={serviceOptions}
-            />
-          </Form.Item>
-        </Col>
-        <Col hidden={keepsSavedPrice} xs={24} md={12}>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>Tuyến & quãng đường</Typography.Text>
-          <div data-testid="load-route-distance" style={{ fontWeight: 600 }}>
-            {route ? formatEstimatedDistance(route.meters) : routeLoading ? "Đang tính tuyến đường…" : "Chưa đủ 2 tọa độ"}
-          </div>
-          {route && (
-            <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-              ~{formatDurationMinutes(route.minutes)} · {route.source}
-            </Typography.Text>
-          )}
-        </Col>
-      </Row>
-
-      {keepsSavedPrice ? (
-        <Typography.Text type="secondary">
-          Đang giữ cước đã lưu. Hệ thống chỉ tính lại khi bạn đổi khách hàng, thời gian lấy hàng, loại dịch vụ hoặc tuyến đường.
-        </Typography.Text>
-      ) : (
-        <LoadQuoteBreakdown {...quoteState} onRetry={quoteState.retry} />
-      )}
-
-      <Row gutter={[16, 0]} style={{ marginTop: 16 }}>
-        <Col xs={24} md={12}>
+      <Form.Item hidden name="pricingQuote" noStyle />
+      <Row gutter={[16, 0]}>
+        <Col md={8} xs={24}>
           <Form.Item
-            label={
-              <Flex align="center" gap={6}>
-                <span>Cước phí vận chuyển</span>
-                <Tag color={manualOverride ? "orange" : "blue"} style={{ marginInlineEnd: 0 }}>
-                  {manualOverride ? "Nhập tay" : keepsSavedPrice ? "Đã lưu" : "Theo báo giá"}
-                </Tag>
-              </Flex>
+            extra={
+              onToggleManualOverride && canOverride ? (
+                <Button
+                  onClick={() => {
+                    const next = !manualOverride;
+                    form.setFieldValue(next ? "pricingQuote" : "priceOverrideReason", undefined);
+                    onToggleManualOverride(next);
+                  }}
+                  size="small"
+                  style={{ paddingInline: 0 }}
+                  type="link"
+                >
+                  {t(manualOverride ? "loadForm.price.useQuote" : "loadForm.price.override")}
+                </Button>
+              ) : null
             }
+            label={t(`loadForm.price.amount.${priceSource}`)}
             name="deliveryCostAmount"
-            rules={[{ required: true, message: "Chưa có giá cước hợp lệ. Chờ báo giá hoặc nhập tay (cần quyền)." }]}
+            rules={[{ required: true, message: t("loadForm.price.required") }]}
           >
-            <MoneyInput currency={LOAD_PRICING_CURRENCY} readOnly={!manualOverride} style={lockedStyle} />
+            <MoneyInput currency={LOAD_PRICING_CURRENCY} {...lock} />
           </Form.Item>
         </Col>
-        <Col xs={24} md={12}>
+        <Col md={8} xs={24}>
           <Form.Item
-            label="Cự ly vận chuyển"
+            label={t("loadForm.price.distance")}
             name="distanceKm"
             rules={[
-              { required: true, message: "Chưa có cự ly" },
-              { type: "number", min: 0.1, message: "Cự ly phải lớn hơn 0" },
+              { required: true, message: t("loadForm.price.distanceRequired") },
+              { type: "number", min: 0.1, message: t("loadForm.price.distancePositive") },
             ]}
           >
-            <NumberInput min={0} precision={1} readOnly={!manualOverride} style={lockedStyle} unit="km" />
+            <NumberInput min={0} precision={1} unit="km" {...lock} />
           </Form.Item>
         </Col>
-        {manualOverride && (
+        {children}
+        {manualOverride ? (
           <Col span={24}>
             <Form.Item
-              label="Lý do sửa giá"
+              label={t("loadForm.price.reason")}
               name="priceOverrideReason"
-              rules={[{ required: true, whitespace: true, message: "Bắt buộc nhập lý do khi sửa giá tay" }]}
+              rules={[{ required: true, whitespace: true, message: t("loadForm.price.reasonRequired") }]}
             >
-              <Input.TextArea rows={2} maxLength={500} placeholder="Ví dụ: Giá thỏa thuận theo hợp đồng khung số …" />
+              <Input.TextArea maxLength={500} placeholder={t("loadForm.price.reasonPlaceholder")} rows={2} />
             </Form.Item>
           </Col>
-        )}
+        ) : null}
       </Row>
-
-      {onToggleManualOverride && canOverride && (
-        <Space>
-          <Button
-            size="small"
-            onClick={() => {
-              const next = !manualOverride;
-              if (next) form.setFieldValue("pricingQuote", undefined);
-              else form.setFieldValue("priceOverrideReason", undefined);
-              onToggleManualOverride(next);
-            }}
-          >
-            {manualOverride ? "Quay lại giá theo bảng giá" : "Sửa giá tay"}
-          </Button>
-        </Space>
+      {keepsSavedPrice ? (
+        <Typography.Text type="secondary">{t("loadForm.price.keepsSaved")}</Typography.Text>
+      ) : manualOverride ? null : (
+        <LoadQuoteBreakdown {...quoteState} onRetry={quoteState.retry} />
       )}
     </div>
   );

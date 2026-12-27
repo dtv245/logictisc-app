@@ -18,7 +18,7 @@ import type { Load } from "@/types/loads/load.types";
 import { telHref } from "@/utils/formatters/phone";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { DATE_TIME_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
-import { validateDeliveryAfterPickup } from "@/utils/loads/loadSchedule";
+import { isDeliveryAfterPickup } from "@/utils/loads/loadSchedule";
 import type { LoadInfoField, MissingInfoCard } from "@/utils/loads/loadMissingInfo";
 
 const REASON_MAX = 1000;
@@ -34,8 +34,9 @@ const InfoField = ({ field, label, load }: { field: LoadInfoField; label: string
           ({ getFieldValue }) => ({
             validator: async (_, value) => {
               if (field !== "requestedDeliveryDate" || !value) return;
-              const problem = validateDeliveryAfterPickup(getFieldValue("requestedPickupDate") ?? load.requestedPickupDate, value);
-              if (problem) throw new Error(t("loadList.missing.deliveryBeforePickup"));
+              if (!isDeliveryAfterPickup(getFieldValue("requestedPickupDate") ?? load.requestedPickupDate, value)) {
+                throw new Error(t("loadList.missing.deliveryBeforePickup"));
+              }
             },
           }),
         ]}

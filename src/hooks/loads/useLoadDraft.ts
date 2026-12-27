@@ -2,16 +2,17 @@
  * Bản nháp form tạo Load, lưu trên trình duyệt này theo tenant + người dùng.
  *
  * Backend chỉ nhận Load đủ trường bắt buộc (CreateLoadRequest), nên "Lưu nháp" khi chưa đủ dữ liệu
- * được giữ cục bộ — không gửi lên máy chủ, không xuất hiện trong danh sách Load. Giá cước và báo giá
+ * được giữ cục bộ — không gửi lên máy chủ, không xuất hiện trong danh sách Load. App cũng tự lưu sau mỗi lần nhập. Giá cước và báo giá
  * KHÔNG được lưu vào nháp: khôi phục nháp luôn tính lại giá.
  */
 import dayjs from "dayjs";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 const PREFIX = "logisticsx.loadDraft";
 const DATE_FIELDS = ["requestedPickupDate", "requestedDeliveryDate"] as const;
+const AUTOSAVE_DELAY_MS = 1000;
 const NEVER_DRAFTED = ["deliveryCostAmount", "pricingQuote", "priceOverrideReason", "expectedVersion"];
 
 export interface LoadDraft {
@@ -65,19 +66,40 @@ export function useLoadDraft() {
   }, [key]);
 
   const [, setVersion] = useState(0);
+  /** Bản nháp là của lần nhập này; bản có sẵn từ trước thì phải hỏi người dùng, không được ghi đè. */
+  const [isCurrent, setIsCurrent] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const cancelAutosave = () => window.clearTimeout(timer.current);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const draft = read();
+  const isWaitingAnswer = draft !== null && !isCurrent;
+
+  const save = (values: Record<string, unknown>) => {
+    if (!key) return false;
+    cancelAutosave();
+    storage()?.setItem(key, JSON.stringify(serializeLoadDraft(values)));
+    setIsCurrent(true);
+    setVersion((current) => current + 1);
+    return true;
+  };
 
   return {
     available: key !== null,
-    draft,
-    save: (values: Record<string, unknown>) => {
-      if (!key) return false;
-      storage()?.setItem(key, JSON.stringify(serializeLoadDraft(values)));
-      setVersion((current) => current + 1);
-      return true;
+    /** Bản nháp của lần nhập trước, đang chờ người dùng chọn dùng tiếp hay bỏ. */
+    offered: isWaitingAnswer ? draft : null,
+    /** Lúc lưu gần nhất của lần nhập này. */
+    savedAt: isWaitingAnswer ? null : (draft?.savedAt ?? null),
+    save,
+    autosave: (readValues: () => Record<string, unknown>) => {
+      if (isWaitingAnswer) return;
+      cancelAutosave();
+      timer.current = window.setTimeout(() => save(readValues()), AUTOSAVE_DELAY_MS);
     },
+    resume: () => setIsCurrent(true),
     clear: () => {
+      cancelAutosave();
       if (key) storage()?.removeItem(key);
+      setIsCurrent(false);
       setVersion((current) => current + 1);
     },
   };

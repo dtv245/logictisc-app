@@ -8,7 +8,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 2 | A | M-06 Chuyến xe /trips | xong | feat/ui-van-hanh | Cột tài xế, điểm xong, điểm kế tiếp, giờ dự kiến, hàng trên bảng: danh sách chuyến của backend chưa trả. Tab Trễ, Báo khách, Chi phí, Vì sao trễ: chưa có API |
 | 3 | A | M-07 Chi tiết chuyến /trips/show/:id | xong | feat/ui-van-hanh | Phát lệnh, hoàn thành chuyến, hủy chuyến, POD, link Zalo, Đủ điều kiện chạy, giờ lái, cước và chi phí của chuyến, in giấy vận tải: chưa có API |
 | 4 | A | M-04 Chi tiết đơn /loads/show/:id | xong | feat/ui-van-hanh | Tải và xác nhận POD, AI đọc ảnh POD, mã và trạng thái từng kiện, in tem QR, bảng kê của khách: chưa có API. Nhật ký đơn đã nối API nhưng backend chưa ghi sự kiện nào |
-| 5 | A | M-03 Tạo đơn /loads/create | chưa làm | feat/ui-van-hanh | |
+| 5 | A | M-03 Tạo đơn /loads/create | xong | feat/ui-van-hanh | Điền nhanh từ tin nhắn, mã kiện và tem, dài × rộng × cao mỗi kiện, khung giờ lấy giao, giá trị khai báo, yêu cầu giữ lạnh / không chồng / bửng nâng, hạn mức nợ: chưa có API nên không hiện |
 | 6 | A | M-05 Điều phối /tms/dispatch | chưa làm | feat/ui-van-hanh | |
 | 7 | A | M-15 Bản đồ xe /tms/live-tracking | chưa làm | feat/ui-van-hanh | |
 | 8 | A | M-01 Tổng quan /tms | chưa làm | feat/ui-van-hanh | |
@@ -64,6 +64,12 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Ngày tạo và người tạo đơn: thêm `createdAt, createdByName` vào `LoadView` (M-04)
 - AI đọc ảnh biên bản: `GET /api/loads/{id}/pod` trả ảnh, bốn mục so khớp (số đơn, số kiện, giờ ký, chữ ký) với kết quả khớp hay lệch; xác nhận gửi `{ receiverName, receivedQuantity }` và khóa biên bản (M-04)
 - Từng kiện hàng: `GET /api/loads/{id}/packages` trả mã kiện, kg, giờ lên xe, giờ xuống xe, trạng thái (M-04)
+- Đọc tin của khách để điền đơn (M-03): `POST /api/ai/loads/extract`, gửi `{ text?, fileId? }`, trả các trường của đơn kèm câu gốc và độ chắc chắn từng trường; che số điện thoại và thông tin cá nhân trước khi gửi cho AI
+- Kiện hàng của đơn (M-03): `LoadItem` thêm `lengthCm`, `widthCm`, `heightCm`, `stackable`, `needsCold`; mã từng kiện để in tem QR: `GET /api/loads/{id}/packages` trả `[{ code, itemId, index }]`
+- Khung giờ lấy và giao (M-03): `pickupWindowStart/End`, `deliveryWindowStart/End` trên đơn; hiện chỉ có một mốc giờ mỗi đầu
+- Giá trị hàng khai báo và yêu cầu xe có bửng nâng (M-03): `declaredValueAmount`, `declaredValueCurrency`, `needsLiftgate` trên đơn
+- Bản nháp đơn thiếu thông tin lưu trên máy chủ (M-03): `POST /api/loads/drafts` nhận đơn chưa đủ trường bắt buộc; hiện bản nháp chỉ nằm trên trình duyệt
+- Hạn mức nợ của khách khi tạo đơn (M-03): `GET /api/customers/{id}/credit` trả `{ limit, used, overdue }`
 
 ## Tự quyết
 
@@ -76,3 +82,8 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-04: bỏ tám tab, đưa về một trang như bản vẽ. Thanh bước có năm bước (tạo, gán chuyến, lấy, giao, hoàn tất) vì ba bước POD, hóa đơn, thu tiền chưa có API. Link cũ dạng `?tab=` vẫn mở đúng phần.
 - M-04: xếp lại điểm dừng và phân công tài xế chỉ còn ở trang chuyến xe, để mỗi việc có một chỗ làm.
 - M-04: sửa lỗi cũ, thẻ Lark Base luôn trống trạng thái vì app đọc nhầm lớp bọc của câu trả lời.
+- M-03: bỏ ba bước, tạo và sửa đơn dùng chung một form trên một trang; phần tóm tắt nằm cột phải
+- M-03: cột kích thước kiện đổi thành "m³ mỗi kiện" và ngày giờ gộp một ô, vì backend chỉ nhận thể tích và một mốc giờ
+- M-03: tên đơn để trống thì app đặt theo tuyến (ví dụ "Dĩ An → Cái Răng"), vì backend bắt buộc có tên mà bản vẽ không có ô này
+- M-03: nút "Lưu và điều phối ngay" chỉ mở khi đủ 5 điều kiện: khách và hai điểm, giờ (giờ giao không sớm hơn giờ xe tới được), hàng, trọng lượng, cước
+- M-03: trang Điều phối dùng nút sang trang tạo đơn thay cho popup; popup báo tạo thành công đổi thành dải báo trên đầu trang như bản vẽ

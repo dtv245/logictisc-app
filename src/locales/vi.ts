@@ -2,7 +2,9 @@ import { notificationCenter } from "@/locales/notificationCenter";
 import { tripDetail } from "@/locales/tripDetail";
 import { tripList } from "@/locales/tripList";
 import { notificationContent } from "@/locales/notificationContent";
+import { addressFields } from "@/locales/addressFields";
 import { loadDetail } from "@/locales/loadDetail";
+import { loadForm } from "@/locales/loadForm";
 import { loadList } from "@/locales/loadList";
 import { apiErrorMessages } from "@/locales/apiErrors";
 import { driverProfileVi } from "@/locales/driverProfile";
@@ -416,7 +418,9 @@ export const viMessages = {
   ...shared,
   driverProfile: driverProfileVi,
   loadList: loadList.vi,
+  addressFields: addressFields.vi,
   loadDetail: loadDetail.vi,
+  loadForm: loadForm.vi,
   tripDetail: tripDetail.vi,
   tripList: tripList.vi,
   driverAttendance: driverAttendanceVi,
@@ -2540,7 +2544,6 @@ export const viMessages = {
 
   loads: {
     immutable: { title: "Không thể sửa đơn hàng ở trạng thái {{status}}", description: "Đơn hàng đã giao, đã hoàn tất hoặc đã huỷ thì giữ nguyên dữ liệu. Hãy xem chi tiết đơn hàng thay vì sửa.", backToDetail: "Xem chi tiết đơn hàng" },
-    editTitle: "Chỉnh sửa đơn hàng",
     redesign: {
       planTitle: "Phương tiện và kế hoạch xếp hàng",
       assignedTruck: "Xe được phân công: {{number}}",

@@ -47,10 +47,6 @@ vi.mock("@/hooks/tms-flow/useMapboxRoute", () => ({
 vi.mock("@/components/map/TmsFlowMap", () => ({
   TmsFlowMap: () => <div data-testid="mock-tms-map" />,
 }));
-vi.mock("@/components/loads/form/LoadCreateModal", () => ({
-  LoadCreateModal: ({ trigger }: { trigger: (show: () => void) => React.ReactNode }) =>
-    trigger(() => {}),
-}));
 const bulkModal = vi.hoisted(() => ({ approvals: [] as Array<{ suggestion: { decisionId: string } }> }));
 vi.mock("@/components/tms-flow/ApproveSelectedSuggestionsModal", () => ({
   ApproveSelectedSuggestionsModal: ({ approvals }: { approvals: Array<{ suggestion: { decisionId: string } }> }) => {

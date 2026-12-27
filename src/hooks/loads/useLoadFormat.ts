@@ -35,8 +35,11 @@ export const useLoadFormat = () => {
       fee: ({ deliveryCostAmount: amount, deliveryCostCurrency: currency }: Load) =>
         amount ? (!currency || currency === "VND" ? number(amount) : formatMoney(amount, { currency, locale })) : null,
       money: (amount: number, currency: string) => formatMoney(amount, { currency, locale }),
+      number,
       source: ({ source }: Load) => known("sources", source),
+      sourceName: (code: string) => known("sources", code),
       type: ({ type }: Load) => known("types", type),
+      typeName: (code: string) => known("types", code),
       volume: ({ volumeCuft }: Load) => (volumeCuft ? `${number(cubicFeetToCubicMeters(volumeCuft), 1)} m³` : null),
       weight: ({ weightLbs }: Load) => (weightLbs ? `${number(lbsToKg(weightLbs))} kg` : null),
     };

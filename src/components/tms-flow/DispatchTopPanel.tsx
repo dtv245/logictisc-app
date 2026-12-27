@@ -1,10 +1,11 @@
-import { Button, Spin } from "antd";
-import { Plus } from "lucide-react";
+import { PlusOutlined } from "@ant-design/icons";
+import { Spin } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { LoadCreateModal } from "@/components/loads/form/LoadCreateModal";
 import { TmsContextBar } from "@/components/layout/TmsContextBar";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { routes } from "@/constants/routes";
 import type { TmsApproval, TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
 import type { TmsContextValue } from "@/hooks/tms-flow/useTmsContext";
@@ -45,23 +46,9 @@ export const DispatchTopPanel = ({
       <div className="tms-page__lead">
   {renderTabs?.(approvals.length)}
   <div className="tms-row">
-    <LoadCreateModal
-      onCreated={() => {
-        void workspace.loads.refetch();
-        void workspace.riskLoads?.refetch();
-        void workspace.unassignedLoads?.refetch();
-      }}
-      trigger={(show) => (
-        <Button
-          className="tms-dispatch-create-btn"
-          icon={<Plus size={15} aria-hidden="true" />}
-          onClick={show}
-          type="primary"
-        >
-          Tạo lô hàng
-        </Button>
-      )}
-    />
+    <LinkButton icon={<PlusOutlined />} to={routes.resources.loads.create} type="primary">
+      {t("loadForm.createTitle")}
+    </LinkButton>
   </div>
   {workspace.updatedAt ? (
     <span className="tms-refresh-state" role="status">

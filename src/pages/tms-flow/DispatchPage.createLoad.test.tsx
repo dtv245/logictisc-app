@@ -1,5 +1,5 @@
-/** Popup tạo lô thật trên màn Điều phối; `DispatchPage.test.tsx` thay popup này bằng bản giả. */
-import { fireEvent, screen } from "@testing-library/react";
+/** Lối sang trang tạo đơn trên màn Điều phối. */
+import { screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
 import { DispatchPage } from "@/pages/tms-flow/DispatchPage";
@@ -30,12 +30,8 @@ vi.mock("@/components/map/TmsFlowMap", () => ({
   TmsFlowMap: () => <div data-testid="mock-tms-map" />,
 }));
 
-it("DispatchPage mở LoadCreateModal khi bấm 'Tạo lô hàng' thay vì chuyển trang", async () => {
+it("nút Tạo đơn hàng dẫn sang trang tạo đơn", async () => {
   await renderWithRefine(<DispatchPage />);
 
-  fireEvent.click(screen.getByRole("button", { name: "Tạo lô hàng" }));
-
-  expect(await screen.findByRole("dialog")).toBeInTheDocument();
-  expect(screen.getByText("Điểm giao hàng")).toBeInTheDocument();
-  expect(screen.getByText("Điểm lấy hàng")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /Tạo đơn hàng$/ })).toHaveAttribute("href", "/loads/create");
 });

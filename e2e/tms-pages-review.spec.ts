@@ -435,18 +435,10 @@ test("keeps one active map canvas and valid loading markup across TMS navigation
   expect(invalidNestingWarnings).toEqual([]);
 });
 
-test("load creation opens a connected form without an Ant Design warning", async ({ page }) => {
+test("the dispatch page links to the order form", async ({ page }) => {
   await installTmsFixture(page);
-  const formWarnings: string[] = [];
-  page.on("console", (message) => {
-    if (message.text().includes("Instance created by `useForm` is not connected")) {
-      formWarnings.push(message.text());
-    }
-  });
   await page.goto("/tms/dispatch");
-  await page.getByRole("button", { name: "Tạo lô hàng" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  expect(formWarnings).toEqual([]);
+  await expect(page.getByRole("link", { name: "Tạo đơn hàng" })).toHaveAttribute("href", "/loads/create");
 });
 
 test("sidebar navigation preserves browser history and query-only updates do not remount the page shell", async ({ page }) => {

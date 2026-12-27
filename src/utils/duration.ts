@@ -14,6 +14,10 @@ export const formatDurationMinutes = (
     if (hours === 0) return `${remaining}m`;
     return remaining === 0 ? `${hours}h` : `${hours}h ${remaining}m`;
   }
+  if (locale.startsWith("ja")) {
+    if (hours === 0) return `${remaining}分`;
+    return remaining === 0 ? `${hours}時間` : `${hours}時間${remaining}分`;
+  }
   if (hours === 0) return `${remaining} phút`;
   return remaining === 0 ? `${hours} giờ` : `${hours} giờ ${remaining} phút`;
 };
