@@ -83,7 +83,11 @@ const filterDeclarations: Readonly<
     { field: "truckId", relationResource: "trucks" },
     { field: "dispatcherId", formField: "assignedDispatcherId", labelKey: "loadList.filters.dispatcher" },
   ],
-  trips: [{ field: "search" }, { field: "status", options: TRIP_STATUSES }, { field: "truckId" }],
+  trips: [
+    { field: "search", placeholderKey: "tripList.searchHint" },
+    { field: "status", options: TRIP_STATUSES },
+    { field: "truckId" },
+  ],
   invoices: [
     { field: "status", options: INVOICE_STATUSES },
     { field: "type" },

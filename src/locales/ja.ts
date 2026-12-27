@@ -5,6 +5,7 @@
  */
 
 import { notificationCenter } from "@/locales/notificationCenter";
+import { tripList } from "@/locales/tripList";
 import { notificationContent } from "@/locales/notificationContent";
 import { loadList } from "@/locales/loadList";
 import { loadShowEn } from "@/locales/loadShow";
@@ -261,6 +262,7 @@ export const jaMessages = {
   driverProfile: driverProfileJa,
   loadShow: loadShowEn,
   loadList: loadList.ja,
+  tripList: tripList.ja,
   fleet: {
     "title": "車両レポート",
     "scopeHelp": "公開済みポリシー、対象車両ID、集計期間を指定してください。履歴が不足する指標は利用不可のまま表示されます。",
@@ -938,6 +940,14 @@ export const jaMessages = {
     },
   },
   trips: {
+    statusLabels: {
+      DRAFT: "下書き",
+      PLANNED: "配車指示待ち",
+      DISPATCHED: "配車指示済み",
+      IN_TRANSIT: "運行中",
+      COMPLETED: "完了",
+      CANCELLED: "キャンセル済み",
+    },
     fields: {
       number: "運行番号",
       name: "運行名",

@@ -1,113 +1,64 @@
-/** Định nghĩa columns cho Trip resource với chuẩn UX/a11y và Design Tokens. */
-import { Link } from "react-router-dom";
-import { Tooltip } from "antd";
-import { routes } from "@/constants/routes";
+/** Cột của danh sách chuyến xe. */
 import { createCrudColumns } from "@/components/crud/crudColumns";
-import { displayValue } from "@/utils/formatters/display";
+import {
+  DispatchedCell,
+  DistanceCell,
+  EmptyDistanceCell,
+  OpenTripLink,
+  TripNumberCell,
+} from "@/components/trips/TripListCells";
 import type { Trip } from "@/types/trips/trip.types";
 import { subjectStatusTones } from "@/utils/statusTone";
-import { formatTripDistanceKm, getTripStatusLabel } from "@/utils/trips/tripDisplay";
+import { getTripStatusLabel } from "@/utils/trips/tripDisplay";
 
 export const tripColumns = createCrudColumns<Trip>(
   "trips",
   [
     {
       dataIndex: "number",
-      titleKey: "columns.trips.number",
-      sorter: true,
-      width: 140,
-      minWidth: 120,
-      ellipsis: true,
-      render: (value: unknown, record: Trip) => {
-        const text = displayValue(value);
-        if (text === "—") {
-          return <span className="table-cell-empty">—</span>;
-        }
-        return (
-          <Tooltip title={text}>
-            <Link
-              to={routes.resources.trips.show.replace(":id", String(record.id))}
-              className="table-number-link table-cell-ellipsis"
-            >
-              {text}
-            </Link>
-          </Tooltip>
-        );
-      },
-    },
-    {
-      dataIndex: "name",
-      titleKey: "columns.trips.name",
+      titleKey: "tripList.columns.trip",
       sorter: true,
       width: 220,
-      minWidth: 180,
-      ellipsis: true,
-      render: (value: unknown) => {
-        if (!value || String(value).trim() === "") {
-          return <span className="table-cell-empty">—</span>;
-        }
-        const text = String(value);
-        return (
-          <Tooltip title={text}>
-            <span className="table-cell-ellipsis">{text}</span>
-          </Tooltip>
-        );
-      },
-    },
-    {
-      dataIndex: "status",
-      titleKey: "columns.trips.status",
-      status: subjectStatusTones.trips,
-      statusLabel: getTripStatusLabel,
-      sorter: true,
-      width: 170,
-      minWidth: 140,
+      render: (_, trip) => <TripNumberCell trip={trip} />,
     },
     {
       dataIndex: "truckNumber",
-      titleKey: "columns.trips.truckNumber",
-      width: 160,
-      minWidth: 130,
-      ellipsis: true,
-      render: (value: unknown) => {
-        if (!value || String(value).trim() === "") {
-          return <span className="table-cell-empty">—</span>;
-        }
-        const text = String(value);
-        return (
-          <Tooltip title={text}>
-            <span className="tabular-nums table-cell-ellipsis">{text}</span>
-          </Tooltip>
-        );
-      },
+      titleKey: "tripList.columns.truck",
+      width: 140,
+    },
+    {
+      dataIndex: "dispatchedAt",
+      titleKey: "tripList.columns.dispatched",
+      width: 130,
+      render: (_, trip) => <DispatchedCell trip={trip} />,
     },
     {
       dataIndex: "totalDistance",
-      titleKey: "columns.trips.totalDistance",
+      titleKey: "tripList.columns.distance",
       sorter: true,
       numeric: true,
-      align: "right",
+      width: 130,
+      render: (_, trip) => <DistanceCell trip={trip} />,
+    },
+    {
+      dataIndex: "emptyMiles",
+      titleKey: "tripList.columns.emptyDistance",
+      numeric: true,
+      width: 110,
+      render: (_, trip) => <EmptyDistanceCell trip={trip} />,
+    },
+    {
+      dataIndex: "status",
+      titleKey: "tripList.columns.status",
+      status: subjectStatusTones.trips,
+      statusLabel: getTripStatusLabel,
+      sorter: true,
       width: 160,
-      minWidth: 140,
-      render: (value: unknown) => {
-        if (
-          value === null ||
-          value === undefined ||
-          value === "" ||
-          !Number.isFinite(Number(value))
-        ) {
-          return <span className="table-cell-empty">—</span>;
-        }
-        return (
-          <span className="tabular-nums">
-            {formatTripDistanceKm(Number(value), "vi-VN")}
-          </span>
-        );
-      },
     },
   ],
   {
-    actionsWidth: 130,
+    actionsWidth: 90,
     fixedActions: "right",
+    renderActions: (trip) => <OpenTripLink trip={trip} />,
   },
 );

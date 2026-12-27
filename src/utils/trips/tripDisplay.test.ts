@@ -56,7 +56,7 @@ describe("tripDisplay helpers", () => {
   it("localizes trip status, stop type, stop status, and driver role", () => {
     const t = i18next.t.bind(i18next);
     expect(getTripStatusLabel("COMPLETED", t)).toBe("Hoàn thành");
-    expect(getTripStatusLabel("DISPATCHED", t)).toBe("Đã điều phối");
+    expect(getTripStatusLabel("DISPATCHED", t)).toBe("Đã phát lệnh");
     expect(getStopTypeMeta("pickup", t).label).toBe("Lấy hàng");
     expect(getStopTypeMeta("break", t).label).toBe("Nghỉ giữa chặng");
     expect(getStopTypeMeta("delivery", t).label).toBe("Giao hàng");

@@ -12,7 +12,6 @@ import { initializeAppI18n } from "@/locales";
 import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
 import { tripColumns } from "@/components/trips/columns";
 import type { Trip } from "@/types/trips/trip.types";
-import { formatTripDistanceKm } from "@/utils/trips/tripDisplay";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -61,13 +60,13 @@ const renderWithProviders = (node: ReactNode) => {
   );
 };
 
-describe("tripColumns — Chuẩn hóa UI Trips List theo Trucks", () => {
+describe("tripColumns", () => {
   const TableHarness = ({ data }: { data: Trip[] }) => {
     const columns = useLocalizedColumns(tripColumns);
     return <Table columns={columns} dataSource={data} pagination={false} rowKey="id" />;
   };
 
-  it("cột number render router Link tới /trips/show/:id với class table-number-link", () => {
+  it("cột Chuyến có link tới trang chi tiết và tên chuyến ở dòng dưới", () => {
     const sampleTrip: Trip = {
       id: "trip-101",
       number: 101,
@@ -81,29 +80,44 @@ describe("tripColumns — Chuẩn hóa UI Trips List theo Trucks", () => {
 
     const link = screen.getByRole("link", { name: "101" });
     expect(link).toBeInTheDocument();
-    expect(link).toHaveClass("table-number-link");
     expect(link).toHaveAttribute("href", "/trips/show/trip-101");
+    expect(screen.getByText("Chuyến Hà Nội - Hải Phòng")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mở 101" })).toHaveAttribute("href", "/trips/show/trip-101");
   });
 
-  it("cột totalDistance: align right, tabular-nums, dùng đơn vị km đồng bộ với chi tiết chuyến", () => {
-    const sampleTrip: Trip = {
-      id: "trip-102",
-      number: 102,
-      name: "Chuyến Đà Nẵng - Huế",
-      status: "completed",
-      truckNumber: "43A-12345",
-      totalDistance: 1050,
-    };
+  it("cột Km đổi dặm sang km: có số thật thì ghi số thật trên kế hoạch, chưa có thì chỉ ghi kế hoạch", () => {
+    renderWithProviders(
+      <TableHarness
+        data={[
+          { id: "a", number: 1, name: "A", status: "IN_PROGRESS", totalDistance: 100, actualDistanceMiles: 25, emptyMiles: 5 },
+          { id: "b", number: 2, name: "B", status: "PLANNED", totalDistance: 1050 },
+        ]}
+      />,
+    );
 
-    renderWithProviders(<TableHarness data={[sampleTrip]} />);
+    const [ran, planned] = screen.getAllByRole("row").slice(1);
+    expect(ran).toHaveTextContent("40trên 161");
+    expect(ran).toHaveTextContent("8Đang chạy");
+    expect(planned).toHaveTextContent("1.690");
+    expect(planned).not.toHaveTextContent("trên");
+    expect(tripColumns.find((col) => col.dataIndex === "totalDistance")?.align).toBe("right");
+  });
 
-    // Cùng một trường totalDistance phải hiển thị cùng đơn vị km với trang chi tiết.
-    expect(screen.getByText(formatTripDistanceKm(1050, "vi-VN"))).toBeInTheDocument();
+  it("cột Phát lệnh chỉ ghi 'Chưa' cho chuyến đang chờ; chuyến đã chạy mà thiếu giờ thì để trống", () => {
+    renderWithProviders(
+      <TableHarness
+        data={[
+          { id: "a", number: 1, name: "A", status: "PLANNED", totalDistance: 1 },
+          { id: "b", number: 2, name: "B", status: "IN_PROGRESS", totalDistance: 1 },
+          { id: "c", number: 3, name: "C", status: "ACTIVE", totalDistance: 1, dispatchedAt: "2026-12-24T10:20:00+07:00" },
+        ]}
+      />,
+    );
 
-    // Cột totalDistance có align right và numeric
-    const totalDistanceCol = tripColumns.find((col) => col.dataIndex === "totalDistance");
-    expect(totalDistanceCol?.align).toBe("right");
-    expect(totalDistanceCol?.numeric).toBe(true);
+    const [waiting, running, dispatched] = screen.getAllByRole("row").slice(1);
+    expect(waiting).toHaveTextContent("Chưa");
+    expect(running).not.toHaveTextContent("Chưa");
+    expect(dispatched).toHaveTextContent("24/12/2026");
   });
 
   it("cột totalDistance: hiển thị '—' khi null hoặc rỗng", () => {
@@ -133,17 +147,14 @@ describe("tripColumns — Chuẩn hóa UI Trips List theo Trucks", () => {
 
     renderWithProviders(<TableHarness data={sampleTrips} />);
 
-    // Chữ của chuyến, không phải chữ chung: ACTIVE là đã điều phối, không phải "Hoạt động".
-    expect(screen.getByRole("status", { name: "Đã lên kế hoạch" })).toHaveClass("status-tag--warning");
-    expect(screen.getByRole("status", { name: "Đã điều phối" })).toHaveClass("status-tag--processing");
-    expect(screen.getByRole("status", { name: "Đang vận chuyển" })).toHaveClass("status-tag--moving");
+    // Chữ của chuyến, không phải chữ chung: ACTIVE là đã phát lệnh, không phải "Hoạt động".
+    expect(screen.getByRole("status", { name: "Chờ phát lệnh" })).toHaveClass("status-tag--warning");
+    expect(screen.getByRole("status", { name: "Đã phát lệnh" })).toHaveClass("status-tag--processing");
+    expect(screen.getByRole("status", { name: "Đang chạy" })).toHaveClass("status-tag--moving");
     expect(screen.getByRole("status", { name: "Đã hủy" })).toHaveClass("status-tag--neutral");
   });
 
-  it("cột actions cố định bên phải với chiều rộng 130px", () => {
-    const actionsCol = tripColumns.find((col) => col.key === "actions");
-    expect(actionsCol).toBeDefined();
-    expect(actionsCol?.fixed).toBe("right");
-    expect(actionsCol?.width).toBe(130);
+  it("cột Thao tác cố định bên phải", () => {
+    expect(tripColumns.find((col) => col.key === "actions")).toMatchObject({ align: "left", fixed: "right" });
   });
 });
