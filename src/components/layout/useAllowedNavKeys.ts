@@ -1,8 +1,9 @@
 import { useCanWithoutCache } from "@refinedev/core";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 
 import { ALL_NAV_ITEMS } from "@/components/layout/navVisibility";
 import type { NavItem } from "@/config/navigation";
+import { RuntimeConfigContext } from "@/config/runtimeConfigContext";
 import type { CurrentUser } from "@/types/auth.types";
 
 type CanCheck = ReturnType<typeof useCanWithoutCache>["can"];
@@ -25,6 +26,7 @@ export const useAllowedNavKeys = (
   currentUser: CurrentUser | undefined,
 ): ReadonlySet<string> => {
   const { can } = useCanWithoutCache();
+  const flags = useContext(RuntimeConfigContext)?.featureFlags;
   const [allowedKeys, setAllowedKeys] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
@@ -35,7 +37,7 @@ export const useAllowedNavKeys = (
     void Promise.allSettled(
       ALL_NAV_ITEMS.map(async (item) => ({
         key: item.key,
-        allowed: await isNavItemAllowed(item, can),
+        allowed: (!item.flag || flags?.[item.flag] === true) && (await isNavItemAllowed(item, can)),
       })),
     ).then((results) => {
       if (!active) return;
@@ -60,7 +62,7 @@ export const useAllowedNavKeys = (
     return () => {
       active = false;
     };
-  }, [can, currentUser]);
+  }, [can, currentUser, flags]);
 
   return allowedKeys;
 };

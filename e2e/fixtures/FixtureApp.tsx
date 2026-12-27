@@ -1,6 +1,6 @@
 /**
  * Cả app với router, phân quyền và lớp gọi API thật; chỉ phần đăng nhập là giả.
- * Vai trò, ngôn ngữ và tình trạng đăng nhập lấy từ `window.appFixture`, do bài kiểm thử đặt trước khi tải trang.
+ * Vai trò, ngôn ngữ, cờ tính năng và dữ liệu mẫu của các màn chưa có API lấy từ `window.appFixture`, do bài kiểm thử đặt trước khi tải trang.
  */
 import { Refine, type AuthProvider } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router-v6";
@@ -18,10 +18,24 @@ import { createApiClient } from "@/providers/data-provider/apiClient";
 import { useAntdNotificationProvider } from "@/providers/notification-provider";
 import { createFoundationResources, foundationApiResources, foundationResourcePageRoutes } from "@/resources/apiResources";
 import { AppRouter } from "@/router/AppRouter";
+import { LarkSettingsSourceContext } from "@/hooks/lark/larkSettingsSource";
+import { RuntimeConfigContext } from "@/config/runtimeConfigContext";
+import type { RuntimeConfig } from "@/config/types";
+
+import { createLarkSettingsSample } from "./larkSettingsSample";
 import { createRefineI18nProvider } from "@/providers/i18n-provider";
 
-const { locale = "vi", roles = ["ADMIN"], signedOut = false } =
-  (window as { appFixture?: { locale?: string; roles?: string[]; signedOut?: boolean } }).appFixture ?? {};
+interface FixtureOptions {
+  flags?: string[];
+  locale?: string;
+  roles?: string[];
+  samples?: boolean;
+  signedOut?: boolean;
+}
+const { flags = [], locale = "vi", roles = ["ADMIN"], samples = false, signedOut = false } =
+  (window as { appFixture?: FixtureOptions }).appFixture ?? {};
+const runtimeConfig = { featureFlags: Object.fromEntries(flags.map((flag) => [flag, true])) } as unknown as RuntimeConfig;
+const larkSettings = samples ? createLarkSettingsSample() : null;
 
 const apiClient = createApiClient({
   runtimeConfig: { apiBaseUrl: window.location.origin, healthPath: "/api/health", requestTimeoutMs: 5000 },
@@ -71,13 +85,17 @@ const Runtime = () => (
 );
 
 export const FixtureApp = () => (
-  <I18nextProvider i18n={i18n}>
-    <ThemeProvider>
-      <AntdApp notification={{ top: 64 }}>
-        <BrowserRouter>
-          <Runtime />
-        </BrowserRouter>
-      </AntdApp>
-    </ThemeProvider>
-  </I18nextProvider>
+  <RuntimeConfigContext.Provider value={runtimeConfig}>
+    <LarkSettingsSourceContext.Provider value={larkSettings}>
+      <I18nextProvider i18n={i18n}>
+        <ThemeProvider>
+          <AntdApp notification={{ top: 64 }}>
+            <BrowserRouter>
+              <Runtime />
+            </BrowserRouter>
+          </AntdApp>
+        </ThemeProvider>
+      </I18nextProvider>
+    </LarkSettingsSourceContext.Provider>
+  </RuntimeConfigContext.Provider>
 );

@@ -22,6 +22,7 @@ export const routes = {
   profile: "/profile",
   settings: "/settings",
   aiSettings: "/settings/ai",
+  larkSettings: "/settings/lark",
   profitability: "/finance/profitability",
   fleetMileageAttributions: "/fleet/mileage-attributions",
   payroll: "/payroll",

@@ -14,6 +14,7 @@ import {
   Routes,
 } from "react-router-dom";
 
+import { useFeatureFlag } from "@/config/useFeatureFlag";
 import { routes } from "@/constants/routes";
 import { type ReadyBootstrapState } from "@/pages/diagnostics/DiagnosticsPage";
 import { DiagnosticsPage } from "@/pages/diagnostics/DiagnosticsPage";
@@ -111,6 +112,7 @@ const ForbiddenPage = lazy(() =>
   })),
 );
 const AiSettingsPage = lazy(() => import("@/pages/settings/AiSettingsPage").then((module) => ({ default: module.AiSettingsPage })));
+const LarkSettingsPage = lazy(() => import("@/pages/settings/LarkSettingsPage").then((module) => ({ default: module.LarkSettingsPage })));
 const SettingsPage = lazy(() => import("@/pages/settings/SettingsPage").then((module) => ({ default: module.SettingsPage })));
 const NotFoundPage = lazy(() =>
   import("@/pages/errors/NotFoundPage").then((module) => ({
@@ -147,143 +149,158 @@ export const AppRouter = ({
   download,
   diagnosticsState,
   resourcePageRoutes = appResourcePageRoutes,
-}: AppRouterProps) => (
-  <Suspense fallback={<FullPageLoader />}>
-    <Routes>
-      <Route
-        index
-        element={<Navigate to={routes.login} replace />}
-      />
-      {diagnosticsState ? (
+}: AppRouterProps) => {
+  // Cờ tắt thì không có route, địa chỉ rơi xuống trang 404 chung.
+  const hasLarkSettings = useFeatureFlag("larkSettings");
+
+  return (
+    <Suspense fallback={<FullPageLoader />}>
+      <Routes>
         <Route
-          path={routes.diagnostics}
-          element={<DiagnosticsPage state={diagnosticsState} />}
+          index
+          element={<Navigate to={routes.login} replace />}
         />
-      ) : null}
-      <Route
-        element={
-          // Nhánh guest chỉ render Outlet khi chưa đăng nhập; user đã có phiên
-          // truy cập /login sẽ được đưa tới mục đầu tiên họ được xem.
-          <Authenticated
-            key="guest"
-            fallback={<Outlet />}
-            loading={<FullPageLoader />}
-          >
-            <HomeRedirect />
-          </Authenticated>
-        }
-      >
-        <Route path={routes.login} element={<LoginPage />} />
-      </Route>
-
-      {/* Callback nằm ngoài guest guard vì tại thời điểm này OIDC session chưa
-          được hoàn tất để Authenticated có thể xác nhận người dùng. */}
-      <Route path={routes.callback} element={<LarkCallbackPage />} />
-      <Route path={routes.forbidden} element={<ForbiddenPage />} />
-      <Route path={routes.notFound} element={<NotFoundPage />} />
-
-      <Route element={<ProtectedRoute />}>
-        <Route path={routes.selectTenant} element={<SelectTenantPage />} />
-
-        <Route element={<TenantGuard />}>
+        {diagnosticsState ? (
           <Route
-            path={routes.resources.loads.shippingConfirmation}
-            element={
-              <ResourceAccessBoundary action="show" resource="loads">
-                <ShippingConfirmationPage />
-              </ResourceAccessBoundary>
-            }
+            path={routes.diagnostics}
+            element={<DiagnosticsPage state={diagnosticsState} />}
           />
-          <Route
-            path={routes.resources.settlements.print}
-            element={
-              <ResourceAccessBoundary action="SETTLEMENT_VIEW" resource="settlements">
-                <SettlementPrintPage />
-              </ResourceAccessBoundary>
-            }
-          />
-          <Route element={<MainLayout />}>
-            <Route path={routes.settings} element={<SettingsPage />} />
+        ) : null}
+        <Route
+          element={
+            // Nhánh guest chỉ render Outlet khi chưa đăng nhập; user đã có phiên
+            // truy cập /login sẽ được đưa tới mục đầu tiên họ được xem.
+            <Authenticated
+              key="guest"
+              fallback={<Outlet />}
+              loading={<FullPageLoader />}
+            >
+              <HomeRedirect />
+            </Authenticated>
+          }
+        >
+          <Route path={routes.login} element={<LoginPage />} />
+        </Route>
+
+        {/* Callback nằm ngoài guest guard vì tại thời điểm này OIDC session chưa
+            được hoàn tất để Authenticated có thể xác nhận người dùng. */}
+        <Route path={routes.callback} element={<LarkCallbackPage />} />
+        <Route path={routes.forbidden} element={<ForbiddenPage />} />
+        <Route path={routes.notFound} element={<NotFoundPage />} />
+
+        <Route element={<ProtectedRoute />}>
+          <Route path={routes.selectTenant} element={<SelectTenantPage />} />
+
+          <Route element={<TenantGuard />}>
             <Route
-              path={routes.aiSettings}
+              path={routes.resources.loads.shippingConfirmation}
               element={
-                <ResourceAccessBoundary action="AI_SETTINGS_VIEW" resource="settings">
-                  <AiSettingsPage />
+                <ResourceAccessBoundary action="show" resource="loads">
+                  <ShippingConfirmationPage />
                 </ResourceAccessBoundary>
               }
             />
-            {/* TMS là màn vận hành duy nhất; /dashboard và /operations cũ đã bỏ. */}
             <Route
-              path={routes.tmsFlow.root}
-              element={
-                <ResourceAccessBoundary action="list" resource="loads">
-                  <TmsFlowRoot />
-                </ResourceAccessBoundary>
-              }
-            >
-              <Route index element={<TmsOperationsDashboardPage />} />
-              <Route path="dispatch" element={<LegacyDispatchLink><TmsDispatchPage /></LegacyDispatchLink>} />
-              <Route path="approvals" element={<LegacyDispatchLink />} />
-              <Route path="live-tracking" element={<TmsLiveTrackingPage />} />
-              {/* Link cũ: chi tiết lô hàng đã gộp vào hồ sơ Load (tab Điều phối). */}
-              <Route path="shipments/:shipmentId" element={<TmsShipmentRedirectPage />} />
-            </Route>
-            <Route path={routes.profitability} element={
-              <ResourceAccessBoundary resource="profitability" action="PROFITABILITY_VIEW">
-                <ProfitabilityPage />
-              </ResourceAccessBoundary>
-            } />
-            <Route
-              path={routes.resources.settlements.list}
+              path={routes.resources.settlements.print}
               element={
                 <ResourceAccessBoundary action="SETTLEMENT_VIEW" resource="settlements">
-                  <SettlementListPage />
+                  <SettlementPrintPage />
                 </ResourceAccessBoundary>
               }
             />
-            <Route
-              path={routes.resources.settlements.show}
-              element={<ResourceAccessBoundary resource="settlements" action="SETTLEMENT_VIEW"><SettlementShowPage /></ResourceAccessBoundary>}
-            />
-            <Route
-              path={routes.resources.settlements.policies}
-              element={
-                <ResourceAccessBoundary action="POLICY_VIEW" resource="driver-pay-policies">
-                  <DriverPayPolicyListPage />
-                </ResourceAccessBoundary>
-              }
-            />
-            <Route
-              path={routes.resources.settlements.policyShow}
-              element={
-                <ResourceAccessBoundary action="POLICY_VIEW" resource="driver-pay-policies">
-                  <DriverPayPolicyShowPage />
-                </ResourceAccessBoundary>
-              }
-            />
-            <Route path={routes.payslipShow} element={<ResourceAccessBoundary action="PAYSLIP_VIEW" resource="payslips"><PayslipShowPage download={download} /></ResourceAccessBoundary>} />
-            <Route path={routes.payroll} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollEntryPage /></ResourceAccessBoundary>} />
-            {PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED && <Route path={routes.payrollReconciliation} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollReconciliationPage /></ResourceAccessBoundary>} />}
-            <Route path={routes.payrollShow} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollRunShowPage download={download} /></ResourceAccessBoundary>} />
-            {resourcePageRoutes.filter(({ resource, action }) => resource !== "conversations" && (action !== "create" || getResourceCapabilities(resource).create) && (action !== "edit" || getResourceCapabilities(resource).edit)).map(({ action, component, path, resource }) => (
+            <Route element={<MainLayout />}>
+              <Route path={routes.settings} element={<SettingsPage />} />
               <Route
+                path={routes.aiSettings}
                 element={
-                  <ResourceAccessBoundary
-                    action={action}
-                    resource={resource}
-                  >
-                    {createElement(component)}
+                  <ResourceAccessBoundary action="AI_SETTINGS_VIEW" resource="settings">
+                    <AiSettingsPage />
                   </ResourceAccessBoundary>
                 }
-                key={path}
-                path={path}
               />
-            ))}
+              {hasLarkSettings ? (
+                <Route
+                  path={routes.larkSettings}
+                  element={
+                    <ResourceAccessBoundary action="LARK_SETTINGS_VIEW" resource="settings">
+                      <LarkSettingsPage />
+                    </ResourceAccessBoundary>
+                  }
+                />
+              ) : null}
+              {/* TMS là màn vận hành duy nhất; /dashboard và /operations cũ đã bỏ. */}
+              <Route
+                path={routes.tmsFlow.root}
+                element={
+                  <ResourceAccessBoundary action="list" resource="loads">
+                    <TmsFlowRoot />
+                  </ResourceAccessBoundary>
+                }
+              >
+                <Route index element={<TmsOperationsDashboardPage />} />
+                <Route path="dispatch" element={<LegacyDispatchLink><TmsDispatchPage /></LegacyDispatchLink>} />
+                <Route path="approvals" element={<LegacyDispatchLink />} />
+                <Route path="live-tracking" element={<TmsLiveTrackingPage />} />
+                {/* Link cũ: chi tiết lô hàng đã gộp vào hồ sơ Load (tab Điều phối). */}
+                <Route path="shipments/:shipmentId" element={<TmsShipmentRedirectPage />} />
+              </Route>
+              <Route path={routes.profitability} element={
+                <ResourceAccessBoundary resource="profitability" action="PROFITABILITY_VIEW">
+                  <ProfitabilityPage />
+                </ResourceAccessBoundary>
+              } />
+              <Route
+                path={routes.resources.settlements.list}
+                element={
+                  <ResourceAccessBoundary action="SETTLEMENT_VIEW" resource="settlements">
+                    <SettlementListPage />
+                  </ResourceAccessBoundary>
+                }
+              />
+              <Route
+                path={routes.resources.settlements.show}
+                element={<ResourceAccessBoundary resource="settlements" action="SETTLEMENT_VIEW"><SettlementShowPage /></ResourceAccessBoundary>}
+              />
+              <Route
+                path={routes.resources.settlements.policies}
+                element={
+                  <ResourceAccessBoundary action="POLICY_VIEW" resource="driver-pay-policies">
+                    <DriverPayPolicyListPage />
+                  </ResourceAccessBoundary>
+                }
+              />
+              <Route
+                path={routes.resources.settlements.policyShow}
+                element={
+                  <ResourceAccessBoundary action="POLICY_VIEW" resource="driver-pay-policies">
+                    <DriverPayPolicyShowPage />
+                  </ResourceAccessBoundary>
+                }
+              />
+              <Route path={routes.payslipShow} element={<ResourceAccessBoundary action="PAYSLIP_VIEW" resource="payslips"><PayslipShowPage download={download} /></ResourceAccessBoundary>} />
+              <Route path={routes.payroll} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollEntryPage /></ResourceAccessBoundary>} />
+              {PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED && <Route path={routes.payrollReconciliation} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollReconciliationPage /></ResourceAccessBoundary>} />}
+              <Route path={routes.payrollShow} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollRunShowPage download={download} /></ResourceAccessBoundary>} />
+              {resourcePageRoutes.filter(({ resource, action }) => resource !== "conversations" && (action !== "create" || getResourceCapabilities(resource).create) && (action !== "edit" || getResourceCapabilities(resource).edit)).map(({ action, component, path, resource }) => (
+                <Route
+                  element={
+                    <ResourceAccessBoundary
+                      action={action}
+                      resource={resource}
+                    >
+                      {createElement(component)}
+                    </ResourceAccessBoundary>
+                  }
+                  key={path}
+                  path={path}
+                />
+              ))}
+            </Route>
           </Route>
         </Route>
-      </Route>
 
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
-  </Suspense>
-);
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
+  );
+};
