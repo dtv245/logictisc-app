@@ -13,7 +13,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 7 | A | M-15 Bản đồ xe /tms/live-tracking | xong | feat/ui-van-hanh | Danh sách, bản đồ, thẻ xe; giao diện tối; điện thoại; lỗi, trống, không quyền, không có khóa Mapbox |
 | 8 | A | M-01 Tổng quan /tms | xong | feat/ui-van-hanh | Tab vận hành và tab kinh doanh. KPI, bản đồ, việc cần làm, chuyến, lịch xe, tài xế, sự cố, giấy tờ; báo cáo tháng và nút xuất. |
 | 9 | B | M-08 Xe /trucks | xong | feat/ui-doi-xe | Danh sách, ngăn xem nhanh có bản đồ, hồ sơ, thêm và sửa xe. Cột Tháng này, Bảo dưỡng tới, Giấy tờ gần hết hạn nhất, lọc tải trọng và thể tích thùng: backend chưa có |
-| 10 | B | M-08 Tài xế /drivers | chưa làm | feat/ui-doi-xe | |
+| 10 | B | M-08 Tài xế /drivers | xong | feat/ui-doi-xe | Danh sách có tab đếm số người, ngăn xem nhanh có bản đồ, giấy tờ và điều kiện nhận chuyến. Lái liên tục, giờ lái tuần, km tháng, phép còn trên bảng, lọc hạng bằng và giấy tờ: backend chưa có |
 | 11 | B | M-08 Hồ sơ tài xế /drivers/:id | chưa làm | feat/ui-doi-xe | |
 | 12 | B | M-08 Thêm tài xế /drivers/create | chưa làm | feat/ui-doi-xe | |
 | 13 | B | M-08 Khách hàng /customers | chưa làm | feat/ui-doi-xe | |
@@ -90,6 +90,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Xe: giấy tờ có hạn (đăng kiểm, bảo hiểm, phù hiệu) nằm ngay trong GET /api/trucks: nearestExpiry { type, date, status }, để bảng xe ghi được cột giấy tờ (M-08)
 - Xe: đăng kiểm mới, POST /api/trucks/{id}/inspections gửi { inspectedAt, expiryDate, fileId }, trả giấy tờ mới; hiện chỉ xem được giấy tờ đã gắn với xe ở Tài liệu (M-08)
 - Xe: thể tích thùng (volumeM3), lịch bảo dưỡng (nextServiceKm, odometerKm), số chuyến và km trong tháng trong TruckView; lọc theo tải trọng và tìm theo tên tài xế trong GET /api/trucks (M-08)
+- Danh sách tài xế (GET /api/drivers): thêm availability, currentTruck, currentTrip, licenseClass, licenseExpiry, nearestExpiry { type, date }, leaveBalanceDays, monthTrips, monthKm cho từng dòng; hiện app phải gọi thêm 6 lượt để biết tình trạng (M-08)
+- Danh sách tài xế: tìm theo số điện thoại và cả họ tên ("Nguyễn Văn An"); hiện backend chỉ tìm trong họ, tên hoặc email riêng lẻ; lọc theo hạng bằng và theo giấy sắp hết hạn (M-08)
+- Tình trạng tài xế (Đang chạy, Sẵn sàng) tự đổi theo chuyến và ca làm; hiện chỉ đổi khi có người nhập tay (M-08)
 
 ## Tự quyết
 
@@ -128,3 +131,6 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-08 Xe: giấy tờ của xe lấy từ Tài liệu đã gắn với xe. Dải đỏ báo giấy tờ quá hạn; dải vàng báo xe bị chặn theo tình trạng của xe, vì backend chặn xếp chuyến theo tình trạng chứ chưa theo đăng kiểm.
 - M-08 Xe: nút chính của ngăn là Mở hồ sơ xe, thay cho Cập nhật đăng kiểm mới chưa có API. Không có nút xóa xe, đúng bản vẽ.
 - M-08 Xe: form thêm xe bắt buộc nhập tải trọng, không điền sẵn 20.000 kg như trước, để xe không mang số liệu không ai nhập.
+- M-08 Tài xế: cột Vị trí ghi chỗ của xe người đó đang giữ, vì danh sách chưa trả vị trí tài xế. Ngăn xem nhanh ghi vị trí điện thoại tài xế báo gần nhất nếu có.
+- M-08 Tài xế: thay cột Lái liên tục, Tháng, Phép bằng cột Hôm nay (giờ vào ca, giờ đã làm) lấy từ chấm công.
+- M-08 Tài xế: nút Xếp chuyến khóa khi bằng lái hoặc giấy khám sức khỏe quá hạn, đang nghỉ phép, tạm ngưng; thiếu giấy trong hồ sơ thì chỉ nhắc. Nút mở Điều phối, chưa chọn sẵn tài xế vì đề xuất xếp theo đơn.

@@ -1,3 +1,4 @@
+import { drivers } from "@/locales/drivers";
 import { trucks } from "@/locales/trucks";
 import { overview } from "@/locales/overview";
 import { fleetMap } from "@/locales/fleetMap";
@@ -150,6 +151,7 @@ export const viMessages = {
   fleetMap: fleetMap.vi,
   overview: overview.vi,
   trucks: trucks.vi,
+  drivers: drivers.vi,
   loadForm: loadForm.vi,
   tripDetail: tripDetail.vi,
   tripList: tripList.vi,

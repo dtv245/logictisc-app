@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { StatusTag } from "@/components/ui/StatusTag";
-import { TwoLineCell } from "@/components/ui/TwoLineCell";
+import { TagRows } from "@/components/ui/TagRows";
 import { recordPath, routes } from "@/constants/routes";
 import { useTruckFormat } from "@/hooks/trucks/useTruckFormat";
 import type { useTruckPapers } from "@/hooks/trucks/useTruckPapers";
@@ -149,25 +149,10 @@ export const TruckActivity = ({ title, trips, truck }: TruckActivityProps) => {
   return <Section group="activity" rows={[["place", place(truck)], ...(canList ? tripRows : [])]} title={title} />;
 };
 
-const PaperRow = ({ paper }: { paper: Document }) => {
-  const { t } = useTranslation();
-  const { date, name } = usePaperText();
-  return (
-    <Flex align="center" className="truck-paper" component="li" gap={8} justify="space-between">
-      <TwoLineCell
-        main={name(paper)}
-        sub={paper.expiryDate ? t("trucks.papers.expires", { date: date(paper.expiryDate) }) : t("trucks.papers.noExpiry")}
-      />
-      {paper.expiryDate && paper.expiryStatus ? (
-        <StatusTag label={t(`trucks.papers.${paper.expiryStatus}`)} tone={statusTone(paper.expiryStatus, "expiry")} />
-      ) : null}
-    </Flex>
-  );
-};
-
 /** Người dùng không được xem tài liệu thì không có phần này. */
 export const TruckPapersList = ({ papers }: { papers: TruckPapers }) => {
   const { t } = useTranslation();
+  const { date, name } = usePaperText();
   if (papers.isLoading) return <Typography.Text type="secondary">{t("asyncState.loading")}</Typography.Text>;
   if (papers.isError) {
     return (
@@ -181,8 +166,16 @@ export const TruckPapersList = ({ papers }: { papers: TruckPapers }) => {
   }
   if (papers.papers.length === 0) return <Typography.Text type="secondary">{t("trucks.papers.empty")}</Typography.Text>;
   return (
-    <ul className="truck-papers">
-      {papers.papers.map((paper) => <PaperRow key={paper.id} paper={paper} />)}
-    </ul>
+    <TagRows
+      rows={papers.papers.map((paper) => ({
+        key: paper.id,
+        main: name(paper),
+        sub: paper.expiryDate ? t("trucks.papers.expires", { date: date(paper.expiryDate) }) : t("trucks.papers.noExpiry"),
+        tag:
+          paper.expiryDate && paper.expiryStatus ? (
+            <StatusTag label={t(`trucks.papers.${paper.expiryStatus}`)} tone={statusTone(paper.expiryStatus, "expiry")} />
+          ) : null,
+      }))}
+    />
   );
 };

@@ -6,7 +6,7 @@ import { ApiHttpError } from "@/lib/httpError";
 import { TruckShow } from "@/pages/trucks/show";
 import { renderWithRefine, type RenderWithRefineOptions } from "@/tests/fixtures/renderWithRefine";
 
-vi.mock("@/components/trucks/TruckMap", () => ({ TruckMap: () => <div data-testid="truck-map" /> }));
+vi.mock("@/components/map/TruckMap", () => ({ TruckMap: () => <div data-testid="truck-map" /> }));
 
 const TRUCK = {
   id: "t1", number: "51C-290.45", licensePlate: "51C-290.45", type: "BOX_TRUCK", status: "OUT_OF_SERVICE", make: "Hino", model: "FG", year: 2017,
@@ -38,7 +38,7 @@ describe("Hồ sơ xe", () => {
     expect(screen.getByText("RLHFG8JM7H1002904")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Phạm Văn Dũng" })).toHaveAttribute("href", "/drivers/show/d1");
     // Giấy sắp hết hạn đứng trước.
-    expect([...document.querySelectorAll(".truck-paper")].map((item) => item.textContent)).toEqual([
+    expect([...document.querySelectorAll(".tag-row")].map((item) => item.textContent)).toEqual([
       "Đăng kiểmHết hạn 20/12/2026Quá hạn",
       "Bảo hiểm trách nhiệm dân sựHết hạn 15/07/2027Còn hạn",
     ]);

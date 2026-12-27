@@ -4,7 +4,7 @@ import { Flex, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
-import { TruckMap } from "@/components/trucks/TruckMap";
+import { TruckMap } from "@/components/map/TruckMap";
 import { TruckActivity, TruckAlerts, TruckInfo, TruckPapersList } from "@/components/trucks/TruckSections";
 import { AsyncStateView } from "@/components/ui/AsyncState";
 import { ForbiddenState } from "@/components/ui/ErrorStates";

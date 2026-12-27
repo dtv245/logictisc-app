@@ -19,7 +19,7 @@ export const useTruckFormat = () => {
       body: (truck: Truck) => truckBody(truck, t, locale),
       capacity: (truck: Truck) => truckCapacity(truck.vehicleCapacity, locale),
       number,
-      place: (truck: Truck) => {
+      place: (truck: Pick<Truck, "currentLocationLatitude" | "currentLocationLongitude">) => {
         const place = describeTruckPlace(truck, terminals);
         return t(`trucks.place.${place.kind}`, place.kind === "away" ? { ...place, km: number(place.km) } : { ...place });
       },

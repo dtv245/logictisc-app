@@ -85,7 +85,7 @@ export const foundationApiResources = {
   drivers: {
     mutationContract: driverMutationContract,
     collectionPath: "/api/drivers",
-    allowedFilterFields: ["search", "status"],
+    allowedFilterFields: ["search", "status", "availability"],
     allowedSortFields: ["firstName", "lastName", "email", "status"],
   },
   roles: {

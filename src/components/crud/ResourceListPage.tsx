@@ -41,6 +41,8 @@ interface ResourceListPageProps<TData extends BaseRecord> {
   onEdit?: (id: string | number) => void;
   /** Ngăn xem nhanh riêng của màn; bỏ trống thì dùng ngăn chung dựng từ định nghĩa trường. */
   quickView?: (props: { id?: string; onClose: () => void }) => ReactNode;
+  /** Số bản ghi ghi trên từng tab, `all` là tab Tất cả. */
+  tabCounts?: Readonly<Record<string, number>>;
 }
 
 export const ResourceListPage = <TData extends BaseRecord>({
@@ -50,6 +52,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
   initialFilters,
   onEdit,
   quickView,
+  tabCounts,
 }: ResourceListPageProps<TData>) => {
   const { i18n, t } = useTranslation();
   const localizedColumns = useLocalizedColumns(columns);
@@ -116,9 +119,9 @@ export const ResourceListPage = <TData extends BaseRecord>({
   const navTrail = findNavTrail(resource)?.map((key) => t(key));
 
   // Trạng thái có danh sách giá trị thì thành tab trên thẻ bảng, không nằm trong thẻ lọc nữa.
-  const statusControl = entityFilters.controls.find(
-    (control) => control.field === "status" && control.options,
-  );
+  const statusControl =
+    entityFilters.controls.find((control) => control.isTabs)
+    ?? entityFilters.controls.find((control) => control.field === "status" && control.options);
   const filterControls = entityFilters.controls.filter((control) => control !== statusControl);
   const statusColumn = columns.find(
     (column) => "dataIndex" in column && column.dataIndex === "status",
@@ -210,7 +213,9 @@ export const ResourceListPage = <TData extends BaseRecord>({
           {statusControl?.options ? (
             <ResourceStatusTabs
               extra={refreshButton}
-              labelOf={statusLabelOf}
+              counts={tabCounts}
+              labelOf={(value) =>
+                statusControl.optionLabels ? t(`${statusControl.optionLabels}.${value}`) : statusLabelOf(value)}
               onChange={(status) => entityFilters.setFilter(statusControl.field, status)}
               statuses={statusControl.options}
               value={entityFilters.value[statusControl.field]}

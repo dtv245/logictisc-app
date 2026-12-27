@@ -1785,14 +1785,14 @@
   }
 }
 
-/* Giấy tờ của xe: mỗi dòng một giấy, tên và hạn bên trái, tình trạng bên phải. */
-.truck-papers {
+/* Danh sách ngắn: tên và câu phụ bên trái, nhãn tình trạng bên phải. */
+.tag-rows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.truck-paper {
+.tag-row {
   padding-block: 8px;
   border-top: 1px solid var(--color-border-secondary);
 }
@@ -1825,4 +1825,10 @@
   padding: 12px 24px;
   border-top: 1px solid var(--color-border-secondary);
   background: var(--color-bg-container);
+}
+
+.driver-avatar.ant-avatar {
+  flex: none;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
 }
