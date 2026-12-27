@@ -34,6 +34,8 @@ export interface EntityFiltersResult {
   controls: readonly ResourceFilterControl[];
   /** Gọi khi một filter đổi; `undefined` nghĩa là bỏ filter đó. */
   setFilter: (field: string, value: string | undefined) => void;
+  /** Đổi nhiều filter một lượt: gọi `setFilter` nhiều lần liền nhau thì chỉ lần cuối còn lại. */
+  setFilters: (changes: Readonly<Record<string, string | undefined>>) => void;
   reset: () => void;
   /** Giá trị đang áp dụng, khoá theo tên query param. */
   value: Readonly<Record<string, string | undefined>>;
@@ -102,35 +104,38 @@ export const useEntityFilters = (
   resource: string,
   table: EntityTableFilterApi,
 ): EntityFiltersResult => {
-  const { filters, setCurrent, setFilters } = table;
+  const { filters, setCurrent, setFilters: setTableFilters } = table;
   const controls = useMemo(() => resolveFilterControls(resource), [resource]);
   const value = useMemo(() => toFilterValue(filters), [filters]);
 
-  const setFilter = useCallback(
-    (field: string, next: string | undefined) => {
+  const setFilters = useCallback(
+    (changes: Readonly<Record<string, string | undefined>>) => {
       // Field không có control nghĩa là không nằm trong allowlist — gửi lên sẽ làm
       // `serializeFilters` ném lỗi và hỏng cả query, nên từ chối ngay tại đây.
-      if (!controls.some((control) => control.field === field)) {
+      if (!Object.keys(changes).every((field) => controls.some((control) => control.field === field))) {
         return;
       }
 
-      const nextValue = { ...value, [field]: next };
-      setFilters(
+      setTableFilters(
         [
           ...keepForeignFilters(filters, controls),
-          ...toCrudFilters(controls, nextValue),
+          ...toCrudFilters(controls, { ...value, ...changes }),
         ],
         "replace",
       );
       setCurrent(1);
     },
-    [controls, filters, setCurrent, setFilters, value],
+    [controls, filters, setCurrent, setTableFilters, value],
+  );
+  const setFilter = useCallback(
+    (field: string, next: string | undefined) => setFilters({ [field]: next }),
+    [setFilters],
   );
 
   const reset = useCallback(() => {
-    setFilters(keepForeignFilters(filters, controls), "replace");
+    setTableFilters(keepForeignFilters(filters, controls), "replace");
     setCurrent(1);
-  }, [controls, filters, setCurrent, setFilters]);
+  }, [controls, filters, setCurrent, setTableFilters]);
 
-  return { controls, reset, setFilter, value };
+  return { controls, reset, setFilter, setFilters, value };
 };

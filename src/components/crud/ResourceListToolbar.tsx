@@ -18,11 +18,12 @@ import {
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { translateOptional } from "@/locales";
 
 import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
 import { EntityPicker } from "@/components/forms/EntityPicker";
+import { filterOptionLabel } from "@/lib/crud/filterOptionLabel";
 import type { ResourceFilterControl } from "@/lib/crud/resourceFilterControls";
+import { relationLabel } from "@/utils/forms/relationLabels";
 import { ResourceFilterChips } from "@/components/crud/ResourceFilterChips";
 import { ResourceFilterDrawer } from "@/components/crud/ResourceFilterDrawer";
 import { SearchField } from "@/components/crud/SearchField";
@@ -36,6 +37,8 @@ export interface ResourceListToolbarProps {
   filterValues: Readonly<Record<string, string | undefined>>;
   /** Callback cập nhật một trường lọc. */
   onFilterChange: (field: string, value: string | undefined) => void;
+  /** Áp dụng nhiều bộ lọc một lượt (ngăn lọc trên điện thoại). */
+  onFiltersApply: (changes: Readonly<Record<string, string | undefined>>) => void;
   /** Callback xoá toàn bộ bộ lọc. */
   onFilterReset: () => void;
 }
@@ -45,6 +48,7 @@ export const ResourceListToolbar = ({
   controls,
   filterValues,
   onFilterChange,
+  onFiltersApply,
   onFilterReset,
 }: ResourceListToolbarProps) => {
   const { i18n, t } = useTranslation();
@@ -145,14 +149,12 @@ export const ResourceListToolbar = ({
   }, [filterValues]);
 
   const handleDrawerApply = useCallback(() => {
-    for (const control of otherControls) {
-      const nextVal = drawerDraftValues[control.field];
-      if (nextVal !== filterValues[control.field]) {
-        onFilterChange(control.field, nextVal);
-      }
-    }
+    const changes = otherControls
+      .filter(({ field }) => drawerDraftValues[field] !== filterValues[field])
+      .map(({ field }) => [field, drawerDraftValues[field]] as const);
+    if (changes.length > 0) onFiltersApply(Object.fromEntries(changes));
     setMobileFilterOpen(false);
-  }, [drawerDraftValues, filterValues, onFilterChange, otherControls]);
+  }, [drawerDraftValues, filterValues, onFiltersApply, otherControls]);
 
   const handleDrawerReset = useCallback(() => {
     setDrawerDraftValues({});
@@ -186,7 +188,7 @@ export const ResourceListToolbar = ({
           id={id}
           onChange={(next: string | undefined) => onFilterChange(control.field, next)}
           options={(control.options ?? []).map((option) => ({
-            label: translateOptional(i18n, (key) => t(key), `${control.optionLabels ?? "forms.options"}.${option}`, option),
+            label: filterOptionLabel(i18n, control, option),
             value: option,
           }))}
           placeholder={t("filters.allStatuses")}
@@ -199,6 +201,7 @@ export const ResourceListToolbar = ({
       <EntityPicker
         id={id}
         infiniteScroll
+        labelFormat={relationLabel}
         onChange={(next) => onFilterChange(control.field, next)}
         placeholder={t("filters.allStatuses")}
         resource={control.relationResource ?? ""}

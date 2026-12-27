@@ -20,7 +20,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 14 | B | M-08 Kho bãi /terminals | xong | feat/ui-doi-xe | Bảng địa điểm cạnh bản đồ đánh số, ngăn chi tiết, trang địa điểm có container, form ba ngôn ngữ; form đơn hàng nhắc khi hẹn ngoài giờ kho mở cửa |
 | 15 | B | M-08 Chấm công /drivers/attendance | xong | feat/ui-doi-xe | Bảng công theo tuần, tháng; nhắc ca thiếu giờ ra kèm giờ kết thúc chuyến cuối; thêm, sửa, hủy ca; xuất Excel |
 | 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | xong | feat/ui-doi-xe | Giấy tờ tài xế theo mốc 30, 7, 90 ngày, lọc theo loại, mở đúng phần giấy tờ, xuất Excel; chưa có giấy quá hạn và giấy tờ xe vì thiếu API |
-| 17 | B | M-14 Tài liệu /documents | chưa làm | feat/ui-doi-xe | |
+| 17 | B | M-14 Tài liệu /documents | đang làm | feat/ui-doi-xe |  |
 | 18 | C | M-10 Hóa đơn /invoices | chưa làm | feat/ui-tai-chinh | |
 | 19 | C | M-10 Lập hóa đơn /invoices/create | chưa làm | feat/ui-tai-chinh | |
 | 20 | C | M-11 Thanh toán /payments | chưa làm | feat/ui-tai-chinh | |
