@@ -120,7 +120,11 @@ const filterDeclarations: Readonly<
     { field: "customerId", labelKey: "invoices.filterCustomer" },
     { field: "type", labelKey: "invoices.filterType", optionLabels: "invoices.types", options: INVOICE_TYPES },
   ],
-  payments: [{ field: "status" }, { field: "invoiceId" }],
+  // Phiếu đã đối chiếu có nhiều tên trạng thái mà backend chỉ lọc một tên mỗi lần, nên không làm tab riêng.
+  payments: [
+    { field: "status", isTabs: true, labelKey: "payments.columns.status", optionLabels: "payments.status", options: ["PENDING", "CANCELLED"] },
+    { field: "invoiceId", labelKey: "payments.filterInvoice", relationResource: "invoices" },
+  ],
   terminals: [
     { field: "search", placeholderKey: "terminals.searchHint" },
     { field: "type", labelKey: "terminals.info.type", optionLabels: "terminals.types", options: TERMINAL_TYPES },

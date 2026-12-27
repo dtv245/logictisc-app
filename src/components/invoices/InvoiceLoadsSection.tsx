@@ -1,5 +1,5 @@
 /** Bảng chọn đơn cho hóa đơn. Mỗi hóa đơn gắn tối đa một đơn vì backend chưa gộp nhiều đơn. */
-import { Alert, Button, Card, Skeleton, Table, type CheckboxProps, type TableColumnsType } from "antd";
+import { Alert, Button, Card, Skeleton, Table, Typography, type CheckboxProps, type TableColumnsType } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -114,7 +114,9 @@ export const InvoiceLoadsSection = ({ hasCustomer, loads, onSelect }: InvoiceLoa
         scroll={{ x: "max-content" }}
         size="middle"
       />
-      {isPartial ? <div className="table-card__note">{text("partial", { count: ACTIVITY_LIMIT })}</div> : null}
+      {isPartial ? (
+        <Typography.Paragraph className="table-card__note" type="secondary">{text("partial", { count: ACTIVITY_LIMIT })}</Typography.Paragraph>
+      ) : null}
     </>
   );
 

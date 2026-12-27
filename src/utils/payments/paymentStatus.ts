@@ -1,6 +1,7 @@
 /** Phiếu thu đang ở bước nào và hóa đơn còn phải thu bao nhiêu. */
 import type { Invoice } from "@/types/invoices/invoice.types";
 import type { Payment } from "@/types/payments/payments.types";
+import type { StatusTone } from "@/types/status.types";
 import { isStatus } from "@/utils/statusMatch";
 
 /** Cùng nhóm trạng thái backend dùng khi tính tuổi nợ (`ReceivablesAging`). */
@@ -16,6 +17,10 @@ export const paymentStep = ({ status }: Pick<Payment, "status">): PaymentStep =>
 
 const sum = (payments: readonly Payment[], step: PaymentStep) =>
   payments.reduce((total, payment) => total + (paymentStep(payment) === step ? Number(payment.amountAmount) : 0), 0);
+
+const STEP_TONES: Readonly<Record<PaymentStep, StatusTone>> = { cancelled: "neutral", pending: "warning", settled: "success" };
+
+export const paymentStepTone = (payment: Pick<Payment, "status">): StatusTone => STEP_TONES[paymentStep(payment)];
 
 /** Còn phải thu chỉ trừ tiền đã đối chiếu; phiếu còn chờ được nêu riêng. */
 export const summarizePayments = ({ totalAmount }: Pick<Invoice, "totalAmount">, payments: readonly Payment[]) => {

@@ -34,7 +34,7 @@ const authProvider: AuthProvider = {
   check: async () => ({ authenticated: true }),
   getIdentity: async () => ({
     id: "e2e-user", openId: "e2e-user", name: "Lê Thị Lan", email: "fixture@example.invalid",
-    tenantId: tenant.id, tenantKey: tenant.tenantKey, tenantName: tenant.tenantName, tenants: [tenant],
+    employeeId: "e2e-employee", tenantId: tenant.id, tenantKey: tenant.tenantKey, tenantName: tenant.tenantName, tenants: [tenant],
     roles, permissions: [],
   }),
   login: async () => ({ success: true }),

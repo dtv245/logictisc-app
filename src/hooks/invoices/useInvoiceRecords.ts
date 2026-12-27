@@ -25,20 +25,20 @@ export const useInvoiceLines = (invoiceId: string) => {
   };
 };
 
-export const useInvoicePayments = (invoiceId: string) => {
+export const useInvoicePayments = (invoiceId?: string) => {
   const canList = useCan({ action: "list", resource: "payments" }).data?.can === true;
   const query = useList<Payment, ApiError>({
     errorNotification: false,
     filters: [{ field: "invoiceId", operator: "eq", value: invoiceId }],
     pagination: { current: 1, pageSize: MAX_PAYMENTS },
-    queryOptions: { enabled: canList, retry: false },
+    queryOptions: { enabled: canList && Boolean(invoiceId), retry: false },
     resource: "payments",
     sorters: [{ field: "recordedAt", order: "asc" }],
   });
   return {
     canList,
     error: query.error,
-    isLoading: canList && query.isLoading,
+    isLoading: canList && Boolean(invoiceId) && query.isLoading,
     items: query.data?.data ?? NO_PAYMENTS,
     refetch: () => void query.refetch(),
   };

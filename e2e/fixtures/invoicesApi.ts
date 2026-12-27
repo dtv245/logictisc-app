@@ -54,6 +54,9 @@ export const invoicesApi = (extra: AppApi = {}): AppApi => ({
   "GET /api/payments": ({ query: { invoiceId, status } }) =>
     paged(payments().filter((item) => (!invoiceId || item.invoiceId === invoiceId) && (!status || item.status === status))),
   "GET /api/payments/:id": ({ params }) => payments().find(({ id }) => id === params.id) ?? failure(404, "NOT_FOUND"),
+  "POST /api/payments": ({ body }) => ({ ...payment(158, { status: "PENDING", invoiceNumber: 85, recordedAt: at(0) }), ...(body as object) }),
+  "PUT /api/payments/:id": ({ body, params }) => ({ ...payments().find(({ id }) => id === params.id), ...(body as object) }),
+  "POST /api/payments/:id/cancel": ({ params }) => ({ ...payments().find(({ id }) => id === params.id), status: "CANCELLED" }),
   "GET /api/reports/receivables/aging": ({ query: { asOf } }) => ({
     currency: "VND", asOf, outstandingTotal: metric(26_320_000), overdueTotal: metric(7_960_000), invoiceCount: 2, invoicesWithoutDueDate: 0,
     buckets: [
