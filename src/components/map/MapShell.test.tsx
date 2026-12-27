@@ -151,6 +151,25 @@ describe("MapShell", () => {
     expect(state.maps[0].remove).toHaveBeenCalledOnce();
   });
 
+  it("draws the layers of a reused map that was still busy when the next screen took it", async () => {
+    const first = render(<MapShell mapReuseGraceMs={5_000}><span>First layer</span></MapShell>);
+    state.maps[0].handlers.get("load")?.();
+    await screen.findByText("First layer");
+    first.unmount();
+
+    state.maps[0].isStyleLoaded.mockReturnValue(false);
+    const second = render(<MapShell mapReuseGraceMs={0}><span>Next layer</span></MapShell>);
+    expect(screen.queryByText("Next layer")).not.toBeInTheDocument();
+
+    // Mapbox không phát lại "load" cho bản đồ đã tải, chỉ báo "idle" khi xong việc.
+    state.maps[0].isStyleLoaded.mockReturnValue(true);
+    state.maps[0].handlers.get("idle")?.();
+    expect(await screen.findByText("Next layer")).toBeInTheDocument();
+
+    second.unmount();
+    await act(async () => { await new Promise((resolve) => window.setTimeout(resolve, 0)); });
+  });
+
   it("shows the translated fallback when the public token is missing", () => {
     state.validation = { valid: false, token: null, reason: "missing" };
 
