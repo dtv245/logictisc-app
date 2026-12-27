@@ -44,7 +44,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | A Vận hành | https://github.com/dtv245/logictisc-app/pull/26 | xanh; dtv245 đã gộp vào main ngày 27/12/2026 |
 | B Đội xe và khách hàng | https://github.com/dtv245/logictisc-app/pull/27 | xanh; dtv245 đã gộp vào main ngày 27/12/2026 |
 | C Tài chính và lương | https://github.com/dtv245/logictisc-app/pull/28 | xanh (cả hai việc) |
-| D Màn còn thiếu | https://github.com/dtv245/logictisc-app/pull/29 | đang chạy lại |
+| D Màn còn thiếu | https://github.com/dtv245/logictisc-app/pull/29 | xanh (cả hai việc) |
 
 ## API cần backend làm
 
