@@ -49,6 +49,8 @@ export interface TmsFlowMapProps {
   overviewMode?: boolean;
   /** Bản nhỏ cho ngăn xem nhanh: chỉ có bản đồ, bỏ khung, khối chữ và chú thích bên dưới. */
   compact?: boolean;
+  /** Chiều cao bản đồ ở bản nhỏ. */
+  mapHeight?: number;
   /** Chữ của nút căn giữa; mặc định nói về lô hàng đang chọn. */
   recenterLabel?: string;
   /** Lô hàng đang chọn ở màn điều phối. */
@@ -84,6 +86,7 @@ export function TmsFlowMap({
   routeFallback,
   overviewMode = false,
   compact = false,
+  mapHeight = 220,
   recenterLabel,
   selectedLoad,
   waypoints,
@@ -258,7 +261,7 @@ export function TmsFlowMap({
       ? `${routeFallback.origin} → ${routeFallback.destination}`
       : null;
 
-  const canvasHeight = compact ? 220 : 320;
+  const canvasHeight = compact ? mapHeight : 320;
 
   return (
     <FlowPanel

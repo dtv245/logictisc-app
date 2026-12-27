@@ -1,10 +1,12 @@
-import { useCan, useCustom, useCustomMutation, useInvalidate, useNotification } from "@refinedev/core";
+import { useCan, useCustomMutation, useInvalidate, useNotification } from "@refinedev/core";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ApiError } from "@/types/api.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 import { TRIP_EXECUTION_ENDPOINTS } from "@/api/trips/tripExecution.api";
+import { useTripStops } from "@/hooks/trips/useTripStops";
+import { apiErrorText } from "@/utils/apiErrorText";
 
 export type TripStopAction = "arrive" | "startService" | "completeService" | "depart";
 
@@ -28,19 +30,7 @@ export const useTripStopActions = (tripId: string): UseTripStopActionsReturn => 
   const isSubmittingRef = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useCustom<TripStopExecution[], ApiError>({
-    url: TRIP_EXECUTION_ENDPOINTS.stops(tripId),
-    method: "get",
-    queryOptions: {
-      enabled: Boolean(tripId),
-    },
-  });
+  const { error, isError, isLoading, refetch, stops } = useTripStops(tripId);
 
   const { mutateAsync: mutateCustom } = useCustomMutation<
     TripStopExecution,
@@ -112,15 +102,13 @@ export const useTripStopActions = (tripId: string): UseTripStopActionsReturn => 
         });
         return true;
       } catch (err) {
-        const apiError = err as ApiError;
         open?.({
           type: "error",
-          message:
-            apiError?.message ||
-            t(
-              `trips.execution.actions.${action}Failed`,
-              "Failed to update stop status",
-            ),
+          message: apiErrorText(
+            err,
+            t,
+            t(`trips.execution.actions.${action}Failed`, "Failed to update stop status"),
+          ),
         });
         return false;
       } finally {
@@ -131,15 +119,11 @@ export const useTripStopActions = (tripId: string): UseTripStopActionsReturn => 
     [tripId, mutateCustom, open, t, invalidate, refetch, access.data?.can],
   );
 
-  const rawStops = Array.isArray(data?.data) ? data.data : [];
-  // Ensure stops are sorted by order ascending
-  const stops = [...rawStops].sort((a, b) => a.order - b.order);
-
   return {
     stops,
     isLoading,
     isError,
-    error: (error as ApiError) || null,
+    error,
     refetch: () => void refetch(),
     isSubmitting,
     canExecute: access.data?.can === true,

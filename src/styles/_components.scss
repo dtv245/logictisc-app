@@ -1433,3 +1433,42 @@
     max-width: min(280px, calc(100% - 16px));
   }
 }
+
+.avatar-primary.ant-avatar {
+  background: var(--color-primary);
+}
+
+/* Màn hẹp: nút của khung báo và của đầu thẻ xuống hàng riêng thay vì đè lên chữ. */
+@media (max-width: 767px) {
+  .action-alert.ant-alert {
+    flex-wrap: wrap;
+    row-gap: 12px;
+
+    .ant-alert-content {
+      flex-basis: 0;
+    }
+
+    .ant-alert-action {
+      flex-basis: 100%;
+      margin-inline-start: 0;
+
+      .ant-btn {
+        width: 100%;
+      }
+    }
+  }
+
+  .ant-card-head-wrapper {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding-block: 12px;
+  }
+
+  .ant-card-head-title {
+    flex: 1 1 auto;
+  }
+
+  .ant-card-extra {
+    margin-inline-start: 0;
+  }
+}

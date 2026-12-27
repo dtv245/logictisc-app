@@ -21,9 +21,10 @@ export function useTripStops(tripId: string | undefined) {
   );
 
   return {
+    error: query.error ?? null,
     isError: query.isError,
     isLoading: Boolean(tripId) && query.isLoading,
-    refetch: () => void query.refetch(),
+    refetch: () => query.refetch(),
     stops,
   };
 }
