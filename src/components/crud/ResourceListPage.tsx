@@ -46,10 +46,14 @@ interface ResourceListPageProps<TData extends BaseRecord> {
   headerButtons?: ReactNode | ((props: { defaultButtons: ReactNode }) => ReactNode);
   /** Khối nằm dưới bảng; có khối này thì bảng cao theo số dòng thay vì lấp hết màn hình. */
   footer?: ReactNode;
+  /** Danh sách chọn của các bộ lọc mà màn phải đọc từ máy chủ, theo tên bộ lọc. */
+  filterOptions?: Readonly<Record<string, readonly { label: string; value: string }[]>>;
   /** Bộ lọc khởi tạo của bảng (ví dụ lọc chuyến theo xe từ `?truck=`). */
   initialFilters?: CrudFilter[];
   /** Màn có form riêng thì mở trang sửa ở đây thay cho popup sửa dựng từ định nghĩa trường. */
   onEdit?: (id: string | number) => void;
+  /** Bấm vào dòng thì mở trang riêng của bản ghi thay cho ngăn xem nhanh. */
+  onOpen?: (id: string | number) => void;
   /** Ngăn xem nhanh riêng của màn; bỏ trống thì dùng ngăn chung dựng từ định nghĩa trường. */
   quickView?: (props: { id?: string; onClose: () => void }) => ReactNode;
   /** Hàng ô số dưới tên trang. */
@@ -62,11 +66,13 @@ export const ResourceListPage = <TData extends BaseRecord>({
   aside,
   cardTitle,
   columns,
+  filterOptions,
   footer,
   resource,
   headerButtons,
   initialFilters,
   onEdit,
+  onOpen,
   quickView,
   summary,
   tabCounts,
@@ -139,7 +145,14 @@ export const ResourceListPage = <TData extends BaseRecord>({
   const statusControl =
     entityFilters.controls.find((control) => control.isTabs)
     ?? entityFilters.controls.find((control) => control.field === "status" && control.options);
-  const filterControls = entityFilters.controls.filter((control) => control !== statusControl);
+  const filterControls = entityFilters.controls
+    .filter((control) => control !== statusControl)
+    .map((control) => {
+      const choices = filterOptions?.[control.field];
+      return choices
+        ? { ...control, optionNames: Object.fromEntries(choices.map(({ label, value }) => [value, label])), options: choices.map(({ value }) => value) }
+        : control;
+    });
   const statusColumn = columns.find(
     (column) => "dataIndex" in column && column.dataIndex === "status",
   ) as { statusLabel?: (status: string, translate: typeof t) => string } | undefined;
@@ -159,9 +172,9 @@ export const ResourceListPage = <TData extends BaseRecord>({
   );
   const openRecord = useCallback(
     ({ id }: BaseRecord) => {
-      if (id !== undefined) openView(id);
+      if (id !== undefined) (onOpen ?? openView)(id);
     },
-    [openView],
+    [onOpen, openView],
   );
   const actionContext = useMemo(
     () => ({ showEdit, showView: openView }),
@@ -290,9 +303,8 @@ export const ResourceListPage = <TData extends BaseRecord>({
         />
       )}
 
-      {quickView ? (
-        quickView({ id: viewId, onClose: closeView })
-      ) : (
+      {quickView?.({ id: viewId, onClose: closeView })}
+      {quickView || onOpen ? null : (
         <ResourceQuickView
           definition={definition ?? undefined}
           id={viewId}

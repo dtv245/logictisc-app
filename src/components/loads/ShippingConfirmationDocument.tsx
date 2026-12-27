@@ -36,26 +36,26 @@ export function ShippingConfirmationDocument({ load, customer, carrierName, prin
   const service = LOAD_SERVICE_TYPES.find((item) => item.code === record.type)?.label ?? text(record.type);
 
   return (
-    <article className="shipping-confirmation" data-testid="shipping-confirmation">
-      <header className="shipping-confirmation__header">
-        <div className="shipping-confirmation__carrier">
+    <article className="print-sheet" data-testid="shipping-confirmation">
+      <header className="print-sheet__header">
+        <div className="print-sheet__carrier">
           <img src="/favicon.svg" alt="" width={40} height={40} />
           <div>
             <strong>{carrierName}</strong>
-            <div className="shipping-confirmation__muted">Đơn vị vận tải</div>
+            <div className="print-sheet__muted">Đơn vị vận tải</div>
           </div>
         </div>
-        <div className="shipping-confirmation__meta">
+        <div className="print-sheet__meta">
           <div>Mã phiếu: <strong>PXN-{record.number ?? "—"}</strong></div>
           <div>Mã Load: <strong>#{record.number ?? "—"}</strong></div>
           <div>Ngày lập phiếu: {dayjs(printedAt).format("DD/MM/YYYY HH:mm")}</div>
         </div>
       </header>
 
-      <h1 className="shipping-confirmation__title">PHIẾU XÁC NHẬN VẬN CHUYỂN</h1>
-      <p className="shipping-confirmation__disclaimer">Đây không phải hóa đơn điện tử.</p>
+      <h1 className="print-sheet__title">PHIẾU XÁC NHẬN VẬN CHUYỂN</h1>
+      <p className="print-sheet__disclaimer">Đây không phải hóa đơn điện tử.</p>
 
-      <section className="shipping-confirmation__grid">
+      <section className="print-sheet__grid">
         <div>
           <h2>Khách hàng</h2>
           <p><strong>{text(customer?.name ?? record.customerName)}</strong></p>
@@ -82,7 +82,7 @@ export function ShippingConfirmationDocument({ load, customer, carrierName, prin
       </section>
 
       <h2>Hàng hóa</h2>
-      <table className="shipping-confirmation__table">
+      <table className="print-sheet__table">
         <thead>
           <tr><th>Mô tả</th><th>Trọng lượng</th><th>Thể tích</th><th>Ghi chú</th></tr>
         </thead>
@@ -105,7 +105,7 @@ export function ShippingConfirmationDocument({ load, customer, carrierName, prin
       </table>
 
       <h2>Cước vận chuyển</h2>
-      <table className="shipping-confirmation__table">
+      <table className="print-sheet__table">
         <tbody>
           <tr><td>Cước vận chuyển</td><td className="num">{amount !== undefined ? money(amount) : "—"}</td></tr>
           <tr><td>Thuế</td><td className="num">Theo hóa đơn tài chính</td></tr>
@@ -114,14 +114,14 @@ export function ShippingConfirmationDocument({ load, customer, carrierName, prin
       </table>
 
       <h2>Ghi chú</h2>
-      <p className="shipping-confirmation__notes">{text(record.notes)}</p>
+      <p className="print-sheet__notes">{text(record.notes)}</p>
 
       <h2>Điều khoản vận chuyển</h2>
-      <p className="shipping-confirmation__notes">
+      <p className="print-sheet__notes">
         Theo hợp đồng / thỏa thuận vận chuyển đã ký giữa hai bên. Phiếu này xác nhận thông tin lô hàng, không thay thế hóa đơn.
       </p>
 
-      <footer className="shipping-confirmation__signatures">
+      <footer className="print-sheet__signatures">
         <div><strong>Bên gửi</strong><span>(Ký, ghi rõ họ tên)</span></div>
         <div><strong>Đơn vị vận tải</strong><span>(Ký, ghi rõ họ tên)</span></div>
         <div><strong>Bên nhận</strong><span>(Ký, ghi rõ họ tên)</span></div>

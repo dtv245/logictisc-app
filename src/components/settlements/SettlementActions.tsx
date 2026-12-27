@@ -1,34 +1,82 @@
-/** Only confirmed state transitions are available; consequential commands require confirmation. */
-import { Alert, Button, Form, Input, Modal, Space } from "antd";
-import { useState } from "react";
+/** Nút ở đầu trang quyết toán: in bảng công, một việc cần làm tiếp và các việc ít gặp. */
+import { DownOutlined, PrinterOutlined } from "@ant-design/icons";
+import { Button, Dropdown, Flex } from "antd";
 import { useTranslation } from "react-i18next";
-import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
-import { ApiHttpError } from "@/lib/httpError";
-import type { UseSettlementActionsResult } from "@/hooks/settlements/useSettlementActions";
 
-export function SettlementActions({ actions }: { actions: UseSettlementActionsResult }) {
-  const { t } = useTranslation();
-  const [validationOpen, setValidationOpen] = useState(false);
-  const [form] = Form.useForm<{ reason: string }>();
-  return <Space direction="vertical" style={{ width: "100%" }}>
-    {actions.error && <Alert type="error" showIcon message={actions.error instanceof ApiHttpError ? t(`settlements.workflow.errors.${actions.error.code}`, { defaultValue: actions.error.message }) : actions.error.message}
-      description={actions.error instanceof ApiHttpError ? `${actions.error.code}${actions.error.requestId ? ` / ${t("bootstrap.requestId.label")}: ${actions.error.requestId}` : ""}` : undefined} />}
-    <Space wrap style={{ width: "100%" }}>
-      {(["submitReview", "approve", "lock", "resolveValidation"] as const).map((action) => actions.canExecute(action) &&
-        <ConfirmActionModal key={action} disabled={actions.pending} title={t(`settlements.workflow.${action}`)}
-          triggerLabel={t(`settlements.workflow.${action}`)} triggerAriaLabel={t(`settlements.workflow.${action}`)}
-          description={t("settlements.workflow.confirmAction")} onConfirm={async () => { await actions.execute({ action }); }} />)}
-      {actions.canExecute("requireValidation") && <Button disabled={actions.pending} onClick={() => setValidationOpen(true)}>{t("settlements.workflow.requireValidation")}</Button>}
-    </Space>
-    {validationOpen && <Modal open title={t("settlements.workflow.requireValidation")} onCancel={() => { if (!actions.pending) setValidationOpen(false); }}
-      confirmLoading={actions.pending} cancelButtonProps={{ disabled: actions.pending }} maskClosable={!actions.pending} keyboard={!actions.pending}
-      style={{ maxWidth: "calc(100vw - 32px)" }}
-      okText={t("actions.confirm")} onOk={async () => {
-        try { const values = await form.validateFields(); await actions.execute({ action: "requireValidation", payload: { reason: values.reason.trim() } }); form.resetFields(); setValidationOpen(false); }
-        catch { /* Domain error remains visible; preserve the user's input for correction. */ }
-      }}>
-      <Form form={form} layout="vertical"><Form.Item label={t("finance.reason")} name="reason" rules={[{ required: true, whitespace: true, max: 1000, message: t("settlements.workflow.reasonRequired") }]}>
-        <Input.TextArea maxLength={1000} /></Form.Item></Form>
-    </Modal>}
-  </Space>;
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { recordPath, routes } from "@/constants/routes";
+import type { UseSettlementActionsResult } from "@/hooks/settlements/useSettlementActions";
+import { useSettlementText } from "@/hooks/settlements/useSettlementText";
+import type { DriverSettlementView, SettlementStatus } from "@/types/settlements/settlement.dto";
+
+/** Việc cần thêm thông tin nên mở hộp thoại riêng. */
+export type SettlementDialog = "adjustments" | "requireValidation" | "reversal";
+const DIALOGS: readonly SettlementDialog[] = ["requireValidation", "adjustments", "reversal"];
+
+/** Việc tiếp theo của từng bước; đang chờ kiểm tra thì vẫn hiện Gửi duyệt nhưng chưa bấm được. */
+const NEXT_STEP: Partial<Record<SettlementStatus, "approve" | "lock" | "submitReview">> = {
+  APPROVED: "lock",
+  CALCULATED: "submitReview",
+  IN_REVIEW: "approve",
+  VALIDATION_REQUIRED: "submitReview",
+};
+
+interface SettlementActionsProps {
+  actions: UseSettlementActionsResult;
+  /** Số chuyến lệch km cần nhắc lại trước khi gửi duyệt hoặc duyệt. */
+  gapCount: number;
+  onOpenDialog: (dialog: SettlementDialog) => void;
+  settlement: DriverSettlementView;
 }
+
+export const SettlementActions = ({ actions, gapCount, onOpenDialog, settlement }: SettlementActionsProps) => {
+  const { t } = useTranslation();
+  const { money } = useSettlementText();
+  const { currency, id, settlementNet, status } = settlement;
+  const next = NEXT_STEP[status];
+  const dialogs = DIALOGS.filter((dialog) => actions.canExecute(dialog) && !(dialog === "requireValidation" && status === "VALIDATION_REQUIRED"));
+
+  return (
+    <Flex gap={8} wrap>
+      {dialogs.length > 0 ? (
+        <Dropdown
+          disabled={actions.pending}
+          menu={{
+            items: dialogs.map((dialog) => ({
+              danger: dialog === "reversal",
+              key: dialog,
+              label: t(`driverSettlements.actions.${dialog}`),
+              onClick: () => onOpenDialog(dialog),
+            })),
+          }}
+          trigger={["click"]}
+        >
+          <Button>{t("driverSettlements.actions.more")} <DownOutlined /></Button>
+        </Dropdown>
+      ) : null}
+      <LinkButton icon={<PrinterOutlined />} to={recordPath(routes.resources.settlements.print, id)}>
+        {t("driverSettlements.actions.print")}
+      </LinkButton>
+      {next && actions.isPermitted(next) ? (
+        <ConfirmActionModal
+          buttonType="primary"
+          confirmLabel={t(`driverSettlements.actions.${next}`)}
+          description={
+            <>
+              <p>{t(`driverSettlements.confirm.${next}`, { amount: money(settlementNet, currency) })}</p>
+              {gapCount > 0 ? <p>{t("driverSettlements.confirm.gaps", { count: gapCount })}</p> : null}
+            </>
+          }
+          disabled={actions.pending || !actions.canExecute(next)}
+          onConfirm={async () => {
+            await actions.execute({ action: next });
+          }}
+          title={t(`driverSettlements.actions.${next}`)}
+          triggerAriaLabel={t(`driverSettlements.actions.${next}`)}
+          triggerLabel={t(`driverSettlements.actions.${next}`)}
+        />
+      ) : null}
+    </Flex>
+  );
+};

@@ -25,8 +25,8 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 19 | C | M-10 Lập hóa đơn /invoices/create | xong | feat/ui-tai-chinh | Một hóa đơn gắn một đơn; gộp nhiều đơn chờ backend |
 | 20 | C | M-11 Thanh toán /payments | xong | feat/ui-tai-chinh | Bỏ phần đọc sao kê và gợi ý ghép tiền vì chưa có API |
 | 21 | C | M-11 Lợi nhuận /finance/profitability | xong | feat/ui-tai-chinh | Theo đơn thay cho theo chuyến; bỏ tab theo khách và ô chọn ngày vì chưa có API |
-| 22 | C | M-12 Quyết toán /settlements | chưa làm | feat/ui-tai-chinh | |
-| 23 | C | M-13 Bảng lương /payroll | chưa làm | feat/ui-tai-chinh | |
+| 22 | C | M-12 Quyết toán /settlements | xong | feat/ui-tai-chinh | Danh sách, trang bốn bước, cảnh báo lệch km từ 10%, bảng in A4 cho tài xế ký. Chưa có: nút Chấp nhận km và Tính theo km kế hoạch, tiền điểm giao, ghi chú của tài xế, tên người lập và người duyệt vì thiếu API |
+| 23 | C | M-13 Bảng lương /payroll | đang làm | feat/ui-tai-chinh | |
 | 24 | D | LK-01 Đăng nhập /login | chưa làm | feat/ui-man-moi | |
 | 25 | D | CD-01 Cài đặt AI /settings | chưa làm | feat/ui-man-moi | |
 | 26 | D | LK-05 Kết nối Lark /settings | chưa làm | feat/ui-man-moi | |
@@ -43,7 +43,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 |---|---|---|
 | A Vận hành | https://github.com/dtv245/logictisc-app/pull/26 | xanh; dtv245 đã gộp vào main ngày 27/12/2026 |
 | B Đội xe và khách hàng | https://github.com/dtv245/logictisc-app/pull/27 | xanh (cả hai việc) |
-| C Tài chính và lương | | |
+| C Tài chính và lương | https://github.com/dtv245/logictisc-app/pull/28 | đang làm tiếp |
 | D Màn còn thiếu | | |
 
 ## API cần backend làm
@@ -137,6 +137,12 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - GET /api/reports/profitability/by-trip: thu, từng khoản chi, lãi, km chạy rỗng của mỗi chuyến. Màn Lợi nhuận
 - GET /api/reports/profitability/by-customer: thu, từng khoản chi, lãi của mỗi khách. Màn Lợi nhuận đang thiếu tab Theo khách
 - Ba báo cáo /api/reports/profitability/*: nhận from, to để tính theo khoảng thời gian. Hiện số liệu là của mọi đơn từ trước tới nay
+- Đổi số km tính tiền của một chuyến (M-12): `POST /api/driver-settlements/{id}/lines/{lineId}/paid-miles` gửi `{ miles, reason }`, tính lại quyết toán và trả `DriverSettlementView`; cần cho hai nút Chấp nhận km thực tế và Tính theo km kế hoạch
+- Tiền điểm giao (M-12): thêm dòng `STOP` vào quyết toán theo `stopPayRate` của chính sách lương
+- Dòng quyết toán (M-12): thêm `tripNumber, tripName, completedAt, plannedMiles, actualMiles, driverNote` vào `SettlementLineView`. Hiện app phải đọc riêng từng chuyến, và vai kế toán, lương không đọc được chuyến nên không thấy km kế hoạch
+- Km thực tế của tài xế (M-12): chưa có chỗ nào ghi `trip_driver_assignments.actual_miles`, nên cảnh báo lệch km chỉ hiện khi backend ghi số này
+- Người lập và người duyệt quyết toán (M-12): thêm `calculatedByName, approvedByName, lockedByName`; chặn người lập tự duyệt ở máy chủ, app không tự biết ai là người lập
+- Danh sách tài xế để chọn cho vai kế toán và lương (M-12): `GET /api/drivers/options` trả `[{ id, name }]`; hiện hai vai này không đọc được `GET /api/drivers`
 
 ## Tự quyết
 
@@ -226,3 +232,8 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Lợi nhuận: ghi Tạm tính khi đơn chưa có tiền dầu, chưa có tiền tài xế, có khoản chưa phân loại hoặc chi phí chuyến chưa chia. Chưa có hóa đơn hoặc chưa có chi phí thì không ghi lãi
 - Lợi nhuận: câu Vì sao lỗ do app dựng từ số liệu nên không gắn nhãn AI. Nút Tìm đơn chiều về mở Điều phối và lọc đơn lấy hàng ở tỉnh vừa giao, chỉ trong các đơn đã tải
 - Lợi nhuận: bỏ ô lọc bằng mã đơn dài; xem lãi một đơn thì bấm vào dòng hoặc mở đơn đó. Chỉ số mỗi dặm trong trang đơn đổi thành mỗi km
+- Quyết toán: lệch km từ 10% chỉ cảnh báo và nhắc lại ở hộp xác nhận, không khóa nút Gửi duyệt, vì backend không có luật này. Muốn giữ lại thì bấm Ghi cần kiểm tra, khi đó Gửi duyệt bị khóa tới lúc bấm Đã kiểm tra xong
+- Quyết toán: câu về người duyệt ghi là "nên khác người lập" vì backend chưa chặn, app không hứa điều máy chủ chưa làm
+- Quyết toán: bỏ ô tìm trong danh sách vì backend không có tìm kiếm, ô cũ chỉ tìm trong các dòng đã tải; thay bằng lọc theo kỳ, tài xế, loại trên máy chủ. Mã quyết toán dài chỉ còn ở bảng in
+- Quyết toán: thêm trang in khổ A4 /settlements/:id/print, dùng chung kiểu tờ giấy với phiếu xác nhận vận chuyển
+- Quyết toán: vai kế toán, lương chọn tài xế từ bảng chấm công, không có quyền đó thì từ các quyết toán đã lập, và được báo trước trong hộp thoại

@@ -1,5 +1,5 @@
 /** Settlement list/lookup/calculation queries through the existing Refine transport. */
-import { useCan, useCustom, useCustomMutation, useNotification } from "@refinedev/core";
+import { useCan, useCustom, useCustomMutation, useInvalidate, useNotification } from "@refinedev/core";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -13,9 +13,12 @@ import type {
 import { SETTLEMENT_ENDPOINTS } from "@/api/settlements/settlement.api";
 import { settlementKeys } from "@/api/settlements/settlement.keys";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { apiErrorText } from "@/utils/apiErrorText";
+import { isUuid } from "@/utils/uuid";
 import { useQueryClient } from "@tanstack/react-query";
 
-export const SETTLEMENTS_QUERY_KEY = ["driver-settlements"];
+/** Số dòng tối đa backend trả trong một lần gọi. */
+const MAX_ROWS = 100;
 
 export interface UseSettlementsReturn {
   settlements: DriverSettlementView[];
@@ -27,11 +30,12 @@ export interface UseSettlementsReturn {
 }
 
 export const useSettlements = (
-  filters?: SettlementFilterParams
+  filters?: SettlementFilterParams,
+  { enabled = true }: { enabled?: boolean } = {},
 ): UseSettlementsReturn => {
   const { tenant } = useCurrentTenant();
   const access = useCan({ resource: "settlements", action: "SETTLEMENT_VIEW" });
-  const queryParams: Record<string, string> = {};
+  const queryParams: Record<string, string> = { pageSize: String(MAX_ROWS) };
   if (filters?.payPeriodId) queryParams.payPeriodId = filters.payPeriodId;
   if (filters?.driverId) queryParams.driverId = filters.driverId;
   if (filters?.status) queryParams.status = filters.status;
@@ -46,13 +50,13 @@ export const useSettlements = (
     errorNotification: false,
     queryOptions: {
       queryKey: settlementKeys.list(tenant?.tenantKey, filters),
-      enabled: Boolean(tenant?.tenantKey && access.data?.can),
+      enabled: enabled && Boolean(tenant?.tenantKey && access.data?.can),
       keepPreviousData: true,
       staleTime: 30_000,
     },
     method: "get",
     config: {
-      query: Object.keys(queryParams).length > 0 ? queryParams : undefined,
+      query: queryParams,
     },
   });
 
@@ -81,7 +85,9 @@ export const usePayPeriods = (): UsePayPeriodsReturn => {
     ApiError
   >({
     url: SETTLEMENT_ENDPOINTS.payPeriods,
-    queryOptions: { queryKey: settlementKeys.periods(tenant?.tenantKey), enabled: Boolean(tenant?.tenantKey && access.data?.can) },
+    config: { query: { pageSize: MAX_ROWS } },
+    errorNotification: false,
+    queryOptions: { queryKey: settlementKeys.periods(tenant?.tenantKey), enabled: Boolean(tenant?.tenantKey && access.data?.can), staleTime: 30_000 },
     method: "get",
   });
 
@@ -103,6 +109,7 @@ export interface UseCalculateSettlementReturn {
 export const useCalculateSettlement = (): UseCalculateSettlementReturn => {
   const { t } = useTranslation();
   const { open } = useNotification();
+  const invalidate = useInvalidate();
   const queryClient = useQueryClient();
   const { tenant } = useCurrentTenant();
   const access = useCan({ resource: "settlements", action: "SETTLEMENT_CALCULATE" });
@@ -129,6 +136,8 @@ export const useCalculateSettlement = (): UseCalculateSettlementReturn => {
           url: SETTLEMENT_ENDPOINTS.calculate,
           method: "post",
           values: payload,
+          errorNotification: false,
+          successNotification: false,
         });
 
         open?.({
@@ -139,18 +148,20 @@ export const useCalculateSettlement = (): UseCalculateSettlementReturn => {
           ),
         });
 
-        await queryClient.invalidateQueries({ queryKey: ["settlements", tenantKey, "list"], refetchType: "active" });
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["settlements", tenantKey, "list"], refetchType: "active" }),
+          invalidate({ invalidates: ["list"], resource: "settlements" }),
+        ]);
 
         return response.data;
       } catch (err: unknown) {
-        const apiError = err as ApiError;
         open?.({
           type: "error",
           message: t(
             "settlements.calculateError",
             "Failed to calculate settlement"
           ),
-          description: apiError?.message || String(err),
+          description: apiErrorText(err, t, t("queryError.title")),
         });
         return null;
       } finally {
@@ -158,11 +169,36 @@ export const useCalculateSettlement = (): UseCalculateSettlementReturn => {
         setIsCalculating(false);
       }
     },
-    [mutateCustom, open, queryClient, tenantKey, canCalculate, t]
+    [mutateCustom, open, queryClient, invalidate, tenantKey, canCalculate, t]
   );
 
   return {
     calculateSettlement,
     isCalculating,
+  };
+};
+
+/** Một quyết toán kèm các dòng của nó. */
+export const useSettlement = (id: string | undefined) => {
+  const { tenant } = useCurrentTenant();
+  const access = useCan({ resource: "settlements", action: "SETTLEMENT_VIEW" });
+  const canView = access.data?.can === true;
+  const { data, error, isError, isFetching, isLoading, refetch } = useCustom<DriverSettlementView, ApiError>({
+    errorNotification: false,
+    method: "get",
+    queryOptions: {
+      enabled: Boolean(tenant?.tenantKey && isUuid(id) && canView),
+      queryKey: settlementKeys.detail(tenant?.tenantKey, id ?? ""),
+    },
+    url: SETTLEMENT_ENDPOINTS.get(id ?? ""),
+  });
+  return {
+    error,
+    isError,
+    isFetching,
+    isForbidden: !access.isLoading && !canView,
+    isLoading: access.isLoading || (canView && isLoading),
+    refetch: () => void refetch(),
+    settlement: data?.data,
   };
 };

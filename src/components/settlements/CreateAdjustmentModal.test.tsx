@@ -1,9 +1,9 @@
 /** Corrections keep immutable parent data, explicit currency/amounts and retry identity. */
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { CustomParams, DataProvider } from "@refinedev/core";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { CreateAdjustmentModal } from "@/components/settlements/CreateAdjustmentModal";
-import { SettlementActions } from "@/components/settlements/SettlementActions";
 import { useSettlementActions } from "@/hooks/settlements/useSettlementActions";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { settlement, settlementId } from "@/tests/fixtures/settlement";
@@ -11,7 +11,9 @@ import { ApiHttpError } from "@/lib/httpError";
 vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 function Probe({ onCreated = () => undefined }: { onCreated?: (id: string) => void }) {
   const actions = useSettlementActions({ ...settlement, status: "LOCKED" });
-  return <><SettlementActions actions={actions} /><CreateAdjustmentModal actions={actions} currency="EUR" onCreated={onCreated} /></>;
+  const [open, setOpen] = useState(false);
+  return <><button onClick={() => setOpen(true)} type="button">Open correction</button>
+    <CreateAdjustmentModal actions={actions} currency="EUR" onClose={() => setOpen(false)} onCreated={onCreated} open={open} /></>;
 }
 const records: Record<string, object[]> = {
   loads: [{ id: "load-1043", number: 1043, name: "Rotterdam - Berlin" }],
@@ -30,7 +32,7 @@ describe("CreateAdjustmentModal", () => {
   it("requires reason and positive explicit amount without editing parent history", async () => {
     const request = vi.fn(async () => settlement);
     await renderFinance(<Probe />, request, { listRequest });
-    fireEvent.click(await screen.findByRole("button", { name: "Create Adjustment" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open correction" }));
     const dialog = await screen.findByRole("dialog"); fireEvent.click(within(dialog).getByRole("button", { name: "Create Adjustment" }));
     expect(await within(dialog).findByText("Enter a reason within the allowed length.")).toBeInTheDocument(); expect(request).not.toHaveBeenCalled();
     await fill(dialog); fireEvent.change(within(dialog).getByLabelText("Amount"), { target: { value: "0" } });
@@ -42,9 +44,9 @@ describe("CreateAdjustmentModal", () => {
     const error = new ApiHttpError({ statusCode: 400, code: "VALIDATION_ERROR", message: "Correction invalid", requestId: "adjustment-request", fieldErrors: { "lines[0].amount": ["Amount needs verification"] } });
     const request = vi.fn<(options: CustomParams) => Promise<unknown>>().mockRejectedValueOnce(error).mockResolvedValueOnce({ ...settlement, id: childId, settlementType: "ADJUSTMENT", parentSettlementId: settlementId });
     const onCreated = vi.fn(); await renderFinance(<Probe onCreated={onCreated} />, request, { listRequest });
-    fireEvent.click(await screen.findByRole("button", { name: "Create Adjustment" })); const dialog = await screen.findByRole("dialog"); await fill(dialog);
+    fireEvent.click(await screen.findByRole("button", { name: "Open correction" })); const dialog = await screen.findByRole("dialog"); await fill(dialog);
     fireEvent.click(within(dialog).getByRole("button", { name: "Create Adjustment" })); expect(await within(dialog).findByText("Amount needs verification")).toBeInTheDocument();
-    expect(screen.getByText(/adjustment-request/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/adjustment-request/)).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("button", { name: "Create Adjustment" }));
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith(childId));
     expect(request).toHaveBeenCalledTimes(2);
@@ -58,7 +60,7 @@ describe("CreateAdjustmentModal", () => {
   it("links the correction to a load and a trip picked from lists", async () => {
     const request = vi.fn<(options: CustomParams) => Promise<unknown>>().mockResolvedValue({ ...settlement, id: "55555555-5555-4555-8555-555555555555" });
     await renderFinance(<Probe />, request, { listRequest });
-    fireEvent.click(await screen.findByRole("button", { name: "Create Adjustment" })); const dialog = await screen.findByRole("dialog"); await fill(dialog);
+    fireEvent.click(await screen.findByRole("button", { name: "Open correction" })); const dialog = await screen.findByRole("dialog"); await fill(dialog);
     fireEvent.mouseDown(within(dialog).getByLabelText("Load")); fireEvent.click(await screen.findByText("#1043 · Rotterdam - Berlin"));
     fireEvent.mouseDown(within(dialog).getByLabelText("Trip")); fireEvent.click(await screen.findByText("#77 · Night run"));
     fireEvent.click(within(dialog).getByRole("button", { name: "Create Adjustment" }));

@@ -99,6 +99,13 @@ export const foundationApiResources = {
     allowedFilterFields: ["search", "type", "countryCode"],
     allowedSortFields: ["name", "code", "type", "countryCode", "createdAt"],
   },
+  settlements: {
+    allowGenericMutation: false,
+    collectionPath: "/api/driver-settlements",
+    hasPageInMeta: true,
+    allowedFilterFields: ["status", "payPeriodId", "driverId", "settlementType"],
+    allowedSortFields: [],
+  },
 } as const satisfies Readonly<Record<string, ApiResourceDefinition>>;
 
 // Đây là allowlist chung cho cả Refine navigation và router. Resource chỉ có

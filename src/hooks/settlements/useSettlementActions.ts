@@ -1,5 +1,5 @@
 /** Owns confirmed settlement commands, state/permission checks, single-flight and affected cache invalidation. */
-import { useCan, useCustomMutation, useNotification } from "@refinedev/core";
+import { useCan, useCustomMutation, useInvalidate, useNotification } from "@refinedev/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,7 @@ import { useCurrentTenant } from "@/hooks/useCurrentTenant";
 import type { DriverSettlementView, SettlementAdjustmentPayload, SettlementStatus } from "@/types/settlements/settlement.dto";
 import { ApiHttpError } from "@/lib/httpError";
 import { SETTLEMENT_ENDPOINTS } from "@/api/settlements/settlement.api";
+import { apiErrorText } from "@/utils/apiErrorText";
 
 export type SettlementCommand =
   | { action: "submitReview" | "approve" | "lock" | "resolveValidation" }
@@ -21,13 +22,17 @@ export const SETTLEMENT_COMMAND_STATES: Record<SettlementAction, readonly Settle
 export interface UseSettlementActionsResult {
   pending: boolean;
   error: Error | null;
+  /** Có quyền và quyết toán đang ở đúng bước. */
   canExecute: (action: SettlementAction) => boolean;
+  /** Có quyền, chưa xét bước đang ở. */
+  isPermitted: (action: SettlementAction) => boolean;
   execute: (command: SettlementCommand) => Promise<DriverSettlementView | undefined>;
 }
 export function useSettlementActions(settlement: DriverSettlementView): UseSettlementActionsResult {
   const { t } = useTranslation();
   const { tenant } = useCurrentTenant();
   const client = useQueryClient();
+  const invalidate = useInvalidate();
   const { open } = useNotification();
   const mutation = useCustomMutation<DriverSettlementView, ApiHttpError>();
   const review = useCan({ resource: "settlements", action: "SETTLEMENT_REVIEW" });
@@ -43,7 +48,8 @@ export function useSettlementActions(settlement: DriverSettlementView): UseSettl
   const flight = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  const canExecute = (action: SettlementAction): boolean => Boolean(tenant?.tenantKey && permissions[action] === true && SETTLEMENT_COMMAND_STATES[action].includes(settlement.status));
+  const isPermitted = (action: SettlementAction): boolean => Boolean(tenant?.tenantKey && permissions[action] === true);
+  const canExecute = (action: SettlementAction): boolean => isPermitted(action) && SETTLEMENT_COMMAND_STATES[action].includes(settlement.status);
   const execute = async (command: SettlementCommand): Promise<DriverSettlementView | undefined> => {
     if (flight.current) return undefined;
     if (!canExecute(command.action)) throw new Error(t("forbidden.description"));
@@ -56,6 +62,7 @@ export function useSettlementActions(settlement: DriverSettlementView): UseSettl
       await Promise.all([
         client.invalidateQueries({ queryKey: ["settlements", tenant?.tenantKey, "detail", settlement.id], refetchType: "active" }),
         client.invalidateQueries({ queryKey: ["settlements", tenant?.tenantKey, "list"], refetchType: "active" }),
+        invalidate({ invalidates: ["list"], resource: "settlements" }),
         client.invalidateQueries({ predicate: ({ queryKey: key }) => key[1] === tenant?.tenantKey &&
           ((key[0] === "load-finance" && typeof key[2] === "string" && loadIds.has(key[2])) ||
           (key[0] === "profitability" && key[2] === "by-load" && (key[3] === null || (typeof key[3] === "string" && loadIds.has(key[3]))))), refetchType: "active" }),
@@ -65,9 +72,9 @@ export function useSettlementActions(settlement: DriverSettlementView): UseSettl
     } catch (cause) {
       const failure = cause instanceof Error ? cause : new Error(t("settlements.workflow.actionFailed"));
       setError(failure);
-      open?.({ type: "error", message: t("settlements.workflow.actionFailed"), description: failure.message });
+      open?.({ type: "error", message: t("settlements.workflow.actionFailed"), description: apiErrorText(failure, t, failure.message) });
       throw failure;
     } finally { flight.current = false; setPending(false); }
   };
-  return { pending, error, canExecute, execute };
+  return { pending, error, canExecute, execute, isPermitted };
 }

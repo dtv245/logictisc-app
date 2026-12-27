@@ -28,6 +28,8 @@ const capabilityOverrides: Readonly<Record<string, ResourceCapabilities>> = {
   invoices: { create: true, delete: false, edit: true },
   documents: { create: false, delete: true, edit: false },
   notifications: { create: false, delete: false, edit: false },
+  // Quyết toán chỉ đổi qua các lệnh riêng (tính, gửi duyệt, duyệt, khóa, điều chỉnh).
+  settlements: { create: false, delete: false, edit: false },
 };
 
 export const getResourceCapabilities = (

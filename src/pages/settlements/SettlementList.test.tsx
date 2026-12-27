@@ -1,219 +1,154 @@
-import { fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
-import { Refine } from "@refinedev/core";
-import type { ReactNode } from "react";
-import { createAccessControlProvider } from "@/providers/access-control-provider";
+/** Danh sách quyết toán: lọc trên máy chủ, mở trang chi tiết và tính quyết toán mới. */
+import type { CustomParams } from "@refinedev/core";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { Route } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MemoryRouter } from "react-router-dom";
-import { setTestLocale } from "@/tests/testLocale";
 
+import { driverAttendanceApi } from "@/api/drivers/driver-attendance.api";
+import { routes } from "@/constants/routes";
+import { ApiHttpError } from "@/lib/httpError";
 import { SettlementList } from "@/pages/settlements/SettlementList";
-import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
+import { renderWithRefine, type RenderWithRefineOptions } from "@/tests/fixtures/renderWithRefine";
 
-const mockUseSettlements = vi.fn();
-const mockUsePayPeriods = vi.fn();
-const mockUseDrivers = vi.fn();
-const mockCalculateSettlement = vi.fn();
+vi.mock("@/api/drivers/driver-attendance.api", () => ({ driverAttendanceApi: { getOverview: vi.fn() } }));
 
-const render = (ui: ReactNode) => rtlRender(
-  <Refine accessControlProvider={createAccessControlProvider({ getJwtRoles: async () => ["ACCOUNTANT"] })}>
-    {ui}
-  </Refine>,
-);
-
-vi.mock("@/hooks/settlements/settlement.query", () => ({
-  useSettlements: (filters?: unknown) => mockUseSettlements(filters),
-  usePayPeriods: () => mockUsePayPeriods(),
-  useDrivers: () => mockUseDrivers(),
-  useCalculateSettlement: () => ({
-    calculateSettlement: mockCalculateSettlement,
-    isCalculating: false,
-  }),
-}));
+const { list, show } = routes.resources.settlements;
+const settlement = (id: string, driverName: string, values: Record<string, unknown> = {}) => ({
+  currency: "USD", deductionAmount: 100, driverId: `driver-${id}`, driverName, grossEarnings: 2450, id, payPeriodCode: "PP-12A", payPeriodId: "pp-1",
+  reimbursementAmount: 150, settlementNet: 2500, settlementNumber: `DS-${id}`, settlementType: "ORIGINAL", status: "CALCULATED", ...values,
+});
+const SETTLEMENTS = [
+  settlement("s1", "Alex Driver"),
+  settlement("s2", "Beth Runner", { currency: "EUR", settlementNet: 1150, settlementType: "ADJUSTMENT", status: "APPROVED" }),
+  settlement("s3", "Charlie Brown", { payPeriodCode: "PP-11B", payPeriodId: "pp-0", settlementNet: 800, settlementType: "REVERSAL", status: "LOCKED" }),
+];
+const PERIODS = [
+  { endDate: "2026-12-15", id: "pp-1", periodCode: "PP-12A", startDate: "2026-12-01", status: "OPEN" },
+  { endDate: "2026-11-15", id: "pp-2", periodCode: "PP-11A", startDate: "2026-11-01", status: "CLOSED" },
+];
+const identity = { employeeId: "e1", id: "u1", roles: ["PAYROLL"], tenantKey: "tenant" };
+const customs = { "/api/driver-settlements": SETTLEMENTS, "/api/pay-periods": PERIODS };
+const open = (query = "", options: RenderWithRefineOptions = {}) =>
+  renderWithRefine(<SettlementList />, {
+    at: { path: list, url: `${list}${query}` },
+    customs,
+    identity,
+    lists: { drivers: [{ firstName: "Alex", id: "driver-s1", lastName: "Driver" }], settlements: SETTLEMENTS },
+    others: <Route element={<p>Trang quyết toán</p>} path={show} />,
+    ...options,
+  });
+const rowOf = async (name: string) => (await screen.findByRole("link", { name })).closest("tr")!;
+const pick = async (label: string, option: string) => {
+  const dialog = await screen.findByRole("dialog");
+  fireEvent.mouseDown(within(dialog).getByLabelText(label));
+  fireEvent.click(await screen.findByText(option, { selector: ".ant-select-item-option-content" }));
+};
+const calculate = async () => {
+  fireEvent.click(await screen.findByRole("button", { name: /Tính quyết toán/ }));
+  await pick("Tài xế", "Alex Driver");
+};
 
 describe("SettlementList", () => {
-  const sampleSettlements: DriverSettlementView[] = [
-    {
-      id: "ds-001",
-      settlementNumber: "DS-2026-001",
-      driverId: "drv-001",
-      driverName: "Alex Driver",
-      payPeriodId: "pp-001",
-      payPeriodCode: "PP-2026-W40",
-      settlementType: "ORIGINAL",
-      status: "CALCULATED",
-      currency: "USD",
-      grossEarnings: 2450.0,
-      reimbursementAmount: 150.0,
-      deductionAmount: 100.0,
-      settlementNet: 2500.0,
-      calculatedAt: "2026-10-04T10:00:00Z",
-      approvedAt: null,
-      lockedAt: null,
-    },
-    {
-      id: "ds-002",
-      settlementNumber: "DS-2026-002",
-      driverId: "drv-002",
-      driverName: "Beth Runner",
-      payPeriodId: "pp-001",
-      payPeriodCode: "PP-2026-W40",
-      settlementType: "ADJUSTMENT",
-      status: "APPROVED",
-      currency: "EUR",
-      grossEarnings: 1200.0,
-      reimbursementAmount: 0.0,
-      deductionAmount: 50.0,
-      settlementNet: 1150.0,
-      calculatedAt: "2026-10-04T11:00:00Z",
-      approvedAt: "2026-10-04T12:00:00Z",
-      lockedAt: null,
-    },
-    {
-      id: "ds-003",
-      settlementNumber: "DS-2026-003",
-      driverId: "drv-003",
-      driverName: "Charlie Brown",
-      payPeriodId: "pp-002",
-      payPeriodCode: "PP-2026-W41",
-      settlementType: "REVERSAL",
-      status: "LOCKED",
-      currency: "USD",
-      grossEarnings: 800.0,
-      reimbursementAmount: 0.0,
-      deductionAmount: 0.0,
-      settlementNet: 800.0,
-      calculatedAt: "2026-10-04T13:00:00Z",
-      approvedAt: "2026-10-04T14:00:00Z",
-      lockedAt: "2026-10-04T15:00:00Z",
-    },
-  ];
+  beforeEach(() => vi.mocked(driverAttendanceApi.getOverview).mockReset());
 
-  beforeEach(async () => {
-    await setTestLocale("en");
-    mockUseSettlements.mockReturnValue({
-      settlements: sampleSettlements,
-      isLoading: false,
-      isError: false,
-      error: null,
-      refetch: vi.fn(),
+  it("mỗi dòng có tài xế, kỳ lương, loại, số tiền và trạng thái", async () => {
+    await open();
+    const first = await rowOf("Alex Driver");
+    expect(await within(first).findByText("01/12/2026 đến 15/12/2026")).toBeInTheDocument();
+    expect(within(first).getByText("Bản gốc")).toBeInTheDocument();
+    expect(within(first).getByText("Đã tính")).toBeInTheDocument();
+    expect(within(await rowOf("Beth Runner")).getByText("Điều chỉnh")).toBeInTheDocument();
+    expect(within(await rowOf("Beth Runner")).getByText("Đã duyệt")).toBeInTheDocument();
+    const last = await rowOf("Charlie Brown");
+    expect(within(last).getByText("Bản đảo")).toBeInTheDocument();
+    expect(within(last).getByText("Đã khóa")).toBeInTheDocument();
+    // Kỳ không đọc được ngày thì ghi mã kỳ.
+    expect(within(last).getByText("PP-11B")).toBeInTheDocument();
+  });
+
+  it("giữ loại tiền của từng dòng, không cộng các loại tiền với nhau và không có nút sửa", async () => {
+    await open();
+    expect(within(await rowOf("Alex Driver")).getByText("2.500,00 US$")).toBeInTheDocument();
+    expect(within(await rowOf("Beth Runner")).getByText("1.150,00 €")).toBeInTheDocument();
+    expect(screen.queryByText(/4\.450/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Sửa/ })).not.toBeInTheDocument();
+  });
+
+  it("chọn tab trạng thái hay tài xế thì máy chủ lọc, không lọc trên các dòng đang có", async () => {
+    const { getList } = await open();
+    await rowOf("Alex Driver");
+    const lastFilters = () => getList.mock.calls.map(([params]) => params).filter(({ resource }) => resource === "settlements").at(-1)!.filters;
+    fireEvent.click(screen.getByRole("tab", { name: /Chờ duyệt/ }));
+    await waitFor(() => expect(lastFilters()).toContainEqual(expect.objectContaining({ field: "status", value: "IN_REVIEW" })));
+
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "Tài xế" }));
+    fireEvent.click(await screen.findByText("Alex Driver", { selector: ".ant-select-item-option-content" }));
+    await waitFor(() => expect(lastFilters()).toEqual(expect.arrayContaining([
+      expect.objectContaining({ field: "status", value: "IN_REVIEW" }),
+      expect.objectContaining({ field: "driverId", value: "driver-s1" }),
+    ])));
+  });
+
+  it("bấm vào dòng thì mở trang quyết toán", async () => {
+    await open();
+    fireEvent.click(within(await rowOf("Alex Driver")).getByText("Bản gốc"));
+    expect(await screen.findByText("Trang quyết toán")).toBeInTheDocument();
+  });
+
+  it("tính quyết toán cho một tài xế trong kỳ đang mở rồi mở ngay quyết toán đó", async () => {
+    const send = vi.fn<(options: CustomParams) => unknown>(() => SETTLEMENTS[0]);
+    await open("", { customs: { ...customs, "/api/driver-settlements/calculate": send } });
+    await calculate();
+    fireEvent.mouseDown(within(screen.getByRole("dialog")).getByLabelText("Kỳ lương"));
+    expect(await screen.findByText("01/12/2026 đến 15/12/2026", { selector: ".ant-select-item-option-content" })).toBeInTheDocument();
+    // Kỳ đã đóng thì không tính được nữa.
+    expect(screen.queryByText("01/11/2026 đến 15/11/2026", { selector: ".ant-select-item-option-content" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText("01/12/2026 đến 15/12/2026", { selector: ".ant-select-item-option-content" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tính công" }));
+
+    expect(await screen.findByText("Trang quyết toán")).toBeInTheDocument();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0][0]).toMatchObject({ method: "post", payload: { driverId: "driver-s1", payPeriodId: "pp-1" } });
+  });
+
+  it("chưa chọn tài xế và kỳ thì chưa gửi", async () => {
+    const send = vi.fn(() => SETTLEMENTS[0]);
+    await open("", { customs: { ...customs, "/api/driver-settlements/calculate": send } });
+    fireEvent.click(await screen.findByRole("button", { name: /Tính quyết toán/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Tính công" }));
+    expect(await screen.findByText("Chọn tài xế.")).toBeInTheDocument();
+    expect(screen.getByText("Chọn kỳ lương.")).toBeInTheDocument();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("vai lương không đọc được danh sách tài xế thì lấy tên từ bảng chấm công", async () => {
+    vi.mocked(driverAttendanceApi.getOverview).mockResolvedValue({ items: [{ driverId: "driver-s1", driverName: "Alex Driver" }] } as never);
+    const { getList } = await open("", { denied: ["drivers:list"] });
+    await calculate();
+    expect(getList.mock.calls.some(([{ resource }]) => resource === "drivers")).toBe(false);
+  });
+
+  it("kế toán không có cả hai quyền thì chọn trong các tài xế đã có quyết toán và được báo trước", async () => {
+    await open("", { denied: ["drivers:list", "drivers:ATTENDANCE_VIEW"] });
+    await calculate();
+    expect(screen.getByText("Vai của bạn chỉ thấy tài xế đã từng có quyết toán.")).toBeInTheDocument();
+    expect(driverAttendanceApi.getOverview).not.toHaveBeenCalled();
+  });
+
+  it("không có quyền tính thì không có nút", async () => {
+    await open("", { denied: ["settlements:SETTLEMENT_CALCULATE"] });
+    await rowOf("Alex Driver");
+    expect(screen.getByRole("link", { name: "Chính sách lương" })).toHaveAttribute("href", routes.resources.settlements.policies);
+    expect(screen.queryByRole("button", { name: /Tính quyết toán/ })).not.toBeInTheDocument();
+  });
+
+  it("đọc danh sách lỗi thì báo lý do và cho thử lại", async () => {
+    const { getList } = await open("", {
+      failures: { "settlements:list": new ApiHttpError({ code: "SERVER_ERROR", message: "Máy chủ đang bận", requestId: null, statusCode: 500 }) },
     });
-
-    mockUsePayPeriods.mockReturnValue({
-      payPeriods: [
-        {
-          id: "pp-001",
-          periodCode: "PP-2026-W40",
-          startDate: "2026-09-28",
-          endDate: "2026-10-04",
-          status: "OPEN",
-        },
-      ],
-      isLoading: false,
-      isError: false,
-      refetch: vi.fn(),
-    });
-
-    mockUseDrivers.mockReturnValue({
-      drivers: [
-        { id: "drv-001", fullName: "Alex Driver" },
-        { id: "drv-002", fullName: "Beth Runner" },
-      ],
-      isLoading: false,
-      isError: false,
-      refetch: vi.fn(),
-    });
-
-    mockCalculateSettlement.mockResolvedValue(sampleSettlements[0]);
-  });
-
-  it("renders settlements table with proper columns, data, and summary stats", () => {
-    render(
-      <MemoryRouter>
-        <SettlementList />
-      </MemoryRouter>
-    );
-
-    // Title and quick stats
-    expect(screen.getByText("Driver Settlements")).toBeInTheDocument();
-    expect(screen.getByText("Total Settlements")).toBeInTheDocument();
-    expect(screen.queryByText("Total Gross Earnings")).not.toBeInTheDocument();
-    expect(screen.queryByText("Total Net Payout")).not.toBeInTheDocument();
-
-    // Table rows
-    expect(screen.getByText("DS-2026-001")).toBeInTheDocument();
-    expect(screen.getByText("Alex Driver")).toBeInTheDocument();
-    expect(screen.getByText("DS-2026-002")).toBeInTheDocument();
-    expect(screen.getByText("Beth Runner")).toBeInTheDocument();
-    expect(screen.getByText("DS-2026-003")).toBeInTheDocument();
-
-    // Status and type tags
-    expect(screen.getByText("Original")).toBeInTheDocument();
-    expect(screen.getByText("Adjustment")).toBeInTheDocument();
-    expect(screen.getByText("Reversal")).toBeInTheDocument();
-    expect(screen.getByText("Calculated")).toBeInTheDocument();
-    expect(screen.getByText("Approved")).toBeInTheDocument();
-    expect(screen.getByText("Locked")).toBeInTheDocument();
-  });
-
-  it("preserves row currencies and backend net values without inventing a combined payout", () => {
-    render(<MemoryRouter><SettlementList /></MemoryRouter>);
-    expect(screen.getByText("€1,150.00")).toBeInTheDocument();
-    expect(screen.getByText("$2,500.00")).toBeInTheDocument();
-    expect(screen.queryByText("$4,450.00")).not.toBeInTheDocument();
-    expect(screen.queryByText("Total Net Payout")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /edit/i })).not.toBeInTheDocument();
-  });
-
-  it("filters settlements table by search query", async () => {
-    render(
-      <MemoryRouter>
-        <SettlementList />
-      </MemoryRouter>
-    );
-
-    const searchInput = screen.getByPlaceholderText(
-      "Search by settlement #, driver, or pay period"
-    );
-    fireEvent.change(searchInput, { target: { value: "Beth" } });
-
-    // Ô tìm kiếm debounce trước khi áp bộ lọc.
-    await waitFor(() => expect(screen.queryByText("DS-2026-001")).not.toBeInTheDocument());
-    expect(screen.getByText("DS-2026-002")).toBeInTheDocument();
-    expect(screen.queryByText("DS-2026-003")).not.toBeInTheDocument();
-  });
-
-  it("opens calculation modal and triggers settlement calculation", async () => {
-    render(
-      <MemoryRouter>
-        <SettlementList />
-      </MemoryRouter>
-    );
-
-    const calcBtn = await screen.findByText("Calculate Settlement");
-    fireEvent.click(calcBtn);
-
-    // Modal title is displayed
-    expect(await screen.findByText("Calculate Driver Settlement")).toBeInTheDocument();
-  });
-
-  it("displays error banner when settlement fetch fails", () => {
-    mockUseSettlements.mockReturnValue({
-      settlements: [],
-      isLoading: false,
-      isError: true,
-      error: { message: "Internal server error connecting to payroll service" },
-      refetch: vi.fn(),
-    });
-
-    render(
-      <MemoryRouter>
-        <SettlementList />
-      </MemoryRouter>
-    );
-
-    expect(screen.getByText("Failed to load settlements")).toBeInTheDocument();
-    expect(
-      screen.getByText("Internal server error connecting to payroll service")
-    ).toBeInTheDocument();
+    const retry = await screen.findByRole("button", { name: /Thử lại/ });
+    const before = getList.mock.calls.length;
+    fireEvent.click(retry);
+    await waitFor(() => expect(getList.mock.calls.length).toBeGreaterThan(before));
   });
 });

@@ -69,6 +69,6 @@ describe("useSettlementActions", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Execute" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Execute" })); expect(await screen.findByText("Refresh settlement")).toBeInTheDocument();
     expect(invalidate).not.toHaveBeenCalled(); fireEvent.click(screen.getByRole("button", { name: "Execute" }));
-    await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(3)); expect(screen.queryByText("Refresh settlement")).not.toBeInTheDocument();
+    await waitFor(() => expect(invalidate).toHaveBeenCalledTimes(4)); expect(screen.queryByText("Refresh settlement")).not.toBeInTheDocument();
   });
 });
