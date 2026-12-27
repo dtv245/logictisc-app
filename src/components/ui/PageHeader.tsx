@@ -16,19 +16,27 @@
  * Trang đã theo khung mới đặt `showTitle`; trang chưa đổi thì tiêu đề vẫn chỉ dành cho
  * trình đọc màn hình như trước, và sẽ bật dần theo từng màn.
  */
-import { Breadcrumb, Flex, Typography } from "antd";
+import { ArrowLeftOutlined } from "@ant-design/icons";
+import { Breadcrumb, Button, Flex, Typography } from "antd";
 import { useId, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 export interface PageHeaderProps {
-  /** Các cấp của đường dẫn, cấp cuối là trang đang xem. Chỉ hiện khi có từ hai cấp. */
-  breadcrumb?: readonly string[];
+  /** Các cấp của đường dẫn (chữ hoặc link), cấp cuối là trang đang xem. Chỉ hiện khi có từ hai cấp. */
+  breadcrumb?: readonly ReactNode[];
   description?: ReactNode;
   /** Hành động bên phải tiêu đề, ví dụ nút "Tạo mới". */
   extra?: ReactNode;
   /** Đặt trùng với `aria-labelledby` của `<main>` bao ngoài. */
   id?: string;
+  /** Trang chi tiết có mũi tên quay lại trước tên trang. */
+  onBack?: () => void;
   /** Hiện đường dẫn và tên trang trên màn hình. */
   showTitle?: boolean;
+  /** Một câu tóm tắt cùng hàng với tên trang. */
+  summary?: ReactNode;
+  /** Nhãn trạng thái cạnh tên trang. */
+  tag?: ReactNode;
   title: ReactNode;
 }
 
@@ -37,9 +45,13 @@ export function PageHeader({
   description,
   extra,
   id,
+  onBack,
   showTitle = false,
+  summary,
+  tag,
   title,
 }: PageHeaderProps) {
+  const { t } = useTranslation();
   const generatedId = useId();
   const titleId = id ?? generatedId;
 
@@ -50,9 +62,21 @@ export function PageHeader({
           <Breadcrumb items={breadcrumb.map((level) => ({ title: level }))} />
         ) : null}
         <Flex align="center" gap="small" justify="space-between" wrap>
-          <Typography.Title id={titleId} level={2}>
-            {title}
-          </Typography.Title>
+          <Flex align="center" gap="small" wrap>
+            {onBack ? (
+              <Button
+                aria-label={t("common.back")}
+                icon={<ArrowLeftOutlined />}
+                onClick={onBack}
+                type="text"
+              />
+            ) : null}
+            <Typography.Title id={titleId} level={2}>
+              {title}
+            </Typography.Title>
+            {tag}
+            {summary ? <Typography.Text type="secondary">{summary}</Typography.Text> : null}
+          </Flex>
           {extra ? <div className="page-heading__extra">{extra}</div> : null}
         </Flex>
         {description ? (

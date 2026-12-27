@@ -13,12 +13,13 @@ import { tripStopsToWaypoints } from "@/utils/loads/loadMapWaypoints";
 import { isValidCoordinatePair } from "@/utils/tms-flow/mapbox";
 
 interface TripRouteMapPanelProps {
-  /** Bản nhỏ cho ngăn xem nhanh. */
+  /** Chỉ có bản đồ, không có khối chữ và chú thích bên dưới. */
   compact?: boolean;
+  mapHeight?: number;
   trip: Pick<Trip, "id" | "truckId" | "truckNumber">;
 }
 
-export const TripRouteMapPanel = ({ compact = false, trip }: TripRouteMapPanelProps) => {
+export const TripRouteMapPanel = ({ compact = false, mapHeight, trip }: TripRouteMapPanelProps) => {
   const { t } = useTranslation();
   const route = useTripRoute(String(trip.id));
   const { data: truckAccess } = useCan({
@@ -70,6 +71,7 @@ export const TripRouteMapPanel = ({ compact = false, trip }: TripRouteMapPanelPr
       isFallbackStraightLine={route.isReferenceLine}
       isRouteError={route.isRouteError}
       isRouteLoading={route.isRouteLoading}
+      mapHeight={mapHeight}
       recenterLabel={t("tripList.map.recenter")}
       routeCoordinates={route.mapCoordinates}
       selectedLoad={{

@@ -5,6 +5,7 @@
  */
 
 import { notificationCenter } from "@/locales/notificationCenter";
+import { tripDetail } from "@/locales/tripDetail";
 import { tripList } from "@/locales/tripList";
 import { notificationContent } from "@/locales/notificationContent";
 import { loadList } from "@/locales/loadList";
@@ -262,6 +263,7 @@ export const jaMessages = {
   driverProfile: driverProfileJa,
   loadShow: loadShowEn,
   loadList: loadList.ja,
+  tripDetail: tripDetail.ja,
   tripList: tripList.ja,
   fleet: {
     "title": "車両レポート",
@@ -754,6 +756,7 @@ export const jaMessages = {
     },
   },
   common: {
+    back: "戻る",
     logout: "サインアウト",
     changeTenant: "会社を変更",
     goHome: "ホームへ戻る",
@@ -948,30 +951,7 @@ export const jaMessages = {
       COMPLETED: "完了",
       CANCELLED: "キャンセル済み",
     },
-    fields: {
-      number: "運行番号",
-      name: "運行名",
-      status: "状態",
-      truckNumber: "トラック",
-      dispatchedAt: "出発日時",
-      completedAt: "完了日時",
-      inconsistent: "不整合",
-      cancelledAt: "キャンセル日時",
-      createdAt: "作成日時",
-    },
-    mileage: {
-      title: "走行距離の内訳",
-      plannedDistance: "予定距離",
-      actualDistance: "実績距離",
-      loadedMiles: "実車距離",
-      emptyMiles: "回送距離 (Deadhead)",
-      legacyNote: "記録された運行距離",
-      unavailable: "データなし",
-    },
     execution: {
-      stopsTimeline: "停留所とタイムライン",
-      driverAssignments: "ドライバー割り当て",
-      fullDetails: "詳細",
       refreshFailed: "停留所は更新されましたが、最新の運行データを読み込めませんでした。",
       refreshFailedDescription: "停留所を再読み込みして現在の状態を確認してください。",
       status: {
@@ -995,14 +975,6 @@ export const jaMessages = {
     stops: {
       loadFailed: "停留所リストの読み込みに失敗しました",
       empty: "この運行に登録された停留所はありません",
-      appointment: "予約時間",
-      arrivedAt: "到着日時",
-      serviceStartedAt: "サービス開始日時",
-      serviceCompletedAt: "サービス完了日時",
-      departedAt: "出発日時",
-      dwellTime: "滞在時間",
-      eta: "到着予定時刻 (ETA)",
-      etaLate: "{{minutes}}分遅延",
       attachLoad: "荷物を追加",
       attachLoadTitle: "運行に荷物を紐付け",
       attachLoadHint: "選択した荷物の集荷・配送停留所が運行に追加されます。",

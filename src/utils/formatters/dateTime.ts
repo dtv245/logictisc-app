@@ -208,3 +208,16 @@ export function formatTimeOnly(
   });
 }
 
+/** Ngày và tháng, luôn cách nhau bằng dấu gạch chéo (tiếng Việt của Intl trả "24-12"). */
+const formatDayMonth = (value: InstantInput, locale?: string): string =>
+  formatDateOnly(value, { format: { day: "2-digit", month: "2-digit" }, locale }).replace(/-/g, "/");
+
+/** Giờ kèm ngày tháng, không có năm: "14:00 24/12". */
+export function formatTimeAndDay(
+  value: InstantInput | null | undefined,
+  locale?: string,
+): string {
+  return value
+    ? `${formatTimeOnly(value, { locale })} ${formatDayMonth(value, locale)}`
+    : EMPTY_VALUE_PLACEHOLDER;
+}

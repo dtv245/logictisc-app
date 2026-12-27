@@ -6,7 +6,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 |---|---|---|---|---|---|
 | 1 | A | M-02 Đơn hàng /loads | xong | feat/ui-van-hanh | Số đếm trên tab, tab Thiếu POD, tab Tin của khách: backend chưa có API |
 | 2 | A | M-06 Chuyến xe /trips | xong | feat/ui-van-hanh | Cột tài xế, điểm xong, điểm kế tiếp, giờ dự kiến, hàng trên bảng: danh sách chuyến của backend chưa trả. Tab Trễ, Báo khách, Chi phí, Vì sao trễ: chưa có API |
-| 3 | A | M-07 Chi tiết chuyến /trips/show/:id | chưa làm | feat/ui-van-hanh | |
+| 3 | A | M-07 Chi tiết chuyến /trips/show/:id | xong | feat/ui-van-hanh | Phát lệnh, hoàn thành chuyến, hủy chuyến, POD, link Zalo, Đủ điều kiện chạy, giờ lái, cước và chi phí của chuyến, in giấy vận tải: chưa có API |
 | 4 | A | M-04 Chi tiết đơn /loads/show/:id | chưa làm | feat/ui-van-hanh | |
 | 5 | A | M-03 Tạo đơn /loads/create | chưa làm | feat/ui-van-hanh | |
 | 6 | A | M-05 Điều phối /tms/dispatch | chưa làm | feat/ui-van-hanh | |
@@ -55,6 +55,10 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Bảng chuyến xe: thêm `driverName, stopsDone, stopsTotal, nextStop { type, city, eta, appointmentEnd, lateMinutes }, weightLbs, itemCount` vào `TripView` của `GET /api/trips`; thêm lọc `late=true`, `driverId`, `from`, `to` (M-06)
 - Báo khách khi trễ: `POST /api/trips/{id}/delay-notices` gửi `{ loadId, etaFrom, etaTo, message }`, trả tin đã gửi (M-06)
 - Chi phí chuyến có ảnh hóa đơn: `GET /api/trips/{id}/expenses`, tải và đọc ảnh, duyệt (M-06)
+- Lệnh của chuyến: `POST /api/trips/{id}/dispatch`, `/complete`, `/cancel` (gửi `{ version, reason? }`, trả `TripView`). Khi điểm cuối đã rời thì chuyến không còn đứng ở trạng thái cũ (M-07)
+- Kiểm tra đủ điều kiện chạy: `GET /api/trips/{id}/readiness` trả 11 mục `{ code, passed, detail }` (M-07)
+- Biên bản giao hàng (POD): `POST /api/trip-stops/{id}/pod` nhận ảnh, người ký; `POST /api/trip-stops/{id}/pod/confirm` (M-07, TX-03)
+- Sửa mốc giờ của điểm dừng: `PUT /api/trip-stops/{id}/times` kèm lý do (M-07)
 
 ## Tự quyết
 
@@ -63,3 +67,4 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-02: giá cước, địa chỉ, tọa độ, hàng nguy hiểm sửa ở form đầy đủ, không nhập trong ngăn, vì các ô đó kéo theo tính giá và bản đồ.
 - Tên gọi: đổi "Chuyến hàng" thành "Đơn hàng", "Chuyến đi" thành "Chuyến xe", "Bến bãi" thành "Kho bãi", "Xe tải" thành "Xe" trong thông báo và popup cho trùng với menu.
 - M-06: các cột cần điểm dừng chỉ có trong ngăn xem nhanh, không gọi thêm API cho từng dòng của bảng, vì giờ dự kiến phải tính lại đường đi cho mỗi chuyến.
+- M-07: bỏ ba tab, đưa hết về một trang như bản vẽ. Phân công tài xế mở trong ngăn bên phải. Mốc giờ bấm nhầm chưa sửa được nên màn nói rõ điều đó trước khi bấm.
