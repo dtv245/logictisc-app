@@ -21,4 +21,6 @@ export interface DocumentDto {
   captureLatitude: number | null;
   captureLongitude: number | null;
   notes: string | null;
+  expiryDate: string | null;
+  expiryStatus: "EXPIRED" | "EXPIRING_SOON" | "VALID" | null;
 }

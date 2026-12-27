@@ -7,26 +7,10 @@ import { App as AntdApp, Button } from "antd";
 import { initializeAppI18n } from "../../src/locales";
 import { ThemeProvider } from "../../src/components/layout/ThemeProvider";
 import { ConfirmActionModal } from "../../src/components/ui/ConfirmActionModal";
-import { DocumentDropboxDrawer } from "../../src/components/documents/DocumentDropboxDrawer";
-import type { Document } from "../../src/types/documents/document.types";
+import { QuickViewDrawer } from "../../src/components/ui/QuickViewDrawer";
 import "../../src/styles/global.scss";
 
 const i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" });
-const sampleDocument: Document = {
-  id: "keyboard-document",
-  ownerType: "load",
-  fileName: "keyboard-bill-of-lading.pdf",
-  originalFileName: "keyboard-bill-of-lading.pdf",
-  contentType: "application/pdf",
-  fileSizeBytes: 256,
-  blobPath: "fixture/keyboard-bill-of-lading.pdf",
-  blobContainer: "fixture",
-  type: "bill_of_lading",
-  status: "active",
-  uploadedById: "fixture-user",
-  createdAt: "2026-10-20T10:00:00Z",
-};
-
 export function KeyboardFocusFixture() {
   const [documentsOpen, setDocumentsOpen] = useState(false);
   const documentTrigger = useRef<HTMLButtonElement>(null);
@@ -51,13 +35,14 @@ export function KeyboardFocusFixture() {
               <Button ref={documentTrigger} onClick={() => setDocumentsOpen(true)}>
                 Open documents drawer
               </Button>
-              <DocumentDropboxDrawer
-                open={documentsOpen}
-                document={sampleDocument}
+              <QuickViewDrawer
+                footer={<Button>Open the load</Button>}
                 onClose={() => setDocumentsOpen(false)}
-                onDownload={() => undefined}
-                onDelete={async () => false}
-              />
+                open={documentsOpen}
+                title="bill-of-lading.pdf"
+              >
+                Document details
+              </QuickViewDrawer>
             </main>
           </MemoryRouter>
         </AntdApp>

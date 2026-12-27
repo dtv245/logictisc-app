@@ -1,7 +1,13 @@
-import { DocumentDropboxView } from "@/components/documents/DocumentDropboxView";
+/** Danh sách tài liệu: chứng từ của đơn hàng, xe và tài xế. */
+import { ResourceListPage } from "@/components/crud/ResourceListPage";
+import { documentColumns } from "@/components/documents/columns";
+import { DocumentQuickView } from "@/components/documents/DocumentQuickView";
+import type { Document } from "@/types/documents/document.types";
 
-/**
- * Trang danh sách tài liệu thiết kế theo phong cách Dropbox
- * Route: /documents?pageSize=10&current=1
- */
-export const DocumentList = () => <DocumentDropboxView />;
+export const DocumentList = () => (
+  <ResourceListPage<Document>
+    columns={documentColumns}
+    quickView={(props) => <DocumentQuickView {...props} />}
+    resource="documents"
+  />
+);

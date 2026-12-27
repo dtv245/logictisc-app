@@ -11,7 +11,7 @@ import { ForbiddenState } from "@/components/ui/ErrorStates";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { TwoLineCell } from "@/components/ui/TwoLineCell";
-import { statusTone } from "@/utils/statusTone";
+import { documentState, documentTypeLabel } from "@/utils/documents/documentDisplay";
 import { DocumentUploadModal } from "@/components/loads/show/DocumentUploadModal";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
@@ -70,20 +70,20 @@ export const LoadDocumentsPanel = ({ loadId }: LoadDocumentsPanelProps) => {
   const columns: ColumnsType<DocumentDto> = useMemo(() => [
     {
       key: "fileName",
-      title: t("columns.documents.fileName"),
+      title: t("documents.columns.file"),
       width: "40%",
       render: (_, file) => <TwoLineCell main={file.fileName} sub={file.description} />,
     },
     {
       key: "type",
-      title: t("columns.documents.type"),
-      render: (_, { type }) => t(`documents.upload.types.${type}`, { defaultValue: type }),
+      title: t("documents.columns.type"),
+      render: (_, { type }) => documentTypeLabel(type, t),
     },
     {
       key: "status",
-      title: t("columns.documents.status"),
-      render: (_, { status }) => (
-        <StatusTag label={t(`documents.status.${status}`, { defaultValue: status })} tone={statusTone(status)} />
+      title: t("documents.columns.status"),
+      render: (_, file) => (
+        <StatusTag {...documentState(file, t)} />
       ),
     },
     {

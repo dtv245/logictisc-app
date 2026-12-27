@@ -22,7 +22,7 @@ const record: DocumentDto = {
   type: "bill_of_lading", status: "active", description: "Signed pickup evidence",
   uploadedById: null, uploadedByName: null, loadId, truckId: null, employeeId: null,
   recipientName: null, capturedAt: "2026-10-05T09:10:00+07:00", captureLatitude: null,
-  captureLongitude: null, notes: null,
+  captureLongitude: null, notes: null, expiryDate: null, expiryStatus: null,
 };
 
 function listProvider(
@@ -49,8 +49,8 @@ describe("LoadDocumentsPanel", () => {
     expect(await screen.findByText("First page.pdf")).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Captured at" })).toBeInTheDocument();
     expect(screen.queryByRole("columnheader", { name: "Uploaded At" })).not.toBeInTheDocument();
-    expect(screen.getByRole("status", { name: "Active" })).toBeInTheDocument();
-    expect(screen.getByText("Bill of Lading")).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "In use" })).toBeInTheDocument();
+    expect(screen.getByText("Bill of lading")).toBeInTheDocument();
     expect(request).toHaveBeenCalledWith(expect.objectContaining({
       resource: "documents", filters: [{ field: "loadId", operator: "eq", value: loadId }],
       pagination: expect.objectContaining({ current: 1, pageSize: 10, mode: "server" }),
