@@ -1,84 +1,48 @@
-import { initializeAppI18n } from "@/locales";
-import { App as AntdApp } from "antd";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { App as AntdApp } from "antd";
 import { I18nextProvider } from "react-i18next";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { initializeAppI18n } from "@/locales";
 import { LoginPage } from "@/pages/auth/LoginPage";
-import * as larkHook from "@/hooks/useLarkLogin";
-import type { UseLarkLoginResult } from "@/hooks/useLarkLogin";
 
-const mockStartLogin = vi.fn();
+const login = vi.hoisted(() => ({ mutate: vi.fn() }));
 
-const createMockLarkLogin = (
-  overrides: Partial<UseLarkLoginResult> = {},
-): UseLarkLoginResult =>
-  ({
-    completeLogin: vi.fn(),
-    startLogin: vi.fn(),
-    mutate: vi.fn(),
-    mutateAsync: vi.fn(),
-    reset: vi.fn(),
-    status: overrides.isError ? "error" : overrides.isLoading ? "loading" : overrides.isSuccess ? "success" : "idle",
-    isLoading: false,
-    isError: false,
-    isSuccess: false,
-    isIdle: true,
-    isPaused: false,
-    data: undefined,
-    error: null,
-    variables: undefined,
-    context: undefined,
-    failureCount: 0,
-    failureReason: null,
-    ...overrides,
-  } as unknown as UseLarkLoginResult);
+vi.mock("@refinedev/core", () => ({ useLogin: () => ({ isLoading: false, mutate: login.mutate }) }));
 
-vi.mock("@refinedev/core", () => ({
-  useLogin: () => ({
-    mutate: vi.fn(),
-    isLoading: false,
-    isError: false,
-    isSuccess: false,
-    data: undefined,
-    error: null,
-  }),
-}));
+const renderLogin = async (address: string) => {
+  const i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" });
+  return render(
+    <I18nextProvider i18n={i18n}>
+      <AntdApp>
+        <MemoryRouter initialEntries={[address]}>
+          <LoginPage />
+        </MemoryRouter>
+      </AntdApp>
+    </I18nextProvider>,
+  );
+};
 
-let i18n: Awaited<ReturnType<typeof initializeAppI18n>>;
+describe("Màn đăng nhập", () => {
+  beforeEach(() => login.mutate.mockReset());
 
-describe("LoginPage", () => {
-  beforeAll(async () => {
-    i18n = await initializeAppI18n({ locale: "en", fallbackLocale: "en" });
+  it("đăng nhập bằng Lark rồi trở về đúng trang đang mở dở", async () => {
+    await renderLogin("/login?returnTo=%2Floads");
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập bằng Lark" }));
+    expect(login.mutate).toHaveBeenCalledWith({ mode: "redirect", provider: "lark", returnTo: "/loads" });
   });
 
-  it("renders Sign in with Lark button and initiates Lark login on click", () => {
-    vi.spyOn(larkHook, "useLarkLogin").mockReturnValue(
-      createMockLarkLogin({
-        startLogin: mockStartLogin,
-      }),
-    );
+  it("đăng nhập bằng tài khoản công ty khi không dùng được Lark", async () => {
+    await renderLogin("/login?returnTo=%2Floads");
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập bằng tài khoản công ty" }));
+    expect(login.mutate).toHaveBeenCalledWith({ returnTo: "/loads" });
+  });
 
-    render(
-      <I18nextProvider i18n={i18n}>
-        <AntdApp>
-          <MemoryRouter initialEntries={["/login?returnTo=%2Floads"]}>
-            <Routes>
-              <Route path="/login" element={<LoginPage />} />
-            </Routes>
-          </MemoryRouter>
-        </AntdApp>
-      </I18nextProvider>,
-    );
-
-    const larkBtn = screen.getByRole("button", { name: /sign in with lark|đăng nhập bằng lark/i });
-    expect(larkBtn).toBeInTheDocument();
-
-    const oidcBtn = screen.getByRole("button", { name: /sign in with identity server|đăng nhập với identity server/i });
-    expect(oidcBtn).toBeInTheDocument();
-
-    fireEvent.click(larkBtn);
-    expect(mockStartLogin).toHaveBeenCalledWith("/loads");
+  it("mở thẳng màn đăng nhập thì không gửi trang trở về", async () => {
+    await renderLogin("/login");
+    fireEvent.click(screen.getByRole("button", { name: "Đăng nhập bằng tài khoản công ty" }));
+    expect(login.mutate).toHaveBeenCalledWith({});
+    expect(screen.getByText("Chỉ nhân viên văn phòng có tài khoản. Tài xế không cần đăng nhập.")).toBeInTheDocument();
   });
 });

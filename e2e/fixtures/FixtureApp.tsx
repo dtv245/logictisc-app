@@ -1,6 +1,6 @@
 /**
  * Cả app với router, phân quyền và lớp gọi API thật; chỉ phần đăng nhập là giả.
- * Vai trò và ngôn ngữ lấy từ `window.appFixture`, do bài kiểm thử đặt trước khi tải trang.
+ * Vai trò, ngôn ngữ và tình trạng đăng nhập lấy từ `window.appFixture`, do bài kiểm thử đặt trước khi tải trang.
  */
 import { Refine, type AuthProvider } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router-v6";
@@ -20,8 +20,8 @@ import { createFoundationResources, foundationApiResources, foundationResourcePa
 import { AppRouter } from "@/router/AppRouter";
 import { createRefineI18nProvider } from "@/providers/i18n-provider";
 
-const { locale = "vi", roles = ["ADMIN"] } =
-  (window as { appFixture?: { locale?: string; roles?: string[] } }).appFixture ?? {};
+const { locale = "vi", roles = ["ADMIN"], signedOut = false } =
+  (window as { appFixture?: { locale?: string; roles?: string[]; signedOut?: boolean } }).appFixture ?? {};
 
 const apiClient = createApiClient({
   runtimeConfig: { apiBaseUrl: window.location.origin, healthPath: "/api/health", requestTimeoutMs: 5000 },
@@ -31,7 +31,7 @@ setLogisticsApiClient(apiClient);
 
 const tenant = { id: "e2e-tenant", tenantKey: "e2e-tenant", tenantName: "Tenant kiểm thử" };
 const authProvider: AuthProvider = {
-  check: async () => ({ authenticated: true }),
+  check: async () => (signedOut ? { authenticated: false, redirectTo: "/login" } : { authenticated: true }),
   getIdentity: async () => ({
     id: "e2e-user", openId: "e2e-user", name: "Lê Thị Lan", email: "fixture@example.invalid",
     employeeId: "e2e-employee", tenantId: tenant.id, tenantKey: tenant.tenantKey, tenantName: tenant.tenantName, tenants: [tenant],

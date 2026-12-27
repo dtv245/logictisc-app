@@ -1,119 +1,70 @@
 @use "../../styles/variables" as v;
 
+/* Màn đăng nhập và màn chờ Lark trả về: một thẻ rộng 400 ở giữa trang. */
 .login-page {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
+  box-sizing: border-box;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: v.$spacing-lg;
-  box-sizing: border-box;
-  overflow-y: auto;
-  overflow-x: hidden;
-  background:
-    radial-gradient(circle at top, rgb(37 99 235 / 10%), transparent 40%),
-    var(--color-bg-layout);
-
-  @media (max-width: 480px) {
-    padding: v.$spacing-md;
-  }
+  padding: 16px;
+  overflow: hidden auto;
+  background: var(--color-bg-layout);
 }
 
 .login-card.ant-card {
-  width: min(100%, 420px);
-  max-width: 420px;
-  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
   margin: auto 0;
-  border: 1px solid var(--color-border-secondary);
-  border-radius: 18px;
-  box-shadow: v.$shadow-secondary;
-}
 
-.login-card > .ant-card-body {
-  padding: 24px;
-  box-sizing: border-box;
+  > .ant-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 32px;
 
-  @media (max-width: 480px) {
-    padding: v.$spacing-md;
+    @media (max-width: 480px) {
+      padding: 24px 16px;
+    }
   }
 }
 
 .login-heading {
-  margin-bottom: v.$spacing-lg;
-  text-align: center;
-}
-
-.login-heading .ant-typography {
-  margin-bottom: 0;
-  word-break: break-word;
-}
-
-.login-heading h2.ant-typography {
-  margin-top: v.$spacing;
-  color: var(--color-text);
-  font-size: 22px;
-
-  @media (max-width: 480px) {
-    font-size: 20px;
-  }
-}
-
-.login-mark {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  margin: 0 auto;
-  color: #fff;
-  border-radius: 14px;
-  background: var(--color-primary);
-  font-size: 24px;
-  font-weight: 700;
-  place-items: center;
-}
-
-.login-oidc.ant-space {
-  width: 100%;
-  text-align: center;
-
-  > .ant-space-item {
-    width: 100%;
-  }
-}
-
-.login-oidc .ant-btn {
-  min-height: 46px;
-  height: auto;
-  padding: 10px 16px;
-  white-space: normal;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  word-break: break-word;
-  line-height: 1.3;
-  width: 100%;
+  gap: 8px;
+  text-align: center;
+
+  h2.ant-typography {
+    margin: 8px 0 0;
+    font-size: 24px;
+    line-height: 32px;
+  }
 }
 
-.login-oidc .ant-typography {
-  font-size: 12px;
-  word-break: break-word;
+.login-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  /* Chữ dài ở máy hẹp thì xuống dòng thay vì bị cắt. */
+  .ant-btn {
+    height: auto;
+    min-height: 40px;
+    white-space: normal;
+  }
 }
 
 .login-footer.ant-typography {
-  display: block;
-  margin-top: v.$spacing-lg;
-  font-size: 12px;
   text-align: center;
-  word-break: break-word;
 }
 
 .login-callback-card.ant-card {
-  width: min(100%, 460px);
+  width: 100%;
   max-width: 460px;
-  box-sizing: border-box;
   margin: auto 0;
-  border-radius: 18px;
-  box-shadow: v.$shadow-secondary;
   text-align: center;
 
   > .ant-card-body {

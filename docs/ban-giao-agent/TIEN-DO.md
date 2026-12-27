@@ -27,7 +27,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 21 | C | M-11 Lợi nhuận /finance/profitability | xong | feat/ui-tai-chinh | Theo đơn thay cho theo chuyến; bỏ tab theo khách và ô chọn ngày vì chưa có API |
 | 22 | C | M-12 Quyết toán /settlements | xong | feat/ui-tai-chinh | Danh sách, trang bốn bước, cảnh báo lệch km từ 10%, bảng in A4 cho tài xế ký. Chưa có: nút Chấp nhận km và Tính theo km kế hoạch, tiền điểm giao, ghi chú của tài xế, tên người lập và người duyệt vì thiếu API |
 | 23 | C | M-13 Bảng lương /payroll | xong | feat/ui-tai-chinh | Lập bảng lương từ quyết toán đã khóa, năm bước duyệt, bảng lương từng tài xế có dòng cộng và Xuất Excel, phiếu lương và chi trả trong ngăn bên, đối soát chi trả. Chưa có: danh sách bảng lương, nút Trả lại để sửa, cột Lương cơ bản và Phụ cấp, tên người lập và người duyệt (xem API cần backend làm); lệnh "không phải trả" cho tài xế có thực nhận bằng 0 |
-| 24 | D | LK-01 Đăng nhập /login | chưa làm | feat/ui-man-moi | |
+| 24 | D | LK-01 Đăng nhập /login | xong | feat/ui-man-moi | Giao diện theo bản vẽ, luồng đăng nhập giữ nguyên. Chưa có: tự đăng nhập khi mở trong Lark, tên người quản lý khi tài khoản chưa được cấp quyền, vì thiếu API |
 | 25 | D | CD-01 Cài đặt AI /settings | chưa làm | feat/ui-man-moi | |
 | 26 | D | LK-05 Kết nối Lark /settings | chưa làm | feat/ui-man-moi | |
 | 27 | D | LK-02 App trong Lark, máy tính | chưa làm | feat/ui-man-moi | |
@@ -148,6 +148,8 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Tên và người làm trong bảng lương (M-13): thêm `driverName` cho từng phần lương, `reviewedAt, calculatedByName, reviewedByName, approvedByName, lockedByName` cho bảng lương; chặn người lập tự duyệt ở máy chủ
 - Lương cơ bản và phụ cấp (M-13): thêm `baseSalaryAmount, allowanceAmount` cho từng phần lương; hiện chỉ có tổng công chuyến
 - Quyết toán đã nằm trong bảng lương (M-13): thêm `payrollRunId` vào `DriverSettlementView`, để app không cho chọn lại thay vì báo lỗi sau khi gửi
+- Tự đăng nhập khi mở app từ trong Lark (LK-01, LK-02): `POST /api/auth/lark/in-app` gửi `{ code }` lấy từ Lark JS SDK (`tt.requestAuthCode`), trả token như `/api/auth/lark/callback`; thêm `GET /api/auth/lark/jsapi-ticket?url` trả `{ appId, timestamp, nonceStr, signature }` để mở SDK
+- Báo "Tài khoản chưa được cấp quyền" kèm tên người quản lý (LK-01): khi tài khoản Lark chưa có trong app, `/api/auth/lark/callback` trả mã lỗi `LARK_ACCOUNT_NOT_LINKED` và `{ adminNames }`
 
 ## Tự quyết
 
@@ -247,3 +249,5 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-13: "người duyệt nên khác người lập" chỉ là lời nhắc trong hộp xác nhận, app không biết ai lập
 - M-13: chi trả nằm trong ngăn phiếu lương của từng tài xế; phiếu PDF chỉ tải được sau khi khóa sổ, là lúc backend phát hành phiếu
 - M-13: ngày tính thuế và bảo hiểm điền sẵn ngày trả lương của kỳ, kỳ chưa có ngày trả thì lấy ngày cuối kỳ
+- LK-01: bản vẽ ghi "Mở app từ trong Lark thì vào thẳng" nhưng backend chưa có tự đăng nhập, nên màn ghi "Đang mở app trong Lark thì bấm Đăng nhập bằng Lark, không cần nhập mật khẩu"
+- LK-01: tên app lấy từ cấu hình (`VITE_APP_NAME`) như đầu trang, không ghi cứng "LogisticsX"
