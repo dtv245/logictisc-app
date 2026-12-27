@@ -1,0 +1,61 @@
+# Tiến độ dựng giao diện
+
+Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang làm`, `xong`, `kẹt`.
+
+| Số | Nhóm | Màn | Trạng thái | Nhánh | Chưa làm và lý do |
+|---|---|---|---|---|---|
+| 1 | A | M-02 Đơn hàng /loads | xong | feat/ui-van-hanh | Số đếm trên tab, tab Thiếu POD, tab Tin của khách: backend chưa có API |
+| 2 | A | M-06 Chuyến xe /trips | chưa làm | feat/ui-van-hanh | |
+| 3 | A | M-07 Chi tiết chuyến /trips/show/:id | chưa làm | feat/ui-van-hanh | |
+| 4 | A | M-04 Chi tiết đơn /loads/show/:id | chưa làm | feat/ui-van-hanh | |
+| 5 | A | M-03 Tạo đơn /loads/create | chưa làm | feat/ui-van-hanh | |
+| 6 | A | M-05 Điều phối /tms/dispatch | chưa làm | feat/ui-van-hanh | |
+| 7 | A | M-15 Bản đồ xe /tms/live-tracking | chưa làm | feat/ui-van-hanh | |
+| 8 | A | M-01 Tổng quan /tms | chưa làm | feat/ui-van-hanh | |
+| 9 | B | M-08 Xe /trucks | chưa làm | feat/ui-doi-xe | |
+| 10 | B | M-08 Tài xế /drivers | chưa làm | feat/ui-doi-xe | |
+| 11 | B | M-08 Hồ sơ tài xế /drivers/:id | chưa làm | feat/ui-doi-xe | |
+| 12 | B | M-08 Thêm tài xế /drivers/create | chưa làm | feat/ui-doi-xe | |
+| 13 | B | M-08 Khách hàng /customers | chưa làm | feat/ui-doi-xe | |
+| 14 | B | M-08 Kho bãi /terminals | chưa làm | feat/ui-doi-xe | |
+| 15 | B | M-08 Chấm công /drivers/attendance | chưa làm | feat/ui-doi-xe | |
+| 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | chưa làm | feat/ui-doi-xe | |
+| 17 | B | M-14 Tài liệu /documents | chưa làm | feat/ui-doi-xe | |
+| 18 | C | M-10 Hóa đơn /invoices | chưa làm | feat/ui-tai-chinh | |
+| 19 | C | M-10 Lập hóa đơn /invoices/create | chưa làm | feat/ui-tai-chinh | |
+| 20 | C | M-11 Thanh toán /payments | chưa làm | feat/ui-tai-chinh | |
+| 21 | C | M-11 Lợi nhuận /finance/profitability | chưa làm | feat/ui-tai-chinh | |
+| 22 | C | M-12 Quyết toán /settlements | chưa làm | feat/ui-tai-chinh | |
+| 23 | C | M-13 Bảng lương /payroll | chưa làm | feat/ui-tai-chinh | |
+| 24 | D | LK-01 Đăng nhập /login | chưa làm | feat/ui-man-moi | |
+| 25 | D | CD-01 Cài đặt AI /settings | chưa làm | feat/ui-man-moi | |
+| 26 | D | LK-05 Kết nối Lark /settings | chưa làm | feat/ui-man-moi | |
+| 27 | D | LK-02 App trong Lark, máy tính | chưa làm | feat/ui-man-moi | |
+| 28 | D | LK-03 App trong Lark, điện thoại | chưa làm | feat/ui-man-moi | |
+| 29 | D | TX-01 Chuyến hôm nay /t/:token | chưa làm | feat/ui-man-moi | |
+| 30 | D | TX-02 Điểm dừng /t/:token | chưa làm | feat/ui-man-moi | |
+| 31 | D | TX-03 Chụp biên bản /t/:token | chưa làm | feat/ui-man-moi | |
+| 32 | D | TX-04 Báo sự cố /t/:token | chưa làm | feat/ui-man-moi | |
+
+## Pull request
+
+| Nhóm | PR | CI |
+|---|---|---|
+| A Vận hành | | |
+| B Đội xe và khách hàng | | |
+| C Tài chính và lương | | |
+| D Màn còn thiếu | | |
+
+## API cần backend làm
+
+- Đếm đơn theo trạng thái: `GET /api/loads/counts?search&customerId` trả `{ "status": số đơn }`, để ghi số trên tab (M-02)
+- Lọc đơn thiếu POD: thêm `missingPod=true` cho `GET /api/loads` (M-02)
+- Tin của khách: `GET /api/customer-messages?page&pageSize` trả nguồn (Zalo, email, Lark), nội dung, kết luận của AI (đơn mới, trùng đơn, hỏi giá), các trường đọc được; `POST /api/customer-messages/{id}/dismiss` (M-02, M-03)
+- Luật thiếu trọng lượng trong GapRuleEngine, mức Chặn, để đơn thiếu kg không xếp xe được (M-02)
+
+## Tự quyết
+
+- M-02: tab trạng thái theo đúng các trạng thái backend có, thay cho nhóm Chờ xe, Đang chạy trong bản vẽ, vì API chỉ lọc được một trạng thái mỗi lần.
+- M-02: thiếu trọng lượng ghi là Nhắc, không phải Chặn như bản vẽ, vì backend chưa có luật chặn. Vẫn nhập được ngay trong ngăn.
+- M-02: giá cước, địa chỉ, tọa độ, hàng nguy hiểm sửa ở form đầy đủ, không nhập trong ngăn, vì các ô đó kéo theo tính giá và bản đồ.
+- Tên gọi: đổi "Chuyến hàng" thành "Đơn hàng", "Chuyến đi" thành "Chuyến xe", "Bến bãi" thành "Kho bãi", "Xe tải" thành "Xe" trong thông báo và popup cho trùng với menu.

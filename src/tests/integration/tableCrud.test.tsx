@@ -192,7 +192,7 @@ describe("Table CRUD UX — Edit Modal (AC02, AC05, AC06, AC07)", () => {
 
     await waitFor(() => {
       expect(screen.getByRole("dialog")).toBeInTheDocument();
-      expect(screen.getByText("Sửa Chuyến hàng")).toBeInTheDocument();
+      expect(screen.getByText("Sửa Đơn hàng")).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /Lưu/i })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: /Hủy/i })).toBeInTheDocument();
     });

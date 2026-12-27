@@ -174,7 +174,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
           ],
           {
             padding: compact
-              ? { top: 44, right: 56, bottom: 20, left: 24 }
+              ? { top: 48, right: 40, bottom: 28, left: 40 }
               : { top: 72, right: 56, bottom: 88, left: 56 },
             maxZoom: 14,
             pitch: 0,
@@ -338,15 +338,16 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       />
 
       {/* Bộ nút điều khiển tối giản, kích thước vùng bấm >= 40x40px */}
-      <MapZoomControls
-        compact={compact}
-        handleRecenter={handleRecenter}
-        handleZoomIn={handleZoomIn}
-        handleZoomOut={handleZoomOut}
-        recenterLabel={recenterLabel}
-        zoomInLabel={zoomInLabel}
-        zoomOutLabel={zoomOutLabel}
-      />
+      {compact ? null : (
+        <MapZoomControls
+          handleRecenter={handleRecenter}
+          handleZoomIn={handleZoomIn}
+          handleZoomOut={handleZoomOut}
+          recenterLabel={recenterLabel}
+          zoomInLabel={zoomInLabel}
+          zoomOutLabel={zoomOutLabel}
+        />
+      )}
     </div>
   );
 };

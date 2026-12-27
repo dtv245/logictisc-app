@@ -59,3 +59,7 @@ export const shortDuration = (
   if (hours === 0) return { key: "minutes", values: { minutes } };
   return minutes === 0 ? { key: "hours", values: { hours } } : { key: "hoursMinutes", values: { hours, minutes } };
 };
+
+/** Tên địa điểm ngắn gọn để đọc: bỏ phần trống và phần lặp lại (Cần Thơ, Cần Thơ). */
+export const placeName = (...parts: (string | null | undefined)[]): string =>
+  [...new Set(parts.map((part) => part?.trim()).filter(Boolean))].join(", ");

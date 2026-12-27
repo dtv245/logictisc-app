@@ -23,6 +23,8 @@ import { env } from "@/config/env";
 import { TmsMapFallback } from "@/components/map/TmsMapFallback";
 import { TmsMapSummary } from "@/components/map/TmsMapSummary";
 import { TmsMapLegend } from "@/components/map/TmsMapLegend";
+// Bản đồ này dùng cả ở ngoài các trang /tms, nên tự nạp kiểu dáng của nó.
+import "@/styles/tms-flow.scss";
 
 const LazyMapboxDispatchMapCanvas = React.lazy(
   () => import("@/components/map/MapboxDispatchMapCanvas"),
@@ -224,11 +226,12 @@ export function TmsFlowMap({
         } ${t("tmsDispatch.map.checkLoadAddressHint")}.`
       : null,
     routeFailure ? t("tmsDispatch.map.routeCalculationFailed") : null,
-    selectedLoad && !hasAssignedTruck ? t("tmsDispatch.map.noTruckAssigned") : null,
+    // Ngăn xem nhanh đã nói đơn có xe hay chưa.
+    selectedLoad && !hasAssignedTruck && !compact ? t("tmsDispatch.map.noTruckAssigned") : null,
     selectedLoad && hasAssignedTruck && !assignedVehicle
       ? t("tmsDispatch.map.noAssignedVehicleLocation")
       : null,
-    selectedLoad && pickupValid && deliveryValid && isRouteLoading
+    selectedLoad && pickupValid && deliveryValid && isRouteLoading && !compact
       ? t("tmsDispatch.map.routeLoading")
       : null,
   ].filter((message): message is string => Boolean(message));
