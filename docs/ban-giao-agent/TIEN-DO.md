@@ -5,7 +5,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | Số | Nhóm | Màn | Trạng thái | Nhánh | Chưa làm và lý do |
 |---|---|---|---|---|---|
 | 1 | A | M-02 Đơn hàng /loads | xong | feat/ui-van-hanh | Số đếm trên tab, tab Thiếu POD, tab Tin của khách: backend chưa có API |
-| 2 | A | M-06 Chuyến xe /trips | chưa làm | feat/ui-van-hanh | |
+| 2 | A | M-06 Chuyến xe /trips | xong | feat/ui-van-hanh | Cột tài xế, điểm xong, điểm kế tiếp, giờ dự kiến, hàng trên bảng: danh sách chuyến của backend chưa trả. Tab Trễ, Báo khách, Chi phí, Vì sao trễ: chưa có API |
 | 3 | A | M-07 Chi tiết chuyến /trips/show/:id | chưa làm | feat/ui-van-hanh | |
 | 4 | A | M-04 Chi tiết đơn /loads/show/:id | chưa làm | feat/ui-van-hanh | |
 | 5 | A | M-03 Tạo đơn /loads/create | chưa làm | feat/ui-van-hanh | |
@@ -52,6 +52,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Lọc đơn thiếu POD: thêm `missingPod=true` cho `GET /api/loads` (M-02)
 - Tin của khách: `GET /api/customer-messages?page&pageSize` trả nguồn (Zalo, email, Lark), nội dung, kết luận của AI (đơn mới, trùng đơn, hỏi giá), các trường đọc được; `POST /api/customer-messages/{id}/dismiss` (M-02, M-03)
 - Luật thiếu trọng lượng trong GapRuleEngine, mức Chặn, để đơn thiếu kg không xếp xe được (M-02)
+- Bảng chuyến xe: thêm `driverName, stopsDone, stopsTotal, nextStop { type, city, eta, appointmentEnd, lateMinutes }, weightLbs, itemCount` vào `TripView` của `GET /api/trips`; thêm lọc `late=true`, `driverId`, `from`, `to` (M-06)
+- Báo khách khi trễ: `POST /api/trips/{id}/delay-notices` gửi `{ loadId, etaFrom, etaTo, message }`, trả tin đã gửi (M-06)
+- Chi phí chuyến có ảnh hóa đơn: `GET /api/trips/{id}/expenses`, tải và đọc ảnh, duyệt (M-06)
 
 ## Tự quyết
 
@@ -59,3 +62,4 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-02: thiếu trọng lượng ghi là Nhắc, không phải Chặn như bản vẽ, vì backend chưa có luật chặn. Vẫn nhập được ngay trong ngăn.
 - M-02: giá cước, địa chỉ, tọa độ, hàng nguy hiểm sửa ở form đầy đủ, không nhập trong ngăn, vì các ô đó kéo theo tính giá và bản đồ.
 - Tên gọi: đổi "Chuyến hàng" thành "Đơn hàng", "Chuyến đi" thành "Chuyến xe", "Bến bãi" thành "Kho bãi", "Xe tải" thành "Xe" trong thông báo và popup cho trùng với menu.
+- M-06: các cột cần điểm dừng chỉ có trong ngăn xem nhanh, không gọi thêm API cho từng dòng của bảng, vì giờ dự kiến phải tính lại đường đi cho mỗi chuyến.

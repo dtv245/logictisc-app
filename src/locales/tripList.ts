@@ -17,6 +17,9 @@ export const tripList = {
     distanceOf: "trên {{planned}}",
     late: "Trễ {{minutes}} phút",
     quickView: {
+      title: "Chuyến {{number}}",
+      phone: "Điện thoại",
+      remaining: "Còn lại",
       nextStop: "Điểm kế tiếp",
       stop: "Điểm dừng",
       address: "Địa chỉ",
@@ -66,6 +69,9 @@ export const tripList = {
     distanceOf: "of {{planned}}",
     late: "{{minutes}} min late",
     quickView: {
+      title: "Trip {{number}}",
+      phone: "Phone",
+      remaining: "Remaining",
       nextStop: "Next stop",
       stop: "Stop",
       address: "Address",
@@ -115,6 +121,9 @@ export const tripList = {
     distanceOf: "/ {{planned}}",
     late: "{{minutes}}分遅れ",
     quickView: {
+      title: "運行 {{number}}",
+      phone: "電話",
+      remaining: "残り",
       nextStop: "次の停車地",
       stop: "停車地",
       address: "住所",

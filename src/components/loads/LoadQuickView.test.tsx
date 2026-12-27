@@ -101,7 +101,7 @@ describe("ngăn xem nhanh của đơn hàng", () => {
       "Lê Thị Lan", /6\.800\.000/u,
     ]) expect(within(drawer).getByText(text)).toBeInTheDocument();
     expect(await within(drawer).findByText("5 kiện")).toBeInTheDocument();
-    expect(await within(drawer).findByRole("link", { name: "0909 123 456" })).toHaveAttribute("href", "tel:0909 123 456");
+    expect(await within(drawer).findByRole("link", { name: "0909 123 456" })).toHaveAttribute("href", "tel:0909123456");
     expect(within(drawer).getByRole("link", { name: "Minh Phát" })).toHaveAttribute("href", "/customers/show/c1");
     expect(within(drawer).getByTestId("route-map")).toBeInTheDocument();
   });

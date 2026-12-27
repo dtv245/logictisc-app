@@ -13,6 +13,7 @@ import type { LoadMissingInfoState } from "@/hooks/loads/useLoadMissingInfo";
 import { translateOptional } from "@/locales";
 import type { AiGap } from "@/types/ai/ai.types";
 import type { Load } from "@/types/loads/load.types";
+import { telHref } from "@/utils/formatters/phone";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { DATE_TIME_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
 import { validateDeliveryAfterPickup } from "@/utils/loads/loadSchedule";
@@ -196,7 +197,7 @@ export const LoadMissingInfo = ({ canEdit, contact, form, info, load }: LoadMiss
                   contact: [contact.name, contact.phone].filter(Boolean).join(", "),
                 })}
               </Typography.Text>
-              <Button href={`tel:${contact.phone}`} icon={<PhoneOutlined />}>{t("loadList.missing.call")}</Button>
+              <Button href={telHref(contact.phone)} icon={<PhoneOutlined />}>{t("loadList.missing.call")}</Button>
             </Flex>
           ) : null}
         </Flex>

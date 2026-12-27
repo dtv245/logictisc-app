@@ -77,7 +77,9 @@ describe("TripQuickView", () => {
     state.can = true;
     state.record = trip;
     state.custom = { stops, eta, drivers };
-    state.getOne.mockImplementation(async () => ({ data: state.record }));
+    state.getOne.mockImplementation(async ({ resource }: { resource: string }) => ({
+      data: resource === "drivers" ? { id: "u1", phoneNumber: "0903 555 218" } : state.record,
+    }));
     state.custom_.mockImplementation(async ({ url }: { url: string }) => {
       const value = state.custom[url.split("/").at(-1) ?? ""];
       if (value instanceof Error) throw value;
@@ -96,7 +98,9 @@ describe("TripQuickView", () => {
     expect(within(drawer).getByText("1 trên 2 điểm")).toBeInTheDocument();
     expect(await within(drawer).findByText("Tài xế một")).toBeInTheDocument();
     expect(within(drawer).queryByText(/Tài xế đã đổi/)).not.toBeInTheDocument();
+    expect(await within(drawer).findByRole("link", { name: "0903 555 218" })).toHaveAttribute("href", "tel:0903555218");
     expect(within(drawer).getByText("40,1 km trên 102 km")).toBeInTheDocument();
+    expect(within(drawer).getByText("62 km")).toBeInTheDocument();
     expect(within(drawer).getByText(/Chưa có GPS xe/)).toBeInTheDocument();
   });
 
