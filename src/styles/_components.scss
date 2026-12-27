@@ -1190,6 +1190,15 @@
   }
 }
 
+/* Dòng cài đặt: lời giải thích hiện đủ, xuống dòng thay vì bị cắt. */
+.settings-list .two-line-cell {
+  white-space: normal;
+
+  > * {
+    max-width: none;
+  }
+}
+
 .related-list.ant-list .ant-list-item {
   gap: 12px;
   justify-content: space-between;

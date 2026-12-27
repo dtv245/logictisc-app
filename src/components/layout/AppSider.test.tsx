@@ -76,7 +76,7 @@ describe("AppSider", () => {
       ["Tài chính", "Hóa đơn", "Thanh toán", "Lợi nhuận"],
       ["Lương tài xế", "Quyết toán", "Bảng lương"],
       ["Tài liệu"],
-      ["Cài đặt"],
+      ["Cài đặt", "Giao diện và ngôn ngữ", "AI"],
     ]);
   });
 
@@ -91,6 +91,7 @@ describe("AppSider", () => {
       routes.resources.settlements.policies,
       routes.payroll,
       routes.settings,
+      routes.aiSettings,
       driverProfileRoutes.expiring,
       ...(PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED ? [routes.payrollReconciliation] : []),
     ]);
@@ -106,6 +107,8 @@ describe("AppSider", () => {
     ["/drivers/7", "Tài xế"],
     ["/settlements/policies", "Quyết toán"],
     ["/payroll/reconciliation", "Bảng lương"],
+    ["/settings", "Giao diện và ngôn ngữ"],
+    ["/settings/ai", "AI"],
   ])("mở %s thì chọn mục %s và mở sẵn nhóm của nó", (path, name) => {
     renderSider({ path });
     expect(menuItem(name)).toHaveAttribute("aria-current", "page");

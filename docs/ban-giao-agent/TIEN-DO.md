@@ -28,7 +28,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 22 | C | M-12 Quyết toán /settlements | xong | feat/ui-tai-chinh | Danh sách, trang bốn bước, cảnh báo lệch km từ 10%, bảng in A4 cho tài xế ký. Chưa có: nút Chấp nhận km và Tính theo km kế hoạch, tiền điểm giao, ghi chú của tài xế, tên người lập và người duyệt vì thiếu API |
 | 23 | C | M-13 Bảng lương /payroll | xong | feat/ui-tai-chinh | Lập bảng lương từ quyết toán đã khóa, năm bước duyệt, bảng lương từng tài xế có dòng cộng và Xuất Excel, phiếu lương và chi trả trong ngăn bên, đối soát chi trả. Chưa có: danh sách bảng lương, nút Trả lại để sửa, cột Lương cơ bản và Phụ cấp, tên người lập và người duyệt (xem API cần backend làm); lệnh "không phải trả" cho tài xế có thực nhận bằng 0 |
 | 24 | D | LK-01 Đăng nhập /login | xong | feat/ui-man-moi | Giao diện theo bản vẽ, luồng đăng nhập giữ nguyên. Chưa có: tự đăng nhập khi mở trong Lark, tên người quản lý khi tài khoản chưa được cấp quyền, vì thiếu API |
-| 25 | D | CD-01 Cài đặt AI /settings | chưa làm | feat/ui-man-moi | |
+| 25 | D | CD-01 Cài đặt AI /settings | xong | feat/ui-man-moi | 4 tab, chỉ xem, đọc từ ba API. Đã bỏ hộp cũ và xóa khóa lưu trong trình duyệt. Chưa có: tab Kết quả 30 ngày, lưu cài đặt, vì thiếu API |
 | 26 | D | LK-05 Kết nối Lark /settings | chưa làm | feat/ui-man-moi | |
 | 27 | D | LK-02 App trong Lark, máy tính | chưa làm | feat/ui-man-moi | |
 | 28 | D | LK-03 App trong Lark, điện thoại | chưa làm | feat/ui-man-moi | |
@@ -150,6 +150,10 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Quyết toán đã nằm trong bảng lương (M-13): thêm `payrollRunId` vào `DriverSettlementView`, để app không cho chọn lại thay vì báo lỗi sau khi gửi
 - Tự đăng nhập khi mở app từ trong Lark (LK-01, LK-02): `POST /api/auth/lark/in-app` gửi `{ code }` lấy từ Lark JS SDK (`tt.requestAuthCode`), trả token như `/api/auth/lark/callback`; thêm `GET /api/auth/lark/jsapi-ticket?url` trả `{ appId, timestamp, nonceStr, signature }` để mở SDK
 - Báo "Tài khoản chưa được cấp quyền" kèm tên người quản lý (LK-01): khi tài khoản Lark chưa có trong app, `/api/auth/lark/callback` trả mã lỗi `LARK_ACCOUNT_NOT_LINKED` và `{ adminNames }`
+- Lưu cài đặt AI (CD-01): `PUT /api/ai/features` gửi `{ gapDetection, dispatchOptimization, version }`, trả cài đặt mới; chỉ vai ADMIN. Hiện chỉ có đọc
+- Thông tin còn thiếu của cài đặt AI (CD-01): thêm vào `GET /api/ai/features` các trường `debounceSeconds, providerTimeoutSeconds, decisionLifetimeHours, dataSent[], dataNeverSent[]`, và `GET /api/ai/rules` trả `[{ code, severity, dismissible }]`, `GET /api/ai/scoring` trả `[{ key, weight }]` kèm số phiên bản; hiện app phải chép các mục này từ mã backend
+- Kết quả 30 ngày (CD-01): `GET /api/ai/outcomes?from&to` trả `{ proposed, approvedAsIs, changedTruck, rejected, expired, reasons: [{ code, count }], overrides: [{ sessionNumber, loadId, suggestedTruck, chosenTruck, reason }] }`
+- Nhật ký AI (CD-01): thêm `calledByName, dataSent, providerCalled` vào từng dòng của `GET /api/ai/runs`, và lọc theo ngày, số đơn; hiện lần xếp theo công thức không rõ đã gọi dịch vụ hay chưa
 
 ## Tự quyết
 
@@ -251,3 +255,8 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-13: ngày tính thuế và bảo hiểm điền sẵn ngày trả lương của kỳ, kỳ chưa có ngày trả thì lấy ngày cuối kỳ
 - LK-01: bản vẽ ghi "Mở app từ trong Lark thì vào thẳng" nhưng backend chưa có tự đăng nhập, nên màn ghi "Đang mở app trong Lark thì bấm Đăng nhập bằng Lark, không cần nhập mật khẩu"
 - LK-01: tên app lấy từ cấu hình (`VITE_APP_NAME`) như đầu trang, không ghi cứng "LogisticsX"
+- CD-01: bỏ hộp cài đặt AI cũ cùng mọi tệp của nó. Mỗi lần mở app, khóa API mà hộp cũ lưu trong trình duyệt bị xóa (`logistics_ai_dispatch_settings`)
+- CD-01: nội dung màn theo đúng việc backend đang làm, có chỗ khác bản vẽ: chấm điểm gồm quãng đường 40%, thời gian 30%, tiền công 30%; AI xếp lại thứ tự xe chứ không chỉ giải thích; ghi chú của điều phối viên được gửi đi sau khi che số điện thoại và email, tên người gõ trong đó thì không che được nên màn nhắc đừng ghi
+- CD-01: không dựng tab "Kết quả 30 ngày", thẻ "Người duyệt" và các công tắc của việc AI chưa làm, vì không có số liệu. Mục "Chạy thử" bỏ vì backend trả giá trị nhưng không dùng tới
+- CD-01: chỉ quản trị viên vào được, theo bản vẽ. Backend hiện cho cả điều phối viên đọc, app siết hẹp hơn chứ không nới
+- Menu Cài đặt thành nhóm, gồm "Giao diện và ngôn ngữ" (trang `/settings` cũ, ai cũng vào được) và "AI"

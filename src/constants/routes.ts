@@ -21,6 +21,7 @@ export const routes = {
   notFound: "/404",
   profile: "/profile",
   settings: "/settings",
+  aiSettings: "/settings/ai",
   profitability: "/finance/profitability",
   fleetMileageAttributions: "/fleet/mileage-attributions",
   payroll: "/payroll",

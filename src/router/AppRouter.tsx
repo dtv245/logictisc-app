@@ -110,6 +110,7 @@ const ForbiddenPage = lazy(() =>
     default: module.ForbiddenPage,
   })),
 );
+const AiSettingsPage = lazy(() => import("@/pages/settings/AiSettingsPage").then((module) => ({ default: module.AiSettingsPage })));
 const SettingsPage = lazy(() => import("@/pages/settings/SettingsPage").then((module) => ({ default: module.SettingsPage })));
 const NotFoundPage = lazy(() =>
   import("@/pages/errors/NotFoundPage").then((module) => ({
@@ -203,6 +204,14 @@ export const AppRouter = ({
           />
           <Route element={<MainLayout />}>
             <Route path={routes.settings} element={<SettingsPage />} />
+            <Route
+              path={routes.aiSettings}
+              element={
+                <ResourceAccessBoundary action="AI_SETTINGS_VIEW" resource="settings">
+                  <AiSettingsPage />
+                </ResourceAccessBoundary>
+              }
+            />
             {/* TMS là màn vận hành duy nhất; /dashboard và /operations cũ đã bỏ. */}
             <Route
               path={routes.tmsFlow.root}
