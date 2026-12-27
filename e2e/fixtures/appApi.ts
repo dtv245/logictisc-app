@@ -9,8 +9,10 @@ import { fileURLToPath } from "node:url";
 const HTML = path.join(path.dirname(fileURLToPath(import.meta.url)), "app-fixture.html");
 const HOUR = 3_600_000;
 
-/** Thời điểm cách bây giờ `hours` giờ, để dữ liệu mẫu không bao giờ cũ. */
-export const at = (hours: number) => new Date(Date.now() + hours * HOUR).toISOString();
+/** "Bây giờ" của mọi bài kiểm thử: 10 giờ sáng hôm nay, để chạy lúc khuya dữ liệu mẫu không rơi sang ngày khác. */
+const NOW = new Date().setHours(10, 0, 0, 0);
+/** Thời điểm cách "bây giờ" `hours` giờ, để dữ liệu mẫu không bao giờ cũ. */
+export const at = (hours: number) => new Date(NOW + hours * HOUR).toISOString();
 export const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 export const paged = (items: unknown[]) => ({
@@ -67,6 +69,7 @@ export const openApp = async (page: Page, address: string, { api = {}, dark, ...
     const [method, pattern] = key.split(" ");
     return { handler, method, pattern };
   });
+  await page.clock.setFixedTime(NOW);
   await page.addInitScript(
     ({ dark: isDark, ...appFixture }) => {
       Object.assign(window, { appFixture });
