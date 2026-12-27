@@ -43,7 +43,7 @@ test("Load detail browser fixture shows pending and direct 404 with recovery", a
   await expect(page.locator(".ant-skeleton, .ant-spin-spinning").first()).toBeVisible({ timeout: 5000 });
 
   await page.goto("/e2e/fixtures/sider-fixture.html?route=%2Floads%2Fshow%2Fmissing");
-  await expect(page.getByRole("alert")).toContainText("Load not found");
+  await expect(page.getByRole("alert")).toContainText("Không tìm thấy dữ liệu được yêu cầu");
   await expect(page.getByRole("button", { name: "Thử lại" })).toBeVisible();
   await expect(page.getByText("Chưa có dữ liệu")).toHaveCount(0);
 });

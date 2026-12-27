@@ -343,7 +343,7 @@ export const TripStopsTimeline = ({
         {etaQuery.data && etaQuery.data.limitations.length > 0 && !isReordering ? (
           <Typography.Text data-testid="trip-eta-limitations" type="secondary">
             {etaQuery.data.limitations
-              .map((code) => t(`loadShow.eta.limitations.${code}`, { defaultValue: code }))
+              .map((code) => t(`loadDetail.eta.limitations.${code}`, { defaultValue: code }))
               .join(" · ")}
           </Typography.Text>
         ) : null}

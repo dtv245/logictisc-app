@@ -1,13 +1,15 @@
-/** Mục "Còn thiếu thông tin" trong ngăn xem nhanh: hỏi đúng chỗ thiếu, nhập tại chỗ. */
+/** Mục "Còn thiếu thông tin" của một đơn: hỏi đúng chỗ thiếu, nhập tại chỗ. */
 import { PhoneOutlined, RobotOutlined } from "@ant-design/icons";
 import { App, Button, DatePicker, Flex, Form, Input, Popover, Typography, theme, type ButtonProps, type FormInstance } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { NumberInput } from "@/components/forms/NumberInput";
+import { useCanEditLoad } from "@/components/loads/useCanEditLoad";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { routes } from "@/constants/routes";
+import { useLoadCustomer } from "@/hooks/loads/useLoadCustomer";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import type { LoadMissingInfoState } from "@/hooks/loads/useLoadMissingInfo";
 import { translateOptional } from "@/locales";
@@ -94,19 +96,19 @@ const DismissButton = ({ children, disabled, onDismiss, size }: {
 };
 
 interface LoadMissingInfoProps {
-  canEdit: boolean;
-  /** Người liên hệ của khách, để gọi khi hỏi mãi chưa có trả lời. */
-  contact?: { name?: string | null; phone?: string | null };
   form: FormInstance;
   info: LoadMissingInfoState;
   load: Load;
 }
 
-export const LoadMissingInfo = ({ canEdit, contact, form, info, load }: LoadMissingInfoProps) => {
+export const LoadMissingInfo = ({ form, info, load }: LoadMissingInfoProps) => {
   const { i18n, t } = useTranslation();
   const { message } = App.useApp();
   const { type } = useLoadFormat();
   const { token } = theme.useToken();
+  const canEdit = useCanEditLoad();
+  // Người liên hệ của khách, để gọi khi hỏi mãi chưa có trả lời.
+  const contact = useLoadCustomer(load);
   if (info.cards.length === 0) return null;
   const canType = canEdit && info.canSaveInline;
 
@@ -189,12 +191,12 @@ export const LoadMissingInfo = ({ canEdit, contact, form, info, load }: LoadMiss
               </div>
             );
           })}
-          {needsCall && contact?.phone ? (
+          {needsCall && contact.phone ? (
             <Flex align="center" gap={12} justify="space-between">
               <Typography.Text type="secondary">
                 {t("loadList.missing.callCustomer", {
                   count: needsCall.askCount,
-                  contact: [contact.name, contact.phone].filter(Boolean).join(", "),
+                  contact: [contact.contactName, contact.phone].filter(Boolean).join(", "),
                 })}
               </Typography.Text>
               <Button href={telHref(contact.phone)} icon={<PhoneOutlined />}>{t("loadList.missing.call")}</Button>

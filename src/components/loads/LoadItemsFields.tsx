@@ -25,7 +25,7 @@ export function LoadItemsFields({ name = "items", loadWeightKg, loadVolumeM3 }: 
   const rows = (Form.useWatch(name, form) as LoadItemFormRow[] | undefined) ?? [];
   const weight = checkMeasure(rows.map((row) => row?.weightKg), loadWeightKg, WEIGHT_TOLERANCE_KG);
   const volume = checkMeasure(rows.map((row) => row?.volumeM3), loadVolumeM3, VOLUME_TOLERANCE_M3);
-  const unitOptions = LOAD_ITEM_UNITS.map((unit) => ({ value: unit, label: t(`loadShow.items.units.${unit}`) }));
+  const unitOptions = LOAD_ITEM_UNITS.map((unit) => ({ value: unit, label: t(`loadDetail.items.units.${unit}`) }));
 
   return (
     <Space direction="vertical" size={8} style={{ width: "100%" }} data-testid="load-items-fields">
@@ -35,41 +35,41 @@ export function LoadItemsFields({ name = "items", loadWeightKg, loadVolumeM3 }: 
             {fields.map((field, index) => (
               <Space key={field.key} wrap align="start" style={{ width: "100%" }} data-testid={`load-item-row-${index}`}>
                 <Typography.Text type="secondary" style={{ display: "inline-block", width: 24, paddingTop: 5 }}>{index + 1}</Typography.Text>
-                <Form.Item name={[field.name, "description"]} rules={[{ required: true, whitespace: true, message: t("loadShow.items.descriptionRequired") }, { max: 500 }]} style={{ marginBottom: 0, minWidth: 220 }}>
-                  <Input placeholder={t("loadShow.items.description")} aria-label={t("loadShow.items.description")} />
+                <Form.Item name={[field.name, "description"]} rules={[{ required: true, whitespace: true, message: t("loadDetail.items.descriptionRequired") }, { max: 500 }]} style={{ marginBottom: 0, minWidth: 220 }}>
+                  <Input placeholder={t("loadDetail.items.description")} aria-label={t("loadDetail.items.description")} />
                 </Form.Item>
                 <Form.Item name={[field.name, "sku"]} rules={[{ max: 100 }]} style={{ marginBottom: 0, width: 130 }}>
-                  <Input placeholder={t("loadShow.items.sku")} aria-label={t("loadShow.items.sku")} />
+                  <Input placeholder={t("loadDetail.items.sku")} aria-label={t("loadDetail.items.sku")} />
                 </Form.Item>
                 <Form.Item name={[field.name, "quantity"]} rules={[{ required: true }]} style={{ marginBottom: 0, width: 110 }}>
-                  <NumberInput min={1} precision={0} placeholder={t("loadShow.items.quantity")} aria-label={t("loadShow.items.quantity")} />
+                  <NumberInput min={1} precision={0} placeholder={t("loadDetail.items.quantity")} aria-label={t("loadDetail.items.quantity")} />
                 </Form.Item>
                 <Form.Item name={[field.name, "unit"]} rules={[{ required: true }]} style={{ marginBottom: 0, width: 120 }}>
-                  <Select options={unitOptions} aria-label={t("loadShow.items.unit")} />
+                  <Select options={unitOptions} aria-label={t("loadDetail.items.unit")} />
                 </Form.Item>
                 <Form.Item name={[field.name, "weightKg"]} style={{ marginBottom: 0, width: 150 }}>
-                  <NumberInput min={0.01} precision={2} placeholder={t("loadShow.items.weight")} aria-label={t("loadShow.items.weight")} data-testid={`load-item-weight-${index}`} />
+                  <NumberInput min={0.01} precision={2} placeholder={t("loadDetail.items.weight")} aria-label={t("loadDetail.items.weight")} data-testid={`load-item-weight-${index}`} />
                 </Form.Item>
                 <Form.Item name={[field.name, "volumeM3"]} style={{ marginBottom: 0, width: 140 }}>
-                  <NumberInput min={0.001} precision={3} placeholder={t("loadShow.items.volume")} aria-label={t("loadShow.items.volume")} />
+                  <NumberInput min={0.001} precision={3} placeholder={t("loadDetail.items.volume")} aria-label={t("loadDetail.items.volume")} />
                 </Form.Item>
-                <Button icon={<DeleteOutlined />} danger type="text" aria-label={t("loadShow.items.remove")} onClick={() => remove(field.name)} />
+                <Button icon={<DeleteOutlined />} danger type="text" aria-label={t("loadDetail.items.remove")} onClick={() => remove(field.name)} />
               </Space>
             ))}
             <Button icon={<PlusOutlined />} onClick={() => add({ quantity: 1, unit: "PALLET" })} data-testid="load-item-add">
-              {t("loadShow.items.add")}
+              {t("loadDetail.items.add")}
             </Button>
           </>
         )}
       </Form.List>
-      <Typography.Text type="secondary">{t("loadShow.items.hint")}</Typography.Text>
+      <Typography.Text type="secondary">{t("loadDetail.items.hint")}</Typography.Text>
       {!weight.matches && weight.total !== null && loadWeightKg != null && (
         <Alert type="warning" showIcon data-testid="load-items-weight-mismatch"
-          message={t("loadShow.items.weightMismatch", { lines: fmt(weight.total, 2), load: fmt(loadWeightKg, 2) })} />
+          message={t("loadDetail.items.weightMismatch", { lines: fmt(weight.total, 2), load: fmt(loadWeightKg, 2) })} />
       )}
       {!volume.matches && volume.total !== null && loadVolumeM3 != null && (
         <Alert type="warning" showIcon
-          message={t("loadShow.items.volumeMismatch", { lines: fmt(volume.total, 3), load: fmt(loadVolumeM3, 3) })} />
+          message={t("loadDetail.items.volumeMismatch", { lines: fmt(volume.total, 3), load: fmt(loadVolumeM3, 3) })} />
       )}
     </Space>
   );

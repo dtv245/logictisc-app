@@ -17,7 +17,7 @@ export const useLoadNextStep = (load: Load, pageLoadIds?: string[]) => {
   const hasBlockingGaps = (overview?.blockingGapsCount ?? 0) > 0;
   const step = loadNextStep(load, hasBlockingGaps);
   const paths = {
-    complete: loadShowPath(load.id, "ai"),
+    complete: loadShowPath(load.id, "missing"),
     dispatch: buildTmsUrl("dispatch", { shipmentId: load.id }),
     track: buildTmsUrl("liveTracking", { shipmentId: load.id, truckId: load.assignedTruckId }),
     invoice: loadShowPath(load.id, "financial"),
