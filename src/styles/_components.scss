@@ -1125,6 +1125,12 @@
   top: 80px;
 }
 
+/* Tổng tiền: tên khoản bên trái, số tiền thẳng hàng bên phải. */
+.money-summary.ant-descriptions .ant-descriptions-item-container .ant-descriptions-item-content {
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Bảng dòng hàng không có khoảng trống dưới từng ô. */
 .goods-table .ant-form-item {
   margin-bottom: 0;

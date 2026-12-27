@@ -22,7 +22,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | xong | feat/ui-doi-xe | Giấy tờ tài xế theo mốc 30, 7, 90 ngày, lọc theo loại, mở đúng phần giấy tờ, xuất Excel; chưa có giấy quá hạn và giấy tờ xe vì thiếu API |
 | 17 | B | M-14 Tài liệu /documents | xong | feat/ui-doi-xe | Danh sách theo tám loại, lọc theo đơn hàng và xe, ngăn xem, mở hồ sơ gốc, xóa; chưa tải lên, xem trước, tải về vì thiếu API |
 | 18 | C | M-10 Hóa đơn /invoices | xong | feat/ui-tai-chinh | Bốn ô số, tab theo trạng thái, việc làm tiếp trên từng dòng, ngăn xem có các khoản và lịch sử thu, xuất Excel. Tìm theo số hóa đơn, lọc theo kỳ, tab Quá hạn, cột Còn phải thu, số đếm trên tab, đơn chưa vào hóa đơn, soạn lời nhắc nợ: backend chưa có |
-| 19 | C | M-10 Lập hóa đơn /invoices/create | chưa làm | feat/ui-tai-chinh | |
+| 19 | C | M-10 Lập hóa đơn /invoices/create | xong | feat/ui-tai-chinh | Một hóa đơn gắn một đơn; gộp nhiều đơn chờ backend |
 | 20 | C | M-11 Thanh toán /payments | chưa làm | feat/ui-tai-chinh | |
 | 21 | C | M-11 Lợi nhuận /finance/profitability | chưa làm | feat/ui-tai-chinh | |
 | 22 | C | M-12 Quyết toán /settlements | chưa làm | feat/ui-tai-chinh | |
@@ -42,7 +42,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | Nhóm | PR | CI |
 |---|---|---|
 | A Vận hành | https://github.com/dtv245/logictisc-app/pull/26 | xanh; dtv245 đã gộp vào main ngày 27/12/2026 |
-| B Đội xe và khách hàng | https://github.com/dtv245/logictisc-app/pull/27 | e2e xanh, đang chạy phần còn lại |
+| B Đội xe và khách hàng | https://github.com/dtv245/logictisc-app/pull/27 | xanh (cả hai việc) |
 | C Tài chính và lương | | |
 | D Màn còn thiếu | | |
 
@@ -128,6 +128,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-10 Hóa đơn: `GET /api/invoices/counts` trả số hóa đơn theo từng trạng thái và số đơn đã giao chưa vào hóa đơn `{ byStatus: { DRAFT: 1 }, uninvoicedLoads: { withPod, missingPod } }`.
 - M-10 Nhắc nợ: `POST /api/invoices/{id}/reminders` gửi `{ channel, message }`, trả lần nhắc vừa ghi; `GET /api/invoices/{id}/reminders` trả lịch sử; `POST /api/invoices/{id}/reminders/draft` trả `{ message }` do AI soạn.
 - M-11 Phiếu thu: `POST /api/payments/{id}/settle` gửi `{ settledAt, bankReference }` để chuyển phiếu từ PENDING sang COMPLETED và cập nhật hóa đơn thành Thu một phần hoặc Đã thu đủ. Hiện không lệnh nào làm việc này nên phiếu thu luôn ở trạng thái chờ.
+- POST /api/invoices/statements: gộp nhiều đơn của một khách thành bảng kê. Gửi customerId, từ ngày, đến ngày, danh sách loadId, hạn trả; trả hóa đơn nháp kèm từng dòng đơn. Màn Lập hóa đơn
+- POST /api/invoices/{id}/send-statement và POST /api/invoices/{id}/customer-confirmation: gửi khách xác nhận bảng kê và ghi lại câu trả lời. Màn Lập hóa đơn
+- Trường hasPod trong danh sách GET /api/loads, để màn Lập hóa đơn khỏi hỏi tài liệu của từng đơn
 
 ## Tự quyết
 
@@ -207,3 +210,6 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Hóa đơn: Còn phải thu chỉ trừ tiền đã đối chiếu, phiếu đang chờ ghi dòng riêng, cùng cách tính với báo cáo tuổi nợ của backend. Chỉ hiện trong ngăn xem vì danh sách chưa trả số này.
 - Hóa đơn: bản nháp lập từ bảng cước không có nút phát hành ở đây, chỉ có nút Mở đơn hàng, vì phát hành vẫn đi theo luồng cũ ở trang đơn.
 - Hóa đơn: không có trang chi tiết riêng, /invoices/show/:id mở danh sách kèm ngăn xem; bỏ các mã kỹ thuật (bản tính cước, chuỗi hóa đơn).
+- Lập hóa đơn: mỗi hóa đơn chọn một đơn vì backend chưa gộp. Bỏ ô Kỳ, bước khách xác nhận và nút Phát hành hóa đơn điện tử vì chưa có API
+- Lập hóa đơn: đơn thiếu POD không chọn được, đúng phiếu. Ai không được xem tài liệu thì vẫn chọn được vì app không biết đơn có POD hay chưa. Ô Khách hàng vẫn không bắt buộc như trước
+- Lập hóa đơn: thuế điền sẵn 8% theo bản vẽ, đổi mức khác hoặc tự nhập được. Từ 01/01/2027 kế toán cần xác nhận mức mới

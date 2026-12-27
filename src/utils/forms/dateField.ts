@@ -21,3 +21,13 @@ export const isoDateFieldProps = fieldProps((value) => value.toISOString());
 
 /** Gắn vào `Form.Item` bọc `DatePicker` khi backend nhận ngày không giờ (`LocalDate`). */
 export const localDateFieldProps = fieldProps((value) => value.format("YYYY-MM-DD"));
+
+/**
+ * Gắn vào `Form.Item` bọc `DatePicker` khi backend nhận thời điểm nhưng ý nghĩa là một ngày, ví dụ hạn trả.
+ * Ghi 0 giờ UTC để chọn ngày lúc nào, ở múi giờ nào cũng đọc ra đúng ngày đó.
+ */
+export const calendarDateFieldProps = {
+  getValueProps: (value: unknown) => ({ value: toPickerValue(typeof value === "string" ? value.slice(0, 10) : value) }),
+  normalize: (value: unknown) =>
+    dayjs.isDayjs(value) && value.isValid() ? `${value.format("YYYY-MM-DD")}T00:00:00Z` : value,
+};
