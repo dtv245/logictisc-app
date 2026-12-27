@@ -1,7 +1,7 @@
 /** Confirmed reporting paths, tenant-scoped cache keys and transport projection. */
 import { getLogisticsApiClient } from "@/lib/apiClient";
 import type { PaginationMeta } from "@/types/api.types";
-import type { LoadFinancialSummaryDto, LoadProfitabilityReportDto } from "@/types/profitability/profitability.dto";
+import type { LoadFinancialSummaryDto } from "@/types/profitability/profitability.dto";
 import { readApiResponse } from "@/utils/envelope";
 import { ApiHttpError } from "@/lib/httpError";
 
@@ -52,16 +52,3 @@ export const listLoadProfitabilityPage = async (
     pagination: envelope.meta.pagination ?? null,
   };
 };
-
-/** Explicit projection between two confirmed transport DTOs; no calculation. */
-export const toLoadProfitabilityReport = (row: LoadFinancialSummaryDto): LoadProfitabilityReportDto => ({
-  loadId: row.loadId, currency: row.currency, actualRevenue: row.actualInvoicedRevenue,
-  actualCost: row.actualCost, contributionMargin: row.contributionMargin,
-  allocatedProfit: row.allocatedProfit, estimatedCost: row.estimatedCost,
-  marginPercent: row.marginPercentMetric, costVariance: row.costVarianceMetric,
-  contributionMarginMetric: row.contributionMarginMetric, allocatedProfitMetric: row.allocatedProfitMetric,
-  revenuePerTotalMile: row.mileageMetrics.revenuePerTotalMile,
-  costPerTotalMile: row.mileageMetrics.costPerTotalMile,
-  breakEvenLoadedRate: row.mileageMetrics.breakEvenLoadedRate,
-  costClassification: row.costClassification,
-});

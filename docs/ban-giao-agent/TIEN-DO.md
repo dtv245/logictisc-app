@@ -24,7 +24,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 18 | C | M-10 Hóa đơn /invoices | xong | feat/ui-tai-chinh | Bốn ô số, tab theo trạng thái, việc làm tiếp trên từng dòng, ngăn xem có các khoản và lịch sử thu, xuất Excel. Tìm theo số hóa đơn, lọc theo kỳ, tab Quá hạn, cột Còn phải thu, số đếm trên tab, đơn chưa vào hóa đơn, soạn lời nhắc nợ: backend chưa có |
 | 19 | C | M-10 Lập hóa đơn /invoices/create | xong | feat/ui-tai-chinh | Một hóa đơn gắn một đơn; gộp nhiều đơn chờ backend |
 | 20 | C | M-11 Thanh toán /payments | xong | feat/ui-tai-chinh | Bỏ phần đọc sao kê và gợi ý ghép tiền vì chưa có API |
-| 21 | C | M-11 Lợi nhuận /finance/profitability | chưa làm | feat/ui-tai-chinh | |
+| 21 | C | M-11 Lợi nhuận /finance/profitability | xong | feat/ui-tai-chinh | Theo đơn thay cho theo chuyến; bỏ tab theo khách và ô chọn ngày vì chưa có API |
 | 22 | C | M-12 Quyết toán /settlements | chưa làm | feat/ui-tai-chinh | |
 | 23 | C | M-13 Bảng lương /payroll | chưa làm | feat/ui-tai-chinh | |
 | 24 | D | LK-01 Đăng nhập /login | chưa làm | feat/ui-man-moi | |
@@ -134,6 +134,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - POST /api/payments/statements: nhận tệp sao kê, trả từng khoản tiền kèm hóa đơn gợi ý và lý do; POST /api/payments/{id}/settle: xác nhận phiếu đã đối chiếu. Hiện không có lệnh nào đưa phiếu sang Đã đối chiếu nên nợ của khách không giảm. Màn Thanh toán
 - GET /api/payments: thêm số phiếu, tên khách, cách trả; lọc theo khách và theo ngày; trả tổng tiền của kết quả lọc. Màn Thanh toán
 - GET /api/reports/receivables/aging: thêm bảng theo từng khách. Màn Thanh toán mới có số của cả công ty
+- GET /api/reports/profitability/by-trip: thu, từng khoản chi, lãi, km chạy rỗng của mỗi chuyến. Màn Lợi nhuận
+- GET /api/reports/profitability/by-customer: thu, từng khoản chi, lãi của mỗi khách. Màn Lợi nhuận đang thiếu tab Theo khách
+- Ba báo cáo /api/reports/profitability/*: nhận from, to để tính theo khoảng thời gian. Hiện số liệu là của mọi đơn từ trước tới nay
 
 ## Tự quyết
 
@@ -219,3 +222,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Thanh toán: bỏ thẻ Tiền vừa về và nút Tải sao kê vì chưa có API. Phiếu thu không có số nên dùng ngày giờ ghi làm đường mở phiếu
 - Ghi phiếu thu: số tiền điền sẵn bằng số còn ghi được, đã trừ cả phiếu đang chờ đúng cách backend tính. Backend bắt buộc địa chỉ người trả nên lấy sẵn từ hồ sơ khách, thiếu thì mở ô để điền
 - Phiếu thu mở trong ngăn bên phải, địa chỉ cũ /payments/show/:id chuyển về danh sách kèm ngăn xem
+- Lợi nhuận: tab đầu là Theo đơn vì chưa có lãi theo chuyến; ô thứ tư đếm tuyến lỗ vì báo cáo theo tuyến gồm mọi đơn, còn báo cáo theo đơn chỉ trả từng trang
+- Lợi nhuận: ghi Tạm tính khi đơn chưa có tiền dầu, chưa có tiền tài xế, có khoản chưa phân loại hoặc chi phí chuyến chưa chia. Chưa có hóa đơn hoặc chưa có chi phí thì không ghi lãi
+- Lợi nhuận: câu Vì sao lỗ do app dựng từ số liệu nên không gắn nhãn AI. Nút Tìm đơn chiều về mở Điều phối và lọc đơn lấy hàng ở tỉnh vừa giao, chỉ trong các đơn đã tải
+- Lợi nhuận: bỏ ô lọc bằng mã đơn dài; xem lãi một đơn thì bấm vào dòng hoặc mở đơn đó. Chỉ số mỗi dặm trong trang đơn đổi thành mỗi km

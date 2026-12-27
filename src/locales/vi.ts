@@ -1,3 +1,4 @@
+import { profit } from "@/locales/profit";
 import { payments } from "@/locales/payments";
 import { invoices } from "@/locales/invoices";
 import { documents } from "@/locales/documents";
@@ -164,6 +165,7 @@ export const viMessages = {
   documents: documents.vi,
   invoices: invoices.vi,
   payments: payments.vi,
+  profit: profit.vi,
   loadForm: loadForm.vi,
   tripDetail: tripDetail.vi,
   tripList: tripList.vi,
@@ -769,9 +771,6 @@ export const viMessages = {
     }
   },
   finance: {
-    share: "Tỷ trọng",
-    shareUnavailable: "Chưa có tỷ trọng",
-    "title": "Lợi nhuận theo lô hàng",
     "summary": "Tổng quan tài chính",
     "revenue": "Doanh thu",
     "variableCost": "Chi phí biến đổi",
@@ -779,9 +778,9 @@ export const viMessages = {
     "contributionMargin": "Lãi đóng góp",
     "allocatedProfit": "Lợi nhuận sau phân bổ",
     "marginPercent": "Biên lợi nhuận %",
-    "rpm": "Doanh thu / tổng dặm",
-    "cpm": "Chi phí / tổng dặm",
-    "breakEvenRate": "Đơn giá hòa vốn chở hàng",
+    "rpm": "Doanh thu mỗi km",
+    "cpm": "Chi phí mỗi km",
+    "breakEvenRate": "Giá hòa vốn mỗi km có hàng",
     "policy": "Chính sách phân loại",
     "unclassifiedWarning": "Có chi phí chưa được phân loại. Chỉ số tài chính có thể chưa đầy đủ hoặc chưa khả dụng.",
     "workflowStatus": "Trạng thái xử lý",
@@ -792,21 +791,7 @@ export const viMessages = {
     "evidence": "Tài liệu / bằng chứng",
     "confirmApproval": "Duyệt phụ phí",
     "confirmApprovalDescription": "Duyệt phụ phí này và các tác động tài chính?",
-    "loadId": "ID lô hàng",
-    "loadIdPlaceholder": "Lọc theo UUID lô hàng",
-    "load": "Lô hàng",
-    "apply": "Áp dụng bộ lọc",
-    "reset": "Xóa bộ lọc",
-    "invalidLoadId": "Nhập UUID lô hàng hợp lệ.",
-    "breakdown": "Chi tiết chi phí",
-    "unallocated": "Chi phí chuyến chưa phân bổ",
-    "behavior": "Tính chất chi phí",
     "reason": "Lý do",
-    "noClassification": "Chưa có dữ liệu phân loại chi phí.",
-    "reportScope": "Báo cáo backend theo lô hàng. Chọn lô hàng để xem kết quả tài chính; không cộng gộp các lô hàng hoặc tiền tệ.",
-    "loadMore": "Tải thêm",
-    "loadingMore": "Đang tải thêm lô hàng…",
-    "loadedAll": "Đã tải hết {{count}} lô hàng.",
     "costBasis": {
       "ESTIMATE": "Ước tính",
       "ACCRUAL": "Dồn tích",
@@ -826,12 +811,6 @@ export const viMessages = {
       "VOIDED": "Đã hủy",
       "PENDING_APPROVAL": "Chờ duyệt",
       "REJECTED": "Đã từ chối"
-    },
-    "behaviorLabels": {
-      "VARIABLE": "Biến đổi",
-      "FIXED_ALLOCATABLE": "Cố định có thể phân bổ",
-      "EXCLUDED": "Loại trừ",
-      "UNCLASSIFIED": "Chưa phân loại"
     },
     "errors": {
       "CURRENCY_MISMATCH": "Tiền tệ không khớp với dữ liệu tài chính.",

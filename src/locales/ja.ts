@@ -4,6 +4,7 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { profit } from "@/locales/profit";
 import { payments } from "@/locales/payments";
 import { invoices } from "@/locales/invoices";
 import { documents } from "@/locales/documents";
@@ -296,6 +297,7 @@ export const jaMessages = {
   documents: documents.ja,
   invoices: invoices.ja,
   payments: payments.ja,
+  profit: profit.ja,
   loadForm: loadForm.ja,
   larkBase: {
     notSynced: "未同期",
@@ -690,9 +692,6 @@ export const jaMessages = {
     }
   },
   finance: {
-    share: "構成比",
-    shareUnavailable: "構成比は利用不可",
-    "title": "貨物別収益性",
     "summary": "財務概要",
     "revenue": "収益",
     "variableCost": "変動費",
@@ -700,9 +699,9 @@ export const jaMessages = {
     "contributionMargin": "限界利益",
     "allocatedProfit": "配賦後利益",
     "marginPercent": "利益率 %",
-    "rpm": "総走行マイル当たり収益",
-    "cpm": "総走行マイル当たり費用",
-    "breakEvenRate": "積載時損益分岐レート",
+    "rpm": "1kmあたりの収益",
+    "cpm": "1kmあたりの費用",
+    "breakEvenRate": "積載1kmあたりの損益分岐単価",
     "policy": "分類ポリシー",
     "unclassifiedWarning": "未分類の費用があります。財務指標は一部のみ利用可能、または利用不可の場合があります。",
     "workflowStatus": "処理状況",
@@ -713,21 +712,7 @@ export const jaMessages = {
     "evidence": "文書 / 証拠",
     "confirmApproval": "付加料金を承認",
     "confirmApprovalDescription": "この付加料金と財務への影響を承認しますか？",
-    "loadId": "貨物 ID",
-    "loadIdPlaceholder": "貨物の UUID で絞り込み",
-    "load": "貨物",
-    "apply": "適用",
-    "reset": "リセット",
-    "invalidLoadId": "有効な貨物 UUID を入力してください。",
-    "breakdown": "費用明細",
-    "unallocated": "未配賦の運行費用",
-    "behavior": "費用特性",
     "reason": "理由",
-    "noClassification": "費用分類データは利用できません。",
-    "reportScope": "バックエンドの貨物別レポート。貨物を選択して財務結果を表示します。貨物や通貨を跨いで集計しません。",
-    "loadMore": "さらに読み込む",
-    "loadingMore": "貨物を読み込み中…",
-    "loadedAll": "{{count}} 件の貨物をすべて読み込みました。",
     "costBasis": {
       "ESTIMATE": "見積",
       "ACCRUAL": "未払計上",
@@ -747,12 +732,6 @@ export const jaMessages = {
       "VOIDED": "無効",
       "PENDING_APPROVAL": "承認待ち",
       "REJECTED": "却下"
-    },
-    "behaviorLabels": {
-      "VARIABLE": "変動費",
-      "FIXED_ALLOCATABLE": "配賦可能な固定費",
-      "EXCLUDED": "除外",
-      "UNCLASSIFIED": "未分類"
     },
     "errors": {
       "CURRENCY_MISMATCH": "通貨が財務記録と一致しません。",

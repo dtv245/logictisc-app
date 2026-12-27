@@ -14,6 +14,8 @@ interface ResourceStatusTabsProps {
   counts?: Readonly<Record<string, number>>;
   /** Nút phụ ở góc phải hàng tab. */
   extra?: ReactNode;
+  /** Tên của hàng tab cho trình đọc màn hình, khi tab không phải trạng thái. */
+  label?: string;
   labelOf: (status: string) => string;
   onChange: (status: string | undefined) => void;
   statuses: readonly string[];
@@ -25,6 +27,7 @@ export const ResourceStatusTabs = ({
   allLabel,
   counts,
   extra,
+  label,
   labelOf,
   onChange,
   statuses,
@@ -56,7 +59,7 @@ export const ResourceStatusTabs = ({
   return (
     <Tabs
       activeKey={active ?? ""}
-      aria-label={t("filters.statusTabs")}
+      aria-label={label ?? t("filters.statusTabs")}
       className="resource-list-tabs"
       items={[
         { key: ALL, label: tabLabel(ALL, allLabel ?? t("filters.allStatuses")) },

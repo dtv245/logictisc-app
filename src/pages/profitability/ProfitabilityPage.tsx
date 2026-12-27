@@ -1,123 +1,146 @@
-/** Backend profitability report, paged on demand for the authenticated tenant. */
-import { useCan } from "@refinedev/core";
-import { Button, Card, Space, Spin, Table, Typography } from "antd";
-import type { ColumnsType } from "antd/es/table";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+/** Màn Lợi nhuận: lãi theo đơn, theo xe và theo tuyến, ngăn bên phải nói vì sao một đơn lỗ. */
+import { useCan, useList } from "@refinedev/core";
+import { Skeleton, Typography } from "antd";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+
+import { RefreshButton } from "@/components/crud/RefreshButton";
+import { ResourceStatusTabs } from "@/components/crud/ResourceStatusTabs";
+import { ProfitDrawer } from "@/components/profitability/ProfitDrawer";
+import { ProfitStats } from "@/components/profitability/ProfitStats";
+import { ProfitTable } from "@/components/profitability/ProfitTable";
+import { ForbiddenState } from "@/components/ui/ErrorStates";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { ProfitabilityFilters, type ProfitabilityFilterValues } from "@/components/profitability/ProfitabilityFilters";
-import { ProfitabilitySummary } from "@/components/profitability/ProfitabilitySummary";
-import { ProfitabilityBreakdownTable } from "@/components/profitability/ProfitabilityBreakdownTable";
-import { useInfiniteLoadProfitability } from "@/hooks/profitability/useInfiniteLoadProfitability";
-import { financialAmount, financialMetricValue } from "@/utils/formatters/financialDisplay";
-import { toLoadProfitabilityReport } from "@/api/profitability/profitability.api";
-import type { ApiHttpError } from "@/lib/httpError";
-import type { LoadFinancialSummaryDto } from "@/types/profitability/profitability.dto";
+import { TwoLineCell } from "@/components/ui/TwoLineCell";
+import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
+import { recordPath, routes } from "@/constants/routes";
+import { useLaneProfit, useLoadProfit, useTruckProfit } from "@/hooks/profitability/useProfitReports";
+import { useQuickViewParam } from "@/hooks/useQuickViewParam";
+import type { Load } from "@/types/loads/load.types";
+import { placeName } from "@/utils/loads/loadListRow";
+import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
+
+const TITLE_ID = "profit-title";
+const TABS = ["trucks", "lanes"] as const;
+
+/** Tuyến của các đơn trong trang. Báo cáo chỉ có số đơn, còn danh sách đơn xếp cùng thứ tự nên đọc đúng trang đó. */
+const useLoadPlaces = (page: number, pageSize: number, isOpen: boolean) => {
+  const canList = useCan({ action: "list", resource: "loads" }).data?.can === true;
+  const { data } = useList<Load>({
+    errorNotification: false,
+    pagination: { current: page, pageSize },
+    queryOptions: { enabled: canList && isOpen, retry: false },
+    resource: "loads",
+  });
+  return useMemo(() => new Map(data?.data.map((load) => [load.id, load])), [data]);
+};
+
+const ProfitabilityReport = () => {
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const { closeView, openView, viewId, viewLink } = useQuickViewParam();
+  const tab = TABS.find((name) => name === params.get("tab")) ?? "loads";
+  const page = normalizePage(Number(params.get("current") ?? 1));
+  const pageSize = normalizePageSize(Number(params.get("pageSize") ?? DEFAULT_LIST_PAGE_SIZE));
+
+  const lanes = useLaneProfit();
+  const trucks = useTruckProfit(tab === "trucks");
+  const loads = useLoadProfit({ page, pageSize });
+  const places = useLoadPlaces(page, pageSize, tab === "loads");
+  const report = { lanes, loads, trucks }[tab];
+
+  const routeOf = (from: string | null | undefined, to: string | null | undefined) =>
+    t("profit.route", { from: from || t("profit.noPlace"), to: to || t("profit.noPlace") });
+  const loadRoute = (id: string) => {
+    const load = places.get(id);
+    return load && routeOf(placeName(load.originAddressCity), placeName(load.destinationAddressCity));
+  };
+  const countText = (count: number) => t("profit.loadCount", { count });
+
+  return (
+    <main aria-labelledby={TITLE_ID} className="resource-list-page">
+      <PageHeader
+        breadcrumb={[t("navigation.zones.finance"), t("profit.title")]}
+        id={TITLE_ID}
+        showTitle
+        summary={t("profit.scope")}
+        title={t("profit.title")}
+      />
+      <ProfitStats lanes={lanes} />
+      <div className="resource-list-card">
+        <ResourceStatusTabs
+          allLabel={t("profit.tabs.loads")}
+          counts={{
+            ...(loads.total === undefined ? {} : { all: loads.total }),
+            ...(trucks.rows ? { trucks: trucks.rows.length } : {}),
+            ...(lanes.rows ? { lanes: lanes.rows.length } : {}),
+          }}
+          extra={
+            <>
+              <Typography.Text className="resource-list-tabs__note" type="secondary">{t("profit.unit")}</Typography.Text>
+              <RefreshButton isFetching={report.isFetching} onClick={report.refetch} />
+            </>
+          }
+          label={t("profit.tabsLabel")}
+          labelOf={(name) => t(`profit.tabs.${name}`)}
+          onChange={(name) => setParams(name ? { tab: name } : {})}
+          statuses={TABS}
+          value={tab === "loads" ? undefined : tab}
+        />
+        {tab === "loads" ? (
+          <ProfitTable
+            emptyText={t("profit.empty.loads")}
+            nameOf={({ key, number }) => (
+              <TwoLineCell main={<Link className="table-number-link" {...viewLink(key)}>{number ?? "—"}</Link>} sub={loadRoute(key)} />
+            )}
+            nameTitle={t("profit.columns.load")}
+            onRowClick={({ key }) => openView(key)}
+            pagination={{
+              current: page,
+              onChange: (nextPage, nextSize) =>
+                setParams({ current: String(nextSize === pageSize ? nextPage : 1), pageSize: String(nextSize) }),
+              pageSize,
+              total: loads.total ?? 0,
+            }}
+            report={loads}
+            totalLabel={(count) => t("profit.totals.loads", { count })}
+          />
+        ) : null}
+        {tab === "trucks" ? (
+          <ProfitTable
+            emptyText={t("profit.empty.trucks")}
+            nameOf={({ loadCount, name, truckId }) =>
+              truckId ? (
+                <TwoLineCell
+                  main={<Link className="table-number-link" to={recordPath(routes.resources.trucks.show, truckId)}>{name ?? "—"}</Link>}
+                  sub={countText(loadCount)}
+                />
+              ) : (
+                <TwoLineCell main={t("profit.noTruck")} sub={countText(loadCount)} />
+              )}
+            nameTitle={t("profit.columns.truck")}
+            report={trucks}
+            totalLabel={(count) => t("profit.totals.trucks", { count })}
+          />
+        ) : null}
+        {tab === "lanes" ? (
+          <ProfitTable
+            emptyText={t("profit.empty.lanes")}
+            nameOf={({ from, loadCount, to }) => <TwoLineCell main={routeOf(from, to)} sub={countText(loadCount)} />}
+            nameTitle={t("profit.columns.lane")}
+            report={lanes}
+            totalLabel={(count) => t("profit.totals.lanes", { count })}
+          />
+        ) : null}
+      </div>
+      <ProfitDrawer id={viewId} onClose={closeView} rows={loads.rows ?? []} />
+    </main>
+  );
+};
 
 export function ProfitabilityPage() {
-  const { t, i18n } = useTranslation();
-  const { tenant } = useCurrentTenant();
-  const access = useCan({ resource: "profitability", action: "PROFITABILITY_VIEW" });
-  const [searchParams, setSearchParams] = useSearchParams();
-  const filters: ProfitabilityFilterValues = { loadId: searchParams.get("loadId") ?? undefined };
-  const [selectedLoad, setSelectedLoad] = useState<string>();
-  const scrollContainer = useRef<HTMLDivElement>(null);
-  // The confirmed collection is a reporting response. Never fetch getOne for each row or aggregate it into KPIs.
-  const query = useInfiniteLoadProfitability({
-    tenantKey: tenant?.tenantKey,
-    loadId: filters.loadId,
-    enabled: access.data?.can === true,
-  });
-
-  // Pages are appended in scroll order; a load can only appear once even if a
-  // newly created load shifts the server-side window between requests.
-  const rows = useMemo(() => {
-    const byLoad = new Map<string, LoadFinancialSummaryDto>();
-    for (const page of query.data?.pages ?? []) {
-      for (const row of page.rows) {
-        if (!byLoad.has(row.loadId)) byLoad.set(row.loadId, row);
-      }
-    }
-    return [...byLoad.values()];
-  }, [query.data]);
-  const total = query.data?.pages[0]?.pagination?.total;
-  const current = rows.find((row) => row.loadId === selectedLoad) ?? rows[0];
-
-  const { fetchNextPage, hasNextPage, isFetchingNextPage } = query;
-  const loadMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
-
-  // Infinite scroll: append the next server page when the table body nears its end.
-  useEffect(() => {
-    const body = scrollContainer.current?.querySelector<HTMLElement>(".ant-table-body");
-    if (!body) return undefined;
-    const onScroll = () => {
-      if (body.scrollTop + body.clientHeight >= body.scrollHeight - 160) loadMore();
-    };
-    body.addEventListener("scroll", onScroll, { passive: true });
-    return () => body.removeEventListener("scroll", onScroll);
-  }, [loadMore, rows.length]);
-
-  const columns: ColumnsType<LoadFinancialSummaryDto> = useMemo(() => [
-    { title: t("finance.load"), render: (_, row) => row.loadNumber ?? row.loadId },
-    { title: t("finance.currency"), dataIndex: "currency" },
-    { title: t("finance.revenue"), render: (_, row) => financialAmount(row.actualInvoicedRevenue, row.currency, i18n.language) },
-    { title: t("finance.contributionMargin"), render: (_, row) => financialMetricValue(row.contributionMarginMetric, row.currency, i18n.language) },
-    { title: t("finance.allocatedProfit"), render: (_, row) => financialMetricValue(row.allocatedProfitMetric, row.currency, i18n.language) },
-    { title: t("finance.marginPercent"), render: (_, row) => financialMetricValue(row.marginPercentMetric, row.currency, i18n.language) },
-    { title: t("columns.actions"), render: (_, row) => <Button onClick={() => setSelectedLoad(row.loadId)}>{t("common.view")}</Button> },
-  ], [i18n.language, setSelectedLoad, t]);
-
-  const handleFilterApply = (values: ProfitabilityFilterValues) => {
-    const next = new URLSearchParams(searchParams);
-    if (values.loadId) next.set("loadId", values.loadId);
-    else next.delete("loadId");
-    setSearchParams(next);
-    setSelectedLoad(undefined);
-  };
-
-  if (access.isLoading) return <Spin />;
-  if (access.data?.can !== true) return <ForbiddenState />;
-  const error = query.error as ApiHttpError | null;
-  return <Space direction="vertical" size="large" style={{ width: "100%" }}>
-    <PageHeader title={t("finance.title")} description={t("finance.reportScope")} />
-    <ProfitabilityFilters key={filters.loadId ?? "all"} initialValues={filters} onApply={handleFilterApply} />
-    {query.isError ? <QueryErrorState retrying={query.isFetching} onRetry={() => void query.refetch()}
-      description={<Space direction="vertical"><span>{t(`finance.errors.${error?.code}`, { defaultValue: error?.message })}</span>
-        <Typography.Text>{error?.code}{error?.requestId ? ` / ${t("bootstrap.requestId.label")}: ${error.requestId}` : ""}</Typography.Text></Space>} />
-      : query.isLoading ? <Spin /> : <>
-        <div ref={scrollContainer}>
-          <Table rowKey="loadId" columns={columns} dataSource={rows} loading={query.isFetching && !isFetchingNextPage}
-            scroll={{ x: "max-content", y: 520 }}
-            locale={{ emptyText: <EmptyState /> }} pagination={false} />
-        </div>
-        {isFetchingNextPage
-          ? <div style={{ textAlign: "center", padding: 12 }}><Space size="small"><Spin size="small" /><Typography.Text type="secondary">{t("finance.loadingMore")}</Typography.Text></Space></div>
-          : hasNextPage
-            ? <div style={{ textAlign: "center", padding: 12 }}>
-                <Button onClick={loadMore}>{t("finance.loadMore")}</Button>
-              </div>
-            : rows.length > 0
-              ? <Typography.Text type="secondary">
-                  {t("finance.loadedAll", { count: total ?? rows.length })}
-                </Typography.Text>
-              : null}
-        {current && <>
-          <Typography.Title level={3}>{current.loadNumber ?? current.loadId}</Typography.Title>
-          <ProfitabilitySummary report={toLoadProfitabilityReport(current)} />
-          <Card title={t("finance.breakdown")}>
-            {current.costClassification ? <ProfitabilityBreakdownTable costs={current.costClassification.costs} />
-              : <EmptyState title={t("finance.noClassification")} />}
-          </Card>
-          {!!current.costClassification?.unallocatedTripCosts.length && <Card title={t("finance.unallocated")}>
-            <ProfitabilityBreakdownTable costs={current.costClassification.unallocatedTripCosts} />
-          </Card>}
-        </>}
-      </>}
-  </Space>;
+  const access = useCan({ action: "PROFITABILITY_VIEW", resource: "profitability" });
+  if (access.isLoading) return <Skeleton active />;
+  return access.data?.can === true ? <ProfitabilityReport /> : <ForbiddenState />;
 }
