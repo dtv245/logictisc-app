@@ -367,17 +367,35 @@ async function expectPageMarker(page: Page, marker: string): Promise<void> {
 
 /** Màn rộng: danh sách và bản đồ cao bằng nhau, vừa hết khung nhìn. Điện thoại: bản đồ nằm trên danh sách. */
 async function expectMapBesideList(page: Page, width: number): Promise<void> {
-  const map = await page.locator(".map-shell").boundingBox();
-  const list = await page.getByTestId("live-tracking-list").boundingBox();
-  expect(map && list, "map and list should both be visible").toBeTruthy();
-  if (!map || !list) return;
-  if (width < 768) {
-    expect(map.y + map.height).toBeLessThanOrEqual(list.y);
-    return;
-  }
-  expect(map.x).toBeGreaterThanOrEqual(list.x + list.width);
-  expect(map.y + map.height).toBeLessThanOrEqual(page.viewportSize()?.height ?? 0);
-  expect(map.height).toBeGreaterThan(560);
+  // Đọc cùng lúc hai khung trong một lượt evaluate và chờ sau setViewportSize để không lệch giữa lúc thanh bên vừa đóng/mở.
+  await expect.poll(async () => {
+    const rects = await page.evaluate(() => {
+      const map = document.querySelector(".map-shell")?.getBoundingClientRect();
+      const list = document.querySelector('[data-testid="live-tracking-list"]')?.getBoundingClientRect();
+      if (!map || !list || map.width === 0 || list.width === 0) return null;
+      return {
+        map: { x: map.x, y: map.y, width: map.width, height: map.height },
+        list: { x: list.x, y: list.y, width: list.width, height: list.height },
+        viewportHeight: window.innerHeight,
+      };
+    });
+    if (!rects) return "missing";
+    if (width < 768) {
+      return rects.map.y + rects.map.height <= rects.list.y + 1
+        ? "ok"
+        : `stacked:${rects.map.y + rects.map.height}>${rects.list.y}`;
+    }
+    if (rects.map.x < rects.list.x + rects.list.width - 1) {
+      return `overlap:${rects.map.x}<${rects.list.x + rects.list.width}`;
+    }
+    if (rects.map.y + rects.map.height > rects.viewportHeight + 1) {
+      return `overflowY:${rects.map.y + rects.map.height}>${rects.viewportHeight}`;
+    }
+    if (rects.map.height <= 560) {
+      return `short:${rects.map.height}`;
+    }
+    return "ok";
+  }).toBe("ok");
 }
 
 test("TMS deep links render after refresh and have no unauthenticated API failures", async ({ page }) => {
