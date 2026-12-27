@@ -4,6 +4,7 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { invoices } from "@/locales/invoices";
 import { documents } from "@/locales/documents";
 import { expiringPapers } from "@/locales/expiringPapers";
 import { terminals } from "@/locales/terminals";
@@ -276,7 +277,6 @@ export const jaMessages = {
   "contractErrors": {"PAYMENT_AMOUNT_INVALID": "小数点以下2桁以内の正の金額を入力してください。", "DECIMAL_PRECISION_UNSUPPORTED": "この金額をクライアントで正確に表現できません。丸めた値は送信していません。", "CONTRACT_VERSION_UNAVAILABLE": "バックエンドから編集用のバージョンが提供されていません。", "COMMAND_INTENT_FROZEN": "別の操作を開始する前に元のコマンドの結果を確認してください。", "CONCURRENT_MODIFICATION_CONFLICT": "編集中にレコードが変更されました。", "PAYMENT_IDEMPOTENCY_CONFLICT": "このキーは別の支払い操作に使用されています。", "PAYMENT_EXCEEDS_INVOICE_BALANCE": "支払額が現在の請求残高を超えています。", "CURRENCY_MISMATCH": "通貨が一致しません。", "INVOICE_IMMUTABLE_HISTORY": "請求コマンドで財務履歴を訂正してください。", "LOAD_PICKUP_DATE_CONFLICT": "集荷の業務日が変更されました。現在の日付と監査参照を確認してください。"},
   "billingCommands": {"componentType": "項目", "sourceId": "元の明細 ID", "taxAmount": "評価済み税額", "removeTaxLine": "税額配分を削除", "addTaxLine": "税額配分を追加", "accept": "料金スナップショットを承認", "generate": "主請求書を生成", "issue": "請求書を発行", "taxRequirement": "税要件", "snapshotId": "承認済みスナップショット", "reasonCode": "理由コード", "sourceReference": "正式な情報源の参照", "assessmentId": "税評価", "lineTaxes": "明細税額配分", "reason": "理由", "accepted": "承認済みスナップショットを記録しました"},
   "pickupBusinessDate": {"title": "集荷の業務日", "date": "業務日", "source": "証拠の情報源", "save": "業務日を記録", "saved": "業務日を記録しました"},
-  "invoiceDetail": {"title": "請求書の詳細", "lines": "請求明細", "noLines": "この請求書には明細がありません。", "immutable": "料金確定済みおよび発行済みの請求書は請求コマンドでのみ変更できます。", "payments": "支払い", "noPayments": "支払いはまだありません。", "purpose": "証憑種別", "snapshot": "承認済み料金スナップショット", "parent": "元の請求書", "chain": "請求チェーン", "notes": "メモ", "subtotal": "小計", "taxTotal": "税額", "total": "合計", "lineDescription": "内容", "lineType": "明細種別", "lineQuantity": "数量", "lineAmount": "金額", "lineTax": "明細税額", "paymentStatus": "ステータス", "paymentAmount": "金額", "paymentRecordedAt": "記録日時", "paymentReference": "参照"},
 
   ...shared,
   loadList: loadList.ja,
@@ -293,6 +293,7 @@ export const jaMessages = {
   expiringPapers: expiringPapers.ja,
   terminals: terminals.ja,
   documents: documents.ja,
+  invoices: invoices.ja,
   loadForm: loadForm.ja,
   larkBase: {
     notSynced: "未同期",

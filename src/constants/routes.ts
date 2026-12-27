@@ -84,6 +84,10 @@ export const loadShowPath = (loadId: string, tab?: string): string => {
   return tab ? `${path}?tab=${encodeURIComponent(tab)}` : path;
 };
 
+/** Mở form ghi tiền về, chọn sẵn hóa đơn. */
+export const recordPaymentPath = (invoiceId: string): string =>
+  `${routes.resources.payments.create}?invoiceId=${encodeURIComponent(invoiceId)}`;
+
 /** Đường dẫn phiếu xác nhận vận chuyển của một Load. */
 export const loadShippingConfirmationPath = (loadId: string): string =>
   routes.resources.loads.shippingConfirmation.replace(":id", encodeURIComponent(loadId));

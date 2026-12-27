@@ -50,6 +50,8 @@ interface ResourceListPageProps<TData extends BaseRecord> {
   onEdit?: (id: string | number) => void;
   /** Ngăn xem nhanh riêng của màn; bỏ trống thì dùng ngăn chung dựng từ định nghĩa trường. */
   quickView?: (props: { id?: string; onClose: () => void }) => ReactNode;
+  /** Hàng ô số dưới tên trang. */
+  summary?: ReactNode;
   /** Số bản ghi ghi trên từng tab, `all` là tab Tất cả. */
   tabCounts?: Readonly<Record<string, number>>;
 }
@@ -63,6 +65,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
   initialFilters,
   onEdit,
   quickView,
+  summary,
   tabCounts,
 }: ResourceListPageProps<TData>) => {
   const { i18n, t } = useTranslation();
@@ -249,6 +252,8 @@ export const ResourceListPage = <TData extends BaseRecord>({
           showTitle
           title={navTrail?.at(-1) ?? resourceLabel}
         />
+
+        {summary}
 
         {filterControls.length > 0 ? (
           <ResourceListToolbar

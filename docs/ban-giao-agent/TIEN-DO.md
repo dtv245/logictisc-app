@@ -21,7 +21,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 15 | B | M-08 Chấm công /drivers/attendance | xong | feat/ui-doi-xe | Bảng công theo tuần, tháng; nhắc ca thiếu giờ ra kèm giờ kết thúc chuyến cuối; thêm, sửa, hủy ca; xuất Excel |
 | 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | xong | feat/ui-doi-xe | Giấy tờ tài xế theo mốc 30, 7, 90 ngày, lọc theo loại, mở đúng phần giấy tờ, xuất Excel; chưa có giấy quá hạn và giấy tờ xe vì thiếu API |
 | 17 | B | M-14 Tài liệu /documents | xong | feat/ui-doi-xe | Danh sách theo tám loại, lọc theo đơn hàng và xe, ngăn xem, mở hồ sơ gốc, xóa; chưa tải lên, xem trước, tải về vì thiếu API |
-| 18 | C | M-10 Hóa đơn /invoices | chưa làm | feat/ui-tai-chinh | |
+| 18 | C | M-10 Hóa đơn /invoices | xong | feat/ui-tai-chinh | Bốn ô số, tab theo trạng thái, việc làm tiếp trên từng dòng, ngăn xem có các khoản và lịch sử thu, xuất Excel. Tìm theo số hóa đơn, lọc theo kỳ, tab Quá hạn, cột Còn phải thu, số đếm trên tab, đơn chưa vào hóa đơn, soạn lời nhắc nợ: backend chưa có |
 | 19 | C | M-10 Lập hóa đơn /invoices/create | chưa làm | feat/ui-tai-chinh | |
 | 20 | C | M-11 Thanh toán /payments | chưa làm | feat/ui-tai-chinh | |
 | 21 | C | M-11 Lợi nhuận /finance/profitability | chưa làm | feat/ui-tai-chinh | |
@@ -42,7 +42,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | Nhóm | PR | CI |
 |---|---|---|
 | A Vận hành | https://github.com/dtv245/logictisc-app/pull/26 | xanh; dtv245 đã gộp vào main ngày 27/12/2026 |
-| B Đội xe và khách hàng | | |
+| B Đội xe và khách hàng | https://github.com/dtv245/logictisc-app/pull/27 | e2e xanh, đang chạy phần còn lại |
 | C Tài chính và lương | | |
 | D Màn còn thiếu | | |
 
@@ -124,6 +124,10 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Tài liệu: tên hồ sơ gốc và ngày tải lên. Đề xuất `DocumentView` trả thêm `ownerLabel` (số đơn, biển số, tên tài xế) và `createdAt`; hiện app phải đọc từng đơn, xe, tài xế để lấy tên.
 - Tài liệu: tìm theo tên tệp, lọc theo người tải lên và đếm theo loại. Đề xuất thêm `search`, `uploadedById` cho `GET /api/documents` và `GET /api/documents/counts` trả `{ loại: số tệp }`.
 - Tài liệu: POD đã xác nhận. Đề xuất `DocumentView` trả thêm `podConfirmedAt`; backend từ chối xóa POD đã xác nhận.
+- M-10 Hóa đơn: `GET /api/invoices` nhận thêm `search` (số hóa đơn, tên khách), `from`, `to`, `overdue=true` và nhiều `status`; mỗi dòng trả thêm `outstandingAmount`, `paidAmount`, `issuedAt`.
+- M-10 Hóa đơn: `GET /api/invoices/counts` trả số hóa đơn theo từng trạng thái và số đơn đã giao chưa vào hóa đơn `{ byStatus: { DRAFT: 1 }, uninvoicedLoads: { withPod, missingPod } }`.
+- M-10 Nhắc nợ: `POST /api/invoices/{id}/reminders` gửi `{ channel, message }`, trả lần nhắc vừa ghi; `GET /api/invoices/{id}/reminders` trả lịch sử; `POST /api/invoices/{id}/reminders/draft` trả `{ message }` do AI soạn.
+- M-11 Phiếu thu: `POST /api/payments/{id}/settle` gửi `{ settledAt, bankReference }` để chuyển phiếu từ PENDING sang COMPLETED và cập nhật hóa đơn thành Thu một phần hoặc Đã thu đủ. Hiện không lệnh nào làm việc này nên phiếu thu luôn ở trạng thái chờ.
 
 ## Tự quyết
 
@@ -198,3 +202,8 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Tài liệu: POD nào cũng không có nút Xóa, vì backend chưa cho biết POD đã xác nhận hay chưa mà xóa nhầm thì mất bằng chứng giao hàng.
 - Tài liệu: chỗ xem trước ghi rõ app chưa mở được nội dung tệp. Địa chỉ /documents/show/:id mở danh sách kèm ngăn xem của tài liệu đó.
 - Sửa lỗi chung gặp khi làm: ô lọc theo xe ở Đơn hàng và Chuyến xe hiện mã dài thay vì biển số; chọn nhiều bộ lọc trên điện thoại chỉ giữ bộ lọc cuối.
+- Hóa đơn: tab theo đúng trạng thái backend lọc được (Nháp, Đã phát hành, Đã gửi khách, Thu một phần, Đã thu đủ, Đã hủy) thay cho Chờ thu, Quá hạn; quá hạn hiện bằng nhãn đỏ trên dòng.
+- Hóa đơn: ô số thứ tư là hóa đơn đang nợ mà chưa đặt hạn trả, thay cho đơn đã giao chưa vào hóa đơn chưa có API.
+- Hóa đơn: Còn phải thu chỉ trừ tiền đã đối chiếu, phiếu đang chờ ghi dòng riêng, cùng cách tính với báo cáo tuổi nợ của backend. Chỉ hiện trong ngăn xem vì danh sách chưa trả số này.
+- Hóa đơn: bản nháp lập từ bảng cước không có nút phát hành ở đây, chỉ có nút Mở đơn hàng, vì phát hành vẫn đi theo luồng cũ ở trang đơn.
+- Hóa đơn: không có trang chi tiết riêng, /invoices/show/:id mở danh sách kèm ngăn xem; bỏ các mã kỹ thuật (bản tính cước, chuỗi hóa đơn).

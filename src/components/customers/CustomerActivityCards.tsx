@@ -16,10 +16,10 @@ import type { Load } from "@/types/loads/load.types";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { loadDay } from "@/utils/customers/customerActivity";
 import { displayValue } from "@/utils/formatters/display";
+import { invoiceStatusLabel } from "@/utils/invoices/invoiceStatus";
 import { listFilterUrl } from "@/utils/listFilterUrl";
 import { placeName } from "@/utils/loads/loadListRow";
 import { loadStatusLabel } from "@/utils/loads/loadStatusLabel";
-import { statusOptionKey } from "@/utils/statusMatch";
 import { statusTone } from "@/utils/statusTone";
 
 /** Số dòng trong mỗi bảng; xem hết thì sang danh sách. */
@@ -145,7 +145,7 @@ export const CustomerInvoicesCard = ({ activity: { invoices }, customerId }: Act
       key: "status",
       title: title("status"),
       render: (_, { status }) => (
-        <StatusTag label={t(statusOptionKey(status), { defaultValue: status })} tone={statusTone(status, "invoices")} />
+        <StatusTag label={invoiceStatusLabel(status, t)} tone={statusTone(status, "invoices")} />
       ),
     },
   ];

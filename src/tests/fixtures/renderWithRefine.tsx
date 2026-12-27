@@ -24,6 +24,8 @@ export interface RenderWithRefineOptions {
   at?: { path: string; url: string };
   /** Bản ghi backend trả về sau khi tạo; mặc định trả lại đúng dữ liệu đã gửi. */
   created?: BaseRecord;
+  /** Dữ liệu của `useCustom` theo địa chỉ. */
+  customs?: Record<string, unknown>;
   /** Các quyền bị từ chối, dạng `"trips:list"`. */
   denied?: readonly string[];
   /** Lỗi khi đọc, theo `"trucks:list"` hoặc `"trucks:show"`. */
@@ -35,7 +37,7 @@ export interface RenderWithRefineOptions {
 }
 
 export async function renderWithRefine(node: ReactNode, {
-  at, canCreate = true, created, denied = [], failures = {}, lists = {}, others,
+  at, canCreate = true, created, customs, denied = [], failures = {}, lists = {}, others,
 }: RenderWithRefineOptions = {}) {
   const i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "vi" });
   const create = vi.fn(async ({ variables }: { resource: string; variables: Record<string, unknown> }) => ({
@@ -54,6 +56,9 @@ export async function renderWithRefine(node: ReactNode, {
   });
   const dataProvider: DataProvider = {
     create: create as unknown as DataProvider["create"],
+    ...(customs
+      ? { custom: vi.fn(async ({ url }: { url: string }) => ({ data: read(url, customs[url]) })) as unknown as DataProvider["custom"] }
+      : {}),
     deleteOne: vi.fn() as unknown as DataProvider["deleteOne"],
     getApiUrl: () => "http://localhost:8080",
     getList: getList as unknown as DataProvider["getList"],
