@@ -1,11 +1,12 @@
 /** Nút ở đầu trang quyết toán: in bảng công, một việc cần làm tiếp và các việc ít gặp. */
 import { DownOutlined, PrinterOutlined } from "@ant-design/icons";
+import { useCan } from "@refinedev/core";
 import { Button, Dropdown, Flex } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { LinkButton } from "@/components/ui/LinkButton";
-import { recordPath, routes } from "@/constants/routes";
+import { preparePayrollPath, recordPath, routes } from "@/constants/routes";
 import type { UseSettlementActionsResult } from "@/hooks/settlements/useSettlementActions";
 import { useSettlementText } from "@/hooks/settlements/useSettlementText";
 import type { DriverSettlementView, SettlementStatus } from "@/types/settlements/settlement.dto";
@@ -33,7 +34,8 @@ interface SettlementActionsProps {
 export const SettlementActions = ({ actions, gapCount, onOpenDialog, settlement }: SettlementActionsProps) => {
   const { t } = useTranslation();
   const { money } = useSettlementText();
-  const { currency, id, settlementNet, status } = settlement;
+  const { currency, id, payPeriodId, settlementNet, status } = settlement;
+  const payroll = useCan({ action: "PAYROLL_CALCULATE", resource: "payroll" });
   const next = NEXT_STEP[status];
   const dialogs = DIALOGS.filter((dialog) => actions.canExecute(dialog) && !(dialog === "requireValidation" && status === "VALIDATION_REQUIRED"));
 
@@ -58,6 +60,9 @@ export const SettlementActions = ({ actions, gapCount, onOpenDialog, settlement 
       <LinkButton icon={<PrinterOutlined />} to={recordPath(routes.resources.settlements.print, id)}>
         {t("driverSettlements.actions.print")}
       </LinkButton>
+      {status === "LOCKED" && payroll.data?.can === true ? (
+        <LinkButton to={preparePayrollPath(payPeriodId)} type="primary">{t("payrollRuns.fromSettlement")}</LinkButton>
+      ) : null}
       {next && actions.isPermitted(next) ? (
         <ConfirmActionModal
           buttonType="primary"

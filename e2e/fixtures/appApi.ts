@@ -20,6 +20,9 @@ export const paged = (items: unknown[]) => ({
 /** Trang kiểu mới của backend: `data` là mảng, số trang nằm ở `meta.pagination`. */
 export const listPage = (items: unknown[]) => ({ __page: items });
 
+/** Phần lương trả thẳng dữ liệu, không bọc trong `data`. */
+export const raw = (body: unknown) => ({ __raw: body });
+
 /** Trả lỗi như backend thật: mã HTTP, mã lỗi và câu báo. */
 export const failure = (status: number, code = "INTERNAL_ERROR", message = "") => ({ __failure: { status, code, message } });
 
@@ -82,6 +85,8 @@ export const openApp = async (page: Page, address: string, { api = {}, dark, loc
       break;
     }
     const problem = (data as { __failure?: { code: string; message: string; status: number } } | null)?.__failure;
+    const bare = data as { __raw?: unknown } | null;
+    if (bare && "__raw" in bare) return route.fulfill({ body: JSON.stringify(bare.__raw), contentType: "application/json", status: 200 });
     const items = (data as { __page?: unknown[] } | null)?.__page;
     return route.fulfill({
       status: problem?.status ?? 200,

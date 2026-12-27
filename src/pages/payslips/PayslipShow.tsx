@@ -1,43 +1,118 @@
-/** Immutable self/finance payslip view with authorized single-flight PDF download. */
-import { RAW_RESPONSE_META } from "@/constants/api";
+/** Một phiếu lương đã phát hành: tài xế xem phiếu của mình, bộ phận lương xem mọi phiếu. */
+import { DownloadOutlined } from "@ant-design/icons";
 import { useCan, useCustom } from "@refinedev/core";
-import { Alert, Button, Space, Spin } from "antd";
+import { Button, Card, Col, Flex, Row, Skeleton, Typography } from "antd";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { EmptyState } from "@/components/ui/EmptyState";
+
+import { downloadPayslipPdf, payslipApi, payslipKeys, savePayslipPdf, type PayslipDownloader } from "@/api/payslips/payslip.api";
+import { CommandError } from "@/components/ui/CommandError";
 import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ui/ErrorStates";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PayrollRules } from "@/components/ui/PayrollRules";
+import { PayslipFigures } from "@/components/ui/PayslipFigures";
+import { RAW_RESPONSE_META } from "@/constants/api";
+import { usePayrollText } from "@/hooks/payroll/usePayrollText";
 import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { isUuid } from "@/utils/uuid";
-import { ApiHttpError } from "@/lib/httpError";
-import { payslipApi, payslipKeys, downloadPayslipPdf, savePayslipPdf, type PayslipDownloader } from "@/api/payslips/payslip.api";
-import { readPayslipSnapshot } from "@/utils/payslips/payslip.snapshot";
-import { PayslipSummary } from "@/components/payslips/PayslipSummary";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import type { ApiHttpError } from "@/lib/httpError";
 import type { PayslipDto } from "@/types/payslips/payslip.dto";
-export function PayslipShow({ download }: { download?: PayslipDownloader }) {
-  const { id } = useParams<{ id: string }>(); const { t } = useTranslation(); const { tenant } = useCurrentTenant(); const user = useCurrentUser();
-  const access = useCan({ resource: "payslips", action: "PAYSLIP_VIEW" }); const [pending, setPending] = useState(false); const [error, setError] = useState<Error>(); const flight = useRef(false);
-  const query = useCustom<PayslipDto, ApiHttpError>({ url: payslipApi.get(id ?? ""), method: "get", meta: RAW_RESPONSE_META, errorNotification: false,
-    queryOptions: { enabled: Boolean(tenant?.tenantKey && user.data?.employeeId && isUuid(id) && access.data?.can), queryKey: payslipKeys.detail(tenant?.tenantKey, user.data?.employeeId, id ?? "") } });
-  if (!isUuid(id)) return <NotFoundState />;
-  if (access.isLoading) return <Spin />;
-  if (access.data?.can !== true || query.error?.statusCode === 403) return <ForbiddenState />;
-  if (query.isError) return <QueryErrorState description={query.error.message} onRetry={() => void query.refetch()} retrying={query.isFetching} />;
-  if (query.isLoading) return <Spin />;
-  if (!query.data?.data) return <EmptyState />;
-  const snapshot = readPayslipSnapshot(query.data.data.snapshotJson);
-  if (!snapshot) return <QueryErrorState description={t("payslips.snapshotUnavailable")} />;
-  const onDownload = async () => {
-    if (flight.current || !download || !tenant?.tenantKey || access.data?.can !== true || !isUuid(id)) return;
-    flight.current = true; setPending(true); setError(undefined);
-    try { const blob = await downloadPayslipPdf(id, download); savePayslipPdf(id, blob); }
-    catch (cause) { setError(cause instanceof Error ? cause : new Error(t("payslips.pdfError"))); }
-    finally { flight.current = false; setPending(false); }
+import { apiErrorText } from "@/utils/apiErrorText";
+import { payrollAmounts } from "@/utils/payroll/payrollRows";
+import { readPayslipSnapshot } from "@/utils/payslips/payslip.snapshot";
+import { isUuid } from "@/utils/uuid";
+
+export const PayslipShow = ({ download }: { download?: PayslipDownloader }) => {
+  const { id } = useParams<{ id: string }>();
+  const { t } = useTranslation();
+  const { day, periodText } = usePayrollText();
+  const { tenant } = useCurrentTenant();
+  const user = useCurrentUser();
+  const access = useCan({ resource: "payslips", action: "PAYSLIP_VIEW" });
+  const canView = access.data?.can === true;
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<Error | null>(null);
+  const flight = useRef(false);
+  const { data, error, isError, isFetching, isLoading, refetch } = useCustom<PayslipDto, ApiHttpError>({
+    errorNotification: false,
+    meta: RAW_RESPONSE_META,
+    method: "get",
+    queryOptions: {
+      enabled: Boolean(tenant?.tenantKey && user.data?.employeeId && isUuid(id) && canView),
+      queryKey: payslipKeys.detail(tenant?.tenantKey, user.data?.employeeId, id ?? ""),
+    },
+    url: payslipApi.get(id ?? ""),
+  });
+  const text = (key: string, values?: Record<string, unknown>) => t(`payrollRuns.slip.${key}`, values);
+
+  if (!isUuid(id) || error?.statusCode === 404) return <NotFoundState />;
+  if ((!access.isLoading && !canView) || error?.statusCode === 403) return <ForbiddenState />;
+  if (isError) return <QueryErrorState description={apiErrorText(error, t, t("crud.loadError"))} onRetry={() => void refetch()} retrying={isFetching} />;
+  if (access.isLoading || isLoading) return <Card><Skeleton active paragraph={{ rows: 8 }} /></Card>;
+  const payslip = data?.data;
+  const snapshot = payslip ? readPayslipSnapshot(payslip.snapshotJson) : undefined;
+  if (!payslip || !snapshot) return <QueryErrorState description={text("unreadable")} onRetry={() => void refetch()} retrying={isFetching} />;
+
+  const downloadPdf = async () => {
+    if (flight.current || !download) return;
+    flight.current = true;
+    setIsDownloading(true);
+    setDownloadError(null);
+    try {
+      savePayslipPdf(id, await downloadPayslipPdf(id, download));
+    } catch (cause) {
+      setDownloadError(cause instanceof Error && "code" in cause ? cause : new Error(text("pdfFailed")));
+    } finally {
+      flight.current = false;
+      setIsDownloading(false);
+    }
   };
-  return <Space direction="vertical" size="large" style={{ width: "100%" }}><PageHeader title={t("payslips.title")} extra={<Button disabled={pending || !download} loading={pending} onClick={() => void onDownload()} style={{ minHeight: 38 }}>{t("payslips.downloadPdf")}</Button>} />
-    {error && <Alert type="error" message={error instanceof ApiHttpError ? t(`payslips.errors.${error.code}`, { defaultValue: error.message }) : t("payslips.pdfError")} description={error instanceof ApiHttpError ? `${error.code}${error.requestId ? ` / ${error.requestId}` : ""}` : undefined} />}
-    <PayslipSummary payslip={query.data.data} snapshot={snapshot} />
-  </Space>;
-}
+
+  const { calculation, currency, employeeName, incomeTaxAmount, insuranceAmount, periodEnd, periodStart } = snapshot;
+  const amounts = payrollAmounts({
+    grossAmount: calculation.grossAmount ?? null,
+    incomeTaxAmount: incomeTaxAmount ?? null,
+    insuranceAmount: insuranceAmount ?? null,
+    netAmount: calculation.netAmount ?? null,
+    otherDeductionAmount: calculation.otherDeductionAmount ?? null,
+    reimbursementAmount: calculation.reimbursementAmount ?? null,
+    taxAvailability: calculation.availability ?? "",
+  });
+
+  return (
+    <main className="resource-list-page" data-testid="payslip-page">
+      <PageHeader
+        extra={
+          <Button disabled={!download || isDownloading} icon={<DownloadOutlined />} loading={isDownloading} onClick={() => void downloadPdf()} type="primary">
+            {text("download")}
+          </Button>
+        }
+        showTitle
+        summary={periodText({ endDate: periodEnd, startDate: periodStart })}
+        title={employeeName ? text("title", { name: employeeName }) : text("plain")}
+      />
+      <CommandError error={downloadError} />
+      <Row gutter={[16, 16]}>
+        <Col xl={14} xs={24}>
+          <Card>
+            <Flex gap={16} vertical>
+              <PayslipFigures amounts={amounts} currency={currency} />
+              <Typography.Text type="secondary">{text("issued", { date: day(payslip.issuedAt) })}. {text("notPaid")}</Typography.Text>
+            </Flex>
+          </Card>
+        </Col>
+        <Col xl={10} xs={24}>
+          <Card title={text("rules")}>
+            <PayrollRules
+              jurisdiction={calculation.jurisdiction}
+              policyVersion={calculation.policyVersion}
+              source={calculation.jurisdictionResolution?.source}
+              workerClassification={calculation.workerClassification}
+            />
+          </Card>
+        </Col>
+      </Row>
+    </main>
+  );
+};

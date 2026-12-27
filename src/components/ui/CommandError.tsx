@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ApiHttpError } from "@/lib/httpError";
 import { apiErrorText } from "@/utils/apiErrorText";
 
-export const SettlementError = ({ error }: { error: Error | null }) => {
+export const CommandError = ({ error }: { error: Error | null }) => {
   const { t } = useTranslation();
   if (!error) return null;
   const requestId = error instanceof ApiHttpError ? error.requestId : null;

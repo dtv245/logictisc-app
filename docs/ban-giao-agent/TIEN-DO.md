@@ -26,7 +26,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 20 | C | M-11 Thanh toán /payments | xong | feat/ui-tai-chinh | Bỏ phần đọc sao kê và gợi ý ghép tiền vì chưa có API |
 | 21 | C | M-11 Lợi nhuận /finance/profitability | xong | feat/ui-tai-chinh | Theo đơn thay cho theo chuyến; bỏ tab theo khách và ô chọn ngày vì chưa có API |
 | 22 | C | M-12 Quyết toán /settlements | xong | feat/ui-tai-chinh | Danh sách, trang bốn bước, cảnh báo lệch km từ 10%, bảng in A4 cho tài xế ký. Chưa có: nút Chấp nhận km và Tính theo km kế hoạch, tiền điểm giao, ghi chú của tài xế, tên người lập và người duyệt vì thiếu API |
-| 23 | C | M-13 Bảng lương /payroll | đang làm | feat/ui-tai-chinh | |
+| 23 | C | M-13 Bảng lương /payroll | xong | feat/ui-tai-chinh | Lập bảng lương từ quyết toán đã khóa, năm bước duyệt, bảng lương từng tài xế có dòng cộng và Xuất Excel, phiếu lương và chi trả trong ngăn bên, đối soát chi trả. Chưa có: danh sách bảng lương, nút Trả lại để sửa, cột Lương cơ bản và Phụ cấp, tên người lập và người duyệt (xem API cần backend làm); lệnh "không phải trả" cho tài xế có thực nhận bằng 0 |
 | 24 | D | LK-01 Đăng nhập /login | chưa làm | feat/ui-man-moi | |
 | 25 | D | CD-01 Cài đặt AI /settings | chưa làm | feat/ui-man-moi | |
 | 26 | D | LK-05 Kết nối Lark /settings | chưa làm | feat/ui-man-moi | |
@@ -143,6 +143,11 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Km thực tế của tài xế (M-12): chưa có chỗ nào ghi `trip_driver_assignments.actual_miles`, nên cảnh báo lệch km chỉ hiện khi backend ghi số này
 - Người lập và người duyệt quyết toán (M-12): thêm `calculatedByName, approvedByName, lockedByName`; chặn người lập tự duyệt ở máy chủ, app không tự biết ai là người lập
 - Danh sách tài xế để chọn cho vai kế toán và lương (M-12): `GET /api/drivers/options` trả `[{ id, name }]`; hiện hai vai này không đọc được `GET /api/drivers`
+- Danh sách bảng lương (M-13): `GET /api/payroll/runs?payPeriodId&status&page&pageSize` trả từng trang `[{ id, runNumber, payPeriodId, status, currency, driverCount, netTotal, calculatedAt }]`; hiện chỉ đọc được từng bảng khi biết mã
+- Trả bảng lương lại để sửa (M-13): `POST /api/payroll/runs/{id}/return` gửi `{ reason }`, đưa bảng đang chờ duyệt về đã tính và trả `PayrollRunView`
+- Tên và người làm trong bảng lương (M-13): thêm `driverName` cho từng phần lương, `reviewedAt, calculatedByName, reviewedByName, approvedByName, lockedByName` cho bảng lương; chặn người lập tự duyệt ở máy chủ
+- Lương cơ bản và phụ cấp (M-13): thêm `baseSalaryAmount, allowanceAmount` cho từng phần lương; hiện chỉ có tổng công chuyến
+- Quyết toán đã nằm trong bảng lương (M-13): thêm `payrollRunId` vào `DriverSettlementView`, để app không cho chọn lại thay vì báo lỗi sau khi gửi
 
 ## Tự quyết
 
@@ -237,3 +242,8 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Quyết toán: bỏ ô tìm trong danh sách vì backend không có tìm kiếm, ô cũ chỉ tìm trong các dòng đã tải; thay bằng lọc theo kỳ, tài xế, loại trên máy chủ. Mã quyết toán dài chỉ còn ở bảng in
 - Quyết toán: thêm trang in khổ A4 /settlements/:id/print, dùng chung kiểu tờ giấy với phiếu xác nhận vận chuyển
 - Quyết toán: vai kế toán, lương chọn tài xế từ bảng chấm công, không có quyền đó thì từ các quyết toán đã lập, và được báo trước trong hộp thoại
+- M-13: trang `/payroll` để lập bảng lương và mở lại các bảng đã mở trên máy này, vì backend chưa có danh sách. Trình duyệt chỉ nhớ mã bảng lương theo công ty và người dùng, không nhớ tên hay số tiền
+- M-13: cột Công chuyến lấy đúng tổng của backend, cột Khấu trừ là bảo hiểm, thuế và khoản khác cộng lại. Bỏ cột Lương cơ bản và Phụ cấp vì chưa có số. Thuế chưa tính được thì ghi gạch ngang, không ghi 0, và dòng cộng cũng để trống
+- M-13: "người duyệt nên khác người lập" chỉ là lời nhắc trong hộp xác nhận, app không biết ai lập
+- M-13: chi trả nằm trong ngăn phiếu lương của từng tài xế; phiếu PDF chỉ tải được sau khi khóa sổ, là lúc backend phát hành phiếu
+- M-13: ngày tính thuế và bảo hiểm điền sẵn ngày trả lương của kỳ, kỳ chưa có ngày trả thì lấy ngày cuối kỳ

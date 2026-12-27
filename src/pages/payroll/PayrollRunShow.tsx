@@ -1,55 +1,94 @@
-/** Read/workflow payroll page uses actual backend states and lazy payment evidence. */
-import { RAW_RESPONSE_META } from "@/constants/api";
-import { useCan, useCustom } from "@refinedev/core";
-import { Alert, Button, Descriptions, Space, Spin, Tabs } from "antd";
-import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+/** Một bảng lương: xem lương từng tài xế, gửi duyệt, duyệt, khóa sổ rồi chi trả. */
+import { Card, Skeleton } from "antd";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { routes } from "@/constants/routes";
-import { isUuid } from "@/utils/uuid";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ui/ErrorStates";
-import { StatusTag } from "@/components/ui/StatusTag";
-import { statusTone } from "@/utils/statusTone";
-import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
-import type { PayrollRun } from "@/types/payroll/payroll.dto";
-import type { ApiHttpError } from "@/lib/httpError";
-import { payrollApi, payrollKeys } from "@/api/payroll/payroll.api";
-import { usePayrollActions, payrollIsValidated } from "@/hooks/payroll/usePayrollActions";
+import { Link, useNavigate, useParams } from "react-router-dom";
+
+import type { PayslipDownloader } from "@/api/payslips/payslip.api";
 import { PayrollActions } from "@/components/payroll/PayrollActions";
-import { PayrollItemsTable } from "@/components/payroll/PayrollItemsTable";
-import { PayrollValidationPanel } from "@/components/payroll/PayrollValidationPanel";
-import { PayrollPaymentsPanel } from "@/components/payroll/PayrollPaymentsPanel";
-function RunDetail({ run }: { run: PayrollRun }) {
-  const { t, i18n } = useTranslation(); const navigate = useNavigate(); const [tab, setTab] = useState("drivers"); const actions = usePayrollActions(run);
-  const tabs = [{ key: "drivers", label: t("payroll.drivers"), view: <PayrollItemsTable items={run.items} /> },
-    { key: "validation", label: t("payroll.validation"), view: <PayrollValidationPanel run={run} /> },
-    { key: "payments", label: t("payroll.payments"), view: <PayrollPaymentsPanel run={run} /> },
-    { key: "audit", label: t("settlements.workflow.audit"), view: <><Alert type="info" message={t("payroll.auditLimit")} /><Descriptions bordered column={{ xs: 1, sm: 2 }} items={
-      (["calculatedAt", "approvedAt", "lockedAt", "completedAt"] as const).map((field) => ({ key: field, label: t(`payroll.${field}`), children: formatDateTime(run[field], { locale: i18n.language }) }))} /></> }];
-  return <Space direction="vertical" size="large" style={{ width: "100%" }}>
-    <PageHeader title={<span style={{ wordBreak: "break-all" }}>{run.runNumber}</span>} extra={<Button onClick={() => navigate(routes.payroll)} style={{ minHeight: 38 }}>{t("payroll.openAnother")}</Button>} />
-    <Descriptions column={{ xs: 1, sm: 2 }} items={[
-      { key: "status", label: t("finance.workflowStatus"), children: <StatusTag tone={statusTone(run.status, "payroll")} label={t(`payroll.statuses.${run.status}`, { defaultValue: run.status })} /> },
-      { key: "period", label: t("settlements.payPeriod"), children: <span style={{ wordBreak: "break-all" }}>{run.payPeriodId}</span> },
-      { key: "date", label: t("payroll.effectiveDate"), children: formatDateOnly(run.effectiveDate, { locale: i18n.language }) },
-      { key: "currency", label: t("finance.currency"), children: run.currency },
-    ]} />
-    {!payrollIsValidated(run) && <Alert type="warning" showIcon message={t("payroll.statuses.VALIDATION_REQUIRED")} description={run.validationReason ? t(`payroll.errors.${run.validationReason}`, { defaultValue: run.validationReason }) : t("payroll.validationIncomplete")} />}
-    <PayrollActions actions={actions} />
-    <Tabs activeKey={tab} onChange={setTab} style={{ maxWidth: "100%" }} items={tabs.map(({ key, label, view }) => ({ key, label, children: tab === key ? view : null }))} />
-  </Space>;
-}
-export function PayrollRunShow() {
-  const { id } = useParams<{ id: string }>(); const { tenant } = useCurrentTenant(); const access = useCan({ resource: "payroll", action: "PAYROLL_VIEW" });
-  const query = useCustom<PayrollRun, ApiHttpError>({ url: payrollApi.run(id ?? ""), method: "get", meta: RAW_RESPONSE_META, errorNotification: false,
-    queryOptions: { queryKey: payrollKeys.run(tenant?.tenantKey, id ?? ""), enabled: Boolean(tenant?.tenantKey && isUuid(id) && access.data?.can) } });
-  if (!isUuid(id)) return <NotFoundState />;
-  if (access.isLoading || query.isLoading && access.data?.can === true) return <Spin />;
-  if (access.data?.can !== true) return <ForbiddenState />;
-  if (query.isError) return <QueryErrorState description={`${query.error.message}${query.error.requestId ? ` (${query.error.requestId})` : ""}`} onRetry={() => void query.refetch()} retrying={query.isFetching} />;
-  if (!query.data?.data) return <EmptyState />;
-  return <RunDetail key={`${tenant?.tenantKey}:${id}`} run={query.data.data} />;
-}
+import { PayrollCheckAlert } from "@/components/payroll/PayrollCheckAlert";
+import { PayrollDrawer } from "@/components/payroll/PayrollDrawer";
+import { PayrollStatusTag } from "@/components/payroll/PayrollStatusTag";
+import { PayrollSteps } from "@/components/payroll/PayrollSteps";
+import { PayrollTable } from "@/components/payroll/PayrollTable";
+import { CommandError } from "@/components/ui/CommandError";
+import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ui/ErrorStates";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { routes } from "@/constants/routes";
+import { usePayrollActions } from "@/hooks/payroll/usePayrollActions";
+import { usePayrollDrivers } from "@/hooks/payroll/usePayrollDrivers";
+import { usePayrollExport } from "@/hooks/payroll/usePayrollExport";
+import { usePayrollRun } from "@/hooks/payroll/usePayrollRun";
+import { usePayrollText } from "@/hooks/payroll/usePayrollText";
+import { usePayrollTitle } from "@/hooks/payroll/usePayrollTitle";
+import { useRecentPayrolls } from "@/hooks/payroll/useRecentPayrolls";
+import { ApiHttpError } from "@/lib/httpError";
+import type { PayrollRun } from "@/types/payroll/payroll.dto";
+import { apiErrorText } from "@/utils/apiErrorText";
+import { isUuid } from "@/utils/uuid";
+
+/** Mã bảng lương đúng dạng mà không có trong hệ thống thì backend trả 400, không phải 404. */
+const NOT_FOUND = [400, 404];
+
+const PayrollDetail = ({ download, run }: { download?: PayslipDownloader; run: PayrollRun }) => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { date } = usePayrollText();
+  const actions = usePayrollActions(run);
+  const drivers = usePayrollDrivers(run);
+  const { remember } = useRecentPayrolls();
+  const [openItemId, setOpenItemId] = useState<string>();
+  const openItem = run.items.find(({ id }) => id === openItemId);
+  const title = usePayrollTitle()(run.payPeriodId);
+  const exportExcel = usePayrollExport(run, title, drivers.nameOf);
+
+  useEffect(() => remember(run.id), [remember, run.id]);
+
+  return (
+    <main className="resource-list-page" data-testid="payroll-show-page">
+      <PageHeader
+        breadcrumb={[t("navigation.zones.payroll"), <Link key="entry" to={routes.payroll}>{t("payrollRuns.title.plain")}</Link>, title]}
+        extra={<PayrollActions actions={actions} run={run} />}
+        onBack={() => navigate(routes.payroll)}
+        showTitle
+        summary={t("payrollRuns.summary", { date: date(run.effectiveDate) })}
+        tag={<PayrollStatusTag status={run.status} />}
+        title={title}
+      />
+      <CommandError error={actions.error} />
+      <PayrollSteps run={run} />
+      <PayrollCheckAlert nameOf={drivers.nameOf} run={run} />
+      <PayrollTable
+        hasNameError={drivers.isError}
+        isLoadingNames={drivers.isLoading}
+        nameOf={drivers.nameOf}
+        onExport={exportExcel}
+        onOpen={({ id }) => setOpenItemId(id)}
+        onRetryNames={drivers.retry}
+        run={run}
+      />
+      <PayrollDrawer
+        download={download}
+        item={openItem}
+        name={openItem ? drivers.nameOf(openItem) : ""}
+        onClose={() => setOpenItemId(undefined)}
+        run={run}
+      />
+    </main>
+  );
+};
+
+export const PayrollRunShow = ({ download }: { download?: PayslipDownloader }) => {
+  const { t } = useTranslation();
+  const { id } = useParams<{ id: string }>();
+  const { error, isError, isFetching, isForbidden, isLoading, refetch, run } = usePayrollRun(id);
+  const statusCode = error instanceof ApiHttpError ? error.statusCode : undefined;
+
+  if (!isUuid(id) || (statusCode && NOT_FOUND.includes(statusCode))) return <NotFoundState />;
+  if (isForbidden || statusCode === 403) return <ForbiddenState />;
+  if (isError || (!isLoading && !run)) {
+    return <QueryErrorState description={apiErrorText(error, t, t("crud.loadError"))} onRetry={refetch} retrying={isFetching} />;
+  }
+  if (!run) return <Card><Skeleton active paragraph={{ rows: 8 }} /></Card>;
+  return <PayrollDetail download={download} key={run.id} run={run} />;
+};

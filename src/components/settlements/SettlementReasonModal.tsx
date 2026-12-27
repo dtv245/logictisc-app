@@ -2,7 +2,7 @@
 import { Form, Input, Modal, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { SettlementError } from "@/components/settlements/SettlementError";
+import { CommandError } from "@/components/ui/CommandError";
 import type { UseSettlementActionsResult } from "@/hooks/settlements/useSettlementActions";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
 
@@ -59,7 +59,7 @@ export const SettlementReasonModal = ({ action, actions, initialReason, onClose,
           <Input.TextArea autoFocus maxLength={MAX_LENGTH[action]} placeholder={text("hint")} rows={3} />
         </Form.Item>
       </Form>
-      <SettlementError error={error} />
+      <CommandError error={error} />
     </Modal>
   );
 };

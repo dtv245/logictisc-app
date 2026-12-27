@@ -12,7 +12,7 @@ export async function listPayrollSettlements(payPeriodId: string, page: number, 
     logistics: { responseMode: "raw" },
   });
   if (!Array.isArray(response.data.data) || !Number.isFinite(response.data.meta?.pagination?.total)) {
-    throw new Error("Không thể đọc danh sách quyết toán phân trang.");
+    throw new Error("INVALID_SETTLEMENT_PAGE");
   }
   return response.data;
 }

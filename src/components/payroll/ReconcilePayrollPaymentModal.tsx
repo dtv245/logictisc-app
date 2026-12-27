@@ -1,46 +1,122 @@
-/** Resolves an explicit backend case using attested bank evidence, never a mark-paid toggle. */
+/** Ghi kết quả một lần chi trả theo đúng sao kê ngân hàng; app không cho tự đánh dấu đã trả. */
 import { Alert, Button, DatePicker, Form, Input, InputNumber, Modal, Select } from "antd";
 import type { Dayjs } from "dayjs";
-import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import { ApiHttpError } from "@/lib/httpError";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { PayrollReconciliationCase, ReconcileBankPayload } from "@/types/payroll/payroll.dto";
-import { financialAmount } from "@/utils/formatters/financialDisplay";
-import { PayrollActionError } from "@/components/payroll/PayrollActions";
+
+import { CommandError } from "@/components/ui/CommandError";
+import { CURRENCY_OPTIONS } from "@/constants/currency";
 import type { PayrollPaymentActionsResult } from "@/hooks/payroll/usePayrollPaymentActions";
-type EvidenceForm = Omit<ReconcileBankPayload, "idempotencyKey" | "caseEventId" | "occurredAt"> & { occurredAt: Dayjs };
-const isFormField = (name: unknown): name is keyof EvidenceForm => typeof name === "string" && ["bankSource", "transactionReference", "amount", "currency", "outcome", "counterpartyReference", "evidenceReference", "reason", "occurredAt"].includes(name);
-export function ReconcilePayrollPaymentModal({ evidenceCase, actions }: { evidenceCase: PayrollReconciliationCase; actions: PayrollPaymentActionsResult }) {
-  const { t, i18n } = useTranslation(); const [open, setOpen] = useState(false); const [form] = Form.useForm<EvidenceForm>(); const [key, setKey] = useState(() => crypto.randomUUID());
-  if (!actions.canReconcile) return null;
-  return <><Button disabled={actions.pending} onClick={() => setOpen(true)} style={{ minHeight: 36 }}>{t("payroll.reconcileEvidence")}</Button>
-    <Modal open={open} title={t("payroll.reconcileEvidence")} okText={t("actions.confirm")} confirmLoading={actions.pending}
-      width="min(640px, calc(100vw - 24px))" style={{ maxWidth: "100%", top: 20 }}
-      styles={{ body: { maxHeight: "calc(100dvh - 200px)", overflowY: "auto", overflowX: "hidden" } }}
-      cancelButtonProps={{ disabled: actions.pending }} maskClosable={!actions.pending} keyboard={!actions.pending} onCancel={() => { if (!actions.pending) setOpen(false); }} onOk={async () => {
-        try { const values = await form.validateFields(); const result = await actions.execute({ action: "reconcile", paymentId: evidenceCase.paymentId, payload: {
-          idempotencyKey: key, caseEventId: evidenceCase.caseEventId, bankSource: values.bankSource.trim(), transactionReference: values.transactionReference.trim(),
-          amount: values.amount, currency: values.currency.trim().toUpperCase(), outcome: values.outcome, counterpartyReference: values.counterpartyReference.trim(),
-          evidenceReference: values.evidenceReference.trim(), reason: values.reason.trim(), occurredAt: values.occurredAt.toISOString(),
-        } }); if (result) { setOpen(false); form.resetFields(); setKey(crypto.randomUUID()); } } catch (error) {
-          if (error instanceof ApiHttpError && error.errors) applyBackendFieldErrors({
-            setFields: (fields) => form.setFields(fields.flatMap(({ name, errors }) => isFormField(name) ? [{ name, errors }] : [])),
-            scrollToField: (name, options) => { if (isFormField(name)) form.scrollToField(name, options); },
-          }, error.errors);
-          /* Preserve evidence/replay key; show normalized workflow error. */
-        }
-      }}>
-      <Alert type="warning" showIcon message={t("payroll.reconcileConfirm")} description={<strong style={{ fontSize: 16 }}>{financialAmount(evidenceCase.amount, evidenceCase.currency, i18n.language)}</strong>} />
-      <PayrollActionError error={actions.error} />
-      <Form form={form} layout="vertical">
-        {(["bankSource", "transactionReference", "counterpartyReference", "evidenceReference", "reason"] as const).map((name) => <Form.Item key={name} name={name} label={t(`payroll.${name}`)} rules={[{ required: true, whitespace: true, max: name === "bankSource" ? 100 : ["evidenceReference", "reason"].includes(name) ? 500 : 200 }]}>
-          {name === "counterpartyReference" ? <Input.Password autoComplete="off" /> : <Input />}
-        </Form.Item>)}
-        <Form.Item name="amount" label={t("loads.financial.amount")} rules={[{ required: true }]}><InputNumber min="0" stringMode style={{ width: "100%" }} /></Form.Item>
-        <Form.Item name="currency" label={t("finance.currency")} rules={[{ required: true }, { pattern: /^[A-Za-z]{3}$/, message: t("payroll.invalidCurrency") }]}><Input maxLength={3} /></Form.Item>
-        <Form.Item name="outcome" label={t("payroll.bankOutcome")} rules={[{ required: true }]}><Select options={["SUCCEEDED", "FAILED"].map((value) => ({ value, label: t(`payroll.paymentStates.${value}`) }))} /></Form.Item>
-        <Form.Item name="occurredAt" label={t("payroll.occurredAt")} rules={[{ required: true }]}><DatePicker showTime style={{ width: "100%" }} /></Form.Item>
-      </Form>
-    </Modal></>;
+import { usePayrollText } from "@/hooks/payroll/usePayrollText";
+import { ApiHttpError } from "@/lib/httpError";
+import type { PayrollReconciliationCase, ReconcileBankPayload } from "@/types/payroll/payroll.dto";
+import { DATE_DISPLAY_FORMAT } from "@/utils/forms/dateField";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+
+type EvidenceForm = Omit<ReconcileBankPayload, "caseEventId" | "idempotencyKey" | "occurredAt"> & { occurredAt: Dayjs };
+
+const TEXT_FIELDS = [
+  { max: 100, name: "bankSource" },
+  { max: 200, name: "transactionReference" },
+  { max: 200, name: "counterpartyReference" },
+  { max: 500, name: "evidenceReference" },
+  { label: "note", max: 500, name: "reason" },
+] as const;
+const FIELDS: readonly string[] = [...TEXT_FIELDS.map(({ name }) => name), "amount", "currency", "outcome", "occurredAt"];
+const isFormField = (name: unknown): name is keyof EvidenceForm => typeof name === "string" && FIELDS.includes(name);
+
+interface ReconcilePayrollPaymentModalProps {
+  actions: PayrollPaymentActionsResult;
+  evidenceCase: PayrollReconciliationCase;
 }
+
+export const ReconcilePayrollPaymentModal = ({ actions, evidenceCase }: ReconcilePayrollPaymentModalProps) => {
+  const { t } = useTranslation();
+  const { money } = usePayrollText();
+  const [form] = Form.useForm<EvidenceForm>();
+  const [isOpen, setIsOpen] = useState(false);
+  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
+  if (!actions.canReconcile) return null;
+  const text = (key: string) => t(`payrollRuns.cases.${key}`);
+
+  const submit = async (values: EvidenceForm) => {
+    try {
+      const payment = await actions.execute({
+        action: "reconcile",
+        paymentId: evidenceCase.paymentId,
+        payload: {
+          amount: values.amount,
+          bankSource: values.bankSource.trim(),
+          caseEventId: evidenceCase.caseEventId,
+          counterpartyReference: values.counterpartyReference.trim(),
+          currency: values.currency,
+          evidenceReference: values.evidenceReference.trim(),
+          idempotencyKey,
+          occurredAt: values.occurredAt.toISOString(),
+          outcome: values.outcome,
+          reason: values.reason.trim(),
+          transactionReference: values.transactionReference.trim(),
+        },
+      });
+      if (!payment) return;
+      setIsOpen(false);
+      form.resetFields();
+      setIdempotencyKey(crypto.randomUUID());
+    } catch (error) {
+      // Lỗi chung đã hiện trong hộp thoại, ở đây chỉ gắn lỗi vào từng ô.
+      if (!(error instanceof ApiHttpError) || !error.errors) return;
+      applyBackendFieldErrors({
+        scrollToField: (name, options) => {
+          if (isFormField(name)) form.scrollToField(name, options);
+        },
+        setFields: (fields) => form.setFields(fields.flatMap(({ errors, name }) => (isFormField(name) ? [{ errors, name }] : []))),
+      }, error.errors);
+    }
+  };
+
+  return (
+    <>
+      <Button disabled={actions.pending} onClick={() => setIsOpen(true)} size="small">{text("record")}</Button>
+      <Modal
+        cancelButtonProps={{ disabled: actions.pending }}
+        cancelText={t("actions.cancel")}
+        closable={!actions.pending}
+        confirmLoading={actions.pending}
+        keyboard={!actions.pending}
+        maskClosable={!actions.pending}
+        okText={text("record")}
+        onCancel={() => setIsOpen(false)}
+        onOk={form.submit}
+        open={isOpen}
+        title={text("record")}
+      >
+        <Alert description={text("recordText")} message={money(evidenceCase.amount, evidenceCase.currency)} showIcon style={{ marginBottom: 16 }} type="info" />
+        <CommandError error={actions.error} />
+        <Form form={form} initialValues={{ currency: evidenceCase.currency }} layout="vertical" onFinish={(values) => void submit(values)}>
+          <Form.Item label={text("outcome")} name="outcome" rules={[{ required: true }]}>
+            <Select options={(["SUCCEEDED", "FAILED"] as const).map((value) => ({ label: t(`payrollRuns.pay.states.${value}`), value }))} />
+          </Form.Item>
+          <Form.Item label={text("amount")} name="amount" rules={[{ required: true }]}>
+            <InputNumber min="0" stringMode style={{ width: "100%" }} />
+          </Form.Item>
+          <Form.Item label={text("currency")} name="currency" rules={[{ required: true }]}>
+            <Select options={CURRENCY_OPTIONS} />
+          </Form.Item>
+          <Form.Item label={text("occurredAt")} name="occurredAt" rules={[{ required: true }]}>
+            <DatePicker format={`${DATE_DISPLAY_FORMAT} HH:mm`} showTime={{ format: "HH:mm" }} style={{ width: "100%" }} />
+          </Form.Item>
+          {TEXT_FIELDS.map((field) => (
+            <Form.Item
+              key={field.name}
+              label={text("label" in field ? field.label : field.name)}
+              name={field.name}
+              rules={[{ max: field.max, required: true, whitespace: true }]}
+            >
+              {field.name === "counterpartyReference" ? <Input.Password autoComplete="off" /> : <Input />}
+            </Form.Item>
+          ))}
+        </Form>
+      </Modal>
+    </>
+  );
+};
