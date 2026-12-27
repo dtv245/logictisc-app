@@ -7,6 +7,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { AppSider } from "@/components/layout/AppSider";
 import { CommandPalette } from "@/components/layout/CommandPalette";
+import { LarkTabBar } from "@/components/layout/LarkTabBar";
 import { useAllowedNavKeys } from "@/components/layout/useAllowedNavKeys";
 import { useLarkShell } from "@/hooks/lark/useLarkShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -17,7 +18,7 @@ import "./AppLayout.scss";
 export const AppLayout = () => {
   const { pathname } = useLocation();
   const narrow = useNarrowScreen();
-  // Lark đã có đầu trang của nó: app bỏ đầu trang riêng, menu chỉ còn biểu tượng.
+  // Lark đã có đầu trang của nó: app bỏ đầu trang riêng, điện thoại chuyển mục bằng thanh dưới.
   const insideLark = useLarkShell();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -63,6 +64,7 @@ export const AppLayout = () => {
           </div>
         </Layout.Content>
       </Layout>
+      {insideLark && narrow ? <LarkTabBar allowedKeys={allowedKeys} onOpenMenu={() => setMenuOpen(true)} /> : null}
       <CommandPalette
         allowedKeys={allowedKeys}
         liveBadges={liveBadges}

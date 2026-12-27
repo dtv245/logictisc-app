@@ -31,7 +31,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 25 | D | CD-01 Cài đặt AI /settings | xong | feat/ui-man-moi | 4 tab, chỉ xem, đọc từ ba API. Đã bỏ hộp cũ và xóa khóa lưu trong trình duyệt. Chưa có: tab Kết quả 30 ngày, lưu cài đặt, vì thiếu API |
 | 26 | D | LK-05 Kết nối Lark /settings | xong | feat/ui-man-moi | Sau cờ larkSettings, mặc định tắt. Đủ thao tác và tình trạng trên dữ liệu mẫu trong e2e; app thật báo chưa kết nối vì chưa có API |
 | 27 | D | LK-02 App trong Lark, máy tính | xong | feat/ui-man-moi | Sau cờ larkShell, mặc định tắt. Bỏ đầu trang của app, menu còn biểu tượng. Tự đăng nhập chưa có vì thiếu API |
-| 28 | D | LK-03 App trong Lark, điện thoại | chưa làm | feat/ui-man-moi | |
+| 28 | D | LK-03 App trong Lark, điện thoại | xong | feat/ui-man-moi | Sau cờ larkShell, mặc định tắt. Bốn con số, việc của tôi, thanh chuyển mục ở đáy. Số đơn thiếu POD để trống vì chưa có API |
 | 29 | D | TX-01 Chuyến hôm nay /t/:token | chưa làm | feat/ui-man-moi | |
 | 30 | D | TX-02 Điểm dừng /t/:token | chưa làm | feat/ui-man-moi | |
 | 31 | D | TX-03 Chụp biên bản /t/:token | chưa làm | feat/ui-man-moi | |
@@ -160,6 +160,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Đồng bộ Lark Base (LK-05): `POST /api/lark/base/sync` đẩy mọi bảng; `POST /api/lark/base/conflicts/{id}` gửi `{ keep: app|lark }`. Hiện chỉ có đồng bộ từng đơn, từng tài xế và một chiều
 - Liên kết nhân viên với Lark (LK-05): `GET /api/lark/people?query` trả `[{ id, name, email }]`; `PUT /api/employees/{id}/lark-account` gửi `{ personId }`; `DELETE /api/employees/{id}/lark-account`
 - 9 loại thông báo mới cho bot (LK-05): `LOAD_WITHOUT_TRUCK, DRIVING_LIMIT_NEAR, TRUCK_SIGNAL_LOST, LOAD_DELIVERED, DISPATCH_PROPOSAL_READY, TRUCK_DOCUMENT_EXPIRED, POD_MISSING, INVOICE_OVERDUE, PAYMENT_UNMATCHED`; và giờ gửi theo mức, vì bot hiện gửi ngay mọi tin
+- Số đơn đã giao mà thiếu biên bản (LK-03, và thẻ ở Tổng quan): `GET /api/loads/pod-summary` trả `{ missing }`; màn đang ghi "Chưa có số liệu"
 
 ## Tự quyết
 
@@ -273,3 +274,6 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - LK-02: nhận ra app đang mở trong Lark qua tên trình duyệt (`Lark/` hoặc `Feishu/`), vì chưa có SDK của Lark trong app
 - LK-02: khung ngoài của Lark (thanh trái, đầu trang của Lark) là của Lark nên không vẽ lại; app chỉ bỏ đầu trang của mình và thu menu còn biểu tượng, bấm vẫn mở rộng được
 - Kiểm thử e2e: đặt giờ cố định 10:00 sáng hôm nay cho mọi bài, vì chạy lúc khuya thì dữ liệu mẫu rơi sang ngày khác và bài của màn Tổng quan bị hỏng
+- LK-03: màn "Việc cần làm" nằm ở `/tms`, thay cho Tổng quan khi mở trong Lark trên điện thoại; cùng nguồn việc và cùng chữ với thẻ "Việc cần làm" ở Tổng quan
+- LK-03: "Báo khách" ở bản vẽ chưa có API, nên việc chuyến trễ dẫn tới chuyến ("Xem chuyến")
+- LK-03: "Thêm" mở menu đầy đủ của app; mục nào vai trò không được xem thì không có trong thanh dưới
