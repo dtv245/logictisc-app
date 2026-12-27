@@ -5,7 +5,7 @@ import { documentsApi, TRUCK_PAPER } from "./fixtures/documentsApi";
 
 test("tài liệu: lọc theo loại và xe, mở ngăn xem rồi sang hồ sơ gốc", async ({ page }) => {
   const calls = await openApp(page, "/documents", { api: documentsApi() });
-  await expect(page.getByRole("link", { name: "51C-290.45" })).toBeVisible();
+  await expect(page.getByRole("link", { exact: true, name: "51C-290.45" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Tải tệp lên|Tải về/ })).toHaveCount(0);
 
   await page.getByRole("tab", { name: "Giấy tờ xe" }).click();
