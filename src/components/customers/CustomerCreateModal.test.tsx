@@ -19,7 +19,7 @@ describe("CustomerCreateModal", () => {
 
     await openPopup();
     fillField(/Tên khách hàng/i, "Global Logistics Co.");
-    fillField(/Email liên hệ/i, "contact@globallogistics.vn");
+    fillField(/Email nhận hóa đơn/i, "contact@globallogistics.vn");
     submitPopup();
 
     await waitFor(() => {

@@ -261,51 +261,6 @@
   }
 }
 
-// Statistic / Metric Card
-.stat-card {
-  @include m.card-surface;
-  padding: v.$spacing;
-  display: flex;
-  flex-direction: column;
-  gap: v.$spacing-xs;
-
-  &__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: v.$spacing-xs;
-  }
-
-  &__label {
-    font-size: v.$font-size-xs;
-    font-weight: v.$font-weight-semibold;
-    color: var(--color-text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  &__value {
-    font-size: v.$font-size-2xl;
-    font-weight: v.$font-weight-bold;
-    color: var(--color-text);
-    line-height: v.$line-height-tight;
-    font-variant-numeric: tabular-nums;
-  }
-
-  &__delta {
-    font-size: v.$font-size-xs;
-    color: var(--color-text-tertiary);
-    display: inline-flex;
-    align-items: center;
-    gap: v.$spacing-xxs;
-  }
-
-  &__icon {
-    font-size: 20px;
-    color: var(--color-primary);
-  }
-}
-
 // =============================================================================
 // 4. TABLE & LIST HELPERS
 // =============================================================================
@@ -877,10 +832,6 @@
 // =============================================================================
 
 @media (max-width: 767.98px) {
-  .stat-card__value {
-    font-size: v.$font-size-xl;
-  }
-
   .page-header-row {
     flex-direction: column;
     align-items: stretch;
@@ -1801,6 +1752,20 @@
 .tag-row {
   padding-block: 8px;
   border-top: 1px solid var(--color-border-secondary);
+
+  .two-line-cell {
+    white-space: normal;
+
+    > * {
+      max-width: none;
+    }
+  }
+}
+
+// Trong thẻ, đầu thẻ đã có đường kẻ nên dòng đầu không kẻ thêm.
+.ant-card-body > .tag-rows:first-child > .tag-row:first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 
 /* Form dài: mỗi nhóm ô một thẻ, thanh Hủy và Lưu luôn ở đáy khung nhìn. */
@@ -1836,7 +1801,12 @@
 .driver-avatar.ant-avatar {
   flex: none;
   background: var(--color-primary-light);
-  color: var(--color-primary);
+  color: var(--color-primary-active);
+}
+
+// Nền tối: sắc đậm không đủ tương phản nên dùng sắc sáng hơn.
+[data-theme="dark"] .driver-avatar.ant-avatar {
+  color: var(--color-primary-hover);
 }
 
 /* Thẻ đầu trang có hàng tab ở đáy: gạch chân của tab trùng với mép thẻ. */
@@ -1865,4 +1835,53 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Hàng ô số đầu trang chi tiết. */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li,
+  a {
+    display: grid;
+  }
+
+  @media (max-width: 575.98px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+.stat-card.ant-card > .ant-card-body {
+  padding: 16px 24px;
+
+  @media (max-width: 575.98px) {
+    padding: 12px;
+  }
+}
+
+.stat-card__label,
+.stat-card__sub {
+  color: var(--color-text-secondary);
+}
+
+.stat-card__sub {
+  font-size: 12px;
+}
+
+.stat-card__value {
+  color: var(--color-text);
+  font-size: 24px;
+  line-height: 36px;
+  font-variant-numeric: tabular-nums;
+
+  @media (max-width: 575.98px) {
+    font-size: 20px;
+    line-height: 28px;
+  }
 }

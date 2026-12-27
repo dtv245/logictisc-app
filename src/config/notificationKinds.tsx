@@ -23,6 +23,7 @@ import type {
   NotificationSeverity,
 } from "@/types/notifications/notifications.types";
 import type { StatusTone } from "@/types/status.types";
+import { listFilterUrl } from "@/utils/listFilterUrl";
 
 /** Từ gấp nhất tới nhẹ nhất. */
 export const NOTIFICATION_SEVERITY_TONES: Readonly<Record<NotificationSeverity, StatusTone>> = {
@@ -58,11 +59,7 @@ const loadTarget: NotificationTarget = {
   labelKey: "notifications.center.actions.viewLoad",
 };
 
-const draftInvoices = `${routes.resources.invoices.list}?${new URLSearchParams({
-  "filters[0][field]": "status",
-  "filters[0][operator]": "eq",
-  "filters[0][value]": "DRAFT",
-})}`;
+const draftInvoices = listFilterUrl(routes.resources.invoices.list, "status", "DRAFT");
 
 export const NOTIFICATION_KINDS: Readonly<Record<NotificationEventType, NotificationKind>> = {
   LOAD_EXCEPTION: { icon: <AlertOutlined />, group: "operations", target: loadTarget },

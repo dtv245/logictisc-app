@@ -26,6 +26,7 @@ import {
   resourceFormDefinitions,
 } from "@/lib/crud/resourceForms";
 import type { ResourceFormField } from "@/types/crud/resourceForm.types";
+import { CUSTOMER_STATUSES } from "@/utils/customers/customerDisplay";
 import { DRIVER_AVAILABILITIES, DRIVER_STATUSES } from "@/utils/drivers/driverDisplay";
 import { TRUCK_STATUSES, TRUCK_TYPES } from "@/utils/trucks/truckDisplay";
 
@@ -82,7 +83,10 @@ const INVOICE_STATUSES = [
 const filterDeclarations: Readonly<
   Record<string, readonly FilterDeclaration[]>
 > = {
-  customers: [{ field: "search" }, { field: "status" }],
+  customers: [
+    { field: "search", placeholderKey: "customers.searchHint" },
+    { field: "status", options: CUSTOMER_STATUSES },
+  ],
   employees: [{ field: "search" }, { field: "status" }, { field: "roleId" }],
   drivers: [
     { field: "search", placeholderKey: "drivers.searchHint" },

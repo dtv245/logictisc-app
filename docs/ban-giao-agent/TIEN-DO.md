@@ -16,7 +16,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 10 | B | M-08 Tài xế /drivers | xong | feat/ui-doi-xe | Danh sách có tab đếm số người, ngăn xem nhanh có bản đồ, giấy tờ và điều kiện nhận chuyến. Lái liên tục, giờ lái tuần, km tháng, phép còn trên bảng, lọc hạng bằng và giấy tờ: backend chưa có |
 | 11 | B | M-08 Hồ sơ tài xế /drivers/:id | xong | feat/ui-doi-xe | Bảy tab. Bỏ mã nhân viên, giờ lái, xem ảnh giấy tờ, tạm ứng, phiếu lương và yêu cầu đổi tài khoản vì chưa có API |
 | 12 | B | M-08 Thêm tài xế /drivers/create | xong | feat/ui-doi-xe | Form một trang, danh sách điều kiện nhận chuyến, lưu từng phần và lưu lại phần lỗi. Chưa có tải ảnh, đọc bằng lái từ ảnh (thiếu API). |
-| 13 | B | M-08 Khách hàng /customers | chưa làm | feat/ui-doi-xe | |
+| 13 | B | M-08 Khách hàng /customers | xong | feat/ui-doi-xe | Danh sách, ngăn xem nhanh, trang khách và form theo khung chung; mở đơn, hóa đơn từ trang khách thì chọn sẵn khách |
 | 14 | B | M-08 Kho bãi /terminals | chưa làm | feat/ui-doi-xe | |
 | 15 | B | M-08 Chấm công /drivers/attendance | chưa làm | feat/ui-doi-xe | |
 | 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | chưa làm | feat/ui-doi-xe | |
@@ -104,6 +104,12 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Tài xế: tải ảnh giấy tờ (bằng lái hai mặt, giấy khám, CCCD) khi đang thêm tài xế, và đọc bằng lái từ ảnh. Đề xuất `POST /api/drivers/{id}/documents` (ảnh, loại giấy) và `POST /api/ai/license-ocr` (ảnh) trả hạng, số, ngày cấp, ngày hết hạn.
 - Tài xế: lưu cả hồ sơ trong một lần. Đề xuất `POST /api/drivers/intake` nhận tài xế kèm bằng lái, giấy khám, hợp đồng, tài khoản, liên hệ; lỗi thì không tạo gì. Hiện màn phải gửi từng phần.
 - Tài xế: báo trùng số điện thoại hoặc CCCD ngay khi nhập. Đề xuất `GET /api/drivers/check?phone=&nationalId=` trả có trùng hay không. Email nên cho phép để trống, vì nhiều tài xế không dùng email.
+- Khách hàng: danh sách bảng giá đang áp dụng của một khách. Đề xuất `GET /api/rating/contracts?customerId={id}&status=ACTIVE`, trả `[{ id, version, origin, destination, truckType, rateAmount, currency, effectiveFrom, effectiveTo }]`. Hiện chỉ tạo được và đọc theo id, phiên bản.
+- Khách hàng: nhiều người liên hệ. Đề xuất `GET/POST/PUT/DELETE /api/customers/{id}/contacts`, dữ liệu `{ name, role, phone, email }`. Hiện mỗi khách chỉ có một người liên hệ.
+- Khách hàng: hạn mức nợ, cách gộp hóa đơn và yêu cầu POD. Đề xuất thêm vào `CustomerView` và lệnh sửa các trường `creditLimitAmount`, `invoiceSchedule`, `podRequirement`.
+- Khách hàng: số liệu tổng hợp theo khách. Đề xuất `GET /api/customers/{id}/summary?from=&to=`, trả `{ loadCount, deliveredNotInvoicedAmount, onTimePercent, currency }`. Hiện web tự tính từ 100 đơn gần nhất.
+- Khách hàng: địa điểm hay dùng kèm giờ nhận hàng và xe nâng. Đề xuất `GET /api/customers/{id}/locations`, trả `[{ terminalId, name, address, openFrom, openTo, hasForklift }]`.
+- Hóa đơn: ngày khách trả tiền và kỳ lập hóa đơn. Đề xuất thêm `paidAt`, `periodFrom`, `periodTo` vào `InvoiceView`.
 
 ## Tự quyết
 
@@ -155,3 +161,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Thêm tài xế: họ tên nhập một ô, chữ cuối là tên. Lưu thiếu giấy tờ thì ghi tình trạng Hết ca; đủ hết mới cho ghi Sẵn sàng.
 - Thêm tài xế: không hỏi cách tính tiền chuyến, vì phần này do chính sách trả công quyết định. Hợp đồng và tài khoản ngân hàng chỉ hiện với người có quyền xem hồ sơ lương.
 - Thêm tài xế: hạng bằng được so với tải trọng của xe thường lái (B đến 3.500 kg, C1 đến 7.500 kg, trên nữa là C). Trang sửa chỉ gồm thông tin gốc, giấy tờ sửa ở tab của hồ sơ.
+- Khách hàng: không vẽ thẻ Bảng giá, cột Kỳ, hạn mức nợ, yêu cầu POD vì backend chưa có; thay cảnh báo hạn mức nợ bằng cảnh báo hóa đơn quá hạn trả.
+- Khách hàng: đơn trong tháng, chưa phát hành hóa đơn và tỷ lệ đúng hẹn tính từ tối đa 100 đơn gần nhất của khách; khách có nhiều đơn hơn thì ô số ghi rõ điều đó.
+- Khách hàng: địa điểm hay dùng suy ra từ địa chỉ lấy, giao của các đơn gần đây, chỉ ghi số lần.
+- Khách hàng: nút "Lập bảng kê" đổi thành "Lập hóa đơn" vì backend lập từng hóa đơn, chưa gộp bảng kê theo kỳ.
+- Khách hàng: người điều phối không có quyền xem công nợ và hóa đơn nên không thấy hai ô tiền và thẻ hóa đơn; quyền giữ nguyên như trước.
+- Khách hàng: bản vẽ chỉ có trang một khách; danh sách và form làm theo khung chung của các màn khác.

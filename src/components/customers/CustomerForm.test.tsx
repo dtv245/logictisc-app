@@ -17,10 +17,10 @@ describe("CustomerForm", () => {
     const onFinish = vi.fn();
     render(<CustomerHarness onFinish={onFinish} />);
 
-    expect(screen.queryByText("Trạng thái hợp tác")).not.toBeInTheDocument();
+    expect(screen.queryByText("Trạng thái")).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/Tên khách hàng/), { target: { value: "Công ty Minh Phát" } });
-    fireEvent.change(screen.getByLabelText("Mã khách hàng"), { target: { value: "minh phat" } });
-    fireEvent.change(screen.getByLabelText("Thời hạn thanh toán"), { target: { value: "30" } });
+    fireEvent.change(screen.getByLabelText("Mã khách"), { target: { value: "minh phat" } });
+    fireEvent.change(screen.getByLabelText("Hạn trả"), { target: { value: "30" } });
     fireEvent.submit(document.querySelector("form")!);
 
     await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
@@ -51,12 +51,12 @@ describe("CustomerForm", () => {
 
   it("trang riêng có thanh lưu với nhãn đúng việc, popup thì không", () => {
     const { rerender } = render(<CustomerHarness />);
-    expect(saveButton("Tạo khách hàng")).toBeInTheDocument();
+    expect(saveButton("Thêm khách hàng")).toBeInTheDocument();
 
     rerender(<CustomerHarness isEdit />);
     expect(saveButton("Lưu thay đổi")).toBeInTheDocument();
 
     rerender(<CustomerHarness isModal />);
-    expect(screen.queryByRole("button", { name: "Tạo khách hàng" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Thêm khách hàng" })).not.toBeInTheDocument();
   });
 });
