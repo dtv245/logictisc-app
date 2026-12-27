@@ -22,10 +22,13 @@ export interface ShipmentRoute {
   isFallbackStraightLine: boolean;
 }
 
+/** Bản đồ chỉ cần hai tọa độ, nên đơn đang nhập chưa lưu cũng xem trước được tuyến. */
+export type RouteEnds = Pick<TmsShipmentView, "originLatitude" | "originLongitude" | "destinationLatitude" | "destinationLongitude">;
+
 const point = (latitude?: number | null, longitude?: number | null): Coordinate | null =>
   latitude != null && longitude != null ? { latitude, longitude } : null;
 
-export function useShipmentRoute(shipment: TmsShipmentView | undefined | null, options: { enabled?: boolean } = {}): ShipmentRoute {
+export function useShipmentRoute(shipment: RouteEnds | undefined | null, options: { enabled?: boolean } = {}): ShipmentRoute {
   const enabled = Boolean(shipment) && options.enabled !== false;
   const hasMapboxToken = validateMapboxPublicToken(env.mapboxAccessToken).valid;
   const origin = enabled ? point(shipment?.originLatitude, shipment?.originLongitude) : null;

@@ -1,17 +1,15 @@
-import { backendHttp, transportError } from "@/api/backendRequest";
+import { backendHttp } from "@/api/backendRequest";
 import type {
-  AiCapabilities,
-  AiDispatchCandidate,
   AiDispatchRunResult,
+  AiDispatchSession,
+  AiDispatchSessionDetail,
   AiFeatures,
   AiRun,
   AiRunPage,
-  DecisionStatus,
   DispatchState,
-  LoadAiDispatchResponse,
   LoadAiOverviewItem,
-  RejectDispatchPayload,
 } from "@/types/ai/ai.types";
+import type { PagedResponse } from "@/types/api.types";
 
 export const aiEndpoints = {
   // Features / Config
@@ -41,25 +39,19 @@ export const aiEndpoints = {
   gapsCheck: "/api/ai/gaps/check",
   dismissGap: (gapId: string) => `/api/ai/gaps/${encodeURIComponent(gapId)}/dismiss`,
   answerGap: (gapId: string) => `/api/ai/gaps/${encodeURIComponent(gapId)}/answer`,
-
-  // Fallback aliases
-  loadDispatch: (loadId: string) => `/api/ai/loads/${encodeURIComponent(loadId)}/status`,
-  approveSuggestion: (decisionId: string) =>
-    `/api/ai/dispatch/decisions/${encodeURIComponent(decisionId)}/approve`,
-  rejectSuggestion: (decisionId: string) =>
-    `/api/ai/dispatch/decisions/${encodeURIComponent(decisionId)}/reject`,
-  overview: "/api/ai/loads/overview",
 };
 
 export const aiQueryKeys = {
   all: ["ai"] as const,
   features: (tenant?: string) => ["ai", tenant, "features"] as const,
-  loadDispatch: (tenant: string | undefined, loadId: string) =>
-    ["ai", tenant, "loads", loadId, "dispatch"] as const,
   overview: (tenant: string | undefined, loadIds: string[]) =>
     ["ai", tenant, "loads", "overview", [...loadIds].sort().join(",")] as const,
   gaps: (tenant: string | undefined, loadId: string) =>
     ["ai", tenant, "loads", loadId, "gaps"] as const,
+  sessions: (tenant: string | undefined, page: number, size: number) =>
+    ["ai", tenant, "dispatch-sessions", { page, size }] as const,
+  session: (tenant: string | undefined, sessionId: string) =>
+    ["ai", tenant, "dispatch-sessions", sessionId] as const,
   runs: (tenant: string | undefined, loadId: string | undefined, page: number, size: number) =>
     ["ai", tenant, "runs", loadId ?? "all", { page, size }] as const,
 };
@@ -88,128 +80,6 @@ export async function fetchAiFeatures(): Promise<AiFeatures> {
   }
 }
 
-interface BackendLoadStatusView {
-  loadId?: string;
-  blockingGapsCount?: number;
-  dispatchStatus?: string;
-  latestSessionId?: string | null;
-  latestDecisionId?: string | null;
-  suggestedTruckId?: string | null;
-  suggestedTruckNumber?: string | null;
-  latestRunId?: string | null;
-  latestRunStatus?: string | null;
-  latestRunResultCode?: string | null;
-  latestRunSummary?: string | null;
-  latestRunAt?: string | null;
-  capabilities?: AiCapabilities;
-}
-
-interface BackendDecision {
-  decisionId?: string;
-  id?: string;
-  loadId?: string;
-  rank?: number | null;
-  truckId?: string;
-  truckNumber?: string | null;
-  driverId?: string;
-  driverName?: string | null;
-  score?: number | string | null;
-  confidence?: string;
-  reasoning?: string;
-  metrics?: AiDispatchCandidate["metrics"];
-  status?: string;
-}
-
-const mapOptionalNumber = (value: number | string | null | undefined): number | null | undefined => {
-  if (value === null || value === undefined) return value;
-  if (typeof value === "string" && value.trim() === "") return undefined;
-  const parsed = typeof value === "number" ? value : Number(value);
-  return Number.isFinite(parsed) ? parsed : undefined;
-};
-
-const mapBackendDecision = (raw: BackendDecision): AiDispatchCandidate => {
-  const decisionId = String(raw.decisionId ?? raw.id ?? "");
-  return {
-    id: decisionId,
-    decisionId,
-    loadId: raw.loadId ? String(raw.loadId) : undefined,
-    rank: mapOptionalNumber(raw.rank),
-    truckId: String(raw.truckId ?? ""),
-    truckNumber: String(raw.truckNumber ?? raw.truckId ?? ""),
-    driverId: String(raw.driverId ?? ""),
-    driverName: String(raw.driverName ?? raw.driverId ?? ""),
-    score: mapOptionalNumber(raw.score),
-    metrics: raw.metrics,
-    reasoning: String(raw.reasoning ?? ""),
-    confidence: typeof raw.confidence === "string" ? raw.confidence : undefined,
-    status: String(raw.status ?? "PENDING") as DecisionStatus,
-  };
-};
-
-/**
- * Đọc trạng thái AI của một Load từ backend thật.
- *
- * `/api/ai/loads/{loadId}/status` chỉ trả trạng thái tổng hợp, không trả danh
- * sách ứng viên. Khi có quyết định đang chờ duyệt, FE đọc thêm session detail
- * để lấy các suggestion thật (không tự bịa ứng viên).
- */
-export async function fetchLoadAiDispatch(loadId: string): Promise<LoadAiDispatchResponse> {
-  const res = await backendHttp.get(aiEndpoints.loadStatus(loadId));
-  const status = (res.data?.data ?? res.data) as BackendLoadStatusView;
-
-  const blockingGapCount = Number(status.blockingGapsCount ?? 0);
-  const backendDispatch = String(status.dispatchStatus ?? "UNASSIGNED").toUpperCase();
-  const latestRunResultCode = status.latestRunResultCode ?? null;
-  let dispatchState: DispatchState;
-  if (backendDispatch === "EXECUTED") {
-    dispatchState = "assigned";
-  } else if (backendDispatch === "SUGGESTED") {
-    dispatchState = "ready";
-  } else if (latestRunResultCode === "EVIDENCE_UNAVAILABLE") {
-    dispatchState = "evidence_unavailable";
-  } else if (status.latestRunStatus === "FAILED") {
-    dispatchState = "failed";
-  } else if (backendDispatch === "UNASSIGNED") {
-    dispatchState = blockingGapCount > 0 ? "blocked_by_gap" : "not_started";
-  } else {
-    dispatchState = "not_started";
-  }
-
-  const latestSessionId = status.latestSessionId ?? null;
-  let suggestions: AiDispatchCandidate[] = [];
-  if (latestSessionId) {
-    try {
-      const detailRes = await backendHttp.get(
-        aiEndpoints.dispatchSessionDetail(latestSessionId),
-      );
-      const detail = detailRes.data?.data ?? detailRes.data;
-      const decisions: BackendDecision[] = Array.isArray(detail?.decisions)
-        ? (detail.decisions as BackendDecision[])
-        : [];
-      suggestions = decisions.map(mapBackendDecision);
-    } catch {
-      // Trạng thái load vẫn dùng được khi session detail lỗi hoặc đã bị xoá.
-    }
-  }
-
-  return {
-    loadId,
-    dispatchState,
-    blockingGapCount,
-    capabilities: status.capabilities ?? {},
-    suggestions,
-    latestSessionId,
-    latestDecisionId: status.latestDecisionId ?? null,
-    latestRunId: status.latestRunId ?? null,
-    latestRunStatus: status.latestRunStatus ?? null,
-    latestRunResultCode,
-    latestRunSummary: status.latestRunSummary ?? null,
-    latestRunAt: status.latestRunAt ?? null,
-    suggestedTruckId: status.suggestedTruckId ?? null,
-    suggestedTruckNumber: status.suggestedTruckNumber ?? null,
-  };
-}
-
 /**
  * Khởi chạy AI dispatch cho một Load qua backend thật.
  * POST /api/ai/dispatch/runs — backend luôn chạy HumanInTheLoop.
@@ -230,35 +100,26 @@ export async function startAiDispatchRun(
   return res.data?.data ?? res.data;
 }
 
-export async function approveAiDispatchSuggestion(
-  _loadId: string,
-  suggestionId: string,
-) {
-  try {
-    const res = await backendHttp.post(
-      aiEndpoints.approveDecision(suggestionId),
-      {},
-    );
-    return res.data?.data ?? res.data;
-  } catch (err: unknown) {
-    const axiosErr = transportError(err) as { response?: { status?: number; data?: unknown } };
-    if (axiosErr?.response?.status === 409) {
-      throw axiosErr.response.data;
-    }
-    throw err;
-  }
+/** Các lần xếp xe, mới nhất trước. `page` bắt đầu từ 1 như bảng trên màn; API đếm từ 0. */
+export async function fetchAiDispatchSessions(
+  page: number,
+  size: number,
+  signal?: AbortSignal,
+): Promise<PagedResponse<AiDispatchSession>> {
+  const res = await backendHttp.get(aiEndpoints.dispatchSessions, {
+    params: { page: page - 1, size },
+    ...(signal ? { signal } : {}),
+  });
+  return res.data?.data ?? res.data;
 }
 
-export async function rejectAiDispatchSuggestion(
-  _loadId: string,
-  suggestionId: string,
-  payload: RejectDispatchPayload,
-) {
-  const res = await backendHttp.post(
-    aiEndpoints.rejectDecision(suggestionId),
-    payload,
-  );
-  return res.data?.data ?? res.data;
+export async function fetchAiDispatchSession(
+  sessionId: string,
+  signal?: AbortSignal,
+): Promise<AiDispatchSessionDetail> {
+  const res = await backendHttp.get(aiEndpoints.dispatchSessionDetail(sessionId), signal ? { signal } : {});
+  const detail = res.data?.data ?? res.data;
+  return { ...detail, decisions: Array.isArray(detail?.decisions) ? detail.decisions : [] };
 }
 
 export async function fetchLoadsAiOverview(
@@ -295,6 +156,7 @@ export async function fetchLoadsAiOverview(
                   : "not_started";
         map[id] = {
           loadId: id,
+          blockingGapsCount: blocking,
           dispatchState,
           dispatchStatus: typeof item.dispatchStatus === "string" ? item.dispatchStatus : undefined,
           latestRunStatus: typeof item.latestRunStatus === "string" ? item.latestRunStatus : null,

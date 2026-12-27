@@ -7,7 +7,7 @@ import { JWT_ROLES } from "../src/constants/roles";
 const screenshotPath = (file: string) =>
   path.join(process.cwd(), "test-results/screenshots/tms-sider-review", file);
 
-test("shows the five TMS destinations only when the role has the required permissions", async ({ page }) => {
+test("shows the TMS destinations only when the role has the required permissions", async ({ page }) => {
   const capturedMenus = new Set<string>();
 
   for (const role of JWT_ROLES) {
@@ -19,9 +19,9 @@ test("shows the five TMS destinations only when the role has the required permis
     const tmsItems = [
       ["Tổng quan", canListLoads],
       ["Điều phối", canListLoads],
-      // Duyệt AI và Theo dõi xe là tab của /tms/dispatch, không còn là mục menu.
+      ["Bản đồ xe", canListLoads],
+      // Duyệt đề xuất nằm trong Điều phối, không có mục riêng.
       ["Duyệt AI", false],
-      ["Theo dõi xe", false],
     ] as const;
 
     for (const [label, isAllowed] of tmsItems) {

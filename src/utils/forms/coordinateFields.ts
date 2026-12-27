@@ -1,6 +1,6 @@
 import type { FormInstance } from "antd";
 
-import type { GeoCoordinate } from "@/utils/routeEstimate";
+import { isUsableCoordinate, type GeoCoordinate } from "@/utils/routeEstimate";
 
 export type CoordinateFieldNames = [latitude: string, longitude: string];
 
@@ -21,4 +21,14 @@ export const fillCoordinates = (
 ) => {
   form.setFieldValue(latitudeField, latitude);
   form.setFieldValue(longitudeField, longitude);
+};
+
+/** Tọa độ đang có trên form; thiếu một nửa hoặc không dùng được thì coi như chưa có. */
+export const readCoordinate = (values: Record<string, unknown>, prefix: string): GeoCoordinate | null => {
+  const [latitudeField, longitudeField] = coordinateFieldNames(prefix);
+  const latitude = values[latitudeField];
+  const longitude = values[longitudeField];
+  if (typeof latitude !== "number" || typeof longitude !== "number") return null;
+  const coordinate = { latitude, longitude };
+  return isUsableCoordinate(coordinate) ? coordinate : null;
 };

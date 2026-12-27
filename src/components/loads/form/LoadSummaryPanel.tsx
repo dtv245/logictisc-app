@@ -1,150 +1,143 @@
-import { Form, Tooltip, type FormInstance } from "antd";
-import dayjs from "dayjs";
-import { useMemo } from "react";
+/**
+ * Tóm tắt đơn bên phải form: tuyến trên bản đồ, quãng đường, giờ dự kiến đến và các điều kiện để xếp xe.
+ * Chỉ đọc giá trị của form; cự ly và cước do phần cước điền theo báo giá máy chủ.
+ */
+import { CheckCircleFilled, CloseCircleFilled, MinusCircleOutlined } from "@ant-design/icons";
+import { Button, Card, Descriptions, Flex, Form, Typography, theme, type DescriptionsProps, type FormInstance } from "antd";
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
-import { formatMoney } from "@/utils/formatters/money";
-import { useRouteEstimate } from "@/hooks/useRouteEstimate";
-import { formatEstimatedDistance, METERS_PER_MILE } from "@/utils/loads/loadPricing";
-import { LOAD_PRICING_CURRENCY } from "@/components/loads/form/loadFormConfig";
-import { estimateDeliveryAt } from "@/utils/loads/loadSchedule";
-import { isUsableCoordinate } from "@/utils/routeEstimate";
-import "@/components/loads/form/load-summary.scss";
+import { TmsFlowMap } from "@/components/map/TmsFlowMap";
+import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
+import { useShipmentRoute } from "@/hooks/tms-flow/useShipmentRoute";
+import type { LoadGoodsRow } from "@/types/loads/loadItems.types";
 import { formatDurationMinutes } from "@/utils/duration";
+import { readCoordinate } from "@/utils/forms/coordinateFields";
+import { goodsTotals } from "@/utils/loads/loadGoods";
+import { loadReadiness, type ReadinessCheck } from "@/utils/loads/loadReadiness";
+import { estimateDeliveryAt, type DateInput } from "@/utils/loads/loadSchedule";
+import { coordinatesDiffer } from "@/utils/routeEstimate";
 
-export interface LoadSummaryPanelProps {
+interface LoadSummaryPanelProps {
   form: FormInstance;
+  isEdit?: boolean;
+  renderActions: (isReady: boolean) => ReactNode;
 }
 
-const toCoordinate = (latitude: unknown, longitude: unknown) => {
-  const candidate = { latitude: Number(latitude), longitude: Number(longitude) };
-  return isUsableCoordinate(candidate) ? candidate : null;
+const Check = ({ check }: { check: ReadinessCheck }) => {
+  const { t } = useTranslation();
+  const { token } = theme.useToken();
+  const isDone = check.missing.length === 0;
+  const text = isDone
+    ? t(`loadForm.ready.done.${check.key}`)
+    : check.rows?.length
+      ? t("loadForm.ready.missingWeightOf", { rows: check.rows.join(", ") })
+      : check.key === "route"
+        ? t("loadForm.ready.missingRoute", { parts: check.missing.map((part) => t(`loadForm.ready.missing.${part}`)).join(", ") })
+        : check.missing.map((part) => t(`loadForm.ready.missing.${part}`)).join(". ");
+  return (
+    <Flex align="flex-start" component="li" data-ready={isDone} data-testid={`load-ready-${check.key}`} gap={8}>
+      {isDone ? (
+        <CheckCircleFilled aria-hidden style={{ color: token.colorSuccess, marginTop: 4 }} />
+      ) : check.isStarted ? (
+        <CloseCircleFilled aria-hidden style={{ color: token.colorError, marginTop: 4 }} />
+      ) : (
+        <MinusCircleOutlined aria-hidden style={{ color: token.colorTextTertiary, marginTop: 4 }} />
+      )}
+      <Typography.Text {...(isDone ? {} : { type: check.isStarted ? "danger" as const : "secondary" as const })}>{text}</Typography.Text>
+    </Flex>
+  );
 };
 
-const placeLabel = (city?: string, state?: string, line1?: string) =>
-  [city, state].filter(Boolean).join(", ") || line1 || "Chưa nhập";
+export function LoadSummaryPanel({ form, isEdit = false, renderActions }: LoadSummaryPanelProps) {
+  const { i18n, t } = useTranslation();
+  const { dayTime, money, number } = useLoadFormat();
+  // Đọc cả ô không hiển thị (tọa độ, báo giá) để tóm tắt luôn khớp với dữ liệu sẽ gửi.
+  const values = (Form.useWatch([], { form, preserve: true }) ?? {}) as Record<string, unknown>;
 
-const formatCost = (value: unknown, currency: string): string => {
-  const amount = Number(value);
-  return Number.isFinite(amount) ? formatMoney(amount, { locale: "vi-VN", currency }) : "—";
-};
-
-/**
- * Panel tóm tắt tuyến bên phải form tạo Load.
- *
- * - Khoảng cách/thời gian lấy từ OSRM theo toạ độ thật của hai đầu (cache 10 phút).
- * - Chỉ đọc: cự ly (`distanceKm`) và cước do khối "Cước vận chuyển" điền theo báo giá máy chủ.
- * - Không bịa giá vốn: API tạo Load chưa có dữ liệu giá vốn.
- */
-export function LoadSummaryPanel({ form }: LoadSummaryPanelProps) {
-  const originLatitude = Form.useWatch("originLocationLatitude", form);
-  const originLongitude = Form.useWatch("originLocationLongitude", form);
-  const destinationLatitude = Form.useWatch("destinationLocationLatitude", form);
-  const destinationLongitude = Form.useWatch("destinationLocationLongitude", form);
-  const originCity = Form.useWatch("originAddressCity", form) as string | undefined;
-  const originState = Form.useWatch("originAddressState", form) as string | undefined;
-  const originLine1 = Form.useWatch("originAddressLine1", form) as string | undefined;
-  const destinationCity = Form.useWatch("destinationAddressCity", form) as string | undefined;
-  const destinationState = Form.useWatch("destinationAddressState", form) as string | undefined;
-  const destinationLine1 = Form.useWatch("destinationAddressLine1", form) as string | undefined;
-  const distanceKm = Form.useWatch("distanceKm", form);
-  const weightKg = Form.useWatch("weightKg", form);
-  const cost = Form.useWatch("deliveryCostAmount", form);
-  const currency = Form.useWatch("deliveryCostCurrency", form) as string | undefined;
-  const pickupDate = Form.useWatch("requestedPickupDate", form);
-
-  const origin = useMemo(
-    () => toCoordinate(originLatitude, originLongitude),
-    [originLatitude, originLongitude],
-  );
-  const destination = useMemo(
-    () => toCoordinate(destinationLatitude, destinationLongitude),
-    [destinationLatitude, destinationLongitude],
-  );
-  const { estimate, isLoading, isError } = useRouteEstimate(origin, destination);
-
-
-  const suggestedEta = estimate
-    ? estimateDeliveryAt(pickupDate as Date | string | number | null | undefined, estimate.durationMinutes)
+  const origin = readCoordinate(values, "originLocation");
+  const destination = readCoordinate(values, "destinationLocation");
+  const shipment = origin && destination && coordinatesDiffer(origin, destination)
+    ? {
+        id: "draft",
+        originCity: String(values.originAddressCity ?? ""),
+        destinationCity: String(values.destinationAddressCity ?? ""),
+        originAddress: String(values.originAddressLine1 ?? ""),
+        destinationAddress: String(values.destinationAddressLine1 ?? ""),
+        originLatitude: origin.latitude,
+        originLongitude: origin.longitude,
+        destinationLatitude: destination.latitude,
+        destinationLongitude: destination.longitude,
+      }
     : null;
-  const shownDistanceMeters =
-    Number(distanceKm) > 0
-      ? Math.round(Number(distanceKm) * 1000)
-      : estimate
-        ? Math.round(estimate.distanceMiles * METERS_PER_MILE)
-        : null;
+  const route = useShipmentRoute(shipment);
+  const durationMinutes = route.durationSeconds === null ? null : Math.round(route.durationSeconds / 60);
+  const arrival = estimateDeliveryAt(values.requestedPickupDate as DateInput, durationMinutes)?.toISOString();
+  const checks = loadReadiness(values, durationMinutes);
+  const goods = isEdit
+    ? { packages: 0, weightKg: Number(values.weightKg) || null, volumeM3: Number(values.volumeM3) || null }
+    : goodsTotals(values.items as LoadGoodsRow[] | undefined);
+  const distanceKm = Number(values.distanceKm);
+  const cost = Number(values.deliveryCostAmount);
 
-  const rows: Array<{ label: string; value: string }> = [
-    {
-      label: "Tuyến",
-      value: `${placeLabel(originCity, originState, originLine1)} → ${placeLabel(
-        destinationCity,
-        destinationState,
-        destinationLine1,
-      )}`,
-    },
-    {
-      label: "Khoảng cách",
-      value: shownDistanceMeters
-        ? `${formatEstimatedDistance(shownDistanceMeters)}${estimate ? " (OSRM)" : ""}`
-        : "—",
-    },
-    {
-      label: "Thời gian chạy",
-      value: formatDurationMinutes(estimate?.durationMinutes),
-    },
-    {
-      label: "ETA dự kiến",
-      value: suggestedEta ? dayjs(suggestedEta).format("DD/MM/YYYY HH:mm") : "—",
-    },
-    {
-      label: "Cước phí",
-      value: formatCost(cost, currency || LOAD_PRICING_CURRENCY),
-    },
-    {
-      label: "Trọng lượng",
-      value: Number(weightKg) > 0 ? `${Number(weightKg).toLocaleString("vi-VN")} kg` : "—",
-    },
+  const facts: { key: string; value: ReactNode }[] = [
+    { key: "distance", value: distanceKm > 0 ? `${number(distanceKm, 1)} km` : null },
+    { key: "duration", value: durationMinutes === null ? null : formatDurationMinutes(durationMinutes, i18n.language) },
+    { key: "arrival", value: arrival ? dayTime(arrival) : null },
+    { key: "packages", value: goods.packages > 0 ? number(goods.packages) : null },
+    { key: "weight", value: goods.weightKg ? `${number(goods.weightKg, 2)} kg` : null },
+    { key: "volume", value: goods.volumeM3 ? `${number(goods.volumeM3, 3)} m³` : null },
+    { key: "price", value: cost > 0 ? money(cost, String(values.deliveryCostCurrency ?? "VND")) : null },
   ];
+  const items: DescriptionsProps["items"] = facts
+    .filter(({ value }) => value !== null)
+    .map(({ key, value }) => ({ key, label: t(`loadForm.summary.${key}`), children: value }));
 
   return (
-    <section className="load-summary" aria-label="Tóm tắt đơn hàng">
-      <div className="load-summary__title">Tóm tắt đơn hàng</div>
-
-      {isLoading && <div aria-live="polite" className="load-summary__hint">Đang tính tuyến…</div>}
-      {isError && (
-        <div className="load-summary__hint load-summary__hint--error" role="status">
-          Không tính được tuyến. Kiểm tra tọa độ GPS hoặc kết nối dịch vụ tuyến đường.
-        </div>
+    <Card
+      aria-label={t("loadForm.summary.title")}
+      className="load-route-card"
+      data-testid="load-summary"
+      title={t("loadForm.summary.title")}
+    >
+      {shipment ? (
+        <TmsFlowMap
+          compact
+          distanceMeters={route.distanceMeters}
+          durationSeconds={route.durationSeconds}
+          isFallbackStraightLine={route.isFallbackStraightLine}
+          isRouteError={route.isError}
+          isRouteLoading={route.isLoading}
+          mapHeight={180}
+          routeCoordinates={route.routeCoordinates}
+          selectedLoad={shipment}
+        />
+      ) : (
+        <Typography.Text style={{ paddingTop: 24 }} type="secondary">{t("loadForm.summary.noRoute")}</Typography.Text>
       )}
-      {!isLoading && !isError && !estimate ? (
-        <div className="load-summary__hint">Nhập tọa độ lấy hàng và giao hàng để xem ước tính tuyến.</div>
-      ) : null}
-
-      {rows.map((row) => (
-        <div className="load-summary__row" key={row.label}>
-          <span>{row.label}</span>
-          <Tooltip title={row.value}>
-            <strong className="table-cell-ellipsis">{row.value}</strong>
-          </Tooltip>
-        </div>
-      ))}
-
-      {suggestedEta && (
-        <button
-          className="load-summary__use-eta"
-          onClick={() =>
-            form.setFields([{ name: "requestedDeliveryDate", value: dayjs(suggestedEta) }])
-          }
-          type="button"
+      {items.length > 0 ? <Descriptions column={1} items={items} size="small" /> : null}
+      {arrival && !isEdit ? (
+        <Button
+          onClick={() => {
+            form.setFieldValue("requestedDeliveryDate", arrival);
+            void form.validateFields(["requestedDeliveryDate"]).catch(() => undefined);
+          }}
+          size="small"
+          style={{ alignSelf: "flex-start", paddingInline: 0 }}
+          type="link"
         >
-          Dùng giờ giao dự kiến
-        </button>
+          {t("loadForm.summary.useArrival")}
+        </Button>
+      ) : null}
+      {isEdit ? null : (
+        <Flex gap={8} vertical>
+          <Typography.Text strong>{t("loadForm.ready.title")}</Typography.Text>
+          <Flex className="plain-list" component="ul" gap={8} vertical>
+            {checks.map((check) => <Check check={check} key={check.key} />)}
+          </Flex>
+        </Flex>
       )}
-
-      <div className="load-summary__notice">
-        <strong>Biên lợi nhuận</strong>
-        <span>Chưa có dữ liệu giá vốn từ hệ thống.</span>
-      </div>
-    </section>
+      {renderActions(checks.every(({ missing }) => missing.length === 0))}
+    </Card>
   );
 }

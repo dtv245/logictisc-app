@@ -70,8 +70,13 @@ const loads = [
     requestedPickupDate: new Date(now + 3_600_000).toISOString(),
     requestedDeliveryDate: new Date(now + 86_400_000).toISOString(),
     dispatchedAt: new Date(now - 900_000).toISOString(),
+    weightLbs: 8000,
     originAddressCity: "Los Angeles",
+    originLocationLatitude: 34.0522,
+    originLocationLongitude: -118.2437,
     destinationAddressCity: "Phoenix",
+    destinationLocationLatitude: 33.4484,
+    destinationLocationLongitude: -112.074,
   },
   {
     id: "1a7a30eb-7c05-4d2b-8b7b-58ac011bc247",
@@ -166,16 +171,12 @@ const suggestion = {
 
 const routes = [
   { path: "/tms", title: "Tổng quan", marker: "tms-dashboard", slug: "overview" },
-  { path: "/tms/dispatch", title: "Điều phối", marker: "dispatch-queue", slug: "dispatch" },
-  { path: "/tms/dispatch?tab=approvals", title: "Duyệt điều phối AI", marker: "approvals-list", slug: "approvals" },
-  { path: "/tms/dispatch?tab=tracking", title: "Theo dõi xe", marker: "live-tracking-list", slug: "live-tracking" },
+  { path: "/tms/dispatch", title: "Điều phối", marker: "dispatch-board", slug: "dispatch" },
+  { path: "/tms/live-tracking", title: "Bản đồ xe", marker: "live-tracking-list", slug: "live-tracking" },
 ] as const;
 
-/** Duyệt AI và Theo dõi xe là tab `?tab=` của /tms/dispatch. */
-const isDispatchWorkspace = (path: string) => path.startsWith("/tms/dispatch");
+const isMapWorkspace = (path: string) => path === "/tms/live-tracking";
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-const dispatchTab = (page: Page, label: RegExp) =>
-  page.getByTestId("dispatch-tabs").locator(".ant-segmented-item").filter({ hasText: label });
 
 const testViewports = [320, 375, 768, 1024, 1440, 1920] as const;
 
@@ -229,6 +230,7 @@ async function installTmsFixture(page: Page): Promise<string[]> {
         "GET /api/loads/dispatch-board/risk",
         "GET /api/loads/dispatch-board/unassigned",
         "GET /api/trucks",
+        "GET /api/trips",
         // Bản đồ vẽ kho bãi khi có khóa Mapbox.
         "GET /api/terminals",
         "GET /api/ai/dispatch/pending",
@@ -236,6 +238,8 @@ async function installTmsFixture(page: Page): Promise<string[]> {
         "GET /api/ai/features",
         // The app header asks for expiring driver documents on every page.
         "GET /api/drivers/expiring",
+        "GET /api/drivers/attendance/overview",
+        "GET /api/notifications",
         ...loads.flatMap((load) => [
           `GET /api/loads/${load.id}`,
           `GET /api/ai/loads/${load.id}/status`,
@@ -299,6 +303,10 @@ async function installTmsFixture(page: Page): Promise<string[]> {
         await fulfillJson(route, { data: { items: [], totalItems: 0, totalPages: 0, currentPage: 1, pageSize: 20 } });
         return;
       }
+      if (url.pathname === "/api/trips" && request.method() === "GET") {
+        await fulfillJson(route, { data: { items: [], totalItems: 0, totalPages: 0, currentPage: 1, pageSize: 100 } });
+        return;
+      }
       if (url.pathname === "/api/trucks" && request.method() === "GET") {
         await fulfillJson(route, { data: { items: trucks, totalItems: trucks.length, totalPages: 1, currentPage: 1, pageSize: 100 } });
         return;
@@ -346,10 +354,10 @@ async function installTmsFixture(page: Page): Promise<string[]> {
 
 async function expectPageMarker(page: Page, marker: string): Promise<void> {
   if (marker === "tms-dashboard") {
-    await expect(page.locator(".tms-dashboard-page")).toBeVisible();
+    await expect(page.locator(".overview-page")).toBeVisible();
     return;
   }
-  if (["dispatch-queue", "approvals-list", "live-tracking-list"].includes(marker)) {
+  if (["dispatch-board", "live-tracking-list"].includes(marker)) {
     const element = page.locator(`[data-testid="${marker}"]`);
     await expect(element).toBeVisible();
     return;
@@ -357,23 +365,37 @@ async function expectPageMarker(page: Page, marker: string): Promise<void> {
   await expect(page.getByText(marker, { exact: false }).first()).toBeVisible();
 }
 
-async function expectMapWorkspaceFilled(page: Page): Promise<void> {
-  const viewportHeight = page.viewportSize()?.height ?? 0;
-  const mapBounds = await page.locator(".map-shell").boundingBox();
-  expect(mapBounds?.height ?? 0, "map should fill the available route height").toBeGreaterThan(viewportHeight * 0.75);
-}
-
-async function expectResponsiveRouteMarker(
-  page: Page,
-  route: (typeof routes)[number],
-  width: number,
-): Promise<void> {
-  const isMapRoute = isDispatchWorkspace(route.path);
-  if (isMapRoute && width < 1200) {
-    await expect(page.locator(".map-shell__mobile-controls")).toBeVisible();
-    return;
-  }
-  await expectPageMarker(page, route.marker);
+/** Màn rộng: danh sách và bản đồ cao bằng nhau, vừa hết khung nhìn. Điện thoại: bản đồ nằm trên danh sách. */
+async function expectMapBesideList(page: Page, width: number): Promise<void> {
+  // Đọc cùng lúc hai khung trong một lượt evaluate và chờ sau setViewportSize để không lệch giữa lúc thanh bên vừa đóng/mở.
+  await expect.poll(async () => {
+    const rects = await page.evaluate(() => {
+      const map = document.querySelector(".map-shell")?.getBoundingClientRect();
+      const list = document.querySelector('[data-testid="live-tracking-list"]')?.getBoundingClientRect();
+      if (!map || !list || map.width === 0 || list.width === 0) return null;
+      return {
+        map: { x: map.x, y: map.y, width: map.width, height: map.height },
+        list: { x: list.x, y: list.y, width: list.width, height: list.height },
+        viewportHeight: window.innerHeight,
+      };
+    });
+    if (!rects) return "missing";
+    if (width < 768) {
+      return rects.map.y + rects.map.height <= rects.list.y + 1
+        ? "ok"
+        : `stacked:${rects.map.y + rects.map.height}>${rects.list.y}`;
+    }
+    if (rects.map.x < rects.list.x + rects.list.width - 1) {
+      return `overlap:${rects.map.x}<${rects.list.x + rects.list.width}`;
+    }
+    if (rects.map.y + rects.map.height > rects.viewportHeight + 1) {
+      return `overflowY:${rects.map.y + rects.map.height}>${rects.viewportHeight}`;
+    }
+    if (rects.map.height <= 560) {
+      return `short:${rects.map.height}`;
+    }
+    return "ok";
+  }).toBe("ok");
 }
 
 test("TMS deep links render after refresh and have no unauthenticated API failures", async ({ page }) => {
@@ -391,14 +413,14 @@ test("TMS deep links render after refresh and have no unauthenticated API failur
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(route.path);
     await expectPageMarker(page, route.marker);
-    if (isDispatchWorkspace(route.path)) {
-      await expectMapWorkspaceFilled(page);
+    if (isMapWorkspace(route.path)) {
+      await expectMapBesideList(page, page.viewportSize()?.width ?? 0);
     }
     await expect(page).toHaveURL(new RegExp(`${escapeRegExp(route.path)}(?:[?&].*)?$`));
     await page.reload();
     await expectPageMarker(page, route.marker);
-    if (isDispatchWorkspace(route.path)) {
-      await expectMapWorkspaceFilled(page);
+    if (isMapWorkspace(route.path)) {
+      await expectMapBesideList(page, page.viewportSize()?.width ?? 0);
     }
   }
 
@@ -419,34 +441,24 @@ test("keeps one active map canvas and valid loading markup across TMS navigation
 
   await page.goto("/tms");
   await expectPageMarker(page, "tms-dashboard");
-  await expect(page.locator("canvas.mapboxgl-canvas")).toHaveCount(0);
-  // "Theo dõi xe" là tab trong /tms/dispatch, không còn là mục sidebar.
-  for (const [kind, label, url, canvases] of [
-    ["sider", "Điều phối", /\/tms\/dispatch(?:\?.*)?$/, 1],
-    ["tab", "Theo dõi xe", /\/tms\/dispatch\?(?:.*&)?tab=tracking/, 1],
-    ["sider", "Điều phối", /\/tms\/dispatch(?:\?.*)?$/, 1],
-    ["sider", "Tổng quan", /\/tms(?:\?.*)?$/, 0],
+  await expect(page.locator("canvas.mapboxgl-canvas")).toHaveCount(1);
+  for (const [label, url, canvases] of [
+    ["Điều phối", /\/tms\/dispatch(?:\?.*)?$/, 1],
+    ["Bản đồ xe", /\/tms\/live-tracking(?:\?.*)?$/, 1],
+    ["Điều phối", /\/tms\/dispatch(?:\?.*)?$/, 1],
+    ["Tổng quan", /\/tms(?:\?.*)?$/, 1],
   ] as const) {
-    if (kind === "tab") await dispatchTab(page, new RegExp(`^${label}$`)).click();
-    else await page.getByRole("menuitem", { name: new RegExp(`^${label}`) }).click();
+    await page.getByRole("menuitem", { name: new RegExp(`^${label}`) }).click();
     await expect(page).toHaveURL(url);
     await expect(page.locator("canvas.mapboxgl-canvas")).toHaveCount(canvases);
   }
   expect(invalidNestingWarnings).toEqual([]);
 });
 
-test("load creation opens a connected form without an Ant Design warning", async ({ page }) => {
+test("the dispatch page links to the order form", async ({ page }) => {
   await installTmsFixture(page);
-  const formWarnings: string[] = [];
-  page.on("console", (message) => {
-    if (message.text().includes("Instance created by `useForm` is not connected")) {
-      formWarnings.push(message.text());
-    }
-  });
   await page.goto("/tms/dispatch");
-  await page.getByRole("button", { name: "Tạo lô hàng" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  expect(formWarnings).toEqual([]);
+  await expect(page.getByRole("link", { name: "Tạo đơn hàng" })).toHaveAttribute("href", "/loads/create");
 });
 
 test("sidebar navigation preserves browser history and query-only updates do not remount the page shell", async ({ page }) => {
@@ -457,30 +469,26 @@ test("sidebar navigation preserves browser history and query-only updates do not
 
   await page.getByRole("menuitem", { name: /^Điều phối/ }).click();
   await expect(page).toHaveURL(/\/tms\/dispatch(?:\?.*)?$/);
-  await expectPageMarker(page, "dispatch-queue");
+  await expectPageMarker(page, "dispatch-board");
   await page.evaluate(() => {
     (window as Window & { __tmsTransitionNode?: Element | null }).__tmsTransitionNode = document.querySelector(".app-route-transition");
   });
-  await page.getByTestId("dispatch-filter-at-risk").click();
-  await expect(page).toHaveURL(/filter=at-risk/);
+  await page.getByRole("tab", { name: "Đề xuất trước đây" }).click();
+  await expect(page).toHaveURL(/tab=history/);
   await expect.poll(() => page.evaluate(() => {
     const w = window as Window & { __tmsTransitionNode?: Element | null };
     return w.__tmsTransitionNode === document.querySelector(".app-route-transition");
   })).toBe(true);
 
-  // Duyệt AI và Theo dõi xe là tab của /tms/dispatch (`?tab=`).
-  await dispatchTab(page, /^Chờ duyệt/).click();
-  await expect(page).toHaveURL(/\/tms\/dispatch\?(?:.*&)?tab=approvals/);
-  await dispatchTab(page, /^Theo dõi xe$/).click();
-  // Live tracking persists the focused truck as ?truck=<id> (URL is the
-  // source of truth for selection).
-  await expect(page).toHaveURL(/\/tms\/dispatch\?(?:.*&)?tab=tracking/);
+  await page.getByRole("menuitem", { name: /^Bản đồ xe/ }).click();
+  await expect(page).toHaveURL(/\/tms\/live-tracking/);
+  await expectPageMarker(page, "live-tracking-list");
 
   await page.goBack();
-  await expect(page).toHaveURL(/\/tms\/dispatch\?(?:.*&)?tab=approvals/);
-  await expectPageMarker(page, "approvals-list");
+  await expect(page).toHaveURL(/\/tms\/dispatch\?tab=history/);
+  await expect(page.getByTestId("dispatch-history")).toBeVisible();
   await page.goForward();
-  await expect(page).toHaveURL(/\/tms\/dispatch\?(?:.*&)?tab=tracking/);
+  await expect(page).toHaveURL(/\/tms\/live-tracking/);
   await expectPageMarker(page, "live-tracking-list");
 });
 
@@ -494,9 +502,9 @@ test("captures each mounted TMS page at responsive target widths", async ({ page
 
     for (const width of testViewports) {
       await page.setViewportSize({ width, height: 900 });
-      await expectResponsiveRouteMarker(page, route, width);
-      if (route.path !== "/tms") {
-        await expectMapWorkspaceFilled(page);
+      await expectPageMarker(page, route.marker);
+      if (isMapWorkspace(route.path)) {
+        await expectMapBesideList(page, width);
       }
       const overflow = await page.evaluate(() => ({
         viewport: document.documentElement.clientWidth,
@@ -514,7 +522,7 @@ test("captures each mounted TMS page at responsive target widths", async ({ page
   expect(unexpectedApiRequests).toEqual([]);
 });
 
-test("captures the redesigned dashboard at 1440px and 1920px", async ({ page }) => {
+test("captures the overview at 1440px and 1920px", async ({ page }) => {
   fs.mkdirSync(screenshotDirectory, { recursive: true });
   await installTmsFixture(page);
 

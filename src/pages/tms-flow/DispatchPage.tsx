@@ -1,372 +1,61 @@
-import { Alert, Button, Spin, } from "antd";
-import { RefreshCw } from "lucide-react";
-import {
-  type ReactNode,
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+/** Điều phối: xếp xe cho đơn đang chờ và xem lại các đề xuất trước đây. */
+import { EnvironmentOutlined, PlusOutlined } from "@ant-design/icons";
+import { useCan } from "@refinedev/core";
+import { Tabs } from "antd";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 
-import { ApproveSuggestionModal } from "@/components/tms-flow/ApproveSuggestionModal";
-import { DispatchMapLayers } from "@/components/map/DispatchMapLayers";
-import { DispatchSelectedLoadCard } from "@/components/tms-flow/DispatchSelectedLoadCard";
-import { MapShell } from "@/components/map/MapShell";
-import { MapTerminals } from "@/components/map/TerminalLayer";
-import { ApproveSelectedSuggestionsModal } from "@/components/tms-flow/ApproveSelectedSuggestionsModal";
-import { FlowPanel } from "@/components/ui/FlowPanel";
-import { DispatchQueueColumn } from "@/components/tms-flow/DispatchQueueColumn";
-import { DispatchTimeline } from "@/components/tms-flow/DispatchTimeline";
-import { DispatchMapFallback } from "@/components/tms-flow/DispatchMapFallback";
-import { DispatchAssistantPanel } from "@/components/tms-flow/DispatchAssistantPanel";
-import { DispatchDecisionDetailPanel } from "@/components/tms-flow/DispatchDecisionDetailPanel";
-import { isValidDispatchFilter, parseDispatchFilter } from "@/utils/tms-flow/dispatchQueue";
-import { loadShowPath, routes } from "@/constants/routes";
-import { useTmsTimeline } from "@/hooks/tms-flow/useTmsQueries";
-import {
-  selectMostUrgentDispatchShipment,
-  useDispatchSelection,
-} from "@/hooks/tms-flow/useDispatchSelection";
-import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
-import { useDispatchApprovals } from "@/hooks/tms-flow/useDispatchApprovals";
-import { useDispatchQueue } from "@/hooks/tms-flow/useDispatchQueue";
-import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
-import { isValidCoordinatePair } from "@/utils/tms-flow/mapbox";
-import type {
-  TmsApproval,
-  TmsQueueFilter,
-  TmsShipmentView,
-} from "@/types/tms-flow/tmsFlow.types";
-import { saveDispatchSearch } from "@/utils/tms-flow/navigation";
-import { describeTmsError } from "@/utils/tms-flow/presentation";
-import { useDispatchMapContext } from "@/hooks/tms-flow/useDispatchMapContext";
-import { DispatchTopPanel } from "@/components/tms-flow/DispatchTopPanel";
+import { DispatchBoard } from "@/components/tms-flow/DispatchBoard";
+import { DispatchHistory } from "@/components/tms-flow/DispatchHistory";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { routes } from "@/constants/routes";
+import { useDispatchPermissions } from "@/hooks/tms-flow/useDispatchSuggestion";
+import { useRunningTripCount } from "@/hooks/trips/useRunningTripCount";
 
-export interface DispatchPageProps {
-  /** `/tms/approvals` renders the same workspace locked to pending decisions. */
-  approvalsOnly?: boolean;
-  /** Thanh tab của màn Điều phối hợp nhất (DispatchWorkspacePage), render ở đầu vùng trên bản đồ. */
-  renderTabs?: (approvalCount?: number) => ReactNode;
-}
+const TITLE_ID = "dispatch-title";
 
-export function DispatchPage({ approvalsOnly = false, renderTabs }: DispatchPageProps) {
-  const navigate = useNavigate();
-  const location = useLocation();
+const HeaderActions = () => {
   const { t } = useTranslation();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const tms = useTmsContext();
-  const shipmentParam = searchParams.get("shipment");
-  const workspace = useTmsWorkspace({ focusedLoadId: shipmentParam });
-
-  // Persist the dispatch queue (filter/q/shipment) so every "back to dispatch"
-  // action can restore it. This writes storage only; it does not touch state.
-  useEffect(() => {
-    if (!approvalsOnly && location.pathname === routes.tmsFlow.dispatch) {
-      saveDispatchSearch(location.search);
-    }
-  }, [approvalsOnly, location.pathname, location.search]);
-  const [reviewed, setReviewed] = useState<TmsApproval | null>(null);
-  const [bulkReviewOpen, setBulkReviewOpen] = useState(false);
-  const [lastCompletedShipment, setLastCompletedShipment] =
-    useState<TmsShipmentView | null>(null);
-
-  const filter: TmsQueueFilter = approvalsOnly
-    ? "approvals"
-    : parseDispatchFilter(searchParams.get("filter"));
-  const invalidFilter = !approvalsOnly && Boolean(
-    searchParams.get("filter") && !isValidDispatchFilter(searchParams.get("filter")),
+  const running = useRunningTripCount();
+  const canCreate = useCan({ action: "create", resource: "loads" }).data?.can === true;
+  return (
+    <>
+      <LinkButton icon={<EnvironmentOutlined />} to={routes.tmsFlow.liveTracking}>
+        {running ? t("dispatchBoard.tracking", { count: running }) : t("dispatchBoard.trackingNone")}
+      </LinkButton>
+      {canCreate ? (
+        <LinkButton icon={<PlusOutlined />} to={routes.resources.loads.create}>{t("loadList.create")}</LinkButton>
+      ) : null}
+    </>
   );
-  const query = searchParams.get("q") ?? "";
-  const deferredQuery = useDeferredValue(query);
-  const decisionParam = searchParams.get("decision");
-  // `load` is a read-only alias for the standard `shipment` parameter.
-  const loadParam = searchParams.get("load") ?? shipmentParam;
+};
 
-  const { approvals, approvalIds, trucks } = workspace;
-  const queueState = useDispatchQueue({ workspace, filter, query: deferredQuery });
-  const { queue } = queueState;
-
-  const defaultShipment = useMemo(
-    () => selectMostUrgentDispatchShipment(queue),
-    [queue],
-  );
-  const selection = useDispatchSelection({
-    requestedId: approvalsOnly ? null : shipmentParam,
-    visibleShipments: queue,
-    knownShipments: workspace.allKnownShipments ?? [],
-    defaultShipment,
-    filter,
-    query: deferredQuery,
-    approvalLoadIds: approvalIds,
-  });
-  const selected = selection.status === "selected" ? selection.shipment : undefined;
-  const focusedShipment = selected ?? workspace.allKnownShipments?.find(
-    (shipment) => shipment.id === shipmentParam,
-  );
-
-  const approvalState = useDispatchApprovals({
-    approvals,
-    decisionParam,
-    loadParam,
-    focusedShipmentId: focusedShipment?.id,
-  });
-  const { clearSelection, focusApprovals, selectedApproval, selectedApprovals } = approvalState;
-
-  const {
-    contextTruck,
-    contextTruckCode,
-    contextTruckId,
-    decisionLoad,
-    enrichedSelectedDecision,
-    selectedDecision,
-    selectedLoad,
-    shipmentRoute,
-  } = useDispatchMapContext({
-    approvalsOnly,
-    selected,
-    selectedApproval,
-    workspace,
-  });
-
-  const timeline = useTmsTimeline(selectedLoad?.id);
-  const locatedTrucks = useMemo(
-    () =>
-      (trucks.data?.items ?? []).filter(
-        (truck) =>
-          isValidCoordinatePair(
-            truck.currentLocationLatitude,
-            truck.currentLocationLongitude,
-          ),
-      ),
-    [trucks.data?.items],
-  );
-
-  const updateParam = useCallback(
-    (key: string, value: string | undefined) => {
-      const next = new URLSearchParams(searchParams);
-      if (value) next.set(key, value);
-      else next.delete(key);
-      setSearchParams(next, { replace: true });
-    },
-    [searchParams, setSearchParams],
-  );
-
-  const handleShipmentSelect = useCallback(
-    (id: string) => {
-      updateParam("shipment", id);
-    },
-    [updateParam],
-  );
-
-  const setFilter = (value: TmsQueueFilter) => {
-    const next = new URLSearchParams(searchParams);
-    if (value === "all") next.delete("filter");
-    else next.set("filter", value);
-    setSearchParams(next, { replace: true });
-  };
-
-  useEffect(() => {
-    if (approvalsOnly || shipmentParam || selection.status !== "selected") return;
-    updateParam("shipment", selection.shipment.id);
-  }, [approvalsOnly, selection, shipmentParam, updateParam]);
-
-  const handleDecisionComplete = useCallback(
-    (approval: TmsApproval) => {
-      const completed = approval.load ?? selected;
-      if (!completed) return;
-      const actionableLoads = queue.filter(
-        (shipment) =>
-          shipment.id !== completed.id &&
-          shipment.status !== "cancelled" &&
-          shipment.status !== "delivered" &&
-          (shipment.risk !== "none" ||
-            (shipment.riskReasons?.length ?? 0) > 0 ||
-            (!shipment.assignedTruckId && !shipment.assignedTruckNumber)),
-      );
-      const next = selectMostUrgentDispatchShipment(actionableLoads);
-      if (!next) return;
-      setLastCompletedShipment(completed);
-      updateParam("shipment", next.id);
-    },
-    [queue, selected, updateParam],
-  );
-
-  if (workspace.isLoading) {
-    return (
-      <div className="tms-page tms-flow--centered" aria-busy="true">
-        <Spin size="large" />
-        <p className="tms-muted">Đang tải dữ liệu điều phối…</p>
-      </div>
-    );
-  }
-
-  if (workspace.error) {
-    return (
-      <div className="tms-page">
-        <Alert
-          action={
-            <Button
-              icon={<RefreshCw size={14} aria-hidden="true" />}
-              onClick={() => {
-                void workspace.loads.refetch();
-                void workspace.riskLoads?.refetch();
-                void workspace.unassignedLoads?.refetch();
-                void workspace.pending.refetch();
-                void workspace.trucks.refetch();
-              }}
-            >
-              Thử lại
-            </Button>
-          }
-          description={describeTmsError(workspace.error)}
-          message="Không tải được dữ liệu điều phối"
-          showIcon
-          type="error"
-        />
-      </div>
-    );
-  }
+export function DispatchPage() {
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const { canView } = useDispatchPermissions();
+  const tab = canView && params.get("tab") === "history" ? "history" : "assign";
 
   return (
-    <div className="tms-page tms-map-page" data-testid="dispatch-map-page">
-      <MapShell
-        testId="dispatch-map"
-        fallbackContent={<DispatchMapFallback load={selectedLoad ?? null} />}
-        top={(
-          <DispatchTopPanel
-            approvals={approvals}
-            approvalsOnly={approvalsOnly}
-            contextTruck={contextTruck}
-            contextTruckCode={contextTruckCode}
-            contextTruckId={contextTruckId}
-            enrichedSelectedDecision={enrichedSelectedDecision}
-            focusApprovals={focusApprovals}
-            renderTabs={renderTabs}
-            selectedLoad={selectedLoad}
-            tms={tms}
-            workspace={workspace}
-          />
-        )}
-        leftTitle={approvalsOnly ? t("tmsDispatch.approval.queueTitle") : t("tmsDispatch.queue.title")}
-        left={(
-          <DispatchQueueColumn
-            approvalState={approvalState}
-            approvalsOnly={approvalsOnly}
-            filter={filter}
-            invalidFilter={invalidFilter}
-            lastCompletedShipment={lastCompletedShipment}
-            onBulkReview={() => setBulkReviewOpen(true)}
-            onClearFilters={() => {
-              const next = new URLSearchParams(searchParams);
-              next.delete("filter");
-              next.delete("q");
-              setSearchParams(next, { replace: true });
-            }}
-            onFilterChange={setFilter}
-            onParamChange={updateParam}
-            onReturnToCompleted={() => {
-              if (!lastCompletedShipment) return;
-              updateParam("shipment", lastCompletedShipment.id);
-              setLastCompletedShipment(null);
-            }}
-            onSelectShipment={handleShipmentSelect}
-            query={query}
-            queueState={queueState}
-            selected={selected}
-            selectedDecision={selectedDecision}
-            selection={selection}
-            workspace={workspace}
-          />
-        )}
-        rightTitle={approvalsOnly ? t("tmsDispatch.approval.detailTitle") : t("tmsDispatch.assistant.title")}
-        right={(
-<div className="tms-stack tms-dispatch__agent">
-          {approvalsOnly ? (
-            <DispatchDecisionDetailPanel
-              decision={enrichedSelectedDecision}
-              hasRequestedDecision={Boolean(decisionParam || loadParam)}
-              onOpenShipment={(shipmentId) => navigate(loadShowPath(shipmentId, "dispatch"))}
-              onReview={setReviewed}
-            />
-          ) : (
-            <DispatchAssistantPanel
-              approvals={focusApprovals}
-              focusedShipment={focusedShipment}
-              onOpenOverview={() => navigate(routes.tmsFlow.root)}
-              onReview={setReviewed}
-            />
-          )}
-
-          <FlowPanel title={t("tmsDispatch.timeline.title")}>
-            <DispatchTimeline
-              collapsible
-              limit={approvalsOnly ? 4 : 3}
-              loadId={selectedLoad?.id}
-              timeline={timeline}
-            />
-          </FlowPanel>
-
-</div>
-        )}
-        bottomTitle={t("tmsDispatch.loadFields.selectedLoad")}
-        bottom={(
-          <DispatchSelectedLoadCard
-            approvalsOnly={approvalsOnly}
-            loading={selection.status === "loading" || decisionLoad.isInitialLoading}
-            onOpenShipment={(shipmentId) => navigate(loadShowPath(shipmentId, "dispatch"))}
-            selectedDecision={enrichedSelectedDecision}
-            selectedLoad={selectedLoad}
-            selectedTruck={contextTruck}
-            routeNote={
-              shipmentRoute.routeCoordinates.length >= 2
-                ? t("tmsDispatch.map.disclaimer")
-                : null
-            }
-          />
-        )}
-      >
-        {/* Kho trước để icon kho nằm dưới tuyến đường và xe. */}
-        <MapTerminals />
-        <DispatchMapLayers
-          otherVehicles={approvalsOnly ? "dim" : "hide"}
-          distanceMeters={shipmentRoute.distanceMeters}
-          durationSeconds={shipmentRoute.durationSeconds}
-          focusVehicleId={approvalsOnly ? selectedDecision?.suggestion.truckId : selectedLoad?.assignedTruckId}
-          focusVehicleNumber={approvalsOnly ? selectedDecision?.suggestion.truckNumber ?? selectedDecision?.truck?.number : selectedLoad?.assignedTruckNumber}
-          isFallbackStraightLine={shipmentRoute.isFallbackStraightLine}
-          isRouteError={shipmentRoute.isError}
-          isRouteLoading={shipmentRoute.isLoading}
-          load={selectedLoad ?? null}
-          routeCoordinates={shipmentRoute.routeCoordinates}
-          vehicles={locatedTrucks}
-        />
-      </MapShell>
-
-      {reviewed ? (
-        <ApproveSuggestionModal
-          approval={reviewed}
-          key={reviewed.suggestion.decisionId}
-          onClose={() => setReviewed(null)}
-          onDecisionComplete={approvalsOnly ? undefined : handleDecisionComplete}
-          onSuggestionChanged={(suggestion) => {
-            setReviewed((current) => current ? { ...current, suggestion } : current);
-          }}
-          open
-        />
-      ) : null}
-      {bulkReviewOpen ? (
-        <ApproveSelectedSuggestionsModal
-          approvals={selectedApprovals}
-          onClose={() => {
-            setBulkReviewOpen(false);
-            clearSelection();
-          }}
-          open
-        />
-      ) : null}
-    </div>
+    <main aria-labelledby={TITLE_ID} className="resource-list-page">
+      <PageHeader
+        breadcrumb={[t("navigation.zones.operations"), t("dispatchBoard.title")]}
+        extra={<HeaderActions />}
+        id={TITLE_ID}
+        showTitle
+        title={t("dispatchBoard.title")}
+      />
+      <Tabs
+        activeKey={tab}
+        className="dispatch-tabs"
+        destroyOnHidden
+        items={[
+          { key: "assign", label: t("dispatchBoard.tabs.assign"), children: <DispatchBoard /> },
+          ...(canView ? [{ key: "history", label: t("dispatchBoard.tabs.history"), children: <DispatchHistory /> }] : []),
+        ]}
+        onChange={(key) => setParams(key === "history" ? { tab: "history" } : {})}
+      />
+    </main>
   );
 }

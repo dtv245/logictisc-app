@@ -42,24 +42,6 @@ export interface TmsOperationalRiskLoadDto {
   riskReasons: TmsLoadRiskReason[];
 }
 
-export type TmsQueueFilter =
-  | "all"
-  | "at-risk"
-  | "unassigned"
-  | "approvals"
-  | "overdue"
-  | "ai-pending"
-  | "in-transit";
-
-export interface TmsOperationsSummary {
-  active: number;
-  inTransit: number;
-  deliveredToday: number;
-  delayed: number;
-  atRisk: number;
-  unassigned: number;
-}
-
 export interface TmsLoadCollection {
   items: LoadResponse[];
   /** True when the client stopped paginating before reaching `totalItems`. */
@@ -140,6 +122,8 @@ export interface TmsAiLoadStatus {
   latestDecisionId?: string | null;
   suggestedTruckId?: string | null;
   suggestedTruckNumber?: string | null;
+  latestRunAt?: string | null;
+  latestRunResultCode?: string | null;
   capabilities?: {
     canApprove?: boolean;
     canReject?: boolean;
@@ -193,11 +177,4 @@ export interface TmsTruckCollection {
   items: TruckResponse[];
   truncated: boolean;
   totalItems: number;
-}
-
-export interface TmsQueueCounts {
-  all: number;
-  atRisk: number;
-  unassigned: number;
-  approvals: number;
 }

@@ -214,7 +214,7 @@ const mockDataProvider = {
   update: async () => ({ data: {} as any }),
   deleteOne: async () => ({ data: {} as any }),
   getApiUrl: () => "/api",
-  custom: async () => ({ data: {} }),
+  custom: async ({ url }: { url: string }) => ({ data: url.endsWith("/exceptions") ? [] : {} }),
 } as any;
 
 const mockAccessControl = {

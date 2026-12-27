@@ -66,13 +66,3 @@ export function getTmsOverdue(
     mostOverdueMilliseconds: reasons[0]?.overdueMilliseconds ?? 0,
   };
 }
-
-export function formatTmsOverdueDuration(overdueMilliseconds: number): {
-  amount: number;
-  unit: "days" | "hours";
-} {
-  const hours = Math.max(1, Math.floor(overdueMilliseconds / 3_600_000));
-  return hours >= 24
-    ? { amount: Math.floor(hours / 24), unit: "days" }
-    : { amount: hours, unit: "hours" };
-}

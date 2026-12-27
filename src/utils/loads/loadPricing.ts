@@ -17,11 +17,11 @@ export const ROAD_CIRCUITY_FACTOR = 1.25;
  */
 export type LoadServiceType = "STANDARD" | "EXPEDITED" | "REEFER" | "FLATBED";
 
-export const LOAD_SERVICE_TYPES: ReadonlyArray<{ code: LoadServiceType; label: string; description: string }> = [
-  { code: "STANDARD", label: "Tiêu chuẩn", description: "Vận chuyển hàng khô tiêu chuẩn" },
-  { code: "EXPEDITED", label: "Hỏa tốc", description: "Ưu tiên giao nhanh, chạy thẳng" },
-  { code: "REEFER", label: "Hàng lạnh", description: "Container bảo ôn / kiểm soát nhiệt độ" },
-  { code: "FLATBED", label: "Xe sàn phẳng", description: "Hàng quá khổ, vật liệu, thiết bị" },
+export const LOAD_SERVICE_TYPES: ReadonlyArray<{ code: LoadServiceType; label: string }> = [
+  { code: "STANDARD", label: "Tiêu chuẩn" },
+  { code: "EXPEDITED", label: "Hỏa tốc" },
+  { code: "REEFER", label: "Hàng lạnh" },
+  { code: "FLATBED", label: "Xe sàn phẳng" },
 ];
 
 export interface DistanceEstimateDetails {
@@ -86,17 +86,4 @@ export const estimateRoadDistanceFallback = (
   // Tốc độ trung bình xe tải đường trường ~65 km/h
   const durationMinutes = Math.max(1, Math.round((estimatedMeters / 1000 / 65) * 60));
   return metersToDistanceDetails(estimatedMeters, durationMinutes, "fallback");
-};
-
-/** Định dạng khoảng cách rõ ràng theo mét (< 1 km) hoặc km kèm mét (>= 1 km). */
-export const formatEstimatedDistance = (distanceMeters: number): string => {
-  const safeMeters = Math.max(0, Math.round(distanceMeters));
-  if (safeMeters < 1000) {
-    return `${safeMeters.toLocaleString("vi-VN")} m`;
-  }
-  const km = safeMeters / 1000;
-  const formattedKm = km.toLocaleString("vi-VN", {
-    maximumFractionDigits: km < 10 ? 2 : 1,
-  });
-  return `${formattedKm} km (${safeMeters.toLocaleString("vi-VN")} m)`;
 };

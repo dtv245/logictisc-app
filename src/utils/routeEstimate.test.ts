@@ -23,11 +23,14 @@ describe("route estimate", () => {
   it("dựng URL OSRM đúng thứ tự longitude,latitude", () => {
     const url = buildOsrmRouteUrl(
       "https://router.example.org/route/v1/driving/",
-      { latitude: 32.7767, longitude: -96.797 },
-      { latitude: 30.2672, longitude: -97.7431 },
+      [
+        { latitude: 32.7767, longitude: -96.797 },
+        { latitude: 31.5, longitude: -97.1 },
+        { latitude: 30.2672, longitude: -97.7431 },
+      ],
     );
     expect(url).toBe(
-      "https://router.example.org/route/v1/driving/-96.797,32.7767;-97.7431,30.2672?overview=false",
+      "https://router.example.org/route/v1/driving/-96.797,32.7767;-97.1,31.5;-97.7431,30.2672?overview=false",
     );
   });
 

@@ -321,6 +321,36 @@ describe("TmsFlowMap route states", () => {
       expect(screen.queryByText(/đường thẳng tham khảo/i)).not.toBeInTheDocument();
     });
 
+    it("compact mode keeps the map and its warnings but drops the texts and legend below", () => {
+      render(
+        <TmsFlowMap
+          compact
+          isRouteError
+          mapboxToken="pk.valid_public_token"
+          selectedLoad={sampleLoad1}
+        />,
+      );
+
+      expect(screen.getByTestId("dispatch-map-status-banner")).toHaveTextContent(
+        "Chưa tính được đường đi lúc này, thử lại sau.",
+      );
+      expect(screen.queryByTestId("dispatch-map-text-summary")).not.toBeInTheDocument();
+      expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+    });
+
+    it("compact mode has nothing to announce for a load that only waits for a truck", () => {
+      render(
+        <TmsFlowMap
+          compact
+          isRouteLoading
+          mapboxToken="pk.valid_public_token"
+          selectedLoad={{ ...sampleLoad1, assignedTruckId: undefined, assignedTruckNumber: undefined }}
+        />,
+      );
+
+      expect(screen.queryByTestId("dispatch-map-status-banner")).not.toBeInTheDocument();
+    });
+
     it("reports missing vehicle location or signal-lost vehicle status accurately", () => {
       const { rerender } = render(
         <TmsFlowMap

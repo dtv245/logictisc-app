@@ -1,5 +1,6 @@
 import { Button } from "antd";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { AutoOpen } from "@/components/ui/AutoOpen";
 import { CustomerCreateModal } from "@/components/customers/CustomerCreateModal";
@@ -14,6 +15,7 @@ export interface CustomerQuickCreateLinkProps {
  * Modal chỉ được mount sau lần bấm đầu tiên để không tải trước form tạo khách hàng.
  */
 export function CustomerQuickCreateLink({ onCreated }: CustomerQuickCreateLinkProps) {
+  const { t } = useTranslation();
   const [opened, setOpened] = useState(0);
 
   return (
@@ -24,7 +26,7 @@ export function CustomerQuickCreateLink({ onCreated }: CustomerQuickCreateLinkPr
         style={{ paddingInline: 0 }}
         type="link"
       >
-        + Tạo khách hàng mới
+        {t("loadForm.customer.create")}
       </Button>
       {opened > 0 && (
         <CustomerCreateModal

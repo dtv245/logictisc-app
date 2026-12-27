@@ -3,7 +3,6 @@
  * Đổi style (light ↔ dark) sẽ xóa mọi ảnh đã nạp, nên installMapIcons nạp lại sau mỗi "style.load".
  */
 import type {
-  CircleLayerSpecification,
   ExpressionSpecification,
   Map as MapboxMap,
   SymbolLayerSpecification,
@@ -229,73 +228,6 @@ export function vehicleIconLayer(id: string, source: string): SymbolLayerSpecifi
         1,
       ],
     },
-  };
-}
-
-/**
- * Vị trí của xe đang chọn: chấm GPS (xanh dương, hoặc xám khi mất GPS / vị trí cũ) neo đúng tâm
- * tọa độ, kèm biển số bên dưới. Nhãn dịch bằng text-offset nên không làm lệch vị trí chấm.
- */
-export function vehicleLocationLayer(id: string, source: string, theme: MapTheme): SymbolLayerSpecification {
-  return {
-    id,
-    type: "symbol",
-    source,
-    filter: ["all", ["!", ["has", "point_count"]], IS_SELECTED],
-    layout: {
-      "icon-image": [
-        "case",
-        IS_LOCATION_LOST,
-        mapIconImageId("vehicle-location-lost"),
-        mapIconImageId("vehicle-location"),
-      ],
-      "icon-anchor": "center",
-      "icon-allow-overlap": true,
-      "icon-ignore-placement": true,
-      "text-field": ["get", "plate"],
-      "text-size": 12,
-      "text-offset": [0, 1.35],
-      "text-anchor": "top",
-      "text-allow-overlap": true,
-      "text-ignore-placement": true,
-    },
-    paint: {
-      "text-color": theme === "light" ? "#1F2933" : "#E4E9EE",
-      "text-halo-color": MAP_ICON_HALO[theme],
-      "text-halo-width": 1.6,
-    },
-  };
-}
-
-/** Cụm xe: vòng tròn dịu, viền mảnh, không bóng. Đi kèm vehicleClusterCountLayer. */
-export function vehicleClusterLayer(id: string, source: string, theme: MapTheme): CircleLayerSpecification {
-  return {
-    id,
-    type: "circle",
-    source,
-    filter: ["has", "point_count"],
-    paint: {
-      "circle-color": MAP_ICON_PALETTE.logistics.light,
-      "circle-opacity": 0.92,
-      "circle-radius": ["step", ["get", "point_count"], 14, 10, 17, 50, 21],
-      "circle-stroke-color": MAP_ICON_HALO[theme],
-      "circle-stroke-width": 2,
-    },
-  };
-}
-
-export function vehicleClusterCountLayer(id: string, source: string): SymbolLayerSpecification {
-  return {
-    id,
-    type: "symbol",
-    source,
-    filter: ["has", "point_count"],
-    layout: {
-      "text-field": ["get", "point_count_abbreviated"],
-      "text-size": 12,
-      "text-allow-overlap": true,
-    },
-    paint: { "text-color": "#FFFFFF" },
   };
 }
 

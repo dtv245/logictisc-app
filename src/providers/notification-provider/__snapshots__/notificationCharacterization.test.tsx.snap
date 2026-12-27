@@ -336,15 +336,15 @@ exports[`notification content in vi > names every resource 1`] = `
 [
   "Khách hàng",
   "Nhân viên",
-  "Bến bãi",
-  "Xe tải",
-  "Chuyến hàng",
-  "Chuyến đi",
+  "Kho bãi",
+  "Xe",
+  "Đơn hàng",
+  "Chuyến xe",
   "Hóa đơn",
   "Khoản thanh toán",
   "Tài liệu",
   "Thông báo",
-  "Chuyến hàng",
+  "Đơn hàng",
   "Thông báo",
   "Thông báo",
   "Thông báo",
@@ -540,7 +540,7 @@ exports[`notification content in vi > shows create 422 1`] = `
 {
   "description": "License plate already exists.",
   "duration": 5.5,
-  "message": "Tạo mới Xe tải thất bại",
+  "message": "Tạo mới Xe thất bại",
 }
 `;
 
@@ -548,7 +548,7 @@ exports[`notification content in vi > shows create 500 1`] = `
 {
   "description": "Dịch vụ gặp lỗi. Vui lòng cung cấp mã yêu cầu khi liên hệ hỗ trợ.",
   "duration": 6,
-  "message": "Tạo mới Xe tải thất bại (Lỗi máy chủ)",
+  "message": "Tạo mới Xe thất bại (Lỗi máy chủ)",
 }
 `;
 
@@ -564,7 +564,7 @@ exports[`notification content in vi > shows delete 422 1`] = `
 {
   "description": "License plate already exists.",
   "duration": 5.5,
-  "message": "Xóa Xe tải thất bại",
+  "message": "Xóa Xe thất bại",
 }
 `;
 
@@ -572,7 +572,7 @@ exports[`notification content in vi > shows delete 500 1`] = `
 {
   "description": "Dịch vụ gặp lỗi. Vui lòng cung cấp mã yêu cầu khi liên hệ hỗ trợ.",
   "duration": 6,
-  "message": "Xóa Xe tải thất bại (Lỗi máy chủ)",
+  "message": "Xóa Xe thất bại (Lỗi máy chủ)",
 }
 `;
 
@@ -620,7 +620,7 @@ exports[`notification content in vi > shows success default 1`] = `
 {
   "description": undefined,
   "duration": 3.5,
-  "message": "Tạo mới Xe tải thành công",
+  "message": "Tạo mới Xe thành công",
 }
 `;
 
@@ -636,7 +636,7 @@ exports[`notification content in vi > shows update 422 1`] = `
 {
   "description": "License plate already exists.",
   "duration": 5.5,
-  "message": "Cập nhật Xe tải thất bại",
+  "message": "Cập nhật Xe thất bại",
 }
 `;
 
@@ -644,6 +644,6 @@ exports[`notification content in vi > shows update 500 1`] = `
 {
   "description": "Dịch vụ gặp lỗi. Vui lòng cung cấp mã yêu cầu khi liên hệ hỗ trợ.",
   "duration": 6,
-  "message": "Cập nhật Xe tải thất bại (Lỗi máy chủ)",
+  "message": "Cập nhật Xe thất bại (Lỗi máy chủ)",
 }
 `;

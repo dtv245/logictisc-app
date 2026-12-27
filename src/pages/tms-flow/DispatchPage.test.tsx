@@ -1,705 +1,414 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { Refine, type DataProvider } from "@refinedev/core";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { App as AntdApp } from "antd";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useTmsLoad, useTmsTimeline } from "@/hooks/tms-flow/useTmsQueries";
-import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
-import { useMapboxRoute } from "@/hooks/tms-flow/useMapboxRoute";
-import type { LoadResponse } from "@/types/loads/load.dto";
-import type { TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
 import { DispatchPage } from "@/pages/tms-flow/DispatchPage";
 
-vi.mock("@/hooks/tms-flow/useTmsQueries", () => ({
-  useTmsTimeline: vi.fn(),
-  useTmsLoad: vi.fn(),
+type Row = Record<string, unknown>;
+
+/** Backend giả ở tầng HTTP: mỗi đường dẫn một câu trả lời, hoặc một lỗi để ném ra. */
+const backend = vi.hoisted(() => ({
+  replies: {} as Record<string, unknown>,
+  sent: [] as { body: unknown; params: unknown; url: string }[],
 }));
-vi.mock("@/hooks/tms-flow/useTmsWorkspace", () => ({
-  useTmsWorkspace: vi.fn(),
-}));
-vi.mock("@/hooks/tms-flow/useDispatchSelection", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/hooks/tms-flow/useDispatchSelection")>();
+
+vi.mock("@/lib/apiClient", async () => {
+  const { AxiosError } = await import("axios");
+  const { ApiHttpError } = await import("@/lib/httpError");
+  /** `raw` trả nguyên phong bì `{ data }`, còn lại bộ gọi API đã bóc sẵn. */
+  const answer = async (url: string, body: unknown, config: { logistics?: { responseMode?: string }; params?: unknown } = {}) => {
+    const { params } = config;
+    backend.sent.push({ url, body, params });
+    const reply = backend.replies[url];
+    const data = typeof reply === "function" ? reply({ body, params }) : reply;
+    const { code = "INTERNAL_ERROR", fail, message = "" } = (data ?? {}) as { code?: string; fail?: number; message?: string };
+    if (fail) {
+      const response = { status: fail, data, statusText: "", headers: {}, config: {} };
+      const cause = new AxiosError("request failed", undefined, undefined, undefined, response as never);
+      throw new ApiHttpError({ cause, code, message, requestId: null, statusCode: fail });
+    }
+    const payload = data ?? { items: [], totalItems: 0 };
+    return { data: config.logistics?.responseMode === "raw" ? { data: payload } : payload };
+  };
   return {
-    ...actual,
-    useDispatchSelection: ({
-      requestedId,
-      visibleShipments,
-      defaultShipment,
-    }: {
-      requestedId?: string | null;
-      visibleShipments: TmsShipmentView[];
-      defaultShipment?: TmsShipmentView;
-    }) => {
-      if (!requestedId) {
-        return defaultShipment
-          ? { status: "selected", shipment: defaultShipment, outsideQueue: false }
-          : { status: "idle", outsideQueue: false };
-      }
-      const match = visibleShipments.find((shipment) => shipment.id === requestedId);
-      return match
-        ? { status: "selected", shipment: match, outsideQueue: false }
-        : { status: "not-found", outsideQueue: false };
-    },
+    getLogisticsApiClient: () => ({
+      instance: {
+        get: (url: string, config?: object) => answer(url, undefined, config),
+        post: (url: string, body: unknown, config?: object) => answer(url, body, config),
+      },
+    }),
   };
 });
-vi.mock("@/hooks/tms-flow/useMapboxRoute", () => ({
-  useMapboxRoute: vi.fn(),
+vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-1" } }) }));
+vi.mock("@/components/loads/LoadRoute", () => ({
+  LoadRoute: ({ truckId }: { truckId?: string }) => <div data-testid="map">{truckId ?? "no-truck"}</div>,
 }));
-vi.mock("@/components/map/TmsFlowMap", () => ({
-  TmsFlowMap: () => <div data-testid="mock-tms-map" />,
-}));
-vi.mock("@/components/loads/form/LoadCreateModal", () => ({
-  LoadCreateModal: ({ trigger }: { trigger: (show: () => void) => React.ReactNode }) =>
-    trigger(() => {}),
-}));
-const bulkModal = vi.hoisted(() => ({ approvals: [] as Array<{ suggestion: { decisionId: string } }> }));
-vi.mock("@/components/tms-flow/ApproveSelectedSuggestionsModal", () => ({
-  ApproveSelectedSuggestionsModal: ({ approvals }: { approvals: Array<{ suggestion: { decisionId: string } }> }) => {
-    bulkModal.approvals = approvals;
-    return <div data-testid="bulk-approve-modal" />;
-  },
-}));
-vi.mock("@/components/tms-flow/DispatchSuggestionEmpty", () => ({
-  DispatchSuggestionEmpty: ({ loadId }: { loadId: string }) => (
-    <button data-testid={`generate-suggestion-${loadId}`}>Tạo gợi ý chọn xe</button>
-  ),
+vi.mock("@/components/loads/LoadQuickView", () => ({
+  LoadQuickView: ({ id }: { id?: string }) => (id ? <div data-testid="quick-view">{id}</div> : null),
 }));
 
-const makeShipment = (index: number): TmsShipmentView => ({
-  id: `load-${index}`,
-  number: 1000 + index,
-  name: `Lô hàng ${index}`,
-  customerName: `Khách hàng ${index}`,
-  rawStatus: "OPEN",
-  status: "open",
-  risk: "none",
-  originCity: "Hà Nội",
-  destinationCity: "Hải Phòng",
-  originAddress: "Hà Nội",
-  destinationAddress: "Hải Phòng",
-  distance: 100,
-  isHazmat: false,
-  raw: {
-    id: `load-${index}`,
-    number: 1000 + index,
-    name: `Lô hàng ${index}`,
-    customerId: "cust-1",
-    status: "OPEN",
-    type: "FTL",
-    source: "MANUAL",
-    distance: 100,
-    isHazmat: false,
-    isInProximity: false,
-  } as LoadResponse,
+const order = (number: number, extra: Row = {}): Row => ({
+  id: `l${number}`, number, name: `Đơn ${number}`, customerName: "Minh Phát", status: "OPEN", isHazmat: false, weightLbs: 8818.49, volumeCuft: 423.78,
+  originAddressCity: "Dĩ An", destinationAddressCity: "Cái Răng", ...extra,
+});
+const suggestion = (extra: Row = {}): Row => ({
+  decisionId: "d1", loadId: "l1024", rank: 1, truckId: "t1", truckNumber: "51C-482.16", driverId: "e1", driverName: "Nguyễn Văn An",
+  score: 74.7, confidence: "HIGH", status: "Suggested", reasoning: "Xe gần điểm lấy nhất.", metrics: { deadheadMiles: 7.5, hosRemainingHours: 8.4 }, ...extra,
+});
+const second = suggestion({ decisionId: "d2", rank: 2, truckId: "t2", truckNumber: "51D-064.92", driverId: "e2", driverName: "Đỗ Mạnh Hùng", score: 66.1 });
+const truck = (id: string, extra: Row = {}): Row => ({ id, number: id, status: "AVAILABLE", type: "BOX_TRUCK", vehicleCapacity: 8000, ...extra });
+const valid = { hasActiveRecord: true, expiryStatus: "VALID" };
+const summary = { license: valid, healthCheck: valid, upcomingExpirations: [] };
+const page = (items: Row[], extra: Row = {}) => ({ items, totalItems: items.length, totalPages: 1, currentPage: 1, pageSize: 20, ...extra });
+const overview = (loadId: string, extra: Row = {}) => ({ loadId, blockingGapsCount: 0, dispatchStatus: "UNASSIGNED", latestSessionId: null, ...extra });
+
+const QUEUE = "/api/loads/dispatch-board/unassigned";
+const RISK = "/api/loads/dispatch-board/risk";
+const PENDING = "/api/ai/dispatch/pending";
+const RUNS = "/api/ai/dispatch/runs";
+const APPROVE = "/api/ai/dispatch/decisions/d1/approve";
+const REJECT = "/api/ai/dispatch/decisions/d1/reject";
+
+let denied = new Set<string>();
+let trucks: Record<string, Row> = {};
+
+const Address = () => {
+  const { pathname, search } = useLocation();
+  return <output data-testid="address">{pathname + search}</output>;
+};
+
+const renderPage = (address = "/tms/dispatch") => {
+  const dataProvider = {
+    getApiUrl: () => "",
+    getList: async () => ({ data: [], total: 3 }),
+    getMany: async ({ ids, resource }: { ids: string[]; resource: string }) =>
+      ({ data: ids.map((id) => (resource === "trucks" ? trucks[id] : order(1021, { id }))).filter(Boolean) }),
+  } as unknown as DataProvider;
+  return render(
+    <MemoryRouter initialEntries={[address]}>
+      <Refine
+        accessControlProvider={{ can: async ({ action, resource }) => ({ can: !denied.has(`${resource}:${action}`) }) }}
+        dataProvider={dataProvider}
+        options={{ disableTelemetry: true, reactQuery: { clientConfig: { defaultOptions: { queries: { retry: false } } } } }}
+      >
+        <AntdApp>
+          <Address />
+          <Routes>
+            <Route element={<DispatchPage />} path="/tms/dispatch" />
+            <Route element={null} path="*" />
+          </Routes>
+        </AntdApp>
+      </Refine>
+    </MemoryRouter>,
+  );
+};
+
+const sentTo = (url: string) => backend.sent.filter((request) => request.url === url);
+const pickedOrder = () => within(screen.getByTestId("dispatch-orders")).queryByRole("radio", { checked: true, name: /\d{4}/u });
+
+beforeEach(() => {
+  denied = new Set();
+  trucks = { t1: truck("t1"), t2: truck("t2") };
+  backend.sent = [];
+  backend.replies = {
+    [QUEUE]: page([order(1025), order(1024)]),
+    [PENDING]: [suggestion(), second],
+    "/api/ai/loads/overview": [overview("l1025"), overview("l1024", { latestSessionId: "s1" })],
+    "/api/ai/features": { enabled: true, dispatchOptimization: true, dryRun: false },
+    "/api/ai/gaps": { gaps: [] },
+    "/api/ai/dispatch/sessions/s1": { id: "s1", number: 118, startedAt: "2026-12-27T03:00:00Z", decisions: [suggestion(), second] },
+    "/api/drivers/e1/profile-summary": summary,
+    "/api/drivers/e2/profile-summary": summary,
+  };
 });
 
-function LocationProbe() {
-  const location = useLocation();
-  return <output data-testid="dispatch-location">{location.search}</output>;
-}
-
-describe("DispatchPage infinite load queue", () => {
-  const fetchNextPageSpy = vi.fn();
-
-  beforeEach(() => {
-    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes("1200px"),
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(() => false),
-    }));
-    fetchNextPageSpy.mockReset();
-    vi.mocked(useTmsTimeline).mockReturnValue({
-      data: { events: [] },
-      error: null,
-      isLoading: false,
-      isInitialLoading: false,
-      refetch: vi.fn(),
-    } as unknown as ReturnType<typeof useTmsTimeline>);
-    vi.mocked(useTmsLoad).mockReturnValue({
-      data: undefined,
-      isInitialLoading: false,
-    } as unknown as ReturnType<typeof useTmsLoad>);
-    vi.mocked(useMapboxRoute).mockReturnValue({
-      estimate: null,
-      distanceMeters: null,
-      durationSeconds: null,
-      routeCoordinates: [],
-      isError: false,
-      isLoading: false,
-      isFallbackStraightLine: false,
-    });
+describe("Điều phối: chọn đơn", () => {
+  it("chọn sẵn đơn đang có đề xuất, kèm xe hạng 1, và dẫn sang các màn liên quan", async () => {
+    renderPage();
+    expect(await screen.findByTestId("suggestion-approve")).toBeInTheDocument();
+    expect(pickedOrder()).toHaveAccessibleName(/1024/u);
+    expect(screen.getByTestId("dispatch-trucks")).toHaveTextContent("51C-482.16");
+    expect(screen.getByTestId("dispatch-trucks")).toHaveTextContent("Rỗng 12 km, còn 8,4 giờ lái");
+    expect(screen.getByTestId("map")).toHaveTextContent("t1");
+    expect(await screen.findByRole("link", { name: /Theo dõi 3 chuyến đang chạy/u })).toHaveAttribute("href", "/tms/live-tracking");
+    expect(screen.getByRole("link", { name: /Tạo đơn hàng/u })).toHaveAttribute("href", "/loads/create");
   });
 
-  it("renders initial 10 items and calls fetchNextPage when scrolling down the queue", () => {
-    const shipments = Array.from({ length: 10 }, (_, i) => makeShipment(i + 1));
-    vi.mocked(useTmsWorkspace).mockReturnValue({
-      approvals: [],
-      approvalIds: new Set<string>(),
-      approvalsError: null,
-      collection: {
-        items: shipments.map((s) => s.raw),
-        totalItems: 1000,
-        truncated: false,
-      },
-      error: null,
-      generatedAt: 1700000000000,
-      isLoading: false,
-      loads: {
-        fetchNextPage: fetchNextPageSpy,
-        hasNextPage: true,
-        isFetchingNextPage: false,
-        refetch: vi.fn(),
-      },
-      pending: { refetch: vi.fn() },
-      shipments,
-      statuses: { refetch: vi.fn() },
-      trucks: { data: { items: [] }, refetch: vi.fn() },
-      trucksError: null,
-    } as unknown as ReturnType<typeof useTmsWorkspace>);
-
-    render(
-      <MemoryRouter initialEntries={["/tms/dispatch"]}>
-        <DispatchPage />
-      </MemoryRouter>,
-    );
-
-    expect(screen.queryByTestId(/^dispatch-summary-/)).not.toBeInTheDocument();
-    expect(document.querySelector(".tms-next-action")).toBeNull();
-    expect(screen.getAllByTestId(/^shipment-card-/)).toHaveLength(10);
-    expect(fetchNextPageSpy).not.toHaveBeenCalled();
-
-    const queueEl = screen.getByTestId("dispatch-load-queue");
-    Object.defineProperty(queueEl, "scrollHeight", { value: 1100, configurable: true });
-    Object.defineProperty(queueEl, "clientHeight", { value: 500, configurable: true });
-    Object.defineProperty(queueEl, "scrollTop", { value: 520, configurable: true });
-
-    fireEvent.scroll(queueEl);
-
-    expect(fetchNextPageSpy).toHaveBeenCalledTimes(1);
+  it("danh sách lỗi thì nói rõ, không ghi 0 đơn, và thử lại được", async () => {
+    backend.replies[QUEUE] = { fail: 500, code: "INTERNAL_ERROR" };
+    renderPage();
+    const card = screen.getByTestId("dispatch-orders");
+    expect(await within(card).findByText("Chưa tải được danh sách đơn chờ xe.")).toBeInTheDocument();
+    expect(card).not.toHaveTextContent("0 đơn");
+    backend.replies[QUEUE] = page([order(1024)]);
+    fireEvent.click(within(card).getByRole("button", { name: "Thử lại" }));
+    expect(await within(card).findByText("1024, Minh Phát")).toBeInTheDocument();
   });
 
-  it("shows loading indicator while fetching next page and prevents duplicate calls", () => {
-    const shipments = Array.from({ length: 10 }, (_, i) => makeShipment(i + 1));
-    vi.mocked(useTmsWorkspace).mockReturnValue({
-      approvals: [],
-      approvalIds: new Set<string>(),
-      approvalsError: null,
-      collection: {
-        items: shipments.map((s) => s.raw),
-        totalItems: 1000,
-        truncated: false,
-      },
-      error: null,
-      generatedAt: 1700000000000,
-      isLoading: false,
-      loads: {
-        fetchNextPage: fetchNextPageSpy,
-        hasNextPage: true,
-        isFetchingNextPage: true,
-        refetch: vi.fn(),
-      },
-      pending: { refetch: vi.fn() },
-      shipments,
-      statuses: { refetch: vi.fn() },
-      trucks: { data: { items: [] }, refetch: vi.fn() },
-      trucksError: null,
-    } as unknown as ReturnType<typeof useTmsWorkspace>);
-
-    render(
-      <MemoryRouter initialEntries={["/tms/dispatch"]}>
-        <DispatchPage />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByTestId("dispatch-queue-loading-more")).toBeInTheDocument();
-
-    const queueEl = screen.getByTestId("dispatch-load-queue");
-    Object.defineProperty(queueEl, "scrollHeight", { value: 1100, configurable: true });
-    Object.defineProperty(queueEl, "clientHeight", { value: 500, configurable: true });
-    Object.defineProperty(queueEl, "scrollTop", { value: 600, configurable: true });
-
-    fireEvent.scroll(queueEl);
-
-    expect(fetchNextPageSpy).not.toHaveBeenCalled();
+  it("không còn đơn chờ xe thì nói đúng như vậy", async () => {
+    backend.replies[QUEUE] = page([]);
+    renderPage();
+    expect(await screen.findByText("Không còn đơn nào chờ xe")).toBeInTheDocument();
+    expect(screen.getByTestId("dispatch-run")).toBeDisabled();
   });
 
-  it("displays real backend operational totals on filter buttons and renders riskReasons from /api/loads/dispatch-board/risk", () => {
-    const shipments = Array.from({ length: 10 }, (_, i) => makeShipment(i + 1));
-    const riskShipment: TmsShipmentView = {
-      ...makeShipment(99),
-      id: "load-risk-99",
-      number: 2099,
-      risk: "delayed",
-      riskReasons: [
-        {
-          code: "OPEN_EXCEPTION",
-          message: "Load has an unresolved exception.",
-          exceptionType: "BREAKDOWN",
-          exceptionReason: "Hỏng lạnh",
-        },
-        {
-          code: "DELIVERY_OVERDUE",
-          message: "Requested delivery deadline has passed without delivery recorded.",
-        },
-      ],
+  it("tải thêm trang sau và đếm theo tổng của backend", async () => {
+    backend.replies[QUEUE] = ({ params }: { params: { page: number } }) =>
+      params.page === 1
+        ? page(Array.from({ length: 20 }, (_, index) => order(1100 + index)), { totalItems: 21, totalPages: 2 })
+        : page([order(1024)], { totalItems: 21, totalPages: 2, currentPage: 2 });
+    renderPage();
+    const card = screen.getByTestId("dispatch-orders");
+    expect(await within(card).findByText("21 đơn")).toBeInTheDocument();
+    fireEvent.click(within(card).getByRole("button", { name: "Xem thêm đơn" }));
+    expect(await within(card).findByText("1024, Minh Phát")).toBeInTheDocument();
+    expect(within(card).queryByRole("button", { name: "Xem thêm đơn" })).not.toBeInTheDocument();
+  });
+
+  it("chọn đơn khác thì ghi vào địa chỉ để tải lại trang vẫn đúng đơn", async () => {
+    renderPage("/tms/dispatch?decision=d1&filter=at-risk");
+    await screen.findByTestId("suggestion-approve");
+    fireEvent.click(screen.getByRole("radio", { name: /1025/u }));
+    expect(screen.getByTestId("address")).toHaveTextContent("/tms/dispatch?shipment=l1025");
+    expect(await screen.findByText("Đơn này chưa có đề xuất xe")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["số đơn trong thông báo", "?q=1025", /1025/u],
+    ["đề xuất trong thông báo", "?decision=d2", /1024/u],
+    ["đơn trong link", "?shipment=l1025", /1025/u],
+  ])("mở theo %s", async (_, search, name) => {
+    renderPage(`/tms/dispatch${search}`);
+    await waitFor(() => expect(pickedOrder()).toHaveAccessibleName(name));
+  });
+
+  it("đơn trong link nằm ngoài trang đã tải thì vẫn đọc và chọn được", async () => {
+    backend.replies["/api/loads/l900"] = order(900);
+    renderPage("/tms/dispatch?shipment=l900");
+    expect(await screen.findByRole("radio", { name: /900/u, checked: true })).toBeInTheDocument();
+  });
+
+  it("đơn trong link đã có xe thì nói rõ và không tự nhảy sang đơn khác", async () => {
+    backend.replies["/api/loads/l900"] = order(900, { assignedTruckId: "t9" });
+    renderPage("/tms/dispatch?shipment=l900");
+    const notice = await screen.findByTestId("dispatch-not-waiting");
+    expect(notice).toHaveTextContent("Đơn 900 đã có xe");
+    expect(within(notice).getByRole("link")).toHaveAttribute("href", "/loads/show/l900");
+    expect(pickedOrder()).toBeNull();
+    expect(screen.queryByTestId("suggestion-approve")).not.toBeInTheDocument();
+  });
+
+  it("số đơn không còn chờ xe được dò trong danh sách rủi ro để mở đúng đơn", async () => {
+    backend.replies[RISK] = page([{ load: order(1021, { assignedTruckId: "t9" }), riskReasons: [] } as Row]);
+    renderPage("/tms/dispatch?q=1021");
+    expect(await screen.findByRole("link", { name: "Mở đơn" })).toHaveAttribute("href", "/loads/show/l1021");
+  });
+
+  it.each([403, 404])("đơn trong link trả %s thì dẫn về danh sách đơn", async (status) => {
+    backend.replies["/api/loads/l900"] = { fail: status, code: "X" };
+    renderPage("/tms/dispatch?shipment=l900");
+    const notice = await screen.findByTestId("dispatch-not-waiting");
+    expect(notice).toHaveTextContent("Không đọc được đơn trong link này");
+    expect(within(notice).getByRole("link")).toHaveAttribute("href", "/loads");
+  });
+
+  it("đơn thiếu trọng lượng hoặc thiếu thông tin bắt buộc thì khóa, bấm Bổ sung để điền", async () => {
+    backend.replies[QUEUE] = page([order(1026, { weightLbs: null }), order(1027), order(1024)]);
+    backend.replies["/api/ai/loads/overview"] = [overview("l1027", { blockingGapsCount: 2 })];
+    renderPage();
+    expect(await screen.findByRole("radio", { name: /1026/u })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole("radio", { name: /1027/u })).toBeDisabled());
+    expect(screen.getByText("Thiếu trọng lượng, chưa xếp xe được")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: "Bổ sung" })[0]);
+    expect(screen.getByTestId("quick-view")).toHaveTextContent("l1026");
+  });
+});
+
+describe("Điều phối: xếp xe", () => {
+  it("gửi lời dặn cho đúng một đơn rồi hiện xe vừa được đề xuất", async () => {
+    backend.replies[PENDING] = [];
+    backend.replies["/api/ai/loads/overview"] = [overview("l1024")];
+    backend.replies[RUNS] = () => {
+      backend.replies[PENDING] = [suggestion()];
+      return { suggestions: [suggestion()] };
     };
-    const unassignedShipment: TmsShipmentView = {
-      ...makeShipment(88),
-      id: "load-unassigned-88",
-      number: 2088,
+    renderPage("/tms/dispatch?shipment=l1024");
+    expect(await screen.findByText("Đơn này chưa có đề xuất xe")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Dặn thêm cho AI/u), { target: { value: "  Ưu tiên tài xế quen đường  " } });
+    fireEvent.click(screen.getByTestId("dispatch-run"));
+    expect(await screen.findByTestId("suggestion-approve")).toBeInTheDocument();
+    expect(sentTo(RUNS)[0].body).toMatchObject({ loadId: "l1024", instructions: "Ưu tiên tài xế quen đường" });
+  });
+
+  it("không tìm được xe thì liệt kê từng xe vướng gì và cách gỡ", async () => {
+    backend.replies[PENDING] = [];
+    backend.replies["/api/ai/loads/overview"] = [overview("l1024", { latestRunAt: "2026-12-27T03:00:00Z" })];
+    backend.replies["/api/ai/gaps"] = {
+      gaps: [{ id: "g", loadId: "l1024", ruleCode: "DISPATCH_EVIDENCE_MISSING", severity: "WARNING", status: "OPEN", questionTemplate: "Xe 60C-305.77 chưa có tọa độ vị trí hiện tại." }],
     };
-    const fetchNextRiskSpy = vi.fn();
-    const fetchNextUnassignedSpy = vi.fn();
-
-    vi.mocked(useTmsWorkspace).mockReturnValue({
-      approvals: [],
-      approvalIds: new Set<string>(),
-      approvalsError: null,
-      collection: {
-        items: shipments.map((s) => s.raw),
-        totalItems: 340,
-        truncated: true,
-      },
-      error: null,
-      generatedAt: 1700000000000,
-      isLoading: false,
-      loads: {
-        fetchNextPage: fetchNextPageSpy,
-        hasNextPage: true,
-        isFetchingNextPage: false,
-        refetch: vi.fn(),
-      },
-      pending: { refetch: vi.fn() },
-      riskCollection: {
-        items: [riskShipment.raw],
-        totalItems: 27,
-        truncated: true,
-      },
-      riskError: null,
-      riskLoads: {
-        fetchNextPage: fetchNextRiskSpy,
-        hasNextPage: true,
-        isFetchingNextPage: false,
-        refetch: vi.fn(),
-      },
-      riskShipments: [riskShipment],
-      shipments,
-      statuses: { refetch: vi.fn() },
-      trucks: { data: { items: [] }, refetch: vi.fn() },
-      trucksError: null,
-      unassignedCollection: {
-        items: [unassignedShipment.raw],
-        totalItems: 64,
-        truncated: true,
-      },
-      unassignedError: null,
-      unassignedLoads: {
-        fetchNextPage: fetchNextUnassignedSpy,
-        hasNextPage: true,
-        isFetchingNextPage: false,
-        refetch: vi.fn(),
-      },
-      unassignedShipments: [unassignedShipment],
-    } as unknown as ReturnType<typeof useTmsWorkspace>);
-
-    render(
-      <MemoryRouter initialEntries={["/tms/dispatch?filter=at-risk"]}>
-        <DispatchPage />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByTestId("dispatch-filter-all")).toHaveTextContent("Tất cả 340");
-    expect(screen.getByTestId("dispatch-filter-at-risk")).toHaveTextContent("Cần chú ý 27");
-    expect(screen.getByTestId("dispatch-filter-unassigned")).toHaveTextContent(
-      "Chưa có xe 64",
-    );
-
-    expect(screen.getByTestId("shipment-card-load-risk-99")).toBeInTheDocument();
-    expect(
-      screen.getByTestId("shipment-card-risk-reason-load-risk-99"),
-    ).toHaveTextContent(
-      "Sự cố chưa xử lý (BREAKDOWN: Hỏng lạnh) · Quá hạn giao hàng chưa hoàn tất",
-    );
-    expect(screen.getByTestId("selected-load-risk-reasons")).toHaveTextContent(
-      "Sự cố chưa xử lý (BREAKDOWN: Hỏng lạnh) · Quá hạn giao hàng chưa hoàn tất",
-    );
-
-    const queueEl = screen.getByTestId("dispatch-load-queue");
-    Object.defineProperty(queueEl, "scrollHeight", { value: 1100, configurable: true });
-    Object.defineProperty(queueEl, "clientHeight", { value: 500, configurable: true });
-    Object.defineProperty(queueEl, "scrollTop", { value: 520, configurable: true });
-
-    fireEvent.scroll(queueEl);
-    expect(fetchNextRiskSpy).toHaveBeenCalledTimes(1);
-    expect(fetchNextPageSpy).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByTestId("dispatch-filter-unassigned"));
-    expect(screen.getByTestId("shipment-card-load-unassigned-88")).toBeInTheDocument();
+    renderPage("/tms/dispatch?shipment=l1024");
+    expect(await within(screen.getByTestId("dispatch-trucks")).findByText("Không xe nào phù hợp lúc này")).toBeInTheDocument();
+    expect(await screen.findByText("60C-305.77")).toBeInTheDocument();
+    expect(screen.getByText("Cập nhật vị trí xe")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Gắn vào chuyến bằng tay" })).toHaveAttribute("href", "/loads/show/l1024?tab=dispatch");
   });
 
-  it("pins the automatic selection in the URL so background refresh cannot switch loads", async () => {
-    const first = makeShipment(1);
-    const second = makeShipment(2);
-    const initialWorkspace = {
-      approvals: [],
-      approvalIds: new Set<string>(),
-      approvalsError: null,
-      collection: { items: [first.raw, second.raw], totalItems: 2, truncated: false },
-      error: null,
-      generatedAt: 1700000000000,
-      isLoading: false,
-      loads: { fetchNextPage: fetchNextPageSpy, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn() },
-      pending: { data: [], refetch: vi.fn() },
-      shipments: [first, second],
-      statuses: { data: [], refetch: vi.fn() },
-      trucks: { data: { items: [] }, refetch: vi.fn() },
-      trucksError: null,
-    } as unknown as ReturnType<typeof useTmsWorkspace>;
-    vi.mocked(useTmsWorkspace).mockReturnValue(initialWorkspace);
-
-    const view = () => (
-      <MemoryRouter initialEntries={["/tms/dispatch"]}>
-        <LocationProbe />
-        <DispatchPage />
-      </MemoryRouter>
-    );
-    const { rerender } = render(view());
-
-    await waitFor(() => expect(screen.getByTestId("dispatch-location")).toHaveTextContent("shipment=load-1"));
-    expect(screen.getByTestId("shipment-card-load-1")).toHaveAttribute("aria-pressed", "true");
-
-    vi.mocked(useTmsWorkspace).mockReturnValue({
-      ...initialWorkspace,
-      shipments: [makeShipment(0), first, second],
-    } as unknown as ReturnType<typeof useTmsWorkspace>);
-    rerender(view());
-
-    expect(screen.getByTestId("dispatch-location")).toHaveTextContent("shipment=load-1");
-    expect(screen.getByTestId("shipment-card-load-1")).toHaveAttribute("aria-pressed", "true");
+  it("backend từ chối xếp xe thì hiện đúng lý do", async () => {
+    backend.replies[RUNS] = { fail: 422, code: "BLOCKED_BY_GAP", message: "Đơn còn thiếu ngày giao" };
+    renderPage();
+    await screen.findByTestId("suggestion-approve");
+    fireEvent.click(screen.getByTestId("dispatch-run"));
+    expect(await screen.findByText(/Đơn còn thiếu ngày giao/u)).toBeInTheDocument();
   });
 
-  it("applies the overdue URL filter to the existing risk queue", () => {
-    const late = makeShipment(31);
-    late.raw.requestedPickupDate = "2026-11-01T00:00:00.000Z";
-    const fetchNextRiskSpy = vi.fn();
-    vi.mocked(useTmsWorkspace).mockReturnValue({
-      approvals: [],
-      approvalIds: new Set<string>(),
-      approvalsError: null,
-      collection: { items: [], totalItems: 1, truncated: false },
-      riskCollection: { items: [late.raw], totalItems: 1, truncated: false, countSource: "server" },
-      riskShipments: [late],
-      riskLoads: { fetchNextPage: fetchNextRiskSpy, hasNextPage: true, isFetchingNextPage: false, refetch: vi.fn() },
-      error: null,
-      generatedAt: 1700000000000,
-      isLoading: false,
-      loads: { fetchNextPage: fetchNextPageSpy, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn() },
-      pending: { data: [], refetch: vi.fn() },
-      shipments: [late],
-      statuses: { data: [], refetch: vi.fn() },
-      trucks: { data: { items: [] }, refetch: vi.fn() },
-      trucksError: null,
-    } as unknown as ReturnType<typeof useTmsWorkspace>);
-
-    render(
-      <MemoryRouter initialEntries={["/tms/dispatch?filter=overdue"]}>
-        <DispatchPage />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByTestId("shipment-card-load-31")).toBeInTheDocument();
-    expect(screen.getByTestId("dispatch-filter-overdue")).toHaveClass("is-active");
+  it("AI đang tắt thì khóa nút xếp và chỉ đường gắn bằng tay", async () => {
+    backend.replies[PENDING] = [];
+    backend.replies["/api/ai/features"] = { enabled: false };
+    renderPage("/tms/dispatch?shipment=l1024");
+    expect(await screen.findByRole("link", { name: "Gắn vào chuyến bằng tay" })).toBeInTheDocument();
+    expect(screen.getByTestId("dispatch-run")).toBeDisabled();
   });
 
-  it("applies the ai-pending URL filter to pending load ids", () => {
-    const pendingLoad = makeShipment(32);
-    vi.mocked(useTmsWorkspace).mockReturnValue({
-      approvals: [],
-      approvalIds: new Set([pendingLoad.id]),
-      allKnownShipments: [pendingLoad],
-      approvalsError: null,
-      collection: { items: [pendingLoad.raw], totalItems: 1, truncated: false },
-      error: null,
-      generatedAt: 1700000000000,
-      isLoading: false,
-      loads: { fetchNextPage: fetchNextPageSpy, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn() },
-      pending: { data: [], refetch: vi.fn() },
-      shipments: [pendingLoad],
-      statuses: { data: [], refetch: vi.fn() },
-      trucks: { data: { items: [] }, refetch: vi.fn() },
-      trucksError: null,
-    } as unknown as ReturnType<typeof useTmsWorkspace>);
+  it("chế độ thử thì báo cho người dùng biết", async () => {
+    backend.replies["/api/ai/features"] = { enabled: true, dryRun: true };
+    renderPage();
+    expect(await screen.findByText(/Chế độ thử/u)).toBeInTheDocument();
+  });
+});
 
-    render(
-      <MemoryRouter initialEntries={["/tms/dispatch?filter=ai-pending"]}>
-        <DispatchPage />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByTestId("shipment-card-load-32")).toBeInTheDocument();
-    expect(screen.getByTestId("dispatch-filter-ai-pending")).toHaveClass("is-active");
+describe("Điều phối: duyệt và từ chối", () => {
+  it("duyệt xong mở chuyến mà đơn vừa vào", async () => {
+    backend.replies[APPROVE] = suggestion({ status: "Executed", tripId: "p312" });
+    renderPage();
+    fireEvent.click(await screen.findByTestId("suggestion-approve"));
+    await waitFor(() => expect(screen.getByTestId("address")).toHaveTextContent("/trips/show/p312"));
+    expect(sentTo(APPROVE)).toHaveLength(1);
   });
 
-  it("shows a deep-linked approval when its load is outside the loaded queue page", () => {
-    const pendingLoad = makeShipment(34);
-    vi.mocked(useTmsWorkspace).mockReturnValue({
-      approvals: [{
-        load: pendingLoad,
-        suggestion: {
-          decisionId: "decision-34",
-          truckId: "truck-34",
-          truckNumber: "TRK-34",
-          driverId: "driver-34",
-          reasoning: "Phù hợp tuyến giao.",
-          status: "Suggested",
-        },
-      }],
-      approvalIds: new Set([pendingLoad.id]),
-      allKnownShipments: [pendingLoad],
-      approvalsError: null,
-      collection: { items: [], totalItems: 100, truncated: false },
-      error: null,
-      isLoading: false,
-      loads: { fetchNextPage: fetchNextPageSpy, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn() },
-      pending: { data: [], refetch: vi.fn() },
-      shipments: [],
-      statuses: { data: [], refetch: vi.fn() },
-      trucks: { data: { items: [] }, refetch: vi.fn() },
-      trucksError: null,
-    } as unknown as ReturnType<typeof useTmsWorkspace>);
-
-    render(
-      <MemoryRouter initialEntries={[`/tms/dispatch?filter=approvals&shipment=${pendingLoad.id}`]}>
-        <DispatchPage />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByTestId(`shipment-card-${pendingLoad.id}`)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Xem và quyết định" })).toBeInTheDocument();
+  it("đề xuất đã đổi trên máy chủ thì không gửi lệnh duyệt", async () => {
+    renderPage();
+    const approve = await screen.findByTestId("suggestion-approve");
+    backend.replies[PENDING] = [suggestion({ score: 50 })];
+    fireEvent.click(approve);
+    expect(await screen.findByTestId("dispatch-approve-error")).toBeInTheDocument();
+    expect(sentTo(APPROVE)).toHaveLength(0);
+    expect(screen.getByTestId("address")).toHaveTextContent("/tms/dispatch");
   });
 
-  it("offers to generate a suggestion for a linked load with no pending decision", () => {
-    const focusedLoad = makeShipment(35);
-    vi.mocked(useTmsWorkspace).mockReturnValue({
-      approvals: [],
-      approvalIds: new Set<string>(),
-      allKnownShipments: [focusedLoad],
-      approvalsError: null,
-      collection: { items: [], totalItems: 100, truncated: false },
-      error: null,
-      isLoading: false,
-      loads: { fetchNextPage: fetchNextPageSpy, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn() },
-      pending: { data: [], refetch: vi.fn() },
-      shipments: [],
-      statuses: { data: [], refetch: vi.fn() },
-      trucks: { data: { items: [] }, refetch: vi.fn() },
-      trucksError: null,
-    } as unknown as ReturnType<typeof useTmsWorkspace>);
-
-    render(
-      <MemoryRouter initialEntries={[`/tms/dispatch?filter=approvals&shipment=${focusedLoad.id}`]}>
-        <DispatchPage />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByRole("button", { name: "Tạo gợi ý chọn xe" })).toBeInTheDocument();
-    expect(screen.getByTestId(`generate-suggestion-${focusedLoad.id}`)).toBeInTheDocument();
+  it("backend kiểm tra lại và từ chối thì nói lý do, bỏ câu mở đầu kỹ thuật", async () => {
+    backend.replies[APPROVE] = { fail: 409, code: "FEASIBILITY_FAILED", message: "Revalidation thất bại: Xe đang chạy một chuyến khác." };
+    renderPage();
+    fireEvent.click(await screen.findByTestId("suggestion-approve"));
+    const alert = await screen.findByTestId("dispatch-approve-error");
+    expect(alert).toHaveTextContent("Chưa xếp được vào chuyến: Xe đang chạy một chuyến khác.");
+    expect(alert).not.toHaveTextContent("Revalidation");
   });
 
-  it("ignores an invalid filter value and shows the full queue notice", () => {
-    const load = makeShipment(33);
-    vi.mocked(useTmsWorkspace).mockReturnValue({
-      approvals: [],
-      approvalIds: new Set<string>(),
-      approvalsError: null,
-      collection: { items: [load.raw], totalItems: 1, truncated: false },
-      error: null,
-      generatedAt: 1700000000000,
-      isLoading: false,
-      loads: { fetchNextPage: fetchNextPageSpy, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn() },
-      pending: { data: [], refetch: vi.fn() },
-      shipments: [load],
-      statuses: { data: [], refetch: vi.fn() },
-      trucks: { data: { items: [] }, refetch: vi.fn() },
-      trucksError: null,
-    } as unknown as ReturnType<typeof useTmsWorkspace>);
-
-    render(
-      <MemoryRouter initialEntries={["/tms/dispatch?filter=made-up"]}>
-        <DispatchPage />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByTestId("dispatch-invalid-filter")).toHaveTextContent("Bộ lọc không hợp lệ");
-    expect(screen.getByTestId("shipment-card-load-33")).toBeInTheDocument();
+  it("có cảnh báo thì phải đọc trước, đổi xe là phải đọc lại", async () => {
+    const expiring = { ...summary, license: { hasActiveRecord: true, expiryStatus: "EXPIRED" } };
+    backend.replies["/api/drivers/e1/profile-summary"] = expiring;
+    backend.replies["/api/drivers/e2/profile-summary"] = expiring;
+    renderPage();
+    const read = await screen.findByRole("checkbox", { name: "Tôi đã đọc 1 cảnh báo" });
+    expect(screen.getByTestId("suggestion-approve")).toBeDisabled();
+    fireEvent.click(read);
+    expect(screen.getByTestId("suggestion-approve")).toBeEnabled();
+    fireEvent.click(screen.getByRole("radio", { name: /51D-064\.92/u }));
+    expect(await screen.findByRole("checkbox", { name: "Tôi đã đọc 1 cảnh báo" })).not.toBeChecked();
+    expect(screen.getByTestId("suggestion-approve")).toBeDisabled();
   });
 
-  it("renders approvalsOnly workspace with decision details in the right panel and load details in bottom panel", () => {
-    const approvalLoad = makeShipment(42);
-    vi.mocked(useTmsWorkspace).mockReturnValue({
-      approvals: [
-        {
-          load: approvalLoad,
-          suggestion: {
-            decisionId: "42a23a01-652a-4cf5-9438-012ace743f1a",
-            truckId: "truck-42",
-            truckNumber: "29C-99999",
-            driverId: "driver-42",
-            driverName: "Nguyễn Văn Test",
-            score: 0.95,
-            confidence: "HIGH",
-            reasoning: "Xe gần điểm lấy hàng, tài xế đúng cung đường.",
-            status: "Suggested",
-          },
-        },
-      ],
-      approvalIds: new Set([approvalLoad.id]),
-      allKnownShipments: [approvalLoad],
-      approvalsError: null,
-      collection: { items: [approvalLoad.raw], totalItems: 1, truncated: false },
-      error: null,
-      isLoading: false,
-      loads: { fetchNextPage: fetchNextPageSpy, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn() },
-      pending: { data: [], refetch: vi.fn() },
-      shipments: [approvalLoad],
-      statuses: { data: [], refetch: vi.fn() },
-      trucks: { data: { items: [] }, refetch: vi.fn() },
-      trucksError: null,
-    } as unknown as ReturnType<typeof useTmsWorkspace>);
-
-    render(
-      <MemoryRouter initialEntries={["/tms/approvals?decision=42a23a01-652a-4cf5-9438-012ace743f1a"]}>
-        <DispatchPage approvalsOnly />
-      </MemoryRouter>,
-    );
-
-    // Left queue item
-    const decisionRow = screen.getByTestId("decision-row-42a23a01-652a-4cf5-9438-012ace743f1a");
-    expect(decisionRow).toBeInTheDocument();
-    expect(decisionRow).toHaveClass("tms-decision-row--approval");
-    expect(decisionRow).toHaveTextContent("29C-99999");
-    expect(decisionRow).toHaveTextContent("Nguyễn Văn Test");
-
-    // Right panel decision detail
-    expect(screen.getByRole("button", { name: "Xem và quyết định" })).toBeInTheDocument();
-    expect(screen.getByText("Xe gần điểm lấy hàng, tài xế đúng cung đường.")).toBeInTheDocument();
-
-    // Bottom panel load detail
-    expect(screen.getAllByText(`#${approvalLoad.number} · ${approvalLoad.name}`).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText(approvalLoad.customerName)).toBeInTheDocument();
+  it("xe hạng 1 quá tải thì chọn sẵn xe hạng 2; chọn lại xe quá tải thì không duyệt được", async () => {
+    trucks.t1 = truck("t1", { vehicleCapacity: 3500 });
+    renderPage();
+    await waitFor(() => expect(screen.getByRole("radio", { name: /51D-064\.92/u })).toBeChecked());
+    fireEvent.click(screen.getByRole("radio", { name: /51C-482\.16/u }));
+    expect(screen.getByTestId("suggestion-approve")).toBeDisabled();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   });
 
-  it("fetches a proposal's load that the queue has not loaded instead of asking to pick a proposal", () => {
-    const outsideLoad = makeShipment(77);
-    vi.mocked(useTmsWorkspace).mockReturnValue(
-      approvalWorkspace(1, {
-        approvals: [
-          {
-            suggestion: {
-              decisionId: "decision-outside",
-              loadId: outsideLoad.id,
-              truckId: "truck-77",
-              truckNumber: "TRK-077",
-              driverId: "driver-77",
-              reasoning: "ETA 2026-11-20T17:59:18Z; chạy rỗng 118.1 mi; tổng tuyến 181.0 mi;",
-              status: "Suggested",
-            },
-          },
-        ],
-      }),
-    );
-    vi.mocked(useTmsLoad).mockReturnValue({
-      data: outsideLoad,
-      isInitialLoading: false,
-    } as unknown as ReturnType<typeof useTmsLoad>);
-
-    render(
-      <MemoryRouter initialEntries={["/tms/approvals?decision=decision-outside"]}>
-        <DispatchPage approvalsOnly />
-      </MemoryRouter>,
-    );
-
-    expect(vi.mocked(useTmsLoad)).toHaveBeenCalledWith(outsideLoad.id);
-    expect(screen.queryByText("Chọn một đề xuất đang chờ duyệt.")).not.toBeInTheDocument();
-    expect(screen.getByText(outsideLoad.customerName)).toBeInTheDocument();
-    // 3.2: reasoning in Vietnam time and km, no trailing separators.
-    expect(screen.getByText("ETA 00:59 · 21/11/2026")).toBeInTheDocument();
-    expect(screen.getByText("chạy rỗng 190,1 km")).toBeInTheDocument();
+  it("đề xuất thiếu tên tài xế thì không duyệt, không từ chối được", async () => {
+    backend.replies[PENDING] = [suggestion({ driverName: null })];
+    renderPage();
+    expect(await screen.findByTestId("suggestion-approve")).toBeDisabled();
+    expect(screen.getByTestId("suggestion-reject")).toBeDisabled();
+    expect(screen.getByText(/thiếu tên xe hoặc tên tài xế/u)).toBeInTheDocument();
   });
 
-  const approvalWorkspace = (count: number, overrides: Record<string, unknown> = {}) => {
-    const loads = Array.from({ length: count }, (_, index) => makeShipment(index + 1));
-    return {
-      approvals: loads.map((load, index) => ({
-        load,
-        suggestion: {
-          decisionId: `decision-${index + 1}`,
-          truckId: `truck-${index + 1}`,
-          truckNumber: `29C-0000${index + 1}`,
-          driverId: `driver-${index + 1}`,
-          driverName: `Tài xế ${index + 1}`,
-          score: 0.9,
-          confidence: "HIGH",
-          reasoning: "Gần điểm lấy hàng.",
-          status: "Suggested",
-        },
-      })),
-      approvalIds: new Set(loads.map((load) => load.id)),
-      allKnownShipments: loads,
-      approvalsError: null,
-      collection: { items: loads.map((load) => load.raw), totalItems: count, truncated: false },
-      error: null,
-      isLoading: false,
-      loads: { fetchNextPage: fetchNextPageSpy, hasNextPage: false, isFetchingNextPage: false, refetch: vi.fn() },
-      pending: { data: [], refetch: vi.fn() },
-      shipments: loads,
-      statuses: { data: [], refetch: vi.fn() },
-      trucks: { data: { items: [] }, refetch: vi.fn() },
-      trucksError: null,
-      ...overrides,
-    } as unknown as ReturnType<typeof useTmsWorkspace>;
-  };
-
-  it("TEST-01: select all / clear all drives the bulk approve count and sends exactly the chosen decisions", () => {
-    vi.mocked(useTmsWorkspace).mockReturnValue(approvalWorkspace(3));
-    render(<MemoryRouter initialEntries={["/tms/approvals"]}><DispatchPage approvalsOnly /></MemoryRouter>);
-
-    const approve = () => screen.getByRole("button", { name: /Duyệt \d+ đề xuất/ });
-    expect(approve()).toHaveTextContent("Duyệt 0 đề xuất");
-    expect(approve()).toBeDisabled();
-
-    fireEvent.click(screen.getByRole("checkbox", { name: /Chọn tất cả \(3\)/ }));
-    expect(approve()).toHaveTextContent("Duyệt 3 đề xuất");
-
-    fireEvent.click(screen.getByRole("checkbox", { name: /Chọn tất cả \(3\)/ }));
-    expect(approve()).toHaveTextContent("Duyệt 0 đề xuất");
-
-    fireEvent.click(screen.getByRole("checkbox", { name: "Chọn đề xuất 1001" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Chọn đề xuất 1003" }));
-    expect(approve()).toHaveTextContent("Duyệt 2 đề xuất");
-    fireEvent.click(approve());
-    expect(screen.getByTestId("bulk-approve-modal")).toBeInTheDocument();
-    expect(bulkModal.approvals.map((item) => item.suggestion.decisionId)).toEqual(["decision-1", "decision-3"]);
+  it("đề xuất không có điểm và số đo thì bỏ trống, không ghi số 0", async () => {
+    backend.replies[PENDING] = [suggestion({ score: null, metrics: null })];
+    renderPage();
+    await screen.findByTestId("suggestion-approve");
+    const card = screen.getByTestId("dispatch-trucks");
+    expect(card).not.toHaveTextContent("điểm");
+    expect(card).not.toHaveTextContent("Rỗng");
   });
 
-  it("TEST-01: shows a loading state while the workspace loads", () => {
-    vi.mocked(useTmsWorkspace).mockReturnValue(approvalWorkspace(0, { isLoading: true }));
-    render(<MemoryRouter initialEntries={["/tms/dispatch"]}><DispatchPage /></MemoryRouter>);
-    expect(screen.getByText("Đang tải dữ liệu điều phối…")).toBeInTheDocument();
+  it("từ chối phải chọn lý do, lý do khác phải ghi rõ", async () => {
+    backend.replies[REJECT] = suggestion({ status: "Rejected" });
+    renderPage();
+    fireEvent.click(await screen.findByTestId("suggestion-reject"));
+    const dialog = await screen.findByRole("dialog");
+    const save = within(dialog).getByRole("button", { name: "Lưu lý do" });
+    expect(save).toBeDisabled();
+    fireEvent.click(within(dialog).getByRole("radio", { name: "Lý do khác" }));
+    fireEvent.click(save);
+    expect(await within(dialog).findByText("Ghi rõ lý do.")).toBeInTheDocument();
+    expect(sentTo(REJECT)).toHaveLength(0);
+    fireEvent.click(within(dialog).getByRole("radio", { name: "Muốn tài xế quen tuyến hơn" }));
+    fireEvent.change(within(dialog).getByLabelText("Ghi thêm"), { target: { value: "Đường hẹp" } });
+    fireEvent.click(save);
+    await waitFor(() => expect(sentTo(REJECT)[0]?.body).toEqual({ reason: "Muốn tài xế quen tuyến hơn. Đường hẹp" }));
   });
 
-  it("TEST-01: shows the load error and retries every workspace query", () => {
-    const workspace = approvalWorkspace(0, { error: new Error("Máy chủ lỗi") });
-    vi.mocked(useTmsWorkspace).mockReturnValue(workspace);
-    render(<MemoryRouter initialEntries={["/tms/dispatch"]}><DispatchPage /></MemoryRouter>);
-    expect(screen.getByText("Không tải được dữ liệu điều phối")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Thử lại/ }));
-    expect(workspace.loads.refetch).toHaveBeenCalledTimes(1);
-    expect(workspace.pending.refetch).toHaveBeenCalledTimes(1);
-    expect(workspace.trucks.refetch).toHaveBeenCalledTimes(1);
+  it("chỉ được xem thì không có nút duyệt và từ chối", async () => {
+    denied = new Set(["ai-dispatch:AI_DISPATCH_APPROVE", "ai-dispatch:AI_DISPATCH_RUN"]);
+    renderPage();
+    expect(await screen.findByRole("radio", { name: /51C-482\.16/u })).toBeInTheDocument();
+    expect(screen.queryByTestId("suggestion-approve")).not.toBeInTheDocument();
+    expect(screen.getByTestId("dispatch-run")).toBeDisabled();
+  });
+
+  it("không có quyền xem đề xuất thì vẫn thấy đơn chờ, không gọi API đề xuất", async () => {
+    denied = new Set(["ai-dispatch:AI_DISPATCH_VIEW", "ai-dispatch:AI_DISPATCH_APPROVE", "ai-dispatch:AI_DISPATCH_RUN"]);
+    renderPage();
+    expect(await screen.findByRole("radio", { name: /1024/u })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Đề xuất trước đây" })).not.toBeInTheDocument();
+    expect(sentTo(PENDING)).toHaveLength(0);
+  });
+});
+
+describe("Điều phối: đề xuất trước đây", () => {
+  const sessions = (items: Row[]) => ({ items, totalItems: items.length });
+
+  it("mỗi dòng là một lần xếp, mở ra xem được vì sao không duyệt", async () => {
+    backend.replies["/api/ai/dispatch/sessions"] = sessions([{ id: "s1", number: 118 }, { id: "s2", number: 112 }]);
+    backend.replies["/api/ai/dispatch/sessions/s1"] = { id: "s1", number: 118, decisions: [suggestion({ status: "Failed" })] };
+    backend.replies["/api/ai/dispatch/sessions/s2"] = { id: "s2", number: 112, decisions: [] };
+    renderPage("/tms/dispatch?tab=history");
+    const table = await screen.findByTestId("dispatch-history");
+    expect(await within(table).findByText("51C-482.16")).toBeInTheDocument();
+    expect(await within(table).findByText("Chưa có xe")).toBeInTheDocument();
+    fireEvent.click(within(table).getByRole("button", { name: "Số 118" }));
+    expect(await screen.findByText("Vì sao không duyệt được")).toBeInTheDocument();
+  });
+
+  it("một dòng lỗi không làm hỏng cả bảng", async () => {
+    backend.replies["/api/ai/dispatch/sessions"] = sessions([{ id: "s1", number: 118 }, { id: "s2", number: 112 }]);
+    backend.replies["/api/ai/dispatch/sessions/s2"] = { fail: 500 };
+    renderPage("/tms/dispatch?tab=history");
+    expect(await screen.findByText("51C-482.16")).toBeInTheDocument();
+    expect((await screen.findAllByText("Chưa tải được")).length).toBeGreaterThan(0);
+  });
+
+  it("cả danh sách lỗi thì báo lỗi và thử lại được", async () => {
+    backend.replies["/api/ai/dispatch/sessions"] = { fail: 500 };
+    renderPage("/tms/dispatch?tab=history");
+    const retry = await screen.findByRole("button", { name: /Thử lại|Tải lại/u });
+    backend.replies["/api/ai/dispatch/sessions"] = sessions([{ id: "s1", number: 118 }]);
+    fireEvent.click(retry);
+    expect(await screen.findByRole("button", { name: "Số 118" })).toBeInTheDocument();
   });
 });

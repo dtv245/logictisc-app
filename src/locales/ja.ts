@@ -4,9 +4,17 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { overview } from "@/locales/overview";
+import { fleetMap } from "@/locales/fleetMap";
+import { dispatchBoard } from "@/locales/dispatchBoard";
 import { notificationCenter } from "@/locales/notificationCenter";
+import { tripDetail } from "@/locales/tripDetail";
+import { tripList } from "@/locales/tripList";
 import { notificationContent } from "@/locales/notificationContent";
-import { loadShowEn } from "@/locales/loadShow";
+import { addressFields } from "@/locales/addressFields";
+import { loadDetail } from "@/locales/loadDetail";
+import { loadForm } from "@/locales/loadForm";
+import { loadList } from "@/locales/loadList";
 import { driverProfileJa } from "@/locales/driverProfile";
 
 const shared = {
@@ -214,6 +222,7 @@ const shared = {
     systemAudit: "システムおよび監査情報",
   },
   columns: {
+    actions: "操作",
     actualDistanceMiles: "実走行距離",
     cancelledAt: "キャンセル日時",
     completedAt: "完了日時",
@@ -257,7 +266,28 @@ export const jaMessages = {
 
   ...shared,
   driverProfile: driverProfileJa,
-  loadShow: loadShowEn,
+  loadList: loadList.ja,
+  addressFields: addressFields.ja,
+  loadDetail: loadDetail.ja,
+  dispatchBoard: dispatchBoard.ja,
+  fleetMap: fleetMap.ja,
+  overview: overview.ja,
+  loadForm: loadForm.ja,
+  larkBase: {
+    notSynced: "未同期",
+    pending: "同期待ち",
+    synced: "同期済み",
+    error: "同期エラー",
+    conflict: "競合",
+    missing: "Baseに見つかりません",
+    lastSynced: "最終同期",
+    noData: "同期状態がありません",
+    recreateConfirm: "Baseから消えたレコードを作り直しますか？",
+    recreate: "レコードを再送信",
+    push: "Baseへ同期",
+  },
+  tripDetail: tripDetail.ja,
+  tripList: tripList.ja,
   fleet: {
     "title": "車両レポート",
     "scopeHelp": "公開済みポリシー、対象車両ID、集計期間を指定してください。履歴が不足する指標は利用不可のまま表示されます。",
@@ -749,6 +779,7 @@ export const jaMessages = {
     },
   },
   common: {
+    back: "戻る",
     logout: "サインアウト",
     changeTenant: "会社を変更",
     goHome: "ホームへ戻る",
@@ -899,66 +930,36 @@ export const jaMessages = {
       createdAt: "作成日時",
     },
   },
-
-  dashboard: {
-    opsView: {
-      kpi: {
-        inTransit: "輸送中",
-        atRisk: "遅延リスク",
-        atRiskContext: "期限超過または4時間以内に期限",
-        loadScope: "読み込み済み {{count}} 件の荷物から集計",
-        loadScopeTruncated: "{{total}} 件中 {{shown}} 件のみ読み込み済み。運用KPIは読み込み済みの行のみが対象です。",
-        periodContext: "直近30日間のレポート期間",
-        onTime: "定時率 (OTD)",
-        deliveredToday: "本日の配達完了",
-        assignableVehicles: "割り当て可能な車両",
-        exceptions: "未解決の例外",
-        exceptionsContext: "配達・集荷の問題",
-        loadError: "指標を読み込めませんでした",
-        error: "エラー",
-        unavailable: "確認済みデータがありません",
-      },
-      greeting: { morning: "おはようございます", afternoon: "こんにちは", evening: "こんばんは", nameFallback: "配車担当者" },
-      subtitle: "貨物の進捗、車両の状態、配車提案を確認できます。",
-      aiOpen: "AI Dispatchを開く",
-      aiMonitoring: "監視中 {{monitoring}} · {{approvals}} 件の確認待ち",
-      createLoad: "貨物を作成",
-      printReport: "ダッシュボードのレポートを印刷またはPDFで保存",
-      notifications: "通知",
-      help: "ヘルプ",
-      panels: { state: { empty: "データがありません", error: "データを一時的に利用できません", errorDescription: "時間をおいて再試行してください。", retry: "再試行", unavailable: "ソースデータを利用できません", unavailableDescription: "システムデータが利用可能になると、この機能が表示されます。" },
-        brief: { title: "運行概要", causes: "原因 · 主な要因", proposed: "提案 · 承認が必要です", review: "提案を確認", activity: "AIの活動を表示", empty: "運行概要はありません。", noCauses: "原因分析はありません。", noActions: "新しい提案はありません。", pending: "運行状況を分析しています…", retry: "再試行", confidence: "信頼度", noAnalysis: "分析結果はありません", more: "概要のオプション", modal: "配車提案を確認", approve: "承認", reject: "却下", failed: "提案を処理できませんでした。再試行してください。", noHandler: "配車画面を開いてこの提案を実行してください。" },
-        timeline: { label: "配車タイムライン", title: "配車タイムライン", aiSuggestions: "AI提案は破線で表示", driversCount: "{{total}}人中{{shown}}人のドライバー", drivers: "ドライバー {{count}}人", loading: "配車スケジュールを読み込んでいます…", invalidRange: "タイムラインの時間範囲が無効です。", noDrivers: "ドライバーの予定はありません。", retry: "再試行", driver: "ドライバー", schedule: "ドライバーの予定", currentTime: "現在時刻" },
-        priority: { title: "優先貨物", empty: "輸送中の貨物はありません", emptyHint: "輸送中の貨物がここに表示されます。", unavailable: "ライブ貨物データを利用できません", unavailableHint: "現在のデータソースに貨物レコードがありません。", permissionError: "貨物を表示する権限がありません。", loadError: "貨物を読み込めませんでした。再試行してください。", window: "配達時間枠", scheduled: "配達予定", eta: "現在のETA", detour: "迂回時", noDetour: "迂回案はありません", inside: "時間枠内", ahead: "分予定より早い", late: "分予定との差", onTime: "予定通り", speed: "速度", fuel: "燃料・航続距離", reefer: "冷蔵設備", load: "貨物", pallets: "パレット", set: "設定", driver: "ドライバー情報なし", noTelemetry: "データなし", route: "ルート進捗", noRoute: "ルートの経由地情報なし", speedChange: "速度", loading: "貨物を読み込んでいます", retry: "再試行", previous: "前の貨物", next: "次の貨物", current: "現在の車両位置", roadConnector: "沿い", etaPrefix: "ETA ", truckAlt: "配送トラック", riskCount: "リスクのある貨物 {{shown}} / {{total}} 件", viewDetail: "詳細を見る" },
-        preview: { activeTag: "稼働中", allRoutes: "すべてのルート", interventionTag: "対応が必要", target: "目標: 95.0%", comparedYesterday: "前日比", fleetTag: "車両", assignableContext: "カトライ・ビンズオン", warningTag: "警告", deliveryIssues: "配達・集荷の問題", customerColdStorage: "南部冷蔵倉庫", customerFoods: "アンフー食品", sampleData: "サンプルデータ", routeRecommendation: "QL13の迂回を提案", detourRoute: "ミーフオック – タンバン経由の迂回", drivingDuration: "運転時間 {{duration}}", expressway: "ホーチミン市 – チュンルオン高速道路", congestionCause: "ライティエウ付近のQL13で渋滞", portCause: "カトライ港で積み込み待ち", scheduleCause: "ドライバーの予定が配達時間枠と重複", summary: "3件の貨物が配達時間枠に間に合わない可能性があります。他のルートは予定通りです。", updatedAt: "15:20 · サンプルデータ", rerouteTitle: "LD-84920のルートを変更", rerouteHint: "ミーフオック – タンバン経由で55分短縮", reassignTitle: "空きドライバーに貨物1件を再割り当て", reassignHint: "ファム・ミン・トゥアンは15:30に貨物を担当できます", notifyTitle: "2社にETAを通知", notifyHint: "通知メッセージのサンプルを準備しました", readyDriver: "割り当て可能", reassignBlock: "再割り当て案" },
-      },
-    },
-  },
   trips: {
-    fields: {
-      number: "運行番号",
-      name: "運行名",
-      status: "状態",
-      truckNumber: "トラック",
-      dispatchedAt: "出発日時",
-      completedAt: "完了日時",
-      inconsistent: "不整合",
-      cancelledAt: "キャンセル日時",
-      createdAt: "作成日時",
+    stopTypes: {
+      PICKUP: "集荷",
+      DELIVERY: "配達",
+      TERMINAL: "中継ターミナル",
+      BREAK: "休憩",
+      OTHER: "経由地",
     },
-    mileage: {
-      title: "走行距離の内訳",
-      plannedDistance: "予定距離",
-      actualDistance: "実績距離",
-      loadedMiles: "実車距離",
-      emptyMiles: "回送距離 (Deadhead)",
-      legacyNote: "記録された運行距離",
-      unavailable: "データなし",
+    stopStatuses: {
+      PENDING: "未着手",
+      EN_ROUTE: "移動中",
+      ARRIVED: "到着済み",
+      SERVICE_STARTED: "積み下ろし中",
+      SERVICE_COMPLETED: "積み下ろし完了",
+      DEPARTED: "出発済み",
+    },
+    duration: {
+      minutesOnly: "{{minutes}}分",
+      hoursOnly: "{{hours}}時間",
+      hoursMinutes: "{{hours}}時間{{minutes}}分",
+    },
+    statusLabels: {
+      DRAFT: "下書き",
+      PLANNED: "配車指示待ち",
+      DISPATCHED: "配車指示済み",
+      IN_TRANSIT: "運行中",
+      COMPLETED: "完了",
+      CANCELLED: "キャンセル済み",
     },
     execution: {
-      stopsTimeline: "停留所とタイムライン",
-      driverAssignments: "ドライバー割り当て",
-      fullDetails: "詳細",
       refreshFailed: "停留所は更新されましたが、最新の運行データを読み込めませんでした。",
       refreshFailedDescription: "停留所を再読み込みして現在の状態を確認してください。",
       status: {
@@ -982,14 +983,6 @@ export const jaMessages = {
     stops: {
       loadFailed: "停留所リストの読み込みに失敗しました",
       empty: "この運行に登録された停留所はありません",
-      appointment: "予約時間",
-      arrivedAt: "到着日時",
-      serviceStartedAt: "サービス開始日時",
-      serviceCompletedAt: "サービス完了日時",
-      departedAt: "出発日時",
-      dwellTime: "滞在時間",
-      eta: "到着予定時刻 (ETA)",
-      etaLate: "{{minutes}}分遅延",
       attachLoad: "荷物を追加",
       attachLoadTitle: "運行に荷物を紐付け",
       attachLoadHint: "選択した荷物の集荷・配送停留所が運行に追加されます。",
@@ -1171,7 +1164,6 @@ export const jaMessages = {
 
   loads: {
     immutable: { title: "ステータス {{status}} のロードは編集できません", description: "配達済み・完了・キャンセル済みのロードはデータを変更できません。ロードの詳細を表示してください。", backToDetail: "ロードの詳細を表示" },
-    editTitle: "ロードを編集",
     redesign: {
       planTitle: "車両と積載計画",
       assignedTruck: "割り当てトラック: {{number}}",

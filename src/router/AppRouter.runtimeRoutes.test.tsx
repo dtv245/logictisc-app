@@ -81,6 +81,30 @@ describe("current runtime route availability", () => {
     },
   );
 
+  it.each([
+    ["DISPATCHER", "Load list mounted"],
+    ["PAYROLL", undefined],
+  ])("opens the load list itself at /loads for %s, or refuses it", async (role, heading) => {
+    const i18n = await initializeAppI18n({ locale: "en", fallbackLocale: "en" });
+    render(
+      <MemoryRouter initialEntries={[routes.resources.loads.list]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <I18nextProvider i18n={i18n}>
+          <Refine
+            authProvider={authProvider}
+            accessControlProvider={createAccessControlProvider({ getJwtRoles: async () => normalizeJwtRoles(null, [role]) })}
+            options={{ reactQuery: { clientConfig: { defaultOptions: { queries: { retry: false } } } } }}
+          >
+            <CurrentPath />
+            <AppRouter resourcePageRoutes={[{ action: "list", component: () => <h1>Load list mounted</h1>, path: routes.resources.loads.list, resource: "loads" }]} />
+          </Refine>
+        </I18nextProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText(heading ?? i18n.t("errors.forbidden"))).toBeInTheDocument();
+    expect(screen.getByLabelText("Current path")).toHaveTextContent(routes.resources.loads.list);
+    expect(screen.queryAllByText("Load list mounted")).toHaveLength(heading ? 1 : 0);
+  });
+
   it("registers the write routes that were verified against the backend", () => {
     const paths = foundationResourcePageRoutes.map(({ path }) => path);
     expect(paths).toEqual(expect.arrayContaining([
