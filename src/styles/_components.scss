@@ -1067,6 +1067,42 @@
   outline: none;
 }
 
+/* Bản đồ nhỏ tràn hết bề ngang của ngăn, như trong bản vẽ. */
+.quick-view-drawer .tms-panel--bare {
+  margin-inline: -24px;
+  border-radius: 0;
+}
+
+.quick-view-drawer .two-line-cell {
+  white-space: normal;
+
+  > * {
+    max-width: none;
+  }
+}
+
+.quick-view-drawer .ant-timeline-item-last {
+  padding-bottom: 0;
+
+  .ant-timeline-item-content {
+    min-height: 0;
+  }
+}
+
+.missing-info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+
+  .ant-form-item {
+    flex: 1;
+    margin-bottom: 0;
+  }
+}
+
 .quick-view-drawer .ant-drawer-title .ant-tag {
   font-weight: v.$font-weight-normal;
 }

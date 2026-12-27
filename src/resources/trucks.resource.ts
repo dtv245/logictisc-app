@@ -4,7 +4,7 @@ import { routes } from "@/constants/routes";
 import { createResourceConfig } from "@/lib/resourceConfig";
 export const trucksResource = createResourceConfig({
   icon: TruckOutlined,
-  label: "Xe tải",
+  label: "Xe",
   name: "trucks",
   routes: routes.resources.trucks,
 });

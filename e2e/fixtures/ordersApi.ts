@@ -11,9 +11,9 @@ const base = {
   type: "LTL", source: "MANUAL", version: 1, isHazmat: false, isInProximity: false, isDeleted: false,
   customerId: "c1", customerName: "Minh Phát", deliveryCostCurrency: "VND",
   assignedDispatcherId: "u1", assignedDispatcherName: "Lê Thị Lan",
-  originAddressLine1: "KCN Sóng Thần 1", originAddressCity: "Dĩ An", originAddressState: "Bình Dương", originAddressCountry: "VN",
+  originAddressLine1: "KCN Sóng Thần 1", originAddressCity: "Dĩ An", originAddressState: "Bình Dương", originAddressCountry: "VN", originAddressZipCode: "750000",
   originLocationLatitude: 10.895, originLocationLongitude: 106.752,
-  destinationAddressLine1: "Kho Cái Răng", destinationAddressCity: "Cái Răng", destinationAddressState: "Cần Thơ", destinationAddressCountry: "VN",
+  destinationAddressLine1: "Kho Cái Răng", destinationAddressCity: "Cái Răng", destinationAddressState: "Cần Thơ", destinationAddressCountry: "VN", destinationAddressZipCode: "900000",
   destinationLocationLatitude: 10.001, destinationLocationLongitude: 105.785,
 };
 const id = (n: number) => `00000000-0000-4000-8000-00000000${n}`;
@@ -65,10 +65,28 @@ export const openOrders = async (page: Page, address: string, { failures = {}, l
         && (!search || String(load.name).toLowerCase().includes(search.toLowerCase()))));
     }
     const load = loads.find((item) => url.pathname === `/api/loads/${String(item.id)}`);
+    if (load && request.method() === "PUT") {
+      return reply(Object.assign(load, request.postDataJSON(), { version: Number(load.version) + 1 }));
+    }
     if (load) return reply(load);
+    if (url.pathname.endsWith("/items")) return reply({ loadId: "", items: [{ id: "i1", lineNo: 1, description: "Thùng", quantity: 5, unit: "CARTON" }] });
+    if (url.pathname.startsWith("/api/customers/")) return reply({ id: url.pathname.split("/").at(-1), name: "Khách", contactName: "Lê Thu Hà", contactPhone: "0909 123 456" });
+    if (url.pathname.startsWith("/api/trucks/")) return reply({ id: url.pathname.split("/").at(-1), number: "51D-117.03", licensePlate: "51D-117.03", status: "IN_USE", type: "BOX_TRUCK", vehicleCapacity: 8000, isHazmatPlacarded: false, adrEquipmentIsAdrCertified: false, currentLocationLatitude: 10.45, currentLocationLongitude: 106.3 });
+    if (url.pathname === "/api/trips") return paged(url.searchParams.get("loadId") === id(1021) ? [{ id: "p1", number: 310, name: "Chuyến 310", status: "IN_PROGRESS", totalDistance: 60 }] : []);
+    if (url.pathname === "/api/trips/p1/stops") return reply([{ id: "s1", loadId: id(1021), sequence: 1, type: "PICKUP", status: "DEPARTED" }]);
     if (url.pathname === "/api/ai/features") return reply({ gapDetection: true, dispatchOptimization: true, dryRun: false });
+    if (url.pathname === "/api/ai/gaps") {
+      const loadId = url.searchParams.get("loadId");
+      const draft = loads.find((item) => item.id === loadId && item.status === "DRAFT");
+      const gaps = draft && !draft.requestedDeliveryDate ? [
+        { id: "g1", loadId, ruleCode: "MISSING_DELIVERY_SCHEDULE", fieldName: "requestedDeliveryDate", severity: "BLOCKING", status: "NEEDS_HUMAN", questionTemplate: "", askCount: 3, maxAsks: 3 },
+        { id: "g2", loadId, ruleCode: "NOTE_CONFLICT", fieldName: "notes", severity: "WARNING", status: "OPEN", questionTemplate: "Ghi chú đơn hàng #1026 yêu cầu xe đông lạnh nhưng loại đơn đang là STANDARD.", proposedValue: "REEFER", askCount: 0, maxAsks: 3 },
+      ] : [];
+      return reply({ loadId, hasBlockingGaps: gaps.length > 0, blockingCount: gaps.length ? 1 : 0, warningCount: gaps.length ? 1 : 0, gaps });
+    }
+    if (url.pathname === "/api/ai/gaps/check") return reply({ analyzedLoadCount: 1, totalGapsFound: 0, newGapsCount: 0, autoResolvedCount: 1 });
     if (url.pathname === "/api/ai/loads/overview") {
-      return reply(loads.map((item) => ({ loadId: item.id, blockingGapsCount: item.status === "DRAFT" ? 1 : 0, dispatchStatus: "UNASSIGNED" })));
+      return reply(loads.map((item) => ({ loadId: item.id, blockingGapsCount: item.status === "DRAFT" && !item.requestedDeliveryDate ? 1 : 0, dispatchStatus: "UNASSIGNED" })));
     }
     return paged([]);
   });

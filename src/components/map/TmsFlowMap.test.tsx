@@ -338,6 +338,19 @@ describe("TmsFlowMap route states", () => {
       expect(screen.queryByRole("heading")).not.toBeInTheDocument();
     });
 
+    it("compact mode has nothing to announce for a load that only waits for a truck", () => {
+      render(
+        <TmsFlowMap
+          compact
+          isRouteLoading
+          mapboxToken="pk.valid_public_token"
+          selectedLoad={{ ...sampleLoad1, assignedTruckId: undefined, assignedTruckNumber: undefined }}
+        />,
+      );
+
+      expect(screen.queryByTestId("dispatch-map-status-banner")).not.toBeInTheDocument();
+    });
+
     it("reports missing vehicle location or signal-lost vehicle status accurately", () => {
       const { rerender } = render(
         <TmsFlowMap
