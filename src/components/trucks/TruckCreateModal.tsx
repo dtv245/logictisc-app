@@ -15,18 +15,13 @@ const ADR_DEPENDENT_FIELDS = new Set([
 
 export interface TruckCreateModalProps {
   trigger: (show: () => void) => ReactNode;
-  /** Callback nhận đúng đối tượng TruckView trả về từ POST /api/trucks */
   onCreated?: (truck: TruckView) => void;
 }
 
-/**
- * TruckCreateModal — Popup tạo mới Đội xe (Xe tải) theo hợp đồng Swagger:
- * - Request: CreateTruckRequest (number*, type*, status*, vehicleCapacity*, isHazmatPlacarded*, licensePlate, licensePlateState, vin, make, model, year, mainDriverId, secondaryDriverId, adrEquipmentIsAdrCertified, adrEquipmentAllowedClasses, adrEquipmentOrangePlateNumber)
- * - Response: ApiResponseTruckView -> TruckView (kèm version, mainDriverName, secondaryDriverName, currentLocationLatitude/Longitude)
- */
+/** Hộp thêm nhanh một xe. */
 export const TruckCreateModal = ({ trigger, onCreated }: TruckCreateModalProps) => {
   const { t } = useTranslation();
-  const resourceLabel = t("resources.trucks", { defaultValue: "Xe tải" });
+  const resourceLabel = t("resources.trucks");
 
   const { form, formProps, formId, show, submit, frameProps } = useResourceCreateModal<TruckView & BaseRecord>({
     resource: "trucks",
@@ -48,25 +43,17 @@ export const TruckCreateModal = ({ trigger, onCreated }: TruckCreateModalProps) 
       {trigger(show)}
       <ResourceModalFrame
         {...frameProps}
-        cancelText={t("actions.cancel", "Hủy")}
+        cancelText={t("actions.cancel")}
         formId={formId}
-        okText={t("actions.create_trucks", {
-          defaultValue: t("crud.createResourceButton", {
-            resource: resourceLabel,
-            defaultValue: "Tạo xe tải",
-          }),
-        })}
-        subtitle={t("crud.createSubtitle", {
-          resource: resourceLabel,
-          defaultValue: "Điền thông tin chi tiết để thêm mới Xe tải vào hệ thống.",
-        })}
-        title={t("crud.createTitle", { resource: resourceLabel })}
+        okText={t("trucks.create")}
+        subtitle={t("trucks.form.createHint")}
+        title={t("trucks.form.createTitle")}
         width={860}
       >
         <TruckForm
           form={form}
           formId={formId}
-          isModal={true}
+          isModal
           onFinish={submit}
           onValuesChange={formProps.onValuesChange}
         />

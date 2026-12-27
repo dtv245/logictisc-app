@@ -189,7 +189,7 @@ describe("Responsive CRUD Infrastructure", () => {
       );
 
       // Ô tìm kiếm luôn hiển thị
-      expect(screen.getByPlaceholderText("Nhập để tìm...")).toBeInTheDocument();
+      expect(screen.getByPlaceholderText("Biển số, số hiệu, số khung")).toBeInTheDocument();
 
       if (isMobile) {
         // Nút mở Drawer bộ lọc trên mobile

@@ -26,6 +26,7 @@ import {
   resourceFormDefinitions,
 } from "@/lib/crud/resourceForms";
 import type { ResourceFormField } from "@/types/crud/resourceForm.types";
+import { TRUCK_STATUSES, TRUCK_TYPES } from "@/utils/trucks/truckDisplay";
 
 export type ResourceFilterKind = "search" | "text" | "select" | "relation";
 
@@ -37,8 +38,10 @@ export interface ResourceFilterControl {
   labelKey: string;
   /** Khoá locale chữ gợi ý trong ô tìm; bỏ trống thì dùng câu chung. */
   placeholderKey?: string;
-  /** Chỉ có ở `kind: "select"`; giá trị enum, dịch qua `forms.options.*`. */
+  /** Chỉ có ở `kind: "select"`; giá trị enum, dịch qua `optionLabels`. */
   options?: readonly string[];
+  /** Nhóm khoá locale của các giá trị; bỏ trống thì dùng `forms.options`. */
+  optionLabels?: string;
   /** Chỉ có ở `kind: "relation"`; resource để `EntityPicker` nạp options. */
   relationResource?: string;
 }
@@ -52,6 +55,8 @@ interface FilterDeclaration {
   relationResource?: string;
   /** Giá trị backend nhận khi form không có danh sách chọn cho field này. */
   options?: readonly string[];
+  /** Nhóm khoá locale của các giá trị khi `forms.options` không nói đúng nghĩa. */
+  optionLabels?: string;
   /** Nhãn riêng khi nhãn của form không hợp với bộ lọc (form ghi "Mã khách hàng"). */
   labelKey?: string;
   /** Chữ gợi ý của ô tìm: nói đúng những gì backend tìm được ở đối tượng này. */
@@ -75,7 +80,11 @@ const filterDeclarations: Readonly<
   customers: [{ field: "search" }, { field: "status" }],
   employees: [{ field: "search" }, { field: "status" }, { field: "roleId" }],
   drivers: [{ field: "search" }, { field: "status" }],
-  trucks: [{ field: "search" }, { field: "status" }, { field: "type" }],
+  trucks: [
+    { field: "search", placeholderKey: "trucks.searchHint" },
+    { field: "status", options: TRUCK_STATUSES },
+    { field: "type", labelKey: "trucks.filterBody", optionLabels: "trucks.types", options: TRUCK_TYPES },
+  ],
   loads: [
     { field: "search", placeholderKey: "loadList.filters.searchHint" },
     { field: "status", options: LOAD_STATUSES },
@@ -151,7 +160,7 @@ export const resolveFilterControls = (
 
   const controls: ResourceFilterControl[] = [];
 
-  for (const { field, formField, labelKey: ownLabelKey, options, placeholderKey, relationResource } of declared) {
+  for (const { field, formField, labelKey: ownLabelKey, optionLabels, options, placeholderKey, relationResource } of declared) {
     if (field === "search") {
       controls.push({ field, kind: "search", labelKey: ownLabelKey ?? "filters.search", placeholderKey });
       continue;
@@ -159,7 +168,7 @@ export const resolveFilterControls = (
 
     const labelKey = ownLabelKey ?? `forms.fields.${field}`;
     if (options) {
-      controls.push({ field, kind: "select", labelKey, options });
+      controls.push({ field, kind: "select", labelKey, optionLabels, options });
       continue;
     }
 

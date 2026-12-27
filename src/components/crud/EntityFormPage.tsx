@@ -1,0 +1,155 @@
+/** Trang tạo và trang sửa của một đối tượng có form riêng: tên trang, đường dẫn, các tình trạng tải và lưu. */
+import { useForm } from "@refinedev/antd";
+import type { BaseRecord } from "@refinedev/core";
+import { Card, Skeleton } from "antd";
+import type { ComponentType, ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router-dom";
+
+import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { findNavTrail } from "@/config/navigation";
+import { recordPath, routes } from "@/constants/routes";
+import { useResourceEditContract } from "@/hooks/resources/useResourceEditContract";
+import { buildResourceMutation } from "@/lib/crud/resourceMutation";
+import { ApiHttpError } from "@/lib/httpError";
+import type { ApiError } from "@/types/api.types";
+import type { EntityFormProps } from "@/types/crud/entityForm.types";
+import { apiErrorText } from "@/utils/apiErrorText";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+
+type Values = Record<string, unknown>;
+type EntityResource = "customers" | "drivers" | "terminals" | "trucks";
+type FieldErrors = Record<string, string[] | undefined>;
+
+interface EntityPageProps {
+  Form: ComponentType<EntityFormProps>;
+  /** Lỗi của ô mà backend chỉ báo bằng mã lỗi, ví dụ mã đã có người dùng. */
+  fieldErrorsOf?: (error: ApiError) => FieldErrors;
+  resource: EntityResource;
+}
+
+interface FrameProps {
+  backTo: string;
+  children: ReactNode;
+  description?: ReactNode;
+  /** Đường dẫn tới bản ghi đang sửa. */
+  record?: ReactNode;
+  resource: EntityResource;
+  title: string;
+}
+
+const Frame = ({ backTo, children, description, record, resource, title }: FrameProps) => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const trail = (findNavTrail(resource) ?? []).map((key) => t(key));
+  const list = <Link key="list" to={routes.resources[resource].list}>{trail.at(-1)}</Link>;
+  return (
+    <main className="resource-list-page" data-testid={`${resource}-form-page`}>
+      <PageHeader
+        breadcrumb={[...trail.slice(0, -1), list, ...(record ? [record, t("actions.edit")] : [title])]}
+        description={description}
+        onBack={() => navigate(backTo)}
+        showTitle
+        title={title}
+      />
+      {children}
+    </main>
+  );
+};
+
+interface EntityCreatePageProps extends EntityPageProps {
+  description?: string;
+  title: string;
+}
+
+export const EntityCreatePage = ({ description, fieldErrorsOf, Form, resource, title }: EntityCreatePageProps) => {
+  const navigate = useNavigate();
+  const list = routes.resources[resource].list;
+  const { form, formProps, saveButtonProps } = useForm<BaseRecord, ApiError, Values>({
+    action: "create",
+    onMutationError: (error) => applyBackendFieldErrors(form, { ...error.errors, ...fieldErrorsOf?.(error) }),
+    redirect: "show",
+    resource,
+  });
+
+  return (
+    <Frame backTo={list} description={description} resource={resource} title={title}>
+      <Form
+        form={form}
+        onCancel={() => navigate(list)}
+        onFinish={(values) => void formProps.onFinish?.(buildResourceMutation(resource, values))}
+        onValuesChange={formProps.onValuesChange}
+        saveButtonProps={saveButtonProps}
+      />
+    </Frame>
+  );
+};
+
+interface EntityEditPageProps extends EntityPageProps {
+  /** Tên bản ghi trên đường dẫn và trong tên trang. */
+  nameOf: (record: Values) => string;
+  titleOf: (name: string) => string;
+}
+
+export const EntityEditPage = ({ fieldErrorsOf, Form, nameOf, resource, titleOf }: EntityEditPageProps) => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { form, formProps, queryResult, saveButtonProps } = useForm<BaseRecord, ApiError, Values>({
+    action: "edit",
+    onMutationError: (error) => {
+      applyBackendFieldErrors(form, { ...error.errors, ...fieldErrorsOf?.(error) });
+      contract.reportError(error);
+    },
+    redirect: "show",
+    resource,
+  });
+  const record = queryResult?.data?.data as Values | undefined;
+  const contract = useResourceEditContract(resource, form, record);
+
+  const error = queryResult?.error;
+  if (error instanceof ApiHttpError && error.statusCode === 403) return <ForbiddenState />;
+  if (error && !record) {
+    return (
+      <QueryErrorState
+        description={apiErrorText(error, t, t("crud.loadError"))}
+        onRetry={() => void queryResult?.refetch()}
+        retrying={Boolean(queryResult?.isFetching)}
+      />
+    );
+  }
+
+  const { list, show } = routes.resources[resource];
+  const detail = record?.id ? recordPath(show, String(record.id)) : list;
+  const name = record ? nameOf(record) : "";
+  return (
+    <Frame
+      backTo={detail}
+      record={<Link key="record" to={detail}>{name}</Link>}
+      resource={resource}
+      title={titleOf(name)}
+    >
+      {record ? (
+        <>
+          {contract.feedback}
+          <Form
+            form={form}
+            initialValues={record}
+            isEdit
+            onCancel={() => navigate(detail)}
+            onFinish={(values) => void formProps.onFinish?.(contract.prepare(values))}
+            onValuesChange={(changed, values) => {
+              contract.onValuesChange(changed, values);
+              formProps.onValuesChange?.(changed, values);
+            }}
+            saveButtonProps={saveButtonProps}
+          />
+        </>
+      ) : (
+        <Card>
+          <Skeleton active paragraph={{ rows: 8 }} />
+        </Card>
+      )}
+    </Frame>
+  );
+};

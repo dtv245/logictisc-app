@@ -32,26 +32,13 @@ export const FormFooterBar = ({
   const submitsForm = (saveButtonProps?.htmlType ?? "submit") === "submit";
 
   return (
-    <div
-      style={{
-        position: "sticky",
-        bottom: 0,
-        zIndex: 100,
-        background: "rgba(255, 255, 255, 0.95)",
-        backdropFilter: "blur(8px)",
-        padding: "16px 24px",
-        marginTop: 32,
-        borderRadius: "8px 8px 0 0",
-        borderTop: "1px solid #f0f0f0",
-        boxShadow: "0 -4px 12px rgba(0, 0, 0, 0.05)",
-      }}
-    >
-      <Flex align="center" justify="space-between" wrap="wrap" gap="middle">
+    <div className="form-footer-bar">
+      <Flex align="center" gap="middle" justify="space-between" wrap>
         <div>{extra}</div>
         <Flex align="center" gap="small">
           {onCancel && (
             <Button onClick={onCancel} disabled={Boolean(isLoading || saveButtonProps?.loading)}>
-              {cancelText ?? t("actions.cancel", "Hủy")}
+              {cancelText ?? t("actions.cancel")}
             </Button>
           )}
           <Button
@@ -61,7 +48,7 @@ export const FormFooterBar = ({
             {...saveButtonProps}
             onClick={submitsForm ? undefined : saveButtonProps?.onClick}
           >
-            {saveText ?? saveButtonProps?.children ?? t("actions.save", "Lưu")}
+            {saveText ?? saveButtonProps?.children ?? t("actions.save")}
           </Button>
         </Flex>
       </Flex>

@@ -1068,6 +1068,16 @@
 }
 
 /* Bản đồ nhỏ tràn hết bề ngang của ngăn, như trong bản vẽ. */
+/* Bản đồ trong ngăn chạm hai mép ngăn. */
+.quick-view-drawer__bleed {
+  margin-inline: -24px;
+}
+
+.quick-view-drawer h5.ant-typography {
+  margin-bottom: 8px;
+  font-size: v.$font-size-base;
+}
+
 .quick-view-drawer .tms-panel--bare {
   margin-inline: -24px;
   border-radius: 0;
@@ -1773,4 +1783,46 @@
     margin-inline-start: 0;
     padding-block: 0;
   }
+}
+
+/* Giấy tờ của xe: mỗi dòng một giấy, tên và hạn bên trái, tình trạng bên phải. */
+.truck-papers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.truck-paper {
+  padding-block: 8px;
+  border-top: 1px solid var(--color-border-secondary);
+}
+
+/* Form dài: mỗi nhóm ô một thẻ, thanh Hủy và Lưu luôn ở đáy khung nhìn. */
+.form-section-card.ant-card {
+  margin-bottom: 16px;
+  scroll-margin-top: 72px;
+
+  .ant-card-head-title {
+    padding-block: 12px;
+    white-space: normal;
+  }
+
+  .ant-card-head-title > .ant-typography {
+    display: block;
+    margin: 0;
+    font-weight: v.$font-weight-normal;
+  }
+
+  .ant-card-head-title > h5.ant-typography {
+    font-weight: v.$font-weight-semibold;
+  }
+}
+
+.form-footer-bar {
+  position: sticky;
+  z-index: 10;
+  bottom: 0;
+  padding: 12px 24px;
+  border-top: 1px solid var(--color-border-secondary);
+  background: var(--color-bg-container);
 }

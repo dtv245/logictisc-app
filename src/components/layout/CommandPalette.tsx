@@ -15,7 +15,7 @@ import { ALL_NAV_ITEMS } from "@/components/layout/navVisibility";
 import { StatusTag } from "@/components/ui/StatusTag";
 import type { NavBadgesMap } from "@/hooks/useNavLiveBadges";
 import { useRecordSearch, type FoundRecord } from "@/hooks/useRecordSearch";
-import { normalizeVi } from "@/utils/vehicle";
+import { searchableText } from "@/utils/searchableText";
 import "./CommandPalette.scss";
 
 export interface CommandPaletteProps {
@@ -53,11 +53,11 @@ const PaletteContent = ({
     return () => window.clearTimeout(timer);
   }, []);
 
-  const needle = normalizeVi(query.trim());
+  const needle = searchableText(query.trim());
   const screens: Option[] = ALL_NAV_ITEMS.filter(
     (item) =>
       allowedKeys.has(item.key) &&
-      (normalizeVi(t(item.labelKey)).includes(needle) || item.route.includes(needle)),
+      (searchableText(t(item.labelKey)).includes(needle) || item.route.includes(needle)),
   ).map((item) => ({
     key: item.key,
     title: t(item.labelKey),

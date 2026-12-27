@@ -186,7 +186,7 @@ export const ResourceListToolbar = ({
           id={id}
           onChange={(next: string | undefined) => onFilterChange(control.field, next)}
           options={(control.options ?? []).map((option) => ({
-            label: translateOptional(i18n, (key) => t(key), `forms.options.${option}`, option),
+            label: translateOptional(i18n, (key) => t(key), `${control.optionLabels ?? "forms.options"}.${option}`, option),
             value: option,
           }))}
           placeholder={t("filters.allStatuses")}

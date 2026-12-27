@@ -54,8 +54,8 @@ export interface CrudColumnsOptions<TData extends BaseRecord> {
   fixedActions?: boolean | "right" | "left";
   /** Các hành động bổ sung ngoài Xem / Sửa / Xóa chuẩn */
   extraActions?: (record: TData) => ExtraActionItem[];
-  /** Nội dung riêng của cột thao tác, thay cho bộ nút Xem / Sửa / Xóa. */
-  renderActions?: (record: TData) => React.ReactNode;
+  /** Nội dung riêng của cột thao tác, thay cho bộ nút Xem / Sửa / Xóa. `null` là không có cột thao tác. */
+  renderActions?: ((record: TData) => React.ReactNode) | null;
 }
 
 export const createCrudColumns = <TData extends BaseRecord>(
@@ -94,22 +94,22 @@ export const createCrudColumns = <TData extends BaseRecord>(
         ...(render ? { render } : {}),
       }),
     ),
-    {
+    ...(options?.renderActions === null ? [] : [{
       key: "actions",
       titleKey: "columns.actions",
       width: options?.actionsWidth ?? 130,
-      align: options?.renderActions ? "left" : "center",
+      align: options?.renderActions ? "left" as const : "center" as const,
       fixed: options?.fixedActions === true ? "right" : (options?.fixedActions ?? undefined),
-      render: (_, record) =>
+      render: (_: unknown, record: TData) =>
         options?.renderActions ? (
-          options.renderActions(record as TData)
+          options.renderActions(record)
         ) : (
           <ActionButtons
             record={record as BaseRecord}
             resource={resource}
-            extraActions={options?.extraActions ? options.extraActions(record as TData) : undefined}
+            extraActions={options?.extraActions ? options.extraActions(record) : undefined}
           />
         ),
-    },
+    }]),
   ];
 };

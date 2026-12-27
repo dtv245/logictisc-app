@@ -4,6 +4,7 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { trucks } from "@/locales/trucks";
 import { overview } from "@/locales/overview";
 import { fleetMap } from "@/locales/fleetMap";
 import { dispatchBoard } from "@/locales/dispatchBoard";
@@ -272,6 +273,7 @@ export const jaMessages = {
   dispatchBoard: dispatchBoard.ja,
   fleetMap: fleetMap.ja,
   overview: overview.ja,
+  trucks: trucks.ja,
   loadForm: loadForm.ja,
   larkBase: {
     notSynced: "未同期",

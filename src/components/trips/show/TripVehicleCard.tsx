@@ -9,8 +9,9 @@ import { TripDriverAssignments } from "@/components/trips/show/TripDriverAssignm
 import { routes } from "@/constants/routes";
 import type { TripDetailState } from "@/hooks/trips/useTripDetail";
 import type { Trip } from "@/types/trips/trip.types";
+import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { telHref } from "@/utils/formatters/phone";
-import { formatCapacity, getVehicleTypeLabel } from "@/utils/vehicle";
+import { truckCapacity, truckPlate, truckTypeLabel } from "@/utils/trucks/truckDisplay";
 
 interface TripVehicleCardProps {
   canManageDrivers: boolean;
@@ -21,7 +22,7 @@ interface TripVehicleCardProps {
 const detailPath = (template: string, id: string) => template.replace(":id", encodeURIComponent(id));
 
 export const TripVehicleCard = ({ canManageDrivers, detail, trip }: TripVehicleCardProps) => {
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
   const [isManaging, setIsManaging] = useState(false);
   const { drivers, truck } = detail;
   const text = (key: string) => t(`tripDetail.vehicle.${key}`);
@@ -55,7 +56,7 @@ export const TripVehicleCard = ({ canManageDrivers, detail, trip }: TripVehicleC
       "truck",
       trip.truckId && truck ? (
         <Link to={detailPath(routes.resources.trucks.show, trip.truckId)}>
-          {truck.licensePlate || truck.number}
+          {truckPlate(truck)}
         </Link>
       ) : (
         trip.truckNumber?.trim() || text("noTruck")
@@ -63,8 +64,8 @@ export const TripVehicleCard = ({ canManageDrivers, detail, trip }: TripVehicleC
     ],
     ...(truck
       ? ([
-          ["type", getVehicleTypeLabel(truck.type)],
-          ["capacity", formatCapacity(truck.vehicleCapacity)],
+          ["type", truckTypeLabel(truck.type, t)],
+          ["capacity", truckCapacity(truck.vehicleCapacity, toIntlLocale(i18n.language))],
         ] satisfies Array<[string, ReactNode]>)
       : []),
     ...(drivers.others.length > 0

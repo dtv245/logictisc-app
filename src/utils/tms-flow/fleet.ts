@@ -6,9 +6,11 @@ import type { TripStopExecution } from "@/types/trips/trips.types";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
 import { haversineDistanceMeters } from "@/utils/loads/loadPricing";
 import type { GeoCoordinate } from "@/utils/routeEstimate";
+import { searchableText } from "@/utils/searchableText";
 import { isStatus } from "@/utils/statusMatch";
 import { isValidCoordinatePair } from "@/utils/tms-flow/mapbox";
 import { describeTripSituation } from "@/utils/trips/tripSituation";
+import { truckPlate } from "@/utils/trucks/truckDisplay";
 
 /** Xe cách đường đi quá xa thì không chia được phần đã đi. */
 const OFF_ROUTE_METERS = 5_000;
@@ -54,7 +56,7 @@ export const buildFleet = (
       return {
         etas,
         group: groupOf(state),
-        plate: truck.licensePlate?.trim() || truck.number,
+        plate: truckPlate(truck),
         position: lngLat(truck.currentLocationLatitude, truck.currentLocationLongitude),
         situation,
         state,
@@ -82,16 +84,13 @@ export const parseFleetFilter = (value: string | null): FleetFilter => {
   return value === "stopped" ? "stopped" : "all";
 };
 
-const searchable = (value: string) =>
-  value.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase();
-
 export const filterFleet = (vehicles: readonly FleetVehicle[], filter: FleetFilter, query: string): FleetVehicle[] => {
-  const wanted = searchable(query.trim());
+  const wanted = searchableText(query.trim());
   return vehicles.filter(({ group, plate, trip, truck }) =>
     (filter === "all" || group === filter)
     && (!wanted
       || [plate, truck.number, truck.mainDriverName, trip?.number, trip?.name]
-        .some((value) => value != null && searchable(String(value)).includes(wanted))));
+        .some((value) => value != null && searchableText(String(value)).includes(wanted))));
 };
 
 export const locatedStops = (stops: readonly TripStopExecution[]) =>
