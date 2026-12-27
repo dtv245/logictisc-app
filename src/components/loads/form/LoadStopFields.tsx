@@ -2,7 +2,7 @@
  * Một điểm lấy hoặc giao: chọn nơi có sẵn là xong, địa chỉ chi tiết gập lại.
  * Khối địa chỉ luôn được mount để giá trị tự điền và kiểm tra bắt buộc vẫn chạy khi đang gập.
  */
-import { Button, Col, DatePicker, Form, Row, type FormInstance } from "antd";
+import { Button, Col, DatePicker, Form, Row, Typography, type FormInstance } from "antd";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -10,6 +10,7 @@ import { AddressCoordinateAutofill } from "@/components/forms/AddressCoordinateA
 import { AddressFields } from "@/components/forms/AddressFields";
 import { TerminalAddressAutofill } from "@/components/loads/form/TerminalAddressAutofill";
 import { TerminalSelect } from "@/components/terminals/TerminalSelect";
+import { useStopHoursWarning } from "@/hooks/terminals/useStopHoursWarning";
 import { readCoordinate } from "@/utils/forms/coordinateFields";
 import { DATE_TIME_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
 import { placeName } from "@/utils/loads/loadListRow";
@@ -34,6 +35,11 @@ export function LoadStopFields({ coordinatesRequired, form, stop }: LoadStopFiel
   const city = Form.useWatch(`${addressPrefix}City`, form) as string | undefined;
   const state = Form.useWatch(`${addressPrefix}State`, form) as string | undefined;
   const address = placeName(line1, city, state);
+  const timeField = stop === "origin" ? "requestedPickupDate" : "requestedDeliveryDate";
+  const hoursWarning = useStopHoursWarning(
+    Form.useWatch(terminalField, form) as string | undefined,
+    Form.useWatch(timeField, form),
+  );
 
   // Ô chọn nơi báo lỗi thay cho địa chỉ đang gập, nên có địa chỉ rồi thì lỗi đó hết đúng.
   useEffect(() => {
@@ -75,7 +81,8 @@ export function LoadStopFields({ coordinatesRequired, form, stop }: LoadStopFiel
         <Col md={10} xs={24}>
           <Form.Item
             label={t(`loadForm.stop.${side}Time`)}
-            name={stop === "origin" ? "requestedPickupDate" : "requestedDeliveryDate"}
+            extra={hoursWarning ? <Typography.Text type="warning">{hoursWarning}</Typography.Text> : null}
+            name={timeField}
             {...(stop === "destination" ? { dependencies: ["requestedPickupDate"] } : {})}
             {...isoDateFieldProps}
             rules={[

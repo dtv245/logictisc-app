@@ -111,7 +111,7 @@ export const openOrders = (page: Page, address: string, { failures = {}, loads, 
   });
 
 const sites = [
-  { id: "00000000-0000-4000-8000-00000000a001", name: "Kho Minh Phát, KCN Sóng Thần 1", code: "MP-ST1", addressLine1: "Đường số 6, KCN Sóng Thần 1", addressCity: "Dĩ An", addressState: "Bình Dương", addressZipCode: "820000", addressCountry: "VN", latitude: 10.895, longitude: 106.752 },
+  { id: "00000000-0000-4000-8000-00000000a001", name: "Kho Minh Phát, KCN Sóng Thần 1", code: "MP-ST1", addressLine1: "Đường số 6, KCN Sóng Thần 1", addressCity: "Dĩ An", addressState: "Bình Dương", addressZipCode: "820000", addressCountry: "VN", latitude: 10.895, longitude: 106.752, workingHoursOpen: "06:00:00", workingHoursClose: "22:00:00" },
   { id: "00000000-0000-4000-8000-00000000a002", name: "Kho Cái Răng", code: "CR-01", addressLine1: "Quốc lộ 1A", addressCity: "Cái Răng", addressState: "Cần Thơ", addressZipCode: "900000", addressCountry: "VN", latitude: 10.001, longitude: 105.785 },
 ];
 

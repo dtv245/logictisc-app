@@ -6,6 +6,8 @@ import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { CustomerForm } from "@/components/customers/CustomerForm";
 import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
 import type { CustomerView } from "@/types/handoff.generated";
+import { customerFieldErrors } from "@/utils/customers/customerDisplay";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 
 const ADDRESS_SECTION_FIELDS = new Set([
   "addressLine1",
@@ -37,7 +39,9 @@ export const CustomerCreateModal = ({ trigger, onCreated }: CustomerCreateModalP
     resource: "customers",
     resourceLabel,
     onCreated,
-    onError: (error) => {
+    isShownInForm: (error) => Object.keys(customerFieldErrors(error, t)).length > 0,
+    onError: (error, form) => {
+      applyBackendFieldErrors(form, customerFieldErrors(error, t));
       const backendErrors = error.errors ?? {};
       if (Object.keys(backendErrors).some((field) => ADDRESS_SECTION_FIELDS.has(field))) {
         setAddressExpanded(true);

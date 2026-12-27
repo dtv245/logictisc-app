@@ -1,11 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as refineCore from "@refinedev/core";
 import {
   CONTAINER_CONTRACT_CONFIRMED,
-  TerminalContainersTab,
-} from "@/components/terminals/TerminalContainersTab";
+  TerminalContainers,
+} from "@/components/terminals/TerminalContainers";
 import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import type { Container } from "@/types/containers/container.types";
 
@@ -16,7 +16,7 @@ vi.mock("@refinedev/core", () => ({
   useCan: () => ({ data: { can: access.can }, isLoading: access.isLoading }),
 }));
 
-describe("TerminalContainersTab — Tab containers tại bến", () => {
+describe("TerminalContainers", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     access.can = true;
@@ -74,7 +74,7 @@ describe("TerminalContainersTab — Tab containers tại bến", () => {
 
     render(
       <MemoryRouter>
-        <TerminalContainersTab terminalId="term-123" />
+        <TerminalContainers terminalId="term-123" />
       </MemoryRouter>,
     );
 
@@ -108,7 +108,7 @@ describe("TerminalContainersTab — Tab containers tại bến", () => {
           "/terminals/term-123?terminalContainersTerminalId=term-123&terminalContainersPage=3&terminalContainersPageSize=20",
         ]}
       >
-        <TerminalContainersTab terminalId="term-123" />
+        <TerminalContainers terminalId="term-123" />
       </MemoryRouter>,
     );
 
@@ -139,7 +139,7 @@ describe("TerminalContainersTab — Tab containers tại bến", () => {
 
     const { container } = render(
       <MemoryRouter>
-        <TerminalContainersTab terminalId="term-123" />
+        <TerminalContainers terminalId="term-123" />
       </MemoryRouter>,
     );
 
@@ -153,13 +153,13 @@ describe("TerminalContainersTab — Tab containers tại bến", () => {
 
     render(
       <MemoryRouter>
-        <TerminalContainersTab terminalId="term-123" />
+        <TerminalContainers terminalId="term-123" />
       </MemoryRouter>,
     );
 
     expect(screen.getByText("MSCU1234567")).toBeInTheDocument();
     expect(screen.getByText("40HC")).toBeInTheDocument();
-    expect(screen.getByText("loaded")).toBeInTheDocument();
+    expect(screen.getByText("Có hàng")).toBeInTheDocument();
     expect(screen.getByText(/28\.500 kg|28,500 kg/)).toBeInTheDocument();
     expect(screen.getByText("SEAL-9876")).toBeInTheDocument();
     expect(screen.getByText("TGHU7654321")).toBeInTheDocument();
@@ -174,7 +174,7 @@ describe("TerminalContainersTab — Tab containers tại bến", () => {
 
     render(
       <MemoryRouter>
-        <TerminalContainersTab terminalId="term-123" />
+        <TerminalContainers terminalId="term-123" />
       </MemoryRouter>,
     );
 
@@ -191,7 +191,7 @@ describe("TerminalContainersTab — Tab containers tại bến", () => {
 
     render(
       <MemoryRouter>
-        <TerminalContainersTab terminalId="term-123" />
+        <TerminalContainers terminalId="term-123" />
       </MemoryRouter>,
     );
 
@@ -205,35 +205,34 @@ describe("TerminalContainersTab — Tab containers tại bến", () => {
 
     render(
       <MemoryRouter>
-        <TerminalContainersTab terminalId="term-123" />
+        <TerminalContainers terminalId="term-123" />
       </MemoryRouter>,
     );
 
     expect(
-      screen.getByText("Hiện không có container nào đang lưu bãi tại bến này"),
+      screen.getByText("Không có container nào ở đây."),
     ).toBeInTheDocument();
   });
 
-  it("hiển thị Alert thông tin khi API gặp lỗi", () => {
+  it("tải lỗi thì nói lỗi và cho thử lại, không giả làm danh sách rỗng", () => {
+    const refetch = vi.fn();
     vi.mocked(refineCore.useCustom).mockReturnValue({
-      data: null,
-      isLoading: false,
+      data: undefined,
+      error: { code: "INTERNAL_ERROR", message: "", statusCode: 500 },
       isError: true,
-      error: { message: "Network Error 500" },
-      refetch: vi.fn(),
+      isFetching: false,
+      refetch,
     } as unknown as ReturnType<typeof refineCore.useCustom>);
 
     render(
       <MemoryRouter>
-        <TerminalContainersTab terminalId="term-123" />
+        <TerminalContainers terminalId="term-123" />
       </MemoryRouter>,
     );
 
-    expect(
-      screen.getByText("Không tải được danh sách Container tại bến"),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/không thành công/)).toBeInTheDocument();
-    expect(screen.getByText(/Network Error 500/)).toBeInTheDocument();
+    expect(screen.queryByText("Không có container nào ở đây.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Thử lại/ }));
+    expect(refetch).toHaveBeenCalledTimes(1);
   });
 
   it("không gửi request container khi vai trò không có quyền đọc bến bãi", () => {
@@ -248,7 +247,7 @@ describe("TerminalContainersTab — Tab containers tại bến", () => {
 
     render(
       <MemoryRouter>
-        <TerminalContainersTab terminalId="term-123" />
+        <TerminalContainers terminalId="term-123" />
       </MemoryRouter>,
     );
 
@@ -257,9 +256,7 @@ describe("TerminalContainersTab — Tab containers tại bến", () => {
         queryOptions: expect.objectContaining({ enabled: false }),
       }),
     );
-    expect(
-      screen.getByText(/không có quyền|do not have permission/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Không có quyền truy cập")).toBeInTheDocument();
     expect(screen.queryByText("MSCU1234567")).not.toBeInTheDocument();
   });
 });

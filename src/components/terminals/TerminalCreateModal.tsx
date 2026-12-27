@@ -1,42 +1,28 @@
+/** Hộp thêm nhanh một địa điểm, dùng ở danh sách kho bãi và ngay trong form đơn hàng. */
 import type { BaseRecord } from "@refinedev/core";
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { TerminalForm } from "@/components/terminals/TerminalForm";
 import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
 import type { Terminal } from "@/types/terminals/terminal.types";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { isTerminalCodeTaken, terminalFieldErrors } from "@/utils/terminals/terminalDisplay";
 
-export interface TerminalCreateModalProps {
-  trigger: (show: () => void) => ReactNode;
-  /** Callback nhận đúng đối tượng Terminal trả về sau khi tạo mới */
+interface TerminalCreateModalProps {
   onCreated?: (terminal: Terminal) => void;
+  trigger: (show: () => void) => ReactNode;
 }
 
-/**
- * TerminalCreateModal — Popup tạo mới Cảng / Bến bãi (Terminal):
- * - Request: CreateTerminalRequest (name*, code*, countryCode*, type*, notes, addressLine1*, addressLine2, addressCity*, addressState*, addressZipCode*, addressCountry*)
- * - Response: Terminal
- */
 export const TerminalCreateModal = ({ trigger, onCreated }: TerminalCreateModalProps) => {
   const { t } = useTranslation();
-  const resourceLabel = t("resources.terminals", { defaultValue: "Cảng / Bến bãi" });
-
   const { form, formProps, formId, show, submit, frameProps } = useResourceCreateModal<Terminal & BaseRecord>({
-    resource: "terminals",
-    resourceLabel,
+    isShownInForm: isTerminalCodeTaken,
     onCreated,
-    isShownInForm: (error) => error.statusCode === 409 || error.code === "CONFLICT",
-    onError: (error, form) => {
-      if (error.statusCode === 409 || error.code === "CONFLICT") {
-        form.setFields([
-          {
-            name: "code",
-            errors: ["Mã UN/LOCODE này đã tồn tại trên hệ thống"],
-          },
-        ]);
-      }
-    },
+    onError: (error, target) => applyBackendFieldErrors(target, terminalFieldErrors(error, t)),
+    resource: "terminals",
+    resourceLabel: t("resources.terminals"),
   });
 
   return (
@@ -44,14 +30,10 @@ export const TerminalCreateModal = ({ trigger, onCreated }: TerminalCreateModalP
       {trigger(show)}
       <ResourceModalFrame
         {...frameProps}
-        cancelText={t("actions.cancel", "Hủy")}
         formId={formId}
-        okText="Tạo bến bãi"
-        subtitle={t("crud.createSubtitle", {
-          resource: resourceLabel,
-          defaultValue: "Điền thông tin định danh cảng / bến bãi, mã UN/LOCODE và địa chỉ chi tiết.",
-        })}
-        title={t("crud.createTitle", { resource: resourceLabel })}
+        okText={t("terminals.create")}
+        subtitle={t("terminals.form.createHint")}
+        title={t("terminals.create")}
         width={860}
       >
         <TerminalForm
