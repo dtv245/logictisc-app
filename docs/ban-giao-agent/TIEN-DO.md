@@ -29,7 +29,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 23 | C | M-13 Bảng lương /payroll | xong | feat/ui-tai-chinh | Lập bảng lương từ quyết toán đã khóa, năm bước duyệt, bảng lương từng tài xế có dòng cộng và Xuất Excel, phiếu lương và chi trả trong ngăn bên, đối soát chi trả. Chưa có: danh sách bảng lương, nút Trả lại để sửa, cột Lương cơ bản và Phụ cấp, tên người lập và người duyệt (xem API cần backend làm); lệnh "không phải trả" cho tài xế có thực nhận bằng 0 |
 | 24 | D | LK-01 Đăng nhập /login | xong | feat/ui-man-moi | Giao diện theo bản vẽ, luồng đăng nhập giữ nguyên. Chưa có: tự đăng nhập khi mở trong Lark, tên người quản lý khi tài khoản chưa được cấp quyền, vì thiếu API |
 | 25 | D | CD-01 Cài đặt AI /settings | xong | feat/ui-man-moi | 4 tab, chỉ xem, đọc từ ba API. Đã bỏ hộp cũ và xóa khóa lưu trong trình duyệt. Chưa có: tab Kết quả 30 ngày, lưu cài đặt, vì thiếu API |
-| 26 | D | LK-05 Kết nối Lark /settings | chưa làm | feat/ui-man-moi | |
+| 26 | D | LK-05 Kết nối Lark /settings | xong | feat/ui-man-moi | Sau cờ larkSettings, mặc định tắt. Đủ thao tác và tình trạng trên dữ liệu mẫu trong e2e; app thật báo chưa kết nối vì chưa có API |
 | 27 | D | LK-02 App trong Lark, máy tính | chưa làm | feat/ui-man-moi | |
 | 28 | D | LK-03 App trong Lark, điện thoại | chưa làm | feat/ui-man-moi | |
 | 29 | D | TX-01 Chuyến hôm nay /t/:token | chưa làm | feat/ui-man-moi | |
@@ -154,6 +154,12 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Thông tin còn thiếu của cài đặt AI (CD-01): thêm vào `GET /api/ai/features` các trường `debounceSeconds, providerTimeoutSeconds, decisionLifetimeHours, dataSent[], dataNeverSent[]`, và `GET /api/ai/rules` trả `[{ code, severity, dismissible }]`, `GET /api/ai/scoring` trả `[{ key, weight }]` kèm số phiên bản; hiện app phải chép các mục này từ mã backend
 - Kết quả 30 ngày (CD-01): `GET /api/ai/outcomes?from&to` trả `{ proposed, approvedAsIs, changedTruck, rejected, expired, reasons: [{ code, count }], overrides: [{ sessionNumber, loadId, suggestedTruck, chosenTruck, reason }] }`
 - Nhật ký AI (CD-01): thêm `calledByName, dataSent, providerCalled` vào từng dòng của `GET /api/ai/runs`, và lọc theo ngày, số đơn; hiện lần xếp theo công thức không rõ đã gọi dịch vụ hay chưa
+- Đọc kết nối Lark (LK-05): `GET /api/lark/settings` trả `{ signIn: { appName, maskedAppId, callbackUrl, isEnabled, isAutomatic }, base: { environment, tables: [{ key, lastSyncedAt, rows, conflicts: [{ id, record, field, appValue, larkValue }] }] }, bot: { groupName, isEnabled, rules: [{ kind, severity, toGroup, toPerson, isGroupLocked }], windows: { CRITICAL, HIGH, MEDIUM, INFO } }, employees: [{ id, name, title, isLinked }] }`; chỉ ADMIN, không trả khóa bí mật
+- Đổi kết nối Lark (LK-05): `PATCH /api/lark/settings` gửi một trong `{ automaticSignIn }`, `{ botEnabled }`, `{ rule: { kind, channel, enabled } }`; máy chủ phải từ chối gửi tin lương và báo cáo vào nhóm
+- Kiểm tra kết nối Lark (LK-05): `POST /api/lark/settings/check` trả `[{ part: credentials|permissions|callback|bot|base, isOk, detail }]`; `POST /api/lark/bot/test` gửi thẻ mẫu
+- Đồng bộ Lark Base (LK-05): `POST /api/lark/base/sync` đẩy mọi bảng; `POST /api/lark/base/conflicts/{id}` gửi `{ keep: app|lark }`. Hiện chỉ có đồng bộ từng đơn, từng tài xế và một chiều
+- Liên kết nhân viên với Lark (LK-05): `GET /api/lark/people?query` trả `[{ id, name, email }]`; `PUT /api/employees/{id}/lark-account` gửi `{ personId }`; `DELETE /api/employees/{id}/lark-account`
+- 9 loại thông báo mới cho bot (LK-05): `LOAD_WITHOUT_TRUCK, DRIVING_LIMIT_NEAR, TRUCK_SIGNAL_LOST, LOAD_DELIVERED, DISPATCH_PROPOSAL_READY, TRUCK_DOCUMENT_EXPIRED, POD_MISSING, INVOICE_OVERDUE, PAYMENT_UNMATCHED`; và giờ gửi theo mức, vì bot hiện gửi ngay mọi tin
 
 ## Tự quyết
 
@@ -260,3 +266,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - CD-01: không dựng tab "Kết quả 30 ngày", thẻ "Người duyệt" và các công tắc của việc AI chưa làm, vì không có số liệu. Mục "Chạy thử" bỏ vì backend trả giá trị nhưng không dùng tới
 - CD-01: chỉ quản trị viên vào được, theo bản vẽ. Backend hiện cho cả điều phối viên đọc, app siết hẹp hơn chứ không nới
 - Menu Cài đặt thành nhóm, gồm "Giao diện và ngôn ngữ" (trang `/settings` cũ, ai cũng vào được) và "AI"
+- Cờ tính năng `larkSettings`, `larkShell`, `driverTripLink` không khai trong runtime config thì coi là tắt. Cờ tắt thì route không tồn tại, nên địa chỉ ra đúng trang 404 chung
+- LK-05: khi chưa có API, màn chỉ hiện câu "chưa kết nối với máy chủ", không vẽ thẻ rỗng, để không ai tưởng Lark đang tắt
+- LK-05: giờ gửi của từng mức (ngoài giờ, trong ca, gộp) lấy từ dữ liệu, không ghi cứng, vì backend hiện gửi ngay mọi tin
+- LK-05: "Xem từng loại" dẫn tới trang Thông báo, nơi có chú giải bốn mức

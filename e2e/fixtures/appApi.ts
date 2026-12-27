@@ -37,8 +37,12 @@ export type AppApi = Record<string, Handler | object | null>;
 export interface AppFixture {
   api?: AppApi;
   dark?: boolean;
+  /** Các cờ `featureFlags` đang bật. */
+  flags?: string[];
   locale?: string;
   roles?: string[];
+  /** Nối dữ liệu mẫu cho các màn chưa có API; bỏ trống là "chưa kết nối" như app thật. */
+  samples?: boolean;
   /** Mở app khi chưa đăng nhập. */
   signedOut?: boolean;
 }

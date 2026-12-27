@@ -1,0 +1,33 @@
+/* Kết nối Lark: thẻ chứa bảng thì bảng chạm sát mép, phần dưới bảng thụt vào như cũ. */
+.lark-settings__card.ant-card {
+  height: 100%;
+}
+
+.lark-settings__card--table.ant-card > .ant-card-body {
+  padding: 0;
+
+  .ant-table-cell:first-child {
+    padding-left: 24px;
+  }
+
+  .ant-table-cell .ant-btn-link {
+    height: auto;
+    padding: 0;
+  }
+
+  @media (max-width: 575px) {
+    .ant-table-cell:first-child {
+      padding-left: 16px;
+    }
+  }
+}
+
+.lark-settings__foot,
+.lark-settings__foot.ant-typography {
+  margin: 0;
+  padding: 16px 24px;
+
+  @media (max-width: 575px) {
+    padding: 16px;
+  }
+}

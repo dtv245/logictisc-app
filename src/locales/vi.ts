@@ -1,3 +1,4 @@
+import { larkSettings } from "@/locales/larkSettings";
 import { aiSettings } from "@/locales/aiSettings";
 import { payrollRuns } from "@/locales/payrollRuns";
 import { driverSettlements } from "@/locales/driverSettlements";
@@ -170,6 +171,7 @@ export const viMessages = {
   payments: payments.vi,
   profit: profit.vi,
   driverSettlements: driverSettlements.vi,
+  larkSettings: larkSettings.vi,
   aiSettings: aiSettings.vi,
   payrollRuns: payrollRuns.vi,
   loadForm: loadForm.vi,

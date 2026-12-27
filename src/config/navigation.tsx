@@ -15,6 +15,7 @@ import {
 import type { ReactNode } from "react";
 
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/api/payroll/payroll.api";
+import type { ScreenFlag } from "@/config/featureFlags";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
 import { routes } from "@/constants/routes";
 import type { AccessResource } from "@/types/roles/roles.types";
@@ -31,6 +32,8 @@ export type NavItem = {
   resource?: string;
   /** Quyền chi tiết — được ưu tiên hơn `resource`. */
   permission?: NavPermission;
+  /** Màn còn đợi API: chỉ có trong menu khi cờ bật. */
+  flag?: ScreenFlag;
 };
 
 export type NavGroup = {
@@ -144,6 +147,13 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     labelKey: "settings.title",
     items: [
       { key: "app:settings", labelKey: "settings.general", route: routes.settings },
+      {
+        key: "app:lark-settings",
+        labelKey: "larkSettings.title",
+        route: routes.larkSettings,
+        permission: { resource: "settings", action: "LARK_SETTINGS_VIEW" },
+        flag: "larkSettings",
+      },
       {
         key: "app:ai-settings",
         labelKey: "settings.ai",
