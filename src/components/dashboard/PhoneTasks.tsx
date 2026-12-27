@@ -51,14 +51,18 @@ export const PhoneTasks = () => {
 
   const name = user?.name?.trim() ?? "";
   const greeted = i18n.language.startsWith("vi") ? name.split(/\s+/u).at(-1) : name;
-  const isReady = !tasksState.isLoading && !tasksState.error;
+  /** Nguồn việc còn thiếu thì chưa được nói là không có việc gấp. */
+  const greeting = () => {
+    if (tasksState.isLoading || tasksState.error || (tasksIncomplete && tasks.length === 0)) return undefined;
+    return text(tasks.length > 0 ? "greeting" : "greetingNone", { count: tasks.length, name: greeted });
+  };
 
   return (
     <main aria-labelledby={TITLE_ID} className="resource-list-page phone-tasks">
       <PageHeader
         id={TITLE_ID}
         showTitle
-        summary={isReady ? text(tasks.length ? "greeting" : "greetingNone", { count: tasks.length, name: greeted }) : undefined}
+        summary={greeting()}
         title={text("today", { day: dayInSentence(now) })}
       />
       {isStale ? <Alert message={t("overview.stale", { time: time(loadedAt) })} showIcon type="warning" /> : null}

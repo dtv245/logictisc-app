@@ -261,6 +261,18 @@ describe("chụp biên bản", () => {
     expect(source.send).not.toHaveBeenCalled();
   });
 
+  it("ảnh chưa gửi xong thì trình duyệt hỏi lại trước khi đóng trang", async () => {
+    const source = createSource(unloaded());
+    source.send.mockRejectedValue(new TypeError("Failed to fetch"));
+    await openWithPhoto(source);
+    const leave = () => window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+    expect(leave()).toBe(true);
+    fireEvent.change(screen.getByLabelText("Người ký nhận"), { target: { value: "Khoa" } });
+    await press("Gửi và đi điểm tiếp theo");
+    expect(await screen.findByText("Giữ trang này mở tới khi gửi xong ảnh.")).toBeVisible();
+    expect(leave()).toBe(false);
+  });
+
   it("có kiện hỏng thì gửi kèm ảnh kiện hỏng", async () => {
     const { photo, source } = await openWithPhoto();
     fireEvent.change(screen.getByLabelText("Người ký nhận"), { target: { value: "Khoa" } });

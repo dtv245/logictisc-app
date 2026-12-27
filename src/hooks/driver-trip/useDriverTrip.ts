@@ -78,6 +78,15 @@ export const useDriverTrip = (token: string) => {
     };
   }, [failure, isRefused, retry]);
 
+  const mustStayOpen = pending.some(hasPhotos);
+  useEffect(() => {
+    if (!mustStayOpen) return undefined;
+    // Ảnh chỉ nằm trong trang đang mở, nên trình duyệt phải hỏi lại trước khi đóng.
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [mustStayOpen]);
+
   const data = useMemo(() => (trip.data ? pending.reduce(applyDriverAction, trip.data) : null), [pending, trip.data]);
 
   return {
@@ -89,24 +98,23 @@ export const useDriverTrip = (token: string) => {
     outbox: {
       count: failure ? pending.length : 0,
       error: isRefused ? failure : null,
-      mustStayOpen: pending.some(hasPhotos),
+      mustStayOpen,
       retry,
       skip,
     },
     record,
     refetch: trip.refetch,
-    token,
   };
 };
 
 /** Phần các màn con dùng, khi chuyến đã tải xong. */
 export interface DriverTripView {
   loadedAt: number;
+  outbox: ReturnType<typeof useDriverTrip>["outbox"];
   /** Ảnh biên bản vừa chụp, chưa gửi. */
   photo: ProofPhoto | null;
-  takePhoto: (stopId: string, file: File) => void;
-  outbox: ReturnType<typeof useDriverTrip>["outbox"];
   record: (action: DriverAction) => void;
+  takePhoto: (stopId: string, file: File) => void;
   token: string;
   trip: DriverTrip;
 }
