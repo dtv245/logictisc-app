@@ -15,7 +15,6 @@ import {
   TMS_MAX_TERMINAL_PAGES,
   TMS_MAX_TRUCK_PAGES,
 } from "@/constants/tms";
-import type { EmployeeResponse } from "@/types/employees/employee.dto";
 import type { LoadResponse } from "@/types/loads/load.dto";
 import type { PagedResponse } from "@/types/api.types";
 import type { TerminalResponse } from "@/types/terminals/terminal.dto";
@@ -278,24 +277,6 @@ export const fetchLoadTimeline = async (
   try {
     const response = await backendHttp.get(tmsEndpoints.loadTimeline(loadId));
     return unwrap<TmsLoadTimeline>(response.data);
-  } catch (error) {
-    throw toApiError(error);
-  }
-};
-
-export const fetchTruck = async (truckId: string): Promise<TruckResponse> => {
-  try {
-    const response = await backendHttp.get(tmsEndpoints.truck(truckId));
-    return unwrap<TruckResponse>(response.data);
-  } catch (error) {
-    throw toApiError(error);
-  }
-};
-
-export const fetchDriver = async (driverId: string): Promise<EmployeeResponse> => {
-  try {
-    const response = await backendHttp.get(tmsEndpoints.driver(driverId));
-    return unwrap<EmployeeResponse>(response.data);
   } catch (error) {
     throw toApiError(error);
   }

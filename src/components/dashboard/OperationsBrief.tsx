@@ -86,7 +86,7 @@ export function OperationsBrief({ summary, causes = [], actions = [], confidence
         </div>
       </>}
       <footer className="ops-brief-footer">
-        <button type="button" className="ops-brief-review" onClick={() => navigate(buildTmsUrl("approvals"))}><Check size={12} />{text.review}</button>
+        <button type="button" className="ops-brief-review" onClick={() => navigate(buildTmsUrl("dispatch"))}><Check size={12} />{text.review}</button>
         {canViewRuns && <button type="button" className="ops-brief-activity" onClick={() => navigate(routes.tmsFlow.root)}>{text.activity}</button>}
       </footer>
       <Modal open={Boolean(selectedAction)} title={text.modal} onCancel={() => { if (!submitting) setSelectedAction(null); }} closable={!submitting} maskClosable={!submitting} keyboard={!submitting}

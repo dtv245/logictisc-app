@@ -4,8 +4,7 @@
  */
 import { AxiosError, AxiosHeaders, type AxiosAdapter, type InternalAxiosRequestConfig } from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { approveAiDispatchSuggestion } from "@/api/ai/ai.api";
-import { fetchLoad, isEndpointNotFoundError } from "@/api/tms-flow/tmsFlow.api";
+import { approveSuggestion, fetchLoad, isEndpointNotFoundError } from "@/api/tms-flow/tmsFlow.api";
 import { setLogisticsApiClient } from "@/lib/apiClient";
 import { createApiClient } from "@/providers/data-provider/apiClient";
 
@@ -58,9 +57,9 @@ describe("TMS and AI calls use the main client", () => {
     expect(isEndpointNotFoundError(error)).toBe(true);
   });
 
-  it("passes the 409 conflict body of an AI approval to the caller", async () => {
-    const conflict = { code: "DECISION_STALE", message: "Refresh suggestions" };
+  it("passes the code and reason of a refused AI approval to the caller", async () => {
+    const conflict = { code: "FEASIBILITY_FAILED", message: "Xe đang chạy một chuyến khác" };
     replies = [{ status: 409, data: conflict }];
-    await expect(approveAiDispatchSuggestion("load-1", "decision-1")).rejects.toEqual(conflict);
+    await expect(approveSuggestion("decision-1")).rejects.toMatchObject({ ...conflict, status: 409 });
   });
 });

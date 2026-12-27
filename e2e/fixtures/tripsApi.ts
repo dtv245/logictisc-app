@@ -68,5 +68,6 @@ export const tripsApi = (rows = trips()): AppApi => ({
   "GET /api/loads": paged(orders()),
   "GET /api/loads/:id": ({ params }) => orders().find((load) => load.id === params.id) ?? failure(404, "NOT_FOUND"),
   "GET /api/drivers": paged(drivers),
+  "GET /api/drivers/expiring": paged([]),
   "GET /api/drivers/:id": ({ params }) => drivers.find((driver) => driver.id === params.id) ?? failure(404, "NOT_FOUND"),
 });

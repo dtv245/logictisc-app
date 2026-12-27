@@ -1,7 +1,6 @@
 import { Button, Spin } from "antd";
 import { MapPin, RefreshCw } from "lucide-react";
 import {
-  type ReactNode,
   useCallback,
   useDeferredValue,
   useEffect,
@@ -12,7 +11,6 @@ import { useSearchParams } from "react-router-dom";
 
 import { MapShell } from "@/components/map/MapShell";
 import { MapTerminals } from "@/components/map/TerminalLayer";
-import { TmsContextBar } from "@/components/layout/TmsContextBar";
 import { useTmsContext } from "@/hooks/tms-flow/useTmsContext";
 import { useTmsWorkspace } from "@/hooks/tms-flow/useTmsWorkspace";
 import {
@@ -30,16 +28,11 @@ import {
 import { LiveTrackingDetailPanel } from "@/components/tms-flow/LiveTrackingDetailPanel";
 import "@/components/tms-flow/DispatchControls.scss";
 
-export interface LiveTrackingPageProps {
-  /** Thanh tab của màn Điều phối hợp nhất (DispatchWorkspacePage), render ở đầu vùng trên bản đồ. */
-  renderTabs?: (approvalCount?: number) => ReactNode;
-}
-
-export function LiveTrackingPage({ renderTabs }: LiveTrackingPageProps = {}) {
+export function LiveTrackingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const tms = useTmsContext();
   const workspace = useTmsWorkspace();
-  // Bộ lọc nằm trên URL (vehicleFilter) để Dashboard mở thẳng tab Theo dõi xe đã lọc.
+  // Bộ lọc nằm trên URL (vehicleFilter) để Dashboard mở thẳng Bản đồ xe đã lọc.
   const filter = parseFleetFilter(searchParams.get("vehicleFilter"));
   const setFilter = (v: FleetFilter) => { const n = new URLSearchParams(searchParams); if (v === "all") n.delete("vehicleFilter"); else n.set("vehicleFilter", v); setSearchParams(n, { replace: true }); };
   const [query, setQuery] = useState("");
@@ -160,7 +153,6 @@ export function LiveTrackingPage({ renderTabs }: LiveTrackingPageProps = {}) {
         top={(
           <>
             <div className="tms-page__lead">
-              {renderTabs?.(workspace.approvals?.length)}
               <Button
                 className="tms-dispatch-secondary-btn"
                 icon={<RefreshCw size={14} aria-hidden="true" />}
@@ -184,26 +176,6 @@ export function LiveTrackingPage({ renderTabs }: LiveTrackingPageProps = {}) {
                 </span>
               ) : null}
             </div>
-            <TmsContextBar
-              active="liveTracking"
-              buildUrl={tms.buildUrl}
-              hide={["dispatch", "approvals", "liveTracking"]}
-              context={{
-                ...tms,
-                shipmentId: selectedLoad?.id ?? null,
-                truckId: selectedTruck?.id ?? null,
-              }}
-              shipmentLabel={
-                selectedLoad?.number != null
-                  ? `#${selectedLoad.number}`
-                  : null
-              }
-              testIdPrefix="live-context"
-              truckCode={selectedTruck?.number ?? null}
-              truckLabel={
-                selectedTruck?.licensePlate ?? selectedTruck?.number ?? null
-              }
-            />
           </>
         )}
         left={(

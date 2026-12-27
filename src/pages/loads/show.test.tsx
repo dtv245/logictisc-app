@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { App } from "antd";
 import type { ReactNode } from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiHttpError } from "@/lib/httpError";
@@ -55,7 +55,6 @@ vi.mock("@/components/loads/show/LoadEventsCard", () => ({ LoadEventsCard: ({ lo
 vi.mock("@/components/loads/show/LoadDocumentsPanel", () => ({ LoadDocumentsPanel: ({ loadId }: { loadId: string }) => <div data-testid="mock-documents">{loadId}</div> }));
 vi.mock("@/components/loads/show/LoadLarkCard", () => ({ LoadLarkCard: () => <div data-testid="mock-lark" /> }));
 vi.mock("@/components/loads/finance/LoadFinancialPanel", () => ({ LoadFinancialPanel: ({ loadId }: { loadId: string }) => <div data-testid="mock-financial-panel">{loadId}</div> }));
-vi.mock("@/components/loads/ai/LoadAiPanel", () => ({ LoadAiPanel: ({ loadId }: { loadId: string }) => <div data-testid="mock-ai-panel">{loadId}</div> }));
 vi.mock("@/components/loads/LoadRoute", () => ({
   LoadRoute: ({ children, truckId }: { children: ReactNode; truckId?: string | null }) => <div><span data-testid="mock-map">{truckId ?? "no-truck"}</span>{children}</div>,
 }));
@@ -90,6 +89,7 @@ const stop = (id: string, order: number, loadId: string, type = "pickup"): TripS
 const driver = (id: string, name: string, type: string): TripDriverAssignment =>
   ({ id, tripId: "trip-1", driverId: id, driverName: name, assignmentType: type, assignedAt: "2026-12-19T00:00:00Z", effectiveFrom: "2026-12-19T00:00:00Z", isActive: true });
 
+const Address = () => { const { pathname, search } = useLocation(); return <output data-testid="address">{pathname + search}</output>; };
 const renderPage = (address = "/loads/show/load-101") =>
   render(<MemoryRouter initialEntries={[address]}><App><LoadShow /></App></MemoryRouter>);
 
@@ -342,13 +342,28 @@ describe("LoadShow page", () => {
     expect(await screen.findByTestId("mock-financial-panel")).toBeInTheDocument();
   });
 
-  it("opens AI suggestions from ?tab=ai only while the feature is on", async () => {
-    const { unmount } = renderPage("/loads/show/load-101?tab=ai");
-    expect(screen.queryByTestId("mock-ai-panel")).not.toBeInTheDocument();
+  it("sends old ?tab=ai links to the dispatch screen with this order selected", () => {
+    render(
+      <MemoryRouter initialEntries={["/loads/show/load-101?tab=ai"]}>
+        <App>
+          <Routes>
+            <Route element={<LoadShow />} path="/loads/show/:id" />
+            <Route element={<Address />} path="/tms/dispatch" />
+          </Routes>
+        </App>
+      </MemoryRouter>,
+    );
+    expect(screen.getByTestId("address")).toHaveTextContent("/tms/dispatch?shipment=load-101");
+  });
+
+  it("links to the truck suggestions only with permission to view them", () => {
+    state.query.data = { data: { ...load, status: "OPEN", assignedTruckId: null } };
+    const { unmount } = renderPage();
+    expect(screen.getByRole("link", { name: /Xem đề xuất của AI/ })).toHaveAttribute("href", "/tms/dispatch?shipment=load-101");
     unmount();
-    state.ai = true;
-    renderPage("/loads/show/load-101?tab=ai");
-    expect(await screen.findByTestId("mock-ai-panel")).toBeInTheDocument();
+    state.denied.add("ai-dispatch:AI_DISPATCH_VIEW");
+    renderPage();
+    expect(screen.queryByRole("link", { name: /Xem đề xuất của AI/ })).not.toBeInTheDocument();
   });
 
   it("old ?tab= links scroll to the matching card", () => {

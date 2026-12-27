@@ -265,7 +265,7 @@ describe("Dashboard & Operations Responsive Verification", () => {
       expect(screen.queryByTestId("maplibre-map")).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByTestId("fleet-status-risk"));
-      expect(screen.getByTestId("fleet-location")).toHaveTextContent("/tms/dispatch?tab=tracking&vehicleFilter=risk");
+      expect(screen.getByTestId("fleet-location")).toHaveTextContent("/tms/live-tracking?vehicleFilter=risk");
     });
   });
 

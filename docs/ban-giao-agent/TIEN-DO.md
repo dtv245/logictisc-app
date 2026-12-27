@@ -9,7 +9,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 3 | A | M-07 Chi tiết chuyến /trips/show/:id | xong | feat/ui-van-hanh | Phát lệnh, hoàn thành chuyến, hủy chuyến, POD, link Zalo, Đủ điều kiện chạy, giờ lái, cước và chi phí của chuyến, in giấy vận tải: chưa có API |
 | 4 | A | M-04 Chi tiết đơn /loads/show/:id | xong | feat/ui-van-hanh | Tải và xác nhận POD, AI đọc ảnh POD, mã và trạng thái từng kiện, in tem QR, bảng kê của khách: chưa có API. Nhật ký đơn đã nối API nhưng backend chưa ghi sự kiện nào |
 | 5 | A | M-03 Tạo đơn /loads/create | xong | feat/ui-van-hanh | Điền nhanh từ tin nhắn, mã kiện và tem, dài × rộng × cao mỗi kiện, khung giờ lấy giao, giá trị khai báo, yêu cầu giữ lạnh / không chồng / bửng nâng, hạn mức nợ: chưa có API nên không hiện |
-| 6 | A | M-05 Điều phối /tms/dispatch | chưa làm | feat/ui-van-hanh | |
+| 6 | A | M-05 Điều phối /tms/dispatch | xong | feat/ui-van-hanh | Ba bước chọn đơn, lộ trình, chọn xe; kiểm 10 điều kiện; tab Đề xuất trước đây; link cũ tự chuyển |
 | 7 | A | M-15 Bản đồ xe /tms/live-tracking | chưa làm | feat/ui-van-hanh | |
 | 8 | A | M-01 Tổng quan /tms | chưa làm | feat/ui-van-hanh | |
 | 9 | B | M-08 Xe /trucks | chưa làm | feat/ui-doi-xe | |
@@ -70,6 +70,12 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Giá trị hàng khai báo và yêu cầu xe có bửng nâng (M-03): `declaredValueAmount`, `declaredValueCurrency`, `needsLiftgate` trên đơn
 - Bản nháp đơn thiếu thông tin lưu trên máy chủ (M-03): `POST /api/loads/drafts` nhận đơn chưa đủ trường bắt buộc; hiện bản nháp chỉ nằm trên trình duyệt
 - Hạn mức nợ của khách khi tạo đơn (M-03): `GET /api/customers/{id}/credit` trả `{ limit, used, overdue }`
+- M-05 | POST /api/ai/dispatch/runs nhận loadIds (nhiều đơn một lần) và trả đề xuất ghép chuyến.
+- M-05 | GET /api/ai/dispatch/decisions?status&loadId&truckId&q&page: danh sách đề xuất kèm số đơn, người quyết định, lúc quyết định, lý do từ chối, lý do không duyệt được, hạn dùng (expiresAt).
+- M-05 | Trong từng đề xuất: điểm từng tiêu chí, lãi dự kiến, danh sách điều kiện đã kiểm kèm kết quả; danh sách xe bị loại kèm lý do và cách gỡ (hiện chỉ có câu chữ).
+- M-05 | loadId và số đơn trong GET /api/ai/dispatch/sessions; lưu notes khi duyệt; lọc tải trọng ngay lúc chấm xe.
+- M-05 | Thể tích thùng xe và hạn giấy tờ xe trong GET /api/trucks/{id}; GET /api/loads?number= để tìm đơn theo số.
+- M-05 | Xếp thử cả ngày mai: POST /api/ai/dispatch/plan gửi ngày, trả các chuyến đề xuất.
 
 ## Tự quyết
 
@@ -87,3 +93,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-03: tên đơn để trống thì app đặt theo tuyến (ví dụ "Dĩ An → Cái Răng"), vì backend bắt buộc có tên mà bản vẽ không có ô này
 - M-03: nút "Lưu và điều phối ngay" chỉ mở khi đủ 5 điều kiện: khách và hai điểm, giờ (giờ giao không sớm hơn giờ xe tới được), hàng, trọng lượng, cước
 - M-03: trang Điều phối dùng nút sang trang tạo đơn thay cho popup; popup báo tạo thành công đổi thành dải báo trên đầu trang như bản vẽ
+- M-05: mỗi lần xếp cho một đơn, vì backend chỉ nhận một đơn cho mỗi đề xuất; ô chọn nhiều đơn trong bản vẽ thành nút tròn.
+- M-05: chỉ liệt kê các điều kiện app đối chiếu được (10 dòng). Quá tải, thiếu biển báo hàng nguy hiểm, xe không trống thì khóa nút duyệt; giấy tờ tài xế sắp hết hạn, hết hạn hoặc thiếu thì phải tích "đã đọc" mới duyệt được.
+- M-05: nút duyệt là "Duyệt, xếp vào chuyến" vì backend tự đưa đơn vào chuyến nháp của xe hoặc tạo chuyến mới; duyệt xong mở chuyến đó.
+- M-05: khung tím "AI viết" chỉ hiện khi backend nói lời giải thích do AI viết; không hỏi lý do khi chọn xe hạng 2 vì backend không lưu ghi chú lúc duyệt.
+- M-05: bỏ duyệt hàng loạt, bỏ bảng AI thứ hai nằm trong chi tiết đơn; mọi việc duyệt nằm ở Điều phối. Bộ lọc cũ ?filter= không còn tác dụng, ?q=số đơn thì chọn đúng đơn đó hoặc báo đơn không còn chờ xe.
+- M-05: tab Đề xuất trước đây chưa có lọc theo tình trạng, tìm kiếm, cột người duyệt; chưa làm tab "Cả ngày mai".

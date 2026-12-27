@@ -46,22 +46,17 @@ interface NotificationKind {
   target?: NotificationTarget;
 }
 
-// Backend chưa trả mã bản ghi. Tin về đơn luôn mở đầu bằng "Lô <số>" nên lọc màn Điều phối theo số đó.
-const dispatchHref =
-  (filter?: string) =>
-  ({ message }: Notification): string => {
-    const params = new URLSearchParams(filter ? { filter } : {});
-    const loadNumber = /^Lô (\d+)\b/u.exec(message)?.[1];
-    if (loadNumber) params.set("q", loadNumber);
-    const query = params.toString();
-    return query ? `${routes.tmsFlow.dispatch}?${query}` : routes.tmsFlow.dispatch;
-  };
+// Backend chưa trả mã bản ghi. Tin về đơn luôn mở đầu bằng "Lô <số>" nên màn Điều phối tìm đơn theo số đó.
+const dispatchHref = ({ message }: Notification): string => {
+  const loadNumber = /^Lô (\d+)\b/u.exec(message)?.[1];
+  return loadNumber ? `${routes.tmsFlow.dispatch}?q=${loadNumber}` : routes.tmsFlow.dispatch;
+};
 
-const loadTarget = (filter?: string): NotificationTarget => ({
+const loadTarget: NotificationTarget = {
   navKey: "app:tms-dispatch",
-  href: dispatchHref(filter),
+  href: dispatchHref,
   labelKey: "notifications.center.actions.viewLoad",
-});
+};
 
 const draftInvoices = `${routes.resources.invoices.list}?${new URLSearchParams({
   "filters[0][field]": "status",
@@ -70,9 +65,9 @@ const draftInvoices = `${routes.resources.invoices.list}?${new URLSearchParams({
 })}`;
 
 export const NOTIFICATION_KINDS: Readonly<Record<NotificationEventType, NotificationKind>> = {
-  LOAD_EXCEPTION: { icon: <AlertOutlined />, group: "operations", target: loadTarget() },
-  LOAD_OVERDUE: { icon: <ClockCircleOutlined />, group: "operations", target: loadTarget("at-risk") },
-  LOAD_DELIVERY_RISK: { icon: <FieldTimeOutlined />, group: "operations", target: loadTarget("at-risk") },
+  LOAD_EXCEPTION: { icon: <AlertOutlined />, group: "operations", target: loadTarget },
+  LOAD_OVERDUE: { icon: <ClockCircleOutlined />, group: "operations", target: loadTarget },
+  LOAD_DELIVERY_RISK: { icon: <FieldTimeOutlined />, group: "operations", target: loadTarget },
   DRIVER_DOCUMENT_EXPIRY: {
     icon: <IdcardOutlined />,
     group: "documents",

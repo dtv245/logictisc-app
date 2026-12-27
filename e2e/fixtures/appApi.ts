@@ -18,7 +18,7 @@ export const paged = (items: unknown[]) => ({
 });
 
 /** Trả lỗi như backend thật: mã HTTP, mã lỗi và câu báo. */
-export const failure = (status: number, code = "INTERNAL_ERROR") => ({ __failure: { status, code } });
+export const failure = (status: number, code = "INTERNAL_ERROR", message = "") => ({ __failure: { status, code, message } });
 
 export interface AppRequest {
   body: Record<string, unknown>;
@@ -78,12 +78,12 @@ export const openApp = async (page: Page, address: string, { api = {}, dark, loc
         : handler;
       break;
     }
-    const problem = (data as { __failure?: { code: string; status: number } } | null)?.__failure;
+    const problem = (data as { __failure?: { code: string; message: string; status: number } } | null)?.__failure;
     return route.fulfill({
       status: problem?.status ?? 200,
       contentType: "application/json",
       body: JSON.stringify({
-        success: !problem, code: problem?.code ?? "OK", message: "", data: problem ? null : data, errors: [],
+        success: !problem, code: problem?.code ?? "OK", message: problem?.message ?? "", data: problem ? null : data, errors: [],
         meta: { timestamp: new Date().toISOString(), path: url.pathname, requestId: "e2e" },
       }),
     });

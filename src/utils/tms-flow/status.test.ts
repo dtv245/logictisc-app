@@ -7,10 +7,6 @@ import {
   deriveOperationalRiskLevel,
   deriveOperationalStatus,
   deriveRisk,
-  matchesTmsQuery,
-  selectPrimaryRiskShipment,
-  selectTmsCounts,
-  selectTmsQueue,
   sortTmsQueue,
   summarizeTmsLoads,
   toTmsRiskShipment,
@@ -169,86 +165,7 @@ describe("toTmsShipment", () => {
   });
 });
 
-describe("queue selectors", () => {
-  it("filters terminal loads and searches number, customer and lane", () => {
-    const open = makeView({ id: "a", number: 1, customerName: "Acme" });
-    const delivered = makeView({ id: "b", status: "delivered" });
-    const cancelled = makeView({ id: "c", status: "cancelled" });
-    const views = [open, delivered, cancelled];
-
-    expect(selectTmsQueue(views, "all", "", new Set())).toEqual([open, delivered]);
-    expect(selectTmsQueue(views, "unassigned", "", new Set())).toEqual([open]);
-    expect(matchesTmsQuery(open, "acme")).toBe(true);
-    expect(matchesTmsQuery(open, "hai phong")).toBe(true);
-    expect(matchesTmsQuery(open, "1")).toBe(true);
-    expect(matchesTmsQuery(open, "missing")).toBe(false);
-  });
-
-  it("trims, ignores case and only matches full city or address text", () => {
-    const lane = makeView({
-      originCity: "Los Angeles",
-      destinationCity: "San Francisco",
-      originAddress: "1 Main St, Los Angeles, CA",
-      destinationAddress: "2 Market St, San Francisco, CA",
-    });
-
-    expect(matchesTmsQuery(lane, "  LOS ANGELES ")).toBe(true);
-    expect(matchesTmsQuery(lane, "san francisco")).toBe(true);
-    expect(matchesTmsQuery(lane, "2 market st")).toBe(true);
-    expect(matchesTmsQuery(lane, "LA-SF")).toBe(false);
-  });
-
-  it("filters at-risk, unassigned and approvals from the same queue", () => {
-    const delayed = makeView({ id: "delayed", risk: "delayed" });
-    const unassigned = makeView({ id: "unassigned", risk: "none" });
-    const assigned = makeView({
-      id: "assigned",
-      risk: "none",
-      assignedTruckId: "truck-1",
-    });
-    const views = [delayed, unassigned, assigned];
-
-    expect(
-      selectTmsQueue(views, "at-risk", "", new Set()).map((view) => view.id),
-    ).toEqual(["delayed"]);
-    expect(
-      selectTmsQueue(views, "unassigned", "", new Set()).map((view) => view.id),
-    ).toEqual(["delayed", "unassigned"]);
-    expect(
-      selectTmsQueue(views, "approvals", "", new Set(["assigned"])).map(
-        (view) => view.id,
-      ),
-    ).toEqual(["assigned"]);
-    expect(
-      selectTmsQueue(views, "ai-pending", "", new Set(["assigned"])).map(
-        (view) => view.id,
-      ),
-    ).toEqual(["assigned"]);
-  });
-
-  it("filters overdue loads using the shared pickup/delivery deadline rule", () => {
-    const overdue = makeView({
-      id: "late-pickup",
-      raw: makeLoad({
-        id: "late-pickup",
-        requestedPickupDate: new Date(NOW - HOUR).toISOString(),
-        requestedDeliveryDate: new Date(NOW + HOUR).toISOString(),
-      }),
-    });
-    const deliveredLate = makeView({
-      id: "delivered-late",
-      status: "delivered",
-      raw: makeLoad({
-        id: "delivered-late",
-        deliveredAt: new Date(NOW - HOUR).toISOString(),
-        requestedDeliveryDate: new Date(NOW - 2 * HOUR).toISOString(),
-      }),
-    });
-
-    expect(selectTmsQueue([overdue, deliveredLate], "overdue", "", new Set()).map((view) => view.id))
-      .toEqual(["late-pickup"]);
-  });
-
+describe("sortTmsQueue", () => {
   it("sorts delayed before at risk, then by earliest delivery", () => {
     const late = makeView({
       id: "late",
@@ -271,22 +188,6 @@ describe("queue selectors", () => {
       "late",
       "missing",
     ]);
-  });
-
-  it("counts only active loads and includes delayed inside at-risk", () => {
-    const views = [
-      makeView({ id: "delayed", risk: "delayed" }),
-      makeView({ id: "risk", risk: "at_risk", assignedTruckId: "truck-1" }),
-      makeView({ id: "clean", risk: "none", assignedTruckId: "truck-2" }),
-      makeView({ id: "done", status: "delivered", risk: "none" }),
-    ];
-
-    expect(selectTmsCounts(views, 3)).toEqual({
-      all: 3,
-      atRisk: 2,
-      unassigned: 1,
-      approvals: 3,
-    });
   });
 });
 
@@ -332,24 +233,6 @@ describe("summarizeTmsLoads", () => {
     // At-risk queue = past due + due inside the window, matching Dispatch.
     expect(countTmsRiskQueue(summary)).toBe(2);
   });
-
-  it("picks the primary risk load and ignores delivered loads", () => {
-    const views = [
-      makeView({ id: "done", risk: "delayed", status: "delivered" }),
-      makeView({
-        id: "late",
-        risk: "delayed",
-        requestedDeliveryDate: new Date(NOW - 2 * HOUR).toISOString(),
-      }),
-      makeView({
-        id: "soon",
-        risk: "at_risk",
-        requestedDeliveryDate: new Date(NOW + HOUR).toISOString(),
-      }),
-    ];
-
-    expect(selectPrimaryRiskShipment(views)?.id).toBe("late");
-  });
 });
 
 describe("operational risk load mapping", () => {
@@ -394,7 +277,7 @@ describe("operational risk load mapping", () => {
     ).toBe("none");
   });
 
-  it("retains riskReasons on TmsShipmentView and keeps delivered loads with open exceptions in the at-risk queue", () => {
+  it("retains riskReasons on TmsShipmentView and keeps a delivered load with an open exception at risk", () => {
     const riskItem = {
       load: makeLoad({
         id: "delivered-exc",
@@ -415,6 +298,5 @@ describe("operational risk load mapping", () => {
     expect(view.status).toBe("delivered");
     expect(view.risk).toBe("at_risk");
     expect(view.riskReasons).toEqual(riskItem.riskReasons);
-    expect(selectTmsQueue([view], "at-risk", "", new Set())).toEqual([view]);
   });
 });

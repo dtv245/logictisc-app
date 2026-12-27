@@ -42,18 +42,6 @@ export function joinTmsApprovals(
   });
 }
 
-/** Used when the approval is opened from a load detail page. */
-export const findApprovalForLoad = (
-  approvals: readonly TmsApproval[],
-  loadId: string | undefined,
-): TmsApproval | undefined =>
-  loadId
-    ? approvals.find(
-        (approval) =>
-          approval.load?.id === loadId || approval.suggestion.loadId === loadId,
-      )
-    : undefined;
-
 export const approvalLoadIds = (
   approvals: readonly TmsApproval[],
 ): Set<string> =>

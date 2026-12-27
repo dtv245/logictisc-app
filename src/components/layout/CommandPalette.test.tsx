@@ -71,7 +71,7 @@ describe("CommandPalette", () => {
     type(input, " 51D ");
     const loads = within(await screen.findByRole("group", { name: "Đơn hàng" }));
     expect(loads.getByRole("option")).toHaveTextContent("Dĩ An đi Cần Thơ#48291 · Minh PhátĐang vận chuyển");
-    expect(within(screen.getByRole("group", { name: "Chuyến xe" })).getByRole("option")).toHaveTextContent("CX-0312#312 · TRK-02Đã điều phối");
+    expect(within(screen.getByRole("group", { name: "Chuyến xe" })).getByRole("option")).toHaveTextContent("CX-0312#312 · TRK-02Đã phát lệnh");
     expect(within(screen.getByRole("group", { name: "Xe" })).getByRole("option")).toHaveTextContent("51D-117.03TRK-02Sẵn sàng");
     expect(getList).toHaveBeenCalledTimes(3);
     expect(getList).toHaveBeenCalledWith(

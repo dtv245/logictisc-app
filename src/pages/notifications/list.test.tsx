@@ -79,7 +79,7 @@ describe("NotificationList (/notifications)", () => {
   it("opens the screen that handles the notification", async () => {
     await renderPage(respond(notices));
     fireEvent.click(await screen.findByRole("button", { name: "View load: Delivery is late" }));
-    expect(screen.getByTestId("address")).toHaveTextContent("/tms/dispatch?filter=at-risk&q=1024");
+    expect(screen.getByTestId("address")).toHaveTextContent("/tms/dispatch?q=1024");
     expect(screen.queryByRole("button", { name: /Office closed/ })).not.toBeInTheDocument();
   });
 

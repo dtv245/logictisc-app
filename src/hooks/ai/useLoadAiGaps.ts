@@ -44,7 +44,6 @@ export function useLoadAiGaps({ loadId, enabled = true }: UseLoadAiGapsOptions) 
   const refreshAfterChange = async () => {
     await Promise.all([
       queryClient.invalidateQueries(queryKey),
-      queryClient.invalidateQueries(aiQueryKeys.loadDispatch(tenantKey, loadId)),
       queryClient.invalidateQueries(aiQueryKeys.overview(tenantKey, [loadId])),
     ]);
   };

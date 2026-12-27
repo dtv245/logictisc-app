@@ -21,9 +21,9 @@ test("renders and captures each distinct role-matrix sider variant", async ({ pa
     const tmsItems = [
       ["Tổng quan", canListLoads],
       ["Điều phối", canListLoads],
-      // Duyệt AI và Theo dõi xe là tab của /tms/dispatch, không còn là mục menu.
+      // Duyệt đề xuất nằm trong Điều phối, không có mục riêng.
       ["Duyệt AI", false],
-      ["Theo dõi xe", false],
+      ["Bản đồ xe", canListLoads],
     ] as const;
 
     for (const [label, isAllowed] of tmsItems) {

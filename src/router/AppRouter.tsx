@@ -22,7 +22,7 @@ import {
   type ResourcePageRoute,
 } from "@/resources/registry";
 import { FullPageLoader } from "@/router/FullPageLoader";
-import { LegacyDispatchTabRedirect } from "@/router/LegacyDispatchTabRedirect";
+import { LegacyDispatchLink } from "@/router/LegacyDispatchLink";
 import { ProtectedRoute } from "@/router/ProtectedRoute";
 import { TenantGuard } from "@/router/TenantGuard";
 
@@ -68,10 +68,11 @@ const TmsOperationsDashboardPage = lazy(() =>
     default: module.OperationsDashboardPage,
   })),
 );
-const TmsDispatchWorkspacePage = lazy(() =>
-  import("@/pages/tms-flow/DispatchWorkspacePage").then((module) => ({
-    default: module.DispatchWorkspacePage,
-  })),
+const TmsDispatchPage = lazy(() =>
+  import("@/pages/tms-flow/DispatchPage").then((module) => ({ default: module.DispatchPage })),
+);
+const TmsLiveTrackingPage = lazy(() =>
+  import("@/pages/tms-flow/LiveTrackingPage").then((module) => ({ default: module.LiveTrackingPage })),
 );
 const TmsShipmentRedirectPage = lazy(() =>
   import("@/router/ShipmentRedirectPage").then((module) => ({
@@ -201,9 +202,9 @@ export const AppRouter = ({
               }
             >
               <Route index element={<TmsOperationsDashboardPage />} />
-              <Route path="dispatch" element={<TmsDispatchWorkspacePage />} />
-              <Route path="approvals" element={<LegacyDispatchTabRedirect tab="approvals" />} />
-              <Route path="live-tracking" element={<LegacyDispatchTabRedirect tab="tracking" />} />
+              <Route path="dispatch" element={<LegacyDispatchLink><TmsDispatchPage /></LegacyDispatchLink>} />
+              <Route path="approvals" element={<LegacyDispatchLink />} />
+              <Route path="live-tracking" element={<TmsLiveTrackingPage />} />
               {/* Link cũ: chi tiết lô hàng đã gộp vào hồ sơ Load (tab Điều phối). */}
               <Route path="shipments/:shipmentId" element={<TmsShipmentRedirectPage />} />
             </Route>

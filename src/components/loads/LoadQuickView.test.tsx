@@ -118,7 +118,7 @@ describe("ngăn xem nhanh của đơn hàng", () => {
     ["đủ thông tin", {}, 0, "Đủ thông tin, đang chờ xe.", "Điều phối đơn này", "/tms/dispatch?shipment=a"],
     ["thiếu thông tin", { status: "DRAFT" }, 2, "Chưa xếp xe được vì còn thiếu thông tin.", "Bổ sung thông tin", "/loads/show/a?tab=missing"],
     ["chưa có trọng lượng", { weightLbs: null }, 0, "Đang chờ xe, chưa có trọng lượng.", "Điều phối đơn này", "/tms/dispatch?shipment=a"],
-    ["đã có xe", { status: "ASSIGNED", assignedTruckId: "t1" }, 0, "Đã có xe, chờ lấy hàng.", "Theo dõi chuyến", "/tms/dispatch?tab=tracking&truck=t1&shipment=a"],
+    ["đã có xe", { status: "ASSIGNED", assignedTruckId: "t1" }, 0, "Đã có xe, chờ lấy hàng.", "Theo dõi chuyến", "/tms/live-tracking?truck=t1&shipment=a"],
     ["đã giao", { status: "DELIVERED", deliveredAt: inHours(-1) }, 0, "Đã giao hàng.", "Lập hóa đơn", "/loads/show/a?tab=financial"],
   ])("%s: đúng một câu tình trạng và một nút chính", async (_name, fields, gapCount, notice, button, href) => {
     gaps(gapCount);

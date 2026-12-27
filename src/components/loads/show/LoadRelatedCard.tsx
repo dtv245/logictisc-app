@@ -5,11 +5,13 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { LoadAttachTrip } from "@/components/loads/show/LoadAttachTrip";
+import { LinkButton } from "@/components/ui/LinkButton";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { TwoLineCell } from "@/components/ui/TwoLineCell";
 import { routes } from "@/constants/routes";
 import { useLoadCustomer } from "@/hooks/loads/useLoadCustomer";
 import type { LoadJourney } from "@/hooks/loads/useLoadJourney";
+import { useDispatchPermissions } from "@/hooks/tms-flow/useDispatchSuggestion";
 import type { Load } from "@/types/loads/load.types";
 import type { Trip } from "@/types/trips/trip.types";
 import { apiErrorText } from "@/utils/apiErrorText";
@@ -21,14 +23,13 @@ import { getTripStatusLabel } from "@/utils/trips/tripDisplay";
 interface LoadRelatedCardProps {
   journey: LoadJourney;
   load: Load;
-  /** Mở đề xuất xếp xe của AI; bỏ trống khi tính năng AI đang tắt. */
-  onOpenAi?: () => void;
 }
 
-export function LoadRelatedCard({ journey, load, onOpenAi }: LoadRelatedCardProps) {
+export function LoadRelatedCard({ journey, load }: LoadRelatedCardProps) {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const customer = useLoadCustomer(load);
+  const canSuggest = useDispatchPermissions().canView;
   const { driver, isDetachLocked, trip } = journey;
 
   const detach = async () => {
@@ -130,10 +131,14 @@ export function LoadRelatedCard({ journey, load, onOpenAi }: LoadRelatedCardProp
           </Popconfirm>
         ) : null}
         {journey.canAttach ? <LoadAttachTrip loadId={load.id} onAttached={journey.refresh} /> : null}
-        {journey.canAttach && onOpenAi ? (
-          <Button color="purple" icon={<RobotOutlined />} onClick={onOpenAi} style={{ alignSelf: "flex-start" }} variant="outlined">
+        {journey.canAttach && canSuggest ? (
+          <LinkButton
+            icon={<RobotOutlined />}
+            style={{ alignSelf: "flex-start" }}
+            to={buildTmsUrl("dispatch", { shipmentId: load.id })}
+          >
             {t("loadDetail.related.aiSuggestions")}
-          </Button>
+          </LinkButton>
         ) : null}
       </Flex>
     </Card>

@@ -3,9 +3,8 @@ import { useCan, useShow } from "@refinedev/core";
 import { Card, Col, Flex, Row, Skeleton } from "antd";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
 
-import { LoadAiPanel } from "@/components/loads/ai/LoadAiPanel";
 import { LoadFinancialPanel } from "@/components/loads/finance/LoadFinancialPanel";
 import { LoadDocumentsPanel } from "@/components/loads/show/LoadDocumentsPanel";
 import { LoadEventsCard } from "@/components/loads/show/LoadEventsCard";
@@ -21,12 +20,12 @@ import { LoadShowHeader } from "@/components/loads/show/LoadShowHeader";
 import { LoadSummaryCard } from "@/components/loads/show/LoadSummaryCard";
 import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
 import { QuickViewDrawer } from "@/components/ui/QuickViewDrawer";
-import { useAiFeatures } from "@/hooks/ai/useAiFeatures";
 import { useLoadJourney } from "@/hooks/loads/useLoadJourney";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import type { Load } from "@/types/loads/load.types";
 import { apiErrorText } from "@/utils/apiErrorText";
+import { buildTmsUrl } from "@/utils/tms-flow/navigation";
 
 /** `?tab=` của các link trong app và link đã chia sẻ trước đây: thẻ cần cuộn tới. */
 const SECTIONS: Readonly<Record<string, string>> = {
@@ -54,7 +53,6 @@ const LoadDetail = ({ load }: { load: Load }) => {
   const [params, setParams] = useSearchParams();
   const [isReporting, setIsReporting] = useState(false);
   const journey = useLoadJourney(load);
-  const { enabled: isAiEnabled } = useAiFeatures();
   const canSyncLark = useCan({ resource: "loads", action: "LARK_BASE_SYNC" }).data?.can === true;
   const canViewFinance = useCanViewFinance();
 
@@ -71,6 +69,9 @@ const LoadDetail = ({ load }: { load: Load }) => {
       else updated.delete("tab");
       return updated;
     }, { replace: true });
+
+  // Link cũ: đề xuất xếp xe nay chỉ duyệt ở một chỗ, màn Điều phối.
+  if (tab === "ai") return <Navigate replace to={buildTmsUrl("dispatch", { shipmentId: load.id })} />;
 
   return (
     <main className="resource-list-page" data-testid="load-show-page">
@@ -90,7 +91,7 @@ const LoadDetail = ({ load }: { load: Load }) => {
         <Col xl={8} xs={24}>
           <Flex gap={16} vertical>
             <LoadRouteCard journey={journey} load={load} />
-            <LoadRelatedCard journey={journey} load={load} onOpenAi={isAiEnabled ? () => showTab("ai") : undefined} />
+            <LoadRelatedCard journey={journey} load={load} />
             <LoadMoneyCard load={load} onOpenDetails={canViewFinance ? () => showTab("financial") : undefined} />
             {canSyncLark ? <LoadLarkCard loadId={load.id} /> : null}
           </Flex>
@@ -105,14 +106,6 @@ const LoadDetail = ({ load }: { load: Load }) => {
         wide
       >
         <LoadFinancialPanel loadId={load.id} />
-      </QuickViewDrawer>
-      <QuickViewDrawer
-        onClose={() => showTab()}
-        open={tab === "ai" && isAiEnabled}
-        title={t("loadDetail.ai", { number: load.number })}
-        wide
-      >
-        <LoadAiPanel loadId={load.id} />
       </QuickViewDrawer>
     </main>
   );
