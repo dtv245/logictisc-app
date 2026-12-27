@@ -62,13 +62,11 @@ describe("useNavLiveBadges", () => {
     await waitFor(() => {
       expect(result.current["app:tms-dispatch"]).toEqual({
         count: 2,
-        status: "warning",
-        tooltip: "2 đề xuất AI chờ duyệt",
+        tooltipKey: "navigation.badges.suggestions",
       });
       expect(result.current["app:driver-expiring"]).toEqual({
         count: 5,
-        status: "error",
-        tooltip: "5 tài xế sắp hết hạn giấy tờ",
+        tooltipKey: "navigation.badges.expiringPapers",
       });
     });
   });
@@ -100,7 +98,7 @@ describe("useNavLiveBadges", () => {
     });
 
     await waitFor(() => {
-      expect(result.current["app:tms-dispatch"]).toMatchObject({ count: 1, status: "warning" });
+      expect(result.current["app:tms-dispatch"]).toMatchObject({ count: 1 });
     });
     expect(driverProfileApi.listExpiring).not.toHaveBeenCalled();
   });

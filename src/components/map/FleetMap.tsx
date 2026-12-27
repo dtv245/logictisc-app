@@ -27,6 +27,8 @@ const OVERLAY_SPACE = 360;
 interface FleetMapProps {
   /** Thay cho bản đồ khi bản đồ không hiện được. */
   fallback?: ReactNode;
+  /** Bản đồ nhỏ của một xe không có chỗ, cũng không cần chú thích màu. */
+  hasLegend?: boolean;
   /** Chọn một xe thì các xe khác vẫn còn trên bản đồ. */
   keepsOthers?: boolean;
   onSelect: (truckId: string) => void;
@@ -44,6 +46,7 @@ const NARROW_PADDING: MapPadding = { bottom: 72, left: 40, right: 56, top: 40 };
 
 export const FleetMap = ({
   fallback,
+  hasLegend = true,
   keepsOthers = false,
   onSelect,
   overlay,
@@ -141,7 +144,7 @@ export const FleetMap = ({
         padding={padding}
         points={points}
       />
-      <FleetLegend />
+      {hasLegend ? <FleetLegend /> : null}
     </MapShell>
   );
 };

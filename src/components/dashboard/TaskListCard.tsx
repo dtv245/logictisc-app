@@ -107,12 +107,12 @@ const useTaskText = () => {
       }
       case "expiring": {
         const { daysUntilExpiry, driverId, driverName, expiryDate, type } = task.item;
-        const values = { duration: days(daysUntilExpiry), name: driverName, type: t(`driverProfile.expiring.types.${type}`) };
+        const values = { duration: days(daysUntilExpiry), name: driverName, type: t(`drivers.paper.${type}`) };
         return {
           action: text("action"),
           icon: <SafetyCertificateOutlined />,
           sub: text("sub", { date: date(expiryDate) }),
-          title: text(daysUntilExpiry <= 0 ? "expired" : "title", values),
+          title: text(daysUntilExpiry <= 0 ? "today" : "title", values),
           to: recordPath(routes.resources.drivers.show, driverId),
         };
       }

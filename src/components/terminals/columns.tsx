@@ -1,94 +1,56 @@
-/** Định nghĩa columns cho Terminal resource với chuẩn UX/a11y và Design Tokens. */
-import { Link } from "react-router-dom";
-import { Tooltip } from "antd";
-import { routes } from "@/constants/routes";
+/** Cột của danh sách kho bãi. */
 import { createCrudColumns } from "@/components/crud/crudColumns";
+import {
+  TerminalAddressCell,
+  TerminalCodeCell,
+  TerminalHoursCell,
+  TerminalNameCell,
+  TerminalNumberCell,
+  TerminalParkedCell,
+} from "@/components/terminals/TerminalListCells";
 import type { Terminal } from "@/types/terminals/terminal.types";
-import { formatTerminalAddress } from "@/utils/terminals/formatTerminalAddress";
-export { formatTerminalAddress } from "@/utils/terminals/formatTerminalAddress";
 
 export const terminalColumns = createCrudColumns<Terminal>(
   "terminals",
   [
     {
-      dataIndex: "code",
-      titleKey: "columns.terminals.code",
-      sorter: true,
-      width: 140,
-      minWidth: 120,
-      render: (value: unknown, record: Terminal) => {
-        if (!value || String(value).trim() === "") {
-          return <span className="table-cell-empty">—</span>;
-        }
-        return (
-          <Link
-            to={routes.resources.terminals.show.replace(":id", String(record.id))}
-            className="table-number-link table-mono-cell"
-          >
-            {String(value)}
-          </Link>
-        );
-      },
+      dataIndex: "id",
+      titleKey: "terminals.columns.number",
+      width: 60,
+      render: (_, terminal, index) => <TerminalNumberCell index={index} terminal={terminal} />,
     },
     {
       dataIndex: "name",
-      titleKey: "columns.terminals.name",
+      titleKey: "terminals.columns.name",
       sorter: true,
-      minWidth: 180,
-      ellipsis: true,
-      render: (value: unknown) => {
-        if (!value || String(value).trim() === "") {
-          return <span className="table-cell-empty">—</span>;
-        }
-        const text = String(value);
-        return (
-          <Tooltip title={text}>
-            <span className="table-cell-ellipsis">{text}</span>
-          </Tooltip>
-        );
-      },
+      width: 176,
+      render: (_, terminal) => <TerminalNameCell terminal={terminal} />,
     },
     {
-      dataIndex: "type",
-      titleKey: "columns.terminals.type",
-      options: true,
+      dataIndex: "code",
+      titleKey: "terminals.columns.code",
       sorter: true,
+      width: 116,
+      render: (_, terminal) => <TerminalCodeCell terminal={terminal} />,
+    },
+    {
+      dataIndex: "addressLine1",
+      titleKey: "terminals.columns.address",
       width: 170,
-      minWidth: 150,
+      render: (_, terminal) => <TerminalAddressCell terminal={terminal} />,
     },
     {
-      dataIndex: "countryCode",
-      titleKey: "columns.terminals.countryCode",
-      sorter: true,
-      width: 110,
-      minWidth: 90,
-      render: (value: unknown) => {
-        if (!value || String(value).trim() === "") {
-          return <span className="table-cell-empty">—</span>;
-        }
-        return <span className="table-mono-cell tabular-nums">{String(value).toUpperCase()}</span>;
-      },
+      dataIndex: "workingHoursOpen",
+      titleKey: "terminals.columns.hours",
+      width: 104,
+      render: (_, terminal) => <TerminalHoursCell terminal={terminal} />,
     },
     {
-      dataIndex: "address",
-      titleKey: "columns.terminals.address",
-      minWidth: 240,
-      ellipsis: true,
-      render: (_value: unknown, record: Terminal) => {
-        const fullAddress = formatTerminalAddress(record);
-        if (!fullAddress) {
-          return <span className="table-cell-empty">—</span>;
-        }
-        return (
-          <Tooltip title={fullAddress}>
-            <span className="table-cell-ellipsis">{fullAddress}</span>
-          </Tooltip>
-        );
-      },
+      dataIndex: "latitude",
+      titleKey: "terminals.columns.parked",
+      width: 80,
+      render: (_, terminal) => <TerminalParkedCell terminal={terminal} />,
     },
   ],
-  {
-    actionsWidth: 130,
-    fixedActions: "right",
-  },
+  { renderActions: null },
 );

@@ -20,6 +20,7 @@ describe("TruckCreateModal", () => {
 
     await openPopup();
     fillField(/Số hiệu xe/i, "TRK-500");
+    fillField(/Tải trọng/i, "8000");
     submitPopup();
 
     expect(await screen.findByText("Biển cam ADR không đúng định dạng")).toBeInTheDocument();

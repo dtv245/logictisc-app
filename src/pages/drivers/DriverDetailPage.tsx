@@ -1,353 +1,148 @@
-import { useCallback, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import {
-  ArrowLeftOutlined,
-  CarOutlined,
-  ClockCircleOutlined,
-  DollarOutlined,
-  FieldTimeOutlined,
-  IdcardOutlined,
-  ReloadOutlined,
-  SafetyCertificateOutlined,
-  UserOutlined,
-} from "@ant-design/icons";
-import { Alert, Button, Empty, Result, Skeleton, Tabs } from "antd";
+/** Hồ sơ tài xế: thông tin hay cần ở trên, bảy tab ở dưới. Tab đang mở nằm trong địa chỉ trang. */
+import { EditOutlined, PhoneOutlined } from "@ant-design/icons";
+import { useShow } from "@refinedev/core";
+import { Button, Card, Flex, Skeleton } from "antd";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
-import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { useDriver } from "@/hooks/drivers/useDriver";
-import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest";
-import { driverProfileApi } from "@/api/drivers/driver-profile.api";
-import { DriverHeader } from "@/components/drivers/profile/DriverHeader";
-import { DriverOverviewTab } from "@/components/drivers/profile/DriverOverviewTab";
-import { DriverLicenseTab } from "@/components/drivers/profile/DriverLicenseTab";
-import { DriverHosTab } from "@/components/drivers/profile/DriverHosTab";
-import { DriverTripsTab } from "@/components/drivers/profile/DriverTripsTab";
-import { DriverSafetyTab } from "@/components/drivers/profile/DriverSafetyTab";
 import { DriverAttendanceTab } from "@/components/drivers/attendance/DriverAttendanceTab";
-import { routes } from "@/constants/routes";
-import { ApiHttpError } from "@/lib/httpError";
-import { daysUntil } from "@/utils/drivers/driverDetailFormatters";
-import { formatDriverSalary } from "@/utils/drivers/driverSalary";
-import type { DriverProfileSummaryView } from "@/types/drivers/driver-profile.types";
-import { rolesCan } from "@/providers/access-control-provider/roleMatrix";
-import styles from "@/components/drivers/profile/DriverDetailPage.module.css";
+import { DriverPaperAlerts, DriverTripButton } from "@/components/drivers/DriverReadiness";
+import { DriverOverviewTab } from "@/components/drivers/profile/DriverOverviewTab";
+import { DriverPapersTab } from "@/components/drivers/profile/DriverPapersTab";
 import { DriverPayrollTab } from "@/components/drivers/profile/DriverPayrollTab";
-import { DriverExpiryAlert } from "@/components/drivers/profile/DriverExpiryAlert";
-import "@/components/drivers/profile/ShipmentDetail.scss";
+import { DriverPersonalTab } from "@/components/drivers/profile/DriverPersonalTab";
+import { DriverRecordDialog } from "@/components/drivers/profile/DriverRecordDialog";
+import { DriverSafetyTab } from "@/components/drivers/profile/DriverSafetyTab";
+import { DriverSummaryCard } from "@/components/drivers/profile/DriverSummaryCard";
+import { DriverTripsTab } from "@/components/drivers/profile/DriverTripsTab";
+import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ui/ErrorStates";
+import { LinkButton } from "@/components/ui/LinkButton";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { StatusTag } from "@/components/ui/StatusTag";
+import { recordPath, routes } from "@/constants/routes";
+import { useDriverAccess } from "@/hooks/drivers/useDriverAccess";
+import { useDriverHours } from "@/hooks/drivers/useDriverHours";
+import { useDriverReadiness } from "@/hooks/drivers/useDriverReadiness";
+import { useDriverTrips } from "@/hooks/drivers/useDriverTrips";
+import { ApiHttpError } from "@/lib/httpError";
+import type { ApiError } from "@/types/api.types";
+import type { DriverDirectoryItem } from "@/types/drivers/driver-profile.types";
+import type { DriverRecordAction } from "@/types/drivers/driverRecordAction.types";
+import { apiErrorText } from "@/utils/apiErrorText";
+import { driverName } from "@/utils/drivers/driverDisplay";
+import { telHref } from "@/utils/formatters/phone";
+import { isStatus } from "@/utils/statusMatch";
+import { statusTone } from "@/utils/statusTone";
 
-const getErrorStatus = (error: unknown): number | undefined =>
-  error instanceof ApiHttpError ? error.statusCode : undefined;
-
-export function DriverDetailPage() {
-  const { id } = useParams<{ id: string }>();
+const DriverProfile = ({ driver }: { driver: DriverDirectoryItem }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
-  const user = useCurrentUser();
-  const driver = useDriver(id);
-  const [searchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(() => {
-    const requestedTab = searchParams.get("tab");
-    return requestedTab === "attendance" || requestedTab === "trips" ? requestedTab : "overview";
-  });
-  const canRead = rolesCan(user.data?.roles, "drivers", "show");
-  const canEdit = rolesCan(user.data?.roles, "drivers", "edit");
-  const isAdmin = rolesCan(user.data?.roles, "drivers", "DRIVER_FULL_PROFILE_VIEW");
-  const canViewPayroll = rolesCan(user.data?.roles, "drivers", "DRIVER_PAYROLL_PROFILE_VIEW");
-  const loadSummary = useCallback(
-    (signal: AbortSignal) =>
-      id
-        ? driverProfileApi.getSummary(id, signal)
-        : Promise.reject(new Error("DRIVER_ID_REQUIRED")),
-    [id],
-  );
-  const summary = useDriverProfileRequest<DriverProfileSummaryView>(
-    loadSummary,
-    canRead && Boolean(id),
-  );
+  const [search, setSearch] = useSearchParams();
+  const [action, setAction] = useState<DriverRecordAction>();
+  const { canEdit, canViewAttendance, canViewHr } = useDriverAccess();
+  const readiness = useDriverReadiness(driver.id);
+  const trips = useDriverTrips(driver.id);
+  const hours = useDriverHours(driver.id, canViewAttendance);
 
-  if (user.isLoading || driver.isLoading) {
-    return (
-      <main className={styles.page}>
-        <div className={styles.container}>
-          <div className={styles.heroCard} style={{ padding: 24 }}>
-            <Skeleton active avatar={{ size: 76 }} paragraph={{ rows: 3 }} />
-          </div>
-          <div className={styles.tabsPanel} style={{ padding: 24 }}>
-            <Skeleton active paragraph={{ rows: 6 }} />
-          </div>
-        </div>
-      </main>
-    );
-  }
-
-  if (!id || getErrorStatus(driver.error) === 404) {
-    return (
-      <main className={styles.page}>
-        <div className={styles.container}>
-          <Result
-            status="404"
-            title="Không tìm thấy tài xế"
-            extra={
-              <Button onClick={() => navigate(routes.resources.drivers.list)} type="primary">
-                Về danh sách tài xế
-              </Button>
-            }
-          />
-        </div>
-      </main>
-    );
-  }
-
-  if (!canRead) {
-    return (
-      <main className={styles.page}>
-        <div className={styles.container}>
-          <Result status="403" title="Bạn không có quyền xem hồ sơ tài xế" />
-        </div>
-      </main>
-    );
-  }
-
-  if (driver.error) {
-    return (
-      <main className={styles.page}>
-        <div className={styles.container}>
-          <Result
-            status="error"
-            title="Không tải được hồ sơ tài xế"
-            subTitle={driver.error instanceof Error ? driver.error.message : undefined}
-            extra={<Button onClick={driver.reload}>Thử lại</Button>}
-          />
-        </div>
-      </main>
-    );
-  }
-
-  if (!driver.data) {
-    return (
-      <main className={styles.page}>
-        <div className={styles.container}>
-          <Empty description="Không có dữ liệu tài xế." />
-        </div>
-      </main>
-    );
-  }
-
-  const fullName = `${driver.data.firstName} ${driver.data.lastName}`.trim() || "Chi tiết tài xế";
-  const expiryAlerts = (summary.data?.upcomingExpirations ?? []).filter((item) => {
-    const remaining = daysUntil(item.expiryDate);
-    return remaining !== null && remaining <= 30;
-  });
-  const expired = expiryAlerts.some((item) => item.daysUntilExpiry < 0);
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const joinedDate = driver.data.joinedDate ? new Date(driver.data.joinedDate) : undefined;
-  const joinedDateLabel =
-    joinedDate && Number.isFinite(joinedDate.getTime())
-      ? new Intl.DateTimeFormat(i18n.language, {
-          dateStyle: "medium",
-          timeZone: timezone,
-        }).format(joinedDate)
-      : "—";
-
-  const licenseDocsCount = summary.data
-    ? summary.data.counts.licenses +
-      summary.data.counts.healthChecks +
-      summary.data.counts.certifications
-    : null;
-  const safetyCount = summary.data
-    ? summary.data.counts.violations + summary.data.counts.accidents
-    : null;
-  const formattedSalaryAmount = formatDriverSalary(driver.data);
-
-  const tabItems = [
-    {
-      key: "overview",
-      label: (
-        <span className={styles.tabLabel}>
-          <UserOutlined />
-          <span>Tổng quan</span>
-        </span>
-      ),
-      children: (
-        <DriverOverviewTab
-          canEdit={canEdit}
-          canViewPayroll={canViewPayroll}
-          driver={driver.data}
-          driverId={id}
-          isAdmin={isAdmin}
-          summary={summary.data}
-        />
-      ),
-    },
-    {
-      key: "licenses",
-      label: (
-        <span className={styles.tabLabel}>
-          <IdcardOutlined />
-          <span>Bằng lái & giấy tờ</span>
-          {licenseDocsCount !== null ? (
-            <span className={styles.tabCount}>{licenseDocsCount}</span>
-          ) : null}
-        </span>
-      ),
-      children: (
-        <DriverLicenseTab canEdit={canEdit} driverId={id} isAdmin={isAdmin} />
-      ),
-    },
-    {
-      key: "hos",
-      label: (
-        <span className={styles.tabLabel}>
-          <ClockCircleOutlined />
-          <span>Giờ làm việc (HOS)</span>
-        </span>
-      ),
-      children: <DriverHosTab canEdit={canEdit} driverId={id} isAdmin={isAdmin} />,
-    },
-    {
-      key: "attendance",
-      label: (
-        <span className={styles.tabLabel}>
-          <FieldTimeOutlined />
-          <span>{t("driverAttendance.tabTitle")}</span>
-        </span>
-      ),
-      children: <DriverAttendanceTab canManage={canEdit} driverId={id} />,
-    },
-    {
-      key: "trips",
-      label: (
-        <span className={styles.tabLabel}>
-          <CarOutlined />
-          <span>Chuyến đi</span>
-        </span>
-      ),
-      children: <DriverTripsTab driverId={id} />,
-    },
-    {
-      key: "safety",
-      label: (
-        <span className={styles.tabLabel}>
-          <SafetyCertificateOutlined />
-          <span>An toàn</span>
-          {safetyCount !== null ? (
-            <span
-              className={`${styles.tabCount} ${
-                safetyCount > 0 ? styles.tabCountDanger : ""
-              }`}
-            >
-              {safetyCount}
-            </span>
-          ) : null}
-        </span>
-      ),
-      children: <DriverSafetyTab canEdit={canEdit} driverId={id} isAdmin={isAdmin} />,
-    },
-    ...(canViewPayroll
-      ? [
-          {
-            key: "payroll",
-            label: (
-              <span className={styles.tabLabel}>
-                <DollarOutlined />
-                <span>Lương</span>
-              </span>
-            ),
-            children: (
-              <DriverPayrollTab
-                salaryType={driver.data.salaryType}
-                formattedSalaryAmount={formattedSalaryAmount}
-              />
-            ),
-          },
-        ]
-      : []),
-  ];
-
-  const handleRefresh = () => {
-    driver.reload();
-    summary.reload();
+  const phone = driver.phoneNumber?.trim();
+  const availability = readiness.data?.status?.availability;
+  const shared = { driverId: driver.id, onAction: setAction };
+  const views = {
+    overview: <DriverOverviewTab hours={hours} onAction={setAction} readiness={readiness} trips={trips} />,
+    personal: <DriverPersonalTab driver={driver} onAction={setAction} trips={trips} />,
+    papers: <DriverPapersTab {...shared} />,
+    trips: <DriverTripsTab trips={trips} />,
+    ...(canViewAttendance
+      ? {
+          attendance: (
+            <DriverAttendanceTab
+              canEdit={canEdit}
+              driverId={driver.id}
+              hours={hours}
+              leaveDays={readiness.data?.status?.leaveBalanceDays}
+            />
+          ),
+        }
+      : {}),
+    safety: <DriverSafetyTab {...shared} />,
+    ...(canViewHr ? { payroll: <DriverPayrollTab driver={driver} driverId={driver.id} /> } : {}),
   };
+  const requested = search.get("tab") ?? "";
+  const activeTab = (requested in views ? requested : "overview") as keyof typeof views;
 
   return (
-    <main className={styles.page}>
-      <div className={styles.container}>
-        {/* Thanh điều hướng & làm mới */}
-        <header className={styles.topBar}>
-          <div className={styles.topBarLeft}>
-            <Button
-              icon={<ArrowLeftOutlined />}
-              onClick={() => navigate(routes.resources.drivers.list)}
-            >
-              Danh sách tài xế
-            </Button>
-            <nav aria-label="Đường dẫn" className={styles.breadcrumb}>
-              <Link className={styles.breadcrumbLink} to={routes.resources.drivers.list}>
-                Tài xế
-              </Link>
-              <span aria-hidden="true">/</span>
-              <span className={styles.breadcrumbCurrent}>{fullName}</span>
-            </nav>
-          </div>
-
-          <div className={styles.topBarActions}>
-            <Button
-              icon={<ReloadOutlined />}
-              loading={summary.loading}
-              onClick={handleRefresh}
-            >
-              Làm mới
-            </Button>
-          </div>
-        </header>
-
-        {/* Khối Hero tổng quan tài xế + 4 KPI tuân thủ */}
-        <DriverHeader
-          canEdit={canEdit}
-          driver={driver.data}
-          joinedDateLabel={joinedDateLabel}
-          onEdit={() =>
-            navigate(routes.resources.drivers.edit.replace(":id", encodeURIComponent(id)))
-          }
-          summary={summary.data}
-        />
-
-        {summary.loading ? (
-          <div className={styles.heroCard} style={{ padding: 20 }}>
-            <Skeleton active paragraph={{ rows: 1 }} />
-          </div>
-        ) : null}
-
-        {summary.error ? (
-          <Alert
-            description={summary.error instanceof Error ? summary.error.message : undefined}
-            message="Một số dữ liệu tổng hợp hồ sơ chưa tải được."
-            showIcon
-            type="warning"
-          />
-        ) : null}
-
-        {expiryAlerts.length > 0 ? (
-          <DriverExpiryAlert
-            expired={expired}
-            expiryAlerts={expiryAlerts}
-            setActiveTab={setActiveTab}
-            timezone={timezone}
-          />
-        ) : null}
-
-        {/* Không gian làm việc theo tab */}
-        <section className={styles.tabsPanel}>
-          <Tabs
-            activeKey={activeTab}
-            className="shipment-tabs-modern"
-            destroyOnHidden
-            items={tabItems}
-            onChange={setActiveTab}
-          />
-        </section>
-      </div>
+    <main className="resource-list-page" data-testid="driver-profile-page">
+      <PageHeader
+        breadcrumb={[
+          t("navigation.zones.fleet"),
+          <Link key="drivers" to={routes.resources.drivers.list}>{t("navigation.items.drivers")}</Link>,
+          driverName(driver),
+        ]}
+        extra={
+          <Flex gap={8} wrap>
+            {phone ? <Button href={telHref(phone)} icon={<PhoneOutlined />}>{t("driverProfile.call")}</Button> : null}
+            {canEdit ? (
+              <LinkButton icon={<EditOutlined />} to={recordPath(routes.resources.drivers.edit, driver.id)}>
+                {t("driverProfile.editDriver")}
+              </LinkButton>
+            ) : null}
+            <DriverTripButton assigned={trips.assigned} readiness={readiness} />
+          </Flex>
+        }
+        onBack={() => navigate(routes.resources.drivers.list)}
+        showTitle
+        summary={
+          isStatus(driver.status, "ACTIVE")
+            ? undefined
+            : t(`drivers.status.${driver.status.toUpperCase()}`, { defaultValue: driver.status })
+        }
+        tag={
+          availability ? (
+            <StatusTag label={t(`drivers.availability.${availability}`)} tone={statusTone(availability, "drivers")} />
+          ) : null
+        }
+        title={driverName(driver)}
+      />
+      {activeTab === "overview" ? <DriverPaperAlerts readiness={readiness} /> : null}
+      <DriverSummaryCard
+        activeTab={activeTab}
+        driver={driver}
+        onTabChange={(tab) => setSearch(tab === "overview" ? {} : { tab }, { replace: true })}
+        readiness={readiness}
+        tabs={Object.keys(views).map((key) => ({ key, label: t(`driverProfile.tabs.${key}`) }))}
+        trips={trips}
+      />
+      {views[activeTab]}
+      <DriverRecordDialog action={action} driverId={driver.id} onClose={() => setAction(undefined)} />
     </main>
   );
-}
+};
+
+export const DriverDetailPage = () => {
+  const { t } = useTranslation();
+  // `/drivers/:id` không phải địa chỉ chuẩn của resource nên Refine không tự đọc được id.
+  const { id } = useParams<{ id: string }>();
+  const { queryResult } = useShow<DriverDirectoryItem, ApiError>({ errorNotification: false, id, resource: "drivers" });
+  const { data, error, isError, isFetching, refetch } = queryResult;
+  const driver = data?.data;
+
+  if (driver) return <DriverProfile driver={driver} key={driver.id} />;
+  if (!isError) {
+    return (
+      <Card>
+        <Skeleton active avatar={{ size: 64 }} paragraph={{ rows: 8 }} />
+      </Card>
+    );
+  }
+  const status = error instanceof ApiHttpError ? error.statusCode : undefined;
+  if (status === 403) return <ForbiddenState />;
+  if (status === 404) return <NotFoundState />;
+  return (
+    <QueryErrorState
+      description={apiErrorText(error, t, t("crud.loadError"))}
+      onRetry={() => void refetch()}
+      retrying={isFetching}
+    />
+  );
+};

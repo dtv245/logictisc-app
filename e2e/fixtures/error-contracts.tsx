@@ -19,7 +19,7 @@ createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode><I18nextProvider i18n={i18n}><ConfigProvider><App><BrowserRouter>
     <Refine dataProvider={provider} routerProvider={routerProvider} resources={[{name:"documents",list:"/e2e/fixtures/error-contracts.html"}]}
       options={{disableTelemetry:true,syncWithLocation:true,reactQuery:{clientConfig:{defaultOptions:{queries:{retry:false}}}}}}>
-      <ResourceListPage resource="documents" columns={[{title:i18n.t("columns.documents.fileName"),dataIndex:"fileName",key:"fileName"}]} />
+      <ResourceListPage resource="documents" columns={[{title:i18n.t("documents.columns.file"),dataIndex:"fileName",key:"fileName"}]} />
     </Refine>
   </BrowserRouter></App></ConfigProvider></I18nextProvider></React.StrictMode>,
 );

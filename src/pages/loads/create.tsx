@@ -5,9 +5,9 @@
 import { useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { Alert, App, Button, Flex } from "antd";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { prepareCreateLoadValues } from "@/api/loads/geocode.api";
 import { LoadCreateActions, type LoadCreateIntent } from "@/components/loads/form/LoadCreateActions";
@@ -45,6 +45,9 @@ export const LoadCreate = () => {
   const [created, setCreated] = useState<CreatedLoad | null>(null);
   /** Đổi khóa để dựng lại form trống, kể cả các khối đang mở. */
   const [formKey, setFormKey] = useState(0);
+  // Mở từ trang của một khách thì chọn sẵn khách đó.
+  const customerId = useSearchParams()[0].get("customerId") ?? undefined;
+  const customerValues = useMemo(() => (customerId ? { customerId } : undefined), [customerId]);
 
   const { form, formProps, onFinish } = useForm<LoadView & BaseRecord, ApiError, Record<string, unknown>>({
     action: "create",
@@ -156,6 +159,7 @@ export const LoadCreate = () => {
 
       <LoadForm
         form={form}
+        initialValues={customerValues}
         key={formKey}
         onFinish={(values) => void submit(values)}
         onValuesChange={(changed, values) => {

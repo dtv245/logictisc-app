@@ -7,7 +7,7 @@ import { NumberInput } from "@/components/forms/NumberInput";
 import { LOAD_ITEM_UNITS } from "@/api/loads/loadItems.api";
 import type { LoadItemFormRow } from "@/types/loads/loadItems.types";
 import { VOLUME_TOLERANCE_M3, WEIGHT_TOLERANCE_KG, checkMeasure } from "@/utils/loads/loadItemsPayload";
-import { formatNumberVN } from "@/utils/vehicle";
+import { toIntlLocale } from "@/utils/formatters/intlLocale";
 
 export interface LoadItemsFieldsProps {
   /** Tên field của Form.List. */
@@ -17,10 +17,10 @@ export interface LoadItemsFieldsProps {
   loadVolumeM3?: number | null;
 }
 
-const fmt = (value: number, digits: number) => formatNumberVN(Number(value.toFixed(digits)));
-
 export function LoadItemsFields({ name = "items", loadWeightKg, loadVolumeM3 }: LoadItemsFieldsProps) {
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
+  const fmt = (value: number, maximumFractionDigits: number) =>
+    value.toLocaleString(toIntlLocale(i18n.language), { maximumFractionDigits });
   const form = Form.useFormInstance();
   const rows = (Form.useWatch(name, form) as LoadItemFormRow[] | undefined) ?? [];
   const weight = checkMeasure(rows.map((row) => row?.weightKg), loadWeightKg, WEIGHT_TOLERANCE_KG);

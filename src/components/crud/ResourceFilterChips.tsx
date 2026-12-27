@@ -1,10 +1,45 @@
+/** Dải chip bộ lọc đang áp dụng; ẩn khi không có bộ lọc nào. */
 import { CloseOutlined } from "@ant-design/icons";
+import { useOne } from "@refinedev/core";
 import { Button, Tag, Tooltip } from "antd";
-import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
+import { filterOptionLabel } from "@/lib/crud/filterOptionLabel";
 import type { ResourceFilterControl } from "@/lib/crud/resourceFilterControls";
-import { translateOptional } from "@/locales";
+import type { RelationRecord } from "@/types/crud/resourceForm.types";
+import { relationLabel } from "@/utils/forms/relationLabels";
+
+interface FilterChipProps {
+  label: string;
+  onClear: () => void;
+  text: string;
+}
+
+const FilterChip = ({ label, onClear, text }: FilterChipProps) => {
+  const { t } = useTranslation();
+  return (
+    <Tooltip title={`${label}: ${text}`}>
+      <Tag
+        className="resource-list-toolbar__chip"
+        closable
+        closeIcon={<CloseOutlined aria-label={t("actions.delete")} />}
+        onClose={(event) => {
+          event.preventDefault();
+          onClear();
+        }}
+      >
+        <span className="resource-list-toolbar__chip-key">{label}:</span>
+        <span className="resource-list-toolbar__chip-value">{text}</span>
+      </Tag>
+    </Tooltip>
+  );
+};
+
+/** Bộ lọc theo bản ghi khác (xe, khách hàng): đổi id thành tên. */
+const RelationChip = ({ id, resource, ...props }: Omit<FilterChipProps, "text"> & { id: string; resource: string }) => {
+  const { data } = useOne<RelationRecord>({ errorNotification: false, id, resource });
+  return <FilterChip {...props} text={data ? relationLabel(data.data) : "…"} />;
+};
 
 interface ResourceFilterChipsProps {
   searchControl: ResourceFilterControl | undefined;
@@ -15,7 +50,6 @@ interface ResourceFilterChipsProps {
   onFilterReset: () => void;
 }
 
-/** Dải chip bộ lọc đang áp dụng; ẩn khi không có bộ lọc nào. */
 export const ResourceFilterChips = ({
   searchControl,
   otherControls,
@@ -24,72 +58,25 @@ export const ResourceFilterChips = ({
   onFilterReset,
 }: ResourceFilterChipsProps) => {
   const { i18n, t } = useTranslation();
-
-  // Tính toán danh sách chip lọc đang áp dụng
-  const activeChips = useMemo(() => {
-    const chips: Array<{
-      field: string;
-      label: string;
-      displayValue: string;
-    }> = [];
-
-    // Chip tìm kiếm
-    if (searchControl && filterValues[searchControl.field]) {
-      const val = filterValues[searchControl.field];
-      if (val && val.trim() !== "") {
-        chips.push({
-          field: searchControl.field,
-          label: t(searchControl.labelKey, { defaultValue: t("filters.search") }),
-          displayValue: `"${val}"`,
-        });
-      }
-    }
-
-    // Các chip lọc khác
-    for (const control of otherControls) {
-      const val = filterValues[control.field];
-      if (val !== undefined && val !== "") {
-        let displayValue = val;
-        if (control.kind === "select") {
-          displayValue = translateOptional(i18n, (key) => t(key), `forms.options.${val}`, val);
-        }
-        chips.push({
-          field: control.field,
-          label: t(control.labelKey),
-          displayValue,
-        });
-      }
-    }
-
-    return chips;
-  }, [searchControl, filterValues, otherControls, t, i18n]);
-
-  if (activeChips.length === 0) return null;
+  const active = [...(searchControl ? [searchControl] : []), ...otherControls].flatMap((control) => {
+    const value = filterValues[control.field]?.trim();
+    return value ? [{ control, value }] : [];
+  });
+  if (active.length === 0) return null;
 
   return (
     <div className="resource-list-toolbar__chips-bar">
-      <span className="resource-list-toolbar__chips-label">
-        {t("filters.activeFilters", { defaultValue: "Đang lọc:" })}
-      </span>
+      <span className="resource-list-toolbar__chips-label">{t("filters.activeFilters")}</span>
       <div className="resource-list-toolbar__chips-list">
-        {activeChips.map((chip) => (
-          <Tooltip key={chip.field} title={`${chip.label}: ${chip.displayValue}`}>
-            <Tag
-              className="resource-list-toolbar__chip"
-              closable
-              closeIcon={<CloseOutlined aria-label={t("actions.delete")} />}
-              onClose={(e) => {
-                e.preventDefault();
-                onFilterChange(chip.field, undefined);
-              }}
-            >
-              <span className="resource-list-toolbar__chip-key">{chip.label}:</span>
-              <span className="resource-list-toolbar__chip-value">{chip.displayValue}</span>
-            </Tag>
-          </Tooltip>
-        ))}
-
-        {/* Nút Xoá tất cả bộ lọc */}
+        {active.map(({ control, value }) => {
+          const { field, kind, labelKey, relationResource } = control;
+          const props = { label: t(labelKey), onClear: () => onFilterChange(field, undefined) };
+          if (kind === "relation" && relationResource) {
+            return <RelationChip {...props} id={value} key={field} resource={relationResource} />;
+          }
+          const text = { search: `"${value}"`, select: filterOptionLabel(i18n, control, value) }[kind as string] ?? value;
+          return <FilterChip {...props} key={field} text={text} />;
+        })}
         <Button
           aria-label={t("filters.clear")}
           className="resource-list-toolbar__clear-all"

@@ -18,13 +18,13 @@ import { apiErrorText } from "@/utils/apiErrorText";
 import { isLoadFinalStatus } from "@/utils/loads/loadMutability";
 import { toLoadItemFormRows, toLoadItemRequests } from "@/utils/loads/loadItemsPayload";
 import { cubicFeetToCubicMeters, lbsToKg } from "@/utils/loads/loadUnits";
-import { formatNumberVN } from "@/utils/vehicle";
-
-const kg = (lbs?: number | null) => (lbs != null ? `${formatNumberVN(lbsToKg(lbs))} kg` : "—");
-const m3 = (cuft?: number | null) => (cuft != null ? `${formatNumberVN(cubicFeetToCubicMeters(cuft))} m³` : "—");
+import { toIntlLocale } from "@/utils/formatters/intlLocale";
 
 export function LoadItemsCard({ load }: { load: Load }) {
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
+  const number = (value: number) => value.toLocaleString(toIntlLocale(i18n.language));
+  const kg = (lbs?: number | null) => (lbs != null ? `${number(lbsToKg(lbs))} kg` : "—");
+  const m3 = (cuft?: number | null) => (cuft != null ? `${number(cubicFeetToCubicMeters(cuft))} m³` : "—");
   const { message } = App.useApp();
   const loadId = String(load.id);
   const items = useLoadItems(loadId);
@@ -40,7 +40,7 @@ export function LoadItemsCard({ load }: { load: Load }) {
     { key: "description", title: t("loadDetail.items.description"), dataIndex: "description" },
     { key: "sku", title: t("loadDetail.items.sku"), dataIndex: "sku", render: (value?: string | null) => value || "—" },
     { key: "quantity", title: t("loadDetail.items.quantity"), align: "right",
-      render: (_: unknown, row) => `${formatNumberVN(row.quantity)} ${t(`loadDetail.items.units.${row.unit}`, { defaultValue: row.unit })}` },
+      render: (_: unknown, row) => `${number(row.quantity)} ${t(`loadDetail.items.units.${row.unit}`, { defaultValue: row.unit })}` },
     { key: "weight", title: t("loadDetail.items.weight"), align: "right", render: (_: unknown, row) => kg(row.weightLbs) },
     { key: "volume", title: t("loadDetail.items.volume"), align: "right", render: (_: unknown, row) => m3(row.volumeCuft) },
   ];

@@ -8,6 +8,7 @@ import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/form
 import { useDocumentUpload } from "@/hooks/documents/useDocumentUpload";
 import { DOCUMENT_UPLOAD_CONTRACT_CONFIRMED } from "@/api/documents/documents.api";
 import type { Document, DocumentType } from "@/types/documents/document.types";
+import { DOCUMENT_TYPES, documentTypeLabel } from "@/utils/documents/documentDisplay";
 
 export interface DocumentUploadModalProps {
   trigger?: (show: () => void) => React.ReactNode;
@@ -29,18 +30,6 @@ interface FormValues {
   truckId?: string;
   employeeId?: string;
 }
-
-const DOCUMENT_TYPE_OPTIONS: Array<{ value: DocumentType; labelKey: string }> = [
-  // Stored BOL rows use the uppercase value; the category filter matches it exactly.
-  { value: "BILL_OF_LADING", labelKey: "documents.upload.types.bill_of_lading" },
-  { value: "proof_of_delivery", labelKey: "documents.upload.types.proof_of_delivery" },
-  { value: "driver_license", labelKey: "documents.upload.types.driver_license" },
-  { value: "inspection", labelKey: "documents.upload.types.inspection" },
-  { value: "receipt", labelKey: "documents.upload.types.receipt" },
-  { value: "photo", labelKey: "documents.upload.types.photo" },
-  { value: "signature", labelKey: "documents.upload.types.signature" },
-  { value: "other", labelKey: "documents.upload.types.other" },
-];
 
 export const DocumentUploadModal = (props: DocumentUploadModalProps) =>
   DOCUMENT_UPLOAD_CONTRACT_CONFIRMED ? <ConfirmedDocumentUploadModal {...props} /> : null;
@@ -113,10 +102,7 @@ const ConfirmedDocumentUploadModal = ({
     }
   };
 
-  const typeOptions = DOCUMENT_TYPE_OPTIONS.map((item) => ({
-    value: item.value,
-    label: t(item.labelKey),
-  }));
+  const typeOptions = DOCUMENT_TYPES.map((value) => ({ label: documentTypeLabel(value, t), value }));
 
   return (
     <>

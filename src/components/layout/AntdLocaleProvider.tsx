@@ -20,10 +20,16 @@ import viVN from "antd/es/locale/vi_VN";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+/** antd ghi "Chọn thời điểm" cho cả ô chỉ chọn ngày. */
+const VIETNAMESE: Locale = {
+  ...viVN,
+  DatePicker: viVN.DatePicker && { ...viVN.DatePicker, lang: { ...viVN.DatePicker.lang, placeholder: "Chọn ngày" } },
+};
+
 const ANTD_LOCALES: Record<string, Locale> = {
   en: enUS,
   ja: jaJP,
-  vi: viVN,
+  vi: VIETNAMESE,
 };
 
 export const AntdLocaleProvider = ({

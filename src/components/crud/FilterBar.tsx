@@ -133,7 +133,7 @@ export function FilterBar({
                   onChange?.(control.field, next)
                 }
                 options={(control.options ?? []).map((option) => ({
-                  label: translateOptional(i18n, (key) => t(key), `forms.options.${option}`, option),
+                  label: translateOptional(i18n, (key) => t(key), `${control.optionLabels ?? "forms.options"}.${option}`, option),
                   value: option,
                 }))}
                 placeholder={label}

@@ -1,3 +1,11 @@
+import { documents } from "@/locales/documents";
+import { expiringPapers } from "@/locales/expiringPapers";
+import { terminals } from "@/locales/terminals";
+import { customers } from "@/locales/customers";
+import { driverAttendance } from "@/locales/driverAttendance";
+import { driverProfile } from "@/locales/driverProfile";
+import { drivers } from "@/locales/drivers";
+import { trucks } from "@/locales/trucks";
 import { overview } from "@/locales/overview";
 import { fleetMap } from "@/locales/fleetMap";
 import { dispatchBoard } from "@/locales/dispatchBoard";
@@ -10,8 +18,6 @@ import { loadDetail } from "@/locales/loadDetail";
 import { loadForm } from "@/locales/loadForm";
 import { loadList } from "@/locales/loadList";
 import { apiErrorMessages } from "@/locales/apiErrors";
-import { driverProfileVi } from "@/locales/driverProfile";
-import { driverAttendanceVi } from "@/locales/driverAttendance";
 
 /**
  * Vietnamese dictionary — single source for the `vi` locale.
@@ -141,17 +147,23 @@ export const viMessages = {
   "invoiceDetail": {"title": "Chi tiết hóa đơn", "lines": "Dòng hóa đơn", "noLines": "Hóa đơn chưa có dòng chi tiết.", "immutable": "Hóa đơn rated và hóa đơn đã phát hành chỉ được điều chỉnh bằng billing command.", "payments": "Thanh toán", "noPayments": "Chưa có khoản thanh toán nào.", "purpose": "Loại chứng từ", "snapshot": "Snapshot giá đã chấp nhận", "parent": "Hóa đơn gốc", "chain": "Chuỗi hóa đơn", "notes": "Ghi chú", "subtotal": "Tạm tính", "taxTotal": "Thuế", "total": "Tổng cộng", "lineDescription": "Diễn giải", "lineType": "Loại dòng", "lineQuantity": "Số lượng", "lineAmount": "Thành tiền", "lineTax": "Thuế dòng", "paymentStatus": "Trạng thái", "paymentAmount": "Số tiền", "paymentRecordedAt": "Thời điểm ghi nhận", "paymentReference": "Tham chiếu"},
 
   ...shared,
-  driverProfile: driverProfileVi,
   loadList: loadList.vi,
   addressFields: addressFields.vi,
   loadDetail: loadDetail.vi,
   dispatchBoard: dispatchBoard.vi,
   fleetMap: fleetMap.vi,
   overview: overview.vi,
+  trucks: trucks.vi,
+  drivers: drivers.vi,
+  driverProfile: driverProfile.vi,
+  driverAttendance: driverAttendance.vi,
+  customers: customers.vi,
+  expiringPapers: expiringPapers.vi,
+  terminals: terminals.vi,
+  documents: documents.vi,
   loadForm: loadForm.vi,
   tripDetail: tripDetail.vi,
   tripList: tripList.vi,
-  driverAttendance: driverAttendanceVi,
   fleet: {
     "title": "Báo cáo đội xe",
     "scopeHelp": "Chọn policy đã công bố, ID xe cụ thể và kỳ báo cáo. Lịch sử thiếu vẫn hiển thị chưa có dữ liệu.",
@@ -867,6 +879,7 @@ export const viMessages = {
     },
   },
   common: {
+    condition: { ok: "Đạt", warn: "Cần chú ý", fail: "Không đạt" },
     back: "Quay lại",
     navigate: "Chuyển trang",
     navigatePlaceholder: "Chuyển trang...",
@@ -1256,6 +1269,10 @@ export const viMessages = {
     roles: "Vai trò & Quyền hạn",
   },
   navigation: {
+    badges: {
+      suggestions: "{{count}} đề xuất AI chờ duyệt",
+      expiringPapers: "{{count}} giấy tờ của tài xế sắp hết hạn",
+    },
     collapseSider: "Thu gọn thanh điều hướng",
     expandSider: "Mở rộng thanh điều hướng",
     zones: {
@@ -1402,20 +1419,6 @@ export const viMessages = {
       isTenantChat: "Chat tenant",
       lastMessageAt: "Tin nhắn cuối",
     },
-    customers: {
-      name: "Tên khách hàng",
-      email: "Email",
-      phone: "Điện thoại",
-      status: "Trạng thái",
-    },
-    documents: {
-      fileName: "Tên file",
-      type: "Loại tài liệu",
-      status: "Trạng thái",
-      contentType: "Định dạng",
-      fileSizeBytes: "Dung lượng",
-      createdAt: "Ngày upload",
-    },
     dvir: {
       id: "Mã DVIR",
       inspectionDate: "Ngày kiểm tra",
@@ -1495,13 +1498,6 @@ export const viMessages = {
       amount: "Số tiền",
       invoiceId: "Hóa đơn",
       recordedAt: "Thời điểm ghi nhận",
-    },
-    terminals: {
-      code: "Mã",
-      name: "Tên terminal",
-      type: "Loại",
-      countryCode: "Quốc gia",
-      address: "Địa chỉ",
     },
     trips: {
       number: "Số trip",
@@ -1974,91 +1970,6 @@ export const viMessages = {
     noPermissions: "Không có quyền hạn riêng biệt",
   },
 
-  documents: {
-    status: { active: "Đang hoạt động", archived: "Đã lưu trữ", deleted: "Đã xóa" },
-    upload: {
-      title: "Tải lên tài liệu",
-      button: "Tải lên tài liệu",
-      submit: "Tải lên",
-      draggerText: "Nhấp hoặc kéo thả tệp vào khu vực này để tải lên",
-      draggerHint: "Hỗ trợ tải lên tệp đơn dung lượng tối đa 25MB (PDF, PNG, JPG, DOCX)",
-      fileRequired: "Vui lòng chọn tệp để tải lên",
-      typeRequired: "Vui lòng chọn loại tài liệu",
-      file: "Tệp tin",
-      type: "Loại tài liệu",
-      typePlaceholder: "Chọn loại tài liệu",
-      description: "Mô tả",
-      descriptionPlaceholder: "Ghi chú hoặc mô tả tài liệu (tùy chọn)",
-      loadId: "Đơn hàng liên quan (tùy chọn)",
-      truckId: "Xe liên quan (tùy chọn)",
-      employeeId: "Nhân viên liên quan (tùy chọn)",
-      uploadSuccess: "Tải lên tài liệu thành công",
-      uploadFailed: "Tải lên tài liệu thất bại",
-      types: {
-        bill_of_lading: "Vận đơn (Bill of Lading)",
-        proof_of_delivery: "Biên nhận giao hàng (POD)",
-        driver_license: "Giấy phép lái xe",
-        inspection: "Biên bản kiểm tra",
-        receipt: "Hóa đơn / Biên lai",
-        photo: "Hình ảnh",
-        signature: "Chữ ký",
-        other: "Khác",
-      },
-    },
-    dropbox: {
-      brand: "Dropbox Vận tải",
-      title: "Kho lưu trữ tài liệu & Chứng từ",
-      subtitle: "Quản lý, phân loại và tra cứu hồ sơ điện tử theo phong cách Dropbox",
-      dropzoneTitle: "Kéo thả tài liệu vào đây hoặc nhấp để tải lên",
-      dropzoneUnavailableTitle: "Chưa thể tải tài liệu lên",
-      dropzoneHint: "Hỗ trợ định dạng PDF, PNG, JPG, DOCX tối đa 25MB • Lưu trữ đám mây an toàn",
-      dropzonePendingNote: "Hệ thống tải lên chứng từ đang được đồng bộ với backend (BE-020). Bạn có thể xem trước danh sách tài liệu hiện hữu.",
-      totalFiles: "Tổng số tệp",
-      storageUsed: "Dung lượng lưu trữ",
-      transportDocs: "Chứng từ vận tải",
-      fleetDocs: "Hồ sơ xe & Tài xế",
-      allCategories: "Tất cả danh mục",
-      searchPlaceholder: "Tìm kiếm theo tên tệp tin, ghi chú...",
-      filterScope: "Tìm kiếm, danh mục, trạng thái, dung lượng và thống kê danh mục chỉ áp dụng cho trang đang tải. Tổng số tài liệu lấy từ máy chủ.",
-      statsScope: "Dung lượng và thống kê danh mục trên các thẻ này chỉ tính trang hiện tại; tổng số tệp lấy từ máy chủ.",
-      moreActions: "Thao tác khác với tài liệu",
-      gridView: "Dạng lưới",
-      listView: "Dạng danh sách",
-      statusFilter: "Trạng thái",
-      allStatuses: "Tất cả trạng thái",
-      sortBy: "Sắp xếp",
-      sortNewest: "Mới nhất",
-      sortOldest: "Cũ nhất",
-      sortNameAsc: "Tên (A-Z)",
-      sortSizeDesc: "Dung lượng lớn nhất",
-      emptyTitle: "Chưa có tài liệu nào trong thư mục này",
-      emptyDescription: "Tải lên hoặc kéo thả chứng từ để bắt đầu quản lý hồ sơ vận tải",
-      viewDetails: "Xem chi tiết",
-      download: "Tải xuống",
-      downloadUnavailable: "Chưa thể tải xuống: backend chưa cung cấp endpoint trả nội dung tệp cho tài liệu (BE-020).",
-      delete: "Xóa tài liệu",
-      deleteConfirm: "Bạn có chắc chắn muốn xóa tài liệu này không?",
-      deleteSuccess: "Đã xóa tài liệu thành công",
-      deleteFailed: "Không thể xóa tài liệu này",
-      fileDetailsTitle: "Chi tiết tài liệu",
-      fileInfo: "Thông tin tệp tin",
-      entityRelations: "Liên kết nghiệp vụ",
-      capturedLocation: "Địa điểm & Thời gian ghi nhận",
-      loadRef: "Đơn hàng",
-      truckRef: "Xe tải (Truck ID)",
-      employeeRef: "Nhân viên (Employee ID)",
-      downloadStarted: "Bắt đầu tải xuống tài liệu",
-      downloadReady: "Tệp đã sẵn sàng tải xuống",
-      downloadFailed: "Không thể tải xuống tài liệu",
-      fileSize: "Dung lượng",
-      fileType: "Định dạng",
-      blobContainer: "Thư mục lưu trữ",
-      blobPath: "Đường dẫn lưu trữ",
-      uploadedBy: "Người tải lên",
-      capturedAt: "Thời điểm ghi nhận",
-      ownerType: "Loại đối tượng sở hữu",
-    },
-  },
 
   trips: {
     detail: {

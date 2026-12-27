@@ -26,6 +26,11 @@ import {
   resourceFormDefinitions,
 } from "@/lib/crud/resourceForms";
 import type { ResourceFormField } from "@/types/crud/resourceForm.types";
+import { CUSTOMER_STATUSES } from "@/utils/customers/customerDisplay";
+import { DOCUMENT_STATUSES, DOCUMENT_TYPES } from "@/utils/documents/documentDisplay";
+import { DRIVER_AVAILABILITIES, DRIVER_STATUSES } from "@/utils/drivers/driverDisplay";
+import { TERMINAL_TYPES } from "@/utils/terminals/terminalDisplay";
+import { TRUCK_STATUSES, TRUCK_TYPES } from "@/utils/trucks/truckDisplay";
 
 export type ResourceFilterKind = "search" | "text" | "select" | "relation";
 
@@ -37,8 +42,12 @@ export interface ResourceFilterControl {
   labelKey: string;
   /** Khoá locale chữ gợi ý trong ô tìm; bỏ trống thì dùng câu chung. */
   placeholderKey?: string;
-  /** Chỉ có ở `kind: "select"`; giá trị enum, dịch qua `forms.options.*`. */
+  /** Chỉ có ở `kind: "select"`; giá trị enum, dịch qua `optionLabels`. */
   options?: readonly string[];
+  /** Nhóm khoá locale của các giá trị; bỏ trống thì dùng `forms.options`. */
+  optionLabels?: string;
+  /** Bộ lọc này là hàng tab của bảng; bỏ trống thì `status` có danh sách giá trị là tab. */
+  isTabs?: boolean;
   /** Chỉ có ở `kind: "relation"`; resource để `EntityPicker` nạp options. */
   relationResource?: string;
 }
@@ -52,6 +61,10 @@ interface FilterDeclaration {
   relationResource?: string;
   /** Giá trị backend nhận khi form không có danh sách chọn cho field này. */
   options?: readonly string[];
+  /** Nhóm khoá locale của các giá trị khi `forms.options` không nói đúng nghĩa. */
+  optionLabels?: string;
+  /** Dùng làm hàng tab của bảng thay cho `status`. */
+  isTabs?: boolean;
   /** Nhãn riêng khi nhãn của form không hợp với bộ lọc (form ghi "Mã khách hàng"). */
   labelKey?: string;
   /** Chữ gợi ý của ô tìm: nói đúng những gì backend tìm được ở đối tượng này. */
@@ -72,10 +85,27 @@ const INVOICE_STATUSES = [
 const filterDeclarations: Readonly<
   Record<string, readonly FilterDeclaration[]>
 > = {
-  customers: [{ field: "search" }, { field: "status" }],
+  customers: [
+    { field: "search", placeholderKey: "customers.searchHint" },
+    { field: "status", options: CUSTOMER_STATUSES },
+  ],
   employees: [{ field: "search" }, { field: "status" }, { field: "roleId" }],
-  drivers: [{ field: "search" }, { field: "status" }],
-  trucks: [{ field: "search" }, { field: "status" }, { field: "type" }],
+  drivers: [
+    { field: "search", placeholderKey: "drivers.searchHint" },
+    {
+      field: "availability",
+      isTabs: true,
+      labelKey: "drivers.columns.availability",
+      optionLabels: "drivers.availability",
+      options: DRIVER_AVAILABILITIES,
+    },
+    { field: "status", labelKey: "drivers.filterStatus", optionLabels: "drivers.status", options: DRIVER_STATUSES },
+  ],
+  trucks: [
+    { field: "search", placeholderKey: "trucks.searchHint" },
+    { field: "status", options: TRUCK_STATUSES },
+    { field: "type", labelKey: "trucks.filterBody", optionLabels: "trucks.types", options: TRUCK_TYPES },
+  ],
   loads: [
     { field: "search", placeholderKey: "loadList.filters.searchHint" },
     { field: "status", options: LOAD_STATUSES },
@@ -95,9 +125,14 @@ const filterDeclarations: Readonly<
   ],
   payments: [{ field: "status" }, { field: "invoiceId" }],
   terminals: [
-    { field: "search" },
-    { field: "type" },
-    { field: "countryCode" },
+    { field: "search", placeholderKey: "terminals.searchHint" },
+    { field: "type", labelKey: "terminals.info.type", optionLabels: "terminals.types", options: TERMINAL_TYPES },
+  ],
+  documents: [
+    { field: "type", isTabs: true, labelKey: "documents.columns.type", optionLabels: "documents.types", options: DOCUMENT_TYPES },
+    { field: "status", labelKey: "documents.columns.status", optionLabels: "documents.status", options: DOCUMENT_STATUSES },
+    { field: "loadId", labelKey: "documents.filterLoad", relationResource: "loads" },
+    { field: "truckId", labelKey: "documents.filterTruck", relationResource: "trucks" },
   ],
 };
 
@@ -151,7 +186,7 @@ export const resolveFilterControls = (
 
   const controls: ResourceFilterControl[] = [];
 
-  for (const { field, formField, labelKey: ownLabelKey, options, placeholderKey, relationResource } of declared) {
+  for (const { field, formField, isTabs, labelKey: ownLabelKey, optionLabels, options, placeholderKey, relationResource } of declared) {
     if (field === "search") {
       controls.push({ field, kind: "search", labelKey: ownLabelKey ?? "filters.search", placeholderKey });
       continue;
@@ -159,7 +194,7 @@ export const resolveFilterControls = (
 
     const labelKey = ownLabelKey ?? `forms.fields.${field}`;
     if (options) {
-      controls.push({ field, kind: "select", labelKey, options });
+      controls.push({ field, isTabs, kind: "select", labelKey, optionLabels, options });
       continue;
     }
 

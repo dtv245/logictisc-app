@@ -93,6 +93,15 @@ describe("useEntityFilters — đổi filter", () => {
     expect(setCurrent).toHaveBeenCalledWith(1);
   });
 
+  it("đổi nhiều filter một lượt thì giữ đủ tất cả", () => {
+    const { result, setFilters } = setup([{ field: "search", operator: "contains", value: "HN" }]);
+
+    act(() => result.current.setFilters({ search: undefined, status: "OPEN", truckId: "truck-1" }));
+
+    expect(setFilters).toHaveBeenCalledTimes(1);
+    expect(result.current.value).toEqual({ status: "OPEN", truckId: "truck-1" });
+  });
+
   it("bỏ hẳn filter khi giá trị bị xoá, không gửi chuỗi rỗng", () => {
     const { result, setFilters } = setup([
       { field: "status", operator: "eq", value: "dispatched" },

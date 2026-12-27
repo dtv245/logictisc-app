@@ -85,7 +85,7 @@ export const LoadForm = ({
           </Flex>
         </Col>
         <Col lg={7} xs={24}>
-          <div className="load-form__aside">
+          <div className="form-aside">
             <LoadSummaryPanel form={form} isEdit={isEdit} renderActions={renderActions} />
           </div>
         </Col>

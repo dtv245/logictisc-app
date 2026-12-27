@@ -32,7 +32,7 @@ vi.mock("react-i18next", () => ({
         "documents.upload.employeeId": "Associated Employee (optional)",
         "documents.upload.uploadSuccess": "Document uploaded successfully",
         "documents.upload.uploadFailed": "Failed to upload document",
-        "documents.upload.types.bill_of_lading": "Bill of Lading",
+        "documents.types.BILL_OF_LADING": "Bill of Lading",
       };
       return translations[key] ?? key;
     },

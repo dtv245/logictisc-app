@@ -63,8 +63,14 @@ export const trucks = () => [
   truck(7, "60C-118.09", "Huỳnh Văn Sang", 5000, "AVAILABLE", null),
 ];
 
+const driver = (n: number, firstName: string, lastName: string, phone: string, email: string) => ({
+  id: uuid(50 + n), userId: uuid(50 + n), firstName, lastName, fullName: `${firstName} ${lastName}`, phone, phoneNumber: phone, email, status: "ACTIVE",
+});
 export const drivers = [
-  { id: uuid(51), userId: uuid(51), firstName: "Bảo", lastName: "Trần Quốc", fullName: "Trần Quốc Bảo", phone: "0903 555 218", phoneNumber: "0903 555 218", email: "bao@example.invalid", status: "ACTIVE" },
+  driver(1, "Trần Quốc", "Bảo", "0903 555 218", "bao@example.invalid"),
+  driver(2, "Lê Minh", "Tuấn", "0918 220 471", "tuan@example.invalid"),
+  driver(3, "Nguyễn Văn", "An", "0909 118 402", "an@example.invalid"),
+  driver(4, "Đỗ Mạnh", "Hùng", "0937 645 120", "hung@example.invalid"),
 ];
 
 export const tripsApi = (rows = trips()): AppApi => ({

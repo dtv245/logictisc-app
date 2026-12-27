@@ -6,6 +6,8 @@ import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { CustomerForm } from "@/components/customers/CustomerForm";
 import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
 import type { CustomerView } from "@/types/handoff.generated";
+import { customerFieldErrors } from "@/utils/customers/customerDisplay";
+import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 
 const ADDRESS_SECTION_FIELDS = new Set([
   "addressLine1",
@@ -30,14 +32,16 @@ export interface CustomerCreateModalProps {
  */
 export const CustomerCreateModal = ({ trigger, onCreated }: CustomerCreateModalProps) => {
   const { t } = useTranslation();
-  const resourceLabel = t("resources.customers", { defaultValue: "Khách hàng" });
+  const resourceLabel = t("resources.customers");
   const [addressExpanded, setAddressExpanded] = useState(false);
 
   const { form, formProps, formId, show, submit, frameProps } = useResourceCreateModal<CustomerView & BaseRecord>({
     resource: "customers",
     resourceLabel,
     onCreated,
-    onError: (error) => {
+    isShownInForm: (error) => Object.keys(customerFieldErrors(error, t)).length > 0,
+    onError: (error, form) => {
+      applyBackendFieldErrors(form, customerFieldErrors(error, t));
       const backendErrors = error.errors ?? {};
       if (Object.keys(backendErrors).some((field) => ADDRESS_SECTION_FIELDS.has(field))) {
         setAddressExpanded(true);
@@ -53,14 +57,9 @@ export const CustomerCreateModal = ({ trigger, onCreated }: CustomerCreateModalP
       {trigger(show)}
       <ResourceModalFrame
         {...frameProps}
-        cancelText={t("actions.cancel", "Hủy")}
         formId={formId}
-        okText="Tạo khách hàng"
-        subtitle={t("crud.createSubtitle", {
-          resource: resourceLabel,
-          defaultValue: "Điền thông tin đối tác khách hàng để thêm mới vào hệ thống.",
-        })}
-        title={t("crud.createTitle", { resource: resourceLabel })}
+        okText={t("customers.create")}
+        title={t("customers.create")}
         width={860}
       >
         <CustomerForm

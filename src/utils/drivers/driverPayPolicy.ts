@@ -152,3 +152,15 @@ export const toPayPolicyRequest = (
     effectiveTo: values.effectiveTo || null,
   };
 };
+
+/** Chính sách đang áp dụng cho một tài xế: chính sách riêng, không có thì chính sách chung của công ty. */
+export const payPolicyInEffect = (
+  policies: readonly DriverPayPolicyView[],
+  driverId: string,
+  today: string,
+): DriverPayPolicyView | undefined => {
+  const current = policies.filter(
+    ({ active, effectiveFrom, effectiveTo }) => active && effectiveFrom <= today && (!effectiveTo || effectiveTo >= today),
+  );
+  return current.find((policy) => policy.driverId === driverId) ?? current.find((policy) => policy.driverId === null);
+};

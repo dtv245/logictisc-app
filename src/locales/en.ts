@@ -1,3 +1,11 @@
+import { documents } from "@/locales/documents";
+import { expiringPapers } from "@/locales/expiringPapers";
+import { terminals } from "@/locales/terminals";
+import { customers } from "@/locales/customers";
+import { driverAttendance } from "@/locales/driverAttendance";
+import { driverProfile } from "@/locales/driverProfile";
+import { drivers } from "@/locales/drivers";
+import { trucks } from "@/locales/trucks";
 import { overview } from "@/locales/overview";
 import { fleetMap } from "@/locales/fleetMap";
 import { dispatchBoard } from "@/locales/dispatchBoard";
@@ -10,8 +18,6 @@ import { loadDetail } from "@/locales/loadDetail";
 import { loadForm } from "@/locales/loadForm";
 import { loadList } from "@/locales/loadList";
 import { apiErrorMessages } from "@/locales/apiErrors";
-import { driverProfileEn } from "@/locales/driverProfile";
-import { driverAttendanceEn } from "@/locales/driverAttendance";
 
 /**
  * English dictionary — single source for the `en` locale.
@@ -141,17 +147,23 @@ export const enMessages = {
   "invoiceDetail": {"title": "Invoice detail", "lines": "Invoice lines", "noLines": "This invoice has no lines.", "immutable": "Rated and issued invoices change only through billing commands.", "payments": "Payments", "noPayments": "No payments recorded yet.", "purpose": "Document purpose", "snapshot": "Accepted rating snapshot", "parent": "Parent invoice", "chain": "Billing chain", "notes": "Notes", "subtotal": "Subtotal", "taxTotal": "Tax", "total": "Total", "lineDescription": "Description", "lineType": "Line type", "lineQuantity": "Quantity", "lineAmount": "Amount", "lineTax": "Line tax", "paymentStatus": "Status", "paymentAmount": "Amount", "paymentRecordedAt": "Recorded at", "paymentReference": "Reference"},
 
   ...shared,
-  driverProfile: driverProfileEn,
   loadList: loadList.en,
   addressFields: addressFields.en,
   loadDetail: loadDetail.en,
   dispatchBoard: dispatchBoard.en,
   fleetMap: fleetMap.en,
   overview: overview.en,
+  trucks: trucks.en,
+  drivers: drivers.en,
+  driverProfile: driverProfile.en,
+  driverAttendance: driverAttendance.en,
+  customers: customers.en,
+  expiringPapers: expiringPapers.en,
+  terminals: terminals.en,
+  documents: documents.en,
   loadForm: loadForm.en,
   tripDetail: tripDetail.en,
   tripList: tripList.en,
-  driverAttendance: driverAttendanceEn,
   fleet: {
     "title": "Fleet Reports",
     "scopeHelp": "Choose a published policy, explicit truck IDs and a reporting period. Missing history remains unavailable.",
@@ -864,6 +876,7 @@ export const enMessages = {
     },
   },
   common: {
+    condition: { ok: "Met", warn: "Needs attention", fail: "Not met" },
     back: "Back",
     navigate: "Navigate",
     navigatePlaceholder: "Navigate...",
@@ -1253,6 +1266,10 @@ export const enMessages = {
     roles: "Roles",
   },
   navigation: {
+    badges: {
+      suggestions: "{{count}} AI suggestions awaiting approval",
+      expiringPapers: "{{count}} driver papers expire soon",
+    },
     collapseSider: "Collapse navigation",
     expandSider: "Expand navigation",
     zones: {
@@ -1401,20 +1418,6 @@ export const enMessages = {
       isTenantChat: "Tenant chat",
       lastMessageAt: "Last message",
     },
-    customers: {
-      name: "Customer name",
-      email: "Email",
-      phone: "Phone",
-      status: "Status",
-    },
-    documents: {
-      fileName: "File name",
-      type: "Document type",
-      status: "Status",
-      contentType: "Content type",
-      fileSizeBytes: "File size",
-      createdAt: "Uploaded date",
-    },
     dvir: {
       id: "DVIR ID",
       inspectionDate: "Inspection date",
@@ -1494,13 +1497,6 @@ export const enMessages = {
       amount: "Amount",
       invoiceId: "Invoice",
       recordedAt: "Recorded at",
-    },
-    terminals: {
-      code: "Code",
-      name: "Terminal name",
-      type: "Type",
-      countryCode: "Country",
-      address: "Address",
     },
     trips: {
       number: "Trip No.",
@@ -1974,91 +1970,6 @@ export const enMessages = {
     noPermissions: "No specific permissions",
   },
 
-  documents: {
-    status: { active: "Active", archived: "Archived", deleted: "Deleted" },
-    upload: {
-      title: "Upload Document",
-      button: "Upload Document",
-      submit: "Upload",
-      draggerText: "Click or drag file to this area to upload",
-      draggerHint: "Support for single file upload up to 25MB (PDF, PNG, JPG, DOCX)",
-      fileRequired: "Please select a file to upload",
-      typeRequired: "Please select a document type",
-      file: "File",
-      type: "Document Type",
-      typePlaceholder: "Select document type",
-      description: "Description",
-      descriptionPlaceholder: "Optional document notes or description",
-      loadId: "Associated Load (optional)",
-      truckId: "Associated Truck (optional)",
-      employeeId: "Associated Employee (optional)",
-      uploadSuccess: "Document uploaded successfully",
-      uploadFailed: "Failed to upload document",
-      types: {
-        bill_of_lading: "Bill of Lading",
-        proof_of_delivery: "Proof of Delivery",
-        driver_license: "Driver License",
-        inspection: "Inspection Report",
-        receipt: "Receipt",
-        photo: "Photo",
-        signature: "Signature",
-        other: "Other",
-      },
-    },
-    dropbox: {
-      brand: "Logistics Dropbox",
-      title: "Document & Voucher Cloud Storage",
-      subtitle: "Manage, organize, and inspect digital records in Dropbox style",
-      dropzoneTitle: "Drag and drop documents here or click to upload",
-      dropzoneUnavailableTitle: "Document upload is unavailable",
-      dropzoneHint: "Supports PDF, PNG, JPG, DOCX up to 25MB • Secure cloud storage",
-      dropzonePendingNote: "Document upload API integration is pending backend confirmation (BE-020). Existing documents can be inspected below.",
-      totalFiles: "Total Files",
-      storageUsed: "Storage Used",
-      transportDocs: "Transport Docs",
-      fleetDocs: "Fleet & Driver Records",
-      allCategories: "All Categories",
-      searchPlaceholder: "Search by file name, description...",
-      filterScope: "Search, category, status, storage, and category totals apply only to the current page. The document count uses the server total.",
-      statsScope: "Storage and category totals on these cards cover the current page only; the file count uses the server total.",
-      moreActions: "More document actions",
-      gridView: "Grid View",
-      listView: "List View",
-      statusFilter: "Status",
-      allStatuses: "All Statuses",
-      sortBy: "Sort By",
-      sortNewest: "Newest First",
-      sortOldest: "Oldest First",
-      sortNameAsc: "Name (A-Z)",
-      sortSizeDesc: "Largest Size",
-      emptyTitle: "No documents found in this folder",
-      emptyDescription: "Upload or drop documents to start managing your logistics records",
-      viewDetails: "View Details",
-      download: "Download",
-      downloadUnavailable: "Download is unavailable: the backend does not expose a document file endpoint (BE-020).",
-      delete: "Delete Document",
-      deleteConfirm: "Are you sure you want to delete this document?",
-      deleteSuccess: "Document deleted successfully",
-      deleteFailed: "Could not delete this document",
-      fileDetailsTitle: "Document Details",
-      fileInfo: "File Information",
-      entityRelations: "Business Links",
-      capturedLocation: "Capture Time & Location",
-      loadRef: "Load ID",
-      truckRef: "Truck ID",
-      employeeRef: "Employee ID",
-      downloadStarted: "Starting document download",
-      downloadReady: "The file is ready to download",
-      downloadFailed: "Failed to download document",
-      fileSize: "Size",
-      fileType: "Format",
-      blobContainer: "Blob Container",
-      blobPath: "Storage Path",
-      uploadedBy: "Uploaded By",
-      capturedAt: "Captured At",
-      ownerType: "Owner Type",
-    },
-  },
 
   trips: {
     detail: {

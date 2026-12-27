@@ -5,8 +5,9 @@ import { useTranslation } from "react-i18next";
 
 import { SearchField } from "@/components/crud/SearchField";
 import { EntityPicker } from "@/components/forms/EntityPicker";
+import { filterOptionLabel } from "@/lib/crud/filterOptionLabel";
 import type { ResourceFilterControl } from "@/lib/crud/resourceFilterControls";
-import { translateOptional } from "@/locales";
+import { relationLabel } from "@/utils/forms/relationLabels";
 
 interface ResourceFilterDrawerProps {
   /** Các bộ lọc trừ ô tìm kiếm. */
@@ -77,7 +78,7 @@ export const ResourceFilterDrawer = ({
                 }))
               }
               options={(control.options ?? []).map((option) => ({
-                label: translateOptional(i18n, (key) => t(key), `forms.options.${option}`, option),
+                label: filterOptionLabel(i18n, control, option),
                 value: option,
               }))}
               placeholder={label}
@@ -95,6 +96,7 @@ export const ResourceFilterDrawer = ({
           </div>
           <EntityPicker
             infiniteScroll
+            labelFormat={relationLabel}
             onChange={(next) =>
               setDrawerDraftValues((prev) => ({
                 ...prev,

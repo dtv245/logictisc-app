@@ -1,57 +1,13 @@
-/**
- * TruckEdit — Màn hình chỉnh sửa thông số phương tiện (xe tải).
- */
+/** Sửa thông tin và tình trạng xe. */
+import { useTranslation } from "react-i18next";
 
-import { Edit, useForm } from "@refinedev/antd";
-import type { BaseRecord } from "@refinedev/core";
-import { useNavigate } from "react-router-dom";
-import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import type { ApiError } from "@/types/api.types";
-import { routes } from "@/constants/routes";
-import { useResourceEditContract } from "@/hooks/resources/useResourceEditContract";
+import { EntityEditPage } from "@/components/crud/EntityFormPage";
 import { TruckForm } from "@/components/trucks/TruckForm";
+import { truckPlate } from "@/utils/trucks/truckDisplay";
 
 export const TruckEdit = () => {
-  const navigate = useNavigate();
-
-  const { form, formProps, saveButtonProps, queryResult } = useForm<
-    BaseRecord,
-    ApiError,
-    Record<string, unknown>
-  >({
-    action: "edit",
-    redirect: "show",
-    resource: "trucks",
-    onMutationError: (error) => {
-      applyBackendFieldErrors(form, error.errors ?? {});
-      contract.reportError(error);
-    },
-  });
-
-  const truckData = queryResult?.data?.data as Record<string, unknown> | undefined;
-  const contract = useResourceEditContract("trucks", form, truckData);
-
+  const { t } = useTranslation();
   return (
-    <Edit
-      breadcrumb={false}
-      footerButtons={() => null}
-      isLoading={queryResult?.isLoading}
-      saveButtonProps={saveButtonProps}
-      title="Chỉnh sửa thông số phương tiện"
-    >
-      {contract.feedback}
-      <TruckForm
-        isEdit
-        form={form}
-        initialValues={truckData}
-        saveButtonProps={saveButtonProps}
-        onCancel={() => navigate(routes.resources.trucks.list)}
-        onFinish={(values) => void formProps.onFinish?.(contract.prepare(values))}
-        onValuesChange={(changed, values) => {
-          contract.onValuesChange(changed, values);
-          formProps.onValuesChange?.(changed, values);
-        }}
-      />
-    </Edit>
+    <EntityEditPage Form={TruckForm} nameOf={truckPlate} resource="trucks" titleOf={(plate) => t("trucks.form.editTitle", { plate })} />
   );
 };

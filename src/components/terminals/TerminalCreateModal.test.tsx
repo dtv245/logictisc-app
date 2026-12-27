@@ -9,6 +9,6 @@ describe("TerminalCreateModal", () => {
     await renderWithRefine(<TerminalCreateModal trigger={openButton} />);
 
     await openPopup();
-    await waitFor(() => expect(screen.getByLabelText("Tên cảng / bến bãi")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText("Tên địa điểm")).toBeInTheDocument());
   });
 });

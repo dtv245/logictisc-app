@@ -2,7 +2,10 @@
  * Mức lương trong hồ sơ tài xế. Với hình thức theo quãng đường, backend lưu tiền trên
  * một dặm còn form và màn chi tiết dùng tiền trên một km. Các hình thức khác giữ nguyên số.
  */
+import type { TFunction } from "i18next";
+
 import { DEFAULT_CURRENCY } from "@/constants/currency";
+import { formatRate } from "@/utils/drivers/driverPayPolicy";
 import { currencyFractionDigits } from "@/utils/formatters/money";
 import { perKmToPerMile, perMileToPerKm } from "@/utils/payRateUnits";
 import { isStatus } from "@/utils/statusMatch";
@@ -11,17 +14,6 @@ import { isStatus } from "@/utils/statusMatch";
 const SALARY_DIGITS = 2;
 
 export const SALARY_TYPES = ["PER_MILE", "PER_TRIP", "HOURLY", "MONTHLY"] as const;
-
-const SALARY_UNITS: Record<string, string> = {
-  PER_MILE: "km",
-  PER_TRIP: "chuyến",
-  HOURLY: "giờ",
-  MONTHLY: "tháng",
-};
-
-/** Mức lương được tính trên đơn vị nào: "km", "chuyến", "giờ", "tháng". */
-export const salaryUnit = (salaryType: unknown): string | undefined =>
-  SALARY_UNITS[String(salaryType ?? "").toUpperCase()];
 
 interface SalaryFields {
   salaryAmount?: number | string | null;
@@ -40,15 +32,14 @@ const displayAmount = ({ salaryAmount, salaryCurrency, salaryType }: SalaryField
 };
 
 /** Ví dụ "3.000 VND/km"; `null` khi hồ sơ chưa có mức lương. */
-export const formatDriverSalary = (driver: SalaryFields): string | null => {
+export const formatDriverSalary = (driver: SalaryFields, t: TFunction, locale: string): string | null => {
   const amount = displayAmount(driver);
   if (amount === undefined) return null;
-  const currency = driver.salaryCurrency?.trim().toUpperCase();
-  const unit = salaryUnit(driver.salaryType);
-  return [
-    new Intl.NumberFormat("vi-VN").format(amount),
-    [currency, unit].filter(Boolean).join("/"),
-  ].filter(Boolean).join(" ");
+  return formatRate(amount, {
+    currency: driver.salaryCurrency?.trim().toUpperCase() || DEFAULT_CURRENCY,
+    locale,
+    unit: t(`drivers.salaryUnits.${String(driver.salaryType ?? "").toUpperCase()}`),
+  });
 };
 
 /** Bản ghi backend → giá trị form. */

@@ -4,6 +4,14 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { documents } from "@/locales/documents";
+import { expiringPapers } from "@/locales/expiringPapers";
+import { terminals } from "@/locales/terminals";
+import { customers } from "@/locales/customers";
+import { driverAttendance } from "@/locales/driverAttendance";
+import { driverProfile } from "@/locales/driverProfile";
+import { drivers } from "@/locales/drivers";
+import { trucks } from "@/locales/trucks";
 import { overview } from "@/locales/overview";
 import { fleetMap } from "@/locales/fleetMap";
 import { dispatchBoard } from "@/locales/dispatchBoard";
@@ -15,7 +23,6 @@ import { addressFields } from "@/locales/addressFields";
 import { loadDetail } from "@/locales/loadDetail";
 import { loadForm } from "@/locales/loadForm";
 import { loadList } from "@/locales/loadList";
-import { driverProfileJa } from "@/locales/driverProfile";
 
 const shared = {
   forms: { options: {
@@ -128,6 +135,10 @@ const shared = {
     description: "ページが移動したか、存在しなくなった可能性があります。",
   },
   navigation: {
+    badges: {
+      suggestions: "承認待ちのAI提案 {{count}}件",
+      expiringPapers: "期限が近いドライバーの書類 {{count}}件",
+    },
     collapseSider: "メニューを折りたたむ",
     expandSider: "メニューを広げる",
     zones: {
@@ -171,6 +182,9 @@ const shared = {
     },
   },
   actions: {
+    create: "新規作成",
+    save: "保存",
+    list: "一覧",
     retry: "再試行",
     goHome: "ホームへ戻る",
     confirm: "確認",
@@ -265,13 +279,20 @@ export const jaMessages = {
   "invoiceDetail": {"title": "請求書の詳細", "lines": "請求明細", "noLines": "この請求書には明細がありません。", "immutable": "料金確定済みおよび発行済みの請求書は請求コマンドでのみ変更できます。", "payments": "支払い", "noPayments": "支払いはまだありません。", "purpose": "証憑種別", "snapshot": "承認済み料金スナップショット", "parent": "元の請求書", "chain": "請求チェーン", "notes": "メモ", "subtotal": "小計", "taxTotal": "税額", "total": "合計", "lineDescription": "内容", "lineType": "明細種別", "lineQuantity": "数量", "lineAmount": "金額", "lineTax": "明細税額", "paymentStatus": "ステータス", "paymentAmount": "金額", "paymentRecordedAt": "記録日時", "paymentReference": "参照"},
 
   ...shared,
-  driverProfile: driverProfileJa,
   loadList: loadList.ja,
   addressFields: addressFields.ja,
   loadDetail: loadDetail.ja,
   dispatchBoard: dispatchBoard.ja,
   fleetMap: fleetMap.ja,
   overview: overview.ja,
+  trucks: trucks.ja,
+  drivers: drivers.ja,
+  driverProfile: driverProfile.ja,
+  driverAttendance: driverAttendance.ja,
+  customers: customers.ja,
+  expiringPapers: expiringPapers.ja,
+  terminals: terminals.ja,
+  documents: documents.ja,
   loadForm: loadForm.ja,
   larkBase: {
     notSynced: "未同期",
@@ -779,6 +800,7 @@ export const jaMessages = {
     },
   },
   common: {
+    condition: { ok: "達成", warn: "要確認", fail: "未達成" },
     back: "戻る",
     logout: "サインアウト",
     changeTenant: "会社を変更",
@@ -846,90 +868,6 @@ export const jaMessages = {
     noPermissions: "個別の権限はありません",
   },
 
-  documents: {
-    status: { active: "有効", archived: "アーカイブ済み", deleted: "削除済み" },
-    upload: {
-      title: "ドキュメントのアップロード",
-      button: "ドキュメントをアップロード",
-      submit: "アップロード",
-      draggerText: "クリックまたはドラッグしてファイルをアップロード",
-      draggerHint: "最大25MBの単一ファイル (PDF, PNG, JPG, DOCX) をサポート",
-      fileRequired: "アップロードするファイルを選択してください",
-      typeRequired: "ドキュメントの種類を選択してください",
-      file: "ファイル",
-      type: "ドキュメントの種類",
-      typePlaceholder: "種類を選択",
-      description: "説明",
-      descriptionPlaceholder: "任意のメモまたは説明",
-      loadId: "関連する積載 (任意)",
-      truckId: "関連するトラック (任意)",
-      employeeId: "関連する従業員 (任意)",
-      uploadSuccess: "ドキュメントが正常にアップロードされました",
-      uploadFailed: "ドキュメントのアップロードに失敗しました",
-      types: {
-        bill_of_lading: "船荷証券 (B/L)",
-        proof_of_delivery: "配達証明書 (POD)",
-        driver_license: "運転免許証",
-        inspection: "点検報告書",
-        receipt: "領収書",
-        photo: "写真",
-        signature: "署名",
-        other: "その他",
-      },
-    },
-    dropbox: {
-      brand: "ロジスティクス Dropbox",
-      title: "ドキュメント＆伝票クラウドストレージ",
-      subtitle: "Dropboxスタイルでデジタル記録を一元管理・検索",
-      dropzoneTitle: "ファイルをここにドラッグ＆ドロップ、またはクリックしてアップロード",
-      dropzoneUnavailableTitle: "ドキュメントのアップロードは利用できません",
-      dropzoneHint: "PDF, PNG, JPG, DOCX (最大25MB) をサポート • 安全なクラウド保管",
-      dropzonePendingNote: "アップロードAPIはバックエンド連携準備中 (BE-020) です。既存のドキュメントを閲覧できます。",
-      totalFiles: "ファイル総数",
-      storageUsed: "使用ストレージ",
-      transportDocs: "輸送関連ドキュメント",
-      fleetDocs: "車両＆ドライバー記録",
-      allCategories: "すべてのカテゴリ",
-      searchPlaceholder: "ファイル名、説明で検索...",
-      filterScope: "検索、カテゴリ、状態の絞り込み、容量とカテゴリ別の集計は現在のページのみ対象です。総件数はサーバーの値です。",
-      statsScope: "このカードの容量とカテゴリ別集計は現在のページのみです。ファイル総数はサーバーの値です。",
-      moreActions: "その他のドキュメント操作",
-      gridView: "グリッド表示",
-      listView: "リスト表示",
-      statusFilter: "ステータス",
-      allStatuses: "すべてのステータス",
-      sortBy: "並び替え",
-      sortNewest: "新しい順",
-      sortOldest: "古い順",
-      sortNameAsc: "名前順 (A-Z)",
-      sortSizeDesc: "サイズが大きい順",
-      emptyTitle: "このフォルダにドキュメントはありません",
-      emptyDescription: "ファイルをドラッグ＆ドロップして管理を開始します",
-      viewDetails: "詳細を表示",
-      download: "ダウンロード",
-      downloadUnavailable: "ダウンロードできません: バックエンドに文書ファイルのエンドポイントがありません (BE-020)。",
-      delete: "削除",
-      deleteConfirm: "このドキュメントを削除してもよろしいですか？",
-      deleteSuccess: "ドキュメントを削除しました",
-      deleteFailed: "ドキュメントを削除できませんでした",
-      fileDetailsTitle: "ドキュメント詳細",
-      fileInfo: "ファイル情報",
-      entityRelations: "関連情報",
-      capturedLocation: "記録日時と位置",
-      loadRef: "積載ID",
-      truckRef: "トラックID",
-      employeeRef: "従業員ID",
-      downloadStarted: "ダウンロードを開始します",
-      downloadReady: "ファイルのダウンロード準備ができました",
-      downloadFailed: "ダウンロードに失敗しました",
-      fileSize: "サイズ",
-      fileType: "形式",
-      blobContainer: "コンテナ",
-      blobPath: "パス",
-      uploadedBy: "アップロード者",
-      createdAt: "作成日時",
-    },
-  },
   trips: {
     stopTypes: {
       PICKUP: "集荷",

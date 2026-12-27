@@ -1,6 +1,6 @@
 import type { BaseRecord, CrudFilter } from "@refinedev/core";
 import { useCan } from "@refinedev/core";
-import type { TableProps } from "antd";
+import { Col, Row, type TableProps } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -32,6 +32,15 @@ import { isLoadEditable } from "@/utils/loads/loadMutability";
 import { isPaymentEditable } from "@/utils/payments/paymentMutability";
 
 interface ResourceListPageProps<TData extends BaseRecord> {
+  /** Khối bên phải bảng, ví dụ bản đồ của các bản ghi đang hiện; màn hẹp thì nằm dưới bảng. */
+  aside?: (props: {
+    openView: (id: string) => void;
+    /** `undefined` khi đang tải lần đầu. */
+    records?: readonly TData[];
+    viewId?: string;
+  }) => ReactNode;
+  /** Tên thẻ bảng; có tên thì các nút của màn nằm trên thẻ thay vì trên đầu trang. */
+  cardTitle?: string;
   columns: ColumnsType<TData>;
   resource: string;
   headerButtons?: ReactNode | ((props: { defaultButtons: ReactNode }) => ReactNode);
@@ -41,15 +50,20 @@ interface ResourceListPageProps<TData extends BaseRecord> {
   onEdit?: (id: string | number) => void;
   /** Ngăn xem nhanh riêng của màn; bỏ trống thì dùng ngăn chung dựng từ định nghĩa trường. */
   quickView?: (props: { id?: string; onClose: () => void }) => ReactNode;
+  /** Số bản ghi ghi trên từng tab, `all` là tab Tất cả. */
+  tabCounts?: Readonly<Record<string, number>>;
 }
 
 export const ResourceListPage = <TData extends BaseRecord>({
+  aside,
+  cardTitle,
   columns,
   resource,
   headerButtons,
   initialFilters,
   onEdit,
   quickView,
+  tabCounts,
 }: ResourceListPageProps<TData>) => {
   const { i18n, t } = useTranslation();
   const localizedColumns = useLocalizedColumns(columns);
@@ -116,9 +130,9 @@ export const ResourceListPage = <TData extends BaseRecord>({
   const navTrail = findNavTrail(resource)?.map((key) => t(key));
 
   // Trạng thái có danh sách giá trị thì thành tab trên thẻ bảng, không nằm trong thẻ lọc nữa.
-  const statusControl = entityFilters.controls.find(
-    (control) => control.field === "status" && control.options,
-  );
+  const statusControl =
+    entityFilters.controls.find((control) => control.isTabs)
+    ?? entityFilters.controls.find((control) => control.field === "status" && control.options);
   const filterControls = entityFilters.controls.filter((control) => control !== statusControl);
   const statusColumn = columns.find(
     (column) => "dataIndex" in column && column.dataIndex === "status",
@@ -186,12 +200,52 @@ export const ResourceListPage = <TData extends BaseRecord>({
     };
   }, [tableProps]);
 
+  const tableCard = (
+    <div className="resource-list-card">
+      {statusControl?.options ? (
+        <ResourceStatusTabs
+          extra={refreshButton}
+          counts={tabCounts}
+          labelOf={(value) =>
+            statusControl.optionLabels ? t(`${statusControl.optionLabels}.${value}`) : statusLabelOf(value)}
+          onChange={(status) => entityFilters.setFilter(statusControl.field, status)}
+          statuses={statusControl.options}
+          value={entityFilters.value[statusControl.field]}
+        />
+      ) : (
+        <div className="resource-list-card__bar">
+          {cardTitle ? <h2 className="resource-list-card__title">{cardTitle}</h2> : null}
+          {cardTitle ? resolvedHeaderButtons : null}
+          {refreshButton}
+        </div>
+      )}
+
+      {/* Việc xử lý lỗi/đang tải/rỗng của bảng nằm trong `BaseTable` — xem chú thích
+          ở đó để biết vì sao chỉ nhánh lỗi mới thay hẳn bảng. */}
+      <TableDataContext.Provider value={(safeTableProps.dataSource as unknown as BaseRecord[]) ?? []}>
+        <BaseTable<TData>
+          fitToShell
+          columns={localizedColumns}
+          isFiltered={Object.values(entityFilters.value).some(Boolean)}
+          onResetFilters={entityFilters.reset}
+          onRowClick={openRecord}
+          queryResult={{
+            error: tableQueryResult.error,
+            isFetching: tableQueryResult.isFetching,
+            refetch: tableQueryResult.refetch,
+          }}
+          tableProps={safeTableProps}
+        />
+      </TableDataContext.Provider>
+    </div>
+  );
+
   return (
     <ResourceActionContext.Provider value={actionContext}>
       <div className="resource-list-page">
         <PageHeader
           breadcrumb={navTrail}
-          extra={resolvedHeaderButtons}
+          extra={cardTitle ? null : resolvedHeaderButtons}
           showTitle
           title={navTrail?.at(-1) ?? resourceLabel}
         />
@@ -202,41 +256,19 @@ export const ResourceListPage = <TData extends BaseRecord>({
             filterValues={entityFilters.value}
             onFilterChange={entityFilters.setFilter}
             onFilterReset={entityFilters.reset}
+            onFiltersApply={entityFilters.setFilters}
             resource={resource}
           />
         ) : null}
 
-        <div className="resource-list-card">
-          {statusControl?.options ? (
-            <ResourceStatusTabs
-              extra={refreshButton}
-              labelOf={statusLabelOf}
-              onChange={(status) => entityFilters.setFilter(statusControl.field, status)}
-              statuses={statusControl.options}
-              value={entityFilters.value[statusControl.field]}
-            />
-          ) : (
-            <div className="resource-list-card__bar">{refreshButton}</div>
-          )}
-
-          {/* Việc xử lý lỗi/đang tải/rỗng của bảng nằm trong `BaseTable` — xem chú thích
-              ở đó để biết vì sao chỉ nhánh lỗi mới thay hẳn bảng. */}
-          <TableDataContext.Provider value={(safeTableProps.dataSource as unknown as BaseRecord[]) ?? []}>
-            <BaseTable<TData>
-              fitToShell
-              columns={localizedColumns}
-              isFiltered={Object.values(entityFilters.value).some(Boolean)}
-              onResetFilters={entityFilters.reset}
-              onRowClick={openRecord}
-              queryResult={{
-                error: tableQueryResult.error,
-                isFetching: tableQueryResult.isFetching,
-                refetch: tableQueryResult.refetch,
-              }}
-              tableProps={safeTableProps}
-            />
-          </TableDataContext.Provider>
-        </div>
+        {aside && !tableQueryResult.error ? (
+          <Row gutter={[16, 16]}>
+            <Col xl={15} xs={24}>{tableCard}</Col>
+            <Col xl={9} xs={24}>
+              {aside({ openView, records: safeTableProps.dataSource, viewId })}
+            </Col>
+          </Row>
+        ) : tableCard}
       </div>
 
       {isEditable && capabilities.edit && !onEdit && (

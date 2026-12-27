@@ -1,41 +1,15 @@
-/** DriverCreate — Trang thêm mới tài xế, dùng chung `DriverForm` với popup. */
-import { Create, useForm } from "@refinedev/antd";
-import type { BaseRecord } from "@refinedev/core";
-import { useNavigate } from "react-router-dom";
+/** Thêm tài xế. */
+import { useTranslation } from "react-i18next";
 
-import { DriverForm } from "@/components/drivers/DriverForm";
+import { EntityFormFrame } from "@/components/crud/EntityFormPage";
+import { DriverCreateForm } from "@/components/drivers/DriverCreateForm";
 import { routes } from "@/constants/routes";
-import { buildResourceMutation } from "@/lib/crud/resourceMutation";
-import type { ApiError } from "@/types/api.types";
-import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 
-const DriverCreate = () => {
-  const navigate = useNavigate();
-  const { form, formProps, saveButtonProps } = useForm<BaseRecord, ApiError, Record<string, unknown>>({
-    action: "create",
-    redirect: "list",
-    resource: "drivers",
-    onMutationError: (error) => {
-      applyBackendFieldErrors(form, error.errors ?? {});
-    },
-  });
-
+export const DriverCreate = () => {
+  const { t } = useTranslation();
   return (
-    <Create
-      breadcrumb={false}
-      footerButtons={() => null}
-      saveButtonProps={saveButtonProps}
-      title="Thêm mới tài xế"
-    >
-      <DriverForm
-        form={form}
-        onCancel={() => navigate(routes.resources.drivers.list)}
-        onFinish={(values) => void formProps.onFinish?.(buildResourceMutation("drivers", values))}
-        onValuesChange={formProps.onValuesChange}
-        saveButtonProps={saveButtonProps}
-      />
-    </Create>
+    <EntityFormFrame backTo={routes.resources.drivers.list} resource="drivers" title={t("drivers.create")}>
+      <DriverCreateForm />
+    </EntityFormFrame>
   );
 };
-
-export default DriverCreate;

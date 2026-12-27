@@ -12,15 +12,15 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 6 | A | M-05 Điều phối /tms/dispatch | xong | feat/ui-van-hanh | Ba bước chọn đơn, lộ trình, chọn xe; kiểm 10 điều kiện; tab Đề xuất trước đây; link cũ tự chuyển |
 | 7 | A | M-15 Bản đồ xe /tms/live-tracking | xong | feat/ui-van-hanh | Danh sách, bản đồ, thẻ xe; giao diện tối; điện thoại; lỗi, trống, không quyền, không có khóa Mapbox |
 | 8 | A | M-01 Tổng quan /tms | xong | feat/ui-van-hanh | Tab vận hành và tab kinh doanh. KPI, bản đồ, việc cần làm, chuyến, lịch xe, tài xế, sự cố, giấy tờ; báo cáo tháng và nút xuất. |
-| 9 | B | M-08 Xe /trucks | chưa làm | feat/ui-doi-xe | |
-| 10 | B | M-08 Tài xế /drivers | chưa làm | feat/ui-doi-xe | |
-| 11 | B | M-08 Hồ sơ tài xế /drivers/:id | chưa làm | feat/ui-doi-xe | |
-| 12 | B | M-08 Thêm tài xế /drivers/create | chưa làm | feat/ui-doi-xe | |
-| 13 | B | M-08 Khách hàng /customers | chưa làm | feat/ui-doi-xe | |
-| 14 | B | M-08 Kho bãi /terminals | chưa làm | feat/ui-doi-xe | |
-| 15 | B | M-08 Chấm công /drivers/attendance | chưa làm | feat/ui-doi-xe | |
-| 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | chưa làm | feat/ui-doi-xe | |
-| 17 | B | M-14 Tài liệu /documents | chưa làm | feat/ui-doi-xe | |
+| 9 | B | M-08 Xe /trucks | xong | feat/ui-doi-xe | Danh sách, ngăn xem nhanh có bản đồ, hồ sơ, thêm và sửa xe. Cột Tháng này, Bảo dưỡng tới, Giấy tờ gần hết hạn nhất, lọc tải trọng và thể tích thùng: backend chưa có |
+| 10 | B | M-08 Tài xế /drivers | xong | feat/ui-doi-xe | Danh sách có tab đếm số người, ngăn xem nhanh có bản đồ, giấy tờ và điều kiện nhận chuyến. Lái liên tục, giờ lái tuần, km tháng, phép còn trên bảng, lọc hạng bằng và giấy tờ: backend chưa có |
+| 11 | B | M-08 Hồ sơ tài xế /drivers/:id | xong | feat/ui-doi-xe | Bảy tab. Bỏ mã nhân viên, giờ lái, xem ảnh giấy tờ, tạm ứng, phiếu lương và yêu cầu đổi tài khoản vì chưa có API |
+| 12 | B | M-08 Thêm tài xế /drivers/create | xong | feat/ui-doi-xe | Form một trang, danh sách điều kiện nhận chuyến, lưu từng phần và lưu lại phần lỗi. Chưa có tải ảnh, đọc bằng lái từ ảnh (thiếu API). |
+| 13 | B | M-08 Khách hàng /customers | xong | feat/ui-doi-xe | Danh sách, ngăn xem nhanh, trang khách và form theo khung chung; mở đơn, hóa đơn từ trang khách thì chọn sẵn khách |
+| 14 | B | M-08 Kho bãi /terminals | xong | feat/ui-doi-xe | Bảng địa điểm cạnh bản đồ đánh số, ngăn chi tiết, trang địa điểm có container, form ba ngôn ngữ; form đơn hàng nhắc khi hẹn ngoài giờ kho mở cửa |
+| 15 | B | M-08 Chấm công /drivers/attendance | xong | feat/ui-doi-xe | Bảng công theo tuần, tháng; nhắc ca thiếu giờ ra kèm giờ kết thúc chuyến cuối; thêm, sửa, hủy ca; xuất Excel |
+| 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | xong | feat/ui-doi-xe | Giấy tờ tài xế theo mốc 30, 7, 90 ngày, lọc theo loại, mở đúng phần giấy tờ, xuất Excel; chưa có giấy quá hạn và giấy tờ xe vì thiếu API |
+| 17 | B | M-14 Tài liệu /documents | xong | feat/ui-doi-xe | Danh sách theo tám loại, lọc theo đơn hàng và xe, ngăn xem, mở hồ sơ gốc, xóa; chưa tải lên, xem trước, tải về vì thiếu API |
 | 18 | C | M-10 Hóa đơn /invoices | chưa làm | feat/ui-tai-chinh | |
 | 19 | C | M-10 Lập hóa đơn /invoices/create | chưa làm | feat/ui-tai-chinh | |
 | 20 | C | M-11 Thanh toán /payments | chưa làm | feat/ui-tai-chinh | |
@@ -41,7 +41,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 
 | Nhóm | PR | CI |
 |---|---|---|
-| A Vận hành | | |
+| A Vận hành | https://github.com/dtv245/logictisc-app/pull/26 | xanh; dtv245 đã gộp vào main ngày 27/12/2026 |
 | B Đội xe và khách hàng | | |
 | C Tài chính và lương | | |
 | D Màn còn thiếu | | |
@@ -87,6 +87,43 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Danh sách sự cố đang mở toàn đội xe: GET /api/loads/exceptions?status=OPEN
 - Danh sách đơn đã giao thiếu POD: GET /api/loads?missingPod=true
 - Hỏi đáp AI chỉ đọc số liệu: POST /api/ai/ask, gửi {question}, trả {answer, sources}
+- Xe: giấy tờ có hạn (đăng kiểm, bảo hiểm, phù hiệu) nằm ngay trong GET /api/trucks: nearestExpiry { type, date, status }, để bảng xe ghi được cột giấy tờ (M-08)
+- Xe: đăng kiểm mới, POST /api/trucks/{id}/inspections gửi { inspectedAt, expiryDate, fileId }, trả giấy tờ mới; hiện chỉ xem được giấy tờ đã gắn với xe ở Tài liệu (M-08)
+- Xe: thể tích thùng (volumeM3), lịch bảo dưỡng (nextServiceKm, odometerKm), số chuyến và km trong tháng trong TruckView; lọc theo tải trọng và tìm theo tên tài xế trong GET /api/trucks (M-08)
+- Danh sách tài xế (GET /api/drivers): thêm availability, currentTruck, currentTrip, licenseClass, licenseExpiry, nearestExpiry { type, date }, leaveBalanceDays, monthTrips, monthKm cho từng dòng; hiện app phải gọi thêm 6 lượt để biết tình trạng (M-08)
+- Danh sách tài xế: tìm theo số điện thoại và cả họ tên ("Nguyễn Văn An"); hiện backend chỉ tìm trong họ, tên hoặc email riêng lẻ; lọc theo hạng bằng và theo giấy sắp hết hạn (M-08)
+- Tình trạng tài xế (Đang chạy, Sẵn sàng) tự đổi theo chuyến và ca làm; hiện chỉ đổi khi có người nhập tay (M-08)
+- Danh sách chuyến theo tài xế: GET /api/trips?driverId=…, trả thêm điểm giao cuối, giao đúng hẹn hay trễ, đã có ảnh ký nhận chưa và tiền chuyến. Hiện màn phải lấy chuyến theo xe tài xế đang giữ.
+- Giờ lái liên tục và giờ lái trong tuần của tài xế: GET /api/drivers/{id}/driving-hours, trả số phút lái liên tục, trong ngày, trong tuần. Hiện chỉ có giờ làm từ chấm công.
+- Mã nhân viên của tài xế: thêm trường employeeCode vào GET /api/drivers và /api/drivers/{id}.
+- Yêu cầu đổi tài khoản nhận lương: POST /api/drivers/{id}/bank-account-requests (ngân hàng, số tài khoản, chủ tài khoản, lý do), người khác duyệt bằng /approve hoặc /reject; tài khoản trả thêm cờ đã xác minh.
+- Xem ảnh giấy tờ của tài xế: GET /api/documents/{id}/content trả tệp hoặc đường dẫn tạm. Hiện chỉ có tên tệp.
+- Vi phạm của tài xế: thêm nơi xảy ra và số chuyến vào GET /api/drivers/{id}/violations; tai nạn thêm số chuyến.
+- Tạm ứng và phiếu lương theo tài xế: GET /api/trip-advances?driverId=… và GET /api/payslips?driverId=….
+- Số bằng lái khi sửa: PUT /api/drivers/{id}/licenses/{licenseId} nên từ chối chuỗi đã che dạng ****4821 như các số khác; hiện nó ghi đè số thật bằng chuỗi che.
+- Tài xế: tải ảnh giấy tờ (bằng lái hai mặt, giấy khám, CCCD) khi đang thêm tài xế, và đọc bằng lái từ ảnh. Đề xuất `POST /api/drivers/{id}/documents` (ảnh, loại giấy) và `POST /api/ai/license-ocr` (ảnh) trả hạng, số, ngày cấp, ngày hết hạn.
+- Tài xế: lưu cả hồ sơ trong một lần. Đề xuất `POST /api/drivers/intake` nhận tài xế kèm bằng lái, giấy khám, hợp đồng, tài khoản, liên hệ; lỗi thì không tạo gì. Hiện màn phải gửi từng phần.
+- Tài xế: báo trùng số điện thoại hoặc CCCD ngay khi nhập. Đề xuất `GET /api/drivers/check?phone=&nationalId=` trả có trùng hay không. Email nên cho phép để trống, vì nhiều tài xế không dùng email.
+- Khách hàng: danh sách bảng giá đang áp dụng của một khách. Đề xuất `GET /api/rating/contracts?customerId={id}&status=ACTIVE`, trả `[{ id, version, origin, destination, truckType, rateAmount, currency, effectiveFrom, effectiveTo }]`. Hiện chỉ tạo được và đọc theo id, phiên bản.
+- Khách hàng: nhiều người liên hệ. Đề xuất `GET/POST/PUT/DELETE /api/customers/{id}/contacts`, dữ liệu `{ name, role, phone, email }`. Hiện mỗi khách chỉ có một người liên hệ.
+- Khách hàng: hạn mức nợ, cách gộp hóa đơn và yêu cầu POD. Đề xuất thêm vào `CustomerView` và lệnh sửa các trường `creditLimitAmount`, `invoiceSchedule`, `podRequirement`.
+- Khách hàng: số liệu tổng hợp theo khách. Đề xuất `GET /api/customers/{id}/summary?from=&to=`, trả `{ loadCount, deliveredNotInvoicedAmount, onTimePercent, currency }`. Hiện web tự tính từ 100 đơn gần nhất.
+- Khách hàng: địa điểm hay dùng kèm giờ nhận hàng và xe nâng. Đề xuất `GET /api/customers/{id}/locations`, trả `[{ terminalId, name, address, openFrom, openTo, hasForklift }]`.
+- Hóa đơn: ngày khách trả tiền và kỳ lập hóa đơn. Đề xuất thêm `paidAt`, `periodFrom`, `periodTo` vào `InvoiceView`.
+- Kho bãi: loại xe vào được, người phụ trách và thời gian xếp dỡ trung bình. Đề xuất thêm vào `TerminalView` và lệnh tạo, sửa các trường `maxTruckType`, `contactName`, `contactPhone`, `averageLoadingMinutes`.
+- Kho bãi: địa điểm thuộc khách nào. Đề xuất thêm trường `customerId` và tham số lọc `GET /api/terminals?customerId=`.
+- Kho bãi: số xe đang đỗ. Đề xuất `GET /api/terminals/{id}/trucks`, trả `[{ truckId, licensePlate, arrivedAt }]`. Hiện web tự tính từ vị trí mới nhất của xe.
+- Chấm công: ghi giờ ra cho ca còn mở. Đề xuất `POST /api/drivers/{driverId}/attendance/shifts/{shiftId}/close`, gửi `{ checkOutAt, breakMinutes, reason, expectedVersion }`, trả `AttendanceShiftView`. Hiện web phải hủy ca cũ rồi ghi ca mới bằng hai lệnh.
+- Chấm công: ca làm của cả đội trong một lần gọi. Đề xuất `GET /api/drivers/attendance/shifts?from=&to=&page=&pageSize=`, trả từng tài xế kèm `shifts`. Hiện web gọi riêng cho từng tài xế.
+- Chấm công: giờ lái trong tuần, tách khỏi giờ làm. Đề xuất thêm `totalDrivingMinutes` vào `DriverAttendanceOverviewRowView`.
+- Chấm công: chặn sửa ca trong kỳ lương đã khóa. Đề xuất ba lệnh ghi, sửa, hủy ca trả 409 `PAY_PERIOD_LOCKED`. Hiện backend chưa kiểm tra.
+- Giấy tờ đến hạn: giấy đã quá hạn. Đề xuất thêm tham số `includeExpired=true` cho `GET /api/drivers/expiring`, trả cả dòng có `daysUntilExpiry` âm. Hiện backend chỉ trả giấy từ hôm nay trở đi, nên màn này chưa có tab Quá hạn.
+- Giấy tờ đến hạn: giấy tờ xe và bảng giá khách hàng. Đề xuất `GET /api/expiring-documents?days=&ownerType=DRIVER|TRUCK|CUSTOMER&page=&pageSize=`, trả thêm `ownerType`, `ownerId`, `ownerName`.
+- Giấy tờ đến hạn: lịch nhắc 30 và 7 ngày. Đề xuất `GET, PUT /api/settings/expiry-reminders`, dữ liệu `{ daysBefore: [30, 7] }`.
+- Tài liệu: tải lên, xem trước và tải về. Đề xuất `POST /api/documents` (multipart: file, type, loadId, truckId, employeeId, description), `GET /api/documents/{id}/content` trả nội dung tệp.
+- Tài liệu: tên hồ sơ gốc và ngày tải lên. Đề xuất `DocumentView` trả thêm `ownerLabel` (số đơn, biển số, tên tài xế) và `createdAt`; hiện app phải đọc từng đơn, xe, tài xế để lấy tên.
+- Tài liệu: tìm theo tên tệp, lọc theo người tải lên và đếm theo loại. Đề xuất thêm `search`, `uploadedById` cho `GET /api/documents` và `GET /api/documents/counts` trả `{ loại: số tệp }`.
+- Tài liệu: POD đã xác nhận. Đề xuất `DocumentView` trả thêm `podConfirmedAt`; backend từ chối xóa POD đã xác nhận.
 
 ## Tự quyết
 
@@ -121,3 +158,43 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-01: chưa có chi phí được duyệt thì lãi gộp để trống, không coi là lãi trọn doanh thu.
 - M-01: tuyến có lãi nhất tính trên mọi đơn từ trước tới nay vì báo cáo theo tuyến chưa nhận khoảng ngày; màn ghi rõ.
 - M-01: chưa làm "Hỏi AI". Bỏ mục in trang của màn cũ, giữ xuất Excel và CSV.
+- M-08 Xe: vị trí ghi theo kho gần nhất tính từ tọa độ ("Gần Bãi xe Sóng Thần", "Cách Kho Cát Lái 51 km") vì backend chưa trả địa chỉ và giờ ghi nhận.
+- M-08 Xe: giấy tờ của xe lấy từ Tài liệu đã gắn với xe. Dải đỏ báo giấy tờ quá hạn; dải vàng báo xe bị chặn theo tình trạng của xe, vì backend chặn xếp chuyến theo tình trạng chứ chưa theo đăng kiểm.
+- M-08 Xe: nút chính của ngăn là Mở hồ sơ xe, thay cho Cập nhật đăng kiểm mới chưa có API. Không có nút xóa xe, đúng bản vẽ.
+- M-08 Xe: form thêm xe bắt buộc nhập tải trọng, không điền sẵn 20.000 kg như trước, để xe không mang số liệu không ai nhập.
+- M-08 Tài xế: cột Vị trí ghi chỗ của xe người đó đang giữ, vì danh sách chưa trả vị trí tài xế. Ngăn xem nhanh ghi vị trí điện thoại tài xế báo gần nhất nếu có.
+- M-08 Tài xế: thay cột Lái liên tục, Tháng, Phép bằng cột Hôm nay (giờ vào ca, giờ đã làm) lấy từ chấm công.
+- M-08 Tài xế: nút Xếp chuyến khóa khi bằng lái hoặc giấy khám sức khỏe quá hạn, đang nghỉ phép, tạm ngưng; thiếu giấy trong hồ sơ thì chỉ nhắc. Nút mở Điều phối, chưa chọn sẵn tài xế vì đề xuất xếp theo đơn.
+- Hồ sơ tài xế, tab Chuyến: lấy chuyến của xe tài xế đang giữ và ghi rõ điều đó dưới bảng, vì backend chưa lọc chuyến theo tài xế.
+- Khám sức khỏe kết luận không đạt chỉ hiện đỏ ở điều kiện nhận chuyến, không khóa thêm nút Xếp chuyến, để không đổi quy tắc nghiệp vụ. Khóa nút vẫn theo quy tắc cũ: giấy quá hạn, nghỉ phép, tạm dừng.
+- Giấy tờ, liên hệ, tài khoản đã ngưng dùng vẫn hiện, kèm nhãn Ngưng dùng và xếp cuối, để còn tra lại.
+- Chấm công: ca đang mở quá 16 giờ ghi là thiếu giờ ra; làm đủ giờ ca chuẩn thì ghi Đủ công, ngắn hơn ghi Đã xong ca.
+- Sửa bằng lái mà không đổi số thì gửi trống ô số bằng để backend giữ số đang lưu; trước đây gửi lại chuỗi đã che làm mất số thật.
+- Mở lại được trang hồ sơ nhân sự /driver-profiles/:driverId từ bảng lương: trước đây bản chạy thật bỏ sót đường dẫn này nên liên kết ra 404. Quyền xem giữ nguyên. Ai xem được hồ sơ đầy đủ thì chuyển thẳng tới tab Lương.
+- Thêm tài xế: không tự lưu bản nháp trong trình duyệt, vì form có số CCCD và số tài khoản.
+- Thêm tài xế: họ tên nhập một ô, chữ cuối là tên. Lưu thiếu giấy tờ thì ghi tình trạng Hết ca; đủ hết mới cho ghi Sẵn sàng.
+- Thêm tài xế: không hỏi cách tính tiền chuyến, vì phần này do chính sách trả công quyết định. Hợp đồng và tài khoản ngân hàng chỉ hiện với người có quyền xem hồ sơ lương.
+- Thêm tài xế: hạng bằng được so với tải trọng của xe thường lái (B đến 3.500 kg, C1 đến 7.500 kg, trên nữa là C). Trang sửa chỉ gồm thông tin gốc, giấy tờ sửa ở tab của hồ sơ.
+- Khách hàng: không vẽ thẻ Bảng giá, cột Kỳ, hạn mức nợ, yêu cầu POD vì backend chưa có; thay cảnh báo hạn mức nợ bằng cảnh báo hóa đơn quá hạn trả.
+- Khách hàng: đơn trong tháng, chưa phát hành hóa đơn và tỷ lệ đúng hẹn tính từ tối đa 100 đơn gần nhất của khách; khách có nhiều đơn hơn thì ô số ghi rõ điều đó.
+- Khách hàng: địa điểm hay dùng suy ra từ địa chỉ lấy, giao của các đơn gần đây, chỉ ghi số lần.
+- Khách hàng: nút "Lập bảng kê" đổi thành "Lập hóa đơn" vì backend lập từng hóa đơn, chưa gộp bảng kê theo kỳ.
+- Khách hàng: người điều phối không có quyền xem công nợ và hóa đơn nên không thấy hai ô tiền và thẻ hóa đơn; quyền giữ nguyên như trước.
+- Khách hàng: bản vẽ chỉ có trang một khách; danh sách và form làm theo khung chung của các màn khác.
+- Kho bãi: xe đang đỗ là xe không chạy chuyến và cách địa điểm không quá 3 km, cùng cách tính với cột vị trí ở màn Xe.
+- Kho bãi: bỏ ô lọc Khách hàng và các dòng xe tối đa, người phụ trách, thời gian xếp hàng vì backend chưa có; ô lọc Quốc gia cũ cũng bỏ theo bản vẽ.
+- Kho bãi: giữ mã UN/LOCODE 5 chữ cái vì backend bắt buộc, không dùng mã kiểu ST-01 như bản vẽ.
+- Kho bãi: giữ trang riêng của địa điểm để xem container đang nằm ở đó, vì bản vẽ chỉ có ngăn chi tiết.
+- Kho bãi: bỏ dữ liệu minh họa mở bằng `?preview=mock` vì dữ liệu mẫu chỉ được nằm trong e2e/fixtures.
+- Tạo đơn: giờ hẹn ngoài giờ mở cửa của kho thì chỉ nhắc dưới ô giờ, không chặn lưu.
+- Chấm công: cột cuối là giờ làm trong tuần, không phải giờ lái, vì backend chưa có giờ lái.
+- Chấm công: nút "Ghi giờ ra 16:40" mở form điền sẵn giờ và lý do thay vì ghi ngay, vì lệnh này hủy ca cũ và không hoàn tác được.
+- Chấm công: bỏ câu "quá 48 giờ một tuần là làm thêm" vì backend tính làm thêm theo từng ca; bỏ nhãn "Xe ngừng chạy" và "Trực bãi" vì ca làm không lưu loại, ngày không có ca ghi "Không có ca".
+- Chấm công: tuần có cả Chủ nhật; xem theo tháng thì hiện số tổng mỗi tài xế thay vì 31 cột ngày.
+- Giấy tờ đến hạn: thay tab Quá hạn, Xe, Tài xế, Khách hàng bằng mốc 30, 7 và 90 ngày vì backend mới có giấy tờ tài xế còn hạn; lọc loại giấy nằm trên cột Giấy tờ.
+- Giấy tờ đến hạn: bỏ câu "App nhắc trước 30 và 7 ngày" vì chưa có lịch nhắc; khung đỏ ghi thêm giấy đã quá hạn xem ở hồ sơ tài xế.
+- Tổng quan: giấy tờ còn 0 ngày ghi "hết hạn hôm nay" thay vì "đã hết hạn", vì hôm đó giấy vẫn dùng được.
+- Tài liệu: tab theo tám loại backend đang lưu; không có tab Hợp đồng vì chưa có loại này. Ô tìm và người tải lên thay bằng lọc theo đơn hàng và theo xe.
+- Tài liệu: POD nào cũng không có nút Xóa, vì backend chưa cho biết POD đã xác nhận hay chưa mà xóa nhầm thì mất bằng chứng giao hàng.
+- Tài liệu: chỗ xem trước ghi rõ app chưa mở được nội dung tệp. Địa chỉ /documents/show/:id mở danh sách kèm ngăn xem của tài liệu đó.
+- Sửa lỗi chung gặp khi làm: ô lọc theo xe ở Đơn hàng và Chuyến xe hiện mã dài thay vì biển số; chọn nhiều bộ lọc trên điện thoại chỉ giữ bộ lọc cuối.

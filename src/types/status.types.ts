@@ -26,3 +26,6 @@ export interface StatusStyleConfig {
 }
 
 export type StatusToneMap = Readonly<Record<string, StatusTone | StatusStyleConfig>>;
+
+/** Một điều kiện đạt, cần chú ý hoặc không đạt. */
+export type ConditionState = "fail" | "ok" | "warn";
