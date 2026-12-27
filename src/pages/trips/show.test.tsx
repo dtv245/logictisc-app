@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiHttpError } from "@/lib/httpError";
 import { initializeAppI18n } from "@/locales";
 import { TripShow } from "@/pages/trips/show";
+import { formatTimeAndDay } from "@/utils/formatters/dateTime";
 
 vi.mock("@/components/trips/show/TripRouteMapPanel", () => ({ TripRouteMapPanel: () => <div data-testid="map" /> }));
 
@@ -141,9 +142,17 @@ describe("Chi tiết chuyến", () => {
     const stops = await screen.findByTestId("trip-stops-timeline");
 
     expect(await within(stops).findAllByRole("link", { name: "Đơn 1025" })).toHaveLength(2);
-    expect(within(screen.getByTestId("stop-card-s1")).getByText("Đến 14:02 24/12, hẹn 14:00 24/12")).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("stop-card-s1")).getByText(
+        `Đến ${formatTimeAndDay("2026-12-24T14:02:00+07:00", "vi-VN")}, hẹn ${formatTimeAndDay("2026-12-24T14:00:00+07:00", "vi-VN")}`,
+      ),
+    ).toBeInTheDocument();
     const late = screen.getByTestId("stop-card-s3");
-    expect(await within(late).findByText("Dự kiến 18:50 24/12")).toBeInTheDocument();
+    expect(
+      await within(late).findByText(
+        `Dự kiến ${formatTimeAndDay("2026-12-24T18:50:00+07:00", "vi-VN")}`,
+      ),
+    ).toBeInTheDocument();
     expect(within(late).getByText("Trễ 20 phút")).toBeInTheDocument();
     expect(within(screen.getByTestId("stop-card-s4")).queryByText(/Trễ/)).not.toBeInTheDocument();
   });
