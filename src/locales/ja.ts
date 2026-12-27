@@ -4,6 +4,7 @@
  * Key paths mirror the English catalogue; missing keys fall back to `en`.
  */
 
+import { terminals } from "@/locales/terminals";
 import { customers } from "@/locales/customers";
 import { driverAttendance } from "@/locales/driverAttendance";
 import { driverProfile } from "@/locales/driverProfile";
@@ -280,6 +281,7 @@ export const jaMessages = {
   driverProfile: driverProfile.ja,
   driverAttendance: driverAttendance.ja,
   customers: customers.ja,
+  terminals: terminals.ja,
   loadForm: loadForm.ja,
   larkBase: {
     notSynced: "未同期",

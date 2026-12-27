@@ -18,6 +18,7 @@ import { createApiClient } from "@/providers/data-provider/apiClient";
 import { useAntdNotificationProvider } from "@/providers/notification-provider";
 import { createFoundationResources, foundationApiResources, foundationResourcePageRoutes } from "@/resources/apiResources";
 import { AppRouter } from "@/router/AppRouter";
+import { createRefineI18nProvider } from "@/providers/i18n-provider";
 
 const { locale = "vi", roles = ["ADMIN"] } =
   (window as { appFixture?: { locale?: string; roles?: string[] } }).appFixture ?? {};
@@ -44,12 +45,18 @@ const accessControlProvider = createAccessControlProvider({ getJwtRoles: async (
 const dataProvider = createLogisticsDataProvider({ apiClient, resources: foundationApiResources });
 const i18n = await initializeAppI18n({ locale, fallbackLocale: "en" });
 const resources = createFoundationResources(i18n.t);
+const i18nProvider = createRefineI18nProvider({
+  changeLanguage: (next) => i18n.changeLanguage(next),
+  getLanguage: () => i18n.language,
+  translate: (key, options) => i18n.t(key, options),
+});
 
 const Runtime = () => (
   <Refine
     accessControlProvider={accessControlProvider}
     authProvider={authProvider}
     dataProvider={dataProvider}
+    i18nProvider={i18nProvider}
     notificationProvider={useAntdNotificationProvider()}
     options={{
       disableTelemetry: true,

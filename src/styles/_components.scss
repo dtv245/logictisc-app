@@ -287,8 +287,19 @@
   // Hàng trên cùng của thẻ khi màn không có tab trạng thái.
   &__bar {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
+    gap: 8px;
     padding: 12px 24px;
+  }
+
+  &__title {
+    flex: 1;
+    margin: 0;
+    font-size: 16px;
+    font-weight: v.$font-weight-semibold;
+    line-height: 24px;
   }
 }
 
@@ -1883,5 +1894,28 @@
   @media (max-width: 575.98px) {
     font-size: 20px;
     line-height: 28px;
+  }
+}
+
+// Số thứ tự của một nơi, giống nhau trong bảng và trên bản đồ.
+.place-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 4px;
+  background: var(--color-bg-container);
+  border: 2px solid var(--color-text-secondary);
+  border-radius: 11px;
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: v.$font-weight-semibold;
+  line-height: 18px;
+
+  &--active {
+    background: var(--color-primary-active);
+    border-color: var(--color-primary-active);
+    color: #fff;
   }
 }

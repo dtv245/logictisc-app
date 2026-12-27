@@ -1,3 +1,4 @@
+import { terminals } from "@/locales/terminals";
 import { customers } from "@/locales/customers";
 import { driverAttendance } from "@/locales/driverAttendance";
 import { driverProfile } from "@/locales/driverProfile";
@@ -155,6 +156,7 @@ export const viMessages = {
   driverProfile: driverProfile.vi,
   driverAttendance: driverAttendance.vi,
   customers: customers.vi,
+  terminals: terminals.vi,
   loadForm: loadForm.vi,
   tripDetail: tripDetail.vi,
   tripList: tripList.vi,
@@ -1496,13 +1498,6 @@ export const viMessages = {
       amount: "Số tiền",
       invoiceId: "Hóa đơn",
       recordedAt: "Thời điểm ghi nhận",
-    },
-    terminals: {
-      code: "Mã",
-      name: "Tên terminal",
-      type: "Loại",
-      countryCode: "Quốc gia",
-      address: "Địa chỉ",
     },
     trips: {
       number: "Số trip",

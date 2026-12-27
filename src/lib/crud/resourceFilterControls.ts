@@ -28,6 +28,7 @@ import {
 import type { ResourceFormField } from "@/types/crud/resourceForm.types";
 import { CUSTOMER_STATUSES } from "@/utils/customers/customerDisplay";
 import { DRIVER_AVAILABILITIES, DRIVER_STATUSES } from "@/utils/drivers/driverDisplay";
+import { TERMINAL_TYPES } from "@/utils/terminals/terminalDisplay";
 import { TRUCK_STATUSES, TRUCK_TYPES } from "@/utils/trucks/truckDisplay";
 
 export type ResourceFilterKind = "search" | "text" | "select" | "relation";
@@ -123,9 +124,8 @@ const filterDeclarations: Readonly<
   ],
   payments: [{ field: "status" }, { field: "invoiceId" }],
   terminals: [
-    { field: "search" },
-    { field: "type" },
-    { field: "countryCode" },
+    { field: "search", placeholderKey: "terminals.searchHint" },
+    { field: "type", labelKey: "terminals.info.type", optionLabels: "terminals.types", options: TERMINAL_TYPES },
   ],
 };
 

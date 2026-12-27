@@ -1,3 +1,4 @@
+import { terminals } from "@/locales/terminals";
 import { customers } from "@/locales/customers";
 import { driverAttendance } from "@/locales/driverAttendance";
 import { driverProfile } from "@/locales/driverProfile";
@@ -155,6 +156,7 @@ export const enMessages = {
   driverProfile: driverProfile.en,
   driverAttendance: driverAttendance.en,
   customers: customers.en,
+  terminals: terminals.en,
   loadForm: loadForm.en,
   tripDetail: tripDetail.en,
   tripList: tripList.en,
@@ -1495,13 +1497,6 @@ export const enMessages = {
       amount: "Amount",
       invoiceId: "Invoice",
       recordedAt: "Recorded at",
-    },
-    terminals: {
-      code: "Code",
-      name: "Terminal name",
-      type: "Type",
-      countryCode: "Country",
-      address: "Address",
     },
     trips: {
       number: "Trip No.",

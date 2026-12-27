@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { describeTruckPlace } from "@/utils/trucks/truckPlace";
+import { describeTruckPlace, parkedTrucks } from "@/utils/trucks/truckPlace";
 
 const PLACES = [
   { latitude: 10.8405, longitude: 106.744, name: "Bãi xe Sóng Thần" },
@@ -24,5 +24,25 @@ describe("describeTruckPlace", () => {
 
   it("thiếu tọa độ thì nói chưa có vị trí", () => {
     expect(at(null, 106.7)).toEqual({ kind: "none" });
+  });
+});
+
+describe("parkedTrucks", () => {
+  const SITES = PLACES.map((place, index) => ({ ...place, id: `kho-${index + 1}` }));
+  const truck = (id: string, status: string, currentLocationLatitude: number | null, currentLocationLongitude: number | null) =>
+    ({ currentLocationLatitude, currentLocationLongitude, id, status });
+
+  it("chỉ tính xe không chạy chuyến và ở ngay kho đó", () => {
+    const parked = parkedTrucks(
+      [
+        truck("do", "AVAILABLE", 10.8406, 106.7441),
+        truck("sua", "maintenance", 10.841, 106.7445),
+        truck("dang-chay", "IN_USE", 10.8406, 106.7441),
+        truck("o-xa", "AVAILABLE", 10.7, 106.6),
+        truck("chua-co-vi-tri", "AVAILABLE", null, null),
+      ],
+      SITES,
+    );
+    expect([...parked].map(([id, trucks]) => [id, trucks.map((item) => item.id)])).toEqual([["kho-1", ["do", "sua"]]]);
   });
 });

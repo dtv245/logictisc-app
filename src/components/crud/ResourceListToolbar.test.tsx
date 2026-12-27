@@ -69,11 +69,11 @@ describe("ResourceListToolbar — Layout & Render", () => {
   });
 
   it("filter văn bản render Input thay vì EntityPicker với resource rỗng", () => {
-    // `customers.status` là control `text`; trước đây toolbar dựng `EntityPicker`
+    // `employees.status` là control `text`; trước đây toolbar dựng `EntityPicker`
     // cho nó với `resource=""`, khiến dataProvider ném `RESOURCE_NOT_CONFIGURED`.
     renderToolbar({
-      controls: resolveFilterControls("customers"),
-      resource: "customers",
+      controls: resolveFilterControls("employees").filter(({ field }) => field === "status"),
+      resource: "employees",
     });
 
     expect(screen.getByRole("textbox", { name: "Trạng thái" })).toBeInTheDocument();

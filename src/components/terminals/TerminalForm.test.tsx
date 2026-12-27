@@ -47,10 +47,10 @@ describe("TerminalForm", () => {
   it("chia nhóm và dùng khối địa chỉ chung", () => {
     render(<FormHarness />);
 
-    ["Thông tin chung", "Địa chỉ bến bãi", "Giờ làm việc"].forEach((title) =>
+    ["Thông tin chung", "Địa chỉ", "Giờ mở cửa"].forEach((title) =>
       expect(screen.getByText(title)).toBeInTheDocument());
-    ["Tên cảng / bến bãi", "Mã UN/LOCODE", "Quốc gia đăng ký", "Phân loại bến bãi", "Địa chỉ dòng 1",
-      "Quốc gia", "Tỉnh / Bang", "Thành phố / Quận huyện", "Mã bưu chính", "Giờ mở cửa"].forEach((label) =>
+    ["Tên địa điểm", "Mã UN/LOCODE", "Quốc gia của mã", "Loại", "Địa chỉ dòng 1",
+      "Quốc gia", "Tỉnh / Bang", "Thành phố / Quận huyện", "Mã bưu chính", "Mở cửa lúc", "Đóng cửa lúc"].forEach((label) =>
       expect(screen.getByLabelText(label)).toBeInTheDocument());
   });
 
@@ -61,8 +61,8 @@ describe("TerminalForm", () => {
     type("Mã UN/LOCODE", "vn1");
     save();
 
-    await waitFor(() => expect(screen.getByText("Vui lòng nhập tên cảng / bến bãi")).toBeInTheDocument());
-    ["Vui lòng chọn loại bến bãi", "Mã UN/LOCODE phải đúng 5 chữ cái, ví dụ VNSGN", "Vui lòng nhập địa chỉ",
+    await waitFor(() => expect(screen.getByText("Nhập tên địa điểm.")).toBeInTheDocument());
+    ["Chọn loại địa điểm.", "Mã phải đúng 5 chữ cái, ví dụ VNSGN.", "Vui lòng nhập địa chỉ",
       "Vui lòng nhập tỉnh / bang", "Vui lòng nhập thành phố / quận huyện", "Vui lòng nhập mã bưu chính"].forEach((message) =>
       expect(screen.getByText(message)).toBeInTheDocument());
     expect(onFinish).not.toHaveBeenCalled();
@@ -73,7 +73,7 @@ describe("TerminalForm", () => {
     render(<FormHarness onFinish={onFinish} />);
     await waitFor(() => expect(screen.getByLabelText("Quốc gia")).toHaveValue("Việt Nam"));
 
-    type("Tên cảng / bến bãi", " Cảng Cát Lái ");
+    type("Tên địa điểm", " Cảng Cát Lái ");
     type("Mã UN/LOCODE", "vnsgn");
     act(() => formApi.setFieldValue("type", "SEA_PORT"));
     type("Địa chỉ dòng 1", "Nguyễn Thị Định");
@@ -117,7 +117,7 @@ describe("TerminalForm", () => {
     render(<FormHarness initialValues={{ ...catLai, addressCountry: "Atlantis" }} isEdit onFinish={onFinish} />);
     save();
 
-    expect(await screen.findByText("Vui lòng chọn quốc gia trong danh sách")).toBeInTheDocument();
+    expect(await screen.findByText("Chọn quốc gia trong danh sách.")).toBeInTheDocument();
     expect(onFinish).not.toHaveBeenCalled();
   });
 
@@ -126,7 +126,7 @@ describe("TerminalForm", () => {
     render(<FormHarness initialValues={catLai} isEdit onFinish={onFinish} />);
 
     await waitFor(() => expect(screen.getByLabelText("Quốc gia")).toHaveValue("Việt Nam"));
-    expect(screen.getByLabelText("Giờ mở cửa")).toHaveValue("07:30");
+    expect(screen.getByLabelText("Mở cửa lúc")).toHaveValue("07:30");
     expect(screen.getByRole("button", { name: "Lưu thay đổi" })).toBeInTheDocument();
 
     save();

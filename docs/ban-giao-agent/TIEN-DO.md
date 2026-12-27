@@ -17,7 +17,7 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 11 | B | M-08 Hồ sơ tài xế /drivers/:id | xong | feat/ui-doi-xe | Bảy tab. Bỏ mã nhân viên, giờ lái, xem ảnh giấy tờ, tạm ứng, phiếu lương và yêu cầu đổi tài khoản vì chưa có API |
 | 12 | B | M-08 Thêm tài xế /drivers/create | xong | feat/ui-doi-xe | Form một trang, danh sách điều kiện nhận chuyến, lưu từng phần và lưu lại phần lỗi. Chưa có tải ảnh, đọc bằng lái từ ảnh (thiếu API). |
 | 13 | B | M-08 Khách hàng /customers | xong | feat/ui-doi-xe | Danh sách, ngăn xem nhanh, trang khách và form theo khung chung; mở đơn, hóa đơn từ trang khách thì chọn sẵn khách |
-| 14 | B | M-08 Kho bãi /terminals | chưa làm | feat/ui-doi-xe | |
+| 14 | B | M-08 Kho bãi /terminals | xong | feat/ui-doi-xe | Bảng địa điểm cạnh bản đồ đánh số, ngăn chi tiết, trang địa điểm có container, form ba ngôn ngữ; form đơn hàng nhắc khi hẹn ngoài giờ kho mở cửa |
 | 15 | B | M-08 Chấm công /drivers/attendance | chưa làm | feat/ui-doi-xe | |
 | 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | chưa làm | feat/ui-doi-xe | |
 | 17 | B | M-14 Tài liệu /documents | chưa làm | feat/ui-doi-xe | |
@@ -110,6 +110,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Khách hàng: số liệu tổng hợp theo khách. Đề xuất `GET /api/customers/{id}/summary?from=&to=`, trả `{ loadCount, deliveredNotInvoicedAmount, onTimePercent, currency }`. Hiện web tự tính từ 100 đơn gần nhất.
 - Khách hàng: địa điểm hay dùng kèm giờ nhận hàng và xe nâng. Đề xuất `GET /api/customers/{id}/locations`, trả `[{ terminalId, name, address, openFrom, openTo, hasForklift }]`.
 - Hóa đơn: ngày khách trả tiền và kỳ lập hóa đơn. Đề xuất thêm `paidAt`, `periodFrom`, `periodTo` vào `InvoiceView`.
+- Kho bãi: loại xe vào được, người phụ trách và thời gian xếp dỡ trung bình. Đề xuất thêm vào `TerminalView` và lệnh tạo, sửa các trường `maxTruckType`, `contactName`, `contactPhone`, `averageLoadingMinutes`.
+- Kho bãi: địa điểm thuộc khách nào. Đề xuất thêm trường `customerId` và tham số lọc `GET /api/terminals?customerId=`.
+- Kho bãi: số xe đang đỗ. Đề xuất `GET /api/terminals/{id}/trucks`, trả `[{ truckId, licensePlate, arrivedAt }]`. Hiện web tự tính từ vị trí mới nhất của xe.
 
 ## Tự quyết
 
@@ -167,3 +170,9 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Khách hàng: nút "Lập bảng kê" đổi thành "Lập hóa đơn" vì backend lập từng hóa đơn, chưa gộp bảng kê theo kỳ.
 - Khách hàng: người điều phối không có quyền xem công nợ và hóa đơn nên không thấy hai ô tiền và thẻ hóa đơn; quyền giữ nguyên như trước.
 - Khách hàng: bản vẽ chỉ có trang một khách; danh sách và form làm theo khung chung của các màn khác.
+- Kho bãi: xe đang đỗ là xe không chạy chuyến và cách địa điểm không quá 3 km, cùng cách tính với cột vị trí ở màn Xe.
+- Kho bãi: bỏ ô lọc Khách hàng và các dòng xe tối đa, người phụ trách, thời gian xếp hàng vì backend chưa có; ô lọc Quốc gia cũ cũng bỏ theo bản vẽ.
+- Kho bãi: giữ mã UN/LOCODE 5 chữ cái vì backend bắt buộc, không dùng mã kiểu ST-01 như bản vẽ.
+- Kho bãi: giữ trang riêng của địa điểm để xem container đang nằm ở đó, vì bản vẽ chỉ có ngăn chi tiết.
+- Kho bãi: bỏ dữ liệu minh họa mở bằng `?preview=mock` vì dữ liệu mẫu chỉ được nằm trong e2e/fixtures.
+- Tạo đơn: giờ hẹn ngoài giờ mở cửa của kho thì chỉ nhắc dưới ô giờ, không chặn lưu.

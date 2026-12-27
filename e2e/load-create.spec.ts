@@ -96,3 +96,13 @@ test("đang nhập dở mà tải lại trang thì dùng tiếp được bản n
   await page.getByTestId("load-draft-banner").getByRole("button", { name: "Nhập tiếp" }).click();
   await expect(page.getByLabel("Ghi chú cho tài xế")).toHaveValue("Gọi kho trước 30 phút");
 });
+
+test("giờ lấy hàng ngoài giờ mở cửa của kho: nhắc dưới ô giờ, đổi giờ thì hết nhắc", async ({ page }) => {
+  await open(page);
+  await choose(page, "Điểm lấy hàng", "Sóng Thần");
+  await fillTime(page, "Ngày giờ lấy", "25/12/2027 23:00");
+  const warning = page.getByText(/mở cửa 06:00 đến 22:00\. Giờ hẹn nằm ngoài giờ này\./);
+  await expect(warning).toBeVisible();
+  await fillTime(page, "Ngày giờ lấy", "25/12/2027 13:00");
+  await expect(warning).toHaveCount(0);
+});
