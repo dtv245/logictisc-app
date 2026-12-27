@@ -40,6 +40,7 @@ export const buildTmsUrl = (
     case "dispatch": {
       append(params, "shipment", ctx.shipmentId);
       append(params, "decision", ctx.decisionId);
+      append(params, "from", ctx.from);
       return withQuery(routes.tmsFlow.dispatch, params);
     }
 

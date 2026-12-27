@@ -318,6 +318,11 @@
     > .ant-tabs-nav {
       padding: 0 16px;
     }
+
+    // Nhường chỗ cho các tab trên điện thoại.
+    .resource-list-tabs__note {
+      display: none;
+    }
   }
 }
 
@@ -1573,9 +1578,13 @@
   }
 }
 
-.dispatch-card__filter.ant-segmented {
-  width: auto;
-  margin: 12px 16px;
+.dispatch-card__filter {
+  margin: 12px 16px 0;
+
+  &.ant-segmented {
+    width: auto;
+    margin: 12px 16px;
+  }
 }
 
 .dispatch-card__footer {

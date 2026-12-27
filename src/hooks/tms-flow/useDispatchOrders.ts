@@ -22,6 +22,10 @@ export interface DispatchOrder {
 
 const byRank = (left: TmsAiSuggestion, right: TmsAiSuggestion) => (left.rank ?? 99) - (right.rank ?? 99);
 
+/** Đơn lấy hàng ở tỉnh hoặc thành phố đang tìm. */
+const picksUpIn = (load: Load, place: string) =>
+  [load.originAddressState, load.originAddressCity].some((value) => value?.trim().toLowerCase() === place.toLowerCase());
+
 export function useDispatchOrders({ canViewSuggestions }: { canViewSuggestions: boolean }) {
   const [params, setParams] = useSearchParams();
   const queue = useInfiniteTmsUnassignedLoads();
@@ -35,6 +39,8 @@ export function useDispatchOrders({ canViewSuggestions }: { canViewSuggestions: 
 
   const decisionId = params.get("decision");
   const number = params.get("q");
+  /** Chỉ xem đơn lấy hàng ở nơi này, khi tìm đơn chiều về từ màn Lợi nhuận. */
+  const from = params.get("from")?.trim() || undefined;
   const requestedId =
     params.get("shipment")
     ?? params.get("load")
@@ -46,10 +52,10 @@ export function useDispatchOrders({ canViewSuggestions }: { canViewSuggestions: 
   const requestedLoad = isRequestedListed ? undefined : requested.data?.raw;
   const isRequestedAssigned = Boolean(requestedLoad?.assignedTruckId);
 
-  const loads = useMemo(
-    () => (requestedLoad && !isRequestedAssigned ? [requestedLoad, ...waiting] : waiting),
-    [isRequestedAssigned, requestedLoad, waiting],
-  );
+  const loads = useMemo(() => {
+    const nearby = from ? waiting.filter((load) => picksUpIn(load, from)) : waiting;
+    return requestedLoad && !isRequestedAssigned ? [requestedLoad, ...nearby] : nearby;
+  }, [from, isRequestedAssigned, requestedLoad, waiting]);
   const loadIds = useMemo(() => loads.slice(0, 100).map(({ id }) => id), [loads]);
   const statuses = useLoadAiStatuses(loadIds, { enabled: canViewSuggestions });
 
@@ -78,6 +84,16 @@ export function useDispatchOrders({ canViewSuggestions }: { canViewSuggestions: 
     : (orders.find(({ suggestions }) => suggestions.length > 0) ?? orders.find(({ isLocked }) => !isLocked));
 
   return {
+    from,
+    clearFrom: () =>
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          next.delete("from");
+          return next;
+        },
+        { replace: true },
+      ),
     orders,
     selected,
     select: (loadId: string) =>
@@ -106,7 +122,10 @@ export function useDispatchOrders({ canViewSuggestions }: { canViewSuggestions: 
       void statuses.refetch();
     },
     refetching: queue.isFetching || pending.isFetching,
-    total: queue.data?.pages.at(-1)?.page.totalItems ?? orders.length,
-    isTotalLowerBound: queue.data?.pages.some(({ countIsLowerBound }) => countIsLowerBound) === true,
+    // Lọc theo nơi lấy chỉ làm trên các đơn đã tải, nên còn trang sau thì chưa biết hết.
+    total: from ? orders.length : (queue.data?.pages.at(-1)?.page.totalItems ?? orders.length),
+    isTotalLowerBound: from
+      ? queue.hasNextPage === true
+      : queue.data?.pages.some(({ countIsLowerBound }) => countIsLowerBound) === true,
   };
 }

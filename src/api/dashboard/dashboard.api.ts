@@ -12,6 +12,7 @@ export const REPORT_ENDPOINTS = {
   monthly: "/api/reports/financials/monthly",
   onTime: "/api/reports/operations/on-time-delivery",
   transit: "/api/reports/operations/transit-time",
+  truckProfit: "/api/reports/profitability/by-truck",
 } as const;
 
 export type ReportName = keyof typeof REPORT_ENDPOINTS;

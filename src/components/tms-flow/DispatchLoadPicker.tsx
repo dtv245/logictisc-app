@@ -1,6 +1,6 @@
 /** Bước 1 của Điều phối: chọn một đơn chờ xe, dặn thêm cho AI rồi cho app xếp xe. */
 import { RobotOutlined } from "@ant-design/icons";
-import { Alert, Button, Card, Empty, Flex, Input, Radio, Segmented, Skeleton, theme, Tooltip, Typography } from "antd";
+import { Alert, Button, Card, Empty, Flex, Input, Radio, Segmented, Skeleton, Tag, theme, Tooltip, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -94,8 +94,21 @@ export function DispatchLoadPicker({ canRun, isAiOff, isRunning, onRun, queue }:
         />
       );
     }
+    const more = queue.hasMore && !isFiltered ? (
+      <Button block loading={queue.isLoadingMore} onClick={queue.loadMore} type="text">
+        {text("orders.more")}
+      </Button>
+    ) : null;
     if (visible.length === 0) {
-      return <Empty className="dispatch-empty" description={text("orders.empty")} image={Empty.PRESENTED_IMAGE_SIMPLE} />;
+      return (
+        <Empty
+          className="dispatch-empty"
+          description={queue.from ? text("orders.emptyFrom", { place: queue.from }) : text("orders.empty")}
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+        >
+          {more}
+        </Empty>
+      );
     }
     return (
       <Radio.Group
@@ -110,11 +123,7 @@ export function DispatchLoadPicker({ canRun, isAiOff, isRunning, onRun, queue }:
             <OrderOption key={order.load.id} onFill={() => setFilling(order.load.id)} order={order} />
           ))}
         </ul>
-        {queue.hasMore && !isFiltered ? (
-          <Button block loading={queue.isLoadingMore} onClick={queue.loadMore} type="text">
-            {text("orders.more")}
-          </Button>
-        ) : null}
+        {more}
       </Radio.Group>
     );
   };
@@ -132,6 +141,12 @@ export function DispatchLoadPicker({ canRun, isAiOff, isRunning, onRun, queue }:
       }
       title={text("orders.title")}
     >
+      {queue.from ? (
+        <Flex align="center" className="dispatch-card__filter" gap={8} justify="space-between" wrap>
+          <Tag>{text("orders.from", { place: queue.from })}</Tag>
+          <Button onClick={queue.clearFrom} size="small" type="link">{text("orders.clearFrom")}</Button>
+        </Flex>
+      ) : null}
       {suggestedCount > 0 ? (
         <Segmented
           block

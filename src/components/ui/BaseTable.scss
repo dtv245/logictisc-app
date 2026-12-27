@@ -99,12 +99,14 @@
 
       // Mép cột đầu và cột cuối thẳng hàng với hàng tab và phân trang.
       .ant-table-thead > tr > th:first-child,
-      .ant-table-tbody > tr.ant-table-row > td:first-child {
+      .ant-table-tbody > tr.ant-table-row > td:first-child,
+      .ant-table-summary > tr > td:first-child {
         padding-inline-start: 24px;
       }
 
       .ant-table-thead > tr > th:last-child:not(.ant-table-cell-scrollbar),
-      .ant-table-tbody > tr.ant-table-row > td:last-child {
+      .ant-table-tbody > tr.ant-table-row > td:last-child,
+      .ant-table-summary > tr > td:last-child {
         padding-inline-end: 24px;
       }
 
@@ -197,7 +199,8 @@
   @media (max-width: v.$breakpoint-md) {
     .ant-table-wrapper {
       .ant-table-thead > tr > th:first-child,
-      .ant-table-tbody > tr.ant-table-row > td:first-child {
+      .ant-table-tbody > tr.ant-table-row > td:first-child,
+      .ant-table-summary > tr > td:first-child {
         padding-inline-start: 16px;
       }
 

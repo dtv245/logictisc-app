@@ -1,3 +1,4 @@
+import { profit } from "@/locales/profit";
 import { payments } from "@/locales/payments";
 import { invoices } from "@/locales/invoices";
 import { documents } from "@/locales/documents";
@@ -164,6 +165,7 @@ export const enMessages = {
   documents: documents.en,
   invoices: invoices.en,
   payments: payments.en,
+  profit: profit.en,
   loadForm: loadForm.en,
   tripDetail: tripDetail.en,
   tripList: tripList.en,
@@ -768,9 +770,6 @@ export const enMessages = {
     }
   },
   finance: {
-    share: "Share",
-    shareUnavailable: "Share unavailable",
-    "title": "Load Profitability",
     "summary": "Financial Summary",
     "revenue": "Revenue",
     "variableCost": "Variable Cost",
@@ -778,9 +777,9 @@ export const enMessages = {
     "contributionMargin": "Contribution Margin",
     "allocatedProfit": "Allocated Profit",
     "marginPercent": "Margin %",
-    "rpm": "Revenue / Total Mile",
-    "cpm": "Cost / Total Mile",
-    "breakEvenRate": "Break-even Loaded Rate",
+    "rpm": "Revenue per km",
+    "cpm": "Cost per km",
+    "breakEvenRate": "Break-even rate per loaded km",
     "policy": "Classification Policy",
     "unclassifiedWarning": "Some costs are unclassified. Financial metrics may be partial or unavailable.",
     "workflowStatus": "Workflow Status",
@@ -791,21 +790,7 @@ export const enMessages = {
     "evidence": "Document / Evidence",
     "confirmApproval": "Approve accessorial charge",
     "confirmApprovalDescription": "Approve this charge and its financial consequences?",
-    "loadId": "Load ID",
-    "loadIdPlaceholder": "Filter by load UUID",
-    "load": "Load",
-    "apply": "Apply Filter",
-    "reset": "Reset Filter",
-    "invalidLoadId": "Enter a valid load UUID.",
-    "breakdown": "Cost Breakdown",
-    "unallocated": "Unallocated Trip Costs",
-    "behavior": "Cost Behavior",
     "reason": "Reason",
-    "noClassification": "Cost classification is unavailable.",
-    "reportScope": "Backend report by load. Select a load to inspect its financial results; figures are never summed across loads or currencies.",
-    "loadMore": "Load more",
-    "loadingMore": "Loading more loads…",
-    "loadedAll": "All {{count}} loads loaded.",
     "costBasis": {
       "ESTIMATE": "Estimate",
       "ACCRUAL": "Accrual",
@@ -825,12 +810,6 @@ export const enMessages = {
       "VOIDED": "Voided",
       "PENDING_APPROVAL": "Pending Approval",
       "REJECTED": "Rejected"
-    },
-    "behaviorLabels": {
-      "VARIABLE": "Variable",
-      "FIXED_ALLOCATABLE": "Allocatable Fixed",
-      "EXCLUDED": "Excluded",
-      "UNCLASSIFIED": "Unclassified"
     },
     "errors": {
       "CURRENCY_MISMATCH": "Currency does not match the financial records.",

@@ -22,7 +22,7 @@ export interface Stat {
   value: string | null;
 }
 
-const StatBody = ({ hasError, isLoading, label, onRetry, sub, tone, value }: Stat) => {
+const StatBody = ({ hasError, isLoading, label, onRetry, sub, tone, value }: Omit<Stat, "key">) => {
   const { t } = useTranslation();
   const { token } = theme.useToken();
   if (isLoading) return <Skeleton active paragraph={{ rows: 1 }} title={{ width: 80 }} />;
@@ -46,11 +46,11 @@ const StatBody = ({ hasError, isLoading, label, onRetry, sub, tone, value }: Sta
 
 export const StatCards = ({ items }: { items: readonly Stat[] }) => (
   <ul className="stat-cards">
-    {items.map((item) => {
+    {items.map(({ key, ...item }) => {
       // Ô đang báo lỗi có nút riêng nên không bọc trong link.
       const to = item.hasError ? undefined : item.to;
       const card = <Card className="stat-card" hoverable={Boolean(to)}><StatBody {...item} /></Card>;
-      return <li key={item.key}>{to ? <Link to={to}>{card}</Link> : card}</li>;
+      return <li key={key}>{to ? <Link to={to}>{card}</Link> : card}</li>;
     })}
   </ul>
 );

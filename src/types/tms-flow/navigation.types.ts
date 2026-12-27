@@ -18,6 +18,8 @@ export interface TmsNavigationContext {
   readonly truckId?: string | null;
   readonly tripId?: string | null;
   readonly decisionId?: string | null;
+  /** Chỉ xem đơn lấy hàng ở tỉnh này, để tìm đơn chiều về. */
+  readonly from?: string | null;
   /** Bộ lọc đội xe của Bản đồ xe (`all|running|free|stopped`); `all` không ghi lên URL. */
   readonly vehicleFilter?: string | null;
   readonly pageSize?: number | string | null;
