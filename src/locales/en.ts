@@ -1,3 +1,4 @@
+import { invoices } from "@/locales/invoices";
 import { documents } from "@/locales/documents";
 import { expiringPapers } from "@/locales/expiringPapers";
 import { terminals } from "@/locales/terminals";
@@ -144,7 +145,6 @@ export const enMessages = {
   "contractErrors": {"PAYMENT_AMOUNT_INVALID": "Enter a positive amount with at most two decimal places.", "DECIMAL_PRECISION_UNSUPPORTED": "This amount cannot be represented exactly by this client. No rounded value was sent.", "CONTRACT_VERSION_UNAVAILABLE": "This backend has not supplied an editable version.", "COMMAND_INTENT_FROZEN": "Resolve the original command before starting a different intent.", "CONCURRENT_MODIFICATION_CONFLICT": "This record changed while you were editing.", "PAYMENT_IDEMPOTENCY_CONFLICT": "This key belongs to a different payment intent.", "PAYMENT_EXCEEDS_INVOICE_BALANCE": "The payment exceeds the current invoice balance.", "CURRENCY_MISMATCH": "Currencies do not match.", "INVOICE_IMMUTABLE_HISTORY": "Use billing commands to correct financial history.", "LOAD_PICKUP_DATE_CONFLICT": "The pickup business date changed. Read the current date and audit reference."},
   "billingCommands": {"componentType": "Component", "sourceId": "Source line identity", "taxAmount": "Assessed tax amount", "removeTaxLine": "Remove tax allocation", "addTaxLine": "Add tax allocation", "accept": "Accept rating snapshot", "generate": "Generate primary invoice", "issue": "Issue invoice", "taxRequirement": "Tax requirement", "snapshotId": "Accepted snapshot", "reasonCode": "Reason code", "sourceReference": "Authoritative source reference", "assessmentId": "Tax assessment", "lineTaxes": "Line tax allocations", "reason": "Reason", "accepted": "Accepted snapshot recorded"},
   "pickupBusinessDate": {"title": "Pickup business date", "date": "Business date", "source": "Provenance source", "save": "Record business date", "saved": "Business date recorded"},
-  "invoiceDetail": {"title": "Invoice detail", "lines": "Invoice lines", "noLines": "This invoice has no lines.", "immutable": "Rated and issued invoices change only through billing commands.", "payments": "Payments", "noPayments": "No payments recorded yet.", "purpose": "Document purpose", "snapshot": "Accepted rating snapshot", "parent": "Parent invoice", "chain": "Billing chain", "notes": "Notes", "subtotal": "Subtotal", "taxTotal": "Tax", "total": "Total", "lineDescription": "Description", "lineType": "Line type", "lineQuantity": "Quantity", "lineAmount": "Amount", "lineTax": "Line tax", "paymentStatus": "Status", "paymentAmount": "Amount", "paymentRecordedAt": "Recorded at", "paymentReference": "Reference"},
 
   ...shared,
   loadList: loadList.en,
@@ -161,6 +161,7 @@ export const enMessages = {
   expiringPapers: expiringPapers.en,
   terminals: terminals.en,
   documents: documents.en,
+  invoices: invoices.en,
   loadForm: loadForm.en,
   tripDetail: tripDetail.en,
   tripList: tripList.en,
@@ -1453,16 +1454,6 @@ export const enMessages = {
       employeeId: "Driver / Employee",
       dutyStatus: "Duty Status",
       durationMinutes: "Duration",
-    },
-    invoices: {
-      number: "Invoice No.",
-      type: "Type",
-      status: "Status",
-      customerName: "Customer",
-      employeeName: "Employee",
-      totalAmount: "Total",
-      dueDate: "Due date",
-      overdueDays: "Overdue {{count}} days",
     },
     "load-board": {
       externalListingId: "Listing ID",

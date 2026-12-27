@@ -29,6 +29,7 @@ import type { ResourceFormField } from "@/types/crud/resourceForm.types";
 import { CUSTOMER_STATUSES } from "@/utils/customers/customerDisplay";
 import { DOCUMENT_STATUSES, DOCUMENT_TYPES } from "@/utils/documents/documentDisplay";
 import { DRIVER_AVAILABILITIES, DRIVER_STATUSES } from "@/utils/drivers/driverDisplay";
+import { INVOICE_STATUSES, INVOICE_TYPES } from "@/utils/invoices/invoiceStatus";
 import { TERMINAL_TYPES } from "@/utils/terminals/terminalDisplay";
 import { TRUCK_STATUSES, TRUCK_TYPES } from "@/utils/trucks/truckDisplay";
 
@@ -77,10 +78,6 @@ const LOAD_STATUSES = [
   "PICKED_UP", "IN_TRANSIT", "DELIVERED", "COMPLETED", "CANCELLED",
 ] as const;
 const TRIP_STATUSES = ["PLANNED", "ACTIVE", "IN_PROGRESS", "COMPLETED", "CANCELLED"] as const;
-const INVOICE_STATUSES = [
-  "DRAFT", "PENDING_APPROVAL", "APPROVED", "REJECTED", "ISSUED",
-  "SENT", "PARTIALLY_PAID", "PAID", "CANCELLED",
-] as const;
 
 const filterDeclarations: Readonly<
   Record<string, readonly FilterDeclaration[]>
@@ -119,9 +116,9 @@ const filterDeclarations: Readonly<
     { field: "truckId" },
   ],
   invoices: [
-    { field: "status", options: INVOICE_STATUSES },
-    { field: "type" },
-    { field: "customerId" },
+    { field: "status", optionLabels: "invoices.status", options: INVOICE_STATUSES },
+    { field: "customerId", labelKey: "invoices.filterCustomer" },
+    { field: "type", labelKey: "invoices.filterType", optionLabels: "invoices.types", options: INVOICE_TYPES },
   ],
   payments: [{ field: "status" }, { field: "invoiceId" }],
   terminals: [

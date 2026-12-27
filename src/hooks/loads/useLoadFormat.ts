@@ -24,17 +24,19 @@ export const useLoadFormat = () => {
     // Ghép tay ngày và giờ vì `Intl` đảo thứ tự (giờ trước ngày) ở tiếng Việt.
     const day = (value: string) => formatDateTime(value, { locale, format: DAY }).replace("-", "/");
     const dayTime = (value: string) => `${day(value)} ${time(value)}`;
+    /** Tiền Việt không kèm đơn vị để bảng gọn; tiền khác luôn kèm đơn vị để không đọc nhầm. */
+    const amount = (value: number, currency?: string | null) =>
+      !currency || currency === "VND" ? number(value) : formatMoney(value, { currency, locale });
 
     return {
+      amount,
       dayTime,
       /** Giờ giao: cùng ngày lấy thì chỉ ghi giờ. */
       deliveryTime: ({ requestedDeliveryDate: delivery, requestedPickupDate: pickup }: Load) =>
         delivery && (pickup && day(pickup) === day(delivery) ? time(delivery) : dayTime(delivery)),
       distance: ({ distance }: Load) => (distance ? number(milesToKm(distance)) : null),
-      /** Tiền Việt không kèm đơn vị để bảng gọn; tiền khác luôn kèm đơn vị để không đọc nhầm. */
-      fee: ({ deliveryCostAmount: amount, deliveryCostCurrency: currency }: Load) =>
-        amount ? (!currency || currency === "VND" ? number(amount) : formatMoney(amount, { currency, locale })) : null,
-      money: (amount: number, currency: string) => formatMoney(amount, { currency, locale }),
+      fee: ({ deliveryCostAmount: cost, deliveryCostCurrency: currency }: Load) => (cost ? amount(cost, currency) : null),
+      money: (value: number, currency: string) => formatMoney(value, { currency, locale }),
       number,
       source: ({ source }: Load) => known("sources", source),
       sourceName: (code: string) => known("sources", code),

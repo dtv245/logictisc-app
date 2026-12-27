@@ -1,3 +1,4 @@
+import { invoices } from "@/locales/invoices";
 import { documents } from "@/locales/documents";
 import { expiringPapers } from "@/locales/expiringPapers";
 import { terminals } from "@/locales/terminals";
@@ -144,7 +145,6 @@ export const viMessages = {
   "contractErrors": {"PAYMENT_AMOUNT_INVALID": "Nhập số tiền dương với tối đa hai chữ số thập phân.", "DECIMAL_PRECISION_UNSUPPORTED": "Client không biểu diễn chính xác được số tiền này. Chưa gửi giá trị làm tròn.", "CONTRACT_VERSION_UNAVAILABLE": "Backend chưa cung cấp version để chỉnh sửa.", "COMMAND_INTENT_FROZEN": "Xác định kết quả command ban đầu trước khi tạo ý định khác.", "CONCURRENT_MODIFICATION_CONFLICT": "Bản ghi đã thay đổi trong lúc chỉnh sửa.", "PAYMENT_IDEMPOTENCY_CONFLICT": "Khóa này thuộc về một ý định thanh toán khác.", "PAYMENT_EXCEEDS_INVOICE_BALANCE": "Khoản thanh toán vượt số dư hóa đơn hiện tại.", "CURRENCY_MISMATCH": "Tiền tệ không khớp.", "INVOICE_IMMUTABLE_HISTORY": "Dùng command billing để điều chỉnh lịch sử tài chính.", "LOAD_PICKUP_DATE_CONFLICT": "Ngày lấy hàng nghiệp vụ đã thay đổi. Đọc lại ngày và mã audit hiện tại."},
   "billingCommands": {"componentType": "Thành phần", "sourceId": "Định danh dòng nguồn", "taxAmount": "Số thuế đã đánh giá", "removeTaxLine": "Xóa phân bổ thuế", "addTaxLine": "Thêm phân bổ thuế", "accept": "Chấp nhận snapshot định giá", "generate": "Tạo hóa đơn chính", "issue": "Phát hành hóa đơn", "taxRequirement": "Yêu cầu thuế", "snapshotId": "Snapshot đã chấp nhận", "reasonCode": "Mã lý do", "sourceReference": "Tham chiếu nguồn có thẩm quyền", "assessmentId": "Đánh giá thuế", "lineTaxes": "Phân bổ thuế từng dòng", "reason": "Lý do", "accepted": "Đã ghi nhận snapshot chấp nhận"},
   "pickupBusinessDate": {"title": "Ngày lấy hàng nghiệp vụ", "date": "Ngày nghiệp vụ", "source": "Nguồn chứng minh", "save": "Ghi nhận ngày nghiệp vụ", "saved": "Đã ghi nhận ngày nghiệp vụ"},
-  "invoiceDetail": {"title": "Chi tiết hóa đơn", "lines": "Dòng hóa đơn", "noLines": "Hóa đơn chưa có dòng chi tiết.", "immutable": "Hóa đơn rated và hóa đơn đã phát hành chỉ được điều chỉnh bằng billing command.", "payments": "Thanh toán", "noPayments": "Chưa có khoản thanh toán nào.", "purpose": "Loại chứng từ", "snapshot": "Snapshot giá đã chấp nhận", "parent": "Hóa đơn gốc", "chain": "Chuỗi hóa đơn", "notes": "Ghi chú", "subtotal": "Tạm tính", "taxTotal": "Thuế", "total": "Tổng cộng", "lineDescription": "Diễn giải", "lineType": "Loại dòng", "lineQuantity": "Số lượng", "lineAmount": "Thành tiền", "lineTax": "Thuế dòng", "paymentStatus": "Trạng thái", "paymentAmount": "Số tiền", "paymentRecordedAt": "Thời điểm ghi nhận", "paymentReference": "Tham chiếu"},
 
   ...shared,
   loadList: loadList.vi,
@@ -161,6 +161,7 @@ export const viMessages = {
   expiringPapers: expiringPapers.vi,
   terminals: terminals.vi,
   documents: documents.vi,
+  invoices: invoices.vi,
   loadForm: loadForm.vi,
   tripDetail: tripDetail.vi,
   tripList: tripList.vi,
@@ -1454,16 +1455,6 @@ export const viMessages = {
       employeeId: "Tài xế / Nhân viên",
       dutyStatus: "Trạng thái làm việc",
       durationMinutes: "Thời gian tích lũy",
-    },
-    invoices: {
-      number: "Số hóa đơn",
-      type: "Loại",
-      status: "Trạng thái",
-      customerName: "Khách hàng",
-      employeeName: "Nhân viên",
-      totalAmount: "Tổng tiền",
-      dueDate: "Hạn thanh toán",
-      overdueDays: "Quá hạn {{count}} ngày",
     },
     "load-board": {
       externalListingId: "Mã listing",
