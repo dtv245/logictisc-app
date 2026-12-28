@@ -21,10 +21,10 @@
 | L-03 | Nhấn Enter trong ô ngày gửi luôn cả form (`preventEnterSubmit`) | `fix/form-loi-nang` | xong | Đã tạo `src/utils/forms/preventEnterSubmit.ts` và gắn vào toàn bộ form tạo/sửa (không gắn vào tìm kiếm/lọc/đăng nhập) |
 | L-04 | Hóa đơn trống vẫn lưu được | `fix/form-loi-nang` | xong | Bắt buộc chọn khách, trước thuế > 0, tổng sau giảm trừ >= 0, ô tiền để trống lúc đầu (`InvoiceForm.tsx`) |
 | L-05 | Mở form sửa báo lỗi đỏ khi bản ghi thiếu liên kết (`GET /api/*/null`) | `fix/form-loi-nang` | xong | Chuẩn hóa `null` và `""` thành `undefined` ở cả 3 điểm trong `EntityPicker.tsx` |
-| L-06 | Chuyến COMPLETED/CANCELLED vẫn sửa được | `fix/form-loi-nang` | đang làm | Khóa ở `pages/trips/edit.tsx`, ẩn nút Sửa ở chi tiết và danh sách |
+| L-06 | Chuyến COMPLETED/CANCELLED vẫn sửa được | `fix/form-loi-nang` | xong | Dùng `lockedOf` khóa ở `pages/trips/edit.tsx`; nút Sửa đã ẩn ở chi tiết (`TripShow`) và xem nhanh (`TripQuickView`) khi chuyến đã đóng |
 | L-07 | Không tạo được đơn khi chưa có bảng giá | `feat/form-doi-xe-van-hanh` | chưa làm | Thông điệp rõ theo mã lỗi + giữ nháp đơn cùng trình duyệt |
 | L-08 | Sửa đơn đổi tuyến bị mất giá và kẹt | `feat/form-doi-xe-van-hanh` | chưa làm | Giữ giá tuyến cũ + Báo giá lại + giá tay theo `RATE_OVERRIDE` + đổi tên tự sinh |
-| L-09 | Đơn cũ có nguồn lạ không sửa được (`ENUM_VALUE_INVALID`) | `fix/form-loi-nang` | chưa làm | Giá trị ngoài danh sách → trống + nhãn nhắc + bắt buộc chọn lại + dịch `ENUM_VALUE_INVALID` |
+| L-09 | Đơn cũ có nguồn lạ không sửa được (`ENUM_VALUE_INVALID`) | `fix/form-loi-nang` | đang làm | Giá trị ngoài danh sách → trống + nhãn nhắc + bắt buộc chọn lại + dịch `ENUM_VALUE_INVALID` |
 | L-10 | Gõ xong nhấn Tab bị đổi thành gợi ý đầu tiên | `fix/form-loi-nang` | chưa làm | Hạng bằng lái → `Select` có tìm kiếm; 4 `AutoComplete` trong `AddressFields` thêm `defaultActiveFirstOption={false}` |
 | L-11 | Bỏ dở form mất dữ liệu, không có câu hỏi | `feat/form-chuan-chung` | chưa làm | `useDiscardConfirm` cho hộp + `warnWhenUnsavedChanges` + modal chặn chuyển trang + `beforeunload` |
 | L-12 | Gắn đơn vào chuyến liệt kê cả đơn không gắn được | `feat/form-doi-xe-van-hanh` | chưa làm | Lọc/làm mờ kèm lý do + báo rõ khi chuyến tạo xong mà gắn đơn hỏng + trạng thái/tải trọng xe |
