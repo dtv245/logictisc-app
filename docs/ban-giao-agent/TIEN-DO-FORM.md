@@ -7,8 +7,8 @@
 
 | # | Nhánh | Base | Phạm vi | Trạng thái | Link PR |
 |---|---|---|---|---|---|
-| 1 | `fix/form-loi-nang` | `main` | L-01..L-06, L-09, L-10 | đang làm | — |
-| 2 | `feat/form-chuan-chung` | `fix/form-loi-nang` | C-01..C-16 dùng chung, `CHUAN-FORM.md`, bộ kiểm thử chung, L-11, L-13 | chưa làm | — |
+| 1 | `fix/form-loi-nang` | `main` | L-01..L-06, L-09, L-10 | đã mở | https://github.com/dtv245/logictisc-app/pull/31 |
+| 2 | `feat/form-chuan-chung` | `fix/form-loi-nang` | C-01..C-16 dùng chung, `CHUAN-FORM.md`, bộ kiểm thử chung, L-11, L-13 | đang làm | — |
 | 3 | `feat/form-doi-xe-van-hanh` | `feat/form-chuan-chung` | Khách hàng, kho bãi, xe, tài xế, đơn hàng, chuyến xe, điều phối, L-07, L-08, L-12, L-14 | chưa làm | — |
 | 4 | `feat/form-tai-chinh-luong` | `feat/form-doi-xe-van-hanh` | F-01, hóa đơn, phiếu thu, quyết toán, lương, xóa code form không dùng | chưa làm | — |
 
