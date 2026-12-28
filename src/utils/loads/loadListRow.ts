@@ -2,7 +2,7 @@
 import { TMS_RISK_WINDOW_HOURS } from "@/constants/tms";
 import type { Load } from "@/types/loads/load.types";
 import { isLoadFinalStatus } from "@/utils/loads/loadMutability";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 import { getTmsOverdue } from "@/utils/tms-flow/overdue";
 
 const MINUTE = 60_000;

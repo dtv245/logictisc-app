@@ -1,7 +1,7 @@
 /** Chuyến đang ở đâu trong lộ trình: đã xong mấy điểm, điểm kế tiếp và giờ đến của điểm đó. */
 import type { StopEta } from "@/types/trips/tripPlanning.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 export interface TripSituation {
   doneCount: number;

@@ -12,10 +12,10 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { QuickViewDrawer } from "@/components/ui/QuickViewDrawer";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { recordPath, routes } from "@/constants/routes";
-import { useQuickViewRecord } from "@/hooks/useQuickViewRecord";
+import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { Terminal } from "@/types/terminals/terminal.types";
-import { apiErrorText } from "@/utils/apiErrorText";
-import { resolveAsyncState } from "@/utils/asyncStateModel";
+import { apiErrorText } from "@/utils/http/apiErrorText";
+import { resolveAsyncState } from "@/utils/http/asyncStateModel";
 import { hasCoordinates, terminalTypeLabel } from "@/utils/terminals/terminalDisplay";
 
 interface TerminalQuickViewProps {

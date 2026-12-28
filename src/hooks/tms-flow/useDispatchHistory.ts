@@ -6,7 +6,7 @@ import { useMany } from "@refinedev/core";
 import { useQueries, useQuery } from "@tanstack/react-query";
 
 import { aiQueryKeys, fetchAiDispatchSession, fetchAiDispatchSessions } from "@/api/ai/ai.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { AiDispatchSession } from "@/types/ai/ai.types";
 import type { Load } from "@/types/loads/load.types";
 import type { TmsAiSuggestion } from "@/types/tms-flow/tmsFlow.types";

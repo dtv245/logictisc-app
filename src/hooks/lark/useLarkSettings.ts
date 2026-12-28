@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useContext } from "react";
 
 import { LarkSettingsSourceContext, type LarkSettingsSource } from "@/hooks/lark/larkSettingsSource";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 
 type LarkAction = (source: LarkSettingsSource) => Promise<void>;
 /** Chạy một thao tác rồi báo kết quả; trả về `false` khi hỏng, lỗi đã được báo sẵn. */

@@ -41,7 +41,7 @@ vi.mock("@/lib/apiClient", async () => {
     }),
   };
 });
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-1" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-1" } }) }));
 vi.mock("@/components/loads/LoadRoute", () => ({
   LoadRoute: ({ truckId }: { truckId?: string }) => <div data-testid="map">{truckId ?? "no-truck"}</div>,
 }));

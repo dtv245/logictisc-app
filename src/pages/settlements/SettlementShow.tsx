@@ -25,9 +25,9 @@ import { useSettlementText } from "@/hooks/settlements/useSettlementText";
 import { useSettlementTrips } from "@/hooks/settlements/useSettlementTrips";
 import { ApiHttpError } from "@/lib/httpError";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { splitSettlementLines } from "@/utils/settlements/settlementRows";
-import { isUuid } from "@/utils/uuid";
+import { isUuid } from "@/utils/validation/uuid";
 
 const SettlementDetail = ({ settlement }: { settlement: DriverSettlementView }) => {
   const { t } = useTranslation();

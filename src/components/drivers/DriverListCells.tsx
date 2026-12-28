@@ -13,8 +13,8 @@ import type { DriverVehicle } from "@/hooks/drivers/useDriverVehicles";
 import type { DriverAvailability, DriverDirectoryItem, DriverExpiringItemView } from "@/types/drivers/driver-profile.types";
 import type { DriverDay } from "@/utils/dashboard/today";
 import { driverName } from "@/utils/drivers/driverDisplay";
-import { statusColors } from "@/utils/statusPalette";
-import { statusTone } from "@/utils/statusTone";
+import { statusColors } from "@/utils/status/statusPalette";
+import { statusTone } from "@/utils/status/statusTone";
 
 const Muted = ({ children }: { children: string }) => <span className="table-cell-empty">{children}</span>;
 

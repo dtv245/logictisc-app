@@ -13,7 +13,7 @@ import type { InvoiceableLoads } from "@/hooks/invoices/useInvoiceableLoads";
 import { useLoadPods } from "@/hooks/invoices/useLoadPods";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import type { Load } from "@/types/loads/load.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { loadDay } from "@/utils/customers/customerActivity";
 import { placeName } from "@/utils/loads/loadListRow";
 

@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 
 import type { StatusTone } from "@/types/status.types";
 import { EMPTY_VALUE_PLACEHOLDER } from "@/utils/formatters/display";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 
 export interface Stat {
   hasError?: boolean;

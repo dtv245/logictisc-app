@@ -17,11 +17,11 @@ import {
   normalizeHttpError,
   toRefineHttpError,
 } from "@/lib/httpError";
-import { readApiResponse } from "@/utils/envelope";
+import { readApiResponse } from "@/utils/http/envelope";
 import {
   assertRelativeApiPath,
   normalizeApiBaseUrl,
-} from "@/utils/apiPath";
+} from "@/utils/http/apiPath";
 import type {
   AccessTokenProvider,
   CreateApiClientOptions,

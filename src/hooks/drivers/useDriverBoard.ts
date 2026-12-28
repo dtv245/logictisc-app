@@ -8,7 +8,7 @@ import { useMemo } from "react";
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
 import { useAttendanceToday } from "@/hooks/drivers/useAttendanceToday";
 import { useDriverVehicles } from "@/hooks/drivers/useDriverVehicles";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { DriverAvailability } from "@/types/drivers/driver-profile.types";
 import { driversOfToday } from "@/utils/dashboard/today";
 import { DRIVER_AVAILABILITIES } from "@/utils/drivers/driverDisplay";

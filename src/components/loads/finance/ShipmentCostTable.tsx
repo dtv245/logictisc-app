@@ -7,17 +7,17 @@ import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { QueryErrorState } from "@/components/ui/ErrorStates";
 import { StatusTag } from "@/components/ui/StatusTag";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 import { DEFAULT_LIST_PAGE, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { financialQueryKeys } from "@/api/profitability/profitability.api";
 import { useShipmentCostWorkflow } from "@/hooks/shipment-costs/useShipmentCostWorkflow";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { ApiResponse } from "@/types/api.types";
 import { RAW_RESPONSE_META } from "@/constants/api";
 import type { ApiHttpError } from "@/lib/httpError";
-import { readApiResponse } from "@/utils/envelope";
+import { readApiResponse } from "@/utils/http/envelope";
 import type { ShipmentCostView } from "@/types/shipment-costs/shipmentCost.types";
 
 export const ShipmentCostTable = ({ loadId }: { loadId: string }) => {

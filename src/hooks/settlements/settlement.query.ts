@@ -12,9 +12,9 @@ import type {
 } from "@/types/settlements/settlement.dto";
 import { SETTLEMENT_ENDPOINTS } from "@/api/settlements/settlement.api";
 import { settlementKeys } from "@/api/settlements/settlement.keys";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { apiErrorText } from "@/utils/apiErrorText";
-import { isUuid } from "@/utils/uuid";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
+import { apiErrorText } from "@/utils/http/apiErrorText";
+import { isUuid } from "@/utils/validation/uuid";
 import { useQueryClient } from "@tanstack/react-query";
 
 /** Số dòng tối đa backend trả trong một lần gọi. */

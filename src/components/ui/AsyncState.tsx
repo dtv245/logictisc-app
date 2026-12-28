@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 
 import { AccessibleAnnouncement } from "@/components/ui/AccessibleAnnouncement";
 import { EmptyState } from "@/components/ui/EmptyState";
-import type { AsyncState } from "@/utils/asyncStateModel";
+import type { AsyncState } from "@/utils/http/asyncStateModel";
 import { QueryErrorState } from "@/components/ui/ErrorStates";
 
 export interface AsyncStateViewProps<T> {

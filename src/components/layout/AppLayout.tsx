@@ -10,9 +10,9 @@ import { CommandPalette } from "@/components/layout/CommandPalette";
 import { LarkTabBar } from "@/components/layout/LarkTabBar";
 import { useAllowedNavKeys } from "@/components/layout/useAllowedNavKeys";
 import { useLarkShell } from "@/hooks/lark/useLarkShell";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { useNarrowScreen } from "@/hooks/useNarrowScreen";
-import { useNavLiveBadges } from "@/hooks/useNavLiveBadges";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
+import { useNarrowScreen } from "@/hooks/ui/useNarrowScreen";
+import { useNavLiveBadges } from "@/hooks/layout/useNavLiveBadges";
 import "./AppLayout.scss";
 
 export const AppLayout = () => {

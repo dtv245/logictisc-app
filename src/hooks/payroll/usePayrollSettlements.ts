@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCan } from "@refinedev/core";
 import { listPayrollSettlements } from "@/api/payroll/settlementPicker.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { isUuid } from "@/utils/uuid";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
+import { isUuid } from "@/utils/validation/uuid";
 
 export function usePayrollSettlements(payPeriodId: string, page: number, pageSize: number) {
   const { tenant } = useCurrentTenant();

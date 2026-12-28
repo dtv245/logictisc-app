@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchAiFeatures, aiQueryKeys } from "@/api/ai/ai.api";
 import type { AiFeatures } from "@/types/ai/ai.types";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 
 /**
  * Hook to retrieve AI feature availability flags for the current tenant.

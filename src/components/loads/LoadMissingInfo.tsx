@@ -16,7 +16,7 @@ import { translateOptional } from "@/locales";
 import type { AiGap } from "@/types/ai/ai.types";
 import type { Load } from "@/types/loads/load.types";
 import { telHref } from "@/utils/formatters/phone";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { DATE_TIME_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
 import { isDeliveryAfterPickup } from "@/utils/loads/loadSchedule";
 import type { LoadInfoField, MissingInfoCard } from "@/utils/loads/loadMissingInfo";

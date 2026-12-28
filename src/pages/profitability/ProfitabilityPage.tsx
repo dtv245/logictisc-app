@@ -16,10 +16,10 @@ import { TwoLineCell } from "@/components/ui/TwoLineCell";
 import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { recordPath, routes } from "@/constants/routes";
 import { useLaneProfit, useLoadProfit, useTruckProfit } from "@/hooks/profitability/useProfitReports";
-import { useQuickViewParam } from "@/hooks/useQuickViewParam";
+import { useQuickViewParam } from "@/hooks/crud/useQuickViewParam";
 import type { Load } from "@/types/loads/load.types";
 import { placeName } from "@/utils/loads/loadListRow";
-import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
+import { normalizePage, normalizePageSize } from "@/utils/http/querySerializer";
 
 const TITLE_ID = "profit-title";
 const TABS = ["trucks", "lanes"] as const;

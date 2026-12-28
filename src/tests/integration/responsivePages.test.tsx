@@ -12,9 +12,9 @@ import { DiagnosticsPage, type ReadyBootstrapState } from "@/pages/diagnostics/D
 import { ForbiddenPage } from "@/pages/errors/ForbiddenPage";
 import { NotFoundPage } from "@/pages/errors/NotFoundPage";
 
-import * as larkHook from "@/hooks/useLarkLogin";
-import * as tenantListHook from "@/hooks/useTenantList";
-import * as switchTenantHook from "@/hooks/useSwitchTenant";
+import * as larkHook from "@/hooks/auth/useLarkLogin";
+import * as tenantListHook from "@/hooks/auth/useTenantList";
+import * as switchTenantHook from "@/hooks/auth/useSwitchTenant";
 
 vi.mock("@refinedev/core", () => ({
   useLogin: () => ({
@@ -28,7 +28,7 @@ vi.mock("@refinedev/core", () => ({
   useGo: () => vi.fn(),
 }));
 
-vi.mock("@/hooks/useApiError", () => ({
+vi.mock("@/hooks/ui/useApiError", () => ({
   useApiError: () => ({
     showApiError: vi.fn(),
   }),

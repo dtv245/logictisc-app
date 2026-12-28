@@ -8,7 +8,7 @@ import type { Trip } from "@/types/trips/trip.types";
 import { formatDateOnly, formatTimeOnly } from "@/utils/formatters/dateTime";
 import { displayValue } from "@/utils/formatters/display";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 import { formatTripKm, plannedTripMiles } from "@/utils/trips/tripDisplay";
 
 const tripPath = (trip: Trip) =>

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import type { PayrollRun } from "@/types/payroll/payroll.dto";
 import { payrollAmounts, type PayrollAmounts } from "@/utils/payroll/payrollRows";
-import { downloadXlsx } from "@/utils/xlsx";
+import { downloadXlsx } from "@/utils/export/xlsx";
 
 const FIELDS: readonly (keyof PayrollAmounts)[] = ["gross", "insurance", "incomeTax", "other", "reimbursement", "net"];
 

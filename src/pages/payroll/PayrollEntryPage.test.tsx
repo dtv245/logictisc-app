@@ -10,8 +10,8 @@ import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { payroll, payrollId } from "@/tests/fixtures/payroll";
 import { settlement, settlementId } from "@/tests/fixtures/settlement";
 
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
-vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ data: { id: "user-1", tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/auth/useCurrentUser", () => ({ useCurrentUser: () => ({ data: { id: "user-1", tenantKey: "tenant-finance" } }) }));
 vi.mock("@/hooks/payroll/usePayrollSettlements", () => ({
   usePayrollSettlements: () => ({
     allowed: true, checkingAccess: false, isError: false, isFetching: false, refetch: vi.fn(),

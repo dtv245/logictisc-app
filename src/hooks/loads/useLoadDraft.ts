@@ -8,7 +8,7 @@
 import dayjs from "dayjs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 
 const PREFIX = "logisticsx.loadDraft";
 const DATE_FIELDS = ["requestedPickupDate", "requestedDeliveryDate"] as const;

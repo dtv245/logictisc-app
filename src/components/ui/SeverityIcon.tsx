@@ -2,7 +2,7 @@ import { theme } from "antd";
 import type { ReactNode } from "react";
 
 import type { StatusTone } from "@/types/status.types";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 
 interface SeverityIconProps {
   icon: ReactNode;

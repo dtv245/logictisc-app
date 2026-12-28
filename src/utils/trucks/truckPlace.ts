@@ -1,6 +1,6 @@
 /** Vị trí xe tính từ tọa độ và các kho đã có tọa độ, vì backend chưa trả địa chỉ nơi xe đang đỗ. */
 import { haversineDistanceMeters } from "@/utils/loads/loadPricing";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 import { isValidCoordinatePair } from "@/utils/tms-flow/mapbox";
 
 const NEAR_KM = 3;

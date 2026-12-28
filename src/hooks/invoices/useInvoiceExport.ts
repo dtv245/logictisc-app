@@ -4,11 +4,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Invoice } from "@/types/invoices/invoice.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { invoiceStatusLabel } from "@/utils/invoices/invoiceStatus";
-import { downloadXlsx } from "@/utils/xlsx";
+import { downloadXlsx } from "@/utils/export/xlsx";
 
 const PAGE_SIZE = 100;
 const COLUMNS = ["number", "customer", "sentAt", "dueDate", "subtotal", "tax", "total", "currency", "status"] as const;

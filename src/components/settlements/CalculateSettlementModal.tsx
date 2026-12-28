@@ -6,7 +6,7 @@ import { useCalculateSettlement, usePayPeriods } from "@/hooks/settlements/settl
 import { useSettlementDrivers } from "@/hooks/settlements/useSettlementDrivers";
 import { useSettlementText } from "@/hooks/settlements/useSettlementText";
 import type { CalculateSettlementPayload, DriverSettlementView } from "@/types/settlements/settlement.dto";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 interface CalculateSettlementModalProps {
   onClose: () => void;

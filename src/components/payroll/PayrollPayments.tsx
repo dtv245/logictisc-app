@@ -12,14 +12,14 @@ import { StatusTag } from "@/components/ui/StatusTag";
 import { RAW_RESPONSE_META } from "@/constants/api";
 import { usePayrollPaymentActions } from "@/hooks/payroll/usePayrollPaymentActions";
 import { usePayrollText } from "@/hooks/payroll/usePayrollText";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { ApiHttpError } from "@/lib/httpError";
 import type { PayrollItem, PayrollPayment, PayrollRun } from "@/types/payroll/payroll.dto";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { maskPaymentReference } from "@/utils/payroll/paymentDisplay";
 import { payrollReasonText } from "@/utils/payroll/payrollReason";
-import { resolveApiErrorMessage } from "@/utils/errorMessages";
-import { statusTone } from "@/utils/statusTone";
+import { resolveApiErrorMessage } from "@/utils/http/errorMessages";
+import { statusTone } from "@/utils/status/statusTone";
 
 export const PayrollPayments = ({ item, run }: { item: PayrollItem; run: PayrollRun }) => {
   const { t } = useTranslation();

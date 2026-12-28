@@ -7,7 +7,7 @@ import { settlementPath } from "@/constants/routes";
 import { useSettlementPeriod } from "@/hooks/settlements/useSettlementPeriod";
 import { useSettlementText } from "@/hooks/settlements/useSettlementText";
 import type { DriverSettlementView, SettlementStatus } from "@/types/settlements/settlement.dto";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 
 export const SettlementStatusTag = ({ status }: { status: SettlementStatus }) => {
   const { t } = useTranslation();

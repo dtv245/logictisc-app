@@ -1,12 +1,12 @@
-import { toWireDecimal } from "@/utils/decimal";
+import { toWireDecimal } from "@/utils/formatters/decimal";
 /** Accounting supplies an explicit tax decision for a server-accepted snapshot; no local financial calculation. */
 import { useCan, useDataProvider } from "@refinedev/core";
 import { Alert, Button, Form, Input, InputNumber, Select, Space } from "antd";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { normalizeHttpError, type ApiHttpError } from "@/lib/httpError";
 import type { AcceptedRatingSnapshot, BillingInvoice, GenerateInvoiceRequest, LineTax } from "@/types/handoff.generated";

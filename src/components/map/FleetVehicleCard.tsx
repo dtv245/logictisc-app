@@ -14,8 +14,8 @@ import { useFleetVehicleDetail } from "@/hooks/tms-flow/useFleetVehicleDetail";
 import type { FleetRoute, FleetVehicle } from "@/types/tms-flow/fleet.types";
 import { displayValue } from "@/utils/formatters/display";
 import { telHref } from "@/utils/formatters/phone";
-import { isStatus } from "@/utils/statusMatch";
-import { isDarkTheme } from "@/utils/statusPalette";
+import { isStatus } from "@/utils/status/statusMatch";
+import { isDarkTheme } from "@/utils/status/statusPalette";
 import { fleetColor } from "@/utils/tms-flow/fleetPalette";
 
 import "./FleetVehicleCard.scss";

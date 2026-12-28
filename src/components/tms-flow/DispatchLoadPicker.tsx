@@ -8,9 +8,9 @@ import { LoadQuickView } from "@/components/loads/LoadQuickView";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import type { DispatchOrder, useDispatchOrders } from "@/hooks/tms-flow/useDispatchOrders";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { placeName } from "@/utils/loads/loadListRow";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 
 const INSTRUCTIONS_MAX = 2000;
 

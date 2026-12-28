@@ -10,12 +10,12 @@ import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { findNavTrail } from "@/config/navigation";
 import { recordPath, routes } from "@/constants/routes";
-import { useResourceEditContract } from "@/hooks/resources/useResourceEditContract";
+import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
 import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 
 type Values = Record<string, unknown>;

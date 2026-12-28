@@ -4,7 +4,7 @@ import { useMemo } from "react";
 
 import { fetchReport } from "@/api/dashboard/dashboard.api";
 import { financialQueryKeys, listLoadProfitabilityPage } from "@/api/profitability/profitability.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { LaneProfitabilityReport, TruckProfitabilityReport } from "@/types/handoff.generated";
 import { laneProfitRows, loadProfitRow, truckProfitRows, type ProfitRow } from "@/utils/profitability/profitRows";
 

@@ -16,7 +16,7 @@ import { routes } from "@/constants/routes";
 import { useOperationsToday } from "@/hooks/dashboard/useOperationsToday";
 import { useOverviewFormat } from "@/hooks/dashboard/useOverviewFormat";
 import { useLarkShell } from "@/hooks/lark/useLarkShell";
-import { useNarrowScreen } from "@/hooks/useNarrowScreen";
+import { useNarrowScreen } from "@/hooks/ui/useNarrowScreen";
 
 import "./Overview.scss";
 

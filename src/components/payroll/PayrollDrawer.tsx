@@ -18,7 +18,7 @@ import type { PayrollItem, PayrollRun } from "@/types/payroll/payroll.dto";
 import { readPayrollResolution } from "@/utils/payroll/payroll.snapshot";
 import { payrollReasonText } from "@/utils/payroll/payrollReason";
 import { isPayrollLocked, payrollAmounts } from "@/utils/payroll/payrollRows";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 
 interface PayrollDrawerProps {
   download?: PayslipDownloader;

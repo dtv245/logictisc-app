@@ -14,7 +14,7 @@ import { useAiRunText } from "@/hooks/ai/useAiRunText";
 import { ApiHttpError } from "@/lib/httpError";
 import type { AiRun } from "@/types/ai/aiSettings.types";
 import { AI_RUN_OUTCOME_TONES, AI_RUN_STATUSES, AI_RUN_TYPES, aiRunOutcome } from "@/utils/ai/aiRunLog";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 
 export const AiRunLog = () => {
   const { t } = useTranslation();

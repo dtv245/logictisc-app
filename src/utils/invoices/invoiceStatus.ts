@@ -2,7 +2,7 @@
 import type { TFunction } from "i18next";
 
 import type { Invoice } from "@/types/invoices/invoice.types";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 /** Các bước của một hóa đơn, theo thứ tự. Backend còn ba trạng thái duyệt cũ nhưng không lập hóa đơn mới theo cách đó. */
 export const INVOICE_STATUSES = ["DRAFT", "ISSUED", "SENT", "PARTIALLY_PAID", "PAID", "CANCELLED"] as const;

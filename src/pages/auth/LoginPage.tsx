@@ -7,7 +7,7 @@ import { useSearchParams } from "react-router-dom";
 
 import { AppLogo } from "@/components/ui/AppLogo";
 import { env } from "@/config/env";
-import { useLarkLogin } from "@/hooks/useLarkLogin";
+import { useLarkLogin } from "@/hooks/auth/useLarkLogin";
 
 export const LoginPage = () => {
   const { t } = useTranslation();

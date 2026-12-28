@@ -10,7 +10,7 @@ import { recordPath, routes } from "@/constants/routes";
 import { usePaymentCommand } from "@/hooks/payments/usePaymentCommand";
 import type { UpdatePaymentRequest } from "@/types/payments/payment.dto";
 import type { Payment } from "@/types/payments/payments.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 
 export const PaymentNoteForm = ({ payment }: { payment: Payment }) => {

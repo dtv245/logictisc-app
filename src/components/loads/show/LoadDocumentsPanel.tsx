@@ -14,7 +14,7 @@ import { TwoLineCell } from "@/components/ui/TwoLineCell";
 import { documentState, documentTypeLabel } from "@/utils/documents/documentDisplay";
 import { DocumentUploadModal } from "@/components/loads/show/DocumentUploadModal";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { BaseTable } from "@/components/ui/BaseTable";
 import type { ApiHttpError } from "@/lib/httpError";
 import type { DocumentDto } from "@/types/documents/document.dto";

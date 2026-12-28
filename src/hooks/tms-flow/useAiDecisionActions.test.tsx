@@ -16,7 +16,7 @@ vi.mock("@tanstack/react-query", () => ({
   useMutation: mocks.useMutation,
   useQueryClient: mocks.useQueryClient,
 }));
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: mocks.useCurrentTenant }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: mocks.useCurrentTenant }));
 vi.mock("@/api/tms-flow/tmsFlow.api", () => ({
   approveSuggestion: mocks.approveSuggestion,
   fetchPendingSuggestions: mocks.fetchPendingSuggestions,

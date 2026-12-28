@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 
 import { fetchReport } from "@/api/dashboard/dashboard.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { ApiError } from "@/types/api.types";
 import type { ReceivablesAgingReport } from "@/types/dashboard/executiveReport.types";
 import type { Invoice } from "@/types/invoices/invoice.types";

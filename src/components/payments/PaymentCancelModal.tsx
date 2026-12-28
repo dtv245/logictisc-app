@@ -7,7 +7,7 @@ import { PaymentAccess } from "@/components/payments/PaymentAccess";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
 import { usePaymentCommand } from "@/hooks/payments/usePaymentCommand";
 import type { Payment } from "@/types/payments/payments.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 
 interface PaymentCancelProps {
   onClose: () => void;

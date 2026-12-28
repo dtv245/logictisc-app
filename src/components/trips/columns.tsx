@@ -8,7 +8,7 @@ import {
   TripNumberCell,
 } from "@/components/trips/TripListCells";
 import type { Trip } from "@/types/trips/trip.types";
-import { subjectStatusTones } from "@/utils/statusTone";
+import { subjectStatusTones } from "@/utils/status/statusTone";
 import { getTripStatusLabel } from "@/utils/trips/tripDisplay";
 
 export const tripColumns = createCrudColumns<Trip>(

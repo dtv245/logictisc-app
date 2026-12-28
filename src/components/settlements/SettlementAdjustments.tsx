@@ -8,7 +8,7 @@ import { TagRows } from "@/components/ui/TagRows";
 import { settlementPath } from "@/constants/routes";
 import { useSettlements } from "@/hooks/settlements/settlement.query";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { isSettlementOpen } from "@/utils/settlements/settlementRows";
 
 export const SettlementAdjustments = ({ settlement }: { settlement: DriverSettlementView }) => {

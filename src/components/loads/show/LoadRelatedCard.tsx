@@ -14,9 +14,9 @@ import type { LoadJourney } from "@/hooks/loads/useLoadJourney";
 import { useDispatchPermissions } from "@/hooks/tms-flow/useDispatchSuggestion";
 import type { Load } from "@/types/loads/load.types";
 import type { Trip } from "@/types/trips/trip.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { telHref } from "@/utils/formatters/phone";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 import { buildTmsUrl } from "@/utils/tms-flow/navigation";
 import { getTripStatusLabel } from "@/utils/trips/tripDisplay";
 

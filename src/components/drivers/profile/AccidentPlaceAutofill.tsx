@@ -3,7 +3,7 @@ import { Form, type FormInstance } from "antd";
 import { useEffect } from "react";
 
 import { geocodeAddressCoordinates } from "@/api/loads/geocode.api";
-import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
+import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 
 export const AccidentPlaceAutofill = ({ form }: { form: FormInstance<Record<string, unknown>> }) => {
   const address = Form.useWatch<string | undefined>("address", form);

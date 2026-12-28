@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { StatusTag } from "@/components/ui/StatusTag";
 import type { Invoice } from "@/types/invoices/invoice.types";
 import { invoiceOverdueDays, invoiceStatusLabel } from "@/utils/invoices/invoiceStatus";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 
 export const InvoiceStatusTags = ({ invoice }: { invoice: Invoice }) => {
   const { t } = useTranslation();

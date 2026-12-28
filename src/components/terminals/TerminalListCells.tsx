@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { TwoLineCell } from "@/components/ui/TwoLineCell";
 import { recordPath, routes } from "@/constants/routes";
 import { useParkedTrucks } from "@/hooks/terminals/useParkedTrucks";
-import { useQuickViewParam } from "@/hooks/useQuickViewParam";
+import { useQuickViewParam } from "@/hooks/crud/useQuickViewParam";
 import type { Terminal } from "@/types/terminals/terminal.types";
 import { placeName } from "@/utils/loads/loadListRow";
 import { terminalHours, terminalTypeLabel } from "@/utils/terminals/terminalDisplay";

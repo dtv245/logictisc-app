@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Load } from "@/types/loads/load.types";
 import { placeName } from "@/utils/loads/loadListRow";
-import { isUsableCoordinate } from "@/utils/routeEstimate";
+import { isUsableCoordinate } from "@/utils/geo/routeEstimate";
 
 /** Các field địa chỉ có thể tái sử dụng từ đơn gần nhất của cùng khách hàng. */
 const ROUTE_FIELDS = [

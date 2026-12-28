@@ -14,14 +14,14 @@ import { PayrollRules } from "@/components/ui/PayrollRules";
 import { PayslipFigures } from "@/components/ui/PayslipFigures";
 import { RAW_RESPONSE_META } from "@/constants/api";
 import { usePayrollText } from "@/hooks/payroll/usePayrollText";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import type { ApiHttpError } from "@/lib/httpError";
 import type { PayslipDto } from "@/types/payslips/payslip.dto";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { payrollAmounts } from "@/utils/payroll/payrollRows";
 import { readPayslipSnapshot } from "@/utils/payslips/payslip.snapshot";
-import { isUuid } from "@/utils/uuid";
+import { isUuid } from "@/utils/validation/uuid";
 
 export const PayslipShow = ({ download }: { download?: PayslipDownloader }) => {
   const { id } = useParams<{ id: string }>();

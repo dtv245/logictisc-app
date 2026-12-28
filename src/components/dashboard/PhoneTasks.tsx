@@ -11,9 +11,9 @@ import { routes } from "@/constants/routes";
 import { useOperationsToday } from "@/hooks/dashboard/useOperationsToday";
 import { useOverviewFormat } from "@/hooks/dashboard/useOverviewFormat";
 import { useTaskText } from "@/hooks/dashboard/useTaskText";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import type { CardState } from "@/types/dashboard/overview.types";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 const TITLE_ID = "phone-tasks-title";
 

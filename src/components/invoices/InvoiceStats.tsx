@@ -6,7 +6,7 @@ import { routes } from "@/constants/routes";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
 import { useDraftInvoiceCount, useReceivablesAging } from "@/hooks/invoices/useInvoiceStats";
 import { metricValue, REPORT_CURRENCY } from "@/utils/dashboard/reports";
-import { listFilterUrl } from "@/utils/listFilterUrl";
+import { listFilterUrl } from "@/utils/crud/listFilterUrl";
 
 export const InvoiceStats = () => {
   const { t } = useTranslation();

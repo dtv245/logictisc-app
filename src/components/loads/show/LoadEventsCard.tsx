@@ -12,9 +12,9 @@ import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import { translateOptional } from "@/locales";
 import type { ApiError } from "@/types/api.types";
 import type { LoadEventView, LoadTimelineResponse } from "@/types/loads/loads.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { loadStatusLabel } from "@/utils/loads/loadStatusLabel";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 
 export function LoadEventsCard({ loadId }: { loadId: string }) {
   const { i18n, t } = useTranslation();

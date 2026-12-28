@@ -11,7 +11,7 @@ import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import type { ProfitReport } from "@/hooks/profitability/useProfitReports";
 import { useProfitText } from "@/hooks/profitability/useProfitText";
 import { COST_KINDS, profitTotals, type ProfitFigures, type ProfitRow } from "@/utils/profitability/profitRows";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 
 const MarginCell = ({ margin }: { margin: number | null }) => {
   const { t } = useTranslation();

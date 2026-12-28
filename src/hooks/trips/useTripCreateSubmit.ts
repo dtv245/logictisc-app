@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useTripPlanningActions } from "@/hooks/trips/useTripPlanning";
 import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import type { CreateTripRequest, TripView } from "@/types/handoff.generated";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { tripKmToMiles } from "@/utils/trips/tripDisplay";
 
 /**

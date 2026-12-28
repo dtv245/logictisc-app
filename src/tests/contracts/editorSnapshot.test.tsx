@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createApiClient } from "@/providers/data-provider/apiClient";
 import { createLogisticsDataProvider } from "@/providers/data-provider";
 import { foundationApiResources } from "@/resources/apiResources";
-import { useResourceEditContract } from "@/hooks/resources/useResourceEditContract";
+import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
 import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { ApiHttpError, normalizeHttpError } from "@/lib/httpError";
 import { handoffExamples } from "@/tests/fixtures/handoffExamples";

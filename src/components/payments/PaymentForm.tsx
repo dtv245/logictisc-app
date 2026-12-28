@@ -15,7 +15,7 @@ import { routes } from "@/constants/routes";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
 import { usePayableInvoice, type PayableInvoice } from "@/hooks/payments/usePayableInvoice";
 import { usePaymentCommand } from "@/hooks/payments/usePaymentCommand";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { invoiceStatusLabel, isInvoiceCollectible } from "@/utils/invoices/invoiceStatus";
 import { billingAddressText, customerBillingAddress, isBillingAddressComplete } from "@/utils/payments/billingAddress";

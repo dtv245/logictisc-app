@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { DriverPayPolicyForm } from "@/components/settlements/DriverPayPolicyForm";
-import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
+import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import type { DriverPayPolicyRequest, DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
 
 const FORM_ID = "driver-pay-policy-form";

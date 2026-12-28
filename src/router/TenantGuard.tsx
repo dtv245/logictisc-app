@@ -4,7 +4,7 @@
 
 import { Navigate, Outlet } from "react-router-dom";
 
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import { FullPageLoader } from "@/router/FullPageLoader";
 import { routes } from "@/constants/routes";
 

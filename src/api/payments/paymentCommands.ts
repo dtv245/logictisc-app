@@ -3,8 +3,8 @@ import Decimal from "decimal.js";
 import type { CustomParams, DataProvider } from "@refinedev/core";
 import type { CreatePaymentRequest, UpdatePaymentRequest } from "@/types/handoff.generated";
 import type { PaymentResponse } from "@/types/payments/payment.dto";
-import { createCommandIntent } from "@/utils/commandIntent";
-import { toWireDecimal } from "@/utils/decimal";
+import { createCommandIntent } from "@/utils/http/commandIntent";
+import { toWireDecimal } from "@/utils/formatters/decimal";
 import { ApiHttpError } from "@/lib/httpError";
 
 export const PAYMENT_COMMANDS_RUNTIME_VERIFIED = true;

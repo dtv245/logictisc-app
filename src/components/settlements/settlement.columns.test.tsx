@@ -4,7 +4,7 @@ import { Table } from "antd";
 import { describe, expect, it } from "vitest";
 
 import { settlementColumns } from "@/components/settlements/settlement.columns";
-import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
+import { useLocalizedColumns } from "@/hooks/crud/useLocalizedColumns";
 import { renderWithRefine } from "@/tests/fixtures/renderWithRefine";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
 

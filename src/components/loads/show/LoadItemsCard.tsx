@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { useLoadItems } from "@/hooks/loads/useLoadItems";
 import type { Load } from "@/types/loads/load.types";
 import type { LoadItemFormRow, LoadItemView } from "@/types/loads/loadItems.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { isLoadFinalStatus } from "@/utils/loads/loadMutability";
 import { toLoadItemFormRows, toLoadItemRequests } from "@/utils/loads/loadItemsPayload";
 import { cubicFeetToCubicMeters, lbsToKg } from "@/utils/loads/loadUnits";

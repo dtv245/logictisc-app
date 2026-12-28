@@ -2,7 +2,7 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 
 import { fetchReport, type ReportName, type ReportParams } from "@/api/dashboard/dashboard.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { CardState } from "@/types/dashboard/overview.types";
 import type {
   CostBreakdownReport,

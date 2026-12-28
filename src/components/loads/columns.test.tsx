@@ -11,11 +11,11 @@ import { fetchAiFeatures, fetchLoadsAiOverview } from "@/api/ai/ai.api";
 import { ResourceActionContext } from "@/components/crud/ResourceActionContext";
 import { TableDataContext } from "@/components/crud/TableDataContext";
 import { loadColumns } from "@/components/loads/columns";
-import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
+import { useLocalizedColumns } from "@/hooks/crud/useLocalizedColumns";
 import { initializeAppI18n } from "@/locales";
 import type { Load } from "@/types/loads/load.types";
 
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "t1" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "t1" } }) }));
 vi.mock("@/api/ai/ai.api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/api/ai/ai.api")>()),
   fetchAiFeatures: vi.fn(),

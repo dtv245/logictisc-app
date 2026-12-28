@@ -6,7 +6,7 @@ import { StatusTag } from "@/components/ui/StatusTag";
 import type { TripDetailState } from "@/hooks/trips/useTripDetail";
 import type { StatusTone } from "@/types/status.types";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 import { arrangeTripCargo } from "@/utils/trips/tripCargo";
 
 import styles from "./TripShowPage.module.css";

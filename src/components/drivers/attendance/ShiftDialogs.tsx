@@ -11,7 +11,7 @@ import { useDriverFormat } from "@/hooks/drivers/useDriverFormat";
 import { useShiftMutation } from "@/hooks/drivers/useDriverShifts";
 import type { ApiError } from "@/types/api.types";
 import type { AttendanceShiftView, ManualShiftRequest } from "@/types/drivers/driver-attendance.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { ATTENDANCE_TIME_ZONE, toAttendanceApiInstant, toZonedDayjs } from "@/utils/drivers/attendance";
 import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { DATE_TIME_DISPLAY_FORMAT } from "@/utils/forms/dateField";

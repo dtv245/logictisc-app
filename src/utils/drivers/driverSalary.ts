@@ -7,8 +7,8 @@ import type { TFunction } from "i18next";
 import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { formatRate } from "@/utils/drivers/driverPayPolicy";
 import { currencyFractionDigits } from "@/utils/formatters/money";
-import { perKmToPerMile, perMileToPerKm } from "@/utils/payRateUnits";
-import { isStatus } from "@/utils/statusMatch";
+import { perKmToPerMile, perMileToPerKm } from "@/utils/formatters/payRateUnits";
+import { isStatus } from "@/utils/status/statusMatch";
 
 /** `salaryAmount` của backend giữ 2 số lẻ. */
 const SALARY_DIGITS = 2;

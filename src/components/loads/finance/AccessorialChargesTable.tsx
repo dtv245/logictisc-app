@@ -7,14 +7,14 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { QueryErrorState } from "@/components/ui/ErrorStates";
 import { StatusTag } from "@/components/ui/StatusTag";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { financialQueryKeys } from "@/api/profitability/profitability.api";
 import { ApiHttpError } from "@/lib/httpError";
 import type { AccessorialChargeView } from "@/types/accessorials/accessorial.types";
 import { useAccessorialApproval } from "@/hooks/accessorials/useAccessorialApproval";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 
 export const AccessorialChargesTable = ({ loadId }: { loadId: string }) => {
   const { t, i18n } = useTranslation();

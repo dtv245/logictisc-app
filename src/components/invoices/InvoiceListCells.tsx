@@ -10,7 +10,7 @@ import { TwoLineCell } from "@/components/ui/TwoLineCell";
 import { recordPath, recordPaymentPath, routes } from "@/constants/routes";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
-import { useQuickViewParam } from "@/hooks/useQuickViewParam";
+import { useQuickViewParam } from "@/hooks/crud/useQuickViewParam";
 import type { Invoice } from "@/types/invoices/invoice.types";
 import { isLegacyDraftInvoice } from "@/utils/invoices/invoiceMutability";
 import { invoiceKindLabel, isInvoiceCollectible } from "@/utils/invoices/invoiceStatus";

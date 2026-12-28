@@ -9,7 +9,7 @@ import { financialQueryKeys } from "@/api/profitability/profitability.api";
 import { loadId, tenantKey } from "@/tests/fixtures/finance";
 import { ApiHttpError } from "@/lib/httpError";
 
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 function Probe() {
   const approval = useAccessorialApproval(loadId);
   const permission = useCan({ resource: "accessorials", action: "ACCESSORIAL_APPROVE" });

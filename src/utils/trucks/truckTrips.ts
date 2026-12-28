@@ -1,7 +1,7 @@
 /** Tóm tắt các chuyến của một xe. */
 import type { Trip } from "@/types/trips/trip.types";
-import { convertDistance } from "@/utils/distance";
-import { isStatus } from "@/utils/statusMatch";
+import { convertDistance } from "@/utils/formatters/distance";
+import { isStatus } from "@/utils/status/statusMatch";
 import { plannedTripMiles } from "@/utils/trips/tripDisplay";
 
 export interface TruckTripSummary {

@@ -15,7 +15,7 @@ import { loadShowPath } from "@/constants/routes";
 import { PendingSuggestionChangedError } from "@/hooks/tms-flow/useAiDecisionActions";
 import { useDispatchOrders } from "@/hooks/tms-flow/useDispatchOrders";
 import { useDispatchPermissions, useDispatchSuggestion } from "@/hooks/tms-flow/useDispatchSuggestion";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { buildTmsUrl } from "@/utils/tms-flow/navigation";
 
 /** Câu của backend mở đầu bằng "Revalidation thất bại:", thừa với người dùng. */

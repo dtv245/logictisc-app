@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 
 import { resolveNotificationError, translateErrorCode } from "@/lib/apiErrorNotification";
 import { findBackendMessage } from "@/lib/backendMessageLookup";
-import { localizeBackendMessage } from "@/utils/errorMessages";
+import { localizeBackendMessage } from "@/utils/http/errorMessages";
 import type { NotificationContent, OperationType } from "@/types/notificationProvider.types";
 export type { OperationType } from "@/types/notificationProvider.types";
 

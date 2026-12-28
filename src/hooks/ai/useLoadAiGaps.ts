@@ -9,7 +9,7 @@ import {
   fetchLoadAiGaps,
 } from "@/api/ai/aiGaps.api";
 import type { AiGap, AiGapAnswerPayload, AiGapSummary } from "@/types/ai/ai.types";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 
 export interface UseLoadAiGapsOptions {
   loadId: string;

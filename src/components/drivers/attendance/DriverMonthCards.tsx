@@ -9,7 +9,7 @@ import type { DriverHours } from "@/hooks/drivers/useDriverHours";
 import { useShiftText } from "@/hooks/drivers/useShiftText";
 import { resolvePresetRange } from "@/utils/drivers/attendance";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 
 interface DriverMonthCardProps {
   hours: DriverHours;

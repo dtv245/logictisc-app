@@ -20,7 +20,7 @@ vi.mock("@refinedev/antd", () => ({
     queryResult: { isLoading: false, data: { data: state.record } },
   }),
 }));
-vi.mock("@/hooks/resources/useResourceEditContract", () => ({
+vi.mock("@/hooks/crud/useResourceEditContract", () => ({
   useResourceEditContract: () => ({ feedback: null, prepare: (values: unknown) => values, reportError: vi.fn() }),
 }));
 vi.mock("@/components/loads/form/LoadForm", () => ({

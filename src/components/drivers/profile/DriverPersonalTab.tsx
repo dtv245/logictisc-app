@@ -20,7 +20,7 @@ import type { OpenRecordAction } from "@/types/drivers/driverRecordAction.types"
 import { activeFirst } from "@/utils/drivers/driverRecordValues";
 import { displayValue } from "@/utils/formatters/display";
 import { telHref } from "@/utils/formatters/phone";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 
 interface DriverPersonalTabProps {
   driver: DriverDirectoryItem;

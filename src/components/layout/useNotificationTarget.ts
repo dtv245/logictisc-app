@@ -2,7 +2,7 @@ import { useCallback } from "react";
 
 import { useAllowedNavKeys } from "@/components/layout/useAllowedNavKeys";
 import { NOTIFICATION_KINDS, notificationEventType } from "@/config/notificationKinds";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import type { Notification } from "@/types/notifications/notifications.types";
 
 /** Màn xử lý của một thông báo; `undefined` khi loại đó không có màn hoặc người dùng không được xem. */

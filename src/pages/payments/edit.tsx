@@ -12,7 +12,7 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { recordPath, routes } from "@/constants/routes";
 import type { ApiError } from "@/types/api.types";
 import type { Payment } from "@/types/payments/payments.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { isPaymentEditable } from "@/utils/payments/paymentMutability";
 
 const PaymentEditor = ({ id }: { id: string }) => {

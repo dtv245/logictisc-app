@@ -8,13 +8,13 @@ import { useTranslation } from "react-i18next";
 import { ForbiddenState } from "@/components/ui/ErrorStates";
 import { FormGrid } from "@/components/forms/FormGrid";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { ApiHttpError } from "@/lib/httpError";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
 import { formatMoney } from "@/utils/formatters/money";
 import type { RatingPreview, RatingPreviewRequest } from "@/types/rates/rateRule.dto";
-import { isUuid } from "@/utils/uuid";
+import { isUuid } from "@/utils/validation/uuid";
 import { FscPolicyFields } from "@/components/loads/finance/FscPolicyFields";
 import { rateRuleApi } from "@/api/rates/rateRule.api";
 

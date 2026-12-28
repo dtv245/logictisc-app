@@ -42,7 +42,7 @@ vi.mock("@tanstack/react-query", () => ({
   useQuery: mocks.useQuery,
   useQueryClient: () => queryClientMock,
 }));
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: mocks.useCurrentTenant }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: mocks.useCurrentTenant }));
 
 import {
   useInfiniteTmsLoads,

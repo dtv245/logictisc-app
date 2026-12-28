@@ -3,9 +3,9 @@ import { useCan, useCustomMutation, useInvalidate, useNotification } from "@refi
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { ApiHttpError } from "@/lib/httpError";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 export function useNotificationActions() {
   const { tenant } = useCurrentTenant(); const { t } = useTranslation(); const { open } = useNotification();
   const access = useCan({ resource: "notifications", action: "markAllRead" }); // The command returns an integer; Refine constrains result types to BaseRecord.

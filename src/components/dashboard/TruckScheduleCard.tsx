@@ -15,7 +15,7 @@ import type {
   TruckSchedule,
 } from "@/types/dashboard/overview.types";
 import type { StatusTone } from "@/types/status.types";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 import { getTripStatusLabel } from "@/utils/trips/tripDisplay";
 
 const SHOWN_LANES = 7;
