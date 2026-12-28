@@ -92,7 +92,7 @@ export const TerminalForm = ({
       onValuesChange={onValuesChange}
     >
       <FormSection description={text("generalHint")} title={text("general")}>
-        <Row gutter={[24, 0]}>
+        <Row gutter={[16, 0]}>
           <Half>
             <Form.Item
               label={text("name")}
@@ -128,10 +128,11 @@ export const TerminalForm = ({
               normalize={toUpperCase}
               rules={[
                 { message: text("codeRequired"), required: true },
+                { max: 5, message: text("codeMax") },
                 { message: text("codeInvalid"), pattern: /^[A-Z]{5}$/ },
               ]}
             >
-              <Input maxLength={5} placeholder={example("VNSGN")} />
+              <Input placeholder={example("VNSGN")} />
             </Form.Item>
           </Half>
           <Half>
@@ -172,7 +173,7 @@ export const TerminalForm = ({
       </FormSection>
 
       <FormSection description={text("hoursHint")} title={t("terminals.info.hours")}>
-        <Row gutter={[24, 0]}>
+        <Row gutter={[16, 0]}>
           <Half>
             <Form.Item label={text("opensAt")} name="workingHoursOpen">
               <TimePicker format="HH:mm" minuteStep={15} placeholder={text("timeHint")} style={{ width: "100%" }} />

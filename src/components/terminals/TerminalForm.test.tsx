@@ -50,7 +50,7 @@ describe("TerminalForm", () => {
     ["Thông tin chung", "Địa chỉ", "Giờ mở cửa"].forEach((title) =>
       expect(screen.getByText(title)).toBeInTheDocument());
     ["Tên địa điểm", "Mã UN/LOCODE", "Quốc gia của mã", "Loại", "Địa chỉ dòng 1",
-      "Quốc gia", "Tỉnh / Bang", "Thành phố / Quận huyện", "Mã bưu chính", "Mở cửa lúc", "Đóng cửa lúc"].forEach((label) =>
+      "Quốc gia", "Tỉnh / Bang", "Phường, xã, thành phố", "Mã bưu chính", "Mở cửa lúc", "Đóng cửa lúc"].forEach((label) =>
       expect(screen.getByLabelText(label)).toBeInTheDocument());
   });
 
@@ -63,9 +63,13 @@ describe("TerminalForm", () => {
 
     await waitFor(() => expect(screen.getByText("Nhập tên địa điểm.")).toBeInTheDocument());
     ["Chọn loại địa điểm.", "Mã phải đúng 5 chữ cái, ví dụ VNSGN.", "Vui lòng nhập địa chỉ",
-      "Vui lòng nhập tỉnh / bang", "Vui lòng nhập thành phố / quận huyện", "Vui lòng nhập mã bưu chính"].forEach((message) =>
+      "Vui lòng nhập tỉnh / bang", "Vui lòng nhập phường, xã hoặc thành phố", "Vui lòng nhập mã bưu chính"].forEach((message) =>
       expect(screen.getByText(message)).toBeInTheDocument());
     expect(onFinish).not.toHaveBeenCalled();
+
+    type("Mã UN/LOCODE", "VNSGNX");
+    save();
+    expect(await screen.findByText("Mã tối đa 5 ký tự.")).toBeInTheDocument();
   });
 
   it("hiện tên quốc gia nhưng gửi mã hai chữ như backend lưu", async () => {
@@ -78,7 +82,7 @@ describe("TerminalForm", () => {
     act(() => formApi.setFieldValue("type", "SEA_PORT"));
     type("Địa chỉ dòng 1", "Nguyễn Thị Định");
     type("Tỉnh / Bang", "Hồ Chí Minh");
-    type("Thành phố / Quận huyện", "Thủ Đức");
+    type("Phường, xã, thành phố", "Thủ Đức");
     type("Mã bưu chính", "700000");
     save();
 
@@ -106,7 +110,7 @@ describe("TerminalForm", () => {
 
     type("Địa chỉ dòng 1", "Nguyễn Thị Định");
     type("Tỉnh / Bang", "Hồ Chí Minh");
-    type("Thành phố / Quận huyện", "Thủ Đức");
+    type("Phường, xã, thành phố", "Thủ Đức");
 
     await waitFor(() => expect(formApi.getFieldValue("latitude")).toBe(10.7626), { timeout: 3000 });
     expect(formApi.getFieldValue("longitude")).toBe(106.7902);

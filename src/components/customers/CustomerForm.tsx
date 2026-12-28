@@ -75,7 +75,7 @@ export const CustomerForm = ({
       validateTrigger="onBlur"
     >
       <FormSection title={text("company")}>
-        <Row gutter={[24, 0]}>
+        <Row gutter={[16, 0]}>
           <Col md={isEdit ? 12 : 24} xs={24}>
             <Form.Item
               label={text("name")}
@@ -134,7 +134,7 @@ export const CustomerForm = ({
       </FormSection>
 
       <FormSection title={t("customers.info.contact")}>
-        <Row gutter={[24, 0]}>
+        <Row gutter={[16, 0]}>
           <Half>
             <Form.Item
               label={t("customers.info.email")}
@@ -171,7 +171,7 @@ export const CustomerForm = ({
       </FormSection>
 
       <FormSection title={t("customers.info.billing")}>
-        <Row gutter={[24, 0]}>
+        <Row gutter={[16, 0]}>
           <Half>
             <Form.Item
               extra={text("termsHint")}

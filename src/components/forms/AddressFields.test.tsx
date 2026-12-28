@@ -34,7 +34,7 @@ describe("địa chỉ bắt buộc", () => {
     fireEvent.change(screen.getByPlaceholderText("Ví dụ: 12 Nguyễn Huệ"), {
       target: { value: "25 Nguyễn Văn Linh" },
     });
-    fireEvent.change(screen.getByPlaceholderText("Ví dụ: Quận 1"), {
+    fireEvent.change(screen.getByPlaceholderText("Ví dụ: Phường Bến Nghé, Thủ Đức"), {
       target: { value: "Hồ Chí Minh" },
     });
     fireEvent.change(screen.getByPlaceholderText("Ví dụ: Hồ Chí Minh"), {
