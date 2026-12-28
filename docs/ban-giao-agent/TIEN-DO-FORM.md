@@ -35,7 +35,7 @@
 
 | Mã | Hạng mục | Nhánh | Trạng thái | Phần chưa làm / Ghi chú |
 |---|---|---|---|---|
-| C-01..C-16 | Chuẩn chung + `docs/ban-giao-agent/CHUAN-FORM.md` + bộ kiểm thử dùng chung | `feat/form-chuan-chung` | chưa làm | Cập nhật các component dùng chung và bộ kiểm thử bài 2, 3, 4, 6 |
+| C-01..C-16 | Chuẩn chung + `docs/ban-giao-agent/CHUAN-FORM.md` + bộ kiểm thử dùng chung | `feat/form-chuan-chung` | xong | Đã viết `CHUAN-FORM.md`, cập nhật `EntityFormFrame`, `ResourceModalFrame` (520/860px + `errorAlert`), `EntityPicker` (C-11 dòng phụ + mục mờ kèm lý do), `useResourceEditContract` (C-13 `Giữ bản của tôi`), và dựng bộ kiểm thử dùng chung `src/tests/fixtures/formContractSuite.ts` (bài 2, 3, 4, 6). |
 | F-01 | Mở kỳ lương (`POST /api/pay-periods`) + kiểm tra chuỗi quyết toán/lương | `feat/form-tai-chinh-luong` | chưa làm | Nút ở màn Quyết toán + empty state, chống chồng ngày, nút sang Chính sách khi thiếu |
 
 ## 4. Từng form trong hệ thống (Mục 5)
