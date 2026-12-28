@@ -36,6 +36,11 @@ describe("createAppTheme", () => {
     });
   });
 
+  it("nền hộp thông báo dùng đúng mã của app, không lấy mã antd tự pha", () => {
+    expect(tokens(false)).toMatchObject({ colorInfoBg: "#ebf2fe", colorSuccessBg: "#e7f8f2", colorWarningBg: "#fef5e7" });
+    expect(tokens(true)).toMatchObject({ colorInfoBg: "#182948", colorSuccessBg: "#113235", colorWarningBg: "#352d23" });
+  });
+
   it("vẫn nhận ra được đang ở nền nào", () => {
     expect(isDarkTheme(tokens(true))).toBe(true);
     expect(isDarkTheme(tokens(false))).toBe(false);

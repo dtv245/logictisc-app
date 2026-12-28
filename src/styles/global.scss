@@ -245,6 +245,12 @@ a {
   color: var(--color-text-secondary) !important;
 }
 
+// Nút viền tím: chữ và viền dùng tím của link, vì tím của nút quá tối trên nền tối.
+.ant-btn-primary.ant-btn-background-ghost:not(:disabled) {
+  color: var(--color-link);
+  border-color: var(--color-link);
+}
+
 .ant-btn-dangerous:not(:disabled) {
   border-color: var(--color-error-text) !important;
 }
