@@ -4,10 +4,11 @@
   // CSS Variables cho toàn bộ ứng dụng
   --color-primary: #{v.$color-primary};
   --color-link: #{v.$color-primary};
+  --color-link-hover: #{v.$color-primary-hover};
   --color-primary-hover: #{v.$color-primary-hover};
   --color-primary-active: #{v.$color-primary-active};
   --color-primary-light: #{v.$color-primary-light};
-  --color-primary-light-hover: #bae0ff;
+  --color-primary-light-hover: #e9e1ff;
   --color-primary-border: #{v.$color-primary-border};
   --color-primary-rgb: #{v.$color-primary-rgb};
 
@@ -81,7 +82,7 @@
   --shadow-card-hover: #{v.$shadow-card-hover};
 
   --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-page-duration: 280ms;
+  --motion-page-duration: 240ms;
 
   --font-family-base: #{v.$font-family-base};
   --font-family-mono: #{v.$font-family-mono};
@@ -112,55 +113,56 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-primary: #1668dc;
-  --color-link: #3c89e8;
-  --color-primary-hover: #3c89e8;
-  --color-primary-active: #1554ad;
-  --color-primary-light: #111a2c;
-  --color-primary-light-hover: #112545;
-  --color-primary-border: #15325b;
-  --color-primary-rgb: 22 104 220;
+  --color-primary: #6a3afe;
+  --color-link: #a78bfa;
+  --color-link-hover: #c4b5fd;
+  --color-primary-hover: #5427e0;
+  --color-primary-active: #5427e0;
+  --color-primary-light: #251d5a;
+  --color-primary-light-hover: #30256f;
+  --color-primary-border: #4a35a8;
+  --color-primary-rgb: 106 58 254;
 
-  --color-success: #49aa19;
-  --color-success-bg: #162312;
-  --color-success-border: #274916;
-  --color-success-text: #8fd460;
-  --color-warning: #d89614;
-  --color-warning-bg: #2b2111;
-  --color-warning-border: #594214;
-  --color-warning-text: #f8df8b;
-  --color-error: #dc4446;
-  --color-error-bg: #2a1215;
-  --color-error-border: #58181c;
-  --color-error-text: #f37370;
-  --color-info: #1668dc;
-  --color-info-bg: #111a2c;
-  --color-info-border: #15325b;
-  --color-info-text: #65a9f3;
-  --color-neutral: #8c8c8c;
-  --color-neutral-bg: #1f1f1f;
-  --color-neutral-border: #424242;
-  --color-neutral-text: rgb(255 255 255 / 65%);
+  --color-success: #10b981;
+  --color-success-bg: #113235;
+  --color-success-border: #11584b;
+  --color-success-text: #34d399;
+  --color-warning: #f59e0b;
+  --color-warning-bg: #352d23;
+  --color-warning-border: #6c4e1c;
+  --color-warning-text: #fbbf24;
+  --color-error: #f43f5e;
+  --color-error-bg: #351e30;
+  --color-error-border: #6c283d;
+  --color-error-text: #fb7185;
+  --color-info: #3b82f6;
+  --color-info-bg: #182948;
+  --color-info-border: #22427a;
+  --color-info-text: #60a5fa;
+  --color-neutral: #64748b;
+  --color-neutral-bg: #262e3e;
+  --color-neutral-border: #323d4f;
+  --color-neutral-text: #cbd5e1;
 
-  --color-bg-layout: #000000;
-  --color-bg-canvas: #000000;
-  --color-bg-beige: #141414;
-  --color-bg-charcoal: #000000;
-  --color-bg-container: #141414;
-  --color-bg-subtle: #1d1d1d;
-  --color-bg-hover: #262626;
-  --color-bg-active: #303030;
-  --color-bg-disabled: #262626;
-  --color-border: #424242;
-  --color-border-secondary: #303030;
-  --color-border-light: #303030;
-  --color-border-dark: #595959;
-  --color-text: rgb(255 255 255 / 85%);
-  --color-text-secondary: rgb(255 255 255 / 65%);
-  --color-text-tertiary: rgb(255 255 255 / 65%);
-  --color-text-disabled: rgb(255 255 255 / 25%);
-  --color-control-boundary: #424242;
-  --color-focus-indicator: #3c89e8;
+  --color-bg-layout: #0b0f19;
+  --color-bg-canvas: #0b0f19;
+  --color-bg-beige: #0b0f19;
+  --color-bg-charcoal: #0b0f19;
+  --color-bg-container: #111827;
+  --color-bg-subtle: #1a2333;
+  --color-bg-hover: #1a2333;
+  --color-bg-active: #243044;
+  --color-bg-disabled: #1a2333;
+  --color-border: #3a4152;
+  --color-border-secondary: #242a39;
+  --color-border-light: #242a39;
+  --color-border-dark: #64748b;
+  --color-text: #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+  --color-text-tertiary: #94a3b8;
+  --color-text-disabled: #64748b;
+  --color-control-boundary: #3a4152;
+  --color-focus-indicator: #a78bfa;
   background: var(--color-bg-canvas);
 }
 
@@ -205,12 +207,12 @@ textarea {
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--color-link);
   text-decoration: none;
   transition: color v.$transition-fast;
 
   &:hover {
-    color: var(--color-primary-hover);
+    color: var(--color-link-hover);
   }
 }
 
@@ -296,7 +298,7 @@ a {
 @keyframes app-route-enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateX(8px);
   }
 }
 

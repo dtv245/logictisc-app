@@ -19,13 +19,13 @@ describe("StatusTag", () => {
 
   it("đổi màu theo chế độ sáng và tối", () => {
     const tag = (dark: boolean) => (
-      <ConfigProvider theme={createAppTheme({ dark, phone: false })}>
+      <ConfigProvider theme={createAppTheme({ dark })}>
         <StatusTag label="Sẵn sàng" tone="success" />
       </ConfigProvider>
     );
     const { rerender } = render(tag(false));
     const light = getComputedStyle(screen.getByRole("status")).backgroundColor;
-    expect(light).toBe("rgb(246, 255, 237)");
+    expect(light).toBe("rgba(16, 185, 129, 0.1)");
 
     rerender(tag(true));
     expect(getComputedStyle(screen.getByRole("status")).backgroundColor).not.toBe(light);
@@ -52,13 +52,13 @@ describe("StatusTag", () => {
 
 it("thẻ màu thường của antd cũng dùng chữ đọc được", () => {
   render(
-    <ConfigProvider theme={createAppTheme({ dark: false, phone: false })}>
+    <ConfigProvider theme={createAppTheme({ dark: false })}>
       <Tag color="warning">Cảnh báo</Tag>
       <Tag color="orange">Cam</Tag>
     </ConfigProvider>,
   );
   // jsdom không xếp đúng độ ưu tiên của hai lớp CSS, nên đọc luật mà antd sinh ra.
   const css = [...document.querySelectorAll("style")].map((style) => style.textContent).join("");
-  expect(css).toContain(".ant-tag.ant-tag-warning{color:#874d00");
-  expect(css).toContain(".ant-tag.ant-tag-orange{color:#ad4e00");
+  expect(css).toContain(".ant-tag.ant-tag-warning{color:#92400e");
+  expect(css).toContain(".ant-tag.ant-tag-orange{color:#92400e");
 });

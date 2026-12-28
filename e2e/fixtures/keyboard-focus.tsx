@@ -8,6 +8,7 @@ import { initializeAppI18n } from "../../src/locales";
 import { ThemeProvider } from "../../src/components/layout/ThemeProvider";
 import { ConfirmActionModal } from "../../src/components/ui/ConfirmActionModal";
 import { QuickViewDrawer } from "../../src/components/ui/QuickViewDrawer";
+import "@fontsource-variable/inter";
 import "../../src/styles/global.scss";
 
 const i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" });

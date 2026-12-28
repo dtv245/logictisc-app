@@ -22,13 +22,13 @@ describe("ThemeProvider", () => {
   };
 
   it("vẽ chữ cảnh báo bằng nâu đậm đọc được trên nền trắng", async () => {
-    expect(await renderText()).toBe("rgb(135, 77, 0)");
+    expect(await renderText()).toBe("rgb(146, 64, 14)");
     expect(document.documentElement.dataset.theme).toBe("light");
   });
 
   it("nhớ lựa chọn chế độ tối", async () => {
     window.localStorage.setItem("logistics_theme", "dark");
-    expect(await renderText()).not.toBe("rgb(135, 77, 0)");
+    expect(await renderText()).not.toBe("rgb(146, 64, 14)");
     expect(document.documentElement.dataset.theme).toBe("dark");
   });
 });

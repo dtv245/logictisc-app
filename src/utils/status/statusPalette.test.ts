@@ -38,7 +38,7 @@ describe.each([
   { mode: "sáng", dark: false },
   { mode: "tối", dark: true },
 ])("bảng màu trạng thái, chế độ $mode", ({ dark }) => {
-  const token = theme.getDesignToken(createAppTheme({ dark, phone: false })) as GlobalToken;
+  const token = theme.getDesignToken(createAppTheme({ dark })) as GlobalToken;
 
   it.each(TONES)("chữ của tông %s tương phản từ 4,5 trở lên", (tone) => {
     const page = paint(token.colorBgContainer, [255, 255, 255]);
@@ -48,16 +48,20 @@ describe.each([
   });
 });
 
-it("chế độ sáng ra đúng mã màu của bộ màu chuẩn CM-01", () => {
-  const token = theme.getDesignToken(createAppTheme({ dark: false, phone: false })) as GlobalToken;
-  expect(TONES.map((tone) => Object.values(statusColors(tone, token)).join(" "))).toEqual([
-    "#cf1322 #fff1f0 #ffa39e",
-    "#ad4e00 #fff7e6 #ffd591",
-    "#874d00 #fffbe6 #ffe58f",
-    "#0958d9 #e6f4ff #91caff",
-    "#006d75 #e6fffb #87e8de",
-    "#237804 #f6ffed #b7eb8f",
-    "#531dab #f9f0ff #d3adf7",
-    "#595959 #fafafa #d9d9d9",
-  ]);
+it.each([
+  {
+    colors: ["#f43f5e #be123c", "#f43f5e #be123c", "#f59e0b #92400e", "#3b82f6 #1d4ed8", "#3b82f6 #1d4ed8", "#10b981 #047857", "#4d7c0f #4d7c0f", "#94a3b8 #475569"],
+    dark: false,
+    mode: "sáng",
+  },
+  {
+    colors: ["#f43f5e #fb7185", "#f43f5e #fb7185", "#f59e0b #fbbf24", "#3b82f6 #60a5fa", "#3b82f6 #60a5fa", "#10b981 #34d399", "#a3e635 #a3e635", "#64748b #cbd5e1"],
+    dark: true,
+    mode: "tối",
+  },
+])("chế độ $mode ra đúng mã màu của chấm và chữ, không có viền", ({ colors, dark }) => {
+  const token = theme.getDesignToken(createAppTheme({ dark })) as GlobalToken;
+  const palette = TONES.map((tone) => statusColors(tone, token));
+  expect(palette.map(({ dot, text }) => `${dot} ${text}`)).toEqual(colors);
+  expect(new Set(palette.map(({ border }) => border))).toEqual(new Set(["transparent"]));
 });

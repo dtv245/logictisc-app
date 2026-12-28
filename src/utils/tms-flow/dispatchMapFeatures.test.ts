@@ -37,9 +37,9 @@ describe("dispatch map features", () => {
     expect(statusSymbol("signal_lost")).toBe("▲");
     expect(statusSymbol("available")).toBe("✓");
     // Cùng tông với nhãn trong bảng: sẵn sàng xanh lá, đang chạy xanh dương, bảo dưỡng vàng.
-    expect(statusColors("available").text).toBe("#237804");
-    expect(statusColors("in_use").text).toBe("#0958d9");
-    expect(statusColors("maintenance").text).toBe("#874d00");
+    expect(statusColors("available").text).toBe("#047857");
+    expect(statusColors("in_use").text).toBe("#1d4ed8");
+    expect(statusColors("maintenance").text).toBe("#92400e");
     expect(statusColors("signal_lost")).toEqual(statusColors("out_of_service"));
   });
 });
