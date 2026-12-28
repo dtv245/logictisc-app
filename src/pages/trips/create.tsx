@@ -9,9 +9,11 @@ import { routes } from "@/constants/routes";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useTripCreateSubmit } from "@/hooks/trips/useTripCreateSubmit";
 import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import type { ApiError } from "@/types/api.types";
 import type { TripView } from "@/types/handoff.generated";
-import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { crudSuccessNotification } from "@/utils/forms/crudNotifications";
 import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 
 export const TripCreate = () => {
@@ -31,6 +33,22 @@ export const TripCreate = () => {
     redirect: false,
     resource: "trips",
     warnWhenUnsavedChanges: true,
+    errorNotification: (error) => {
+      if (hasBackendFieldErrors(error)) return false;
+      return createApiErrorNotification(error, t, {
+        key: "create-trips",
+        operation: "create",
+        resourceLabel: t("notifications.resourceNames.trips"),
+      });
+    },
+    successNotification: (data) =>
+      crudSuccessNotification({
+        action: "create",
+        key: "create-trips",
+        record: data?.data as Record<string, unknown> | undefined,
+        resource: "trips",
+        t,
+      }),
     onMutationSuccess: (result) => {
       allowUnsavedNavigation();
       const created = result?.data;

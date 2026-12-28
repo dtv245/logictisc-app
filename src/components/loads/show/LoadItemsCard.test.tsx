@@ -160,4 +160,17 @@ describe("LoadItemsCard", () => {
     expect(within(secondDialog).getByDisplayValue("Cà phê")).toBeInTheDocument();
     expect(within(secondDialog).queryByDisplayValue("Đã sửa tạm")).not.toBeInTheDocument();
   });
+
+  it("L-13: shows human-readable quantity validation error instead of '0,quantity'", async () => {
+    renderCard();
+    fireEvent.click(screen.getByTestId("load-items-edit"));
+    const dialog = await screen.findByRole("dialog");
+    const quantityInput = within(dialog).getByLabelText("Số lượng");
+    fireEvent.change(quantityInput, { target: { value: "" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: /lưu|save/i }));
+
+    expect(await within(dialog).findByText("Nhập số lượng")).toBeInTheDocument();
+    expect(within(dialog).queryByText(/0,quantity/)).not.toBeInTheDocument();
+    expect(state.replaceItems).not.toHaveBeenCalled();
+  });
 });

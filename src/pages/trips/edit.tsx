@@ -12,8 +12,10 @@ import { recordPath, routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import type { ApiError } from "@/types/api.types";
-import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { crudSuccessNotification, isVersionConflictError } from "@/utils/forms/crudNotifications";
 import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 import { getTripStatusLabel, isClosedTripStatus, toTripFormValues, toTripUpdateValues } from "@/utils/trips/tripDisplay";
 
@@ -33,9 +35,27 @@ export const TripEdit = () => {
     redirect: "show",
     resource: "trips",
     warnWhenUnsavedChanges: true,
+    errorNotification: (error) => {
+      if (hasBackendFieldErrors(error) || isVersionConflictError(error)) return false;
+      return createApiErrorNotification(error, t, {
+        key: "update-trips",
+        operation: "update",
+        resourceLabel: t("notifications.resourceNames.trips"),
+      });
+    },
+    successNotification: (data, values) =>
+      crudSuccessNotification({
+        action: "update",
+        key: "update-trips",
+        record: (data?.data as Record<string, unknown> | undefined) ?? (values as Record<string, unknown> | undefined),
+        resource: "trips",
+        t,
+      }),
     onMutationError: (error) => {
       applyBackendFieldErrors(form, error.errors ?? {});
-      contract.reportError(error);
+      if (isVersionConflictError(error)) {
+        contract.reportError(error);
+      }
     },
     // Xe của đơn đi theo xe của chuyến.
     onMutationSuccess: () => {

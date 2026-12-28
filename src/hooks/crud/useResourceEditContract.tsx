@@ -8,6 +8,7 @@ import type { ApiError } from "@/types/api.types";
 import { normalizeHttpError } from "@/lib/httpError";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { buildResourceMutation } from "@/lib/crud/resourceMutation";
+import { isVersionConflictError } from "@/utils/forms/crudNotifications";
 
 type Values = Record<string, unknown>;
 
@@ -19,9 +20,6 @@ interface EditContractOptions {
   /** Chạy sau khi người dùng bỏ bản nháp để lấy giá trị trên máy chủ, để nơi gọi đổi mốc so sánh của mình. */
   onServerAdopted?: (values: Values) => void;
 }
-
-/** Backend trả `VERSION_CONFLICT`; mã sau là tên cũ còn dùng ở vài API. */
-const VERSION_CONFLICT_CODES = ["VERSION_CONFLICT", "CONCURRENT_MODIFICATION_CONFLICT"];
 
 export function useResourceEditContract(
   resource: string,
@@ -95,9 +93,8 @@ export function useResourceEditContract(
     setError(null);
     setServer(null);
   };
-  const code = error?.code ?? "";
   // Only a confirmed version conflict permits comparing and replacing a draft.
-  const isConflict = error?.statusCode === 409 && VERSION_CONFLICT_CODES.includes(code);
+  const isConflict = isVersionConflictError(error);
   // Chỉ so các ô có trên form: người dùng không quyết định được gì với cột chỉ đọc.
   const changed = server
     ? Object.keys(form.getFieldsValue()).filter((key) =>

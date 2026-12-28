@@ -22,6 +22,7 @@ import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { crudSuccessNotification, isVersionConflictError } from "@/utils/forms/crudNotifications";
 import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 import { isLoadEditable } from "@/utils/loads/loadMutability";
 import { loadStatusLabel } from "@/utils/loads/loadStatusLabel";
@@ -38,14 +39,24 @@ export const LoadEdit = () => {
     resource: "loads",
     warnWhenUnsavedChanges: true,
     onMutationSuccess: () => allowUnsavedNavigation(),
-    // Lỗi từng ô hiện ngay dưới ô nhập; thông báo chung chỉ cho lỗi không gắn được vào ô nào.
+    // C-08 / L-13: lỗi ô chỉ dưới ô, sửa trùng chỉ ở hộp so sánh; lỗi chung báo một chỗ ở góc.
     errorNotification: (error) => {
-      if (hasBackendFieldErrors(error)) return false;
-      return createApiErrorNotification(error, t, { operation: "update", resourceLabel: t("resources.loads") });
+      if (hasBackendFieldErrors(error) || isVersionConflictError(error)) return false;
+      return createApiErrorNotification(error, t, { key: "update-loads", operation: "update", resourceLabel: t("resources.loads") });
     },
+    successNotification: (data, values) =>
+      crudSuccessNotification({
+        action: "update",
+        key: "update-loads",
+        record: (data?.data as Record<string, unknown> | undefined) ?? (values as Record<string, unknown> | undefined),
+        resource: "loads",
+        t,
+      }),
     onMutationError: (error) => {
       applyBackendFieldErrors(form, error.errors ?? {});
-      contract.reportError(error);
+      if (isVersionConflictError(error)) {
+        contract.reportError(error);
+      }
     },
   });
 

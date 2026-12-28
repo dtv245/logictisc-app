@@ -12,7 +12,7 @@
  * 8. Footer: Nút [Hủy] bên trái nút chính, nút Submit duy nhất bên phải có loading và chống double-submit.
  */
 
-import { Button, Modal, Typography, type ButtonProps } from "antd";
+import { Alert, Button, Modal, Typography, type ButtonProps } from "antd";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,6 +33,8 @@ export interface ResourceModalFrameProps {
   destroyOnHidden?: boolean;
   forceRender?: boolean;
   children: ReactNode;
+  /** C-08: Lỗi chung của hộp hiện bằng Alert ở đầu hộp, giữ hộp mở và giữ dữ liệu. */
+  errorAlert?: ReactNode;
   /** C-02: `compact` = 520px (tối đa 4 ô), `wide` = 860px (nhiều hơn 4 ô). */
   size?: "compact" | "wide";
   width?: number;
@@ -56,6 +58,7 @@ export const ResourceModalFrame = ({
   destroyOnHidden = true,
   forceRender = false,
   children,
+  errorAlert,
   size = "wide",
   width,
   className,
@@ -150,7 +153,18 @@ export const ResourceModalFrame = ({
         </div>
 
         {/* Scrollable Body: Cuộn riêng biệt theo viewport */}
-        <div className="resource-form-modal__body">{children}</div>
+        <div className="resource-form-modal__body">
+          {errorAlert ? (
+            <Alert
+              data-testid="modal-error-alert"
+              message={errorAlert}
+              showIcon
+              style={{ marginBottom: 16 }}
+              type="error"
+            />
+          ) : null}
+          {children}
+        </div>
 
         {/* Fixed Footer: Tùy biến hoặc nút Hủy/Submit mặc định */}
         {footer !== null && (

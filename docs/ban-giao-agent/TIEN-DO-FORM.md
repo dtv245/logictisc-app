@@ -28,7 +28,7 @@
 | L-10 | Gõ xong nhấn Tab bị đổi thành gợi ý đầu tiên | `fix/form-loi-nang` | xong | Đổi hạng bằng lái sang `Select` có tìm kiếm (giữ được hạng cũ ngoài danh sách); thêm `defaultActiveFirstOption={false}` cho 4 `AutoComplete` trong `AddressFields.tsx` |
 | L-11 | Bỏ dở form mất dữ liệu, không có câu hỏi | `feat/form-chuan-chung` | xong | Đã tạo `useFormDiscardConfirm` (mọi hộp ngoài Refine), `UnsavedChangesGuard` trong `App.tsx` (modal AntD + `beforeunload`), bật `warnWhenUnsavedChanges` cho form trang, tắt ở `LoadCreate` (giữ nháp tự lưu). Lưu ý: nút Back cứng của trình duyệt (`popstate`) không chặn được bằng modal bất đồng bộ trên `BrowserRouter` (trình duyệt vẫn kích hoạt `beforeunload` khi đóng tab/tải lại). |
 | L-12 | Gắn đơn vào chuyến liệt kê cả đơn không gắn được | `feat/form-doi-xe-van-hanh` | chưa làm | Lọc/làm mờ kèm lý do + báo rõ khi chuyến tạo xong mà gắn đơn hỏng + trạng thái/tải trọng xe |
-| L-13 | Báo lỗi hai lần và lời báo khó hiểu | `feat/form-chuan-chung` | đang làm | Quy tắc C-08, sửa lỗi dòng hàng `0,quantity`, thông báo thành công một câu có tên việc |
+| L-13 | Báo lỗi hai lần và lời báo khó hiểu | `feat/form-chuan-chung` | xong | Áp chuẩn C-08 một lỗi một chỗ ở trang (`EntityCreatePage`, `EntityEditPage`, `TripCreate`, `TripEdit`, `LoadEdit`) và hộp (`useResourceCreateModal` + `ResourceModalFrame` `errorAlert`), sửa thông báo dòng hàng `0,quantity` (`LoadItemsFields`), đổi thông báo thành công thành một câu có tên việc và bản ghi (`crudNotifications.ts`). |
 | L-14 | Số bị đổi ngầm hoặc nhận giá trị vô lý | `feat/form-doi-xe-van-hanh` | chưa làm | Bỏ clamp `min`/`max` ngầm sang `rules`, quãng đường/tải trọng > 0, kiểm tra SĐT/MST/VIN |
 
 ## 3. Form dựng thêm (Mục 6) và Chuẩn chung (Mục 4)

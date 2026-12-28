@@ -37,19 +37,34 @@ export function LoadItemsFields({ name = "items", loadWeightKg, loadVolumeM3 }: 
             {fields.map((field, index) => (
               <Space key={field.key} wrap align="start" style={{ width: "100%" }} data-testid={`load-item-row-${index}`}>
                 <Typography.Text type="secondary" style={{ display: "inline-block", width: 24, paddingTop: 5 }}>{index + 1}</Typography.Text>
-                <Form.Item name={[field.name, "description"]} rules={[{ required: true, whitespace: true, message: t("loadDetail.items.descriptionRequired") }, { max: 500 }]} style={{ marginBottom: 0, minWidth: 220 }}>
+                <Form.Item
+                  name={[field.name, "description"]}
+                  rules={[
+                    { required: true, whitespace: true, message: t("loadDetail.items.descriptionRequired") },
+                    { max: 500, message: t("loadDetail.items.descriptionMax", { max: 500 }) },
+                  ]}
+                  style={{ marginBottom: 0, minWidth: 220 }}
+                >
                   <Input placeholder={t("loadDetail.items.description")} aria-label={t("loadDetail.items.description")} />
                 </Form.Item>
-                <Form.Item name={[field.name, "sku"]} rules={[{ max: 100 }]} style={{ marginBottom: 0, width: 130 }}>
+                <Form.Item
+                  name={[field.name, "sku"]}
+                  rules={[{ max: 100, message: t("loadDetail.items.skuMax", { max: 100 }) }]}
+                  style={{ marginBottom: 0, width: 130 }}
+                >
                   <Input placeholder={t("loadDetail.items.sku")} aria-label={t("loadDetail.items.sku")} />
                 </Form.Item>
-                <Form.Item name={[field.name, "quantity"]} rules={[{ required: true }]} style={{ marginBottom: 0, width: 110 }}>
+                <Form.Item
+                  name={[field.name, "quantity"]}
+                  rules={[{ required: true, message: t("loadDetail.items.quantityRequired") }]}
+                  style={{ marginBottom: 0, width: 110 }}
+                >
                   <NumberInput min={1} precision={0} placeholder={t("loadDetail.items.quantity")} aria-label={t("loadDetail.items.quantity")} />
                 </Form.Item>
                 <Form.Item
                   name={[field.name, "unit"]}
                   rules={[
-                    { required: true },
+                    { required: true, message: t("loadDetail.items.unitRequired") },
                     allowedEnumRule(LOAD_ITEM_UNITS, t("forms.enum.legacyValue")),
                   ]}
                   style={{ marginBottom: 0, width: 120 }}
