@@ -64,13 +64,13 @@ Thư mục chia theo loại file, không theo tính năng. `src/features/` đã 
 src/
 ├── api/          # hàm gọi API: api/<domain>/<domain>.api.ts
 ├── components/   # component chung và component riêng từng màn (xem bên dưới)
-├── hooks/        # mọi hook: hooks/<domain>/use*.ts
+├── hooks/        # hook dùng chung (auth, crud, layout, routing, ui) và theo màn
 ├── pages/        # mỗi màn hình một file: pages/<domain>/
 ├── resources/    # resource Refine; apiResources.ts là hợp đồng API của resource
 ├── providers/    # data, auth, access-control, i18n, notification provider của Refine
 ├── router/       # route, chặn quyền, chuyển hướng
 ├── types/        # chỉ type thuần: types/<domain>/*.types.ts
-├── utils/        # hàm thuần dùng chung, chia theo chủ đề
+├── utils/        # hàm thuần chia theo chủ đề (crud, export, formatters, geo, http, status, validation) và theo màn
 ├── lib/          # axios client, lỗi HTTP, logger, mapbox, crud
 ├── config/       # đọc biến môi trường và runtime config
 ├── constants/    # routes, enum
