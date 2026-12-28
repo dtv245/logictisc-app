@@ -49,7 +49,7 @@ export interface EntityPickerProps {
   required?: boolean;
   /** Tên resource của Refine, ví dụ `customers`. */
   resource: string;
-  value?: string;
+  value?: string | null;
   /** Danh sách các ID giá trị cần loại trừ khỏi options (ví dụ tài xế chính đã chọn) */
   excludeValues?: readonly (string | number)[];
   /** Số bản ghi mỗi trang; luôn giới hạn tối đa 50. */
@@ -70,6 +70,12 @@ interface PickerOption {
   label: string;
   value: string;
 }
+
+const normalizePickerValue = (value: string | null | undefined): string | undefined => {
+  if (value === undefined || value === null) return undefined;
+  const trimmed = String(value).trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+};
 
 const resolveLabel = (
   record: BaseRecord,
@@ -126,6 +132,7 @@ function PagedEntityPicker({
   resource,
   value,
 }: EntityPickerProps) {
+  const normalizedValue = normalizePickerValue(value);
   const safePageSize = Math.min(50, Math.max(1, Math.trunc(pageSize ?? 50)));
   const { selectProps } = useSelect<BaseRecord>({
     resource,
@@ -142,7 +149,7 @@ function PagedEntityPicker({
     ],
     // Chỉ truyền khi có giá trị: `defaultValue` khiến Refine nạp bản ghi theo id để
     // dựng nhãn, nhờ đó filter khôi phục từ URL hiện tên thay vì id thô.
-    ...(value === undefined ? {} : { defaultValue: value }),
+    ...(normalizedValue === undefined ? {} : { defaultValue: normalizedValue }),
   });
 
   const options = applyOptionFilters(
@@ -159,7 +166,7 @@ function PagedEntityPicker({
       {...(selectProps as SelectProps<string>)}
       id={id}
       options={options}
-      {...(value === undefined ? {} : { value })}
+      {...(value === undefined ? {} : { value: normalizedValue })}
       {...(onChange === undefined ? {} : { onChange })}
       allowClear={!required}
       disabled={disabled}
@@ -201,15 +208,15 @@ function InfiniteEntityPicker({
   );
 
   const hasResource = resource.trim().length > 0;
-  const valueString = value === undefined ? undefined : String(value).trim();
-  const isMissing = hasResource && valueString !== undefined && valueString.length > 0 &&
-    !fetchedOptions.some((option) => option.value === valueString);
+  const normalizedValue = normalizePickerValue(value);
+  const isMissing = hasResource && normalizedValue !== undefined &&
+    !fetchedOptions.some((option) => option.value === normalizedValue);
 
   // Giá trị đang chọn có thể nằm ngoài trang đầu (form sửa, filter khôi phục từ
   // URL). Nạp riêng bản ghi đó để nhãn vẫn đúng thay vì hiển thị id thô.
   const selected = useOne<BaseRecord>({
     resource,
-    id: value ?? "",
+    id: normalizedValue ?? "",
     queryOptions: { enabled: isMissing, staleTime: 60_000 },
   });
   const selectedRecord = selected.data?.data;
@@ -260,7 +267,7 @@ function InfiniteEntityPicker({
       placeholder={placeholder}
       showSearch
       style={{ width: "100%" }}
-      value={value}
+      value={normalizedValue}
     />
   );
 }
