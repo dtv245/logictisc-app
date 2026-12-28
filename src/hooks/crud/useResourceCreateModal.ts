@@ -4,6 +4,7 @@ import type { FormInstance } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { buildResourceMutation } from "@/lib/crud/resourceMutation";
@@ -43,6 +44,7 @@ export function useResourceCreateModal<TData extends BaseRecord>({
   onShow,
 }: UseResourceCreateModalOptions<TData>) {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(null);
   const notificationKey = `create-${resource}`;
 
@@ -95,13 +97,14 @@ export function useResourceCreateModal<TData extends BaseRecord>({
   };
 
   /** Sends the form. A failure is already shown in the form or as a toast, so it is not thrown again. */
-  const submit = async (values: Record<string, unknown>) => {
-    try {
-      await formProps.onFinish?.(buildResourceMutation(resource, values));
-    } catch {
-      // Handled by onMutationError and errorNotification above.
-    }
-  };
+  const submit = (values: Record<string, unknown>) =>
+    guard(async () => {
+      try {
+        await formProps.onFinish?.(buildResourceMutation(resource, values));
+      } catch {
+        // Handled by onMutationError and errorNotification above.
+      }
+    });
 
   return {
     form,

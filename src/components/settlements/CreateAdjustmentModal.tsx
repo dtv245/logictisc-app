@@ -8,6 +8,7 @@ import { EntityPicker } from "@/components/forms/EntityPicker";
 import { FormSection } from "@/components/forms/FormSection";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { CommandError } from "@/components/ui/CommandError";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { UseSettlementActionsResult } from "@/hooks/settlements/useSettlementActions";
 import { ApiHttpError } from "@/lib/httpError";
 import type { SettlementAdjustmentPayload } from "@/types/settlements/settlement.dto";
@@ -37,46 +38,48 @@ interface CreateAdjustmentModalProps {
 
 export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, open }: CreateAdjustmentModalProps) {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const [form] = Form.useForm<AdjustmentForm>();
   // Keep the key and form on cancel/error so transport retries cannot create a second correction.
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   if (!actions.canExecute("adjustments")) return null;
 
-  const submit = async ({ amount, description, lineClass, lineType, loadId, reason, tripId }: AdjustmentForm) => {
-    const line: AdjustmentLine = {
-      lineClass,
-      lineType: lineType.trim(),
-      description: description.trim(),
-      amount,
-      ...(loadId ? { loadId } : {}),
-      ...(tripId ? { tripId } : {}),
-    };
-    try {
-      const result = await actions.execute({
-        action: "adjustments",
-        payload: { idempotencyKey, reason: reason.trim(), lines: [line] },
-      });
-      if (!result) return;
-      onClose();
-      form.resetFields();
-      setIdempotencyKey(crypto.randomUUID());
-      onCreated(result.id);
-    } catch (error) {
-      // Lỗi chung hiện ở `CommandError` ngay trong hộp thoại, ở đây chỉ gắn lỗi vào từng ô.
-      if (!(error instanceof ApiHttpError) || !error.errors) return;
-      applyBackendFieldErrors(
-        {
-          setFields: (fields) =>
-            form.setFields(fields.flatMap(({ name, errors }) => (isAdjustmentField(name) ? [{ name, errors }] : []))),
-          scrollToField: (name, options) => {
-            if (isAdjustmentField(name)) form.scrollToField(name, options);
+  const submit = ({ amount, description, lineClass, lineType, loadId, reason, tripId }: AdjustmentForm) =>
+    void guard(async () => {
+      const line: AdjustmentLine = {
+        lineClass,
+        lineType: lineType.trim(),
+        description: description.trim(),
+        amount,
+        ...(loadId ? { loadId } : {}),
+        ...(tripId ? { tripId } : {}),
+      };
+      try {
+        const result = await actions.execute({
+          action: "adjustments",
+          payload: { idempotencyKey, reason: reason.trim(), lines: [line] },
+        });
+        if (!result) return;
+        onClose();
+        form.resetFields();
+        setIdempotencyKey(crypto.randomUUID());
+        onCreated(result.id);
+      } catch (error) {
+        // Lỗi chung hiện ở `CommandError` ngay trong hộp thoại, ở đây chỉ gắn lỗi vào từng ô.
+        if (!(error instanceof ApiHttpError) || !error.errors) return;
+        applyBackendFieldErrors(
+          {
+            setFields: (fields) =>
+              form.setFields(fields.flatMap(({ name, errors }) => (isAdjustmentField(name) ? [{ name, errors }] : []))),
+            scrollToField: (name, options) => {
+              if (isAdjustmentField(name)) form.scrollToField(name, options);
+            },
           },
-        },
-        error.errors,
-        BACKEND_FIELDS,
-      );
-    }
-  };
+          error.errors,
+          BACKEND_FIELDS,
+        );
+      }
+    });
 
   return (
     <ResourceModalFrame

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { tmsEndpoints } from "@/api/tms-flow/tmsFlow.api";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useTripPlanningActions } from "@/hooks/trips/useTripPlanning";
 import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import type { ApiError } from "@/types/api.types";
@@ -18,6 +19,7 @@ import { getTripStatusLabel, isClosedTripStatus } from "@/utils/trips/tripDispla
 export function LoadAttachTrip({ loadId, onAttached }: { loadId: string; onAttached: () => void }) {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const guard = useSubmitGuard();
   const [search, setSearch] = useState("");
   const debounced = useDebouncedSearch(search, 400);
   const [tripId, setTripId] = useState<string | null>(null);
@@ -34,18 +36,19 @@ export function LoadAttachTrip({ loadId, onAttached }: { loadId: string; onAttac
   const openTrips = (tripsQuery.data?.data?.items ?? []).filter((trip) => !isClosedTripStatus(trip.status));
   const selected = openTrips.find((trip) => trip.id === tripId) ?? null;
 
-  const attach = async () => {
-    if (!selected) return;
-    setError(null);
-    try {
-      await planning.attachLoad(selected.id, { loadId, expectedVersion: selected.version ?? 0 });
-      message.success(t("loadDetail.planning.attached"));
-      onAttached();
-    } catch (failure) {
-      setError(apiErrorText(failure, t, t("loadDetail.planning.actionError")));
-      void tripsQuery.refetch();
-    }
-  };
+  const attach = () =>
+    guard(async () => {
+      if (!selected) return;
+      setError(null);
+      try {
+        await planning.attachLoad(selected.id, { loadId, expectedVersion: selected.version ?? 0 });
+        message.success(t("loadDetail.planning.attached"));
+        onAttached();
+      } catch (failure) {
+        setError(apiErrorText(failure, t, t("loadDetail.planning.actionError")));
+        void tripsQuery.refetch();
+      }
+    });
 
   return (
     <Flex data-testid="load-attach-trip" gap={8} vertical>

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { TripForm } from "@/components/trips/TripForm";
 import { useResourceCreateModal } from "@/hooks/crud/useResourceCreateModal";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useTripCreateSubmit } from "@/hooks/trips/useTripCreateSubmit";
 import type { TripView } from "@/types/handoff.generated";
 
@@ -21,6 +22,7 @@ export interface TripCreateModalProps {
  */
 export const TripCreateModal = ({ trigger, onCreated }: TripCreateModalProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const resourceLabel = t("resources.trips", { defaultValue: "Chuyến xe" });
   const { isAttachingLoad, preparePayload, attachPendingLoad, clearPendingLoad } =
     useTripCreateSubmit();
@@ -63,15 +65,17 @@ export const TripCreateModal = ({ trigger, onCreated }: TripCreateModalProps) =>
           formId={formId}
           isModal
           onValuesChange={formProps.onValuesChange}
-          onFinish={async (values) => {
-            try {
-              const payload = preparePayload(values);
-              await formProps.onFinish?.(payload as unknown as Record<string, unknown>);
-            } catch {
-              clearPendingLoad();
-              // Đã được xử lý bởi onMutationError và errorNotification của Refine
-            }
-          }}
+          onFinish={(values) =>
+            void guard(async () => {
+              try {
+                const payload = preparePayload(values);
+                await formProps.onFinish?.(payload as unknown as Record<string, unknown>);
+              } catch {
+                clearPendingLoad();
+                // Đã được xử lý bởi onMutationError và errorNotification của Refine
+              }
+            })
+          }
         />
       </ResourceModalFrame>
     </>

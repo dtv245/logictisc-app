@@ -18,6 +18,7 @@ import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { recordPath, routes } from "@/constants/routes";
 import { useDriverAccess } from "@/hooks/drivers/useDriverAccess";
 import { useDriverIntake, type IntakeFailure, type IntakeStep } from "@/hooks/drivers/useDriverIntake";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import {
   hasValue,
@@ -88,6 +89,7 @@ export const DriverCreateForm = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { open } = useNotification();
+  const guard = useSubmitGuard();
   const { canViewHr } = useDriverAccess();
   const { driverId, failures, isSaving, save, saved } = useDriverIntake(canViewHr);
   const [form] = Form.useForm<DriverIntakeValues>();
@@ -118,20 +120,20 @@ export const DriverCreateForm = () => {
   const contractType = values.groups?.contracts?.contractType;
   const needsContractExpiry = hasValue(contractType) && contractType !== "INDEFINITE";
 
-  const submit = async (submitted: DriverIntakeValues) => {
-    if (isSaving) return;
-    const result = await save(submitted, isReady.current);
-    if (result.failures.length === 0 && result.driverId) {
-      open?.({ message: text(isReady.current ? "savedReady" : "savedLater"), type: "success" });
-      navigate(recordPath(routes.resources.drivers.show, result.driverId), { replace: true });
-      return;
-    }
-    window.scrollTo({ behavior: "smooth", top: 0 });
-    const [first] = result.failures;
-    const prefix = first.step === "driver" ? "" : `groups.${first.step}.`;
-    const errors = Object.entries(first.error.errors ?? {}).map(([key, messages]) => [`${prefix}${key}`, messages]);
-    applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, Object.fromEntries(errors));
-  };
+  const submit = (submitted: DriverIntakeValues) =>
+    guard(async () => {
+      const result = await save(submitted, isReady.current);
+      if (result.failures.length === 0 && result.driverId) {
+        open?.({ message: text(isReady.current ? "savedReady" : "savedLater"), type: "success" });
+        navigate(recordPath(routes.resources.drivers.show, result.driverId), { replace: true });
+        return;
+      }
+      window.scrollTo({ behavior: "smooth", top: 0 });
+      const [first] = result.failures;
+      const prefix = first.step === "driver" ? "" : `groups.${first.step}.`;
+      const errors = Object.entries(first.error.errors ?? {}).map(([key, messages]) => [`${prefix}${key}`, messages]);
+      applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, Object.fromEntries(errors));
+    });
 
   return (
     <>

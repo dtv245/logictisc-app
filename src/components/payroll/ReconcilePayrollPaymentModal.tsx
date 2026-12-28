@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { CommandError } from "@/components/ui/CommandError";
 import { CURRENCY_OPTIONS } from "@/constants/currency";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { PayrollPaymentActionsResult } from "@/hooks/payroll/usePayrollPaymentActions";
 import { usePayrollText } from "@/hooks/payroll/usePayrollText";
 import { ApiHttpError } from "@/lib/httpError";
@@ -32,6 +33,7 @@ interface ReconcilePayrollPaymentModalProps {
 
 export const ReconcilePayrollPaymentModal = ({ actions, evidenceCase }: ReconcilePayrollPaymentModalProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const { money } = usePayrollText();
   const [form] = Form.useForm<EvidenceForm>();
   const [isOpen, setIsOpen] = useState(false);
@@ -39,40 +41,41 @@ export const ReconcilePayrollPaymentModal = ({ actions, evidenceCase }: Reconcil
   if (!actions.canReconcile) return null;
   const text = (key: string) => t(`payrollRuns.cases.${key}`);
 
-  const submit = async (values: EvidenceForm) => {
-    try {
-      const payment = await actions.execute({
-        action: "reconcile",
-        paymentId: evidenceCase.paymentId,
-        payload: {
-          amount: values.amount,
-          bankSource: values.bankSource.trim(),
-          caseEventId: evidenceCase.caseEventId,
-          counterpartyReference: values.counterpartyReference.trim(),
-          currency: values.currency,
-          evidenceReference: values.evidenceReference.trim(),
-          idempotencyKey,
-          occurredAt: values.occurredAt.toISOString(),
-          outcome: values.outcome,
-          reason: values.reason.trim(),
-          transactionReference: values.transactionReference.trim(),
-        },
-      });
-      if (!payment) return;
-      setIsOpen(false);
-      form.resetFields();
-      setIdempotencyKey(crypto.randomUUID());
-    } catch (error) {
-      // Lỗi chung đã hiện trong hộp thoại, ở đây chỉ gắn lỗi vào từng ô.
-      if (!(error instanceof ApiHttpError) || !error.errors) return;
-      applyBackendFieldErrors({
-        scrollToField: (name, options) => {
-          if (isFormField(name)) form.scrollToField(name, options);
-        },
-        setFields: (fields) => form.setFields(fields.flatMap(({ errors, name }) => (isFormField(name) ? [{ errors, name }] : []))),
-      }, error.errors);
-    }
-  };
+  const submit = (values: EvidenceForm) =>
+    guard(async () => {
+      try {
+        const payment = await actions.execute({
+          action: "reconcile",
+          paymentId: evidenceCase.paymentId,
+          payload: {
+            amount: values.amount,
+            bankSource: values.bankSource.trim(),
+            caseEventId: evidenceCase.caseEventId,
+            counterpartyReference: values.counterpartyReference.trim(),
+            currency: values.currency,
+            evidenceReference: values.evidenceReference.trim(),
+            idempotencyKey,
+            occurredAt: values.occurredAt.toISOString(),
+            outcome: values.outcome,
+            reason: values.reason.trim(),
+            transactionReference: values.transactionReference.trim(),
+          },
+        });
+        if (!payment) return;
+        setIsOpen(false);
+        form.resetFields();
+        setIdempotencyKey(crypto.randomUUID());
+      } catch (error) {
+        // Lỗi chung đã hiện trong hộp thoại, ở đây chỉ gắn lỗi vào từng ô.
+        if (!(error instanceof ApiHttpError) || !error.errors) return;
+        applyBackendFieldErrors({
+          scrollToField: (name, options) => {
+            if (isFormField(name)) form.scrollToField(name, options);
+          },
+          setFields: (fields) => form.setFields(fields.flatMap(({ errors, name }) => (isFormField(name) ? [{ errors, name }] : []))),
+        }, error.errors);
+      }
+    });
 
   return (
     <>

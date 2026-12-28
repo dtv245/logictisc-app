@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { findNavTrail } from "@/config/navigation";
 import { recordPath, routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
@@ -68,6 +69,7 @@ interface EntityCreatePageProps extends EntityPageProps {
 
 export const EntityCreatePage = ({ description, fieldErrorsOf, Form, initialValues, resource, title }: EntityCreatePageProps) => {
   const navigate = useNavigate();
+  const guard = useSubmitGuard();
   const list = routes.resources[resource].list;
   const { form, formProps, saveButtonProps } = useForm<BaseRecord, ApiError, Values>({
     action: "create",
@@ -82,7 +84,9 @@ export const EntityCreatePage = ({ description, fieldErrorsOf, Form, initialValu
         form={form}
         initialValues={initialValues}
         onCancel={() => navigate(list)}
-        onFinish={(values) => void formProps.onFinish?.(buildResourceMutation(resource, values))}
+        onFinish={(values) =>
+          void guard(() => formProps.onFinish?.(buildResourceMutation(resource, values))).catch(() => undefined)
+        }
         onValuesChange={formProps.onValuesChange}
         saveButtonProps={saveButtonProps}
       />
@@ -101,6 +105,7 @@ interface EntityEditPageProps extends EntityPageProps {
 export const EntityEditPage = ({ fieldErrorsOf, Form, lockedOf, nameOf, resource, titleOf }: EntityEditPageProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const guard = useSubmitGuard();
   const { form, formProps, queryResult, saveButtonProps } = useForm<BaseRecord, ApiError, Values>({
     action: "edit",
     onMutationError: (error) => {
@@ -144,7 +149,9 @@ export const EntityEditPage = ({ fieldErrorsOf, Form, lockedOf, nameOf, resource
             initialValues={record}
             isEdit
             onCancel={() => navigate(detail)}
-            onFinish={(values) => void formProps.onFinish?.(contract.prepare(values))}
+            onFinish={(values) =>
+              void guard(() => formProps.onFinish?.(contract.prepare(values))).catch(() => undefined)
+            }
             onValuesChange={(changed, values) => {
               contract.onValuesChange(changed, values);
               formProps.onValuesChange?.(changed, values);

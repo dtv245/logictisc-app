@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { DriverPayPolicyForm } from "@/components/settlements/DriverPayPolicyForm";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import type { DriverPayPolicyRequest, DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
 
@@ -27,12 +28,14 @@ export const DriverPayPolicyModal = ({
   onSubmit,
 }: DriverPayPolicyModalProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const { setWarnWhen, warnWhen } = useWarnAboutChange();
   const { onCancel } = useDiscardConfirm(onClose);
 
-  const handleSubmit = async (request: DriverPayPolicyRequest) => {
-    if (await onSubmit(request)) setWarnWhen(false);
-  };
+  const handleSubmit = (request: DriverPayPolicyRequest) =>
+    guard(async () => {
+      if (await onSubmit(request)) setWarnWhen(false);
+    });
 
   return (
     <ResourceModalFrame

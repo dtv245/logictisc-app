@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useCanEditLoad } from "@/components/loads/useCanEditLoad";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { TwoLineCell } from "@/components/ui/TwoLineCell";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import { useLoadExceptions } from "@/hooks/loads/useLoadTracking";
 import type { LoadExceptionView } from "@/types/loads/loadTracking.types";
@@ -20,6 +21,7 @@ const TEXT_MAX = 1000;
 export function LoadExceptionsCard({ loadId }: { loadId: string }) {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const guard = useSubmitGuard();
   const { dayTime } = useLoadFormat();
   const canEdit = useCanEditLoad();
   const exceptions = useLoadExceptions(loadId);
@@ -48,17 +50,18 @@ export function LoadExceptionsCard({ loadId }: { loadId: string }) {
     setError(null);
     setResolving(item);
   };
-  const resolve = async ({ resolution }: { resolution: string }) => {
-    if (!resolving) return;
-    setError(null);
-    try {
-      await exceptions.resolve(resolving.id, resolution.trim());
-      message.success(t("loadDetail.exceptions.resolvedOk"));
-      setResolving(null);
-    } catch (failure) {
-      setError(apiErrorText(failure, t, t("loadDetail.exceptions.saveError")));
-    }
-  };
+  const resolve = ({ resolution }: { resolution: string }) =>
+    guard(async () => {
+      if (!resolving) return;
+      setError(null);
+      try {
+        await exceptions.resolve(resolving.id, resolution.trim());
+        message.success(t("loadDetail.exceptions.resolvedOk"));
+        setResolving(null);
+      } catch (failure) {
+        setError(apiErrorText(failure, t, t("loadDetail.exceptions.saveError")));
+      }
+    });
 
   const columns: ColumnsType<LoadExceptionView> = [
     { key: "at", title: t("loadDetail.exceptions.occurredAt"), width: 130, render: (_, item) => dayTime(item.occurredAt) },

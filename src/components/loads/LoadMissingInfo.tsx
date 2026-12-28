@@ -9,6 +9,7 @@ import { useCanEditLoad } from "@/components/loads/useCanEditLoad";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { routes } from "@/constants/routes";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useLoadCustomer } from "@/hooks/loads/useLoadCustomer";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import type { LoadMissingInfoState } from "@/hooks/loads/useLoadMissingInfo";
@@ -70,11 +71,12 @@ const DismissButton = ({ children, disabled, onDismiss, size }: {
   size?: ButtonProps["size"];
 }) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const [form] = Form.useForm<{ reason: string }>();
   return (
     <Popover
       content={
-        <Form form={form} layout="vertical" onFinish={({ reason }) => void onDismiss(reason.trim())} style={{ width: 260 }}>
+        <Form form={form} layout="vertical" onFinish={({ reason }) => void guard(() => onDismiss(reason.trim()))} style={{ width: 260 }}>
           <Form.Item
             label={t("loadList.missing.reason")}
             name="reason"
@@ -105,6 +107,7 @@ interface LoadMissingInfoProps {
 export const LoadMissingInfo = ({ form, info, load }: LoadMissingInfoProps) => {
   const { i18n, t } = useTranslation();
   const { message } = App.useApp();
+  const guard = useSubmitGuard();
   const { type } = useLoadFormat();
   const { token } = theme.useToken();
   const canEdit = useCanEditLoad();
@@ -153,7 +156,7 @@ export const LoadMissingInfo = ({ form, info, load }: LoadMissingInfoProps) => {
       <Typography.Title id="load-missing-info" level={5} style={{ fontSize: 14, margin: "0 0 12px" }}>
         {t("loadList.missing.title", { count: info.cards.length })}
       </Typography.Title>
-      <Form disabled={info.isBusy} form={form} onFinish={(values) => void info.save(values).then(() => form.resetFields(), () => undefined)}>
+      <Form disabled={info.isBusy} form={form} onFinish={(values) => void guard(() => info.save(values).then(() => form.resetFields(), () => undefined))}>
         <Flex gap={12} vertical>
           {info.cards.map((card) => {
             const { fields, gap, isBlocking, key } = card;

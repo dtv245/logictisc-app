@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { PaymentAccess } from "@/components/payments/PaymentAccess";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { usePaymentCommand } from "@/hooks/payments/usePaymentCommand";
 import type { Payment } from "@/types/payments/payments.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
@@ -16,15 +17,17 @@ interface PaymentCancelProps {
 
 const CancelForm = ({ onClose, payment }: PaymentCancelProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const { open: notify } = useNotification();
   const { error, isSaving, run } = usePaymentCommand();
 
-  const cancel = async ({ reason }: { reason: string }) => {
-    const saved = await run((commands) => commands.cancel(payment.id, reason), { payment });
-    if (!saved) return;
-    notify?.({ message: t("payments.cancel.done"), type: "success" });
-    onClose();
-  };
+  const cancel = ({ reason }: { reason: string }) =>
+    guard(async () => {
+      const saved = await run((commands) => commands.cancel(payment.id, reason), { payment });
+      if (!saved) return;
+      notify?.({ message: t("payments.cancel.done"), type: "success" });
+      onClose();
+    });
 
   return (
     <Form<{ reason: string }> disabled={isSaving} layout="vertical" onFinish={(values) => void cancel(values)}>

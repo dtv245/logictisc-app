@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { tmsEndpoints } from "@/api/tms-flow/tmsFlow.api";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import type { ApiError } from "@/types/api.types";
 import type { Load } from "@/types/loads/load.types";
@@ -33,6 +34,7 @@ export const TripAttachLoadBar = ({
   onCancel,
 }: TripAttachLoadBarProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const [search, setSearch] = useState("");
   const debounced = useDebouncedSearch(search, 350);
   const [selectedLoadId, setSelectedLoadId] = useState<string | null>(null);
@@ -54,14 +56,15 @@ export const TripAttachLoadBar = ({
     });
   }, [attachedLoadIds, loadsQuery.data?.data?.items]);
 
-  const handleConfirm = async () => {
-    if (!selectedLoadId) return;
-    const ok = await onAttach(selectedLoadId);
-    if (ok) {
-      setSelectedLoadId(null);
-      setSearch("");
-    }
-  };
+  const handleConfirm = () =>
+    guard(async () => {
+      if (!selectedLoadId) return;
+      const ok = await onAttach(selectedLoadId);
+      if (ok) {
+        setSelectedLoadId(null);
+        setSearch("");
+      }
+    });
 
   return (
     <div className={styles.attachBar} data-testid="trip-attach-load-bar">

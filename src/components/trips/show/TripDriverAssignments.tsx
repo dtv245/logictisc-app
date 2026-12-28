@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
 import { TRIP_ASSIGNMENT_TYPES } from "@/api/trips/tripExecution.api";
 import { EntityPicker } from "@/components/forms/EntityPicker";
 import { StatusTag } from "@/components/ui/StatusTag";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useTripDriverAssignments } from "@/hooks/trips/useTripDriverAssignments";
 import type {
   AssignDriverPayload,
@@ -43,6 +44,7 @@ export const TripDriverAssignments = ({
   canManage = true,
 }: TripDriverAssignmentsProps) => {
   const { t, i18n } = useTranslation();
+  const guard = useSubmitGuard();
   const locale = i18n.language?.startsWith("en") ? "en-US" : "vi-VN";
   const [isModalOpen, setIsModalOpen] = useState(false);
   /** Form nhập quãng đường dự kiến bằng km; đổi sang dặm khi gửi API. */
@@ -76,29 +78,30 @@ export const TripDriverAssignments = ({
     form.resetFields();
   };
 
-  const handleAssignSubmit = async () => {
-    try {
-      const values = await form.validateFields();
-      const payload: AssignDriverPayload = {
-        driverId: values.driverId,
-        assignmentType: values.assignmentType || "PRIMARY",
-        // Form nhập km theo quyết định hiển thị km/kg/m³; API vẫn nhận dặm (plannedMiles).
-        plannedMiles: typeof values.plannedKm === "number" ? tripKmToMiles(values.plannedKm) : undefined,
-        effectiveFrom: values.effectiveFrom
-          ? (
-              values.effectiveFrom as unknown as { toISOString: () => string }
-            ).toISOString()
-          : undefined,
-      };
+  const handleAssignSubmit = () =>
+    guard(async () => {
+      try {
+        const values = await form.validateFields();
+        const payload: AssignDriverPayload = {
+          driverId: values.driverId,
+          assignmentType: values.assignmentType || "PRIMARY",
+          // Form nhập km theo quyết định hiển thị km/kg/m³; API vẫn nhận dặm (plannedMiles).
+          plannedMiles: typeof values.plannedKm === "number" ? tripKmToMiles(values.plannedKm) : undefined,
+          effectiveFrom: values.effectiveFrom
+            ? (
+                values.effectiveFrom as unknown as { toISOString: () => string }
+              ).toISOString()
+            : undefined,
+        };
 
-      const success = await assignDriver(payload);
-      if (success) {
-        handleCloseModal();
+        const success = await assignDriver(payload);
+        if (success) {
+          handleCloseModal();
+        }
+      } catch {
+        // Form validation errors handled by antd
       }
-    } catch {
-      // Form validation errors handled by antd
-    }
-  };
+    });
 
   const columns: ColumnsType<TripDriverAssignment> = [
     {

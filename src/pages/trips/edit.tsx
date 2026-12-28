@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { TripForm } from "@/components/trips/TripForm";
 import { routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { ApiError } from "@/types/api.types";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { toTripFormValues, toTripUpdateValues } from "@/utils/trips/tripDisplay";
@@ -16,6 +17,7 @@ export const TripEdit = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const invalidate = useInvalidate();
+  const guard = useSubmitGuard();
 
   const { form, formProps, saveButtonProps, queryResult } = useForm<
     BaseRecord,
@@ -53,7 +55,9 @@ export const TripEdit = () => {
         saveButtonProps={saveButtonProps}
         onCancel={() => navigate(routes.resources.trips.list)}
         onFinish={(values) =>
-          void formProps.onFinish?.(contract.prepare(toTripUpdateValues(values, contract.getRecord() ?? {})))
+          void guard(() =>
+            formProps.onFinish?.(contract.prepare(toTripUpdateValues(values, contract.getRecord() ?? {}))),
+          ).catch(() => undefined)
         }
         onValuesChange={(changed, values) => {
           contract.onValuesChange(changed, values);

@@ -12,6 +12,7 @@ import { ProofChecks } from "@/components/driver-trip/ProofChecks";
 import { driverTripPaths } from "@/constants/driverTripPaths";
 import { useDriverTripView } from "@/hooks/driver-trip/useDriverTrip";
 import { useDriverTripText } from "@/hooks/driver-trip/useDriverTripText";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { currentStop, nextStep } from "@/utils/driver-trip/driverTrip";
 
 interface ProofForm {
@@ -27,6 +28,7 @@ export const DriverProofPage = () => {
   const { stopId } = useParams();
   const { outbox, photo, record, takePhoto, token, trip } = useDriverTripView();
   const { join, packages, text } = useDriverTripText();
+  const guard = useSubmitGuard();
   const [form] = Form.useForm<ProofForm>();
   const isRefused = Form.useWatch("isRefused", form) === true;
   const damaged = Form.useWatch("damaged", form) ?? 0;
@@ -41,20 +43,21 @@ export const DriverProofPage = () => {
   const total = stop.packages;
   const isLastStop = trip.stops.at(-1)?.id === stop.id;
 
-  const send = ({ damaged: broken, damagedPhotos = [], received, refusalReason, signerName }: ProofForm) => {
-    if (!taken) return;
-    record({
-      at: new Date().toISOString(),
-      damaged: broken,
-      photos: [taken.file, ...(broken > 0 ? damagedPhotos : [])],
-      position: taken.position,
-      received,
-      refusalReason: isRefused ? (refusalReason?.trim() ?? null) : null,
-      signerName: isRefused ? null : (signerName?.trim() ?? null),
-      stopId: stop.id,
-      type: "proof",
+  const send = ({ damaged: broken, damagedPhotos = [], received, refusalReason, signerName }: ProofForm) =>
+    void guard(() => {
+      if (!taken) return;
+      return record({
+        at: new Date().toISOString(),
+        damaged: broken,
+        photos: [taken.file, ...(broken > 0 ? damagedPhotos : [])],
+        position: taken.position,
+        received,
+        refusalReason: isRefused ? (refusalReason?.trim() ?? null) : null,
+        signerName: isRefused ? null : (signerName?.trim() ?? null),
+        stopId: stop.id,
+        type: "proof",
+      });
     });
-  };
   const sendLabel = isRefused ? "proof.sendRefused" : isLastStop ? "proof.sendLast" : "proof.send";
 
   return (

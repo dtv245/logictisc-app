@@ -96,7 +96,7 @@ describe("LoadItemsCard", () => {
       loadId: "101",
       items: [
         { id: "i1", lineNo: 1, description: "Gạo ST25", sku: "SKU-1", quantity: 10, unit: "BAG", weightLbs: 1102.31, volumeCuft: null },
-        { id: "i2", lineNo: 2, description: "Cà phê", sku: "SKU-2", quantity: 5, unit: "BOX", weightLbs: 440.92, volumeCuft: null },
+        { id: "i2", lineNo: 2, description: "Cà phê", sku: "SKU-2", quantity: 5, unit: "PALLET", weightLbs: 440.92, volumeCuft: null },
       ],
       totalWeightLbs: 1543.23,
       totalVolumeCuft: null,
@@ -135,7 +135,7 @@ describe("LoadItemsCard", () => {
       loadId: "101",
       items: [
         { id: "i1", lineNo: 1, description: "Gạo ST25", sku: "SKU-1", quantity: 10, unit: "BAG", weightLbs: 1102.31, volumeCuft: null },
-        { id: "i2", lineNo: 2, description: "Cà phê", sku: "SKU-2", quantity: 5, unit: "BOX", weightLbs: 440.92, volumeCuft: null },
+        { id: "i2", lineNo: 2, description: "Cà phê", sku: "SKU-2", quantity: 5, unit: "PALLET", weightLbs: 440.92, volumeCuft: null },
       ],
       totalWeightLbs: 1543.23,
       totalVolumeCuft: null,

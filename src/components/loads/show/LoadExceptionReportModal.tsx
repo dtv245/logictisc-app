@@ -4,6 +4,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useLoadExceptions } from "@/hooks/loads/useLoadTracking";
 import { LOAD_EXCEPTION_TYPES, type LoadExceptionType } from "@/types/loads/loadTracking.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
@@ -24,20 +25,22 @@ interface LoadExceptionReportModalProps {
 export function LoadExceptionReportModal({ loadId, onClose, open }: LoadExceptionReportModalProps) {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const guard = useSubmitGuard();
   const exceptions = useLoadExceptions(loadId);
   const [error, setError] = useState<string | null>(null);
   const [form] = Form.useForm<ReportValues>();
 
-  const report = async ({ occurredAt, reason, type }: ReportValues) => {
-    setError(null);
-    try {
-      await exceptions.report({ type, reason: reason.trim(), occurredAt: occurredAt ? occurredAt.toISOString() : null });
-      message.success(t("loadDetail.exceptions.reported"));
-      onClose();
-    } catch (failure) {
-      setError(apiErrorText(failure, t, t("loadDetail.exceptions.saveError")));
-    }
-  };
+  const report = ({ occurredAt, reason, type }: ReportValues) =>
+    guard(async () => {
+      setError(null);
+      try {
+        await exceptions.report({ type, reason: reason.trim(), occurredAt: occurredAt ? occurredAt.toISOString() : null });
+        message.success(t("loadDetail.exceptions.reported"));
+        onClose();
+      } catch (failure) {
+        setError(apiErrorText(failure, t, t("loadDetail.exceptions.saveError")));
+      }
+    });
 
   return (
     <Modal

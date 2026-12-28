@@ -2,6 +2,7 @@
 import { Form, Modal, Select, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useCalculateSettlement, usePayPeriods } from "@/hooks/settlements/settlement.query";
 import { useSettlementDrivers } from "@/hooks/settlements/useSettlementDrivers";
 import { useSettlementText } from "@/hooks/settlements/useSettlementText";
@@ -16,6 +17,7 @@ interface CalculateSettlementModalProps {
 
 const CalculateForm = ({ onClose, onSuccess }: Omit<CalculateSettlementModalProps, "open">) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const text = (key: string) => t(`driverSettlements.form.${key}`);
   const [form] = Form.useForm<CalculateSettlementPayload>();
   const { periodText } = useSettlementText();
@@ -24,10 +26,11 @@ const CalculateForm = ({ onClose, onSuccess }: Omit<CalculateSettlementModalProp
   const { calculateSettlement, isCalculating } = useCalculateSettlement();
   const openPeriods = payPeriods.filter(({ status }) => isStatus(status, "OPEN"));
 
-  const submit = async (values: CalculateSettlementPayload) => {
-    const settlement = await calculateSettlement(values);
-    if (settlement) onSuccess(settlement);
-  };
+  const submit = (values: CalculateSettlementPayload) =>
+    guard(async () => {
+      const settlement = await calculateSettlement(values);
+      if (settlement) onSuccess(settlement);
+    });
 
   return (
     <Modal

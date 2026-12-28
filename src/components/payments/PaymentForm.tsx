@@ -13,6 +13,7 @@ import { MoneyInput } from "@/components/forms/MoneyInput";
 import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { routes } from "@/constants/routes";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { usePayableInvoice, type PayableInvoice } from "@/hooks/payments/usePayableInvoice";
 import { usePaymentCommand } from "@/hooks/payments/usePaymentCommand";
 import { apiErrorText } from "@/utils/http/apiErrorText";
@@ -77,6 +78,7 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
   const { t } = useTranslation();
   const { money } = useCustomerFormat();
   const navigate = useNavigate();
+  const guard = useSubmitGuard();
   const { open: notify } = useNotification();
   const [form] = Form.useForm();
   const { error, isFrozen, isSaving, run } = usePaymentCommand();
@@ -99,15 +101,16 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
   const isAddressKnown = Boolean(customer && isBillingAddressComplete(customerBillingAddress(customer)));
   const isAddressOpen = isAddressOpened || (isCustomerSettled && !isAddressKnown);
 
-  const save = async (formValues: PaymentCreateValues) => {
-    const saved = await run(
-      (commands) => (commands.hasCreateIntent() ? commands.retryCreate() : commands.create({ ...formValues, amountCurrency: currency })),
-      { onError: (failure) => applyBackendFieldErrors(form, failure.errors ?? {}) },
-    );
-    if (!saved) return;
-    notify?.({ message: text("saved"), type: "success" });
-    navigate(`${routes.resources.payments.list}?view=${encodeURIComponent(saved.id)}`);
-  };
+  const save = (formValues: PaymentCreateValues) =>
+    guard(async () => {
+      const saved = await run(
+        (commands) => (commands.hasCreateIntent() ? commands.retryCreate() : commands.create({ ...formValues, amountCurrency: currency })),
+        { onError: (failure) => applyBackendFieldErrors(form, failure.errors ?? {}) },
+      );
+      if (!saved) return;
+      notify?.({ message: text("saved"), type: "success" });
+      navigate(`${routes.resources.payments.list}?view=${encodeURIComponent(saved.id)}`);
+    });
 
   const blocked = invoice && !isInvoiceCollectible(invoice);
   return (

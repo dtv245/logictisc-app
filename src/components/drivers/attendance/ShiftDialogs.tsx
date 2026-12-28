@@ -9,6 +9,7 @@ import { FleetPicker } from "@/components/forms/FleetPicker";
 import { NumberInput } from "@/components/forms/NumberInput";
 import { useDriverFormat } from "@/hooks/drivers/useDriverFormat";
 import { useShiftMutation } from "@/hooks/drivers/useDriverShifts";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { ApiError } from "@/types/api.types";
 import type { AttendanceShiftView, ManualShiftRequest } from "@/types/drivers/driver-attendance.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
@@ -104,20 +105,22 @@ const ReasonField = () => {
 /** Có `shift` là sửa ca đó (hoặc ghi giờ ra nếu ca còn mở), không có là ghi ca mới. */
 export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: ShiftDialogProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const [form] = Form.useForm<ShiftFormValues>();
   const { alert, isLoading, save } = useSaveShift(onClose);
   const text = (key: string) => t(`driverAttendance.form.${key}`);
   const isClosing = Boolean(shift) && shift?.status !== "COMPLETED";
 
-  const submit = async ({ driverId: chosenDriver, ...values }: ShiftFormValues) => {
-    const owner = driverId ?? chosenDriver;
-    if (isLoading || !owner) return;
-    try {
-      await save({ body: toRequest(values), driverId: owner, shift }, text("saved"));
-    } catch (reason) {
-      applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, (reason as ApiError).errors ?? {});
-    }
-  };
+  const submit = ({ driverId: chosenDriver, ...values }: ShiftFormValues) =>
+    guard(async () => {
+      const owner = driverId ?? chosenDriver;
+      if (!owner) return;
+      try {
+        await save({ body: toRequest(values), driverId: owner, shift }, text("saved"));
+      } catch (reason) {
+        applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, (reason as ApiError).errors ?? {});
+      }
+    });
   const time = (name: "checkInAt" | "checkOutAt") => (
     <Col sm={12} xs={24}>
       <Form.Item
@@ -210,13 +213,14 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: S
 
 export const VoidShiftModal = ({ driverId, onClose, open, shift }: ShiftDialogProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const { date } = useDriverFormat();
   const [form] = Form.useForm<{ reason: string }>();
   const { alert, isLoading, save } = useSaveShift(onClose);
   const submit = ({ reason }: { reason: string }) => {
-    if (!driverId || !shift || isLoading) return;
+    if (!driverId || !shift) return;
     // Lỗi đã hiện ngay trong cửa sổ.
-    void save({ driverId, reason: reason.trim(), shift }, t("driverAttendance.void.done")).catch(() => undefined);
+    void guard(() => save({ driverId, reason: reason.trim(), shift }, t("driverAttendance.void.done"))).catch(() => undefined);
   };
 
   return (

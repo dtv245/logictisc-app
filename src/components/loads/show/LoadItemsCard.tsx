@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 
 import { LoadItemsFields } from "@/components/loads/LoadItemsFields";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useLoadItems } from "@/hooks/loads/useLoadItems";
 import type { Load } from "@/types/loads/load.types";
 import type { LoadItemFormRow, LoadItemView } from "@/types/loads/loadItems.types";
@@ -26,6 +27,7 @@ export function LoadItemsCard({ load }: { load: Load }) {
   const kg = (lbs?: number | null) => (lbs != null ? `${number(lbsToKg(lbs))} kg` : "—");
   const m3 = (cuft?: number | null) => (cuft != null ? `${number(cubicFeetToCubicMeters(cuft))} m³` : "—");
   const { message } = App.useApp();
+  const guard = useSubmitGuard();
   const loadId = String(load.id);
   const items = useLoadItems(loadId);
   const canEditLoad = useCan({ resource: "loads", action: "edit", params: { id: loadId } }).data?.can === true;
@@ -51,17 +53,18 @@ export function LoadItemsCard({ load }: { load: Load }) {
     setOpen(true);
   };
 
-  const save = async () => {
-    const values = await form.validateFields();
-    setSaveError(null);
-    try {
-      await items.replaceItems(toLoadItemRequests(values.items));
-      message.success(t("loadDetail.items.saved"));
-      setOpen(false);
-    } catch (error) {
-      setSaveError(apiErrorText(error, t, t("loadDetail.items.saveError")));
-    }
-  };
+  const save = () =>
+    guard(async () => {
+      const values = await form.validateFields();
+      setSaveError(null);
+      try {
+        await items.replaceItems(toLoadItemRequests(values.items));
+        message.success(t("loadDetail.items.saved"));
+        setOpen(false);
+      } catch (error) {
+        setSaveError(apiErrorText(error, t, t("loadDetail.items.saveError")));
+      }
+    }).catch(() => undefined);
 
   const body = (() => {
     if (items.isLoading) return <Skeleton active className="table-card__state" paragraph={{ rows: 2 }} title={false} />;

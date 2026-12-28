@@ -21,6 +21,7 @@ import { restoreLoadDraftValues, useLoadDraft } from "@/hooks/loads/useLoadDraft
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import { useReplaceLoadItems } from "@/hooks/loads/useLoadItems";
 import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import type { ApiError } from "@/types/api.types";
 import type { LoadView } from "@/types/handoff.generated";
@@ -40,7 +41,7 @@ export const LoadCreate = () => {
   const draft = useLoadDraft();
   const replaceLoadItems = useReplaceLoadItems();
   const intent = useRef<LoadCreateIntent>("next");
-  const isSubmittingRef = useRef(false);
+  const guard = useSubmitGuard();
   const [savingAs, setSavingAs] = useState<LoadCreateIntent | null>(null);
   const [created, setCreated] = useState<CreatedLoad | null>(null);
   /** Đổi khóa để dựng lại form trống, kể cả các khối đang mở. */
@@ -97,19 +98,17 @@ export const LoadCreate = () => {
     window.scrollTo?.({ top: 0 });
   };
 
-  const submit = async (values: Record<string, unknown>) => {
-    if (isSubmittingRef.current) return;
-    isSubmittingRef.current = true;
-    setSavingAs(intent.current);
-    try {
-      await create(values);
-    } catch {
-      // onMutationError và errorNotification đã báo; form giữ nguyên để sửa rồi lưu lại.
-    } finally {
-      isSubmittingRef.current = false;
-      setSavingAs(null);
-    }
-  };
+  const submit = (values: Record<string, unknown>) =>
+    guard(async () => {
+      setSavingAs(intent.current);
+      try {
+        await create(values);
+      } catch {
+        // onMutationError và errorNotification đã báo; form giữ nguyên để sửa rồi lưu lại.
+      } finally {
+        setSavingAs(null);
+      }
+    });
 
   const { offered } = draft;
   const readValues = () => form.getFieldsValue(true) as Record<string, unknown>;

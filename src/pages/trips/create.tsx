@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 
 import { TripForm } from "@/components/trips/TripForm";
 import { routes } from "@/constants/routes";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useTripCreateSubmit } from "@/hooks/trips/useTripCreateSubmit";
 import type { ApiError } from "@/types/api.types";
 import type { TripView } from "@/types/handoff.generated";
@@ -14,6 +15,7 @@ import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 export const TripCreate = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const guard = useSubmitGuard();
   const { isAttachingLoad, preparePayload, attachPendingLoad, clearPendingLoad } =
     useTripCreateSubmit();
 
@@ -55,14 +57,16 @@ export const TripCreate = () => {
         disabled={isBusy}
         form={form}
         onCancel={() => navigate(routes.resources.trips.list)}
-        onFinish={async (values) => {
-          try {
-            const payload = preparePayload(values);
-            await formProps.onFinish?.(payload as unknown as Record<string, unknown>);
-          } catch {
-            clearPendingLoad();
-          }
-        }}
+        onFinish={(values) =>
+          void guard(async () => {
+            try {
+              const payload = preparePayload(values);
+              await formProps.onFinish?.(payload as unknown as Record<string, unknown>);
+            } catch {
+              clearPendingLoad();
+            }
+          })
+        }
         onValuesChange={formProps.onValuesChange}
         saveButtonProps={{ ...saveButtonProps, loading: isBusy }}
       />

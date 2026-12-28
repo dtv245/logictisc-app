@@ -1,0 +1,110 @@
+# Tiến độ chuẩn hóa và sửa lỗi Form
+
+- Nhánh gốc: `main` (`f7083004`, PR #28, #29, #30 đã gộp)
+- Cập nhật lần cuối: 2026-12-28
+
+## 1. Các Pull Request (gộp theo thứ tự 1 → 4)
+
+| # | Nhánh | Base | Phạm vi | Trạng thái | Link PR |
+|---|---|---|---|---|---|
+| 1 | `fix/form-loi-nang` | `main` | L-01..L-06, L-09, L-10 | đang làm | — |
+| 2 | `feat/form-chuan-chung` | `fix/form-loi-nang` | C-01..C-16 dùng chung, `CHUAN-FORM.md`, bộ kiểm thử chung, L-11, L-13 | chưa làm | — |
+| 3 | `feat/form-doi-xe-van-hanh` | `feat/form-chuan-chung` | Khách hàng, kho bãi, xe, tài xế, đơn hàng, chuyến xe, điều phối, L-07, L-08, L-12, L-14 | chưa làm | — |
+| 4 | `feat/form-tai-chinh-luong` | `feat/form-doi-xe-van-hanh` | F-01, hóa đơn, phiếu thu, quyết toán, lương, xóa code form không dùng | chưa làm | — |
+
+## 2. Lỗi đã xác nhận (Mục 3)
+
+| Mã | Mô tả | Nhánh | Trạng thái | Phần chưa làm / Ghi chú |
+|---|---|---|---|---|
+| L-01 | Hộp "Sửa dòng hàng" mở ra trống, bấm Lưu mất dòng hàng cũ | `fix/form-loi-nang` | xong | Commit riêng đầu tiên `c6c22868` (bỏ `preserve={false}` + kiểm thử StrictMode 2 dòng → thêm dòng 3 + Hủy mở lại) |
+| L-02 | Bấm đúp nút Lưu tạo hai bản ghi (`useSubmitGuard`) | `fix/form-loi-nang` | xong | Đã tạo `src/hooks/forms/useSubmitGuard.ts` và gắn vào toàn bộ form trang và hộp thoại gọi API |
+| L-03 | Nhấn Enter trong ô ngày gửi luôn cả form (`preventEnterSubmit`) | `fix/form-loi-nang` | đang làm | Tạo `src/utils/forms/preventEnterSubmit.ts` và gắn vào mọi form tạo/sửa |
+| L-04 | Hóa đơn trống vẫn lưu được | `fix/form-loi-nang` | chưa làm | Sửa `InvoiceForm.tsx` (bắt buộc khách, trước thuế > 0, tổng không âm, để trống lúc đầu) |
+| L-05 | Mở form sửa báo lỗi đỏ khi bản ghi thiếu liên kết (`GET /api/*/null`) | `fix/form-loi-nang` | chưa làm | Sửa `EntityPicker.tsx` coi `null` và `""` là chưa có giá trị |
+| L-06 | Chuyến COMPLETED/CANCELLED vẫn sửa được | `fix/form-loi-nang` | chưa làm | Khóa ở `pages/trips/edit.tsx`, ẩn nút Sửa ở chi tiết và danh sách |
+| L-07 | Không tạo được đơn khi chưa có bảng giá | `feat/form-doi-xe-van-hanh` | chưa làm | Thông điệp rõ theo mã lỗi + giữ nháp đơn cùng trình duyệt |
+| L-08 | Sửa đơn đổi tuyến bị mất giá và kẹt | `feat/form-doi-xe-van-hanh` | chưa làm | Giữ giá tuyến cũ + Báo giá lại + giá tay theo `RATE_OVERRIDE` + đổi tên tự sinh |
+| L-09 | Đơn cũ có nguồn lạ không sửa được (`ENUM_VALUE_INVALID`) | `fix/form-loi-nang` | chưa làm | Giá trị ngoài danh sách → trống + nhãn nhắc + bắt buộc chọn lại + dịch `ENUM_VALUE_INVALID` |
+| L-10 | Gõ xong nhấn Tab bị đổi thành gợi ý đầu tiên | `fix/form-loi-nang` | chưa làm | Hạng bằng lái → `Select` có tìm kiếm; 4 `AutoComplete` trong `AddressFields` thêm `defaultActiveFirstOption={false}` |
+| L-11 | Bỏ dở form mất dữ liệu, không có câu hỏi | `feat/form-chuan-chung` | chưa làm | `useDiscardConfirm` cho hộp + `warnWhenUnsavedChanges` + modal chặn chuyển trang + `beforeunload` |
+| L-12 | Gắn đơn vào chuyến liệt kê cả đơn không gắn được | `feat/form-doi-xe-van-hanh` | chưa làm | Lọc/làm mờ kèm lý do + báo rõ khi chuyến tạo xong mà gắn đơn hỏng + trạng thái/tải trọng xe |
+| L-13 | Báo lỗi hai lần và lời báo khó hiểu | `feat/form-chuan-chung` | chưa làm | Quy tắc C-08, sửa lỗi dòng hàng `0,quantity`, thông báo thành công một câu có tên việc |
+| L-14 | Số bị đổi ngầm hoặc nhận giá trị vô lý | `feat/form-doi-xe-van-hanh` | chưa làm | Bỏ clamp `min`/`max` ngầm sang `rules`, quãng đường/tải trọng > 0, kiểm tra SĐT/MST/VIN |
+
+## 3. Form dựng thêm (Mục 6) và Chuẩn chung (Mục 4)
+
+| Mã | Hạng mục | Nhánh | Trạng thái | Phần chưa làm / Ghi chú |
+|---|---|---|---|---|
+| C-01..C-16 | Chuẩn chung + `docs/ban-giao-agent/CHUAN-FORM.md` + bộ kiểm thử dùng chung | `feat/form-chuan-chung` | chưa làm | Cập nhật các component dùng chung và bộ kiểm thử bài 2, 3, 4, 6 |
+| F-01 | Mở kỳ lương (`POST /api/pay-periods`) + kiểm tra chuỗi quyết toán/lương | `feat/form-tai-chinh-luong` | chưa làm | Nút ở màn Quyết toán + empty state, chống chồng ngày, nút sang Chính sách khi thiếu |
+
+## 4. Từng form trong hệ thống (Mục 5)
+
+### Khách hàng, kho bãi, đội xe
+| Form | Tệp | Nhánh | Trạng thái | Phần chưa làm / Lý do |
+|---|---|---|---|---|
+| Khách hàng: trang tạo, trang sửa | `customers/CustomerForm` | `feat/form-doi-xe-van-hanh` | chưa làm | L-02, L-03, L-11, L-13, L-14, chuẩn C-01..C-16 |
+| Khách hàng: hộp tạo nhanh | `customers/CustomerCreateModal` | `feat/form-doi-xe-van-hanh` | chưa làm | Chuẩn C-01..C-16, bộ kiểm thử chung |
+| Kho bãi: trang và hộp | `terminals/TerminalForm`, `TerminalCreateModal` | `feat/form-doi-xe-van-hanh` | chưa làm | Mã tối đa 5 ký tự dưới ô, danh sách quốc gia chung (`VN`/`Việt Nam`), lỗi chung |
+| Xe: trang và hộp | `trucks/TruckForm`, `TruckCreateModal` | `feat/form-doi-xe-van-hanh` | chưa làm | L-02, L-05, L-14, chuẩn C-01..C-16 |
+| Thêm tài xế | `drivers/DriverCreateForm` | `feat/form-doi-xe-van-hanh` | chưa làm | L-10, chuẩn C-01..C-16 |
+| Sửa tài xế | `drivers/DriverForm`, `SalaryFields` | `feat/form-doi-xe-van-hanh` | chưa làm | Gộp thành 1 ô họ tên như lúc tạo, dùng chung hàm tách tên |
+| Giấy tờ tài xế (11 nhóm) | `drivers/profile/DriverRecordDialog`, `DriverRecordFields` | `feat/form-doi-xe-van-hanh` | chưa làm | L-10, L-11, đổi sang `ResourceModalFrame` |
+| Chấm công: thêm, sửa, hủy ca | `drivers/attendance/ShiftDialogs` | `feat/form-doi-xe-van-hanh` | chưa làm | L-02, L-11, giờ ra > giờ vào, `ResourceModalFrame` |
+
+### Đơn hàng
+| Form | Tệp | Nhánh | Trạng thái | Phần chưa làm / Lý do |
+|---|---|---|---|---|
+| Tạo đơn | `loads/form/*` | `feat/form-doi-xe-van-hanh` | chưa làm | L-07, chỉ hiện 1 lỗi thiếu điểm lấy/giao (không hiện lỗi vĩ độ/kinh độ thô) |
+| Sửa đơn | `loads/form/*`, `pages/loads/edit.tsx` | `feat/form-doi-xe-van-hanh` | chưa làm | L-08, L-09, chuẩn C-01..C-16 |
+| Dòng hàng | `loads/show/LoadItemsCard`, `loads/LoadItemsFields` | `feat/form-doi-xe-van-hanh` | đang làm | L-01 đã xong ở PR 1; PR 3 thống nhất bảng có tên cột với `LoadGoodsFields`, nút xóa không rớt dòng, ghi rõ cân nặng cả dòng |
+| Bổ sung thông tin thiếu | `loads/LoadMissingInfo` | `feat/form-doi-xe-van-hanh` | chưa làm | Hiện lỗi máy chủ dưới ô, chuẩn C-01..C-16 |
+| Báo sự cố | `loads/show/LoadExceptionReportModal` | `feat/form-doi-xe-van-hanh` | chưa làm | Lỗi theo ô, `ResourceModalFrame`, chuẩn C-01..C-16 |
+| Xử lý xong sự cố | `loads/show/LoadExceptionsCard` | `feat/form-doi-xe-van-hanh` | chưa làm | Chuẩn C-01..C-16 + kiểm thử lưu |
+| Gắn đơn vào chuyến | `LoadAttachTrip`, hộp gắn đơn ở trang chuyến | `feat/form-doi-xe-van-hanh` | chưa làm | L-12, chuẩn C-01..C-16 |
+| Tải tài liệu | `loads/show/DocumentUploadModal` | `feat/form-doi-xe-van-hanh` | chưa làm | Chỉ đồng nhất hình thức, giữ khóa (`DOCUMENT_UPLOAD_CONTRACT_CONFIRMED = false`) |
+| Hóa đơn từ cước, phụ phí xăng dầu | `loads/finance/PrimaryInvoiceForm`, `FscPreview` | `feat/form-doi-xe-van-hanh` | chưa làm | Chỉ đồng nhất hình thức, giữ khóa (`BILLING_COMMANDS_RUNTIME_VERIFIED = false`) |
+
+### Chuyến và điều phối
+| Form | Tệp | Nhánh | Trạng thái | Phần chưa làm / Lý do |
+|---|---|---|---|---|
+| Tạo, sửa chuyến | `trips/TripForm`, `pages/trips/create.tsx`, `edit.tsx` | `feat/form-doi-xe-van-hanh` | chưa làm | L-02, L-05, L-06 (PR 1); chuyển sang `EntityFormFrame` C-01 + L-14 (PR 3) |
+| Hộp tạo chuyến | `trips/TripCreateModal` | `feat/form-doi-xe-van-hanh` | chưa làm | L-12, chuẩn C-01..C-16 |
+| Phân công tài xế | `trips/show/TripDriverAssignments` | `feat/form-doi-xe-van-hanh` | chưa làm | Đổi "Đồng ý" → "Phân công", i18n đủ 3 ngôn ngữ, `NumberInput`, ngày chuẩn, lỗi theo ô |
+| Từ chối đề xuất xe | `tms-flow/RejectSuggestionModal` | `feat/form-doi-xe-van-hanh` | chưa làm | Lỗi theo ô, `ResourceModalFrame`, kiểm thử lưu |
+| Trang tài xế: báo sự cố, ảnh giao hàng | `driver-trip/IncidentForm`, `DriverProofPage` | `feat/form-doi-xe-van-hanh` | chưa làm | Chuẩn ô nhập và L-02, giữ nguyên cờ tắt |
+
+### Tài chính và lương
+| Form | Tệp | Nhánh | Trạng thái | Phần chưa làm / Lý do |
+|---|---|---|---|---|
+| Hóa đơn: tạo, sửa | `invoices/InvoiceForm` | `feat/form-tai-chinh-luong` | chưa làm | L-02..L-05 (PR 1); hoàn thiện C-01..C-16 (PR 4) |
+| Phiếu thu | `payments/PaymentForm` | `feat/form-tai-chinh-luong` | chưa làm | L-02, L-03 (PR 1); hoàn thiện C-01..C-16 (PR 4) |
+| Ghi chú, hủy phiếu thu | `PaymentNoteForm`, `PaymentCancelModal` | `feat/form-tai-chinh-luong` | chưa làm | Hủy bắt buộc có lý do, lỗi theo ô, kiểm thử lưu |
+| Chính sách trả tài xế | `settlements/DriverPayPolicyForm`, `DriverPayPolicyModal` | `feat/form-tai-chinh-luong` | chưa làm | L-03 (PR 1); nhắc trước khi lưu rằng chính sách không sửa được (PR 4) |
+| Mở kỳ lương (F-01) | `settlements/*` | `feat/form-tai-chinh-luong` | chưa làm | Dựng mới theo F-01 |
+| Tính quyết toán | `settlements/CalculateSettlementModal` | `feat/form-tai-chinh-luong` | chưa làm | Chuẩn C-01..C-16, xử lý `DRIVER_PAY_POLICY_UNAVAILABLE`, kiểm thử chuỗi |
+| Điều chỉnh, duyệt, khóa, mở lại quyết toán | `CreateAdjustmentModal`, `SettlementReasonModal` | `feat/form-tai-chinh-luong` | chưa làm | Chuẩn C-01..C-16, kiểm thử chuỗi |
+| Tính lương, hẹn trả, đối soát | `payroll/PayrollCalculateCard`, `RecentPayrolls`, `SchedulePayrollPaymentModal`, `ReconcilePayrollPaymentModal` | `feat/form-tai-chinh-luong` | chưa làm | Chuẩn C-01..C-16, kiểm thử chuỗi |
+| Xóa code form không dùng | `create.tsx`/`edit.tsx` của 9 resource 404, `ResourceCreatePage`, `ResourceEditPage`, kiểm tra `ResourceEditModal` & `resourceForms.ts` | `feat/form-tai-chinh-luong` | chưa làm | Kiểm tra toàn bộ import và hộp của `pages/products/list.tsx` trước khi xóa |
+
+## 5. Việc của backend (chỉ ghi lại, không tự làm)
+
+| Việc | Vì sao |
+|---|---|
+| Thêm `version` cho khách hàng, kho bãi, tài xế, hóa đơn | Hai người cùng sửa thì người sau đè mất của người trước mà không ai biết. Đã thử với khách hàng và tài xế |
+| Lưu và trả về `originTerminalId`, `destinationTerminalId` của đơn | App có gửi nhưng backend bỏ qua, nên mở sửa thì ô điểm lấy, điểm giao trống, chỉ còn chữ địa chỉ |
+| `GET` danh sách cho quy tắc giá và hợp đồng giá | Có `POST /api/rating/rules`, `/api/rating/contracts` nhưng không đọc lại được danh sách, nên chưa làm được màn Bảng giá |
+| Cho ghi lý do sửa giá khi sửa đơn | Tạo đơn có (`pricing`), sửa đơn (`UpdateLoadRequest`) không có |
+| Chặn sửa chuyến COMPLETED và CANCELLED | Đã thử với chuyến COMPLETED, hiện backend vẫn nhận |
+| Chặn hai kỳ lương chồng ngày nhau | Hiện chỉ chặn trùng mã (`PAY_PERIOD_EXISTS`). Chưa kiểm tra xem hai kỳ chồng nhau có làm một chuyến được tính hai lần không |
+| Không bắt buộc email tài xế, không bắt buộc mã bưu chính của kho bãi và đơn | Nhiều tài xế không có email, địa chỉ ở Việt Nam thường không ghi mã bưu chính |
+| Đọc và lưu cấu hình lương | Có lệnh ghi trong `/api/payroll/configuration`, chưa có lệnh đọc |
+| Kiểm tra định dạng điện thoại, mã số thuế | Hiện backend nhận mọi chữ |
+| Bật dịch vụ tính đường đi (`ROUTE_OPTIMIZATION_OSRM_BASE_URL`) | Thiếu thì báo giá trả 503 và không tạo được đơn nếu không có quyền nhập giá tay |
+
+Ghi chú địa chỉ Việt Nam: từ 01/07/2025 Việt Nam còn 34 tỉnh, thành và bỏ cấp huyện. Đợt này chỉ đổi nhãn thành "Phường, xã, thành phố" và cho gõ tự do; không đổi dữ liệu cũ và không thay danh mục 63 tỉnh (để người dùng quyết vì ảnh hưởng tra tọa độ và mã bưu chính).
+
+## 6. Tự quyết
+
+- Bắt đầu từ `main` (`f7083004`) vì PR #28, PR #29 và PR #30 đã gộp vào `main`.
+- Đường dẫn dùng chung sau PR #30 đã chuyển sang `src/hooks/crud/`, `src/hooks/ui/`, `src/utils/http/apiErrorText.ts`; giữ nguyên cấu trúc thư mục hiện tại, đặt `useSubmitGuard` ở `src/hooks/forms/useSubmitGuard.ts` và `preventEnterSubmit` ở `src/utils/forms/preventEnterSubmit.ts`.

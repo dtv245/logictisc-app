@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
 import { recordPath, routes } from "@/constants/routes";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { usePaymentCommand } from "@/hooks/payments/usePaymentCommand";
 import type { UpdatePaymentRequest } from "@/types/payments/payment.dto";
 import type { Payment } from "@/types/payments/payments.types";
@@ -16,21 +17,23 @@ import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 export const PaymentNoteForm = ({ payment }: { payment: Payment }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const guard = useSubmitGuard();
   const { open: notify } = useNotification();
   const [form] = Form.useForm();
   const { error, isSaving, run } = usePaymentCommand();
   const back = () => navigate(recordPath(routes.resources.payments.show, payment.id));
 
-  const save = async ({ description, referenceNumber }: UpdatePaymentRequest) => {
-    // Xóa trắng ô là xóa ghi chú cũ, nên gửi `null` thay vì bỏ qua.
-    const saved = await run(
-      (commands) => commands.update(payment.id, { description: description?.trim() || null, referenceNumber: referenceNumber?.trim() || null }),
-      { onError: (failure) => applyBackendFieldErrors(form, failure.errors ?? {}), payment },
-    );
-    if (!saved) return;
-    notify?.({ message: t("payments.edit.saved"), type: "success" });
-    back();
-  };
+  const save = ({ description, referenceNumber }: UpdatePaymentRequest) =>
+    guard(async () => {
+      // Xóa trắng ô là xóa ghi chú cũ, nên gửi `null` thay vì bỏ qua.
+      const saved = await run(
+        (commands) => commands.update(payment.id, { description: description?.trim() || null, referenceNumber: referenceNumber?.trim() || null }),
+        { onError: (failure) => applyBackendFieldErrors(form, failure.errors ?? {}), payment },
+      );
+      if (!saved) return;
+      notify?.({ message: t("payments.edit.saved"), type: "success" });
+      back();
+    });
 
   return (
     <Form

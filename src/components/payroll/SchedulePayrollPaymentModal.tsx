@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { CommandError } from "@/components/ui/CommandError";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { PayrollPaymentActionsResult } from "@/hooks/payroll/usePayrollPaymentActions";
 import { usePayrollText } from "@/hooks/payroll/usePayrollText";
 import { ApiHttpError } from "@/lib/httpError";
@@ -24,6 +25,7 @@ interface SchedulePayrollPaymentModalProps {
 
 export const SchedulePayrollPaymentModal = ({ actions, item, retry }: SchedulePayrollPaymentModalProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const { money } = usePayrollText();
   const [form] = Form.useForm<PaymentForm>();
   const [isOpen, setIsOpen] = useState(false);
@@ -34,34 +36,35 @@ export const SchedulePayrollPaymentModal = ({ actions, item, retry }: SchedulePa
   const text = (key: string) => t(`payrollRuns.pay.${key}`);
   const title = text(retry ? "retry" : "schedule");
 
-  const submit = async (values: PaymentForm) => {
-    const destination = values.destinationReference?.trim();
-    try {
-      const payment = await actions.execute({
-        action: "schedule",
-        itemId: item.id,
-        payload: {
-          idempotencyKey,
-          paymentMethod: values.paymentMethod,
-          providerKey: values.providerKey.trim(),
-          ...(destination ? { destinationReference: destination } : {}),
-        },
-      });
-      if (!payment) return;
-      setIsOpen(false);
-      form.resetFields();
-      setIdempotencyKey(crypto.randomUUID());
-    } catch (error) {
-      // Lỗi chung đã hiện trong hộp thoại, ở đây chỉ gắn lỗi vào từng ô.
-      if (!(error instanceof ApiHttpError) || !error.errors) return;
-      applyBackendFieldErrors({
-        scrollToField: (name, options) => {
-          if (isFormField(name)) form.scrollToField(name, options);
-        },
-        setFields: (fields) => form.setFields(fields.flatMap(({ errors, name }) => (isFormField(name) ? [{ errors, name }] : []))),
-      }, error.errors);
-    }
-  };
+  const submit = (values: PaymentForm) =>
+    guard(async () => {
+      const destination = values.destinationReference?.trim();
+      try {
+        const payment = await actions.execute({
+          action: "schedule",
+          itemId: item.id,
+          payload: {
+            idempotencyKey,
+            paymentMethod: values.paymentMethod,
+            providerKey: values.providerKey.trim(),
+            ...(destination ? { destinationReference: destination } : {}),
+          },
+        });
+        if (!payment) return;
+        setIsOpen(false);
+        form.resetFields();
+        setIdempotencyKey(crypto.randomUUID());
+      } catch (error) {
+        // Lỗi chung đã hiện trong hộp thoại, ở đây chỉ gắn lỗi vào từng ô.
+        if (!(error instanceof ApiHttpError) || !error.errors) return;
+        applyBackendFieldErrors({
+          scrollToField: (name, options) => {
+            if (isFormField(name)) form.scrollToField(name, options);
+          },
+          setFields: (fields) => form.setFields(fields.flatMap(({ errors, name }) => (isFormField(name) ? [{ errors, name }] : []))),
+        }, error.errors);
+      }
+    });
 
   return (
     <>

@@ -12,6 +12,7 @@ import { useDriverDocuments } from "@/hooks/drivers/useDriverDocuments";
 import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest";
 import { useDriverRecordMutation } from "@/hooks/drivers/useDriverRecords";
 import { useDriverRecordText } from "@/hooks/drivers/useDriverRecordText";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useDialogSession } from "@/hooks/ui/useDialogSession";
 import type { ApiError } from "@/types/api.types";
 import type { DriverRecordAction } from "@/types/drivers/driverRecordAction.types";
@@ -49,6 +50,7 @@ const SaveError = ({ error }: { error: unknown }) => {
 
 const RecordForm = ({ action, driverId, onClose, open }: DialogProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const [form] = Form.useForm<Record<string, unknown>>();
   const { error, isLoading, mutateAsync } = useDriverRecordMutation(driverId);
   const done = useSaved(onClose);
@@ -58,15 +60,15 @@ const RecordForm = ({ action, driverId, onClose, open }: DialogProps) => {
   // Chưa có tệp nào để chọn thì không hỏi; giá trị đang lưu vẫn được gửi lại nguyên vẹn.
   const shown = visibleFields(fields, action.kind === "edit").filter(({ kind }) => kind !== "document" || documents.length > 0);
 
-  const submit = async (values: Record<string, unknown>) => {
-    if (isLoading) return;
-    try {
-      await mutateAsync({ body: toRequestBody(fields, values, record), recordId: record?.id, section });
-      done("saved");
-    } catch (reason) {
-      applyBackendFieldErrors(form, (reason as ApiError).errors ?? {});
-    }
-  };
+  const submit = (values: Record<string, unknown>) =>
+    guard(async () => {
+      try {
+        await mutateAsync({ body: toRequestBody(fields, values, record), recordId: record?.id, section });
+        done("saved");
+      } catch (reason) {
+        applyBackendFieldErrors(form, (reason as ApiError).errors ?? {});
+      }
+    });
 
   return (
     <Modal
@@ -157,11 +159,14 @@ const SensitiveDrawer = ({ action, driverId, onClose, open }: DialogProps) => {
 
 const DeactivateRecord = ({ action, driverId, onClose, open }: DialogProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const { error, isLoading, mutateAsync } = useDriverRecordMutation(driverId);
   const done = useSaved(onClose);
   const group = action.section === "accidents" ? "cancelAccident" : "deactivate";
   const submit = () =>
-    mutateAsync({ recordId: action.record?.id, section: action.section }).then(() => done("deactivated"), () => undefined);
+    guard(() =>
+      mutateAsync({ recordId: action.record?.id, section: action.section }).then(() => done("deactivated"), () => undefined),
+    );
 
   return (
     <Modal

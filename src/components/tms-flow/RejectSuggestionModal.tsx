@@ -2,6 +2,8 @@
 import { Form, Input, Modal, Radio, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
+
 const REASONS = ["vehicle", "driver", "equipment", "schedule", "other"] as const;
 const REASON_MAX = 1000;
 
@@ -20,12 +22,13 @@ interface RejectValues {
 
 export function RejectSuggestionModal({ isSaving, onClose, onSubmit, open, truckNumber }: RejectSuggestionModalProps) {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const [form] = Form.useForm<RejectValues>();
   const choice = Form.useWatch("choice", form);
   const text = (key: string, values?: Record<string, unknown>) => t(`dispatchBoard.reject.${key}`, values);
 
   const submit = ({ choice: picked, note = "" }: RejectValues) =>
-    onSubmit([picked === "other" ? "" : text(`reasons.${picked}`), note.trim()].filter(Boolean).join(". "));
+    void guard(() => onSubmit([picked === "other" ? "" : text(`reasons.${picked}`), note.trim()].filter(Boolean).join(". ")));
 
   return (
     <Modal

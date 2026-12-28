@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { PayrollSettlementPicker } from "@/components/payroll/PayrollSettlementPicker";
 import { CommandError } from "@/components/ui/CommandError";
 import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from "@/constants/currency";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { PayrollActionsResult } from "@/hooks/payroll/usePayrollActions";
 import { usePayrollText } from "@/hooks/payroll/usePayrollText";
 import { usePayPeriods } from "@/hooks/settlements/settlement.query";
@@ -41,6 +42,7 @@ interface PayrollCalculateCardProps {
 
 export const PayrollCalculateCard = ({ actions, initialPeriodId, onCreated }: PayrollCalculateCardProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const { money, periodText } = usePayrollText();
   const { isError, isLoading, payPeriods, refetch } = usePayPeriods();
   const [form] = Form.useForm<CalculateForm>();
@@ -57,25 +59,26 @@ export const PayrollCalculateCard = ({ actions, initialPeriodId, onCreated }: Pa
   const period = openPeriods.find(({ id }) => id === chosenPeriodId);
   const total = money(selected.reduce((sum, { settlementNet }) => sum.plus(settlementNet), new Decimal(0)), currency);
 
-  const calculate = async () => {
-    if (!payload) return;
-    try {
-      const run = await actions.execute({ action: "calculate", payload });
-      if (!run) return;
-      setPayload(undefined);
-      setIdempotencyKey(crypto.randomUUID());
-      onCreated(run.id);
-    } catch (error) {
-      // Hộp thoại vẫn mở kèm câu lỗi; ở đây chỉ gắn lỗi vào từng ô của form phía sau.
-      if (!(error instanceof ApiHttpError) || !error.errors) return;
-      applyBackendFieldErrors({
-        scrollToField: (name, options) => {
-          if (isFormField(name)) form.scrollToField(name, { block: "center", ...options });
-        },
-        setFields: (fields) => form.setFields(fields.flatMap(({ errors, name }) => (isFormField(name) ? [{ errors, name }] : []))),
-      }, error.errors);
-    }
-  };
+  const calculate = () =>
+    guard(async () => {
+      if (!payload) return;
+      try {
+        const run = await actions.execute({ action: "calculate", payload });
+        if (!run) return;
+        setPayload(undefined);
+        setIdempotencyKey(crypto.randomUUID());
+        onCreated(run.id);
+      } catch (error) {
+        // Hộp thoại vẫn mở kèm câu lỗi; ở đây chỉ gắn lỗi vào từng ô của form phía sau.
+        if (!(error instanceof ApiHttpError) || !error.errors) return;
+        applyBackendFieldErrors({
+          scrollToField: (name, options) => {
+            if (isFormField(name)) form.scrollToField(name, { block: "center", ...options });
+          },
+          setFields: (fields) => form.setFields(fields.flatMap(({ errors, name }) => (isFormField(name) ? [{ errors, name }] : []))),
+        }, error.errors);
+      }
+    });
 
   return (
     <Card loading={isLoading} title={text("title")}>

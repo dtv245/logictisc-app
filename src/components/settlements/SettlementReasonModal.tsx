@@ -3,6 +3,7 @@ import { Form, Input, Modal, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { CommandError } from "@/components/ui/CommandError";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { UseSettlementActionsResult } from "@/hooks/settlements/useSettlementActions";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
 
@@ -21,18 +22,20 @@ interface SettlementReasonModalProps {
 
 export const SettlementReasonModal = ({ action, actions, initialReason, onClose, onDone }: SettlementReasonModalProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const [form] = Form.useForm<{ reason: string }>();
   const text = (key: string) => t(`driverSettlements.reason.${action}.${key}`);
   const { error, pending } = actions;
 
-  const submit = async ({ reason }: { reason: string }) => {
-    try {
-      const result = await actions.execute({ action, payload: { reason: reason.trim() } });
-      if (result) onDone(result);
-    } catch {
-      // Lỗi đã có trong `actions.error` và hiện ngay dưới ô lý do; giữ lại chữ đã nhập để gửi lại.
-    }
-  };
+  const submit = ({ reason }: { reason: string }) =>
+    guard(async () => {
+      try {
+        const result = await actions.execute({ action, payload: { reason: reason.trim() } });
+        if (result) onDone(result);
+      } catch {
+        // Lỗi đã có trong `actions.error` và hiện ngay dưới ô lý do; giữ lại chữ đã nhập để gửi lại.
+      }
+    });
 
   return (
     <Modal

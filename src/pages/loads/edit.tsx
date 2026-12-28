@@ -15,6 +15,7 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { loadShowPath, routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
@@ -27,6 +28,7 @@ import { fromLoadApiUnits, toLoadApiUnits } from "@/utils/loads/loadUnits";
 export const LoadEdit = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
 
   const { form, formProps, saveButtonProps, queryResult } = useForm<BaseRecord, ApiError, Record<string, unknown>>({
     action: "edit",
@@ -97,7 +99,9 @@ export const LoadEdit = () => {
             initialValues={formValues ?? {}}
             isEdit
             onFinish={(values) =>
-              void formProps.onFinish?.(contract.prepare(toLoadApiUnits(values, contract.getRecord())))
+              void guard(() =>
+                formProps.onFinish?.(contract.prepare(toLoadApiUnits(values, contract.getRecord()))),
+              ).catch(() => undefined)
             }
             onValuesChange={(changed, values) => {
               contract.onValuesChange(changed, values);
