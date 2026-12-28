@@ -758,95 +758,31 @@
 }
 
 // =============================================================================
-// 6. STATUS BADGES & DOTS
+// 6. STATUS TAG
 // =============================================================================
 
-.status-badge {
+.ant-tag.status-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 2px 8px;
+  max-width: 100%;
+  margin-inline-end: 0;
+  padding: 3px 8px;
   border-radius: v.$radius-full;
   font-size: v.$font-size-xs;
   font-weight: v.$font-weight-medium;
-  line-height: 1.4;
-  white-space: nowrap;
+  line-height: 16px;
 
-  &--success {
-    background: var(--color-success-bg);
-    color: var(--color-success-text);
-    border: 1px solid var(--color-success-border);
+  .status-tag__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
   }
 
-  &--warning {
-    background: var(--color-warning-bg);
-    color: var(--color-warning-text);
-    border: 1px solid var(--color-warning-border);
-  }
-
-  &--error {
-    background: var(--color-error-bg);
-    color: var(--color-error-text);
-    border: 1px solid var(--color-error-border);
-  }
-
-  &--processing,
-  &--info {
-    background: var(--color-info-bg);
-    color: var(--color-info-text);
-    border: 1px solid var(--color-info-border);
-  }
-
-  &--neutral {
-    background: var(--color-neutral-bg);
-    color: var(--color-neutral-text);
-    border: 1px solid var(--color-neutral-border);
-  }
-}
-
-.status-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--color-neutral);
-
-  &--success { background-color: var(--color-success); }
-  &--warning { background-color: var(--color-warning); }
-  &--error   { background-color: var(--color-error); }
-  &--info    { background-color: var(--color-info); }
-  &--neutral { background-color: var(--color-neutral); }
-
-  &--pulse {
-    position: relative;
-
-    &::after {
-      content: "";
-      position: absolute;
-      top: -2px;
-      left: -2px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: inherit;
-      opacity: 0.6;
-      animation: status-pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1);
-    }
-  }
-}
-
-@keyframes status-pulse {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.7;
-  }
-  70% {
-    transform: scale(1.8);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.8);
-    opacity: 0;
+  .status-tag__icon {
+    display: inline-flex;
+    flex: none;
   }
 }
 

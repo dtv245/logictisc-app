@@ -16,7 +16,7 @@ export interface StatusTagProps {
   style?: CSSProperties;
 }
 
-/** Nhãn trạng thái: chữ đậm màu, nền nhạt và viền cùng tông. Luôn có chữ, màu không đứng một mình. */
+/** Nhãn trạng thái: chấm màu, chữ đậm màu và nền nhạt cùng tông. Luôn có chữ, màu không đứng một mình. */
 export function StatusTag({
   label,
   tone = "neutral",
@@ -36,18 +36,13 @@ export function StatusTag({
       aria-label={label}
       role="status"
       className={`status-tag status-tag--${resolvedTone} ${className ?? ""}`.trim()}
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 4,
-        color: colors.text,
-        backgroundColor: colors.background,
-        borderColor: colors.border,
-        marginInlineEnd: 0,
-        ...style,
-      }}
+      style={{ backgroundColor: colors.background, borderColor: colors.border, color: colors.text, ...style }}
     >
-      {icon ? <span aria-hidden="true">{icon}</span> : null}
+      {icon ? (
+        <span aria-hidden="true" className="status-tag__icon">{icon}</span>
+      ) : (
+        <span aria-hidden="true" className="status-tag__dot" style={{ backgroundColor: colors.dot }} />
+      )}
       <span>{label}</span>
     </Tag>
   );

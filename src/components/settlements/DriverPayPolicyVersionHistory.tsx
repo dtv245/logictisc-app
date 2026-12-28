@@ -1,9 +1,10 @@
 import React from "react";
-import { Badge, Button, Space, Table, Tag, Tooltip, Typography } from "antd";
+import { Button, Space, Table, Tag, Tooltip, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { PlusOutlined, HistoryOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 
+import { StatusTag } from "@/components/ui/StatusTag";
 import type { DriverPayPolicyView, PayMethod } from "@/types/drivers/driverPayPolicy.dto";
 import { formatPayRate } from "@/utils/drivers/driverPayPolicy";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
@@ -47,7 +48,7 @@ export const DriverPayPolicyVersionHistory: React.FC<DriverPayPolicyVersionHisto
         return (
           <Space size={4}>
             <Tag color={isLatest ? "blue" : "default"}>v{version}</Tag>
-            {isLatest && <Badge status="success" text={t("settlements.latest", "Latest")} />}
+            {isLatest && <StatusTag label={t("settlements.latest", "Latest")} tone="success" />}
           </Space>
         );
       },
@@ -85,12 +86,12 @@ export const DriverPayPolicyVersionHistory: React.FC<DriverPayPolicyVersionHisto
       render: (_, record) => {
         const isLatest = latestVersion?.id === record.id;
         if (!record.active) {
-          return <Tag color="error">{t("settlements.inactive", "Inactive")}</Tag>;
+          return <StatusTag label={t("settlements.inactive", "Inactive")} />;
         }
         return isLatest ? (
-          <Tag color="success">{t("settlements.active", "Active")}</Tag>
+          <StatusTag label={t("settlements.active", "Active")} tone="success" />
         ) : (
-          <Tag color="warning">{t("settlements.historicalArchived", "Archived (Read-Only)")}</Tag>
+          <StatusTag label={t("settlements.historicalArchived", "Archived (Read-Only)")} />
         );
       },
     },

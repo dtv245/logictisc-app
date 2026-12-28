@@ -53,9 +53,9 @@ export const usePayPolicyColumns = ({
       minWidth: 140,
       render: (_, record) =>
         record.driverId ? (
-          <Tag color="purple">{t("settlements.specificDriver", "Specific Driver")}</Tag>
+          <Tag>{t("settlements.specificDriver", "Specific Driver")}</Tag>
         ) : (
-          <Tag color="cyan">{t("settlements.defaultAllDrivers", "Default (All Drivers)")}</Tag>
+          <Tag>{t("settlements.defaultAllDrivers", "Default (All Drivers)")}</Tag>
         ),
     },
     {
@@ -64,7 +64,7 @@ export const usePayPolicyColumns = ({
       key: "payMethod",
       width: 130,
       minWidth: 110,
-      render: (method: PayMethod) => <Tag color="blue">{t(`settlements.payMethods.${method}`)}</Tag>,
+      render: (method: PayMethod) => <Tag>{t(`settlements.payMethods.${method}`)}</Tag>,
     },
     {
       title: t("settlements.rate", "Current Rate"),
@@ -83,7 +83,7 @@ export const usePayPolicyColumns = ({
         const totalVersions = groupedPolicies.get(record.policyCode)?.length ?? 1;
         return (
           <Space size={4} wrap>
-            <Tag color="geekblue">v{version}</Tag>
+            <Tag>v{version}</Tag>
             {totalVersions > 1 && (
               <Text type="secondary" style={{ fontSize: 12 }}>
                 ({totalVersions} {t("settlements.versionsCount", "versions")})

@@ -146,7 +146,7 @@ export const TripDriverAssignments = ({
       key: "driverName",
       render: (name: string, record: TripDriverAssignment) => (
         <Space>
-          <UserOutlined style={{ color: "#64748b" }} />
+          <UserOutlined style={{ color: "var(--color-text-tertiary)" }} />
           <Typography.Text strong>{name || record.driverId}</Typography.Text>
         </Space>
       ),
@@ -156,12 +156,7 @@ export const TripDriverAssignments = ({
       dataIndex: "assignmentType",
       key: "assignmentType",
       render: (role: string) => {
-        const isPrimary = (role || "").toUpperCase() === "PRIMARY";
-        return (
-          <Tag color={isPrimary ? "blue" : "purple"} style={{ marginInlineEnd: 0 }}>
-            {getAssignmentRoleLabel(role, t)}
-          </Tag>
-        );
+        return <Tag style={{ marginInlineEnd: 0 }}>{getAssignmentRoleLabel(role, t)}</Tag>;
       },
     },
     {

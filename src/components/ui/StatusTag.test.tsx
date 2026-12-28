@@ -31,6 +31,18 @@ describe("StatusTag", () => {
     expect(getComputedStyle(screen.getByRole("status")).backgroundColor).not.toBe(light);
   });
 
+  it("có chấm màu của tông đứng trước chữ, có biểu tượng thì không vẽ chấm", () => {
+    render(
+      <ConfigProvider theme={createAppTheme({ dark: false })}>
+        <StatusTag label="Trễ" tone="error" />
+        <StatusTag label="Cấm chạy" statusKey="stop" statusMap={{ stop: { icon: <i data-testid="stop" />, tone: "error" } }} />
+      </ConfigProvider>,
+    );
+    const dotOf = (name: string) => screen.getByRole("status", { name }).querySelector(".status-tag__dot");
+    expect(dotOf("Trễ")).toHaveStyle({ backgroundColor: "#f43f5e" });
+    expect(dotOf("Cấm chạy")).toBeNull();
+  });
+
   it("bảng riêng thắng tông truyền vào, không phân biệt hoa thường, kèm được biểu tượng", () => {
     const statusMap = {
       driving: "processing",

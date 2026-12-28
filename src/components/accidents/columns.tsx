@@ -9,10 +9,7 @@ import type { AccidentReport } from "@/types/accidents/accidents.types";
 
 /**
  * Bảng ánh xạ mức độ nghiêm trọng (severity) sang semantic StatusTone / StatusStyleConfig:
- * - minor: Vàng nhạt (Amber tokens: #854d0e trên nền #fefce8, contrast 6.8:1 > 4.5:1 đạt chuẩn WCAG AA)
- * - moderate: warning (Cam #b45309 trên nền #fffbeb)
- * - severe / serious: error (Đỏ #b91c1c trên nền #fef2f2)
- * - fatal: error (Đỏ nguy hiểm)
+ * nhẹ là vàng, trung bình trở lên là đỏ.
  */
 export const accidentSeverityMap: Record<string, StatusTone> = {
   minor: "warning",

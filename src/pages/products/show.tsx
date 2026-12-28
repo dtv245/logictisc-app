@@ -4,7 +4,8 @@
 
 import { Show, TextField } from "@refinedev/antd";
 import { useShow } from "@refinedev/core";
-import { Descriptions, Tag } from "antd";
+import { Descriptions } from "antd";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { useTranslation } from "react-i18next";
 
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
@@ -47,9 +48,10 @@ export const ProductShow = () => {
           <TextField value={record?.stockQuantity} />
         </Descriptions.Item>
         <Descriptions.Item label={t("products.columns.active")}>
-          <Tag color={record?.active ? "green" : "default"}>
-            {record?.active ? t("products.status.active") : t("products.status.inactive")}
-          </Tag>
+          <StatusTag
+            label={record?.active ? t("products.status.active") : t("products.status.inactive")}
+            tone={record?.active ? "success" : "neutral"}
+          />
         </Descriptions.Item>
       </Descriptions>
     </Show>

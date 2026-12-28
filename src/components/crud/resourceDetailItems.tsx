@@ -1,5 +1,5 @@
 /** Chuyển một bản ghi thành các dòng nhãn/giá trị cho ResourceDetailView. */
-import { Space, Tag, Typography } from "antd";
+import { Space, Typography } from "antd";
 import type { i18n as I18n, TFunction } from "i18next";
 import type { ReactNode } from "react";
 
@@ -229,11 +229,10 @@ const describeField = (
   if (typeof rawValue === "boolean") {
     return {
       value: (
-        <Tag color={rawValue ? "green" : "default"}>
-          {rawValue
-            ? t("common.yes", { defaultValue: "Có" })
-            : t("common.no", { defaultValue: "Không" })}
-        </Tag>
+        <StatusTag
+          label={rawValue ? t("common.yes", { defaultValue: "Có" }) : t("common.no", { defaultValue: "Không" })}
+          tone={rawValue ? "success" : "neutral"}
+        />
       ),
     };
   }
