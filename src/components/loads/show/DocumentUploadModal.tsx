@@ -5,6 +5,7 @@ import type { UploadFile } from "antd/es/upload/interface";
 import { useTranslation } from "react-i18next";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { useDocumentUpload } from "@/hooks/documents/useDocumentUpload";
 import { DOCUMENT_UPLOAD_CONTRACT_CONFIRMED } from "@/api/documents/documents.api";
 import type { Document, DocumentType } from "@/types/documents/document.types";
@@ -132,6 +133,7 @@ const ConfirmedDocumentUploadModal = ({
           form={form}
           initialValues={defaultValues}
           layout="vertical"
+          onKeyDown={preventEnterSubmit}
           style={{ marginTop: 16 }}
         >
           <Form.Item

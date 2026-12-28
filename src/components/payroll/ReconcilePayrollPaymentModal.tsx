@@ -13,6 +13,7 @@ import { ApiHttpError } from "@/lib/httpError";
 import type { PayrollReconciliationCase, ReconcileBankPayload } from "@/types/payroll/payroll.dto";
 import { DATE_DISPLAY_FORMAT } from "@/utils/forms/dateField";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 type EvidenceForm = Omit<ReconcileBankPayload, "caseEventId" | "idempotencyKey" | "occurredAt"> & { occurredAt: Dayjs };
 
@@ -95,7 +96,7 @@ export const ReconcilePayrollPaymentModal = ({ actions, evidenceCase }: Reconcil
       >
         <Alert description={text("recordText")} message={money(evidenceCase.amount, evidenceCase.currency)} showIcon style={{ marginBottom: 16 }} type="info" />
         <CommandError error={actions.error} />
-        <Form form={form} initialValues={{ currency: evidenceCase.currency }} layout="vertical" onFinish={(values) => void submit(values)}>
+        <Form form={form} initialValues={{ currency: evidenceCase.currency }} layout="vertical" onFinish={(values) => void submit(values)} onKeyDown={preventEnterSubmit}>
           <Form.Item label={text("outcome")} name="outcome" rules={[{ required: true }]}>
             <Select options={(["SUCCEEDED", "FAILED"] as const).map((value) => ({ label: t(`payrollRuns.pay.states.${value}`), value }))} />
           </Form.Item>

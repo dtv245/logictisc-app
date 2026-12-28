@@ -14,6 +14,7 @@ import { useDriverTripView } from "@/hooks/driver-trip/useDriverTrip";
 import { useDriverTripText } from "@/hooks/driver-trip/useDriverTripText";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { currentStop, nextStep } from "@/utils/driver-trip/driverTrip";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 interface ProofForm {
   damaged: number;
@@ -88,6 +89,7 @@ export const DriverProofPage = () => {
             initialValues={{ damaged: 0, received: total ?? undefined }}
             layout="vertical"
             onFinish={send}
+            onKeyDown={preventEnterSubmit}
             scrollToFirstError
             size="large"
           >

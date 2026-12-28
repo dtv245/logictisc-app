@@ -18,6 +18,7 @@ import type { CalculatePayrollPayload } from "@/types/payroll/payroll.dto";
 import type { DriverSettlementView, PayPeriodView } from "@/types/settlements/settlement.dto";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { DATE_DISPLAY_FORMAT } from "@/utils/forms/dateField";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { isStatus } from "@/utils/status/statusMatch";
 
 interface CalculateForm {
@@ -106,6 +107,7 @@ export const PayrollCalculateCard = ({ actions, initialPeriodId, onCreated }: Pa
               payPeriodId: values.payPeriodId,
               settlementIds: values.settlementIds.map(({ id }) => id),
             })}
+          onKeyDown={preventEnterSubmit}
           onValuesChange={(changed: Partial<CalculateForm>) => {
             // Quyết toán đã chọn chỉ đúng với một kỳ và một loại tiền.
             if (changed.payPeriodId || changed.currency) form.setFieldValue("settlementIds", []);

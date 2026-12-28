@@ -3,6 +3,7 @@ import { Form, Input, Modal, Radio, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 const REASONS = ["vehicle", "driver", "equipment", "schedule", "other"] as const;
 const REASON_MAX = 1000;
@@ -43,7 +44,7 @@ export function RejectSuggestionModal({ isSaving, onClose, onSubmit, open, truck
       open={open}
       title={text("title", { truck: truckNumber })}
     >
-      <Form form={form} layout="vertical" onFinish={submit} preserve={false}>
+      <Form form={form} layout="vertical" onFinish={submit} onKeyDown={preventEnterSubmit} preserve={false}>
         <Form.Item label={text("question")} name="choice">
           <Radio.Group className="dispatch-reject-reasons">
             {REASONS.map((reason) => (

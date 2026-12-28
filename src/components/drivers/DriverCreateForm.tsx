@@ -32,6 +32,7 @@ import { nowInVietnam } from "@/utils/drivers/driverRecordValues";
 import { missingLicenseClass } from "@/utils/drivers/licenseClass";
 import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { DATE_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 const Third = ({ children }: { children: ReactNode }) => <Col md={8} xs={24}>{children}</Col>;
 const Half = ({ children }: { children: ReactNode }) => <Col sm={12} xs={24}>{children}</Col>;
@@ -143,6 +144,7 @@ export const DriverCreateForm = () => {
         initialValues={{ joinedDate: dayjs().startOf("day").toISOString(), salaryCurrency: DEFAULT_CURRENCY, salaryType: "MONTHLY" }}
         layout="vertical"
         onFinish={(submitted) => void submit(submitted)}
+        onKeyDown={preventEnterSubmit}
         scrollToFirstError={{ block: "center" }}
         validateTrigger="onBlur"
       >

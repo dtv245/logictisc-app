@@ -12,6 +12,7 @@ import { FormSection } from "@/components/forms/FormSection";
 import { NumberInput } from "@/components/forms/NumberInput";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { driverLabel } from "@/utils/forms/relationLabels";
 import { TRUCK_STATUSES, TRUCK_TYPES, truckStatusLabel, truckTypeLabel } from "@/utils/trucks/truckDisplay";
 
@@ -66,6 +67,7 @@ export const TruckForm = ({
       onFinish={(values: Record<string, unknown>) =>
         onFinish?.(values.adrEquipmentIsAdrCertified ? values : { ...values, ...NO_ADR_DETAILS })
       }
+      onKeyDown={preventEnterSubmit}
       onValuesChange={handleValuesChange}
       scrollToFirstError
       validateTrigger="onBlur"

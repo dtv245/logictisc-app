@@ -6,6 +6,7 @@ import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
 import { NumberInput } from "@/components/forms/NumberInput";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { numberedLabel } from "@/utils/forms/relationLabels";
 
 /**
@@ -42,6 +43,7 @@ export const TripForm = ({
       initialValues={defaultValues}
       layout="vertical"
       onFinish={onFinish}
+      onKeyDown={preventEnterSubmit}
       onValuesChange={onValuesChange}
       scrollToFirstError
       validateTrigger="onBlur"

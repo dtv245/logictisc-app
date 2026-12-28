@@ -9,6 +9,7 @@ import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { usePaymentCommand } from "@/hooks/payments/usePaymentCommand";
 import type { Payment } from "@/types/payments/payments.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 interface PaymentCancelProps {
   onClose: () => void;
@@ -30,7 +31,7 @@ const CancelForm = ({ onClose, payment }: PaymentCancelProps) => {
     });
 
   return (
-    <Form<{ reason: string }> disabled={isSaving} layout="vertical" onFinish={(values) => void cancel(values)}>
+    <Form<{ reason: string }> disabled={isSaving} layout="vertical" onFinish={(values) => void cancel(values)} onKeyDown={preventEnterSubmit}>
       <Typography.Paragraph>{t("payments.cancel.text", { number: payment.invoiceNumber ?? "" })}</Typography.Paragraph>
       <Form.Item
         label={t("payments.cancel.reason")}

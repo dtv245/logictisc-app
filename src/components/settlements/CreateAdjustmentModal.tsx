@@ -13,6 +13,7 @@ import type { UseSettlementActionsResult } from "@/hooks/settlements/useSettleme
 import { ApiHttpError } from "@/lib/httpError";
 import type { SettlementAdjustmentPayload } from "@/types/settlements/settlement.dto";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { numberedLabel } from "@/utils/forms/relationLabels";
 
 type AdjustmentLine = SettlementAdjustmentPayload["lines"][number];
@@ -94,7 +95,7 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
       title={t("settlements.workflow.adjustments")}
       width={760}
     >
-      <Form form={form} id={FORM_ID} layout="vertical" onFinish={submit} scrollToFirstError validateTrigger="onBlur">
+      <Form form={form} id={FORM_ID} layout="vertical" onFinish={submit} onKeyDown={preventEnterSubmit} scrollToFirstError validateTrigger="onBlur">
         <Alert
           message={t("settlements.workflow.correctionNotice")}
           showIcon

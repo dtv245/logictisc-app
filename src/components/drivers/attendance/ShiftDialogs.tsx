@@ -16,6 +16,7 @@ import { apiErrorText } from "@/utils/http/apiErrorText";
 import { ATTENDANCE_TIME_ZONE, toAttendanceApiInstant, toZonedDayjs } from "@/utils/drivers/attendance";
 import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { DATE_TIME_DISPLAY_FORMAT } from "@/utils/forms/dateField";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { driverLabel } from "@/utils/forms/relationLabels";
 
 interface ShiftFormValues extends Omit<ManualShiftRequest, "checkInAt" | "checkOutAt" | "timezone"> {
@@ -166,6 +167,7 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: S
         initialValues={toFormValues({ shift, suggestion })}
         layout="vertical"
         onFinish={(values) => void submit(values)}
+        onKeyDown={preventEnterSubmit}
         scrollToFirstError={{ block: "center" }}
       >
         {driverId === undefined ? (
@@ -237,7 +239,7 @@ export const VoidShiftModal = ({ driverId, onClose, open, shift }: ShiftDialogPr
     >
       {alert}
       <Typography.Paragraph>{t("driverAttendance.void.description")}</Typography.Paragraph>
-      <Form form={form} layout="vertical" onFinish={submit}>
+      <Form form={form} layout="vertical" onFinish={submit} onKeyDown={preventEnterSubmit}>
         <ReasonField />
       </Form>
     </Modal>

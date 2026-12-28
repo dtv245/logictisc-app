@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { ForbiddenState } from "@/components/ui/ErrorStates";
 import { FormGrid } from "@/components/forms/FormGrid";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { ApiHttpError } from "@/lib/httpError";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
@@ -107,7 +108,7 @@ export function FscPreview({ loadId }: { loadId: string }) {
     <Alert type="info" showIcon message={t("rating.previewHelp")} />
     {error && <Alert type="error" showIcon message={error instanceof ApiHttpError ? t(`rating.errors.${error.code}`, { defaultValue: error.message }) : error.message}
       description={error instanceof ApiHttpError ? `${error.code}${error.requestId ? ` / ${t("bootstrap.requestId.label")}: ${error.requestId}` : ""}` : undefined} />}
-    <Form form={form} layout="vertical" disabled={pending || acceptanceFrozen} onFinish={(values) => void preview(values)} onValuesChange={() => { if (!acceptanceFrozen) { setResult(null); setPreviewRequest(null); setError(null); } }}>
+    <Form form={form} layout="vertical" disabled={pending || acceptanceFrozen} onFinish={(values) => void preview(values)} onKeyDown={preventEnterSubmit} onValuesChange={() => { if (!acceptanceFrozen) { setResult(null); setPreviewRequest(null); setError(null); } }}>
       <FormGrid columns={2} items={[
         ...textFields.map((name) => ({ key: name, fullWidth: name === "contextSource" || name === "accessorialIds", node:
           <Form.Item name={name} label={t(`rating.${name}`)} rules={[

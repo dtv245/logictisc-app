@@ -19,6 +19,7 @@ import type { EntityFormProps } from "@/types/crud/entityForm.types";
 import type { Customer } from "@/types/customers/customer.types";
 import type { Load } from "@/types/loads/load.types";
 import { calendarDateFieldProps, DATE_DISPLAY_FORMAT } from "@/utils/forms/dateField";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { NEW_INVOICE_STATUS, TAX_RATES, taxOf, taxRateOf, toInvoiceApi } from "@/utils/invoices/invoicePayload";
 import { INVOICE_TYPES } from "@/utils/invoices/invoiceStatus";
 
@@ -112,6 +113,7 @@ export const InvoiceForm = ({
       }}
       layout="vertical"
       onFinish={(values: Values) => onFinish?.({ ...toInvoiceApi(values), status: NEW_INVOICE_STATUS })}
+      onKeyDown={preventEnterSubmit}
       onValuesChange={handleChange}
       scrollToFirstError
       validateTrigger="onBlur"

@@ -9,6 +9,7 @@ import { useLoadExceptions } from "@/hooks/loads/useLoadTracking";
 import { LOAD_EXCEPTION_TYPES, type LoadExceptionType } from "@/types/loads/loadTracking.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { DATE_TIME_DISPLAY_FORMAT } from "@/utils/forms/dateField";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 interface ReportValues {
   occurredAt?: Dayjs | null;
@@ -60,7 +61,7 @@ export function LoadExceptionReportModal({ loadId, onClose, open }: LoadExceptio
       title={t("loadDetail.exceptions.report")}
     >
       {error ? <Alert data-testid="load-exception-error" message={error} showIcon style={{ marginBottom: 12 }} type="error" /> : null}
-      <Form form={form} initialValues={{ type: "DELAY" }} layout="vertical" onFinish={(values) => void report(values)}>
+      <Form form={form} initialValues={{ type: "DELAY" }} layout="vertical" onFinish={(values) => void report(values)} onKeyDown={preventEnterSubmit}>
         <Form.Item label={t("loadDetail.exceptions.type")} name="type" rules={[{ required: true }]}>
           <Select
             options={LOAD_EXCEPTION_TYPES.map((type) => ({ value: type, label: t(`loadDetail.exceptions.types.${type}`) }))}

@@ -16,6 +16,7 @@ import { useLoadItems } from "@/hooks/loads/useLoadItems";
 import type { Load } from "@/types/loads/load.types";
 import type { LoadItemFormRow, LoadItemView } from "@/types/loads/loadItems.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { isLoadFinalStatus } from "@/utils/loads/loadMutability";
 import { toLoadItemFormRows, toLoadItemRequests } from "@/utils/loads/loadItemsPayload";
 import { cubicFeetToCubicMeters, lbsToKg } from "@/utils/loads/loadUnits";
@@ -116,7 +117,7 @@ export function LoadItemsCard({ load }: { load: Load }) {
         destroyOnHidden
       >
         {saveError && <Alert type="error" showIcon message={saveError} style={{ marginBottom: 12 }} data-testid="load-items-save-error" />}
-        <Form form={form} layout="vertical">
+        <Form form={form} layout="vertical" onKeyDown={preventEnterSubmit}>
           <LoadItemsFields
             loadWeightKg={load.weightLbs != null ? lbsToKg(load.weightLbs) : null}
             loadVolumeM3={load.volumeCuft != null ? cubicFeetToCubicMeters(load.volumeCuft) : null}

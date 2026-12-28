@@ -15,6 +15,7 @@ import { LoadGeneralSection } from "@/components/loads/form/LoadGeneralSection";
 import { LoadRoutePricingPanel } from "@/components/loads/form/LoadRoutePricingPanel";
 import { LoadSummaryPanel } from "@/components/loads/form/LoadSummaryPanel";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { loadRouteName } from "@/utils/loads/loadRouteName";
 
 export interface LoadFormProps
@@ -51,6 +52,7 @@ export const LoadForm = ({
       initialValues={defaultValues}
       layout="vertical"
       onFinish={handleFinish}
+      onKeyDown={preventEnterSubmit}
       onValuesChange={onValuesChange}
       scrollToFirstError={{ behavior: "smooth", block: "center" }}
       validateTrigger="onBlur"

@@ -99,4 +99,16 @@ describe("lập hóa đơn", () => {
     await waitFor(() => expect(getList.mock.calls.length).toBeGreaterThan(before));
     expect(screen.getByRole("button", { name: "Lưu nháp" })).toBeEnabled();
   });
+
+  it("L-03: nhấn Enter trong ô hạn trả không gửi luôn hóa đơn", async () => {
+    const { create } = await open({ lists: { customers: [customer], loads: [] } });
+    const dueDate = await screen.findByLabelText(/Hạn trả/);
+    fireEvent.mouseDown(dueDate);
+    fireEvent.change(dueDate, { target: { value: "31/12/2026" } });
+    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    dueDate.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+    expect(dueDate).toHaveValue("31/12/2026");
+    expect(create).not.toHaveBeenCalled();
+  });
 });

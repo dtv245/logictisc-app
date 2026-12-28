@@ -6,6 +6,7 @@ import { CommandError } from "@/components/ui/CommandError";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { UseSettlementActionsResult } from "@/hooks/settlements/useSettlementActions";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 export type ReasonAction = "requireValidation" | "reversal";
 
@@ -53,7 +54,7 @@ export const SettlementReasonModal = ({ action, actions, initialReason, onClose,
       title={t(`driverSettlements.actions.${action}`)}
     >
       <Typography.Paragraph type="secondary">{text("text")}</Typography.Paragraph>
-      <Form form={form} initialValues={{ reason: initialReason }} layout="vertical" onFinish={(values) => void submit(values)}>
+      <Form form={form} initialValues={{ reason: initialReason }} layout="vertical" onFinish={(values) => void submit(values)} onKeyDown={preventEnterSubmit}>
         <Form.Item
           label={text("label")}
           name="reason"

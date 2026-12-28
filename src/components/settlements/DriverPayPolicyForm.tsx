@@ -17,6 +17,7 @@ import type {
 import { toPayPolicyFormValues, toPayPolicyRequest } from "@/utils/drivers/driverPayPolicy";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { driverLabel } from "@/utils/forms/relationLabels";
 
 export interface DriverPayPolicyFormProps {
@@ -63,6 +64,7 @@ export const DriverPayPolicyForm = ({
       initialValues={initialValues}
       layout="vertical"
       onFinish={(values) => onSubmit(toPayPolicyRequest(values, previousPolicy))}
+      onKeyDown={preventEnterSubmit}
       onValuesChange={onValuesChange}
       scrollToFirstError
       validateTrigger="onBlur"

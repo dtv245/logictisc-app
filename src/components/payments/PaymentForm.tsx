@@ -18,6 +18,7 @@ import { usePayableInvoice, type PayableInvoice } from "@/hooks/payments/usePaya
 import { usePaymentCommand } from "@/hooks/payments/usePaymentCommand";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { invoiceStatusLabel, isInvoiceCollectible } from "@/utils/invoices/invoiceStatus";
 import { billingAddressText, customerBillingAddress, isBillingAddressComplete } from "@/utils/payments/billingAddress";
 
@@ -120,6 +121,7 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
       initialValues={{ invoiceId: initialInvoiceId }}
       layout="vertical"
       onFinish={(formValues: PaymentCreateValues) => void save(formValues)}
+      onKeyDown={preventEnterSubmit}
       onFinishFailed={({ errorFields }) => {
         if (errorFields.some(({ name }) => String(name[0]).startsWith("billingAddress"))) setIsAddressOpened(true);
       }}

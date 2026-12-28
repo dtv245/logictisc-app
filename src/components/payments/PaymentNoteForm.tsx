@@ -13,6 +13,7 @@ import type { UpdatePaymentRequest } from "@/types/payments/payment.dto";
 import type { Payment } from "@/types/payments/payments.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 export const PaymentNoteForm = ({ payment }: { payment: Payment }) => {
   const { t } = useTranslation();
@@ -42,6 +43,7 @@ export const PaymentNoteForm = ({ payment }: { payment: Payment }) => {
       initialValues={{ description: payment.description, referenceNumber: payment.referenceNumber }}
       layout="vertical"
       onFinish={(values: UpdatePaymentRequest) => void save(values)}
+      onKeyDown={preventEnterSubmit}
     >
       {error ? (
         <Alert message={apiErrorText(error, t, t("queryError.title"))} showIcon style={{ marginBottom: 16 }} type="error" />

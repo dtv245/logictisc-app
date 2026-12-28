@@ -10,6 +10,7 @@ import { FormSection } from "@/components/forms/FormSection";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
 import { fromDriverApi, toDriverApi } from "@/utils/drivers/driverSalary";
 import { DATE_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 const EMPLOYMENT_STATUSES = ["ACTIVE", "ON_LEAVE", "INACTIVE", "TERMINATED"] as const;
 
@@ -37,6 +38,7 @@ export const DriverForm = ({
       initialValues={formValues}
       layout="vertical"
       onFinish={(values: Record<string, unknown>) => onFinish?.(toDriverApi(values, initialValues))}
+      onKeyDown={preventEnterSubmit}
       onValuesChange={onValuesChange}
       scrollToFirstError
       validateTrigger="onBlur"

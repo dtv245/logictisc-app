@@ -15,6 +15,7 @@ import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import { useLoadExceptions } from "@/hooks/loads/useLoadTracking";
 import type { LoadExceptionView } from "@/types/loads/loadTracking.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 const TEXT_MAX = 1000;
 
@@ -139,7 +140,7 @@ export function LoadExceptionsCard({ loadId }: { loadId: string }) {
       >
         <Typography.Paragraph type="secondary">{resolving?.reason}</Typography.Paragraph>
         {error ? <Alert message={error} showIcon style={{ marginBottom: 12 }} type="error" /> : null}
-        <Form form={form} layout="vertical" onFinish={(values) => void resolve(values)}>
+        <Form form={form} layout="vertical" onFinish={(values) => void resolve(values)} onKeyDown={preventEnterSubmit}>
           <Form.Item
             label={t("loadDetail.exceptions.resolution")}
             name="resolution"

@@ -7,6 +7,7 @@ import { useCalculateSettlement, usePayPeriods } from "@/hooks/settlements/settl
 import { useSettlementDrivers } from "@/hooks/settlements/useSettlementDrivers";
 import { useSettlementText } from "@/hooks/settlements/useSettlementText";
 import type { CalculateSettlementPayload, DriverSettlementView } from "@/types/settlements/settlement.dto";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { isStatus } from "@/utils/status/statusMatch";
 
 interface CalculateSettlementModalProps {
@@ -47,7 +48,7 @@ const CalculateForm = ({ onClose, onSuccess }: Omit<CalculateSettlementModalProp
       title={text("title")}
     >
       <Typography.Paragraph type="secondary">{text("text")}</Typography.Paragraph>
-      <Form form={form} layout="vertical" onFinish={(values) => void submit(values)}>
+      <Form form={form} layout="vertical" onFinish={(values) => void submit(values)} onKeyDown={preventEnterSubmit}>
         <Form.Item
           extra={drivers.isLimited ? text("driverLimited") : undefined}
           label={text("driver")}

@@ -10,6 +10,7 @@ import type { AddressCatalog } from "@/types/address/addressCatalog.types";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
 import type { Terminal } from "@/types/terminals/terminal.types";
 import { loadAddressCatalog } from "@/utils/geo/addressCatalog";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { TERMINAL_TYPES, terminalTypeLabel } from "@/utils/terminals/terminalDisplay";
 import {
   countryDisplayName,
@@ -85,6 +86,7 @@ export const TerminalForm = ({
       scrollToFirstError
       initialValues={defaultValues}
       onFinish={(values: Record<string, unknown>) => void handleFinish(values)}
+      onKeyDown={preventEnterSubmit}
       onValuesChange={onValuesChange}
     >
       <FormSection description={text("generalHint")} title={text("general")}>

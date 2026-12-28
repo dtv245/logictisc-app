@@ -19,6 +19,7 @@ import type { DriverRecordAction } from "@/types/drivers/driverRecordAction.type
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { toFormValues, toRequestBody, visibleFields, type DriverRecordRow } from "@/utils/drivers/driverRecordValues";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 interface DialogProps {
   action: DriverRecordAction;
@@ -88,6 +89,7 @@ const RecordForm = ({ action, driverId, onClose, open }: DialogProps) => {
         initialValues={toFormValues(fields, record)}
         layout="vertical"
         onFinish={(values: Record<string, unknown>) => void submit(values)}
+        onKeyDown={preventEnterSubmit}
         scrollToFirstError={{ block: "center" }}
       >
         {section === "accidents" ? <AccidentPlaceAutofill form={form} /> : null}

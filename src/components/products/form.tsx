@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { FormGrid } from "@/components/forms/FormGrid";
 import type { FormGridColumns, FormGridItem } from "@/components/forms/FormGrid";
 import type { ProductFormValues } from "@/types/products/products.types";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 interface ProductFormProps {
   /**
@@ -105,7 +106,7 @@ export const ProductForm = ({ columns = 1, form, formProps }: ProductFormProps) 
   ];
 
   return (
-    <Form<ProductFormValues> form={form ?? formProps.form} {...formProps} layout="vertical">
+    <Form<ProductFormValues> form={form ?? formProps.form} {...formProps} layout="vertical" onKeyDown={preventEnterSubmit}>
       <FormGrid columns={columns} items={items} />
     </Form>
   );

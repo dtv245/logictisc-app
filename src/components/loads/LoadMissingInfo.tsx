@@ -19,6 +19,7 @@ import type { Load } from "@/types/loads/load.types";
 import { telHref } from "@/utils/formatters/phone";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { DATE_TIME_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { isDeliveryAfterPickup } from "@/utils/loads/loadSchedule";
 import type { LoadInfoField, MissingInfoCard } from "@/utils/loads/loadMissingInfo";
 
@@ -76,7 +77,7 @@ const DismissButton = ({ children, disabled, onDismiss, size }: {
   return (
     <Popover
       content={
-        <Form form={form} layout="vertical" onFinish={({ reason }) => void guard(() => onDismiss(reason.trim()))} style={{ width: 260 }}>
+        <Form form={form} layout="vertical" onFinish={({ reason }) => void guard(() => onDismiss(reason.trim()))} onKeyDown={preventEnterSubmit} style={{ width: 260 }}>
           <Form.Item
             label={t("loadList.missing.reason")}
             name="reason"
@@ -156,7 +157,7 @@ export const LoadMissingInfo = ({ form, info, load }: LoadMissingInfoProps) => {
       <Typography.Title id="load-missing-info" level={5} style={{ fontSize: 14, margin: "0 0 12px" }}>
         {t("loadList.missing.title", { count: info.cards.length })}
       </Typography.Title>
-      <Form disabled={info.isBusy} form={form} onFinish={(values) => void guard(() => info.save(values).then(() => form.resetFields(), () => undefined))}>
+      <Form disabled={info.isBusy} form={form} onFinish={(values) => void guard(() => info.save(values).then(() => form.resetFields(), () => undefined))} onKeyDown={preventEnterSubmit}>
         <Flex gap={12} vertical>
           {info.cards.map((card) => {
             const { fields, gap, isBlocking, key } = card;

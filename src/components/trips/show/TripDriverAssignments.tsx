@@ -28,6 +28,7 @@ import type {
 } from "@/types/trips/trips.types";
 import { formatDistance } from "@/utils/formatters/distance";
 import { formatDateTime } from "@/utils/formatters/dateTime";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { driverLabel } from "@/utils/forms/relationLabels";
 import { getAssignmentRoleLabel, tripKmToMiles } from "@/utils/trips/tripDisplay";
 
@@ -293,6 +294,7 @@ export const TripDriverAssignments = ({
           form={form}
           layout="vertical"
           initialValues={{ assignmentType: "PRIMARY" }}
+          onKeyDown={preventEnterSubmit}
         >
           <Form.Item
             name="driverId"

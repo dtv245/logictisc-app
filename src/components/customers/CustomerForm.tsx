@@ -13,6 +13,7 @@ import { NumberInput } from "@/components/forms/NumberInput";
 import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from "@/constants/currency";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
 import { CUSTOMER_STATUSES, customerStatusLabel } from "@/utils/customers/customerDisplay";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 export interface CustomerFormProps extends EntityFormProps {
   addressExpanded?: boolean;
@@ -65,6 +66,7 @@ export const CustomerForm = ({
       }}
       layout="vertical"
       onFinish={onFinish}
+      onKeyDown={preventEnterSubmit}
       onValuesChange={onValuesChange}
       scrollToFirstError
       validateTrigger="onBlur"

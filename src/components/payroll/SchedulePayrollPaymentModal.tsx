@@ -10,6 +10,7 @@ import { usePayrollText } from "@/hooks/payroll/usePayrollText";
 import { ApiHttpError } from "@/lib/httpError";
 import type { PayrollItem, SchedulePayrollPaymentPayload } from "@/types/payroll/payroll.dto";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 type PaymentForm = Omit<SchedulePayrollPaymentPayload, "idempotencyKey">;
 
@@ -88,7 +89,7 @@ export const SchedulePayrollPaymentModal = ({ actions, item, retry }: SchedulePa
           <Typography.Text type="secondary">{text("scheduleNote")}</Typography.Text>
         </Typography.Paragraph>
         <CommandError error={actions.error} />
-        <Form form={form} layout="vertical" onFinish={(values) => void submit(values)}>
+        <Form form={form} layout="vertical" onFinish={(values) => void submit(values)} onKeyDown={preventEnterSubmit}>
           <Form.Item label={text("method")} name="paymentMethod" rules={[{ required: true }]}>
             <Select options={(["BANK_TRANSFER", "STRIPE"] as const).map((value) => ({ label: text(`methods.${value}`), value }))} />
           </Form.Item>

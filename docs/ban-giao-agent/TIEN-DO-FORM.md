@@ -18,8 +18,8 @@
 |---|---|---|---|---|
 | L-01 | Hộp "Sửa dòng hàng" mở ra trống, bấm Lưu mất dòng hàng cũ | `fix/form-loi-nang` | xong | Commit riêng đầu tiên `c6c22868` (bỏ `preserve={false}` + kiểm thử StrictMode 2 dòng → thêm dòng 3 + Hủy mở lại) |
 | L-02 | Bấm đúp nút Lưu tạo hai bản ghi (`useSubmitGuard`) | `fix/form-loi-nang` | xong | Đã tạo `src/hooks/forms/useSubmitGuard.ts` và gắn vào toàn bộ form trang và hộp thoại gọi API |
-| L-03 | Nhấn Enter trong ô ngày gửi luôn cả form (`preventEnterSubmit`) | `fix/form-loi-nang` | đang làm | Tạo `src/utils/forms/preventEnterSubmit.ts` và gắn vào mọi form tạo/sửa |
-| L-04 | Hóa đơn trống vẫn lưu được | `fix/form-loi-nang` | chưa làm | Sửa `InvoiceForm.tsx` (bắt buộc khách, trước thuế > 0, tổng không âm, để trống lúc đầu) |
+| L-03 | Nhấn Enter trong ô ngày gửi luôn cả form (`preventEnterSubmit`) | `fix/form-loi-nang` | xong | Đã tạo `src/utils/forms/preventEnterSubmit.ts` và gắn vào toàn bộ form tạo/sửa (không gắn vào tìm kiếm/lọc/đăng nhập) |
+| L-04 | Hóa đơn trống vẫn lưu được | `fix/form-loi-nang` | đang làm | Sửa `InvoiceForm.tsx` (bắt buộc khách, trước thuế > 0, tổng không âm, để trống lúc đầu) |
 | L-05 | Mở form sửa báo lỗi đỏ khi bản ghi thiếu liên kết (`GET /api/*/null`) | `fix/form-loi-nang` | chưa làm | Sửa `EntityPicker.tsx` coi `null` và `""` là chưa có giá trị |
 | L-06 | Chuyến COMPLETED/CANCELLED vẫn sửa được | `fix/form-loi-nang` | chưa làm | Khóa ở `pages/trips/edit.tsx`, ẩn nút Sửa ở chi tiết và danh sách |
 | L-07 | Không tạo được đơn khi chưa có bảng giá | `feat/form-doi-xe-van-hanh` | chưa làm | Thông điệp rõ theo mã lỗi + giữ nháp đơn cùng trình duyệt |
