@@ -16,6 +16,8 @@ import "./AppSider.scss";
 
 interface AppSiderProps {
   allowedKeys: ReadonlySet<string>;
+  /** Mở app thì menu chỉ còn biểu tượng; người dùng vẫn bấm mở rộng được. */
+  startsCollapsed?: boolean;
   liveBadges: NavBadgesMap;
   /** Màn hẹp dưới 992: menu nằm trong ngăn mở từ nút ở đầu trang. */
   narrow: boolean;
@@ -30,11 +32,12 @@ export const AppSider = ({
   narrow,
   onClose,
   open,
+  startsCollapsed = false,
 }: AppSiderProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(startsCollapsed);
 
   const entries = useMemo(() => filterVisibleEntries(allowedKeys), [allowedKeys]);
   const active = findActiveNavItem(entries, pathname);

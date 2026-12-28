@@ -1,0 +1,397 @@
+/* Trang của tài xế: xem trên điện thoại, đứng ngoài nắng, nên chữ to và nút cao. */
+.driver-screen {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  height: 100dvh;
+  margin: 0 auto;
+  color: var(--color-text);
+  background: var(--color-bg-layout);
+}
+
+.driver-screen__head {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  min-height: 60px;
+  padding: 8px 16px;
+  background: var(--color-bg-container);
+  border-bottom: 1px solid var(--color-border-secondary);
+
+  > .ant-btn-icon-only {
+    margin-left: -8px;
+  }
+}
+
+.driver-screen__title {
+  flex: 1;
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    line-height: 20px;
+  }
+}
+
+.driver-screen__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+
+  > * {
+    flex: none;
+  }
+}
+
+.driver-screen__foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  background: var(--color-bg-container);
+  border-top: 1px solid var(--color-border-secondary);
+}
+
+.driver-screen__foot-row {
+  display: flex;
+  gap: 8px;
+
+  > :last-child {
+    flex: 1;
+  }
+}
+
+/* Màn điện thoại không có chỗ trỏ chuột để đọc phần bị cắt, nên chữ dài phải xuống dòng. */
+.driver-screen .two-line-cell {
+  white-space: normal;
+
+  > * {
+    max-width: none;
+  }
+}
+
+/* Bản đồ nhỏ chỉ để nhìn: không nhận cú vuốt, để tay lướt trang không bị kẹt. */
+.driver-map {
+  overflow: hidden;
+  pointer-events: none;
+
+  .mapboxgl-ctrl {
+    pointer-events: auto;
+  }
+}
+
+.driver-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+
+  > div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  dt {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    line-height: 20px;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.driver-stops {
+  margin: 0;
+  padding: 0 12px;
+  list-style: none;
+
+  > li {
+    display: flex;
+    gap: 12px;
+    padding: 6px 0;
+  }
+
+  > li + li {
+    border-top: 1px solid var(--color-border-secondary);
+  }
+
+  > li > .two-line-cell {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .status-tag {
+    align-self: center;
+  }
+}
+
+.driver-stops__time {
+  flex: none;
+  min-width: 42px;
+  font-weight: 600;
+}
+
+.driver-stops .driver-stops__stop--changed {
+  margin: 0 -12px;
+  padding-inline: 12px;
+  background: var(--color-warning-bg);
+}
+
+.driver-stops__stop--done {
+  .driver-stops__time,
+  .two-line-cell {
+    color: var(--color-text-secondary);
+  }
+}
+
+.driver-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.driver-screen__loading {
+  margin-top: 96px;
+}
+
+.driver-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.driver-muted {
+  color: var(--color-text-secondary);
+}
+
+.driver-pair {
+  display: flex;
+  gap: 8px;
+
+  > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* Các bước xếp sát nhau để thấy đủ năm bước trên màn điện thoại. */
+.driver-screen .ant-steps-vertical .ant-steps-item-content {
+  min-height: 36px;
+}
+
+.driver-camera {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 170px;
+  overflow: hidden;
+  color: var(--color-text-on-charcoal);
+  text-align: center;
+  background: var(--color-bg-charcoal);
+  border-radius: 8px;
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  p {
+    max-width: 260px;
+    margin: 0;
+  }
+}
+
+.driver-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.driver-checks__item {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.driver-checks__item--good .anticon {
+  color: var(--color-success);
+}
+
+.driver-checks__item--bad {
+  color: var(--color-error-text);
+}
+
+.driver-checks__item--unknown,
+.driver-checks__item--waiting {
+  color: var(--color-text-secondary);
+}
+
+.driver-screen .ant-form-item {
+  margin-bottom: 12px;
+}
+
+.driver-screen .ant-input-number {
+  width: 100%;
+}
+
+.driver-form__call {
+  margin-bottom: 12px;
+}
+
+.driver-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.driver-photos__tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+  padding: 8px;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  background: var(--color-bg-subtle);
+  border: 1px dashed var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+
+  > .anticon {
+    font-size: 20px;
+  }
+
+  > .driver-photos__remove {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 12px;
+  }
+}
+
+.driver-photos__tile--taken {
+  color: var(--color-success-text);
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+}
+
+.driver-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  .ant-card .ant-form-item:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.driver-types.ant-radio-group {
+  display: grid;
+  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+
+  .ant-radio-button-wrapper {
+    display: flex;
+    justify-content: center;
+    height: auto;
+    min-height: 72px;
+    padding: 8px 4px;
+    font-size: 14px;
+    line-height: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    &::before {
+      display: none;
+    }
+
+    > span:last-child {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+  }
+
+  .anticon {
+    font-size: 20px;
+  }
+
+  .ant-radio-button-wrapper-checked,
+  .ant-radio-button-wrapper-checked:hover {
+    color: var(--color-error-text);
+    background: var(--color-error-bg);
+    border-color: var(--color-error);
+  }
+}
+
+.driver-question.ant-form-item {
+  .ant-form-item-row {
+    align-items: center;
+  }
+
+  .ant-form-item-control {
+    text-align: end;
+  }
+
+  .ant-form-item-label {
+    text-align: start;
+
+    > label::after {
+      display: none;
+    }
+  }
+}
+
+.driver-result.ant-result {
+  padding: 8px 0;
+
+  .ant-result-icon {
+    margin-bottom: 16px;
+  }
+
+  .two-line-cell {
+    align-items: center;
+    justify-items: center;
+  }
+}
+
+.driver-timeline.ant-timeline {
+  margin-top: 8px;
+
+  .ant-timeline-item:last-child {
+    padding-bottom: 0;
+  }
+}

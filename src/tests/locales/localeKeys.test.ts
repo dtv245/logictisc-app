@@ -87,15 +87,14 @@ describe("hợp đồng khoá locale", () => {
     const panelPaths = [enMessages, viMessages, jaMessages].map((messages) => flatten(messages.overview).sort());
     const loadKeys = ["aiAnalysisLabel", "sourceLabel", "customerFallback", "back", "breadcrumb", "loadLabel", "callDriver", "truckAlt", "riskCount"];
     const loadValues = [enMessages, viMessages, jaMessages].map((messages) => loadKeys.map((key) => (messages.loads.redesign as Record<string, unknown>)[key]));
-    const aiHelp = [enMessages, viMessages, jaMessages].map((messages) => messages.aiDispatch.customProviderApiKeyHelp);
-    const aiPlaceholder = [enMessages, viMessages, jaMessages].map((messages) => messages.aiDispatch.apiKeyOptionalPlaceholder);
+    const aiSettingsPaths = [enMessages, viMessages, jaMessages].map((messages) => flatten(messages.aiSettings).sort());
     const timelineFallback = [enMessages, viMessages, jaMessages].map((messages) => messages.loads.timeline.localTimezone);
 
     expect(panelPaths[1]).toEqual(panelPaths[0]);
     expect(panelPaths[2]).toEqual(panelPaths[0]);
     expect(loadValues.every((values) => values.every((value) => typeof value === "string" && value.length > 0))).toBe(true);
-    expect(aiHelp.every((value) => typeof value === "string" && value.length > 0)).toBe(true);
-    expect(aiPlaceholder.every((value) => typeof value === "string" && value.length > 0)).toBe(true);
+    expect(aiSettingsPaths[1]).toEqual(aiSettingsPaths[0]);
+    expect(aiSettingsPaths[2]).toEqual(aiSettingsPaths[0]);
     expect(timelineFallback.every((value) => typeof value === "string" && value.length > 0)).toBe(true);
   });
 });

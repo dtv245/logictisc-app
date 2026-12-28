@@ -6,6 +6,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "@/App";
+import { forgetBrowserAiKeys } from "@/lib/forgetBrowserAiKeys";
 import { initializeAppI18n, resolveSupportedLocale } from "@/locales";
 import "@refinedev/antd/dist/reset.css";
 import "./styles/global.scss";
@@ -16,6 +17,8 @@ const rootElement = document.getElementById("root");
 if (!rootElement) {
   throw new Error("Không tìm thấy phần tử #root.");
 }
+
+forgetBrowserAiKeys();
 
 const i18n = await initializeAppI18n({
   locale: resolveSupportedLocale(

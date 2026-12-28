@@ -1,3 +1,7 @@
+import { driverTrip } from "@/locales/driverTrip";
+import { larkShell } from "@/locales/larkShell";
+import { larkSettings } from "@/locales/larkSettings";
+import { aiSettings } from "@/locales/aiSettings";
 import { payrollRuns } from "@/locales/payrollRuns";
 /**
  * Japanese dictionary — single source for the `ja` locale.
@@ -301,6 +305,10 @@ export const jaMessages = {
   payments: payments.ja,
   profit: profit.ja,
   driverSettlements: driverSettlements.ja,
+  driverTrip: driverTrip.ja,
+  larkShell: larkShell.ja,
+  larkSettings: larkSettings.ja,
+  aiSettings: aiSettings.ja,
   payrollRuns: payrollRuns.ja,
   loadForm: loadForm.ja,
   larkBase: {
@@ -803,35 +811,16 @@ export const jaMessages = {
     cancel: "キャンセル",
   },
   auth: {
-    introEyebrow: "オペレーションをもっとスムーズに",
-    introTitle: "すべての出荷を、ひとつの場所で。",
-    introDescription:
-      "チーム、車両、顧客をひとつの明確で高速なオペレーションワークスペースでつなぎます。",
-    systemHealthy: "すべてのシステムは正常に稼働しています",
-    welcome: "おかえりなさい",
-    title: "アカウントにサインイン",
-    description: "続行するにはサインインしてください。",
-    username: "勤務用メールアドレスまたはユーザー名",
-    usernamePlaceholder: "you@company.com",
-    usernameRequired: "メールアドレスまたはユーザー名を入力してください。",
-    password: "パスワード",
-    passwordPlaceholder: "8 文字以上",
-    passwordRequired: "パスワードを入力してください。",
-    forgotPassword: "パスワードをお忘れですか？",
-    remember: "この端末でサインイン状態を保持する",
-    signIn: "サインイン",
-    continueWith: "または次で続行",
-    oidcSignIn: "Identity Server でサインイン",
-    larkSignIn: "Lark でサインイン",
     backToLogin: "サインイン画面に戻る",
     callbackCancelled: "サインインがキャンセルされました",
-    protectedBy: "Authorization Code + PKCE で保護",
-    demoReady: "開発用アカウントを事前入力しました",
-    avatarAlt: "アニメーション シロクマ",
-    copyright: "© 2026 Logistics",
-    support: "システムサポート",
-    callbackLoading: "サインイン セッションを確認中...",
     callbackError: "サインインを完了できませんでした",
+    callbackLoading: "サインイン セッションを確認中...",
+    description: "受注、車両、運行を管理",
+    insideLark: "Lark の中で開いている場合は「Lark でサインイン」を押してください。パスワードは不要です。",
+    larkSignIn: "Lark でサインイン",
+    loginSuccess: "サインインしました",
+    oidcSignIn: "会社アカウントでサインイン",
+    staffOnly: "アカウントは事務所のスタッフ専用です。ドライバーはサインイン不要です。",
   },
 
   profile: {
@@ -982,7 +971,14 @@ export const jaMessages = {
   },
 
   settings: {
-    title: "設定", description: "ワークスペースをカスタマイズします。", language: "言語", languageHelp: "アプリ全体で使用する言語を選択します。", appearance: "外観", appearanceHelp: "このデバイスの表示モードを選択します。", darkMode: "ダークモード", ai: "AI設定", aiHelp: "AI機能で現在設定されているプロバイダーとモデルです。", configureAi: "AIを設定", suggestionsTitle: "追加をおすすめする設定", suggestions: "通知設定、タイムゾーン、日付と数値の形式、既定の配車オプションを追加できます。共有環境や本番環境ではプロバイダーの認証情報をバックエンドで管理してください。",
+    title: "設定",
+    general: "表示と言語",
+    ai: "AI",
+    description: "このブラウザーに適用されます",
+    language: "言語",
+    languageHelp: "アプリ全体で使用する言語を選択します。",
+    appearanceHelp: "このデバイスの表示モードを選択します。",
+    darkMode: "ダークモード",
   },
   aiGaps: {
     "title": "ロードの不足データ（ギャップ）",
@@ -1055,35 +1051,6 @@ export const jaMessages = {
       "assignedDispatcher": "配車担当者",
       "distance": "距離"
     }
-  },
-  aiDispatch: {
-    ranking: { groqReranked: "Groq で再ランク付け", ruleBased: "ルールベースの順位付け（LLM 不使用）" },
-    customProviderApiKeyHelp: "認証が不要なLocal LLM / Ollamaでは入力不要です。",
-    apiKeyOptionalPlaceholder: "APIキー（任意）",
-    requestSection: "1. 配車リクエスト",
-    requestSectionHelp: "現在のAPIにはLoad ID、配車モード、任意の指示を送信します。モデルと配車目標はサーバー側で選択されます。",
-    initialLoadError: "AI配車データを読み込めませんでした",
-    evidenceUnavailableTitle: "実行は完了しましたが、検証済みの根拠が不足しています",
-    runCompletedWithoutProposal: "提案なしで実行が完了しました",
-    runFailedTitle: "配車の実行に失敗しました",
-    runSummaryUnavailable: "サーバーから実行結果の説明が返されませんでした。",
-    loadsLoading: "Loadを読み込み中…",
-    noAvailableLoads: "選択できる進行中のLoadはありません。",
-    decisionNotFound: "指定された決定はこの配車セッションにありません。",
-    approvalConflict: "承認前に配車決定が変更されました。セッションを再読み込みし、現在の状態を確認してください。",
-    tripLinkUnavailable: "承認済みプランにTrip IDがないため、Trip詳細を開けません。",
-    scopeSection: "2. Loadの範囲",
-    scopeSectionHelp: "現在のエンドポイントで指定できる対象はLoad IDのみです。Truck、出発時刻、業務タイムゾーンは送信されません。",
-    mode: "配車モード",
-    modeAssisted: "AI提案・承認待ち",
-    modeAutomatic: "自動モード",
-    modeAutomaticUnavailable: "自動モードは配車ポリシーによりロックされています。補助モードを使用してください。",
-    loadId: "配車するLoad",
-    loadIdPlaceholder: "番号、顧客、ルートで検索",
-    instructions: "追加指示（任意）",
-    instructionsPlaceholder: "配車の参考にする追加指示を入力してください",
-    generatePlan: "AI配車プランをリクエスト",
-    generating: "配車リクエストを送信中…",
   },
 
   loads: {

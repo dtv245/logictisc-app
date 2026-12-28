@@ -27,24 +27,24 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 21 | C | M-11 Lợi nhuận /finance/profitability | xong | feat/ui-tai-chinh | Theo đơn thay cho theo chuyến; bỏ tab theo khách và ô chọn ngày vì chưa có API |
 | 22 | C | M-12 Quyết toán /settlements | xong | feat/ui-tai-chinh | Danh sách, trang bốn bước, cảnh báo lệch km từ 10%, bảng in A4 cho tài xế ký. Chưa có: nút Chấp nhận km và Tính theo km kế hoạch, tiền điểm giao, ghi chú của tài xế, tên người lập và người duyệt vì thiếu API |
 | 23 | C | M-13 Bảng lương /payroll | xong | feat/ui-tai-chinh | Lập bảng lương từ quyết toán đã khóa, năm bước duyệt, bảng lương từng tài xế có dòng cộng và Xuất Excel, phiếu lương và chi trả trong ngăn bên, đối soát chi trả. Chưa có: danh sách bảng lương, nút Trả lại để sửa, cột Lương cơ bản và Phụ cấp, tên người lập và người duyệt (xem API cần backend làm); lệnh "không phải trả" cho tài xế có thực nhận bằng 0 |
-| 24 | D | LK-01 Đăng nhập /login | chưa làm | feat/ui-man-moi | |
-| 25 | D | CD-01 Cài đặt AI /settings | chưa làm | feat/ui-man-moi | |
-| 26 | D | LK-05 Kết nối Lark /settings | chưa làm | feat/ui-man-moi | |
-| 27 | D | LK-02 App trong Lark, máy tính | chưa làm | feat/ui-man-moi | |
-| 28 | D | LK-03 App trong Lark, điện thoại | chưa làm | feat/ui-man-moi | |
-| 29 | D | TX-01 Chuyến hôm nay /t/:token | chưa làm | feat/ui-man-moi | |
-| 30 | D | TX-02 Điểm dừng /t/:token | chưa làm | feat/ui-man-moi | |
-| 31 | D | TX-03 Chụp biên bản /t/:token | chưa làm | feat/ui-man-moi | |
-| 32 | D | TX-04 Báo sự cố /t/:token | chưa làm | feat/ui-man-moi | |
+| 24 | D | LK-01 Đăng nhập /login | xong | feat/ui-man-moi | Giao diện theo bản vẽ, luồng đăng nhập giữ nguyên. Chưa có: tự đăng nhập khi mở trong Lark, tên người quản lý khi tài khoản chưa được cấp quyền, vì thiếu API |
+| 25 | D | CD-01 Cài đặt AI /settings | xong | feat/ui-man-moi | 4 tab, chỉ xem, đọc từ ba API. Đã bỏ hộp cũ và xóa khóa lưu trong trình duyệt. Chưa có: tab Kết quả 30 ngày, lưu cài đặt, vì thiếu API |
+| 26 | D | LK-05 Kết nối Lark /settings | xong | feat/ui-man-moi | Sau cờ larkSettings, mặc định tắt. Đủ thao tác và tình trạng trên dữ liệu mẫu trong e2e; app thật báo chưa kết nối vì chưa có API |
+| 27 | D | LK-02 App trong Lark, máy tính | xong | feat/ui-man-moi | Sau cờ larkShell, mặc định tắt. Bỏ đầu trang của app, menu còn biểu tượng. Tự đăng nhập chưa có vì thiếu API |
+| 28 | D | LK-03 App trong Lark, điện thoại | xong | feat/ui-man-moi | Sau cờ larkShell, mặc định tắt. Bốn con số, việc của tôi, thanh chuyển mục ở đáy. Số đơn thiếu POD để trống vì chưa có API |
+| 29 | D | TX-01 Chuyến hôm nay /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink, mặc định tắt. Đủ tình trạng, giữ thao tác khi mất sóng; app thật báo chưa kết nối vì chưa có API |
+| 30 | D | TX-02 Điểm dừng /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink. Từng bước một nút lớn, đứng xa hơn 500 m thì hỏi lại, mất sóng giữ giờ bấm. Chưa có API |
+| 31 | D | TX-03 Chụp biên bản /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink. Đủ ảnh, chữ ký, kiện hỏng, không ký. Chưa có API nhận và đọc ảnh |
+| 32 | D | TX-04 Báo sự cố /t/:token | xong | feat/ui-man-moi | Sau cờ driverTripLink. Sáu loại, hai câu hỏi, ảnh, vị trí, theo dõi xử lý. Chưa có API |
 
 ## Pull request
 
 | Nhóm | PR | CI |
 |---|---|---|
 | A Vận hành | https://github.com/dtv245/logictisc-app/pull/26 | xanh; dtv245 đã gộp vào main ngày 27/12/2026 |
-| B Đội xe và khách hàng | https://github.com/dtv245/logictisc-app/pull/27 | xanh (cả hai việc) |
-| C Tài chính và lương | https://github.com/dtv245/logictisc-app/pull/28 | đang làm tiếp |
-| D Màn còn thiếu | | |
+| B Đội xe và khách hàng | https://github.com/dtv245/logictisc-app/pull/27 | xanh; dtv245 đã gộp vào main ngày 27/12/2026 |
+| C Tài chính và lương | https://github.com/dtv245/logictisc-app/pull/28 | xanh (cả hai việc) |
+| D Màn còn thiếu | https://github.com/dtv245/logictisc-app/pull/29 | xanh (cả hai việc) |
 
 ## API cần backend làm
 
@@ -148,6 +148,30 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Tên và người làm trong bảng lương (M-13): thêm `driverName` cho từng phần lương, `reviewedAt, calculatedByName, reviewedByName, approvedByName, lockedByName` cho bảng lương; chặn người lập tự duyệt ở máy chủ
 - Lương cơ bản và phụ cấp (M-13): thêm `baseSalaryAmount, allowanceAmount` cho từng phần lương; hiện chỉ có tổng công chuyến
 - Quyết toán đã nằm trong bảng lương (M-13): thêm `payrollRunId` vào `DriverSettlementView`, để app không cho chọn lại thay vì báo lỗi sau khi gửi
+- Tự đăng nhập khi mở app từ trong Lark (LK-01, LK-02): `POST /api/auth/lark/in-app` gửi `{ code }` lấy từ Lark JS SDK (`tt.requestAuthCode`), trả token như `/api/auth/lark/callback`; thêm `GET /api/auth/lark/jsapi-ticket?url` trả `{ appId, timestamp, nonceStr, signature }` để mở SDK
+- Báo "Tài khoản chưa được cấp quyền" kèm tên người quản lý (LK-01): khi tài khoản Lark chưa có trong app, `/api/auth/lark/callback` trả mã lỗi `LARK_ACCOUNT_NOT_LINKED` và `{ adminNames }`
+- Lưu cài đặt AI (CD-01): `PUT /api/ai/features` gửi `{ gapDetection, dispatchOptimization, version }`, trả cài đặt mới; chỉ vai ADMIN. Hiện chỉ có đọc
+- Thông tin còn thiếu của cài đặt AI (CD-01): thêm vào `GET /api/ai/features` các trường `debounceSeconds, providerTimeoutSeconds, decisionLifetimeHours, dataSent[], dataNeverSent[]`, và `GET /api/ai/rules` trả `[{ code, severity, dismissible }]`, `GET /api/ai/scoring` trả `[{ key, weight }]` kèm số phiên bản; hiện app phải chép các mục này từ mã backend
+- Kết quả 30 ngày (CD-01): `GET /api/ai/outcomes?from&to` trả `{ proposed, approvedAsIs, changedTruck, rejected, expired, reasons: [{ code, count }], overrides: [{ sessionNumber, loadId, suggestedTruck, chosenTruck, reason }] }`
+- Nhật ký AI (CD-01): thêm `calledByName, dataSent, providerCalled` vào từng dòng của `GET /api/ai/runs`, và lọc theo ngày, số đơn; hiện lần xếp theo công thức không rõ đã gọi dịch vụ hay chưa
+- Đọc kết nối Lark (LK-05): `GET /api/lark/settings` trả `{ signIn: { appName, maskedAppId, callbackUrl, isEnabled, isAutomatic }, base: { environment, tables: [{ key, lastSyncedAt, rows, conflicts: [{ id, record, field, appValue, larkValue }] }] }, bot: { groupName, isEnabled, rules: [{ kind, severity, toGroup, toPerson, isGroupLocked }], windows: { CRITICAL, HIGH, MEDIUM, INFO } }, employees: [{ id, name, title, isLinked }] }`; chỉ ADMIN, không trả khóa bí mật
+- Đổi kết nối Lark (LK-05): `PATCH /api/lark/settings` gửi một trong `{ automaticSignIn }`, `{ botEnabled }`, `{ rule: { kind, channel, enabled } }`; máy chủ phải từ chối gửi tin lương và báo cáo vào nhóm
+- Kiểm tra kết nối Lark (LK-05): `POST /api/lark/settings/check` trả `[{ part: credentials|permissions|callback|bot|base, isOk, detail }]`; `POST /api/lark/bot/test` gửi thẻ mẫu
+- Đồng bộ Lark Base (LK-05): `POST /api/lark/base/sync` đẩy mọi bảng; `POST /api/lark/base/conflicts/{id}` gửi `{ keep: app|lark }`. Hiện chỉ có đồng bộ từng đơn, từng tài xế và một chiều
+- Liên kết nhân viên với Lark (LK-05): `GET /api/lark/people?query` trả `[{ id, name, email }]`; `PUT /api/employees/{id}/lark-account` gửi `{ personId }`; `DELETE /api/employees/{id}/lark-account`
+- 9 loại thông báo mới cho bot (LK-05): `LOAD_WITHOUT_TRUCK, DRIVING_LIMIT_NEAR, TRUCK_SIGNAL_LOST, LOAD_DELIVERED, DISPATCH_PROPOSAL_READY, TRUCK_DOCUMENT_EXPIRED, POD_MISSING, INVOICE_OVERDUE, PAYMENT_UNMATCHED`; và giờ gửi theo mức, vì bot hiện gửi ngay mọi tin
+- Số đơn đã giao mà thiếu biên bản (LK-03, và thẻ ở Tổng quan): `GET /api/loads/pod-summary` trả `{ missing }`; màn đang ghi "Chưa có số liệu"
+- Trang tài xế, cách mở (TX-01 đến TX-04): mọi API dưới đây nằm ở `/api/driver-trip/{token}`, không cần đăng nhập; mã trong link chỉ mở đúng một chuyến và hết hạn sau khi xong chuyến. Mã sai hoặc hết hạn trả 404. Mỗi lần gửi có `at` là giờ tài xế bấm (có thể sớm hơn giờ máy chủ nhận vì mất sóng); gửi lại cùng một việc thì giữ giờ đầu tiên, không ghi thêm
+- Xem chuyến (TX-01): `GET /api/driver-trip/{token}` trả `{ number, origin, destination, startsAt, finishAt, truckPlate, driverName, dispatcher: { name, phone }, acceptBefore, acceptedAt, distanceKm, toNextStopKm, packages, weightKg, advance: { amount, currency }, route: [[lng, lat]], position: { label, point }, waybillUrl, incident, stops: [{ id, kind: pickup|delivery|rest, place, area, address, customer, contact: { name, phone }, loadNumber, etaAt, dueAt, restMinutes, packages, weightKg, note, point, isChanged, refusalReason, times: { arrived, started, counted, signed, departed } }] }`. `driverName`, `dispatcher.name`, `contact.name` là cách gọi sẵn ("anh An", "chị Lan")
+- Nhận chuyến (TX-01): `POST /api/driver-trip/{token}/accept` gửi `{ at }`; quá `acceptBefore` mà chưa nhận thì báo điều phối viên
+- Giấy vận tải điện tử (TX-01): `waybillUrl` là địa chỉ mở được trên điện thoại tài xế không cần đăng nhập, để trống khi chưa phát hành
+- Ghi mốc giờ ở điểm dừng (TX-02): `POST /api/driver-trip/{token}/stops/{stopId}/steps` gửi `{ step: arrived|started|counted|departed, at, position: [lng, lat] | null }`; chỉ sửa được điểm của đúng chuyến đó. Backend đã có lệnh đến, xong, rời điểm nhưng phải đăng nhập; cần thêm mốc bắt đầu bốc, dỡ và đếm đủ kiện
+- Vị trí xe và giờ dự kiến trên link (TX-02): `position`, `toNextStopKm`, `etaAt` trong `GET /api/driver-trip/{token}` phải tính lại theo vị trí mới nhất, trang đọc lại mỗi 30 giây
+- Đọc thử ảnh biên bản (TX-03): `POST /api/driver-trip/{token}/stops/{stopId}/proof/check` gửi tệp ảnh, trả `{ isReadable, hasSignature }` trong vài giây, để tài xế kịp chụp lại tại chỗ
+- Gửi biên bản (TX-03): `POST /api/driver-trip/{token}/stops/{stopId}/proof` dạng multipart gồm `photos[]` (ảnh đầu là biên bản, các ảnh sau là kiện hỏng) và `{ at, position, signerName | refusalReason, received, damaged }`; lưu ảnh vào tài liệu của đơn, chờ văn phòng xác nhận POD. Có chữ ký thì ghi luôn giờ rời điểm; không ký thì báo điều phối viên và chưa rời điểm. Cần nhận ảnh chụp thẳng từ điện thoại (thường 5 đến 12 MB)
+- Báo sự cố từ link (TX-04): `POST /api/driver-trip/{token}/incidents` dạng multipart gồm `photos[]` và `{ at, type: BREAKDOWN|ACCIDENT|DELAY|DAMAGE|SHORTAGE|REFUSED, canDrive, hasInjury, description, position }`; tạo sự cố cho các đơn trên chuyến và gửi thông báo đỏ `LOAD_EXCEPTION`. `description` có thể để trống, backend hiện bắt buộc `reason`
+- Tiến độ xử lý sự cố (TX-04): `incident` trong `GET /api/driver-trip/{token}` trả `{ type, description, sentAt, progress: [{ at, title, detail, state: done|doing|todo }] }`; văn phòng cần chỗ ghi từng bước xử lý, hiện chưa có
+- Chạy tiếp sau sự cố (TX-04): `POST /api/driver-trip/{token}/incidents/resume` gửi `{ at }`; đóng sự cố, tính lại giờ đến và báo khách
 
 ## Tự quyết
 
@@ -247,3 +271,42 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - M-13: "người duyệt nên khác người lập" chỉ là lời nhắc trong hộp xác nhận, app không biết ai lập
 - M-13: chi trả nằm trong ngăn phiếu lương của từng tài xế; phiếu PDF chỉ tải được sau khi khóa sổ, là lúc backend phát hành phiếu
 - M-13: ngày tính thuế và bảo hiểm điền sẵn ngày trả lương của kỳ, kỳ chưa có ngày trả thì lấy ngày cuối kỳ
+- LK-01: bản vẽ ghi "Mở app từ trong Lark thì vào thẳng" nhưng backend chưa có tự đăng nhập, nên màn ghi "Đang mở app trong Lark thì bấm Đăng nhập bằng Lark, không cần nhập mật khẩu"
+- LK-01: tên app lấy từ cấu hình (`VITE_APP_NAME`) như đầu trang, không ghi cứng "LogisticsX"
+- CD-01: bỏ hộp cài đặt AI cũ cùng mọi tệp của nó. Mỗi lần mở app, khóa API mà hộp cũ lưu trong trình duyệt bị xóa (`logistics_ai_dispatch_settings`)
+- CD-01: nội dung màn theo đúng việc backend đang làm, có chỗ khác bản vẽ: chấm điểm gồm quãng đường 40%, thời gian 30%, tiền công 30%; AI xếp lại thứ tự xe chứ không chỉ giải thích; ghi chú của điều phối viên được gửi đi sau khi che số điện thoại và email, tên người gõ trong đó thì không che được nên màn nhắc đừng ghi
+- CD-01: không dựng tab "Kết quả 30 ngày", thẻ "Người duyệt" và các công tắc của việc AI chưa làm, vì không có số liệu. Mục "Chạy thử" bỏ vì backend trả giá trị nhưng không dùng tới
+- CD-01: chỉ quản trị viên vào được, theo bản vẽ. Backend hiện cho cả điều phối viên đọc, app siết hẹp hơn chứ không nới
+- Menu Cài đặt thành nhóm, gồm "Giao diện và ngôn ngữ" (trang `/settings` cũ, ai cũng vào được) và "AI"
+- Cờ tính năng `larkSettings`, `larkShell`, `driverTripLink` không khai trong runtime config thì coi là tắt. Cờ tắt thì route không tồn tại, nên địa chỉ ra đúng trang 404 chung
+- LK-05: khi chưa có API, màn chỉ hiện câu "chưa kết nối với máy chủ", không vẽ thẻ rỗng, để không ai tưởng Lark đang tắt
+- LK-05: giờ gửi của từng mức (ngoài giờ, trong ca, gộp) lấy từ dữ liệu, không ghi cứng, vì backend hiện gửi ngay mọi tin
+- LK-05: "Xem từng loại" dẫn tới trang Thông báo, nơi có chú giải bốn mức
+- LK-02: nhận ra app đang mở trong Lark qua tên trình duyệt (`Lark/` hoặc `Feishu/`), vì chưa có SDK của Lark trong app
+- LK-02: khung ngoài của Lark (thanh trái, đầu trang của Lark) là của Lark nên không vẽ lại; app chỉ bỏ đầu trang của mình và thu menu còn biểu tượng, bấm vẫn mở rộng được
+- Kiểm thử e2e: đặt giờ cố định 10:00 sáng hôm nay cho mọi bài, vì chạy lúc khuya thì dữ liệu mẫu rơi sang ngày khác và bài của màn Tổng quan bị hỏng
+- LK-03: màn "Việc cần làm" nằm ở `/tms`, thay cho Tổng quan khi mở trong Lark trên điện thoại; cùng nguồn việc và cùng chữ với thẻ "Việc cần làm" ở Tổng quan
+- LK-03: "Báo khách" ở bản vẽ chưa có API, nên việc chuyến trễ dẫn tới chuyến ("Xem chuyến")
+- LK-03: "Thêm" mở menu đầy đủ của app; mục nào vai trò không được xem thì không có trong thanh dưới
+- TX-01 đến TX-04: bốn màn nằm dưới cùng một link: `/t/:token`, `/t/:token/stops/:stopId`, `/t/:token/stops/:stopId/proof`, `/t/:token/incident`, để nút quay lại của điện thoại chạy đúng
+- TX-01 đến TX-04: bấm gì thì màn đổi ngay và giữ giờ bấm trên điện thoại; mất sóng thì tự gửi lại khi có mạng, đóng trình duyệt vẫn còn. Riêng việc có ảnh chỉ giữ khi trang còn mở, màn nhắc điều này
+- TX-01: "Chào anh An", "Gọi chị Lan" dùng cách gọi văn phòng ghi sẵn trong dữ liệu; app không tự đoán anh hay chị
+- TX-01: giấy vận tải mở ở tab mới theo địa chỉ backend trả; chưa có thì nút Mở bị khóa và ghi "Văn phòng chưa phát hành"
+- TX-01: bản đồ nhỏ chỉ để nhìn, không nhận cú vuốt, để tay lướt trang không bị kẹt
+- TX-01: quá giờ nhận chuyến thì hiện dòng nhắc, bản vẽ không có hình cho tình trạng này
+- TX-02: chỉ mở được điểm đang tới lượt; điểm khác, hoặc chuyến chưa nhận, thì quay về màn chuyến
+- TX-02: điểm lấy hàng có bốn bước (đến, bốc hàng, đếm đủ, rời đi), không chụp biên bản; điểm nghỉ có hai bước (đến, rời đi). Bản vẽ chỉ có hình điểm giao
+- TX-02: điện thoại không cho định vị thì vẫn ghi giờ đến, không hỏi lại, vì không đo được khoảng cách
+- TX-02: "Chỉ đường" mở Google Maps với tọa độ của điểm, không gửi thông tin nào khác
+- TX-03: nút "Chụp biên bản giao hàng" ở TX-02 mở camera ngay, chụp xong mới sang màn này; tải lại trang thì ảnh mất và màn có nút "Mở camera"
+- TX-03: máy không đọc được ảnh, hoặc mất sóng, thì vẫn gửi được, màn ghi "văn phòng sẽ xem lại"; bản vẽ chỉ có hình lúc ảnh đạt
+- TX-03: không điền sẵn tên người ký, để không ai gửi nhầm tên người khác; số kiện nhận điền sẵn bằng số kiện của đơn vì tài xế vừa bấm "Đã dỡ đủ"
+- TX-03: "Không ký" là ô chọn dưới tên người ký; chọn thì đổi thành ô lý do và hiện nút gọi điều phối viên. Gửi xong vẫn ở lại điểm dừng, tài xế gọi văn phòng rồi mới bấm "Rời đi"
+- Bản đồ dùng chung: sửa lỗi có từ trước, chuyển nhanh giữa hai màn có bản đồ thì tuyến và điểm dừng không hiện
+- TX-04: không chọn sẵn loại sự cố và hai câu trả lời như bản vẽ, tài xế phải tự chọn, để không báo nhầm "không ai bị thương"
+- TX-04: có người bị thương thì nút "Gọi cấp cứu 115" nằm đầu hàng nút ở đáy, luôn thấy dù đang cuộn tới đâu
+- TX-04: điện thoại không cho định vị thì gửi vị trí gần nhất của xe và ghi rõ; không có cả hai thì nhắc ghi chỗ đỗ vào phần mô tả
+- TX-04: chỉ ghi "Văn phòng đã nhận" khi máy chủ đã nhận; còn nằm trên điện thoại thì ghi "Đang gửi cho văn phòng"
+- TX-04: nút "Sửa xong, chạy tiếp" chỉ dùng cho xe hỏng, năm loại còn lại ghi "Xử lý xong, chạy tiếp"
+- TX-01 đến TX-04: việc bị văn phòng từ chối (ví dụ chuyến đã giao xe khác) thì có nút "Bỏ việc này" cạnh nút gửi lại, để không chặn các việc bấm sau đó
+- TX-03, TX-04: còn ảnh chưa gửi mà đóng trang thì trình duyệt hỏi lại, vì ảnh không lưu lại được trên điện thoại

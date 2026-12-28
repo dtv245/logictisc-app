@@ -9,8 +9,10 @@ import { fileURLToPath } from "node:url";
 const HTML = path.join(path.dirname(fileURLToPath(import.meta.url)), "app-fixture.html");
 const HOUR = 3_600_000;
 
-/** Thời điểm cách bây giờ `hours` giờ, để dữ liệu mẫu không bao giờ cũ. */
-export const at = (hours: number) => new Date(Date.now() + hours * HOUR).toISOString();
+/** "Bây giờ" của mọi bài kiểm thử: 10 giờ sáng hôm nay, để chạy lúc khuya dữ liệu mẫu không rơi sang ngày khác. */
+const NOW = new Date().setHours(10, 0, 0, 0);
+/** Thời điểm cách "bây giờ" `hours` giờ, để dữ liệu mẫu không bao giờ cũ. */
+export const at = (hours: number) => new Date(NOW + hours * HOUR).toISOString();
 export const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 export const paged = (items: unknown[]) => ({
@@ -37,8 +39,14 @@ export type AppApi = Record<string, Handler | object | null>;
 export interface AppFixture {
   api?: AppApi;
   dark?: boolean;
+  /** Các cờ `featureFlags` đang bật. */
+  flags?: string[];
   locale?: string;
   roles?: string[];
+  /** Nối dữ liệu mẫu cho các màn chưa có API; bỏ trống là "chưa kết nối" như app thật. */
+  samples?: boolean;
+  /** Mở app khi chưa đăng nhập. */
+  signedOut?: boolean;
 }
 
 const matchPath = (pattern: string, pathname: string): Record<string, string> | null => {
@@ -55,18 +63,19 @@ const matchPath = (pattern: string, pathname: string): Record<string, string> | 
 };
 
 /** Trả về danh sách lượt gọi API dạng `GET /api/trips?page=1`, dài ra theo thời gian. */
-export const openApp = async (page: Page, address: string, { api = {}, dark, locale, roles }: AppFixture = {}) => {
+export const openApp = async (page: Page, address: string, { api = {}, dark, ...fixture }: AppFixture = {}) => {
   const calls: string[] = [];
   const handlers = Object.entries(api).map(([key, handler]) => {
     const [method, pattern] = key.split(" ");
     return { handler, method, pattern };
   });
+  await page.clock.setFixedTime(NOW);
   await page.addInitScript(
-    ({ dark: isDark, ...fixture }) => {
-      Object.assign(window, { appFixture: fixture });
+    ({ dark: isDark, ...appFixture }) => {
+      Object.assign(window, { appFixture });
       if (isDark) localStorage.setItem("logistics_theme", "dark");
     },
-    { dark, locale, roles },
+    { dark, ...fixture },
   );
   await page.route((url) => !url.pathname.startsWith("/e2e/"), async (route) => {
     const request = route.request();

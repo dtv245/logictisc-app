@@ -68,6 +68,8 @@ export const ROLE_MATRIX = [
   { resources: ["settlements"], actions: [...READ_ACTIONS, "SETTLEMENT_VIEW", "SETTLEMENT_CALCULATE", "SETTLEMENT_REVIEW", "SETTLEMENT_APPROVE", "SETTLEMENT_LOCK", "SETTLEMENT_ADJUST", "SETTLEMENT_REVERSE", "SETTLEMENT_REQUIRE_VALIDATION", "SETTLEMENT_RESOLVE_VALIDATION", "SETTLEMENT_RECALCULATE_REVENUE", "SETTLEMENT_BILLING_ADJUST"], roles: PAYROLL },
   { resources: ["payroll"], actions: ["show", "read", "PAYROLL_VIEW", "PAYROLL_CALCULATE", "PAYROLL_RECALCULATE", "PAYROLL_REVIEW", "PAYROLL_APPROVE", "PAYROLL_LOCK", "PAYROLL_SCHEDULE_PAYMENT", "PAYROLL_DISPATCH_PAYMENT", "PAYROLL_RECONCILE", "PAYROLL_NO_PAYMENT_REQUIRED"], roles: PAYROLL },
   { resources: ["ai-dispatch"], actions: [...CRUD_ACTIONS, "AI_DISPATCH_VIEW", "AI_DISPATCH_RUN", "AI_DISPATCH_APPROVE"], roles: DISPATCH },
+  // Màn cài đặt của cả công ty; hẹp hơn quyền đọc `/api/ai/**` của backend.
+  { resources: ["settings"], actions: ["AI_SETTINGS_VIEW", "LARK_SETTINGS_VIEW"], roles: ["ADMIN"] },
 ] as const satisfies readonly RoleMatrixRule[];
 
 const isKnownResource = (resource: string): resource is AccessResource =>

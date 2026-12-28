@@ -42,4 +42,5 @@ export const ACCESS_RESOURCES = [
   "fleet-reports",
   "ai-dispatch",
   "reports",
+  "settings",
 ] as const;

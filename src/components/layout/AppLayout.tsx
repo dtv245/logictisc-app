@@ -1,20 +1,25 @@
 /** Khung chung của app: đầu trang chạy hết chiều ngang, menu trái và vùng nội dung bên dưới. */
 
-import { Grid, Layout } from "antd";
+import { Layout } from "antd";
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
 import { AppHeader } from "@/components/layout/AppHeader";
 import { AppSider } from "@/components/layout/AppSider";
 import { CommandPalette } from "@/components/layout/CommandPalette";
+import { LarkTabBar } from "@/components/layout/LarkTabBar";
 import { useAllowedNavKeys } from "@/components/layout/useAllowedNavKeys";
+import { useLarkShell } from "@/hooks/lark/useLarkShell";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useNarrowScreen } from "@/hooks/useNarrowScreen";
 import { useNavLiveBadges } from "@/hooks/useNavLiveBadges";
 import "./AppLayout.scss";
 
 export const AppLayout = () => {
   const { pathname } = useLocation();
-  const narrow = Grid.useBreakpoint().lg === false && window.innerWidth < 992;
+  const narrow = useNarrowScreen();
+  // Lark đã có đầu trang của nó: app bỏ đầu trang riêng, điện thoại chuyển mục bằng thanh dưới.
+  const insideLark = useLarkShell();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const { data: currentUser } = useCurrentUser();
@@ -34,12 +39,14 @@ export const AppLayout = () => {
 
   return (
     <Layout className="app-shell">
-      <AppHeader
-        menuOpen={menuOpen}
-        narrow={narrow}
-        onOpenMenu={() => setMenuOpen(true)}
-        onOpenSearch={() => setSearchOpen(true)}
-      />
+      {insideLark ? null : (
+        <AppHeader
+          menuOpen={menuOpen}
+          narrow={narrow}
+          onOpenMenu={() => setMenuOpen(true)}
+          onOpenSearch={() => setSearchOpen(true)}
+        />
+      )}
       <Layout className="app-shell__body" hasSider={!narrow}>
         <AppSider
           allowedKeys={allowedKeys}
@@ -47,6 +54,7 @@ export const AppLayout = () => {
           narrow={narrow}
           onClose={() => setMenuOpen(false)}
           open={menuOpen}
+          startsCollapsed={insideLark}
         />
         <Layout.Content id="main-content" role="main">
           <div className="app-content">
@@ -56,6 +64,7 @@ export const AppLayout = () => {
           </div>
         </Layout.Content>
       </Layout>
+      {insideLark && narrow ? <LarkTabBar allowedKeys={allowedKeys} onOpenMenu={() => setMenuOpen(true)} /> : null}
       <CommandPalette
         allowedKeys={allowedKeys}
         liveBadges={liveBadges}

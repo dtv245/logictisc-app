@@ -151,7 +151,7 @@ describe("Responsive Authentication & System Pages", () => {
       expect(card).toBeInTheDocument();
 
       expect(screen.getByRole("button", { name: /sign in with lark/i })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /sign in with identity server/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Sign in with a company account" })).toBeInTheDocument();
     });
 
     it("renders SelectTenantPage with responsive layout and long tenant name", () => {

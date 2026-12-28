@@ -202,6 +202,10 @@ export function useSharedMapInstance({
         // A style event may race with WebGL context loss; restoration will retry.
       }
     };
+    // Bản đồ dùng lại có thể đang nạp dở lớp của màn trước, mà "load" và "style.load" thì không báo lần nữa.
+    const handleIdle = () => {
+      if (!loadedRef.current) handleStyleLoad();
+    };
     const handleWebglContextLost = (event: Event) => {
       event.preventDefault();
       if (disposed) return;
@@ -254,6 +258,7 @@ export function useSharedMapInstance({
     });
     map.on("load", handleLoad);
     map.on("style.load", handleStyleLoad);
+    map.on("idle", handleIdle);
     map.on("error", handleError);
     canvas.addEventListener("webglcontextlost", handleWebglContextLost, false);
     canvas.addEventListener("webglcontextrestored", handleWebglContextRestored, false);
@@ -269,6 +274,7 @@ export function useSharedMapInstance({
       if (webglReleaseTimer !== undefined) window.clearTimeout(webglReleaseTimer);
       map.off("load", handleLoad);
       map.off("style.load", handleStyleLoad);
+      map.off("idle", handleIdle);
       map.off("error", handleError);
       uninstallMapIcons();
       canvas.removeEventListener("webglcontextlost", handleWebglContextLost);

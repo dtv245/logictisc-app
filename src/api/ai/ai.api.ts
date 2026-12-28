@@ -4,11 +4,10 @@ import type {
   AiDispatchSession,
   AiDispatchSessionDetail,
   AiFeatures,
-  AiRun,
-  AiRunPage,
   DispatchState,
   LoadAiOverviewItem,
 } from "@/types/ai/ai.types";
+import type { AiRun, AiRunFilter, AiSettings } from "@/types/ai/aiSettings.types";
 import type { PagedResponse } from "@/types/api.types";
 
 export const aiEndpoints = {
@@ -52,8 +51,8 @@ export const aiQueryKeys = {
     ["ai", tenant, "dispatch-sessions", { page, size }] as const,
   session: (tenant: string | undefined, sessionId: string) =>
     ["ai", tenant, "dispatch-sessions", sessionId] as const,
-  runs: (tenant: string | undefined, loadId: string | undefined, page: number, size: number) =>
-    ["ai", tenant, "runs", loadId ?? "all", { page, size }] as const,
+  runs: (tenant: string | undefined, filter: AiRunFilter) => ["ai", tenant, "runs", filter] as const,
+  settings: (tenant: string | undefined) => ["ai", tenant, "settings"] as const,
 };
 
 export async function fetchAiFeatures(): Promise<AiFeatures> {
@@ -170,39 +169,55 @@ export async function fetchLoadsAiOverview(
   return {};
 }
 
+/** Cài đặt AI đang có hiệu lực. Khác `fetchAiFeatures`: lỗi được ném ra để màn báo và cho tải lại. */
+export async function fetchAiSettings(signal?: AbortSignal): Promise<AiSettings> {
+  const options = signal ? { signal } : {};
+  const [config, features] = await Promise.all([
+    backendHttp.get(aiEndpoints.config, options),
+    backendHttp.get(aiEndpoints.features, options),
+  ]);
+  const server = config.data?.data ?? config.data;
+  const company = features.data?.data ?? features.data;
+  const provider = company.llmProvider && company.llmProvider !== "None" ? company.llmProvider : undefined;
+  return {
+    cooldownMinutes: company.cooldownMinutes,
+    defaults: { dispatchEnabled: server.dispatchEnabled, gapEnabled: server.gapEnabled },
+    dispatchEnabled: company.dispatchOptimization,
+    gapEnabled: company.gapDetection,
+    isAutonomousLocked: company.autonomousModeLocked,
+    maxAsks: company.maxAsks,
+    maxTokens: company.maxTokens,
+    ...(provider ? { model: company.activeModel || undefined, provider } : {}),
+  };
+}
+
+const toAiRun = (row: Record<string, unknown>): AiRun => {
+  const optional = (value: unknown) => (value ? String(value) : undefined);
+  return {
+    createdAt: String(row.createdAt ?? ""),
+    error: optional(row.errorMessage),
+    id: String(row.id),
+    inputTokens: Number(row.inputTokens ?? 0),
+    latencyMs: Number(row.latencyMs ?? 0),
+    loadId: optional(row.loadId),
+    model: optional(row.modelName),
+    outputTokens: Number(row.outputTokens ?? 0),
+    source: String(row.promptVersion ?? ""),
+    status: String(row.status ?? ""),
+    summary: optional(row.resultSummary),
+    type: String(row.runType ?? ""),
+  };
+};
+
+/** Nhật ký các lần AI chạy, mới nhất trước. API đếm trang từ 0. */
 export async function fetchAiRuns(
-  loadId: string | undefined,
-  page: number,
-  size: number,
+  { page, size, status, type }: AiRunFilter,
   signal?: AbortSignal,
-): Promise<AiRunPage> {
+): Promise<{ items: AiRun[]; totalItems: number }> {
   const res = await backendHttp.get(aiEndpoints.runs, {
-    params: { loadId, page, size },
+    params: { page: page - 1, size, status, type },
     ...(signal ? { signal } : {}),
   });
-  const payload = res.data?.data ?? res.data ?? {};
-  const rows: unknown[] = Array.isArray(payload) ? payload : Array.isArray(payload.items) ? payload.items : [];
-  const items: AiRun[] = rows.map((raw) => {
-    const row = raw as Record<string, unknown>;
-    return {
-      id: String(row.id ?? ""),
-      loadId: row.loadId == null ? null : String(row.loadId),
-      type: String(row.runType ?? row.type ?? ""),
-      status: String(row.status ?? ""),
-      model: String(row.modelName ?? row.model ?? ""),
-      promptVersion: String(row.promptVersion ?? ""),
-      tokens: Number(row.totalTokens ?? row.tokens ?? 0),
-      cost: Number(row.estimatedCostUsd ?? row.cost ?? 0),
-      latencyMs: Number(row.latencyMs ?? 0),
-      error: row.errorMessage == null ? null : String(row.errorMessage),
-      createdAt: String(row.createdAt ?? ""),
-    };
-  });
-  return {
-    items,
-    totalItems: Number(payload.totalItems ?? items.length),
-    totalPages: Number(payload.totalPages ?? 1),
-    currentPage: Number(payload.currentPage ?? page + 1),
-    pageSize: Number(payload.pageSize ?? size),
-  };
+  const payload = res.data?.data ?? res.data;
+  return { items: (payload.items as Record<string, unknown>[]).map(toAiRun), totalItems: Number(payload.totalItems) };
 }

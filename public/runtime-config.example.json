@@ -21,6 +21,9 @@
   "featureFlags": {
     "messaging": false,
     "notifications": false,
-    "documentUpload": false
+    "documentUpload": false,
+    "larkSettings": false,
+    "larkShell": false,
+    "driverTripLink": false
   }
 }
