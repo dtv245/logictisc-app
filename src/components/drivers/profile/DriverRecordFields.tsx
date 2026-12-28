@@ -207,7 +207,7 @@ export const DriverRecordCols = ({ documents = [], fields, form, path, span = 12
 );
 
 export const DriverRecordFields = (props: DriverRecordFieldsProps) => (
-  <Row gutter={16}>
+  <Row gutter={[16, 0]}>
     <DriverRecordCols {...props} />
   </Row>
 );

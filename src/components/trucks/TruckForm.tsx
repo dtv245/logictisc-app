@@ -76,7 +76,7 @@ export const TruckForm = ({
       validateTrigger="onBlur"
     >
       <FormSection title={text("identity")}>
-        <Row gutter={[24, 0]}>
+        <Row gutter={[16, 0]}>
           <Half>
             <Form.Item
               extra={text("numberHint")}
@@ -178,7 +178,7 @@ export const TruckForm = ({
       </FormSection>
 
       <FormSection title={text("drivers")}>
-        <Row gutter={[24, 0]}>
+        <Row gutter={[16, 0]}>
           <Half>
             <Form.Item label={text("mainDriver")} name="mainDriverId">
               <EntityPicker labelFormat={driverLabel} placeholder={text("chooseDriver")} resource="drivers" />
@@ -210,7 +210,7 @@ export const TruckForm = ({
       </FormSection>
 
       <FormSection title={text("hazmat")}>
-        <Row gutter={[24, 0]}>
+        <Row gutter={[16, 0]}>
           <Half>
             <Form.Item label={text("placard")} name="isHazmatPlacarded" valuePropName="checked">
               <Switch />

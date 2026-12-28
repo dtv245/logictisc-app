@@ -1,9 +1,10 @@
 /** Ghi, sửa và hủy ca làm thay tài xế. Lần nào cũng phải ghi lý do để lưu lịch sử sửa công. */
 import { useNotification } from "@refinedev/core";
-import { Alert, Col, DatePicker, Form, Input, Modal, Row, Typography } from "antd";
+import { Alert, Col, DatePicker, Form, Input, Row, Typography } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { EntityPicker } from "@/components/forms/EntityPicker";
 import { FleetPicker } from "@/components/forms/FleetPicker";
 import { NumberInput } from "@/components/forms/NumberInput";
@@ -156,7 +157,7 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: S
   );
 
   return (
-    <Modal
+    <ResourceModalFrame
       cancelText={t("common.cancel")}
       confirmLoading={isLoading}
       destroyOnHidden
@@ -164,8 +165,8 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: S
       onCancel={discard.onCancel}
       onOk={() => form.submit()}
       open={open}
+      size="wide"
       title={text(isClosing ? "closeTitle" : shift ? "editTitle" : "createTitle")}
-      width={720}
     >
       {alert ?? (isClosing ? <Alert message={text("closeHint")} showIcon style={{ marginBottom: 16 }} type="info" /> : null)}
       <Form<ShiftFormValues>
@@ -175,13 +176,14 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: S
         onFinish={(values) => void submit(values)}
         onKeyDown={preventEnterSubmit}
         scrollToFirstError={{ block: "center" }}
+        validateTrigger="onBlur"
       >
         {driverId === undefined ? (
           <Form.Item label={text("driver")} name="driverId" rules={[{ message: text("driverRequired"), required: true }]}>
             <EntityPicker labelFormat={driverLabel} placeholder={text("chooseDriver")} resource="drivers" />
           </Form.Item>
         ) : null}
-        <Row gutter={16}>
+        <Row gutter={[16, 0]}>
           {time("checkInAt")}
           {time("checkOutAt")}
           <Col sm={12} xs={24}>
@@ -219,7 +221,7 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: S
         </Form.Item>
         <ReasonField />
       </Form>
-    </Modal>
+    </ResourceModalFrame>
   );
 };
 
@@ -240,7 +242,7 @@ export const VoidShiftModal = ({ driverId, onClose, open, shift }: ShiftDialogPr
   };
 
   return (
-    <Modal
+    <ResourceModalFrame
       cancelText={t("driverAttendance.void.keep")}
       confirmLoading={isLoading}
       destroyOnHidden
@@ -249,13 +251,14 @@ export const VoidShiftModal = ({ driverId, onClose, open, shift }: ShiftDialogPr
       onCancel={discard.onCancel}
       onOk={() => form.submit()}
       open={open}
+      size="compact"
       title={t("driverAttendance.void.title", { date: shift ? date(shift.workDate) : "" })}
     >
       {alert}
       <Typography.Paragraph>{t("driverAttendance.void.description")}</Typography.Paragraph>
-      <Form form={form} layout="vertical" onFinish={submit} onKeyDown={preventEnterSubmit}>
+      <Form form={form} layout="vertical" onFinish={submit} onKeyDown={preventEnterSubmit} validateTrigger="onBlur">
         <ReasonField />
       </Form>
-    </Modal>
+    </ResourceModalFrame>
   );
 };

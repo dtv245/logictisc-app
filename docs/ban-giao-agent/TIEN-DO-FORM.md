@@ -46,11 +46,11 @@
 | Khách hàng: trang tạo, trang sửa | `customers/CustomerForm` | `feat/form-doi-xe-van-hanh` | xong | Đã đủ C-01..C-16, gutter `[16, 0]`, L-02, L-03, L-11, L-13, L-14 (SĐT, MST VN, đọc được cả `VN` và `Việt Nam`). |
 | Khách hàng: hộp tạo nhanh | `customers/CustomerCreateModal` | `feat/form-doi-xe-van-hanh` | xong | Qua bộ kiểm thử dùng chung (`sharedFormContract.test.tsx`), C-08 `errorAlert`, L-13, L-14. |
 | Kho bãi: trang và hộp | `terminals/TerminalForm`, `TerminalCreateModal` | `feat/form-doi-xe-van-hanh` | xong | Gutter `[16, 0]`, báo lỗi mã tối đa 5 ký tự dưới ô, danh sách quốc gia chung đọc được `VN`/`Việt Nam`, nhãn địa chỉ "Phường, xã, thành phố" cho gõ tự do. |
-| Xe: trang và hộp | `trucks/TruckForm`, `TruckCreateModal` | `feat/form-doi-xe-van-hanh` | chưa làm | L-02, L-05, L-14, chuẩn C-01..C-16 |
-| Thêm tài xế | `drivers/DriverCreateForm` | `feat/form-doi-xe-van-hanh` | chưa làm | L-10, chuẩn C-01..C-16 |
-| Sửa tài xế | `drivers/DriverForm`, `SalaryFields` | `feat/form-doi-xe-van-hanh` | chưa làm | Gộp thành 1 ô họ tên như lúc tạo, dùng chung hàm tách tên |
-| Giấy tờ tài xế (11 nhóm) | `drivers/profile/DriverRecordDialog`, `DriverRecordFields` | `feat/form-doi-xe-van-hanh` | chưa làm | L-10, L-11, đổi sang `ResourceModalFrame` |
-| Chấm công: thêm, sửa, hủy ca | `drivers/attendance/ShiftDialogs` | `feat/form-doi-xe-van-hanh` | chưa làm | L-02, L-11, giờ ra > giờ vào, `ResourceModalFrame` |
+| Xe: trang và hộp | `trucks/TruckForm`, `TruckCreateModal` | `feat/form-doi-xe-van-hanh` | xong | Gutter `[16, 0]`, L-02, L-05, L-13, L-14 (năm sản xuất không kẹp ngầm, tải trọng > 0, VIN `warningOnly`). |
+| Thêm tài xế | `drivers/DriverCreateForm` | `feat/form-doi-xe-van-hanh` | xong | Gutter `[16, 0]`, L-10, L-11, L-14 (SĐT), chuẩn C-01..C-16. |
+| Sửa tài xế | `drivers/DriverForm`, `SalaryFields` | `feat/form-doi-xe-van-hanh` | xong | Gộp thành 1 ô "Họ và tên" dùng chung `splitFullName`, gutter `[16, 0]`, L-14 (SĐT), không đổi hành vi xóa vai trò của backend. |
+| Giấy tờ tài xế (11 nhóm) | `drivers/profile/DriverRecordDialog`, `DriverRecordFields` | `feat/form-doi-xe-van-hanh` | xong | Chuyển `RecordForm` sang `ResourceModalFrame` (520/860px), gutter `[16, 0]`, C-08 `errorAlert`, L-10, L-11, L-14. |
+| Chấm công: thêm, sửa, hủy ca | `drivers/attendance/ShiftDialogs` | `feat/form-doi-xe-van-hanh` | xong | Chuyển `ShiftFormModal` (860px) và `VoidShiftModal` (520px) sang `ResourceModalFrame`, giờ ra > giờ vào, L-02, L-11, L-14. |
 
 ### Đơn hàng
 | Form | Tệp | Nhánh | Trạng thái | Phần chưa làm / Lý do |
