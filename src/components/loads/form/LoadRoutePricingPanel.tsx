@@ -161,7 +161,7 @@ export function LoadRoutePricingPanel({
               { type: "number", min: 0.1, message: t("loadForm.price.distancePositive") },
             ]}
           >
-            <NumberInput min={0} precision={1} unit="km" {...lock} />
+            <NumberInput precision={1} unit="km" {...lock} />
           </Form.Item>
         </Col>
         {children}

@@ -6,6 +6,7 @@ import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
 import { NumberInput } from "@/components/forms/NumberInput";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
+import { positiveNumberRule } from "@/utils/forms/fieldValidators";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { numberedLabel } from "@/utils/forms/relationLabels";
 
@@ -31,7 +32,6 @@ export const TripForm = ({
 
   const defaultValues = {
     status: "PLANNED",
-    totalDistanceKm: 0,
     ...initialValues,
   };
 
@@ -91,9 +91,10 @@ export const TripForm = ({
                     required: true,
                     message: t("trips.form.distanceRequired", "Vui lòng nhập tổng quãng đường"),
                   },
+                  positiveNumberRule(t("forms.validation.positive")),
                 ]}
               >
-                <NumberInput min={0} placeholder="0" precision={1} unit="km" />
+                <NumberInput placeholder="240" precision={1} unit="km" />
               </Form.Item>
             </Col>
 

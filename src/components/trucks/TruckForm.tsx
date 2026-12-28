@@ -2,7 +2,7 @@
  * Form xe, dùng chung cho hộp thêm nhanh, trang thêm và trang sửa. Tải trọng nhập và gửi bằng kg.
  * Tình trạng chỉ hiện khi sửa vì xe mới luôn sẵn sàng.
  */
-import { Col, Form, Input, InputNumber, Row, Switch } from "antd";
+import { Col, Form, Input, Row, Switch } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -14,6 +14,7 @@ import { FormSection } from "@/components/forms/FormSection";
 import { NumberInput } from "@/components/forms/NumberInput";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { numberRangeRule, positiveNumberRule, vinWarningRule } from "@/utils/forms/fieldValidators";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { driverLabel } from "@/utils/forms/relationLabels";
 import { TRUCK_STATUSES, TRUCK_TYPES, truckStatusLabel, truckTypeLabel } from "@/utils/trucks/truckDisplay";
@@ -107,9 +108,12 @@ export const TruckForm = ({
             <Form.Item
               label={text("capacity")}
               name="vehicleCapacity"
-              rules={[{ message: text("capacityRequired"), required: true }]}
+              rules={[
+                { message: text("capacityRequired"), required: true },
+                positiveNumberRule(t("forms.validation.positive")),
+              ]}
             >
-              <NumberInput min={0} placeholder={example((8000).toLocaleString(toIntlLocale(i18n.language)))} precision={0} unit="kg" />
+              <NumberInput placeholder={example((8000).toLocaleString(toIntlLocale(i18n.language)))} precision={0} unit="kg" />
             </Form.Item>
           </Half>
           <Half>
@@ -123,13 +127,28 @@ export const TruckForm = ({
             </Form.Item>
           </Half>
           <Half>
-            <Form.Item label={text("year")} name="year">
-              <InputNumber max={new Date().getFullYear() + 1} min={1990} style={{ width: "100%" }} />
+            <Form.Item
+              label={text("year")}
+              name="year"
+              rules={[
+                numberRangeRule({
+                  max: new Date().getFullYear() + 1,
+                  message: t("forms.validation.range", { max: new Date().getFullYear() + 1, min: 1990 }),
+                  min: 1990,
+                }),
+              ]}
+            >
+              <NumberInput placeholder={example("2024")} precision={0} />
             </Form.Item>
           </Half>
           <Half>
-            <Form.Item label={text("vin")} name="vin" normalize={(value?: string) => value?.toUpperCase()}>
-              <Input maxLength={17} placeholder={text("vinHint")} />
+            <Form.Item
+              label={text("vin")}
+              name="vin"
+              normalize={(value?: string) => value?.toUpperCase()}
+              rules={[vinWarningRule(t("forms.validation.vinWarning"))]}
+            >
+              <Input placeholder={text("vinHint")} />
             </Form.Item>
           </Half>
           <Half>

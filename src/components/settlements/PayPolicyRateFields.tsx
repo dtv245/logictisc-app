@@ -91,7 +91,7 @@ export const PayPolicyRateFields = () => {
                 { type: "number", min: 0, max: 100, message: t("settlements.percentageRange") },
               ]}
             >
-              <NumberInput max={100} min={0} precision={2} unit="%" />
+              <NumberInput precision={2} unit="%" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={span}>

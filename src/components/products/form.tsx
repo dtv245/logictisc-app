@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { FormGrid } from "@/components/forms/FormGrid";
 import type { FormGridColumns, FormGridItem } from "@/components/forms/FormGrid";
 import type { ProductFormValues } from "@/types/products/products.types";
+import { numberRangeRule } from "@/utils/forms/fieldValidators";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 interface ProductFormProps {
@@ -71,9 +72,12 @@ export const ProductForm = ({ columns = 1, form, formProps }: ProductFormProps) 
         <Form.Item
           label={t("products.fields.price")}
           name="price"
-          rules={[{ required: true, message: t("products.fields.priceRequired") }]}
+          rules={[
+            { required: true, message: t("products.fields.priceRequired") },
+            numberRangeRule({ message: t("forms.validation.nonNegative"), min: 0 }),
+          ]}
         >
-          <InputNumber min={0} precision={2} className="full-width" />
+          <InputNumber changeOnBlur={false} precision={2} className="full-width" />
         </Form.Item>
       ),
     },
@@ -85,9 +89,10 @@ export const ProductForm = ({ columns = 1, form, formProps }: ProductFormProps) 
           name="stockQuantity"
           rules={[
             { required: true, message: t("products.fields.stockQuantityRequired") },
+            numberRangeRule({ message: t("forms.validation.nonNegative"), min: 0 }),
           ]}
         >
-          <InputNumber min={0} precision={0} className="full-width" />
+          <InputNumber changeOnBlur={false} precision={0} className="full-width" />
         </Form.Item>
       ),
     },

@@ -817,6 +817,13 @@ export const enMessages = {
       pattern: "Enter a value in the required format.",
       stopRequired: "Add at least one trip stop.",
       driverDuplicate: "Secondary driver cannot be the same as the main driver.",
+      phoneInvalid: "Enter 8 to 15 digits using only numbers, spaces, or + . - ( ).",
+      taxIdInvalid: "Vietnam tax ID must have 10 digits, 12 digits, or 10 digits followed by - and 3 digits.",
+      vinWarning: "Standard VINs have 17 characters. You can still save if an older truck differs.",
+      positive: "Must be greater than 0.",
+      nonNegative: "Must be 0 or greater.",
+      range: "Must be between {{min}} and {{max}}.",
+      minValue: "Must be at least {{min}}.",
     },
     helper: {
       vin: "17-character VIN (uppercase), excluding letters I, O, Q",

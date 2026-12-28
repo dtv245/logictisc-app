@@ -97,4 +97,32 @@ describe("TruckForm", () => {
     expect(screen.getByLabelText("Tải trọng")).toHaveValue("20.000");
     expect(screen.getByRole("button", { name: "Lưu thay đổi" })).toBeInTheDocument();
   });
+
+  it("L-14: năm sản xuất 1800 không bị đổi ngầm sang 1990, tải trọng 0 kg bị chặn, VIN ngắn chỉ cảnh báo", async () => {
+    const onFinish = vi.fn();
+    render(<TruckHarness onFinish={onFinish} />);
+
+    fireEvent.change(screen.getByLabelText("Số hiệu xe"), { target: { value: "TRK-99" } });
+    fireEvent.change(screen.getByLabelText("Tải trọng"), { target: { value: "0" } });
+    const yearInput = screen.getByLabelText("Năm sản xuất");
+    fireEvent.change(yearInput, { target: { value: "1800" } });
+    fireEvent.blur(yearInput);
+    expect(yearInput).toHaveValue("1.800");
+
+    fireEvent.change(screen.getByLabelText("Số khung"), { target: { value: "SHORT" } });
+    fireEvent.click(screen.getByRole("button", { name: "Thêm xe" }));
+
+    expect(await screen.findByText(/lớn hơn 0/i)).toBeInTheDocument();
+    expect(await screen.findByText(/1990/)).toBeInTheDocument();
+    expect(await screen.findByText(/17 ký tự/)).toBeInTheDocument();
+    expect(onFinish).not.toHaveBeenCalled();
+
+    // Sửa tải trọng và năm hợp lệ, giữ nguyên VIN ngắn: vẫn cho lưu vì VIN chỉ warningOnly.
+    fireEvent.change(screen.getByLabelText("Tải trọng"), { target: { value: "5000" } });
+    fireEvent.change(yearInput, { target: { value: "2024" } });
+    fireEvent.click(screen.getByRole("button", { name: "Thêm xe" }));
+
+    await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
+    expect(onFinish.mock.calls[0][0]).toMatchObject({ vehicleCapacity: 5000, vin: "SHORT", year: 2024 });
+  });
 });

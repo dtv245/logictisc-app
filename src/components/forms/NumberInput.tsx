@@ -17,6 +17,7 @@ export const NumberInput = ({ precision, style, unit, ...props }: NumberInputPro
   // `props` đi thẳng vào ô nhập để `Form.Item` gắn được id, value và onChange.
   const input = (
     <InputNumber
+      changeOnBlur={false}
       controls={false}
       {...props}
       formatter={formatter}

@@ -7,6 +7,7 @@ import { LOAD_ITEM_UNITS } from "@/api/loads/loadItems.api";
 import { NumberInput } from "@/components/forms/NumberInput";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import type { LoadGoodsRow } from "@/types/loads/loadItems.types";
+import { numberRangeRule, positiveNumberRule } from "@/utils/forms/fieldValidators";
 import { EMPTY_GOODS_ROW, goodsTotals, isBlankGoodsRow } from "@/utils/loads/loadGoods";
 
 interface Row {
@@ -55,8 +56,14 @@ export function LoadGoodsFields() {
       title: t("loadForm.goods.quantity"),
       width: 104,
       render: (_, { name }) => (
-        <Form.Item name={[name, "quantity"]} rules={[{ required: true, message: t("loadForm.goods.quantityRequired") }]}>
-          <NumberInput aria-label={t("loadForm.goods.quantity")} min={1} precision={0} />
+        <Form.Item
+          name={[name, "quantity"]}
+          rules={[
+            { required: true, message: t("loadForm.goods.quantityRequired") },
+            numberRangeRule({ message: t("forms.validation.minValue", { min: 1 }), min: 1 }),
+          ]}
+        >
+          <NumberInput aria-label={t("loadForm.goods.quantity")} precision={0} />
         </Form.Item>
       ),
     },
@@ -64,8 +71,8 @@ export function LoadGoodsFields() {
       title: t("loadForm.goods.kgEach"),
       width: 130,
       render: (_, { name }) => (
-        <Form.Item name={[name, "kgEach"]}>
-          <NumberInput aria-label={t("loadForm.goods.kgEach")} data-testid={`load-goods-kg-${name}`} min={0.01} placeholder={t("loadForm.goods.unknown")} precision={2} />
+        <Form.Item name={[name, "kgEach"]} rules={[positiveNumberRule(t("forms.validation.positive"))]}>
+          <NumberInput aria-label={t("loadForm.goods.kgEach")} data-testid={`load-goods-kg-${name}`} placeholder={t("loadForm.goods.unknown")} precision={2} />
         </Form.Item>
       ),
     },
@@ -73,8 +80,8 @@ export function LoadGoodsFields() {
       title: t("loadForm.goods.m3Each"),
       width: 130,
       render: (_, { name }) => (
-        <Form.Item name={[name, "m3Each"]}>
-          <NumberInput aria-label={t("loadForm.goods.m3Each")} min={0.001} placeholder={t("loadForm.goods.unknown")} precision={3} />
+        <Form.Item name={[name, "m3Each"]} rules={[positiveNumberRule(t("forms.validation.positive"))]}>
+          <NumberInput aria-label={t("loadForm.goods.m3Each")} placeholder={t("loadForm.goods.unknown")} precision={3} />
         </Form.Item>
       ),
     },

@@ -820,6 +820,13 @@ export const viMessages = {
       pattern: "Nhập đúng định dạng yêu cầu.",
       stopRequired: "Thêm ít nhất một điểm dừng.",
       driverDuplicate: "Tài xế phụ không được trùng với tài xế chính.",
+      phoneInvalid: "Số điện thoại chỉ gồm số, khoảng trắng, dấu + . - ( ) và có 8 đến 15 chữ số.",
+      taxIdInvalid: "Mã số thuế Việt Nam gồm 10 số, 12 số hoặc 10 số kèm - và 3 số.",
+      vinWarning: "Số khung thường có 17 ký tự. Vẫn có thể lưu nếu xe cũ có định dạng khác.",
+      positive: "Giá trị phải lớn hơn 0.",
+      nonNegative: "Giá trị không được âm.",
+      range: "Giá trị phải từ {{min}} đến {{max}}.",
+      minValue: "Giá trị tối thiểu là {{min}}.",
     },
     helper: {
       vin: "Số khung 17 ký tự (in hoa), không chứa I, O, Q",

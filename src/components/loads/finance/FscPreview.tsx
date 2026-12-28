@@ -126,7 +126,7 @@ export function FscPreview({ loadId }: { loadId: string }) {
           { validator: async (_, value: number | null | undefined) => {
             if (Boolean(form.getFieldValue("contractId")?.trim()) !== (value != null) || (value != null && (!Number.isInteger(value) || value < 1))) throw new Error(t("rating.contractPairRequired"));
           } },
-        ]}><InputNumber min={1} precision={0} style={{ width: "100%" }} /></Form.Item> },
+        ]}><InputNumber changeOnBlur={false} precision={0} style={{ width: "100%" }} /></Form.Item> },
       ]} />
       <Button type="primary" htmlType="submit" loading={pending} disabled={pending || acceptanceFrozen}>{t("rating.preview")}</Button>
     </Form>

@@ -36,6 +36,15 @@ import { loadList } from "@/locales/loadList";
 const shared = {
   forms: {
     enum: { legacyValue: "旧値は利用できなくなりました。リストから選択し直してください。" },
+    validation: {
+      phoneInvalid: "電話番号は8〜15桁の数字（空白・+ . - ( ) 可）で入力してください。",
+      taxIdInvalid: "ベトナムの税コードは10桁、12桁、または10桁-3桁の形式で入力してください。",
+      vinWarning: "通常、車台番号は17文字です。旧型車両で異なる場合でも保存できます。",
+      positive: "0より大きい値を入力してください。",
+      nonNegative: "0以上の値を入力してください。",
+      range: "{{min}}から{{max}}の範囲で入力してください。",
+      minValue: "{{min}}以上で入力してください。",
+    },
     options: {
     draft: "下書き",
     open: "車両待ち",

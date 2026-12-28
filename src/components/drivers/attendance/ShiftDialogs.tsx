@@ -17,6 +17,7 @@ import { apiErrorText } from "@/utils/http/apiErrorText";
 import { ATTENDANCE_TIME_ZONE, toAttendanceApiInstant, toZonedDayjs } from "@/utils/drivers/attendance";
 import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { DATE_TIME_DISPLAY_FORMAT } from "@/utils/forms/dateField";
+import { numberRangeRule } from "@/utils/forms/fieldValidators";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { driverLabel } from "@/utils/forms/relationLabels";
 
@@ -194,8 +195,12 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: S
             </Form.Item>
           </Col>
           <Col sm={8} xs={24}>
-            <Form.Item label={text("breakMinutes")} name="breakMinutes">
-              <NumberInput max={1440} min={0} precision={0} unit={text("minutes")} />
+            <Form.Item
+              label={text("breakMinutes")}
+              name="breakMinutes"
+              rules={[numberRangeRule({ max: 1440, message: t("forms.validation.range", { max: 1440, min: 0 }), min: 0 })]}
+            >
+              <NumberInput precision={0} unit={text("minutes")} />
             </Form.Item>
           </Col>
           <Col sm={8} xs={24}>

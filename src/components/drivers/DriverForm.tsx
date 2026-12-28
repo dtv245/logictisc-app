@@ -12,6 +12,7 @@ import { FormSection } from "@/components/forms/FormSection";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
 import { fromDriverApi, toDriverApi } from "@/utils/drivers/driverSalary";
 import { DATE_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
+import { phoneNumberRule } from "@/utils/forms/fieldValidators";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 const EMPLOYMENT_STATUSES = ["ACTIVE", "ON_LEAVE", "INACTIVE", "TERMINATED"] as const;
@@ -66,7 +67,11 @@ export const DriverForm = ({
             </Form.Item>
           </Half>
           <Half>
-            <Form.Item label={text("phone")} name="phoneNumber">
+            <Form.Item
+              label={text("phone")}
+              name="phoneNumber"
+              rules={[phoneNumberRule(t("forms.validation.phoneInvalid"))]}
+            >
               <Input inputMode="tel" />
             </Form.Item>
           </Half>

@@ -202,7 +202,7 @@ export const InvoiceForm = ({
                     },
                   ]}
                 >
-                  <MoneyInput currency={currency} min={-Number.MAX_SAFE_INTEGER} />
+                  <MoneyInput currency={currency} />
                 </Form.Item>
               </Third>
               <Third>
@@ -240,7 +240,7 @@ export const InvoiceForm = ({
                     }),
                   ]}
                 >
-                  <MoneyInput currency={currency} min={-Number.MAX_SAFE_INTEGER} />
+                  <MoneyInput currency={currency} />
                 </Form.Item>
               </Third>
               <Col span={24}>

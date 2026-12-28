@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { EnumSelect } from "@/components/forms/EnumSelect";
 import { allowedEnumRule } from "@/utils/forms/enumRule";
+import { numberRangeRule, positiveNumberRule } from "@/utils/forms/fieldValidators";
 import { NumberInput } from "@/components/forms/NumberInput";
 import { LOAD_ITEM_UNITS } from "@/api/loads/loadItems.api";
 import type { LoadItemFormRow } from "@/types/loads/loadItems.types";
@@ -56,10 +57,13 @@ export function LoadItemsFields({ name = "items", loadWeightKg, loadVolumeM3 }: 
                 </Form.Item>
                 <Form.Item
                   name={[field.name, "quantity"]}
-                  rules={[{ required: true, message: t("loadDetail.items.quantityRequired") }]}
+                  rules={[
+                    { required: true, message: t("loadDetail.items.quantityRequired") },
+                    numberRangeRule({ message: t("forms.validation.minValue", { min: 1 }), min: 1 }),
+                  ]}
                   style={{ marginBottom: 0, width: 110 }}
                 >
-                  <NumberInput min={1} precision={0} placeholder={t("loadDetail.items.quantity")} aria-label={t("loadDetail.items.quantity")} />
+                  <NumberInput precision={0} placeholder={t("loadDetail.items.quantity")} aria-label={t("loadDetail.items.quantity")} />
                 </Form.Item>
                 <Form.Item
                   name={[field.name, "unit"]}
@@ -71,11 +75,19 @@ export function LoadItemsFields({ name = "items", loadWeightKg, loadVolumeM3 }: 
                 >
                   <EnumSelect options={unitOptions} aria-label={t("loadDetail.items.unit")} />
                 </Form.Item>
-                <Form.Item name={[field.name, "weightKg"]} style={{ marginBottom: 0, width: 150 }}>
-                  <NumberInput min={0.01} precision={2} placeholder={t("loadDetail.items.weight")} aria-label={t("loadDetail.items.weight")} data-testid={`load-item-weight-${index}`} />
+                <Form.Item
+                  name={[field.name, "weightKg"]}
+                  rules={[positiveNumberRule(t("forms.validation.positive"))]}
+                  style={{ marginBottom: 0, width: 150 }}
+                >
+                  <NumberInput precision={2} placeholder={t("loadDetail.items.weight")} aria-label={t("loadDetail.items.weight")} data-testid={`load-item-weight-${index}`} />
                 </Form.Item>
-                <Form.Item name={[field.name, "volumeM3"]} style={{ marginBottom: 0, width: 140 }}>
-                  <NumberInput min={0.001} precision={3} placeholder={t("loadDetail.items.volume")} aria-label={t("loadDetail.items.volume")} />
+                <Form.Item
+                  name={[field.name, "volumeM3"]}
+                  rules={[positiveNumberRule(t("forms.validation.positive"))]}
+                  style={{ marginBottom: 0, width: 140 }}
+                >
+                  <NumberInput precision={3} placeholder={t("loadDetail.items.volume")} aria-label={t("loadDetail.items.volume")} />
                 </Form.Item>
                 <Button icon={<DeleteOutlined />} danger type="text" aria-label={t("loadDetail.items.remove")} onClick={() => remove(field.name)} />
               </Space>

@@ -101,4 +101,17 @@ describe("TripCreateModal", () => {
       expect(onCreated).toHaveBeenCalledWith(expect.objectContaining({ id: "trip-002" }));
     });
   });
+
+  it("L-14: quãng đường để trống lúc đầu và không nhận 0 km", async () => {
+    const { create } = await renderWithRefine(<TripCreateModal trigger={openButton} />);
+    await openPopup();
+    expect(screen.getByLabelText(/Tổng quãng đường dự kiến/i)).toHaveValue("");
+
+    fillField(/Tên chuyến xe/i, "Chuyến 0 km");
+    fillField(/Tổng quãng đường dự kiến/i, "0");
+    submitPopup();
+
+    expect(await screen.findByText(/lớn hơn 0/i)).toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+  });
 });

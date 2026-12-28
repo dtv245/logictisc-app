@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { numberRangeRule } from "@/utils/forms/fieldValidators";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { normalizeHttpError, type ApiHttpError } from "@/lib/httpError";
 import type { AcceptedRatingSnapshot, BillingInvoice, GenerateInvoiceRequest, LineTax } from "@/types/handoff.generated";
@@ -60,7 +61,7 @@ export function PrimaryInvoiceForm({ accepted, runtimeVerified = BILLING_COMMAND
           {fields.map(({ key, name }) => <Space key={key} align="start">
             <Form.Item name={[name, "componentType"]} label={t("billingCommands.componentType")} rules={[{ required: true }]}><Input /></Form.Item>
             <Form.Item name={[name, "sourceId"]} label={t("billingCommands.sourceId")} rules={[{ required: true }]}><Input /></Form.Item>
-            <Form.Item name={[name, "taxAmount"]} label={t("billingCommands.taxAmount")} rules={[{ required: true }]}><InputNumber stringMode min="0" /></Form.Item>
+            <Form.Item name={[name, "taxAmount"]} label={t("billingCommands.taxAmount")} rules={[{ required: true }, numberRangeRule({ message: t("forms.validation.nonNegative"), min: 0 })]}><InputNumber changeOnBlur={false} stringMode /></Form.Item>
             <Button onClick={() => remove(name)}>{t("billingCommands.removeTaxLine")}</Button>
           </Space>)}
           <Button onClick={() => add()}>{t("billingCommands.addTaxLine")}</Button>
