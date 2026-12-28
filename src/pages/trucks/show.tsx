@@ -18,8 +18,8 @@ import { useTruckTrips } from "@/hooks/trucks/useTruckTrips";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import type { Truck } from "@/types/trucks/truck.types";
-import { apiErrorText } from "@/utils/apiErrorText";
-import { statusTone } from "@/utils/statusTone";
+import { apiErrorText } from "@/utils/http/apiErrorText";
+import { statusTone } from "@/utils/status/statusTone";
 import { buildTmsUrl } from "@/utils/tms-flow/navigation";
 import { truckModel, truckPlate, truckStatusLabel } from "@/utils/trucks/truckDisplay";
 

@@ -14,8 +14,8 @@ import { customerAddress, customerStatusLabel } from "@/utils/customers/customer
 import { displayValue } from "@/utils/formatters/display";
 import { telHref } from "@/utils/formatters/phone";
 import { isInvoiceOverdue } from "@/utils/invoices/invoiceStatus";
-import { listFilterUrl } from "@/utils/listFilterUrl";
-import { statusTone } from "@/utils/statusTone";
+import { listFilterUrl } from "@/utils/crud/listFilterUrl";
+import { statusTone } from "@/utils/status/statusTone";
 
 type SectionProps = Pick<DescriptionsProps, "title"> & { rows: [key: string, value: ReactNode][] };
 

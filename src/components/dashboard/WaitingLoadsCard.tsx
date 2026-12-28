@@ -18,7 +18,7 @@ import type { Load } from "@/types/loads/load.types";
 import type { TmsAiSuggestion } from "@/types/tms-flow/tmsFlow.types";
 import { placeName } from "@/utils/loads/loadListRow";
 import { milesToKm } from "@/utils/loads/loadUnits";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 
 const SHOWN_LOADS = 4;
 

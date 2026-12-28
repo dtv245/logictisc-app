@@ -9,7 +9,7 @@ import type { useFleet } from "@/hooks/tms-flow/useFleet";
 import { useFleetFormat } from "@/hooks/tms-flow/useFleetFormat";
 import type { FleetFilter, FleetRoute, FleetVehicle } from "@/types/tms-flow/fleet.types";
 import { displayValue } from "@/utils/formatters/display";
-import { isDarkTheme } from "@/utils/statusPalette";
+import { isDarkTheme } from "@/utils/status/statusPalette";
 import { countFleet } from "@/utils/tms-flow/fleet";
 import { fleetColor } from "@/utils/tms-flow/fleetPalette";
 

@@ -16,9 +16,9 @@ import { routes } from "@/constants/routes";
 import { useTripSituation } from "@/hooks/trips/useTripSituation";
 import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { Trip } from "@/types/trips/trip.types";
-import { apiErrorText } from "@/utils/apiErrorText";
-import { resolveAsyncState } from "@/utils/asyncStateModel";
-import { statusTone } from "@/utils/statusTone";
+import { apiErrorText } from "@/utils/http/apiErrorText";
+import { resolveAsyncState } from "@/utils/http/asyncStateModel";
+import { statusTone } from "@/utils/status/statusTone";
 import { getTripStatusLabel, isClosedTripStatus } from "@/utils/trips/tripDisplay";
 
 interface TripQuickViewProps {

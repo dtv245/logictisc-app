@@ -4,7 +4,7 @@ import { theme } from "antd";
 
 import type { FleetState } from "@/types/tms-flow/fleet.types";
 import { fleetColor } from "@/utils/tms-flow/fleetPalette";
-import { isDarkTheme } from "@/utils/statusPalette";
+import { isDarkTheme } from "@/utils/status/statusPalette";
 
 export const FleetDot = ({ state }: { state: FleetState }) => {
   const { token } = theme.useToken();

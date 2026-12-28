@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { createAppTheme } from "@/config/appTheme";
 import type { StatusTone } from "@/types/status.types";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 
 const TONES: StatusTone[] = [
   "error", "urgent", "warning", "processing", "moving", "success", "suggestion", "neutral",

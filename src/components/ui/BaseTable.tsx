@@ -23,10 +23,10 @@ import { QueryErrorState } from "@/components/ui/ErrorStates";
 import {
   normalizePage,
   normalizePageSize,
-} from "@/utils/querySerializer";
+} from "@/utils/http/querySerializer";
 import { ApiHttpError } from "@/lib/httpError";
-import { resolveApiErrorMessage } from "@/utils/errorMessages";
-import { isPlainRowClick } from "@/utils/rowClick";
+import { resolveApiErrorMessage } from "@/utils/http/errorMessages";
+import { isPlainRowClick } from "@/utils/crud/rowClick";
 import "./BaseTable.scss";
 import { useShellTableLayout } from "@/hooks/crud/useShellTableLayout";
 import { createListPaginationConfig } from "@/constants/pagination";

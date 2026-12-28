@@ -3,7 +3,7 @@ import { Alert, Button } from "antd";
 import { useTranslation } from "react-i18next";
 
 import type { DriverTripView } from "@/hooks/driver-trip/useDriverTrip";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 
 export const OutboxNotice = ({ count, error, mustStayOpen, retry, skip }: DriverTripView["outbox"]) => {
   const { t } = useTranslation();

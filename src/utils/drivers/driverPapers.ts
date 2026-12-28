@@ -7,7 +7,7 @@ import type {
   DriverLicenseView,
 } from "@/types/drivers/driver-profile.types";
 import type { StatusTone } from "@/types/status.types";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 
 const daysUntil = (date: string, now: Date): number | null => {
   const timestamp = Date.parse(date);

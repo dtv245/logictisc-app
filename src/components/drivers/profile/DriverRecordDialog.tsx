@@ -15,7 +15,7 @@ import { useDriverRecordText } from "@/hooks/drivers/useDriverRecordText";
 import { useDialogSession } from "@/hooks/ui/useDialogSession";
 import type { ApiError } from "@/types/api.types";
 import type { DriverRecordAction } from "@/types/drivers/driverRecordAction.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { toFormValues, toRequestBody, visibleFields, type DriverRecordRow } from "@/utils/drivers/driverRecordValues";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 

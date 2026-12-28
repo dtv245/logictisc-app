@@ -21,7 +21,7 @@ import { useLoadQuote } from "@/hooks/loads/useLoadQuote";
 import { useRouteEstimate } from "@/hooks/routing/useRouteEstimate";
 import { coordinateFieldNames, readCoordinate } from "@/utils/forms/coordinateFields";
 import { estimateRoadDistanceFallback, METERS_PER_MILE } from "@/utils/loads/loadPricing";
-import { coordinatesDiffer } from "@/utils/routeEstimate";
+import { coordinatesDiffer } from "@/utils/geo/routeEstimate";
 
 export interface LoadRoutePricingPanelProps {
   /** Ô nằm cùng hàng với cước, ví dụ ghi chú cho tài xế. */

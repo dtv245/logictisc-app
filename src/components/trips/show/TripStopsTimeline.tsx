@@ -10,7 +10,7 @@ import { useTripEta, useTripPlanningActions } from "@/hooks/trips/useTripPlannin
 import { useTripStopActions } from "@/hooks/trips/useTripStopActions";
 import type { Load } from "@/types/loads/load.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { isLockedStop, moveStop, pickupAfterDeliveryLoads, sameOrder } from "@/utils/trips/stopReorder";
 import { isClosedTripStatus } from "@/utils/trips/tripDisplay";
 import { nextStopAction } from "@/utils/trips/tripProgress";

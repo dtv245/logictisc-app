@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type AsyncState, resolveAsyncState } from "@/utils/asyncStateModel";
+import { type AsyncState, resolveAsyncState } from "@/utils/http/asyncStateModel";
 
 describe("asyncStateModel", () => {
   it("returns loading status when isLoading is true", () => {

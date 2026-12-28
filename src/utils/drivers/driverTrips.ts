@@ -1,7 +1,7 @@
 /** Chuyến của xe tài xế đang giữ, gom theo tháng. */
 import type { Trip } from "@/types/trips/trip.types";
-import { convertDistance } from "@/utils/distance";
-import { isStatus } from "@/utils/statusMatch";
+import { convertDistance } from "@/utils/formatters/distance";
+import { isStatus } from "@/utils/status/statusMatch";
 import { plannedTripMiles } from "@/utils/trips/tripDisplay";
 
 const ranAt = ({ completedAt, dispatchedAt }: Trip): string | null => dispatchedAt ?? completedAt ?? null;

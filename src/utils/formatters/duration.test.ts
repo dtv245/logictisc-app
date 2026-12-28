@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDurationMinutes } from "@/utils/duration";
+import { formatDurationMinutes } from "@/utils/formatters/duration";
 
 describe("formatDurationMinutes", () => {
   it("formats Vietnamese durations by default", () => {

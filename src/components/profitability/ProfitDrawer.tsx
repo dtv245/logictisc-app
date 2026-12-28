@@ -16,7 +16,7 @@ import { useOneLoadProfit } from "@/hooks/profitability/useProfitReports";
 import { useProfitText } from "@/hooks/profitability/useProfitText";
 import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { Load } from "@/types/loads/load.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { COST_KINDS, lossReason, type LoadProfitRow } from "@/utils/profitability/profitRows";
 import { placeName } from "@/utils/loads/loadListRow";
 import { buildTmsUrl } from "@/utils/tms-flow/navigation";

@@ -8,8 +8,8 @@ import { StatusTag } from "@/components/ui/StatusTag";
 import { usePayrollText } from "@/hooks/payroll/usePayrollText";
 import type { PayrollItem, PayrollRun } from "@/types/payroll/payroll.dto";
 import { isPayrollLocked, payrollAmounts, payrollTotal, type PayrollAmounts } from "@/utils/payroll/payrollRows";
-import { isPlainRowClick } from "@/utils/rowClick";
-import { statusTone } from "@/utils/statusTone";
+import { isPlainRowClick } from "@/utils/crud/rowClick";
+import { statusTone } from "@/utils/status/statusTone";
 
 interface PayrollTableProps {
   hasNameError: boolean;

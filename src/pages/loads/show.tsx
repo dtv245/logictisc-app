@@ -24,7 +24,7 @@ import { useLoadJourney } from "@/hooks/loads/useLoadJourney";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import type { Load } from "@/types/loads/load.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { buildTmsUrl } from "@/utils/tms-flow/navigation";
 
 /** `?tab=` của các link trong app và link đã chia sẻ trước đây: thẻ cần cuộn tới. */

@@ -9,7 +9,7 @@ import { FormSection } from "@/components/forms/FormSection";
 import type { AddressCatalog } from "@/types/address/addressCatalog.types";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
 import type { Terminal } from "@/types/terminals/terminal.types";
-import { loadAddressCatalog } from "@/utils/addressCatalog";
+import { loadAddressCatalog } from "@/utils/geo/addressCatalog";
 import { TERMINAL_TYPES, terminalTypeLabel } from "@/utils/terminals/terminalDisplay";
 import {
   countryDisplayName,

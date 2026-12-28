@@ -17,7 +17,7 @@ import type { CalculatePayrollPayload } from "@/types/payroll/payroll.dto";
 import type { DriverSettlementView, PayPeriodView } from "@/types/settlements/settlement.dto";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { DATE_DISPLAY_FORMAT } from "@/utils/forms/dateField";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 interface CalculateForm {
   currency: string;

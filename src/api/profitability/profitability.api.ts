@@ -2,7 +2,7 @@
 import { getLogisticsApiClient } from "@/lib/apiClient";
 import type { PaginationMeta } from "@/types/api.types";
 import type { LoadFinancialSummaryDto } from "@/types/profitability/profitability.dto";
-import { readApiResponse } from "@/utils/envelope";
+import { readApiResponse } from "@/utils/http/envelope";
 import { ApiHttpError } from "@/lib/httpError";
 
 export const PROFITABILITY_ENDPOINTS = {

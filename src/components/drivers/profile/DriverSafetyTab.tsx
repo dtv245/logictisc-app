@@ -15,7 +15,7 @@ import { useDriverRecordText } from "@/hooks/drivers/useDriverRecordText";
 import type { DriverAccidentView, DriverViolationView } from "@/types/drivers/driver-profile.types";
 import type { OpenRecordAction } from "@/types/drivers/driverRecordAction.types";
 import { displayValue } from "@/utils/formatters/display";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 
 interface DriverSafetyTabProps {
   driverId: string;

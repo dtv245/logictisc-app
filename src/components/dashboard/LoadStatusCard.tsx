@@ -8,10 +8,10 @@ import { routes } from "@/constants/routes";
 import { useOverviewFormat } from "@/hooks/dashboard/useOverviewFormat";
 import type { TmsLoadsSnapshot } from "@/hooks/tms-flow/useTmsQueries";
 import type { CardState } from "@/types/dashboard/overview.types";
-import { listFilterUrl } from "@/utils/listFilterUrl";
+import { listFilterUrl } from "@/utils/crud/listFilterUrl";
 import { loadStatusLabel } from "@/utils/loads/loadStatusLabel";
-import { statusColors } from "@/utils/statusPalette";
-import { statusTone } from "@/utils/statusTone";
+import { statusColors } from "@/utils/status/statusPalette";
+import { statusTone } from "@/utils/status/statusTone";
 
 const STATUSES = [
   "DRAFT", "OPEN", "ASSIGNED", "DISPATCHED", "PICKED_UP", "IN_TRANSIT", "DELIVERED", "COMPLETED", "CANCELLED",

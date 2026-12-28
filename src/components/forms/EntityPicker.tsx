@@ -29,7 +29,7 @@ import { useTranslation } from "react-i18next";
 
 import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import { useInfiniteRelationOptions } from "@/hooks/crud/useInfiniteRelationOptions";
-import { orderByPreference } from "@/utils/recentSelections";
+import { orderByPreference } from "@/utils/crud/recentSelections";
 import type { RelationRecord } from "@/types/crud/resourceForm.types";
 
 export interface EntityPickerProps {

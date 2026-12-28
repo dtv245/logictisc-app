@@ -3,7 +3,7 @@ import { theme } from "antd";
 import type { ReactNode } from "react";
 
 import type { StatusTone } from "@/types/status.types";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 
 export const ToneIcon = ({ children, tone }: { children: ReactNode; tone: StatusTone }) => {
   const { background, text } = statusColors(tone, theme.useToken().token);

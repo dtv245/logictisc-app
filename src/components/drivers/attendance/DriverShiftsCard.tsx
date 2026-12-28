@@ -10,7 +10,7 @@ import { StatusTag } from "@/components/ui/StatusTag";
 import { useDriverShifts } from "@/hooks/drivers/useDriverShifts";
 import { useShiftText } from "@/hooks/drivers/useShiftText";
 import type { AttendanceShiftView } from "@/types/drivers/driver-attendance.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { resolvePresetRange } from "@/utils/drivers/attendance";
 import { displayValue } from "@/utils/formatters/display";
 import { DATE_DISPLAY_FORMAT } from "@/utils/forms/dateField";

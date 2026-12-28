@@ -23,7 +23,7 @@ import { useOverviewFormat } from "@/hooks/dashboard/useOverviewFormat";
 import type { CardState } from "@/types/dashboard/overview.types";
 import { grossProfit, type TrendPoint } from "@/utils/dashboard/reports";
 import { EMPTY_VALUE_PLACEHOLDER } from "@/utils/formatters/display";
-import { chartColors } from "@/utils/statusPalette";
+import { chartColors } from "@/utils/status/statusPalette";
 
 const MILLION = 1_000_000;
 const TREND_HEIGHT = 268;

@@ -2,7 +2,7 @@
 import type { TFunction } from "i18next";
 
 import type { ErrorParams } from "@/types/api.types";
-import { localizeBackendMessage, resolveApiErrorMessage } from "@/utils/errorMessages";
+import { localizeBackendMessage, resolveApiErrorMessage } from "@/utils/http/errorMessages";
 
 export function apiErrorText(error: unknown, t: TFunction, fallback: string): string {
   const value = (error ?? {}) as { code?: unknown; params?: ErrorParams; message?: unknown; statusCode?: unknown; status?: unknown };

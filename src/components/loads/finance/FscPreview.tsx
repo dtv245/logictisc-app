@@ -14,7 +14,7 @@ import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";
 import { formatMoney } from "@/utils/formatters/money";
 import type { RatingPreview, RatingPreviewRequest } from "@/types/rates/rateRule.dto";
-import { isUuid } from "@/utils/uuid";
+import { isUuid } from "@/utils/validation/uuid";
 import { FscPolicyFields } from "@/components/loads/finance/FscPolicyFields";
 import { rateRuleApi } from "@/api/rates/rateRule.api";
 

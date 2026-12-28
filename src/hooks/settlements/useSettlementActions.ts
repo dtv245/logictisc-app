@@ -7,7 +7,7 @@ import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { DriverSettlementView, SettlementAdjustmentPayload, SettlementStatus } from "@/types/settlements/settlement.dto";
 import { ApiHttpError } from "@/lib/httpError";
 import { SETTLEMENT_ENDPOINTS } from "@/api/settlements/settlement.api";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 
 export type SettlementCommand =
   | { action: "submitReview" | "approve" | "lock" | "resolveValidation" }

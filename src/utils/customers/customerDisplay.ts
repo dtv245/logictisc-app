@@ -4,7 +4,7 @@ import type { TFunction } from "i18next";
 import type { ApiError } from "@/types/api.types";
 import type { Customer } from "@/types/customers/customer.types";
 import { placeName } from "@/utils/loads/loadListRow";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 export const CUSTOMER_STATUSES = ["ACTIVE", "INACTIVE"] as const;
 

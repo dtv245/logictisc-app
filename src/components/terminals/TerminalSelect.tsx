@@ -10,7 +10,7 @@ import {
   readRecentSelections,
   rememberRecentSelection,
   type SelectionStorage,
-} from "@/utils/recentSelections";
+} from "@/utils/crud/recentSelections";
 
 const RECENT_TERMINALS_KEY = "logistics.recentTerminals";
 

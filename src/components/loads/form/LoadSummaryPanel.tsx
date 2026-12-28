@@ -11,12 +11,12 @@ import { TmsFlowMap } from "@/components/map/TmsFlowMap";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import { useShipmentRoute } from "@/hooks/tms-flow/useShipmentRoute";
 import type { LoadGoodsRow } from "@/types/loads/loadItems.types";
-import { formatDurationMinutes } from "@/utils/duration";
+import { formatDurationMinutes } from "@/utils/formatters/duration";
 import { readCoordinate } from "@/utils/forms/coordinateFields";
 import { goodsTotals } from "@/utils/loads/loadGoods";
 import { loadReadiness, type ReadinessCheck } from "@/utils/loads/loadReadiness";
 import { estimateDeliveryAt, type DateInput } from "@/utils/loads/loadSchedule";
-import { coordinatesDiffer } from "@/utils/routeEstimate";
+import { coordinatesDiffer } from "@/utils/geo/routeEstimate";
 
 interface LoadSummaryPanelProps {
   form: FormInstance;

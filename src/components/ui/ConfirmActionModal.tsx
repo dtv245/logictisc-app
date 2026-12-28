@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { AccessibleAnnouncement } from "@/components/ui/AccessibleAnnouncement";
-import { runSingleFlight } from "@/utils/singleFlight";
+import { runSingleFlight } from "@/utils/http/singleFlight";
 
 export interface ConfirmActionModalProps {
   triggerLabel: ReactNode;

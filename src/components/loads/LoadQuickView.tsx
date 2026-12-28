@@ -28,8 +28,8 @@ import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import { ApiHttpError } from "@/lib/httpError";
 import type { Load } from "@/types/loads/load.types";
 import { telHref } from "@/utils/formatters/phone";
-import { resolveAsyncState } from "@/utils/asyncStateModel";
-import { resolveApiErrorMessage } from "@/utils/errorMessages";
+import { resolveAsyncState } from "@/utils/http/asyncStateModel";
+import { resolveApiErrorMessage } from "@/utils/http/errorMessages";
 import { toTmsShipment } from "@/utils/tms-flow/status";
 import { buildTmsUrl } from "@/utils/tms-flow/navigation";
 

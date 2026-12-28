@@ -4,7 +4,7 @@
  */
 import dayjs from "dayjs";
 
-import { isUsableCoordinate, type GeoCoordinate } from "@/utils/routeEstimate";
+import { isUsableCoordinate, type GeoCoordinate } from "@/utils/geo/routeEstimate";
 import { env } from "@/config/env";
 
 const DEFAULT_TIMEOUT_MS = 2500;

@@ -8,7 +8,7 @@ import type { StopEta } from "@/types/trips/tripPlanning.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 import { formatTimeNearNow } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 import { formatTripDuration, getStopTypeMeta, getTripStatusLabel } from "@/utils/trips/tripDisplay";
 
 export const useFleetFormat = () => {

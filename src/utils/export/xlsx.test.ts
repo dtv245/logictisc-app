@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { downloadXlsx } from "@/utils/xlsx";
+import { downloadXlsx } from "@/utils/export/xlsx";
 
 const readText = (blob: Blob): Promise<string> =>
   new Promise((resolve) => {

@@ -1,6 +1,6 @@
 /** Metadata and formatters for Vietnamese TMS screens. */
 
-import { type DistanceUnit, formatDistance } from "@/utils/distance";
+import { type DistanceUnit, formatDistance } from "@/utils/formatters/distance";
 
 export const formatTmsDistance = (
   distance?: number | null,

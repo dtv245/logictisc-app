@@ -3,8 +3,8 @@ import type { TFunction } from "i18next";
 
 import type { Document } from "@/types/documents/document.types";
 import type { StatusTone } from "@/types/status.types";
-import { isStatus } from "@/utils/statusMatch";
-import { statusTone } from "@/utils/statusTone";
+import { isStatus } from "@/utils/status/statusMatch";
+import { statusTone } from "@/utils/status/statusTone";
 
 /** Backend so khớp đúng từng chữ, nên giấy vận tải giữ chữ in hoa như dữ liệu đã lưu. */
 export const DOCUMENT_TYPES = [

@@ -38,8 +38,8 @@ import { createRemoteJwkAccessTokenVerifier } from "@/providers/auth-provider/jw
 import { useAntdNotificationProvider } from "@/providers/notification-provider";
 import { createBrowserOidcGateway } from "@/providers/auth-provider/oidcGateway";
 import { createLarkGateway } from "@/providers/auth-provider/larkGateway";
-import { queryRetryDelay } from "@/utils/retryPolicy";
-import { isClientError } from "@/utils/isClientError";
+import { queryRetryDelay } from "@/utils/http/retryPolicy";
+import { isClientError } from "@/utils/http/isClientError";
 import { setLogisticsApiClient } from "@/lib/apiClient";
 import { AuthSessionManager } from "@/providers/auth-provider/sessionManager";
 

@@ -2,7 +2,7 @@
 import type { Invoice } from "@/types/invoices/invoice.types";
 import type { Payment } from "@/types/payments/payments.types";
 import type { StatusTone } from "@/types/status.types";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 /** Cùng nhóm trạng thái backend dùng khi tính tuổi nợ (`ReceivablesAging`). */
 const SETTLED = ["COMPLETED", "PAID", "SUCCEEDED", "SETTLED"] as const;

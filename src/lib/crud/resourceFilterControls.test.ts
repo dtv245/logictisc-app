@@ -18,8 +18,8 @@ import {
 } from "@/lib/crud/resourceFilterControls";
 import { foundationApiResources } from "@/resources/apiResources";
 import { initializeAppI18n } from "@/locales";
-import { statusOptionKey } from "@/utils/statusMatch";
-import { subjectStatusTones } from "@/utils/statusTone";
+import { statusOptionKey } from "@/utils/status/statusMatch";
+import { subjectStatusTones } from "@/utils/status/statusTone";
 import type { i18n as I18nInstance } from "i18next";
 import { beforeAll, describe, expect, it } from "vitest";
 

@@ -6,7 +6,7 @@ import { ApiHttpError } from "@/lib/httpError";
 import {
   MAX_TRANSIENT_QUERY_RETRIES,
   shouldRetryQuery,
-} from "@/utils/retryPolicy";
+} from "@/utils/http/retryPolicy";
 
 const error = (statusCode: number, code = `HTTP_${statusCode}`) =>
   new ApiHttpError({

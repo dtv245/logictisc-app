@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useReceivablesAging } from "@/hooks/invoices/useInvoiceStats";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { metricValue, REPORT_CURRENCY } from "@/utils/dashboard/reports";
 
 const BUCKETS = ["current", "days1To30", "days31To60", "days61To90", "over90", "noDueDate"] as const;

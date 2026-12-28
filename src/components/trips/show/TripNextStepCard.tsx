@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { TripDetailState } from "@/hooks/trips/useTripDetail";
 import type { Trip } from "@/types/trips/trip.types";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 import { formatStopAddress } from "@/utils/trips/tripDisplay";
 import { nextStopAction, stopKind, TRIP_PHASES, tripPhase } from "@/utils/trips/tripProgress";
 

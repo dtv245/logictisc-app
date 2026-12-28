@@ -3,7 +3,7 @@ import type { Invoice } from "@/types/invoices/invoice.types";
 import type { Load } from "@/types/loads/load.types";
 import { isInvoiceIssued } from "@/utils/invoices/invoiceStatus";
 import { placeName } from "@/utils/loads/loadListRow";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 const DAY = 86_400_000;
 const ON_TIME_DAYS = 90;

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ApiHttpError } from "@/lib/httpError";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 
 type AreaQuery = Pick<UseQueryResult, "data" | "error" | "isError" | "isFetching" | "refetch">;
 

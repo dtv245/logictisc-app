@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { convertDistance, formatDistance } from "@/utils/distance";
+import { convertDistance, formatDistance } from "@/utils/formatters/distance";
 
 describe("distance", () => {
   it("keeps the source unit when no display unit is requested", () => {

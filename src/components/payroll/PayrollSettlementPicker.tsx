@@ -10,7 +10,7 @@ import { routes } from "@/constants/routes";
 import { usePayrollSettlements } from "@/hooks/payroll/usePayrollSettlements";
 import { useSettlementText } from "@/hooks/settlements/useSettlementText";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
-import { isUuid } from "@/utils/uuid";
+import { isUuid } from "@/utils/validation/uuid";
 
 interface PayrollSettlementPickerProps {
   currency: string;

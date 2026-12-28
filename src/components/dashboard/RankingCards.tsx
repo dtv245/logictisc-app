@@ -14,7 +14,7 @@ import type { CardState } from "@/types/dashboard/overview.types";
 import type { DriverRankingItem } from "@/types/dashboard/executiveReport.types";
 import { driverKm, type LaneRow } from "@/utils/dashboard/reports";
 import { EMPTY_VALUE_PLACEHOLDER } from "@/utils/formatters/display";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 
 /** Biên lãi dưới mức này tô đỏ. */
 const THIN_MARGIN = 15;

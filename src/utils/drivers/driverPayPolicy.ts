@@ -12,7 +12,7 @@ import type {
 } from "@/types/drivers/driverPayPolicy.dto";
 import { EMPTY_VALUE_PLACEHOLDER } from "@/utils/formatters/display";
 import { currencyFractionDigits, formatMoney, type MoneyValue } from "@/utils/formatters/money";
-import { perKmToPerMile, perMileToPerKm } from "@/utils/payRateUnits";
+import { perKmToPerMile, perMileToPerKm } from "@/utils/formatters/payRateUnits";
 
 /**
  * Converts user percentage (0-100) to backend ratio (0.0-1.0) with max 6 decimal places.

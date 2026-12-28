@@ -23,9 +23,9 @@ import { useCustomerActivity } from "@/hooks/customers/useCustomerActivity";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import type { Customer } from "@/types/customers/customer.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { customerStatusLabel } from "@/utils/customers/customerDisplay";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 
 const useCanCreate = (resource: "invoices" | "loads") =>
   useCan({ action: "create", resource }).data?.can === true && getResourceCapabilities(resource).create;

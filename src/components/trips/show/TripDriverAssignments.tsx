@@ -25,7 +25,7 @@ import type {
   AssignDriverPayload,
   TripDriverAssignment,
 } from "@/types/trips/trips.types";
-import { formatDistance } from "@/utils/distance";
+import { formatDistance } from "@/utils/formatters/distance";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { driverLabel } from "@/utils/forms/relationLabels";
 import { getAssignmentRoleLabel, tripKmToMiles } from "@/utils/trips/tripDisplay";

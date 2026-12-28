@@ -1,7 +1,7 @@
 /** Suy ra kết quả của một lần xếp xe từ trạng thái các đề xuất trong lần đó. */
 import type { StatusTone } from "@/types/status.types";
 import type { TmsAiSuggestion } from "@/types/tms-flow/tmsFlow.types";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 export type DispatchOutcome = "approved" | "pending" | "rejected" | "failed" | "superseded" | "none";
 

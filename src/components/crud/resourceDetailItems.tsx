@@ -7,12 +7,12 @@ import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { StatusTag } from "@/components/ui/StatusTag";
 import type { ResourceFormDefinition } from "@/types/crud/resourceForm.types";
 import { translateOptional } from "@/locales";
-import { formatDistance } from "@/utils/distance";
+import { formatDistance } from "@/utils/formatters/distance";
 import { cubicFeetToCubicMeters, lbsToKg } from "@/utils/loads/loadUnits";
 import { formatDateOnly, formatInstant } from "@/utils/formatters/dateTime";
 import { formatMoney } from "@/utils/formatters/money";
-import { statusOptionKey } from "@/utils/statusMatch";
-import { statusTone } from "@/utils/statusTone";
+import { statusOptionKey } from "@/utils/status/statusMatch";
+import { statusTone } from "@/utils/status/statusTone";
 
 const { Text } = Typography;
 

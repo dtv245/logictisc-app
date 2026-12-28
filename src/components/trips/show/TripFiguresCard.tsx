@@ -7,7 +7,7 @@ import type { Trip } from "@/types/trips/trip.types";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { cubicFeetToCubicMeters } from "@/utils/loads/loadUnits";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 import { arrangeTripCargo } from "@/utils/trips/tripCargo";
 import { formatTripDistanceKm, formatTripDuration, plannedTripMiles } from "@/utils/trips/tripDisplay";
 

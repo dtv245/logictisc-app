@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAddressFields, type SelectOption } from "@/components/forms/useAddressFields";
-import { normalizeLocationText } from "@/utils/addressCatalog";
+import { normalizeLocationText } from "@/utils/geo/addressCatalog";
 
 export interface AddressFieldsProps {
   /**

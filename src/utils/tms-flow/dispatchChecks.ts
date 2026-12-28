@@ -9,7 +9,7 @@ import type { Load } from "@/types/loads/load.types";
 import type { TmsAiSuggestion } from "@/types/tms-flow/tmsFlow.types";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
 import { lbsToKg } from "@/utils/loads/loadUnits";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 export type DispatchCheckState = "pass" | "warning" | "blocked" | "later";
 

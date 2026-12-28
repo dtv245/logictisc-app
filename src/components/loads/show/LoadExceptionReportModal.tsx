@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { useLoadExceptions } from "@/hooks/loads/useLoadTracking";
 import { LOAD_EXCEPTION_TYPES, type LoadExceptionType } from "@/types/loads/loadTracking.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { DATE_TIME_DISPLAY_FORMAT } from "@/utils/forms/dateField";
 
 interface ReportValues {

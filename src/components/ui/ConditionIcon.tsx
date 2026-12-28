@@ -4,7 +4,7 @@ import { theme } from "antd";
 import { useTranslation } from "react-i18next";
 
 import type { ConditionState } from "@/types/status.types";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 
 const ICONS = { fail: CloseCircleFilled, ok: CheckCircleFilled, warn: ExclamationCircleFilled } as const;
 const TONES = { fail: "error", ok: "success", warn: "warning" } as const;

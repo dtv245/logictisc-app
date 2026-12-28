@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isUuid, UUID_PATTERN } from "@/utils/uuid";
+import { isUuid, UUID_PATTERN } from "@/utils/validation/uuid";
 
 describe("uuid", () => {
   it("validates valid UUIDs correctly", () => {

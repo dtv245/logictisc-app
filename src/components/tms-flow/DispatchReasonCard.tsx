@@ -9,7 +9,7 @@ import type { useDispatchSuggestion } from "@/hooks/tms-flow/useDispatchSuggesti
 import type { Load } from "@/types/loads/load.types";
 import type { TmsAiSuggestion } from "@/types/tms-flow/tmsFlow.types";
 import { milesToKm } from "@/utils/loads/loadUnits";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 import { isWrittenByAi, loadWeightKg } from "@/utils/tms-flow/dispatchChecks";
 import type { ExcludedTruck } from "@/utils/tms-flow/dispatchEvidence";
 import { summarizeSuggestionReasoning } from "@/utils/tms-flow/suggestionAssessment";

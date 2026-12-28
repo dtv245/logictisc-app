@@ -10,7 +10,7 @@ import type { Trip } from "@/types/trips/trip.types";
 import { tripMinutes } from "@/utils/drivers/driverTrips";
 import { displayValue } from "@/utils/formatters/display";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 import { formatTripKm, getTripStatusLabel, plannedTripMiles } from "@/utils/trips/tripDisplay";
 
 interface DriverTripsTableProps {

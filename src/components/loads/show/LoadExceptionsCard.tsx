@@ -13,7 +13,7 @@ import { TwoLineCell } from "@/components/ui/TwoLineCell";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import { useLoadExceptions } from "@/hooks/loads/useLoadTracking";
 import type { LoadExceptionView } from "@/types/loads/loadTracking.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 
 const TEXT_MAX = 1000;
 

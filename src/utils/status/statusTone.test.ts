@@ -11,9 +11,9 @@
  *    giá trị không dịch được thì ô đó vẫn hiện enum thô — có màu mà vẫn sai.
  */
 
-import { statusTone, statusTones, subjectStatusTones } from "@/utils/statusTone";
+import { statusTone, statusTones, subjectStatusTones } from "@/utils/status/statusTone";
 import { initializeAppI18n } from "@/locales";
-import { statusOptionKey } from "@/utils/statusMatch";
+import { statusOptionKey } from "@/utils/status/statusMatch";
 import { describe, expect, it } from "vitest";
 
 /** Trạng thái ở `GET /api/meta/enums` (`ApiEnumVocabulary` của backend). */

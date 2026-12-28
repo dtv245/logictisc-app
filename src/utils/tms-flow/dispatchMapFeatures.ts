@@ -6,8 +6,8 @@ import { theme, type GlobalToken } from "antd";
 
 import { vehicleIconId } from "@/lib/mapbox/mapIcons";
 import type { DispatchMapVehiclePoint, MapboxLngLat } from "@/types/tms-flow/mapbox.types";
-import { statusColors as toneColors } from "@/utils/statusPalette";
-import { statusTone } from "@/utils/statusTone";
+import { statusColors as toneColors } from "@/utils/status/statusPalette";
+import { statusTone } from "@/utils/status/statusTone";
 
 export function escapeHtml(text: string): string {
   return text

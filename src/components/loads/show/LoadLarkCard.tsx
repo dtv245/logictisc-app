@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { useLoadLarkSync } from "@/hooks/lark-base/useLoadLarkSync";
 import type { StatusTone } from "@/types/status.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 

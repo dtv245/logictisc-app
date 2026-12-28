@@ -1,10 +1,10 @@
 import { Form } from "antd";
 import { useEffect, useMemo, useState } from "react";
 
-import { loadAddressCatalog, normalizeLocationText } from "@/utils/addressCatalog";
+import { loadAddressCatalog, normalizeLocationText } from "@/utils/geo/addressCatalog";
 import { coordinateFieldNames, fillCoordinates } from "@/utils/forms/coordinateFields";
 import type { AddressCatalog } from "@/types/address/addressCatalog.types";
-import { isUsableCoordinate } from "@/utils/routeEstimate";
+import { isUsableCoordinate } from "@/utils/geo/routeEstimate";
 
 export interface SelectOption {
   value: string;

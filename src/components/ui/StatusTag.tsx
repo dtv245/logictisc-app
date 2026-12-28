@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { Tag, theme } from "antd";
 
 import type { StatusTone, StatusToneMap } from "@/types/status.types";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 
 export interface StatusTagProps {
   label: string;

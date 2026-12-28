@@ -3,7 +3,7 @@ import type {
   MetricDto,
   ReportCompleteness,
 } from "@/types/dashboard/executiveReport.types";
-import { downloadXlsx, type CellValue, type SheetRow } from "@/utils/xlsx";
+import { downloadXlsx, type CellValue, type SheetRow } from "@/utils/export/xlsx";
 
 const metricValue = (metric?: MetricDto | null): CellValue =>
   metric?.availability === "AVAILABLE" || metric?.availability === "PARTIAL"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toWireDecimal } from "@/utils/decimal";
+import { toWireDecimal } from "@/utils/formatters/decimal";
 
 describe("toWireDecimal — TEST-09", () => {
   it.each([

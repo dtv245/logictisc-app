@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { AxiosError, AxiosHeaders } from "axios";
 import { ApiHttpError, normalizeHttpError } from "@/lib/httpError";
-import { queryRetryDelay, shouldRetryQuery } from "@/utils/retryPolicy";
+import { queryRetryDelay, shouldRetryQuery } from "@/utils/http/retryPolicy";
 
 describe("Retry-After contract",()=>{
   it("preserves rate-limit headers and enforces their minimum wait",()=>{

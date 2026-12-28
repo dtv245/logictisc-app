@@ -18,7 +18,7 @@ import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { recordPath, routes } from "@/constants/routes";
 import { useDriverAccess } from "@/hooks/drivers/useDriverAccess";
 import { useDriverIntake, type IntakeFailure, type IntakeStep } from "@/hooks/drivers/useDriverIntake";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import {
   hasValue,
   intakeChecklist,

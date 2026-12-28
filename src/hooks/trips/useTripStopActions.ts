@@ -6,7 +6,7 @@ import type { ApiError } from "@/types/api.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 import { TRIP_EXECUTION_ENDPOINTS } from "@/api/trips/tripExecution.api";
 import { useTripStops } from "@/hooks/trips/useTripStops";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 
 export type TripStopAction = "arrive" | "startService" | "completeService" | "depart";
 

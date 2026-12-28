@@ -2,7 +2,7 @@
 import { createCrudColumns } from "@/components/crud/crudColumns";
 import { TruckBodyCell, TruckCell, TruckDriversCell, TruckPlaceCell } from "@/components/trucks/TruckListCells";
 import type { Truck } from "@/types/trucks/truck.types";
-import { subjectStatusTones } from "@/utils/statusTone";
+import { subjectStatusTones } from "@/utils/status/statusTone";
 import { truckStatusLabel } from "@/utils/trucks/truckDisplay";
 
 export const truckColumns = createCrudColumns<Truck>(

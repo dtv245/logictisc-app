@@ -2,7 +2,7 @@
 import { ALLOWED_NEXT_ACTIONS } from "@/api/trips/tripExecution.api";
 import type { TripStopAction } from "@/hooks/trips/useTripStopActions";
 import type { TripStopExecution } from "@/types/trips/trips.types";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 export const TRIP_PHASES = ["planned", "dispatched", "pickup", "delivery", "completed"] as const;
 export type TripPhase = (typeof TRIP_PHASES)[number];

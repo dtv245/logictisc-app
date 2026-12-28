@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type ActivePromiseRef, runSingleFlight } from "@/utils/singleFlight";
+import { type ActivePromiseRef, runSingleFlight } from "@/utils/http/singleFlight";
 
 describe("singleFlight", () => {
   it("deduplicates concurrent calls and executes action only once", async () => {

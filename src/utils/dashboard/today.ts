@@ -12,7 +12,7 @@ import type { Load } from "@/types/loads/load.types";
 import type { FleetVehicle, TripPlan } from "@/types/tms-flow/fleet.types";
 import type { TmsAiSuggestion, TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
 import type { Trip } from "@/types/trips/trip.types";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 import { describeTripSituation } from "@/utils/trips/tripSituation";
 
 const HOUR = 3_600_000;

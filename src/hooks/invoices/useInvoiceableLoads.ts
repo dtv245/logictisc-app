@@ -7,7 +7,7 @@ import type { ApiError } from "@/types/api.types";
 import type { Invoice } from "@/types/invoices/invoice.types";
 import type { Load } from "@/types/loads/load.types";
 import { loadsToInvoice } from "@/utils/customers/customerActivity";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 interface Selection {
   customerId?: string;

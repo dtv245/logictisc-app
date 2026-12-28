@@ -9,7 +9,7 @@ import {
   parseOsrmRouteResponse,
   type GeoCoordinate,
   type RouteEstimate,
-} from "@/utils/routeEstimate";
+} from "@/utils/geo/routeEstimate";
 import { env } from "@/config/env";
 
 export const routingBaseUrl = (): string => env.routingApiUrl;
