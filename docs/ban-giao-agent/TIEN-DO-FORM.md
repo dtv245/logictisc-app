@@ -27,7 +27,7 @@
 | L-09 | Đơn cũ có nguồn lạ không sửa được (`ENUM_VALUE_INVALID`) | `fix/form-loi-nang` | xong | Tạo `EnumSelect` + `allowedEnumRule` cho mọi ô chọn mã enum (để trống + nhắc chọn lại + chặn lưu mã cũ), dịch rõ `ENUM_VALUE_INVALID` |
 | L-10 | Gõ xong nhấn Tab bị đổi thành gợi ý đầu tiên | `fix/form-loi-nang` | xong | Đổi hạng bằng lái sang `Select` có tìm kiếm (giữ được hạng cũ ngoài danh sách); thêm `defaultActiveFirstOption={false}` cho 4 `AutoComplete` trong `AddressFields.tsx` |
 | L-11 | Bỏ dở form mất dữ liệu, không có câu hỏi | `feat/form-chuan-chung` | xong | Đã tạo `useFormDiscardConfirm` (mọi hộp ngoài Refine), `UnsavedChangesGuard` trong `App.tsx` (modal AntD + `beforeunload`), bật `warnWhenUnsavedChanges` cho form trang, tắt ở `LoadCreate` (giữ nháp tự lưu). Lưu ý: nút Back cứng của trình duyệt (`popstate`) không chặn được bằng modal bất đồng bộ trên `BrowserRouter` (trình duyệt vẫn kích hoạt `beforeunload` khi đóng tab/tải lại). |
-| L-12 | Gắn đơn vào chuyến liệt kê cả đơn không gắn được | `feat/form-doi-xe-van-hanh` | chưa làm | Lọc/làm mờ kèm lý do + báo rõ khi chuyến tạo xong mà gắn đơn hỏng + trạng thái/tải trọng xe |
+| L-12 | Gắn đơn vào chuyến liệt kê cả đơn không gắn được | `feat/form-doi-xe-van-hanh` | xong | Làm mờ đơn đang chạy / đã đóng / đã thuộc chuyến khác kèm lý do (`attachableLoad.ts` trong `TripForm` và `TripAttachLoadBar`); khi tạo chuyến xong mà gắn đơn hỏng báo rõ 2 phần kèm nút "Mở chuyến xe"; ô chọn xe hiện thêm trạng thái và tải trọng. |
 | L-13 | Báo lỗi hai lần và lời báo khó hiểu | `feat/form-chuan-chung` | xong | Áp chuẩn C-08 một lỗi một chỗ ở trang (`EntityCreatePage`, `EntityEditPage`, `TripCreate`, `TripEdit`, `LoadEdit`) và hộp (`useResourceCreateModal` + `ResourceModalFrame` `errorAlert`), sửa thông báo dòng hàng `0,quantity` (`LoadItemsFields`), đổi thông báo thành công thành một câu có tên việc và bản ghi (`crudNotifications.ts`). |
 | L-14 | Số bị đổi ngầm hoặc nhận giá trị vô lý | `feat/form-doi-xe-van-hanh` | xong | Bỏ `changeOnBlur` kẹp ngầm ở `NumberInput` và `min = 0` ở `MoneyInput`, bỏ `min`/`max` kẹp ngầm trên các ô số sang `rules` (`fieldValidators.ts`), yêu cầu quãng đường chuyến & tải trọng xe > 0, kiểm tra SĐT (8-15 số), MST VN (10/12/10-3 số), VIN 17 ký tự dạng `warningOnly`. |
 
@@ -61,18 +61,18 @@
 | Bổ sung thông tin thiếu | `loads/LoadMissingInfo` | `feat/form-doi-xe-van-hanh` | xong | Áp `applyBackendFieldErrors` map `distance`/`weightLbs`/`volumeCuft` xuống ô nhập và bỏ toast trùng (C-08). |
 | Báo sự cố | `loads/show/LoadExceptionReportModal` | `feat/form-doi-xe-van-hanh` | xong | Đổi sang `ResourceModalFrame` (520px), áp `applyBackendFieldErrors`, C-08 `errorAlert`, L-11. |
 | Xử lý xong sự cố | `loads/show/LoadExceptionsCard` | `feat/form-doi-xe-van-hanh` | xong | Đổi sang `ResourceModalFrame` (520px), áp `applyBackendFieldErrors`, thêm kiểm thử lưu `LoadExceptionsCard.test.tsx`. |
-| Gắn đơn vào chuyến | `LoadAttachTrip`, hộp gắn đơn ở trang chuyến | `feat/form-doi-xe-van-hanh` | chưa làm | L-12, chuẩn C-01..C-16 |
+| Gắn đơn vào chuyến | `LoadAttachTrip`, hộp gắn đơn ở trang chuyến | `feat/form-doi-xe-van-hanh` | xong | L-12, làm mờ đơn không gắn được kèm lý do, L-02. |
 | Tải tài liệu | `loads/show/DocumentUploadModal` | `feat/form-doi-xe-van-hanh` | xong | Đồng nhất sang `ResourceModalFrame`, `useSubmitGuard`, `useFormDiscardConfirm`; giữ khóa `DOCUMENT_UPLOAD_CONTRACT_CONFIRMED = false`. |
 | Hóa đơn từ cước, phụ phí xăng dầu | `loads/finance/PrimaryInvoiceForm`, `FscPreview` | `feat/form-doi-xe-van-hanh` | xong | Đồng nhất `validateTrigger="onBlur"`, `scrollToFirstError`, L-14; giữ khóa `BILLING_COMMANDS_RUNTIME_VERIFIED = false`. |
 
 ### Chuyến và điều phối
 | Form | Tệp | Nhánh | Trạng thái | Phần chưa làm / Lý do |
 |---|---|---|---|---|
-| Tạo, sửa chuyến | `trips/TripForm`, `pages/trips/create.tsx`, `edit.tsx` | `feat/form-doi-xe-van-hanh` | chưa làm | L-02, L-05, L-06 (PR 1); chuyển sang `EntityFormFrame` C-01 + L-14 (PR 3) |
-| Hộp tạo chuyến | `trips/TripCreateModal` | `feat/form-doi-xe-van-hanh` | chưa làm | L-12, chuẩn C-01..C-16 |
-| Phân công tài xế | `trips/show/TripDriverAssignments` | `feat/form-doi-xe-van-hanh` | chưa làm | Đổi "Đồng ý" → "Phân công", i18n đủ 3 ngôn ngữ, `NumberInput`, ngày chuẩn, lỗi theo ô |
-| Từ chối đề xuất xe | `tms-flow/RejectSuggestionModal` | `feat/form-doi-xe-van-hanh` | chưa làm | Lỗi theo ô, `ResourceModalFrame`, kiểm thử lưu |
-| Trang tài xế: báo sự cố, ảnh giao hàng | `driver-trip/IncidentForm`, `DriverProofPage` | `feat/form-doi-xe-van-hanh` | chưa làm | Chuẩn ô nhập và L-02, giữ nguyên cờ tắt |
+| Tạo, sửa chuyến | `trips/TripForm`, `pages/trips/create.tsx`, `edit.tsx` | `feat/form-doi-xe-van-hanh` | xong | Chuyển sang `EntityFormFrame` (C-01, bỏ `<Create>`/`<Edit>` Refine), gutter `[16, 0]`, L-02, L-05, L-06, L-12, L-14. |
+| Hộp tạo chuyến | `trips/TripCreateModal` | `feat/form-doi-xe-van-hanh` | xong | L-12 (đơn mờ kèm lý do, xe hiện trạng thái & tải trọng, thông báo 2 phần + nút Mở chuyến), L-14. |
+| Phân công tài xế | `trips/show/TripDriverAssignments` | `feat/form-doi-xe-van-hanh` | xong | Chuyển sang `ResourceModalFrame` (520px), nút "Phân công", bỏ toàn bộ chữ cứng sang i18n 3 ngôn ngữ, `NumberInput` + `DATE_TIME_DISPLAY_FORMAT`, lỗi theo ô (`applyBackendFieldErrors`). |
+| Từ chối đề xuất xe | `tms-flow/RejectSuggestionModal` | `feat/form-doi-xe-van-hanh` | xong | Chuyển sang `ResourceModalFrame` (520px), lỗi theo ô (`applyBackendFieldErrors`), bỏ `preserve={false}`, thêm kiểm thử lưu `RejectSuggestionModal.test.tsx`. |
+| Trang tài xế: báo sự cố, ảnh giao hàng | `driver-trip/IncidentForm`, `DriverProofPage` | `feat/form-doi-xe-van-hanh` | xong | Chuẩn ô nhập (`NumberInput`, `validateTrigger="onBlur"`, L-02, L-14), giữ nguyên cờ tắt. |
 
 ### Tài chính và lương
 | Form | Tệp | Nhánh | Trạng thái | Phần chưa làm / Lý do |

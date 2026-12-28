@@ -114,4 +114,52 @@ describe("TripCreateModal", () => {
     expect(await screen.findByText(/lớn hơn 0/i)).toBeInTheDocument();
     expect(create).not.toHaveBeenCalled();
   });
+
+  it("L-12: làm mờ đơn không gắn được kèm lý do, hiện trạng thái và tải trọng xe, và báo rõ khi gắn đơn hỏng", async () => {
+    planningMocks.attachLoad.mockRejectedValueOnce({
+      code: "LOAD_ON_ANOTHER_TRIP",
+      message: "Đơn đã thuộc chuyến khác",
+      statusCode: 409,
+    });
+    await renderWithRefine(<TripCreateModal trigger={openButton} />, {
+      created: {
+        id: "trip-003",
+        number: 110,
+        version: 0,
+        name: "Tuyến test L-12",
+        status: "PLANNED",
+        totalDistance: tripKmToMiles(80),
+      },
+      lists: {
+        loads: [
+          { id: "load-ok", number: 78, name: "Hàng sẵn sàng", status: "OPEN" },
+          { id: "load-moving", number: 79, name: "Hàng đang chạy", status: "IN_TRANSIT" },
+          { id: "load-other", number: 80, name: "Hàng chuyến khác", status: "ASSIGNED", tripId: "trip-other" },
+        ],
+        trucks: [
+          { id: "trk-1", number: "TRK-10", licensePlate: "51C-888.88", status: "AVAILABLE", vehicleCapacity: 8000 },
+        ],
+      },
+    });
+
+    await openPopup();
+    // Xe tải hiện thêm trạng thái và tải trọng.
+    fireEvent.mouseDown(screen.getByLabelText(/Xe tải thực hiện/i));
+    expect(await screen.findByText(/Sẵn sàng · 8\.000 kg/)).toBeInTheDocument();
+
+    // Đơn đang chạy và đơn thuộc chuyến khác bị làm mờ kèm lý do.
+    fireEvent.mouseDown(screen.getByLabelText(/Đơn hàng cần gắn vào chuyến/i));
+    expect(await screen.findByText(/Đã thuộc chuyến khác|Đơn đã thuộc chuyến khác/)).toBeInTheDocument();
+    expect(await screen.findByText(/không gắn được/)).toBeInTheDocument();
+
+    // Chọn đơn hợp lệ nhưng backend từ chối 409 khi gắn: báo rõ chuyến đã tạo, đơn chưa gắn và nút Mở chuyến xe.
+    fireEvent.click(await screen.findByText(/#78 · Hàng sẵn sàng/));
+    fillField(/Tên chuyến xe/i, "Tuyến test L-12");
+    fillField(/Tổng quãng đường dự kiến/i, "80");
+    submitPopup();
+
+    expect(await screen.findByText(/Đã tạo chuyến xe nhưng chưa gắn được đơn hàng/)).toBeInTheDocument();
+    expect(await screen.findByText(/Chuyến #110 đã được tạo/)).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Mở chuyến xe" })).toBeInTheDocument();
+  });
 });

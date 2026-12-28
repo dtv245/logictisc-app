@@ -1,5 +1,5 @@
 /** Biên bản giao hàng: ảnh vừa chụp, người ký, số kiện nhận và kiện hỏng. */
-import { Button, Checkbox, Form, Input, InputNumber } from "antd";
+import { Button, Checkbox, Form, Input } from "antd";
 import { useTranslation } from "react-i18next";
 import { Navigate, useParams } from "react-router-dom";
 
@@ -10,6 +10,7 @@ import { OutboxNotice } from "@/components/driver-trip/OutboxNotice";
 import { PhotoPreview } from "@/components/driver-trip/PhotoPreview";
 import { PhotoTiles } from "@/components/driver-trip/PhotoTiles";
 import { ProofChecks } from "@/components/driver-trip/ProofChecks";
+import { NumberInput } from "@/components/forms/NumberInput";
 import { driverTripPaths } from "@/constants/driverTripPaths";
 import { useDriverTripView } from "@/hooks/driver-trip/useDriverTrip";
 import { useDriverTripText } from "@/hooks/driver-trip/useDriverTripText";
@@ -95,6 +96,7 @@ export const DriverProofPage = () => {
             onKeyDown={preventEnterSubmit}
             scrollToFirstError
             size="large"
+            validateTrigger="onBlur"
           >
             {isRefused ? (
               <Form.Item label={text("proof.reason")} name="refusalReason" rules={[{ message: text("proof.reasonRequired"), required: true, whitespace: true }]}>
@@ -129,7 +131,7 @@ export const DriverProofPage = () => {
                   },
                 ]}
               >
-                <InputNumber changeOnBlur={false} inputMode="numeric" precision={0} />
+                <NumberInput inputMode="numeric" precision={0} />
               </Form.Item>
               <Form.Item
                 label={text("proof.damaged")}
@@ -137,7 +139,7 @@ export const DriverProofPage = () => {
                 normalize={(value: number | null) => value ?? 0}
                 rules={[numberRangeRule({ message: t("forms.validation.nonNegative"), min: 0 })]}
               >
-                <InputNumber changeOnBlur={false} inputMode="numeric" precision={0} />
+                <NumberInput inputMode="numeric" precision={0} />
               </Form.Item>
             </div>
             {damaged > 0 ? (

@@ -13,10 +13,9 @@ import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import type { ApiError } from "@/types/api.types";
 import type { Load } from "@/types/loads/load.types";
+import { unattachableLoadReason } from "@/utils/trips/attachableLoad";
 
 import styles from "./TripShowPage.module.css";
-
-const FINAL_LOAD_STATUSES = new Set(["DELIVERED", "CANCELLED", "COMPLETED"]);
 
 export interface TripAttachLoadBarProps {
   attachedLoadIds: ReadonlySet<string>;
@@ -47,14 +46,23 @@ export const TripAttachLoadBar = ({
     errorNotification: false,
   });
 
-  const eligibleLoads = useMemo(() => {
+  // L-12: đơn không gắn được (đang chạy, đã đóng, đã thuộc chuyến) hiện mờ kèm lý do thay vì cho chọn rồi báo 409.
+  const loadOptions = useMemo(() => {
     const items = loadsQuery.data?.data?.items ?? [];
-    return items.filter((load) => {
-      const id = String(load.id ?? "");
-      if (!id || attachedLoadIds.has(id)) return false;
-      return !FINAL_LOAD_STATUSES.has(String(load.status ?? "").toUpperCase());
-    });
-  }, [attachedLoadIds, loadsQuery.data?.data?.items]);
+    return items
+      .filter((load) => Boolean(load.id) && !attachedLoadIds.has(String(load.id)))
+      .map((load) => {
+        const disabledReason = unattachableLoadReason(load as unknown as Record<string, unknown>, t, {
+          attachedLoadIds,
+        });
+        return {
+          disabled: Boolean(disabledReason),
+          disabledReason: typeof disabledReason === "string" ? disabledReason : undefined,
+          label: `#${load.number} · ${load.name}`,
+          value: String(load.id),
+        };
+      });
+  }, [attachedLoadIds, loadsQuery.data?.data?.items, t]);
 
   const handleConfirm = () =>
     guard(async () => {
@@ -70,14 +78,11 @@ export const TripAttachLoadBar = ({
     <div className={styles.attachBar} data-testid="trip-attach-load-bar">
       <div>
         <Typography.Text strong>
-          {t("trips.stops.attachLoadTitle", "Gắn đơn hàng vào chuyến")}
+          {t("trips.stops.attachLoadTitle")}
         </Typography.Text>
         <div>
           <Typography.Text type="secondary" style={{ fontSize: 12.5 }}>
-            {t(
-              "trips.stops.attachLoadHint",
-              "Hệ thống sẽ thêm điểm lấy và điểm giao của đơn hàng vào cuối lộ trình chuyến.",
-            )}
+            {t("trips.stops.attachLoadHint")}
           </Typography.Text>
         </div>
       </div>
@@ -86,10 +91,10 @@ export const TripAttachLoadBar = ({
         <Alert
           type="error"
           showIcon
-          message={t("trips.stops.loadsFetchError", "Không thể tải danh sách đơn hàng")}
+          message={t("trips.stops.loadsFetchError")}
           action={
             <Button size="small" onClick={() => void loadsQuery.refetch()}>
-              {t("actions.retry", "Thử lại")}
+              {t("actions.retry")}
             </Button>
           }
         />
@@ -105,8 +110,8 @@ export const TripAttachLoadBar = ({
           allowClear
           filterOption={false}
           style={{ minWidth: 320, flex: "1 1 280px" }}
-          placeholder={t("trips.stops.attachLoadPlaceholder", "Tìm theo mã hoặc tên đơn hàng...")}
-          aria-label={t("trips.stops.attachLoadTitle", "Gắn đơn hàng vào chuyến")}
+          placeholder={t("trips.stops.attachLoadPlaceholder")}
+          aria-label={t("trips.stops.attachLoadTitle")}
           loading={loadsQuery.isLoading}
           value={selectedLoadId ?? undefined}
           onSearch={setSearch}
@@ -114,12 +119,20 @@ export const TripAttachLoadBar = ({
           notFoundContent={
             loadsQuery.isLoading
               ? undefined
-              : t("trips.stops.attachLoadEmpty", "Không có đơn hàng phù hợp để gắn")
+              : t("trips.stops.attachLoadEmpty")
           }
-          options={eligibleLoads.map((load) => ({
-            value: String(load.id),
-            label: `#${load.number} · ${load.name}`,
-          }))}
+          optionRender={(option) => {
+            const data = option.data as { disabledReason?: string; label?: string };
+            return (
+              <div style={{ lineHeight: 1.35, paddingBlock: 2 }}>
+                <div>{data.label}</div>
+                {data.disabledReason ? (
+                  <div style={{ fontSize: 12, opacity: 0.72 }}>{data.disabledReason}</div>
+                ) : null}
+              </div>
+            );
+          }}
+          options={loadOptions}
           data-testid="trip-attach-load-select"
         />
         <Space wrap>
@@ -131,10 +144,10 @@ export const TripAttachLoadBar = ({
             onClick={() => void handleConfirm()}
             data-testid="trip-attach-load-submit"
           >
-            {t("trips.stops.attachLoadSubmit", "Xác nhận gắn")}
+            {t("trips.stops.attachLoadSubmit")}
           </Button>
           <Button onClick={onCancel} disabled={isSubmitting}>
-            {t("actions.cancel", "Hủy")}
+            {t("actions.cancel")}
           </Button>
         </Space>
       </div>

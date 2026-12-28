@@ -75,7 +75,7 @@ export const IncidentForm = ({ back, outbox, record, trip }: IncidentFormProps) 
       title={text("incident.title")}
     >
       <OutboxNotice {...outbox} />
-      <Form className="driver-form" form={form} layout="vertical" onFinish={send} onKeyDown={preventEnterSubmit} requiredMark={false} scrollToFirstError size="large">
+      <Form className="driver-form" form={form} layout="vertical" onFinish={send} onKeyDown={preventEnterSubmit} requiredMark={false} scrollToFirstError size="large" validateTrigger="onBlur">
         <Card size="small" title={text("incident.type")}>
           <Form.Item name="incidentType" rules={[{ message: text("incident.typeRequired"), required: true }]}>
             <IncidentTypes />

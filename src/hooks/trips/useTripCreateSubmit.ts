@@ -1,7 +1,10 @@
-import { useInvalidate, useNotification } from "@refinedev/core";
-import { useCallback, useRef, useState } from "react";
+import { useInvalidate } from "@refinedev/core";
+import { App, Button } from "antd";
+import { createElement, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
+import { recordPath, routes } from "@/constants/routes";
 import { useTripPlanningActions } from "@/hooks/trips/useTripPlanning";
 import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import type { CreateTripRequest, TripView } from "@/types/handoff.generated";
@@ -14,7 +17,8 @@ import { tripKmToMiles } from "@/utils/trips/tripDisplay";
  */
 export function useTripCreateSubmit() {
   const { t } = useTranslation();
-  const { open } = useNotification();
+  const { notification } = App.useApp();
+  const navigate = useNavigate();
   const invalidate = useInvalidate();
   const planning = useTripPlanningActions();
   const pendingLoadIdRef = useRef<string | undefined>(undefined);
@@ -54,24 +58,38 @@ export function useTripCreateSubmit() {
         await invalidate({ resource: "trips", invalidates: ["list", "detail"], id: trip.id });
         return true;
       } catch (error) {
-        const fallback = t("trips.form.attachPartialWarningDesc", {
-          number: trip.number ?? "",
-          defaultValue: "Chuyến xe đã được tạo. Bạn có thể mở chi tiết chuyến để gắn lại đơn hàng.",
-        });
-        open?.({
-          key: `trip-attach-${trip.id}`,
-          type: "error",
-          message: t("trips.form.attachPartialWarningTitle", {
-            defaultValue: "Đã tạo chuyến xe nhưng chưa gắn được đơn hàng",
+        // L-12: nói rõ hai việc — chuyến đã tạo, đơn nào chưa gắn + lý do — kèm nút mở chuyến.
+        const reason = apiErrorText(error, t, t("trips.stops.attachLoadFailed"));
+        const tripUrl = recordPath(routes.resources.trips.show, trip.id);
+        const key = `trip-attach-${trip.id}`;
+        notification.warning({
+          btn: createElement(
+            Button,
+            {
+              onClick: () => {
+                notification.destroy(key);
+                navigate(tripUrl);
+              },
+              size: "small",
+              type: "primary",
+            },
+            t("trips.form.openTripAction"),
+          ),
+          description: t("trips.form.attachPartialWarningDesc", {
+            load: loadId,
+            number: trip.number ?? trip.id,
+            reason,
           }),
-          description: apiErrorText(error, t, fallback),
+          duration: 0,
+          key,
+          message: t("trips.form.attachPartialWarningTitle"),
         });
         return false;
       } finally {
         setIsAttachingLoad(false);
       }
     },
-    [invalidate, open, planning, t],
+    [invalidate, navigate, notification, planning, t],
   );
 
   return {

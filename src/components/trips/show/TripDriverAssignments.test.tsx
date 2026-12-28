@@ -65,7 +65,7 @@ describe("TripDriverAssignments", () => {
     fireEvent.click(screen.getByText("Trần Văn B (b@example.com)"));
     fireEvent.change(screen.getByLabelText(/Quãng đường dự kiến/i), { target: { value: "320" } });
 
-    const okBtn = document.querySelector(".ant-modal-footer .ant-btn-primary") as HTMLElement;
+    const okBtn = screen.getByRole("button", { name: "Phân công" });
     fireEvent.click(okBtn);
 
     await waitFor(() => {
@@ -75,6 +75,7 @@ describe("TripDriverAssignments", () => {
           assignmentType: "PRIMARY",
           plannedMiles: tripKmToMiles(320),
         }),
+        expect.objectContaining({ silentError: true }),
       );
     });
   });
