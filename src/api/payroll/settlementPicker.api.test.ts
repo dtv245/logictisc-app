@@ -16,6 +16,6 @@ describe("danh sách quyết toán cho payroll", () => {
   });
   it("báo lỗi khi thiếu metadata phân trang", async () => {
     get.mockResolvedValue({ data: { data: [], meta: {} } });
-    await expect(listPayrollSettlements("period", 1, 20)).rejects.toThrow("Không thể đọc danh sách quyết toán phân trang.");
+    await expect(listPayrollSettlements("period", 1, 20)).rejects.toThrow("INVALID_SETTLEMENT_PAGE");
   });
 });

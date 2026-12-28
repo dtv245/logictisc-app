@@ -3,6 +3,7 @@ import dayjs from "dayjs";
 
 import type { CustomerConcentrationReport, DriverRankingItem, MetricDto } from "@/types/dashboard/executiveReport.types";
 import type { LaneProfitabilityReport, MonthlyFinancialSummary, OtdReport } from "@/types/handoff.generated";
+import { provinceName } from "@/utils/formatters/provinceName";
 import { milesToKm } from "@/utils/loads/loadUnits";
 
 /** Mọi số tiền trên màn là đồng Việt Nam. */
@@ -131,12 +132,12 @@ export const profitableLanes = (lanes: readonly LaneProfitabilityReport[] | unde
       const result = grossProfit(revenue, lane.totalCost ?? null);
       const loadCount = lane.loadCount ?? 0;
       return {
-        destination: lane.destinationState?.trim() || null,
+        destination: provinceName(lane.destinationState),
         key: `${lane.originState}-${lane.destinationState}`,
         km: lane.totalMiles ? Math.round(milesToKm(lane.totalMiles / loadCount)) : null,
         loadCount,
         margin: result?.percent ?? null,
-        origin: lane.originState?.trim() || null,
+        origin: provinceName(lane.originState),
         profit: result?.amount ?? null,
         revenue,
       };

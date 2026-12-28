@@ -1,5 +1,5 @@
 /** Refine, i18n và Ant Design thật; chỉ data provider là giả. Dùng cho popup và màn CRUD. */
-import { Refine, type BaseRecord, type DataProvider } from "@refinedev/core";
+import { Refine, type AuthProvider, type BaseRecord, type CustomParams, type DataProvider } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router-v6";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -24,6 +24,10 @@ export interface RenderWithRefineOptions {
   at?: { path: string; url: string };
   /** Bản ghi backend trả về sau khi tạo; mặc định trả lại đúng dữ liệu đã gửi. */
   created?: BaseRecord;
+  /** Dữ liệu của `useCustom` và các lệnh riêng, theo địa chỉ. Là hàm thì nhận được nội dung đã gửi. */
+  customs?: Record<string, unknown>;
+  /** Người đang đăng nhập; bỏ trống là chưa đăng nhập. */
+  identity?: Record<string, unknown>;
   /** Các quyền bị từ chối, dạng `"trips:list"`. */
   denied?: readonly string[];
   /** Lỗi khi đọc, theo `"trucks:list"` hoặc `"trucks:show"`. */
@@ -34,8 +38,16 @@ export interface RenderWithRefineOptions {
   others?: ReactNode;
 }
 
+const authProviderOf = (identity: Record<string, unknown>): AuthProvider => ({
+  check: async () => ({ authenticated: true }),
+  getIdentity: async () => identity,
+  login: async () => ({ success: true }),
+  logout: async () => ({ success: true }),
+  onError: async () => ({}),
+});
+
 export async function renderWithRefine(node: ReactNode, {
-  at, canCreate = true, created, denied = [], failures = {}, lists = {}, others,
+  at, canCreate = true, created, customs, denied = [], failures = {}, identity, lists = {}, others,
 }: RenderWithRefineOptions = {}) {
   const i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "vi" });
   const create = vi.fn(async ({ variables }: { resource: string; variables: Record<string, unknown> }) => ({
@@ -54,6 +66,14 @@ export async function renderWithRefine(node: ReactNode, {
   });
   const dataProvider: DataProvider = {
     create: create as unknown as DataProvider["create"],
+    ...(customs
+      ? {
+          custom: vi.fn(async (options: CustomParams) => {
+            const answer = read(options.url, customs[options.url]);
+            return { data: typeof answer === "function" ? await answer(options) : answer };
+          }) as unknown as DataProvider["custom"],
+        }
+      : {}),
     deleteOne: vi.fn() as unknown as DataProvider["deleteOne"],
     getApiUrl: () => "http://localhost:8080",
     getList: getList as unknown as DataProvider["getList"],
@@ -72,6 +92,7 @@ export async function renderWithRefine(node: ReactNode, {
           <AntdApp>
             <QueryClientProvider client={client}>
               <Refine
+                authProvider={identity ? authProviderOf(identity) : undefined}
                 accessControlProvider={{
                   can: async ({ action, resource }) => ({
                     can: !denied.includes(`${resource}:${action}`) && (action !== "create" || canCreate),

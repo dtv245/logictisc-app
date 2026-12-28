@@ -1,28 +1,38 @@
-import { payrollApi } from "@/api/payroll/payroll.api";
-/** Server-paginated open bank-evidence cases with explicit authorized reconciliation. */
-import { RAW_RESPONSE_META } from "@/constants/api";
+/** Các lần chi trả mà ngân hàng báo khác với app, chờ người phụ trách ghi kết quả theo sao kê. */
 import { useCan, useCustom, useDataProvider } from "@refinedev/core";
-import { Space, Spin, Table } from "antd";
-import { useCallback, useEffect, useMemo } from "react";
-import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { Card, Skeleton, Table, Typography, type TableColumnsType } from "antd";
+import { useCallback, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+
+import { payrollApi } from "@/api/payroll/payroll.api";
+import { ReconcilePayrollPaymentModal } from "@/components/payroll/ReconcilePayrollPaymentModal";
+import { CommandError } from "@/components/ui/CommandError";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { financialAmount } from "@/utils/formatters/financialDisplay";
-import { PayrollActionError } from "@/components/payroll/PayrollActions";
-import { usePayrollPaymentActions } from "@/hooks/payroll/usePayrollPaymentActions";
-import { ReconcilePayrollPaymentModal } from "@/components/payroll/ReconcilePayrollPaymentModal";
-import { maskPaymentReference } from "@/utils/payroll/paymentDisplay";
-import type { PayrollCasesPage } from "@/types/payroll/payroll.dto";
-import type { ApiHttpError } from "@/lib/httpError";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { StatusTag } from "@/components/ui/StatusTag";
+import { RAW_RESPONSE_META } from "@/constants/api";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
+import { routes } from "@/constants/routes";
+import { usePayrollPaymentActions } from "@/hooks/payroll/usePayrollPaymentActions";
+import { usePayrollText } from "@/hooks/payroll/usePayrollText";
+import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import type { ApiHttpError } from "@/lib/httpError";
+import type { PayrollCasesPage, PayrollReconciliationCase } from "@/types/payroll/payroll.dto";
+import { apiErrorText } from "@/utils/apiErrorText";
+import { maskPaymentReference } from "@/utils/payroll/paymentDisplay";
+import { payrollReasonText } from "@/utils/payroll/payrollReason";
 import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
-import { PayrollReason } from "@/components/payroll/PayrollReason";
-export function PayrollReconciliationPage() {
-  const { t, i18n } = useTranslation(); const { tenant } = useCurrentTenant(); const access = useCan({ resource: "payroll", action: "PAYROLL_VIEW" });
+import { statusTone } from "@/utils/statusTone";
+
+export const PayrollReconciliationPage = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { money, time } = usePayrollText();
+  const { tenant } = useCurrentTenant();
+  const access = useCan({ resource: "payroll", action: "PAYROLL_VIEW" });
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const getDataProvider = useDataProvider();
@@ -66,53 +76,71 @@ export function PayrollReconciliationPage() {
     setSearchParams(params);
   }, [searchParams, setSearchParams, size]);
 
-  const columns = useMemo(() => [
-    { title: t("payroll.caseId"), dataIndex: "caseEventId", width: 180, ellipsis: true },
-    { title: t("payroll.paymentId"), dataIndex: "paymentId", width: 180, ellipsis: true },
-    {
-      title: t("payroll.paymentStatus"),
-      dataIndex: "paymentStatus",
-      width: 140,
-      render: (value: string) => t(`payroll.paymentStates.${value}`, { defaultValue: value }),
-    },
-    {
-      title: t("loads.financial.amount"),
-      width: 130,
-      render: (_: unknown, row: PayrollCasesPage["content"][number]) => (
-        <strong style={{ whiteSpace: "nowrap" }}>{financialAmount(row.amount, row.currency, i18n.language)}</strong>
-      ),
-    },
-    { title: t("payroll.reference"), dataIndex: "providerReference", width: 150, render: maskPaymentReference },
-    { title: t("finance.reason"), dataIndex: "reason", width: 220, render: (reason: string | null) => <PayrollReason reason={reason} /> },
-    {
-      title: t("common.actions"),
-      width: 160,
-      fixed: "right" as const,
-      render: (_: unknown, row: PayrollCasesPage["content"][number]) => (
-        <ReconcilePayrollPaymentModal key={row.caseEventId} evidenceCase={row} actions={actions} />
-      ),
-    },
-  ], [actions, i18n.language, t]);
-
-  if (access.isLoading) return <Spin />;
+  if (access.isLoading) return <Card><Skeleton active paragraph={{ rows: 6 }} /></Card>;
   if (access.data?.can !== true) return <ForbiddenState />;
-  if (query.isError) return <QueryErrorState description={query.error.message} onRetry={() => void query.refetch()} retrying={query.isFetching} />;
-  return <Space direction="vertical" size="large" style={{ width: "100%" }}><PageHeader title={t("payroll.reconciliation")} /><PayrollActionError error={actions.error} />
-    <Table
-      rowKey="caseEventId"
-      dataSource={query.data?.data.content ?? []}
-      loading={query.isLoading || query.isFetching}
-      scroll={{ x: 920 }}
-      locale={{ emptyText: query.isLoading ? null : <EmptyState /> }}
-      pagination={{
-        current: page + 1,
-        pageSize: size,
-        total,
-        responsive: true,
-        ...createListPaginationConfig(t),
-        onChange: handlePaginationChange,
-      }}
-      columns={columns}
-    />
-  </Space>;
-}
+  const text = (key: string) => t(`payrollRuns.cases.${key}`);
+  const title = text("title");
+
+  const columns: TableColumnsType<PayrollReconciliationCase> = [
+    { dataIndex: "occurredAt", key: "time", render: (value: string | null) => time(value), title: text("time") },
+    {
+      align: "right",
+      className: "tabular-nums",
+      key: "amount",
+      render: (_, { amount, currency }) => <strong>{money(amount, currency)}</strong>,
+      title: text("amount"),
+    },
+    {
+      dataIndex: "paymentStatus",
+      key: "state",
+      render: (value: string) => (
+        <StatusTag label={t(`payrollRuns.pay.states.${value}`, { defaultValue: value })} tone={statusTone(value, "payouts")} />
+      ),
+      title: text("state"),
+    },
+    { dataIndex: "providerReference", key: "reference", render: maskPaymentReference, title: text("reference") },
+    { dataIndex: "reason", key: "reason", render: (reason: string | null) => (reason ? payrollReasonText(reason, t) : "—"), title: text("reason") },
+    {
+      align: "right",
+      key: "actions",
+      render: (_, evidenceCase) => <ReconcilePayrollPaymentModal actions={actions} evidenceCase={evidenceCase} key={evidenceCase.caseEventId} />,
+      title: "",
+    },
+  ];
+
+  return (
+    <main className="resource-list-page" data-testid="payroll-reconciliation-page">
+      <PageHeader
+        breadcrumb={[t("navigation.zones.payroll"), <Link key="entry" to={routes.payroll}>{t("payrollRuns.title.plain")}</Link>, title]}
+        onBack={() => navigate(routes.payroll)}
+        showTitle
+        title={title}
+      />
+      <CommandError error={actions.error} />
+      {query.isError ? (
+        <QueryErrorState description={apiErrorText(query.error, t, t("crud.loadError"))} onRetry={() => void query.refetch()} retrying={query.isFetching} />
+      ) : (
+        <Card className="table-card">
+          <Typography.Paragraph className="table-card__note" type="secondary">{text("text")}</Typography.Paragraph>
+          <Table<PayrollReconciliationCase>
+            columns={columns}
+            dataSource={query.data?.data.content ?? []}
+            loading={query.isLoading || query.isFetching}
+            locale={{ emptyText: query.isLoading ? null : <EmptyState title={text("empty")} /> }}
+            pagination={{
+              current: page + 1,
+              pageSize: size,
+              total,
+              responsive: true,
+              ...createListPaginationConfig(t),
+              onChange: handlePaginationChange,
+            }}
+            rowKey="caseEventId"
+            scroll={{ x: "max-content" }}
+            size="middle"
+          />
+        </Card>
+      )}
+    </main>
+  );
+};

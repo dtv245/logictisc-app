@@ -1,50 +1,148 @@
-/** Real Refine payroll reads and lazy payment evidence with immutable server amounts. */
+/** Một bảng lương: số đúng backend, các bước duyệt, phiếu lương và chi trả trong ngăn bên. */
+import type { CustomParams } from "@refinedev/core";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { Route, Routes } from "react-router-dom";
-import type { CustomParams } from "@refinedev/core";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ApiHttpError } from "@/lib/httpError";
 import { PayrollRunShow } from "@/pages/payroll/PayrollRunShow";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
-import { payroll, payrollId, payment } from "@/tests/fixtures/payroll";
-import { ApiHttpError } from "@/lib/httpError";
+import { payment, payroll, payrollId } from "@/tests/fixtures/payroll";
+import { payslip, payslipId } from "@/tests/fixtures/payslip";
+import { settlement, settlementId } from "@/tests/fixtures/settlement";
+import type { PayrollRun } from "@/types/payroll/payroll.dto";
+
 vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
-const page = <Routes><Route path="/payroll/:id" element={<PayrollRunShow />} /></Routes>;
-const options = { initialEntries: [`/payroll/${payrollId}`] };
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ data: { id: "user-1", tenantKey: "tenant-finance" } }) }));
+
+const item = payroll.items[0]!;
+const periods = [{ endDate: "2026-09-30", id: payroll.payPeriodId, paymentDate: null, periodCode: "2026-09", startDate: "2026-09-01", status: "OPEN" }];
+const page = (
+  <Routes>
+    <Route element={<PayrollRunShow />} path="/payroll/:id" />
+    <Route element={<p>Opened payslip</p>} path={`/payslips/${payslipId}`} />
+  </Routes>
+);
+/** Tên kỳ và tên tài xế đọc riêng; `request` chỉ nhận các lời gọi của bảng lương. */
+const show = (request: (options: CustomParams) => Promise<unknown>, { role, url = `/payroll/${payrollId}` }: { role?: string; url?: string } = {}) =>
+  renderFinance(page, async (options) => {
+    if (options.url.endsWith("/pay-periods")) return periods;
+    if (options.url.endsWith("/driver-settlements")) return [settlement];
+    return request(options);
+  }, { initialEntries: [url], role });
+const heading = () => screen.findByRole("heading", { name: "Payroll for September 2026" });
+
 describe("PayrollRunShow", () => {
-  it("preserves backend net, country without subdivision, and fetches payments only on tab open", async () => {
-    const request = vi.fn(async (x: CustomParams) => x.url.endsWith("payments") ? [payment] : payroll);
-    await renderFinance(page, request, options);
-    expect(await screen.findByTestId(`${payroll.items[0]!.id}-netAmount`)).toHaveTextContent("811.21"); expect(request).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("tab", { name: "Validation" })); expect(await screen.findByText("SG")).toBeInTheDocument(); expect(screen.getByText("Region / Subdivision")).toBeInTheDocument(); expect(request).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("tab", { name: "Payments" })); expect(await screen.findByText("Bank declined")).toBeInTheDocument();
-    expect(screen.getByText("••••6789")).toBeInTheDocument(); expect(screen.queryByText(payment.providerReference!)).not.toBeInTheDocument();
-    expect(request.mock.calls[1]?.[0].url).toBe(`/api/payroll/items/${payroll.items[0]!.id}/payments`);
+  beforeEach(() => localStorage.clear());
+
+  it("giữ đúng thực nhận của backend, chỉ tải chi trả khi mở phiếu của tài xế", async () => {
+    const request = vi.fn(async (options: CustomParams) => (options.url.endsWith("payments") ? [payment] : { ...payroll, status: "LOCKED" }));
+    await show(request);
+    await heading();
+    expect(screen.getByTestId(`${item.id}-net`)).toHaveTextContent("811.21");
+    expect(screen.getByTestId(`${item.id}-deductions`)).toHaveTextContent("21.00");
+    expect(request).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(await screen.findByText("Driver Contract"));
+    const drawer = await screen.findByRole("dialog");
+    expect(within(drawer).getByText("Payslip for Driver Contract")).toBeInTheDocument();
+    expect(within(drawer).getByTestId("payslip-net")).toHaveTextContent("811.21");
+    expect(within(drawer).getByRole("link", { name: "Open settlement 1" })).toHaveAttribute("href", `/settlements/${settlementId}`);
+    expect(await within(drawer).findByText("Bank declined")).toBeInTheDocument();
+    expect(request.mock.calls[1]?.[0].url).toBe(`/api/payroll/items/${item.id}/payments`);
   });
-  it("shows jurisdiction blocker and unavailable tax/net without approve or lock", async () => {
-    await renderFinance(page, async () => ({ ...payroll, status: "VALIDATION_REQUIRED", validationReason: "PAYROLL_JURISDICTION_NOT_CONFIGURED", items: [{ ...payroll.items[0]!, jurisdiction: null, taxAvailability: "UNAVAILABLE", incomeTaxAmount: 0, insuranceAmount: null, netAmount: null, validationReason: "PAYROLL_JURISDICTION_NOT_CONFIGURED" }] }), options);
-    expect(await screen.findByText("Payroll jurisdiction is not configured.")).toBeInTheDocument(); expect(screen.getByTestId(`${payroll.items[0]!.id}-incomeTaxAmount`)).toHaveTextContent("—");
-    expect(screen.queryByRole("button", { name: "Approve Payroll" })).not.toBeInTheDocument(); expect(screen.queryByRole("button", { name: "Lock Payroll" })).not.toBeInTheDocument();
-    expect(await screen.findByRole("button", { name: "Recalculate Payroll" })).toBeInTheDocument();
+
+  it("nhớ bảng vừa mở để tìm lại ở trang Bảng lương", async () => {
+    await show(async () => payroll);
+    await heading();
+    expect(JSON.parse(localStorage.getItem("logisticsx.recentPayrolls.tenant-finance.user-1") ?? "")).toEqual([payrollId]);
   });
-  it.each(["LOCKED", "COMPLETED"])("keeps %s read-only without translating lock as paid", async (status) => {
-    await renderFinance(page, async () => ({ ...payroll, status }), options); await screen.findByRole("heading", { name: payroll.runNumber });
-    expect(screen.queryByRole("button", { name: "Recalculate Payroll" })).not.toBeInTheDocument(); expect(screen.queryByRole("button", { name: "Lock Payroll" })).not.toBeInTheDocument(); expect(screen.queryByRole("status", { name: "Paid" })).not.toBeInTheDocument();
+
+  it("chưa tính được thuế thì nói lý do, để trống số và không cho duyệt hay khóa", async () => {
+    const blocked: PayrollRun = {
+      ...payroll, status: "VALIDATION_REQUIRED", validationReason: "PAYROLL_JURISDICTION_NOT_CONFIGURED",
+      items: [{ ...item, incomeTaxAmount: 0, insuranceAmount: null, jurisdiction: null, netAmount: null, taxAvailability: "UNAVAILABLE", validationReason: "PAYROLL_JURISDICTION_NOT_CONFIGURED" }],
+    };
+    await show(async () => blocked);
+    expect(await screen.findByText("Pay could not be calculated for 1 driver")).toBeInTheDocument();
+    expect(screen.getByText(/Payroll jurisdiction is not configured\./)).toBeInTheDocument();
+    expect(screen.getByTestId(`${item.id}-net`)).toHaveTextContent("—");
+    expect(screen.getByTestId(`${item.id}-deductions`)).toHaveTextContent("—");
+    expect(await screen.findByRole("button", { name: "Recalculate" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approve payroll" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Lock payroll" })).not.toBeInTheDocument();
   });
-  it("requires confirmation and keeps pending action single-flight", async () => {
+
+  it.each(["LOCKED", "COMPLETED"])("%s chỉ còn xem, khóa sổ không bị coi là đã trả tiền", async (status) => {
+    await show(async () => ({ ...payroll, status }));
+    await heading();
+    expect(screen.queryByRole("button", { name: "Recalculate" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Lock payroll" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Paid" })).not.toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Not paid" })).toBeInTheDocument();
+  });
+
+  it("khóa sổ phải xác nhận, bấm hai lần chỉ gửi một lần", async () => {
     let finish: (value: unknown) => void = () => undefined;
-    const request = vi.fn(async (x: CustomParams) => x.method === "post" ? new Promise((resolve) => { finish = resolve; }) : { ...payroll, status: "APPROVED" });
-    await renderFinance(page, request, options); fireEvent.click(await screen.findByRole("button", { name: "Lock Payroll" }));
-    expect(request.mock.calls.some(([x]) => x.method === "post")).toBe(false); const dialog = await screen.findByRole("dialog"); const button = within(dialog).getByRole("button", { name: "Confirm" });
-    fireEvent.click(button); fireEvent.click(button); await waitFor(() => expect(request.mock.calls.filter(([x]) => x.method === "post")).toHaveLength(1));
-    expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeDisabled(); finish({ ...payroll, status: "LOCKED" }); await waitFor(() => expect(request.mock.calls.filter(([x]) => x.method === "get")).toHaveLength(2));
+    const request = vi.fn(async (options: CustomParams) =>
+      options.method === "post" ? new Promise((resolve) => { finish = resolve; }) : { ...payroll, status: "APPROVED" });
+    const calls = (method: string) => request.mock.calls.filter(([options]) => options.method === method);
+    await show(request);
+    fireEvent.click(await screen.findByRole("button", { name: "Lock payroll" }));
+    expect(calls("post")).toHaveLength(0);
+    const dialog = await screen.findByRole("dialog");
+    const confirm = within(dialog).getByRole("button", { name: "Lock payroll" });
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    await waitFor(() => expect(calls("post")).toHaveLength(1));
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeDisabled();
+    finish({ ...payroll, status: "LOCKED" });
+    await waitFor(() => expect(calls("get")).toHaveLength(2));
   });
-  it("denies an unauthorized screen without fetching run data", async () => {
-    const request = vi.fn(async () => payroll); await renderFinance(page, request, { ...options, role: "DRIVER" }); expect(await screen.findByText("Access denied")).toBeInTheDocument(); expect(request).not.toHaveBeenCalled();
+
+  it("phiếu lương chỉ mở được sau khi khóa sổ, đúng phiếu của tài xế đang xem", async () => {
+    const open = await show(async () => payroll);
+    fireEvent.click(await screen.findByText("Driver Contract"));
+    expect(await screen.findByText("The payslip can be downloaded once the payroll is locked.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Open payslip" })).not.toBeInTheDocument();
+    open.unmount();
+
+    const request = vi.fn(async (options: CustomParams) => {
+      if (options.url.endsWith("/payslips")) return [{ ...payslip, id: "other", payrollItemId: "other-item" }, payslip];
+      return options.url.endsWith("payments") ? [] : { ...payroll, status: "LOCKED" };
+    });
+    await show(request);
+    fireEvent.click(await screen.findByText("Driver Contract"));
+    fireEvent.click(await screen.findByRole("button", { name: "Open payslip" }));
+    expect(await screen.findByText("Opened payslip")).toBeInTheDocument();
   });
-  it("distinguishes error and empty from loading and supports retry", async () => {
-    const loading = await renderFinance(page, () => new Promise(() => undefined), options); expect(document.querySelector(".ant-spin")).not.toBeNull(); loading.unmount();
-    const empty = await renderFinance(page, async () => null, options); expect(await screen.findByText("No data", { selector: "strong" })).toBeInTheDocument(); empty.unmount();
-    const request = vi.fn().mockRejectedValueOnce(new ApiHttpError({ statusCode: 500, code: "SERVER_ERROR", message: "Run unavailable", requestId: "run-error" })).mockResolvedValueOnce(payroll);
-    await renderFinance(page, request, options); expect(await screen.findByText(/Run unavailable/)).toHaveTextContent("run-error"); fireEvent.click(screen.getByRole("button", { name: "Try again" })); expect(await screen.findByRole("heading", { name: payroll.runNumber })).toBeInTheDocument();
+
+  it("không có quyền thì không tải bảng lương", async () => {
+    const request = vi.fn(async () => payroll);
+    await show(request, { role: "DRIVER" });
+    expect(await screen.findByText("Access denied")).toBeInTheDocument();
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("mã sai dạng hoặc không có trong hệ thống là trang không tìm thấy", async () => {
+    const request = vi.fn(async () => { throw new ApiHttpError({ code: "BAD_REQUEST", message: "Payroll run not found", requestId: null, statusCode: 400 }); });
+    const wrong = await show(request, { url: "/payroll/abc" });
+    expect(await screen.findByText("Page not found")).toBeInTheDocument();
+    expect(request).not.toHaveBeenCalled();
+    wrong.unmount();
+    await show(request);
+    expect(await screen.findByText("Page not found")).toBeInTheDocument();
+  });
+
+  it("đang tải, lỗi và thử lại đều phân biệt được", async () => {
+    const loading = await show(() => new Promise(() => undefined));
+    expect(document.querySelector(".ant-skeleton")).not.toBeNull();
+    loading.unmount();
+    const request = vi.fn()
+      .mockRejectedValueOnce(new ApiHttpError({ code: "SERVER_ERROR", message: "Run unavailable", requestId: "run-error", statusCode: 500 }))
+      .mockResolvedValueOnce(payroll);
+    await show(request);
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    expect(await heading()).toBeInTheDocument();
   });
 });

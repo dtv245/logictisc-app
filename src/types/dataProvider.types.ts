@@ -9,6 +9,8 @@ export interface ApiResourceDefinition {
   updateMethod?: ResourceUpdateMethod;
   mutationContract?: ResourceMutationContract;
   allowGenericMutation?: boolean;
+  /** Danh sách trả mảng trong `data`, còn số trang nằm ở `meta.pagination` của phong bì. */
+  hasPageInMeta?: boolean;
   canMutateRecord?: (value: unknown) => boolean;
 }
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Invoice } from "@/types/invoices/invoice.types";
 import type { Load } from "@/types/loads/load.types";
-import { summarizeCustomerLoads, uninvoicedLoads } from "@/utils/customers/customerActivity";
+import { loadsToInvoice, summarizeCustomerLoads, uninvoicedLoads } from "@/utils/customers/customerActivity";
 
 const now = new Date("2026-12-24T03:00:00Z");
 const load = (id: string, values: Partial<Load>) => ({ deliveryCostAmount: 1_000_000, deliveryCostCurrency: "VND", id, number: 1, status: "OPEN", ...values }) as Load;
@@ -69,5 +69,6 @@ describe("uninvoicedLoads", () => {
     ];
     const invoices = [{ loadId: "a", status: "DRAFT" }, { loadId: "b", status: "issued" }] as Invoice[];
     expect(uninvoicedLoads(loads, invoices, "VND")).toEqual({ amount: 2_000_000, count: 2 });
+    expect(loadsToInvoice(loads, invoices).map(({ id }) => id)).toEqual(["a", "c", "e"]);
   });
 });

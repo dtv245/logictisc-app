@@ -87,6 +87,9 @@ const SettlementListPage = lazy(() =>
 const SettlementShowPage = lazy(() =>
   import("@/pages/settlements/SettlementShow").then((module) => ({ default: module.SettlementShow })),
 );
+const SettlementPrintPage = lazy(() =>
+  import("@/pages/settlements/SettlementPrint").then((module) => ({ default: module.SettlementPrint })),
+);
 const DriverPayPolicyListPage = lazy(() =>
   import("@/pages/settlements/DriverPayPolicyList").then((module) => ({
     default: module.DriverPayPolicyList,
@@ -190,6 +193,14 @@ export const AppRouter = ({
               </ResourceAccessBoundary>
             }
           />
+          <Route
+            path={routes.resources.settlements.print}
+            element={
+              <ResourceAccessBoundary action="SETTLEMENT_VIEW" resource="settlements">
+                <SettlementPrintPage />
+              </ResourceAccessBoundary>
+            }
+          />
           <Route element={<MainLayout />}>
             <Route path={routes.settings} element={<SettingsPage />} />
             {/* TMS là màn vận hành duy nhất; /dashboard và /operations cũ đã bỏ. */}
@@ -244,7 +255,7 @@ export const AppRouter = ({
             <Route path={routes.payslipShow} element={<ResourceAccessBoundary action="PAYSLIP_VIEW" resource="payslips"><PayslipShowPage download={download} /></ResourceAccessBoundary>} />
             <Route path={routes.payroll} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollEntryPage /></ResourceAccessBoundary>} />
             {PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED && <Route path={routes.payrollReconciliation} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollReconciliationPage /></ResourceAccessBoundary>} />}
-            <Route path={routes.payrollShow} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollRunShowPage /></ResourceAccessBoundary>} />
+            <Route path={routes.payrollShow} element={<ResourceAccessBoundary action="PAYROLL_VIEW" resource="payroll"><PayrollRunShowPage download={download} /></ResourceAccessBoundary>} />
             {resourcePageRoutes.filter(({ resource, action }) => resource !== "conversations" && (action !== "create" || getResourceCapabilities(resource).create) && (action !== "edit" || getResourceCapabilities(resource).edit)).map(({ action, component, path, resource }) => (
               <Route
                 element={

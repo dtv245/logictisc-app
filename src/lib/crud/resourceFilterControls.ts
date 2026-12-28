@@ -29,6 +29,8 @@ import type { ResourceFormField } from "@/types/crud/resourceForm.types";
 import { CUSTOMER_STATUSES } from "@/utils/customers/customerDisplay";
 import { DOCUMENT_STATUSES, DOCUMENT_TYPES } from "@/utils/documents/documentDisplay";
 import { DRIVER_AVAILABILITIES, DRIVER_STATUSES } from "@/utils/drivers/driverDisplay";
+import { INVOICE_STATUSES, INVOICE_TYPES } from "@/utils/invoices/invoiceStatus";
+import { SETTLEMENT_STATUSES, SETTLEMENT_TYPES } from "@/utils/settlements/settlementStatus";
 import { TERMINAL_TYPES } from "@/utils/terminals/terminalDisplay";
 import { TRUCK_STATUSES, TRUCK_TYPES } from "@/utils/trucks/truckDisplay";
 
@@ -44,6 +46,8 @@ export interface ResourceFilterControl {
   placeholderKey?: string;
   /** Chỉ có ở `kind: "select"`; giá trị enum, dịch qua `optionLabels`. */
   options?: readonly string[];
+  /** Tên của từng giá trị khi danh sách do màn đọc từ máy chủ (kỳ lương, tài xế). */
+  optionNames?: Readonly<Record<string, string>>;
   /** Nhóm khoá locale của các giá trị; bỏ trống thì dùng `forms.options`. */
   optionLabels?: string;
   /** Bộ lọc này là hàng tab của bảng; bỏ trống thì `status` có danh sách giá trị là tab. */
@@ -77,10 +81,6 @@ const LOAD_STATUSES = [
   "PICKED_UP", "IN_TRANSIT", "DELIVERED", "COMPLETED", "CANCELLED",
 ] as const;
 const TRIP_STATUSES = ["PLANNED", "ACTIVE", "IN_PROGRESS", "COMPLETED", "CANCELLED"] as const;
-const INVOICE_STATUSES = [
-  "DRAFT", "PENDING_APPROVAL", "APPROVED", "REJECTED", "ISSUED",
-  "SENT", "PARTIALLY_PAID", "PAID", "CANCELLED",
-] as const;
 
 const filterDeclarations: Readonly<
   Record<string, readonly FilterDeclaration[]>
@@ -119,11 +119,15 @@ const filterDeclarations: Readonly<
     { field: "truckId" },
   ],
   invoices: [
-    { field: "status", options: INVOICE_STATUSES },
-    { field: "type" },
-    { field: "customerId" },
+    { field: "status", optionLabels: "invoices.status", options: INVOICE_STATUSES },
+    { field: "customerId", labelKey: "invoices.filterCustomer" },
+    { field: "type", labelKey: "invoices.filterType", optionLabels: "invoices.types", options: INVOICE_TYPES },
   ],
-  payments: [{ field: "status" }, { field: "invoiceId" }],
+  // Phiếu đã đối chiếu có nhiều tên trạng thái mà backend chỉ lọc một tên mỗi lần, nên không làm tab riêng.
+  payments: [
+    { field: "status", isTabs: true, labelKey: "payments.columns.status", optionLabels: "payments.status", options: ["PENDING", "CANCELLED"] },
+    { field: "invoiceId", labelKey: "payments.filterInvoice", relationResource: "invoices" },
+  ],
   terminals: [
     { field: "search", placeholderKey: "terminals.searchHint" },
     { field: "type", labelKey: "terminals.info.type", optionLabels: "terminals.types", options: TERMINAL_TYPES },
@@ -133,6 +137,13 @@ const filterDeclarations: Readonly<
     { field: "status", labelKey: "documents.columns.status", optionLabels: "documents.status", options: DOCUMENT_STATUSES },
     { field: "loadId", labelKey: "documents.filterLoad", relationResource: "loads" },
     { field: "truckId", labelKey: "documents.filterTruck", relationResource: "trucks" },
+  ],
+  settlements: [
+    { field: "status", labelKey: "driverSettlements.columns.status", optionLabels: "driverSettlements.status", options: SETTLEMENT_STATUSES },
+    // Kỳ và tài xế do màn đọc từ máy chủ rồi đưa vào qua `filterOptions`.
+    { field: "payPeriodId", labelKey: "driverSettlements.columns.period", options: [] },
+    { field: "driverId", labelKey: "driverSettlements.columns.driver", options: [] },
+    { field: "settlementType", labelKey: "driverSettlements.columns.type", optionLabels: "driverSettlements.types", options: SETTLEMENT_TYPES },
   ],
 };
 

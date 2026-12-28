@@ -73,11 +73,14 @@ export const summarizeCustomerLoads = (all: readonly Load[], now: Date) => {
   };
 };
 
-/** Đơn đã giao mà chưa có hóa đơn nào phát hành cho đơn đó, và tổng cước của chúng. */
-export const uninvoicedLoads = (loads: readonly Load[], invoices: readonly Invoice[], currency: string) => {
+/** Đơn đã giao mà chưa có hóa đơn nào phát hành cho đơn đó. */
+export const loadsToInvoice = (loads: readonly Load[], invoices: readonly Invoice[]): Load[] => {
   const issued = new Set(invoices.filter(isInvoiceIssued).map(({ loadId }) => loadId));
-  const waiting = loads.filter(
-    (load) => isDelivered(load) && !isCancelled(load) && !issued.has(load.id) && (load.deliveryCostCurrency || currency) === currency,
-  );
+  return loads.filter((load) => isDelivered(load) && !isCancelled(load) && !issued.has(load.id));
+};
+
+/** Số đơn chưa vào hóa đơn và tổng cước của chúng, tính riêng một loại tiền. */
+export const uninvoicedLoads = (loads: readonly Load[], invoices: readonly Invoice[], currency: string) => {
+  const waiting = loadsToInvoice(loads, invoices).filter((load) => (load.deliveryCostCurrency || currency) === currency);
   return { amount: waiting.reduce((sum, load) => sum + Number(load.deliveryCostAmount ?? 0), 0), count: waiting.length };
 };

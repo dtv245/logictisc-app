@@ -24,9 +24,9 @@ const VUNG_TAU = { destinationAddressLine1: "Kho Vũng Tàu", destinationAddress
 export const customerLoads = () => [
   load(1024, { requestedDeliveryDate: at(20), requestedPickupDate: at(15) }),
   load(1023, { status: "IN_TRANSIT", deliveryCostAmount: 3_900_000, originAddressLine1: "Cảng Cát Lái", originAddressCity: "Thủ Đức", originAddressState: "TP.HCM", ...VUNG_TAU, pickedUpAt: at(-3), requestedDeliveryDate: at(3) }),
-  load(1019, { status: "DELIVERED", deliveryCostAmount: 4_200_000, ...VUNG_TAU, pickedUpAt: at(-30), requestedDeliveryDate: at(-24), deliveredAt: at(-25) }),
-  load(1012, { status: "COMPLETED", deliveryCostAmount: 3_500_000, destinationAddressLine1: "Kho Mỹ Tho", destinationAddressCity: "Mỹ Tho", destinationAddressState: "Tiền Giang", requestedDeliveryDate: at(-120), deliveredAt: at(-118) }),
-  load(1007, { status: "COMPLETED", requestedDeliveryDate: at(-190), deliveredAt: at(-192) }),
+  load(1019, { status: "DELIVERED", assignedTruckNumber: "60C-305.77", deliveryCostAmount: 4_200_000, ...VUNG_TAU, pickedUpAt: at(-30), requestedDeliveryDate: at(-24), deliveredAt: at(-25) }),
+  load(1012, { status: "COMPLETED", assignedTruckNumber: "51D-117.03", deliveryCostAmount: 3_500_000, destinationAddressLine1: "Kho Mỹ Tho", destinationAddressCity: "Mỹ Tho", destinationAddressState: "Tiền Giang", requestedDeliveryDate: at(-120), deliveredAt: at(-118) }),
+  load(1007, { status: "COMPLETED", assignedTruckNumber: "51C-482.16", requestedDeliveryDate: at(-190), deliveredAt: at(-192) }),
 ];
 
 const invoice = (n: number, values: Record<string, unknown>) => ({

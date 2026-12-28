@@ -1,61 +1,141 @@
-/** Explicit payroll entry validates transport inputs, confirms calculation and preserves replay identity. */
+/** Lập bảng lương từ quyết toán đã khóa và mở lại bảng đã lập. */
+import type { CustomParams } from "@refinedev/core";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { Route, Routes } from "react-router-dom";
-import type { CustomParams } from "@refinedev/core";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ApiHttpError } from "@/lib/httpError";
 import { PayrollEntryPage } from "@/pages/payroll/PayrollEntryPage";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { payroll, payrollId } from "@/tests/fixtures/payroll";
-import { settlementId } from "@/tests/fixtures/settlement";
-import { ApiHttpError } from "@/lib/httpError";
+import { settlement, settlementId } from "@/tests/fixtures/settlement";
+
 vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ data: { id: "user-1", tenantKey: "tenant-finance" } }) }));
 vi.mock("@/hooks/payroll/usePayrollSettlements", () => ({
-  usePayrollSettlements: (period: string) => ({ allowed: true, checkingAccess: false, isFetching: false, isError: false,
-    data: { data: [{ id: "22222222-2222-4222-8222-222222222222", settlementNumber: "DS-1", driverId: "driver-1", driverName: "Tài xế", payPeriodId: period, payPeriodCode: "P1", status: "LOCKED", currency: "EUR", settlementNet: "100.00" }], meta: { pagination: { total: 1 } } }, refetch: vi.fn() }),
+  usePayrollSettlements: () => ({
+    allowed: true, checkingAccess: false, isError: false, isFetching: false, refetch: vi.fn(),
+    data: { data: [{ ...settlement, currency: "VND", settlementNet: "811", status: "LOCKED" }], meta: { pagination: { total: 1 } } },
+  }),
 }));
-const page = <Routes><Route path="/payroll" element={<PayrollEntryPage />} /><Route path="/payroll/reconciliation" element={<p>Opened reconciliation</p>} /><Route path="/payroll/:id" element={<p>Opened run</p>} /></Routes>;
-const options = { initialEntries: ["/payroll"] };
-async function fill() {
-  fireEvent.change(screen.getByLabelText("Pay Period ID"), { target: { value: payroll.payPeriodId } });
-  fireEvent.change(screen.getByLabelText("Currency"), { target: { value: "EUR" } });
-  const date = screen.getByLabelText("Effective Date"); fireEvent.change(date, { target: { value: "2026-10-01" } }); fireEvent.keyDown(date, { key: "Enter", code: "Enter" });
-  fireEvent.click(screen.getAllByRole("checkbox")[1]);
-  fireEvent.click(screen.getByRole("button", { name: "Calculate Payroll" })); return screen.findByRole("dialog");
-}
+
+const periods = [
+  { endDate: "2026-09-30", id: payroll.payPeriodId, paymentDate: "2026-10-05", periodCode: "2026-09", startDate: "2026-09-01", status: "OPEN" },
+  { endDate: "2026-08-31", id: "44444444-4444-4444-8444-444444444445", paymentDate: null, periodCode: "2026-08", startDate: "2026-08-01", status: "CLOSED" },
+];
+const RECENT_KEY = "logisticsx.recentPayrolls.tenant-finance.user-1";
+const page = (
+  <Routes>
+    <Route element={<PayrollEntryPage />} path="/payroll" />
+    <Route element={<p>Opened reconciliation</p>} path="/payroll/reconciliation" />
+    <Route element={<p>Opened run</p>} path="/payroll/:id" />
+  </Routes>
+);
+/** Kỳ lương luôn có; phần còn lại do từng bài kiểm thử trả. */
+const show = (request: (options: CustomParams) => Promise<unknown>, { role, url = `/payroll?payPeriodId=${payroll.payPeriodId}` }: { role?: string; url?: string } = {}) =>
+  renderFinance(page, async (options) => (options.url.endsWith("/pay-periods") ? periods : request(options)), { initialEntries: [url], role });
+const fill = async () => {
+  fireEvent.click(await screen.findByRole("checkbox", { name: "Select the settlement of Driver Contract" }));
+  fireEvent.click(screen.getByRole("button", { name: "Calculate payroll" }));
+  const dialog = await screen.findByRole("dialog");
+  return { confirm: within(dialog).getByRole("button", { name: "Calculate payroll" }), dialog };
+};
+
 describe("PayrollEntryPage", () => {
-  it("opens a validated run ID without fetching a nonexistent collection", async () => {
-    const request = vi.fn(async () => payroll); await renderFinance(page, request, options); await screen.findByRole("heading", { name: "Payroll" });
-    fireEvent.change(screen.getByLabelText("Payroll Run ID"), { target: { value: "bad-id" } }); fireEvent.click(screen.getByRole("button", { name: "View" })); expect(await screen.findByText("Enter a valid UUID.")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Payroll Run ID"), { target: { value: payrollId } }); fireEvent.click(screen.getByRole("button", { name: "View" })); expect(await screen.findByText("Opened run")).toBeInTheDocument(); expect(request).not.toHaveBeenCalled();
+  beforeEach(() => localStorage.clear());
+
+  it("mở bảng lương từ địa chỉ dán vào, không hỏi backend danh sách chưa có", async () => {
+    const request = vi.fn(async () => payroll);
+    await show(request);
+    const address = await screen.findByLabelText("Paste the payroll address or number");
+    fireEvent.change(address, { target: { value: "bad-id" } });
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    expect(await screen.findByText("That is not a payroll address or number")).toBeInTheDocument();
+    fireEvent.change(address, { target: { value: `https://app.example/payroll/${payrollId}` } });
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    expect(await screen.findByText("Opened run")).toBeInTheDocument();
+    expect(request).not.toHaveBeenCalled();
   });
-  it("opens the confirmed reconciliation route without prefetching its cases", async () => {
-    const request = vi.fn(async () => payroll); await renderFinance(page, request, options);
-    fireEvent.click(await screen.findByRole("button", { name: "Payment Reconciliation" }));
-    expect(await screen.findByText("Opened reconciliation")).toBeInTheDocument(); expect(request).not.toHaveBeenCalled();
+
+  it("bảng đã mở trên máy này hiện tên kỳ và trạng thái đang có, bỏ khỏi danh sách được", async () => {
+    localStorage.setItem(RECENT_KEY, JSON.stringify([payrollId]));
+    await show(async () => ({ ...payroll, status: "IN_REVIEW" }));
+    expect(await screen.findByRole("link", { name: "Payroll for September 2026" })).toHaveAttribute("href", `/payroll/${payrollId}`);
+    expect(screen.getByRole("status", { name: "Awaiting approval" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remove from list" }));
+    expect(await screen.findByText("No payroll has been opened on this device.")).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(RECENT_KEY) ?? "")).toEqual([]);
   });
-  it("confirms a typed calculation with date-only unchanged and navigates to the returned run", async () => {
-    const request = vi.fn(async (x: CustomParams) => { expect(x.method).toBe("post"); return payroll; }); await renderFinance(page, request, options);
-    await screen.findByRole("button", { name: "Calculate Payroll" }); const dialog = await fill(); expect(request).not.toHaveBeenCalled();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" })); expect(await screen.findByText("Opened run")).toBeInTheDocument();
-    expect(request.mock.calls[0]?.[0]).toMatchObject({ url: "/api/payroll/runs/calculate", payload: { idempotencyKey: expect.any(String), payPeriodId: payroll.payPeriodId, currency: "EUR", effectiveDate: "2026-10-01", settlementIds: [settlementId] } });
+
+  it("mở trang đối soát chi trả mà không tải trước dữ liệu của trang đó", async () => {
+    const request = vi.fn(async () => payroll);
+    await show(request);
+    fireEvent.click(await screen.findByRole("link", { name: "Match payouts" }));
+    expect(await screen.findByText("Opened reconciliation")).toBeInTheDocument();
+    expect(request).not.toHaveBeenCalled();
   });
-  it("preserves request/idempotency key after an actionable conflict", async () => {
-    const request = vi.fn<(options: CustomParams) => Promise<unknown>>().mockRejectedValueOnce(new ApiHttpError({ statusCode: 409, code: "CURRENCY_MISMATCH", message: "Source mismatch", requestId: "calculate-request" })).mockResolvedValueOnce(payroll);
-    await renderFinance(page, request, options); await screen.findByRole("button", { name: "Calculate Payroll" }); const dialog = await fill();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" })); expect(await within(dialog).findByText("Source currency does not match this payroll.")).toBeInTheDocument(); expect(within(dialog).getByText(/calculate-request/)).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" })); expect(await screen.findByText("Opened run")).toBeInTheDocument(); expect(request.mock.calls[0]?.[0].payload).toEqual(request.mock.calls[1]?.[0].payload);
+
+  it("chọn sẵn kỳ và ngày trả lương, xác nhận rồi mới gửi, xong thì mở bảng vừa lập", async () => {
+    const request = vi.fn<(options: CustomParams) => Promise<unknown>>().mockResolvedValue(payroll);
+    await show(request);
+    const { confirm, dialog } = await fill();
+    expect(within(dialog).getByText(/from 1 settlement, ₫811 in total/)).toBeInTheDocument();
+    expect(request).not.toHaveBeenCalled();
+    fireEvent.click(confirm);
+    expect(await screen.findByText("Opened run")).toBeInTheDocument();
+    expect(request.mock.calls[0]?.[0]).toMatchObject({
+      method: "post",
+      payload: { currency: "VND", effectiveDate: "2026-10-05", idempotencyKey: expect.any(String), payPeriodId: payroll.payPeriodId, settlementIds: [settlementId] },
+      url: "/api/payroll/runs/calculate",
+    });
   });
-  it("denies Driver without showing a calculation action or fetching data", async () => {
-    const request = vi.fn(async () => payroll); await renderFinance(page, request, { ...options, role: "DRIVER" }); expect(await screen.findByText("Access denied")).toBeInTheDocument(); expect(request).not.toHaveBeenCalled();
+
+  it("chỉ cho chọn kỳ đang mở", async () => {
+    await show(async () => payroll, { url: "/payroll" });
+    fireEvent.mouseDown(await screen.findByLabelText("Pay period"));
+    expect(await screen.findAllByText(/2026/, { selector: ".ant-select-item-option-content" })).toHaveLength(1);
   });
-  it("requires a selected settlement and explicit currency before confirmation", async () => {
-    const request = vi.fn(async () => payroll); await renderFinance(page, request, options); await screen.findByRole("button", { name: "Calculate Payroll" });
-    fireEvent.click(screen.getByRole("button", { name: "Calculate Payroll" }));
-    expect(await screen.findByText("Vui lòng chọn ít nhất một quyết toán đủ điều kiện.")).toBeInTheDocument(); expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); expect(request).not.toHaveBeenCalled();
+
+  it("lỗi rồi gửi lại vẫn cùng nội dung và cùng khóa", async () => {
+    const request = vi.fn<(options: CustomParams) => Promise<unknown>>()
+      .mockRejectedValueOnce(new ApiHttpError({ code: "CURRENCY_MISMATCH", message: "Source mismatch", requestId: "calculate-request", statusCode: 409 }))
+      .mockResolvedValueOnce(payroll);
+    await show(request);
+    const { confirm, dialog } = await fill();
+    fireEvent.click(confirm);
+    expect(await within(dialog).findByText("Currencies do not match.")).toBeInTheDocument();
+    expect(within(dialog).getByText(/calculate-request/)).toBeInTheDocument();
+    fireEvent.click(confirm);
+    expect(await screen.findByText("Opened run")).toBeInTheDocument();
+    expect(request.mock.calls[0]?.[0].payload).toEqual(request.mock.calls[1]?.[0].payload);
   });
-  it("blocks double submission while calculation is pending", async () => {
-    let finish: (value: unknown) => void = () => undefined; const request = vi.fn(() => new Promise<unknown>((resolve) => { finish = resolve; }));
-    await renderFinance(page, request, options); await screen.findByRole("button", { name: "Calculate Payroll" }); const dialog = await fill(); const confirm = within(dialog).getByRole("button", { name: "Confirm" }); fireEvent.click(confirm); fireEvent.click(confirm);
-    await waitFor(() => expect(request).toHaveBeenCalledTimes(1)); expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeDisabled(); finish(payroll); expect(await screen.findByText("Opened run")).toBeInTheDocument();
+
+  it("tài xế không vào được và không tải gì", async () => {
+    const request = vi.fn(async () => payroll);
+    await show(request, { role: "DRIVER" });
+    expect(await screen.findByText("Access denied")).toBeInTheDocument();
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("chưa chọn quyết toán thì chưa hỏi xác nhận", async () => {
+    const request = vi.fn(async () => payroll);
+    await show(request);
+    fireEvent.click(await screen.findByRole("button", { name: "Calculate payroll" }));
+    expect(await screen.findByText("Choose at least one settlement")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("bấm hai lần chỉ gửi một lần", async () => {
+    let finish: (value: unknown) => void = () => undefined;
+    const request = vi.fn(() => new Promise<unknown>((resolve) => { finish = resolve; }));
+    await show(request);
+    const { confirm, dialog } = await fill();
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeDisabled();
+    finish(payroll);
+    expect(await screen.findByText("Opened run")).toBeInTheDocument();
   });
 });

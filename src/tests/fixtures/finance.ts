@@ -1,5 +1,5 @@
 /** Contract fixtures deliberately disagree with row totals to catch browser aggregation. */
-import type { LoadProfitabilityReportDto, ProfitabilityMetricDto, LoadFinancialSummaryDto } from "@/types/profitability/profitability.dto";
+import type { LoadProfitabilityReportDto, ProfitabilityMetricDto } from "@/types/profitability/profitability.dto";
 import type { ShipmentCostView } from "@/types/shipment-costs/shipmentCost.types";
 import type { AccessorialChargeView } from "@/types/accessorials/accessorial.types";
 
@@ -20,13 +20,4 @@ export const report: LoadProfitabilityReportDto = {
   costClassification: { policyName: "Cost Policy", policyVersion: "v7", currency: "USD", revenue: 1200, variableCost: 123, allocatedFixedCost: 456, excludedCost: 0,
     unclassifiedCost: 0, contributionMargin: metric(777), contributionMarginPercent: metric(0.25, "AVAILABLE", "RATIO"), allocatedProfit: metric(333),
     allocatedMarginPercent: metric(0.25, "AVAILABLE", "RATIO"), costs: [], unallocatedTripCosts: [] },
-};
-export const summaryRow: LoadFinancialSummaryDto = {
-  loadId, loadNumber: "L-101", currency: report.currency, quotedRevenue: 9999, actualInvoicedRevenue: report.actualRevenue,
-  actualCost: report.actualCost, estimatedCost: null, costVariance: null, contributionMargin: 777, allocatedProfit: 333, marginPercent: 25,
-  totalMiles: null, loadedMiles: null, emptyMiles: null, revenuePerTotalMile: null, costPerTotalMile: 1.2345, breakEvenLoadedRate: null,
-  costs, accessorials, mileageMetrics: { totalMiles: metric(null, "UNAVAILABLE", "MILE"), loadedMiles: metric(null, "UNAVAILABLE", "MILE"), emptyMiles: metric(null, "UNAVAILABLE", "MILE"),
-    revenuePerTotalMile: report.revenuePerTotalMile, costPerTotalMile: report.costPerTotalMile, breakEvenLoadedRate: report.breakEvenLoadedRate },
-  contributionMarginMetric: report.contributionMarginMetric, allocatedProfitMetric: report.allocatedProfitMetric, marginPercentMetric: report.marginPercent,
-  costVarianceMetric: report.costVariance, costClassification: report.costClassification,
 };

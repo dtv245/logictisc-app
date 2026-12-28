@@ -21,12 +21,12 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | 15 | B | M-08 Chấm công /drivers/attendance | xong | feat/ui-doi-xe | Bảng công theo tuần, tháng; nhắc ca thiếu giờ ra kèm giờ kết thúc chuyến cuối; thêm, sửa, hủy ca; xuất Excel |
 | 16 | B | M-09 Giấy tờ đến hạn /drivers/expiring | xong | feat/ui-doi-xe | Giấy tờ tài xế theo mốc 30, 7, 90 ngày, lọc theo loại, mở đúng phần giấy tờ, xuất Excel; chưa có giấy quá hạn và giấy tờ xe vì thiếu API |
 | 17 | B | M-14 Tài liệu /documents | xong | feat/ui-doi-xe | Danh sách theo tám loại, lọc theo đơn hàng và xe, ngăn xem, mở hồ sơ gốc, xóa; chưa tải lên, xem trước, tải về vì thiếu API |
-| 18 | C | M-10 Hóa đơn /invoices | chưa làm | feat/ui-tai-chinh | |
-| 19 | C | M-10 Lập hóa đơn /invoices/create | chưa làm | feat/ui-tai-chinh | |
-| 20 | C | M-11 Thanh toán /payments | chưa làm | feat/ui-tai-chinh | |
-| 21 | C | M-11 Lợi nhuận /finance/profitability | chưa làm | feat/ui-tai-chinh | |
-| 22 | C | M-12 Quyết toán /settlements | chưa làm | feat/ui-tai-chinh | |
-| 23 | C | M-13 Bảng lương /payroll | chưa làm | feat/ui-tai-chinh | |
+| 18 | C | M-10 Hóa đơn /invoices | xong | feat/ui-tai-chinh | Bốn ô số, tab theo trạng thái, việc làm tiếp trên từng dòng, ngăn xem có các khoản và lịch sử thu, xuất Excel. Tìm theo số hóa đơn, lọc theo kỳ, tab Quá hạn, cột Còn phải thu, số đếm trên tab, đơn chưa vào hóa đơn, soạn lời nhắc nợ: backend chưa có |
+| 19 | C | M-10 Lập hóa đơn /invoices/create | xong | feat/ui-tai-chinh | Một hóa đơn gắn một đơn; gộp nhiều đơn chờ backend |
+| 20 | C | M-11 Thanh toán /payments | xong | feat/ui-tai-chinh | Bỏ phần đọc sao kê và gợi ý ghép tiền vì chưa có API |
+| 21 | C | M-11 Lợi nhuận /finance/profitability | xong | feat/ui-tai-chinh | Theo đơn thay cho theo chuyến; bỏ tab theo khách và ô chọn ngày vì chưa có API |
+| 22 | C | M-12 Quyết toán /settlements | xong | feat/ui-tai-chinh | Danh sách, trang bốn bước, cảnh báo lệch km từ 10%, bảng in A4 cho tài xế ký. Chưa có: nút Chấp nhận km và Tính theo km kế hoạch, tiền điểm giao, ghi chú của tài xế, tên người lập và người duyệt vì thiếu API |
+| 23 | C | M-13 Bảng lương /payroll | xong | feat/ui-tai-chinh | Lập bảng lương từ quyết toán đã khóa, năm bước duyệt, bảng lương từng tài xế có dòng cộng và Xuất Excel, phiếu lương và chi trả trong ngăn bên, đối soát chi trả. Chưa có: danh sách bảng lương, nút Trả lại để sửa, cột Lương cơ bản và Phụ cấp, tên người lập và người duyệt (xem API cần backend làm); lệnh "không phải trả" cho tài xế có thực nhận bằng 0 |
 | 24 | D | LK-01 Đăng nhập /login | chưa làm | feat/ui-man-moi | |
 | 25 | D | CD-01 Cài đặt AI /settings | chưa làm | feat/ui-man-moi | |
 | 26 | D | LK-05 Kết nối Lark /settings | chưa làm | feat/ui-man-moi | |
@@ -42,8 +42,8 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 | Nhóm | PR | CI |
 |---|---|---|
 | A Vận hành | https://github.com/dtv245/logictisc-app/pull/26 | xanh; dtv245 đã gộp vào main ngày 27/12/2026 |
-| B Đội xe và khách hàng | | |
-| C Tài chính và lương | | |
+| B Đội xe và khách hàng | https://github.com/dtv245/logictisc-app/pull/27 | xanh (cả hai việc) |
+| C Tài chính và lương | https://github.com/dtv245/logictisc-app/pull/28 | đang làm tiếp |
 | D Màn còn thiếu | | |
 
 ## API cần backend làm
@@ -124,6 +124,30 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Tài liệu: tên hồ sơ gốc và ngày tải lên. Đề xuất `DocumentView` trả thêm `ownerLabel` (số đơn, biển số, tên tài xế) và `createdAt`; hiện app phải đọc từng đơn, xe, tài xế để lấy tên.
 - Tài liệu: tìm theo tên tệp, lọc theo người tải lên và đếm theo loại. Đề xuất thêm `search`, `uploadedById` cho `GET /api/documents` và `GET /api/documents/counts` trả `{ loại: số tệp }`.
 - Tài liệu: POD đã xác nhận. Đề xuất `DocumentView` trả thêm `podConfirmedAt`; backend từ chối xóa POD đã xác nhận.
+- M-10 Hóa đơn: `GET /api/invoices` nhận thêm `search` (số hóa đơn, tên khách), `from`, `to`, `overdue=true` và nhiều `status`; mỗi dòng trả thêm `outstandingAmount`, `paidAmount`, `issuedAt`.
+- M-10 Hóa đơn: `GET /api/invoices/counts` trả số hóa đơn theo từng trạng thái và số đơn đã giao chưa vào hóa đơn `{ byStatus: { DRAFT: 1 }, uninvoicedLoads: { withPod, missingPod } }`.
+- M-10 Nhắc nợ: `POST /api/invoices/{id}/reminders` gửi `{ channel, message }`, trả lần nhắc vừa ghi; `GET /api/invoices/{id}/reminders` trả lịch sử; `POST /api/invoices/{id}/reminders/draft` trả `{ message }` do AI soạn.
+- M-11 Phiếu thu: `POST /api/payments/{id}/settle` gửi `{ settledAt, bankReference }` để chuyển phiếu từ PENDING sang COMPLETED và cập nhật hóa đơn thành Thu một phần hoặc Đã thu đủ. Hiện không lệnh nào làm việc này nên phiếu thu luôn ở trạng thái chờ.
+- POST /api/invoices/statements: gộp nhiều đơn của một khách thành bảng kê. Gửi customerId, từ ngày, đến ngày, danh sách loadId, hạn trả; trả hóa đơn nháp kèm từng dòng đơn. Màn Lập hóa đơn
+- POST /api/invoices/{id}/send-statement và POST /api/invoices/{id}/customer-confirmation: gửi khách xác nhận bảng kê và ghi lại câu trả lời. Màn Lập hóa đơn
+- Trường hasPod trong danh sách GET /api/loads, để màn Lập hóa đơn khỏi hỏi tài liệu của từng đơn
+- POST /api/payments/statements: nhận tệp sao kê, trả từng khoản tiền kèm hóa đơn gợi ý và lý do; POST /api/payments/{id}/settle: xác nhận phiếu đã đối chiếu. Hiện không có lệnh nào đưa phiếu sang Đã đối chiếu nên nợ của khách không giảm. Màn Thanh toán
+- GET /api/payments: thêm số phiếu, tên khách, cách trả; lọc theo khách và theo ngày; trả tổng tiền của kết quả lọc. Màn Thanh toán
+- GET /api/reports/receivables/aging: thêm bảng theo từng khách. Màn Thanh toán mới có số của cả công ty
+- GET /api/reports/profitability/by-trip: thu, từng khoản chi, lãi, km chạy rỗng của mỗi chuyến. Màn Lợi nhuận
+- GET /api/reports/profitability/by-customer: thu, từng khoản chi, lãi của mỗi khách. Màn Lợi nhuận đang thiếu tab Theo khách
+- Ba báo cáo /api/reports/profitability/*: nhận from, to để tính theo khoảng thời gian. Hiện số liệu là của mọi đơn từ trước tới nay
+- Đổi số km tính tiền của một chuyến (M-12): `POST /api/driver-settlements/{id}/lines/{lineId}/paid-miles` gửi `{ miles, reason }`, tính lại quyết toán và trả `DriverSettlementView`; cần cho hai nút Chấp nhận km thực tế và Tính theo km kế hoạch
+- Tiền điểm giao (M-12): thêm dòng `STOP` vào quyết toán theo `stopPayRate` của chính sách lương
+- Dòng quyết toán (M-12): thêm `tripNumber, tripName, completedAt, plannedMiles, actualMiles, driverNote` vào `SettlementLineView`. Hiện app phải đọc riêng từng chuyến, và vai kế toán, lương không đọc được chuyến nên không thấy km kế hoạch
+- Km thực tế của tài xế (M-12): chưa có chỗ nào ghi `trip_driver_assignments.actual_miles`, nên cảnh báo lệch km chỉ hiện khi backend ghi số này
+- Người lập và người duyệt quyết toán (M-12): thêm `calculatedByName, approvedByName, lockedByName`; chặn người lập tự duyệt ở máy chủ, app không tự biết ai là người lập
+- Danh sách tài xế để chọn cho vai kế toán và lương (M-12): `GET /api/drivers/options` trả `[{ id, name }]`; hiện hai vai này không đọc được `GET /api/drivers`
+- Danh sách bảng lương (M-13): `GET /api/payroll/runs?payPeriodId&status&page&pageSize` trả từng trang `[{ id, runNumber, payPeriodId, status, currency, driverCount, netTotal, calculatedAt }]`; hiện chỉ đọc được từng bảng khi biết mã
+- Trả bảng lương lại để sửa (M-13): `POST /api/payroll/runs/{id}/return` gửi `{ reason }`, đưa bảng đang chờ duyệt về đã tính và trả `PayrollRunView`
+- Tên và người làm trong bảng lương (M-13): thêm `driverName` cho từng phần lương, `reviewedAt, calculatedByName, reviewedByName, approvedByName, lockedByName` cho bảng lương; chặn người lập tự duyệt ở máy chủ
+- Lương cơ bản và phụ cấp (M-13): thêm `baseSalaryAmount, allowanceAmount` cho từng phần lương; hiện chỉ có tổng công chuyến
+- Quyết toán đã nằm trong bảng lương (M-13): thêm `payrollRunId` vào `DriverSettlementView`, để app không cho chọn lại thay vì báo lỗi sau khi gửi
 
 ## Tự quyết
 
@@ -198,3 +222,28 @@ Nguồn việc: `XAY-TAT-CA-CAC-MAN.md`. Trạng thái: `chưa làm`, `đang là
 - Tài liệu: POD nào cũng không có nút Xóa, vì backend chưa cho biết POD đã xác nhận hay chưa mà xóa nhầm thì mất bằng chứng giao hàng.
 - Tài liệu: chỗ xem trước ghi rõ app chưa mở được nội dung tệp. Địa chỉ /documents/show/:id mở danh sách kèm ngăn xem của tài liệu đó.
 - Sửa lỗi chung gặp khi làm: ô lọc theo xe ở Đơn hàng và Chuyến xe hiện mã dài thay vì biển số; chọn nhiều bộ lọc trên điện thoại chỉ giữ bộ lọc cuối.
+- Hóa đơn: tab theo đúng trạng thái backend lọc được (Nháp, Đã phát hành, Đã gửi khách, Thu một phần, Đã thu đủ, Đã hủy) thay cho Chờ thu, Quá hạn; quá hạn hiện bằng nhãn đỏ trên dòng.
+- Hóa đơn: ô số thứ tư là hóa đơn đang nợ mà chưa đặt hạn trả, thay cho đơn đã giao chưa vào hóa đơn chưa có API.
+- Hóa đơn: Còn phải thu chỉ trừ tiền đã đối chiếu, phiếu đang chờ ghi dòng riêng, cùng cách tính với báo cáo tuổi nợ của backend. Chỉ hiện trong ngăn xem vì danh sách chưa trả số này.
+- Hóa đơn: bản nháp lập từ bảng cước không có nút phát hành ở đây, chỉ có nút Mở đơn hàng, vì phát hành vẫn đi theo luồng cũ ở trang đơn.
+- Hóa đơn: không có trang chi tiết riêng, /invoices/show/:id mở danh sách kèm ngăn xem; bỏ các mã kỹ thuật (bản tính cước, chuỗi hóa đơn).
+- Lập hóa đơn: mỗi hóa đơn chọn một đơn vì backend chưa gộp. Bỏ ô Kỳ, bước khách xác nhận và nút Phát hành hóa đơn điện tử vì chưa có API
+- Lập hóa đơn: đơn thiếu POD không chọn được, đúng phiếu. Ai không được xem tài liệu thì vẫn chọn được vì app không biết đơn có POD hay chưa. Ô Khách hàng vẫn không bắt buộc như trước
+- Lập hóa đơn: thuế điền sẵn 8% theo bản vẽ, đổi mức khác hoặc tự nhập được. Từ 01/01/2027 kế toán cần xác nhận mức mới
+- Thanh toán: bỏ thẻ Tiền vừa về và nút Tải sao kê vì chưa có API. Phiếu thu không có số nên dùng ngày giờ ghi làm đường mở phiếu
+- Ghi phiếu thu: số tiền điền sẵn bằng số còn ghi được, đã trừ cả phiếu đang chờ đúng cách backend tính. Backend bắt buộc địa chỉ người trả nên lấy sẵn từ hồ sơ khách, thiếu thì mở ô để điền
+- Phiếu thu mở trong ngăn bên phải, địa chỉ cũ /payments/show/:id chuyển về danh sách kèm ngăn xem
+- Lợi nhuận: tab đầu là Theo đơn vì chưa có lãi theo chuyến; ô thứ tư đếm tuyến lỗ vì báo cáo theo tuyến gồm mọi đơn, còn báo cáo theo đơn chỉ trả từng trang
+- Lợi nhuận: ghi Tạm tính khi đơn chưa có tiền dầu, chưa có tiền tài xế, có khoản chưa phân loại hoặc chi phí chuyến chưa chia. Chưa có hóa đơn hoặc chưa có chi phí thì không ghi lãi
+- Lợi nhuận: câu Vì sao lỗ do app dựng từ số liệu nên không gắn nhãn AI. Nút Tìm đơn chiều về mở Điều phối và lọc đơn lấy hàng ở tỉnh vừa giao, chỉ trong các đơn đã tải
+- Lợi nhuận: bỏ ô lọc bằng mã đơn dài; xem lãi một đơn thì bấm vào dòng hoặc mở đơn đó. Chỉ số mỗi dặm trong trang đơn đổi thành mỗi km
+- Quyết toán: lệch km từ 10% chỉ cảnh báo và nhắc lại ở hộp xác nhận, không khóa nút Gửi duyệt, vì backend không có luật này. Muốn giữ lại thì bấm Ghi cần kiểm tra, khi đó Gửi duyệt bị khóa tới lúc bấm Đã kiểm tra xong
+- Quyết toán: câu về người duyệt ghi là "nên khác người lập" vì backend chưa chặn, app không hứa điều máy chủ chưa làm
+- Quyết toán: bỏ ô tìm trong danh sách vì backend không có tìm kiếm, ô cũ chỉ tìm trong các dòng đã tải; thay bằng lọc theo kỳ, tài xế, loại trên máy chủ. Mã quyết toán dài chỉ còn ở bảng in
+- Quyết toán: thêm trang in khổ A4 /settlements/:id/print, dùng chung kiểu tờ giấy với phiếu xác nhận vận chuyển
+- Quyết toán: vai kế toán, lương chọn tài xế từ bảng chấm công, không có quyền đó thì từ các quyết toán đã lập, và được báo trước trong hộp thoại
+- M-13: trang `/payroll` để lập bảng lương và mở lại các bảng đã mở trên máy này, vì backend chưa có danh sách. Trình duyệt chỉ nhớ mã bảng lương theo công ty và người dùng, không nhớ tên hay số tiền
+- M-13: cột Công chuyến lấy đúng tổng của backend, cột Khấu trừ là bảo hiểm, thuế và khoản khác cộng lại. Bỏ cột Lương cơ bản và Phụ cấp vì chưa có số. Thuế chưa tính được thì ghi gạch ngang, không ghi 0, và dòng cộng cũng để trống
+- M-13: "người duyệt nên khác người lập" chỉ là lời nhắc trong hộp xác nhận, app không biết ai lập
+- M-13: chi trả nằm trong ngăn phiếu lương của từng tài xế; phiếu PDF chỉ tải được sau khi khóa sổ, là lúc backend phát hành phiếu
+- M-13: ngày tính thuế và bảo hiểm điền sẵn ngày trả lương của kỳ, kỳ chưa có ngày trả thì lấy ngày cuối kỳ

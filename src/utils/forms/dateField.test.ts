@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import { describe, expect, it } from "vitest";
 
-import { DATE_DISPLAY_FORMAT, isoDateFieldProps, localDateFieldProps } from "@/utils/forms/dateField";
+import { calendarDateFieldProps, DATE_DISPLAY_FORMAT, isoDateFieldProps, localDateFieldProps } from "@/utils/forms/dateField";
 
 describe("dateField", () => {
   it("chuỗi ISO từ backend hiện thành DD/MM/YYYY", () => {
@@ -21,5 +21,12 @@ describe("dateField", () => {
 
   it("xóa ngày giữ giá trị rỗng", () => {
     expect(isoDateFieldProps.normalize(null)).toBeNull();
+  });
+
+  it("hạn trả là một ngày: chọn lúc sáng sớm vẫn lưu và hiện đúng ngày đó", () => {
+    const saved = calendarDateFieldProps.normalize(dayjs("2027-01-30T00:30:00"));
+    expect(saved).toBe("2027-01-30T00:00:00Z");
+    expect(calendarDateFieldProps.getValueProps(saved).value?.format(DATE_DISPLAY_FORMAT)).toBe("30/01/2027");
+    expect(calendarDateFieldProps.normalize(null)).toBeNull();
   });
 });

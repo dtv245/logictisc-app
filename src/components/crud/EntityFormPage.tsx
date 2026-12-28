@@ -19,7 +19,7 @@ import { apiErrorText } from "@/utils/apiErrorText";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 
 type Values = Record<string, unknown>;
-type EntityResource = "customers" | "drivers" | "terminals" | "trucks";
+type EntityResource = "customers" | "drivers" | "invoices" | "payments" | "terminals" | "trucks";
 type FieldErrors = Record<string, string[] | undefined>;
 
 interface EntityPageProps {
@@ -61,10 +61,12 @@ export const EntityFormFrame = ({ backTo, children, description, record, resourc
 
 interface EntityCreatePageProps extends EntityPageProps {
   description?: string;
+  /** Giá trị điền sẵn, ví dụ khách của trang vừa mở. */
+  initialValues?: Values;
   title: string;
 }
 
-export const EntityCreatePage = ({ description, fieldErrorsOf, Form, resource, title }: EntityCreatePageProps) => {
+export const EntityCreatePage = ({ description, fieldErrorsOf, Form, initialValues, resource, title }: EntityCreatePageProps) => {
   const navigate = useNavigate();
   const list = routes.resources[resource].list;
   const { form, formProps, saveButtonProps } = useForm<BaseRecord, ApiError, Values>({
@@ -78,6 +80,7 @@ export const EntityCreatePage = ({ description, fieldErrorsOf, Form, resource, t
     <EntityFormFrame backTo={list} description={description} resource={resource} title={title}>
       <Form
         form={form}
+        initialValues={initialValues}
         onCancel={() => navigate(list)}
         onFinish={(values) => void formProps.onFinish?.(buildResourceMutation(resource, values))}
         onValuesChange={formProps.onValuesChange}
@@ -88,12 +91,14 @@ export const EntityCreatePage = ({ description, fieldErrorsOf, Form, resource, t
 };
 
 interface EntityEditPageProps extends EntityPageProps {
+  /** Lời giải thích thay cho form khi bản ghi không sửa được nữa. */
+  lockedOf?: (record: Values) => ReactNode;
   /** Tên bản ghi trên đường dẫn và trong tên trang. */
   nameOf: (record: Values) => string;
   titleOf: (name: string) => string;
 }
 
-export const EntityEditPage = ({ fieldErrorsOf, Form, nameOf, resource, titleOf }: EntityEditPageProps) => {
+export const EntityEditPage = ({ fieldErrorsOf, Form, lockedOf, nameOf, resource, titleOf }: EntityEditPageProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { form, formProps, queryResult, saveButtonProps } = useForm<BaseRecord, ApiError, Values>({
@@ -123,6 +128,7 @@ export const EntityEditPage = ({ fieldErrorsOf, Form, nameOf, resource, titleOf 
   const { list, show } = routes.resources[resource];
   const detail = record?.id ? recordPath(show, String(record.id)) : list;
   const name = record ? nameOf(record) : "";
+  const locked = record && lockedOf?.(record);
   return (
     <EntityFormFrame
       backTo={detail}
@@ -130,7 +136,7 @@ export const EntityEditPage = ({ fieldErrorsOf, Form, nameOf, resource, titleOf 
       resource={resource}
       title={titleOf(name)}
     >
-      {record ? (
+      {locked || (record ? (
         <>
           {contract.feedback}
           <Form
@@ -150,7 +156,7 @@ export const EntityEditPage = ({ fieldErrorsOf, Form, nameOf, resource, titleOf 
         <Card>
           <Skeleton active paragraph={{ rows: 8 }} />
         </Card>
-      )}
+      ))}
     </EntityFormFrame>
   );
 };

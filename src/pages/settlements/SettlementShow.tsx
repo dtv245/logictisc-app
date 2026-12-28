@@ -1,84 +1,129 @@
-/** Settlement workflow page; tab data is mounted only when opened and history is never editable. */
-import { useCan, useCustom } from "@refinedev/core";
-import { Button, Form, Input, Modal, Space, Spin, Tabs } from "antd";
-import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+/** Một quyết toán của tài xế: xem công từng chuyến, xử lý chuyến lệch km, gửi duyệt, duyệt và khóa. */
+import { Card, Col, Flex, Row, Skeleton } from "antd";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ui/ErrorStates";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { routes } from "@/constants/routes";
-import { isUuid } from "@/utils/uuid";
-import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
-import type { ApiHttpError } from "@/lib/httpError";
-import { SETTLEMENT_ENDPOINTS } from "@/api/settlements/settlement.api";
-import { settlementKeys } from "@/api/settlements/settlement.keys";
-import { useSettlementActions } from "@/hooks/settlements/useSettlementActions";
-import { SettlementSummary } from "@/components/settlements/SettlementSummary";
-import { SettlementLinesTable } from "@/components/settlements/SettlementLinesTable";
-import { SettlementAudit } from "@/components/settlements/SettlementAudit";
-import { SettlementActions } from "@/components/settlements/SettlementActions";
-import { SettlementAdjustments } from "@/components/settlements/SettlementAdjustments";
-import { CreateAdjustmentModal } from "@/components/settlements/CreateAdjustmentModal";
-import "./Settlements.scss";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
-function SettlementDetail({ settlement }: { settlement: DriverSettlementView }) {
+import { CreateAdjustmentModal } from "@/components/settlements/CreateAdjustmentModal";
+import { SettlementActions, type SettlementDialog } from "@/components/settlements/SettlementActions";
+import { SettlementAdjustments } from "@/components/settlements/SettlementAdjustments";
+import { SettlementStatusTag } from "@/components/settlements/SettlementCells";
+import { SettlementCheckAlert } from "@/components/settlements/SettlementCheckAlert";
+import { CommandError } from "@/components/ui/CommandError";
+import { SettlementLinesTable } from "@/components/settlements/SettlementLinesTable";
+import { SettlementReasonModal } from "@/components/settlements/SettlementReasonModal";
+import { SettlementSteps } from "@/components/settlements/SettlementSteps";
+import { SettlementSummary } from "@/components/settlements/SettlementSummary";
+import { SettlementTripsCard } from "@/components/settlements/SettlementTripsCard";
+import { ForbiddenState, NotFoundState, QueryErrorState } from "@/components/ui/ErrorStates";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { routes, settlementPath } from "@/constants/routes";
+import { useSettlement } from "@/hooks/settlements/settlement.query";
+import { useSettlementActions } from "@/hooks/settlements/useSettlementActions";
+import { useSettlementPeriod } from "@/hooks/settlements/useSettlementPeriod";
+import { useSettlementText } from "@/hooks/settlements/useSettlementText";
+import { useSettlementTrips } from "@/hooks/settlements/useSettlementTrips";
+import { ApiHttpError } from "@/lib/httpError";
+import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
+import { apiErrorText } from "@/utils/apiErrorText";
+import { splitSettlementLines } from "@/utils/settlements/settlementRows";
+import { isUuid } from "@/utils/uuid";
+
+const SettlementDetail = ({ settlement }: { settlement: DriverSettlementView }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [tab, setTab] = useState("summary");
-  const [reverseOpen, setReverseOpen] = useState(false);
-  const [form] = Form.useForm<{ reason: string }>();
+  const { driver } = useSettlementText();
+  const period = useSettlementPeriod();
   const actions = useSettlementActions(settlement);
-  const onView = (id: string) => navigate(routes.resources.settlements.show.replace(":id", encodeURIComponent(id)));
-  const items = [
-    { key: "summary", label: t("finance.summary"), view: <SettlementSummary settlement={settlement} /> },
-    { key: "lines", label: t("settlements.workflow.lines"), view: <SettlementLinesTable lines={settlement.lines ?? []} /> },
-    { key: "source", label: t("settlements.workflow.sourceWork"), view: <SettlementLinesTable lines={settlement.lines ?? []} sourceOnly /> },
-    { key: "adjustments", label: t("settlements.workflow.history"), view: <SettlementAdjustments settlement={settlement} onView={onView} /> },
-    { key: "audit", label: t("settlements.workflow.audit"), view: <SettlementAudit settlement={settlement} /> },
-  ];
+  const [dialog, setDialog] = useState<{ kind: SettlementDialog; reason?: string }>();
+  const { others, trips: rows } = useMemo(() => splitSettlementLines(settlement), [settlement]);
+  const records = useSettlementTrips(rows, settlement.driverId);
+  const { currency, id, parentSettlementId, settlementType, status } = settlement;
+  const isOriginal = settlementType === "ORIGINAL";
+  const title = t(`driverSettlements.detail.${settlementType}`, { driver: driver(settlement) });
+  const { list } = routes.resources.settlements;
+  const closeDialog = () => setDialog(undefined);
+  const openSettlement = (target: string) => navigate(settlementPath(target));
+
   return (
-    <div className="settlements-container">
-      <Space direction="vertical" size="large" style={{ width: "100%" }}>
-        <PageHeader title={settlement.settlementNumber} extra={<Button onClick={() => navigate(routes.resources.settlements.list)}>{t("settlements.workflow.back")}</Button>} />
-        <div className="settlement-detail__actions-container">
-          <SettlementActions actions={actions} />
-          <Space wrap className="settlement-detail__secondary-actions">
-            <CreateAdjustmentModal key={settlement.id} actions={actions} currency={settlement.currency} onCreated={onView} />
-            {actions.canExecute("reversal") && <Button danger disabled={actions.pending} onClick={() => setReverseOpen(true)}>{t("settlements.workflow.reversal")}</Button>}
-          </Space>
-        </div>
-        <Tabs className="settlement-detail__tabs" activeKey={tab} onChange={setTab} items={items.map((item) => ({ key: item.key, label: item.label, children: tab === item.key ? item.view : null }))} />
-        {reverseOpen && <Modal open title={t("settlements.workflow.reversal")} confirmLoading={actions.pending} okText={t("actions.confirm")}
-          cancelButtonProps={{ disabled: actions.pending }} maskClosable={!actions.pending} keyboard={!actions.pending}
-          style={{ maxWidth: "calc(100vw - 32px)" }}
-          onCancel={() => { if (!actions.pending) setReverseOpen(false); }}
-          onOk={async () => {
-            try {
-              const values = await form.validateFields();
-              const result = await actions.execute({ action: "reversal", payload: { reason: values.reason.trim() } });
-              if (result) { setReverseOpen(false); form.resetFields(); onView(result.id); }
-            } catch { /* Validation is inline; normalized command error stays visible in SettlementActions. */ }
-          }}>
-          <p>{t("settlements.workflow.correctionNotice")}</p>
-          <Form form={form} layout="vertical"><Form.Item label={t("finance.reason")} name="reason" rules={[{ required: true, whitespace: true, max: 300, message: t("settlements.workflow.reasonRequired") }]}><Input.TextArea maxLength={300} /></Form.Item></Form>
-        </Modal>}
-      </Space>
-    </div>
+    <main className="resource-list-page" data-testid="settlement-show-page">
+      <PageHeader
+        breadcrumb={[t("navigation.zones.payroll"), <Link key="list" to={list}>{t("navigation.items.settlements")}</Link>, title]}
+        extra={
+          <SettlementActions
+            actions={actions}
+            gapCount={records.trips.filter(({ gap }) => gap).length}
+            onOpenDialog={(kind) => setDialog({ kind })}
+            settlement={settlement}
+          />
+        }
+        onBack={() => navigate(list)}
+        showTitle
+        summary={t("driverSettlements.periodLine", { period: period(settlement) })}
+        tag={<SettlementStatusTag status={status} />}
+        title={title}
+      />
+      {dialog ? null : <CommandError error={actions.error} />}
+      <SettlementSteps settlement={settlement} />
+      <SettlementCheckAlert
+        actions={actions}
+        onRequireCheck={(reason) => setDialog({ kind: "requireValidation", reason })}
+        settlement={settlement}
+        trips={records.trips}
+      />
+      <Row gutter={[16, 16]}>
+        <Col xl={17} xs={24}>
+          <Flex gap={16} vertical>
+            {isOriginal && (rows.length > 0 || others.length === 0) ? <SettlementTripsCard currency={currency} records={records} /> : null}
+            {!isOriginal || others.length > 0 ? <SettlementLinesTable lines={others} settlementType={settlementType} /> : null}
+          </Flex>
+        </Col>
+        <Col xl={7} xs={24}>
+          <Flex gap={16} vertical>
+            <SettlementSummary settlement={settlement} />
+            {parentSettlementId ? (
+              <Card size="small"><Link to={settlementPath(parentSettlementId)}>{t("driverSettlements.detail.parent")}</Link></Card>
+            ) : null}
+            <SettlementAdjustments settlement={settlement} />
+          </Flex>
+        </Col>
+      </Row>
+      <CreateAdjustmentModal
+        actions={actions}
+        currency={currency}
+        key={id}
+        onClose={closeDialog}
+        onCreated={openSettlement}
+        open={dialog?.kind === "adjustments"}
+      />
+      {dialog?.kind === "requireValidation" || dialog?.kind === "reversal" ? (
+        <SettlementReasonModal
+          action={dialog.kind}
+          actions={actions}
+          initialReason={dialog.reason}
+          onClose={closeDialog}
+          onDone={(result) => {
+            closeDialog();
+            if (result.id !== id) openSettlement(result.id);
+          }}
+        />
+      ) : null}
+    </main>
   );
-}
-export function SettlementShow() {
+};
+
+export const SettlementShow = () => {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
-  const { tenant } = useCurrentTenant();
-  const access = useCan({ resource: "settlements", action: "SETTLEMENT_VIEW" });
-  const query = useCustom<DriverSettlementView, ApiHttpError>({ url: SETTLEMENT_ENDPOINTS.get(id ?? ""), method: "get", errorNotification: false,
-    queryOptions: { enabled: Boolean(tenant?.tenantKey && isUuid(id) && access.data?.can), queryKey: settlementKeys.detail(tenant?.tenantKey, id ?? "") } });
-  if (!isUuid(id)) return <NotFoundState />;
-  if (access.isLoading) return <Spin />;
-  if (access.data?.can !== true) return <ForbiddenState />;
-  if (query.isError) return <QueryErrorState description={query.error.message} onRetry={() => void query.refetch()} retrying={query.isFetching} />;
-  if (query.isLoading) return <Spin />;
-  if (!query.data?.data) return <EmptyState />;
-  return <SettlementDetail key={`${tenant?.tenantKey}:${id}`} settlement={query.data.data} />;
-}
+  const { error, isError, isFetching, isForbidden, isLoading, refetch, settlement } = useSettlement(id);
+
+  const statusCode = error instanceof ApiHttpError ? error.statusCode : undefined;
+
+  if (!isUuid(id) || statusCode === 404) return <NotFoundState />;
+  if (isForbidden || statusCode === 403) return <ForbiddenState />;
+  if (isError || (!isLoading && !settlement)) {
+    return <QueryErrorState description={apiErrorText(error, t, t("crud.loadError"))} onRetry={refetch} retrying={isFetching} />;
+  }
+  if (!settlement) return <Card><Skeleton active paragraph={{ rows: 8 }} /></Card>;
+  return <SettlementDetail key={settlement.id} settlement={settlement} />;
+};

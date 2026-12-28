@@ -32,9 +32,9 @@ describe("profitability presentation", () => {
         amount: 10, currency: "USD", behavior: "UNCLASSIFIED", reason: "POLICY_NOT_MATCHED" }] } }} />, async () => ({}));
     expect(await screen.findByText(/Some costs are unclassified/)).toBeInTheDocument();
   });
-  it("formats ratio and per-mile precision while preserving missing currency/value", () => {
+  it("formats ratio, converts per-mile rates to per km and preserves missing currency/value", () => {
     expect(financialMetricValue(metric(0.25, "AVAILABLE", "RATIO"), "USD", "en")).toBe("25%");
-    expect(financialMetricValue(metric(1.2345, "AVAILABLE", "CURRENCY_PER_MILE"), "USD", "en")).toContain("1.2345");
+    expect(financialMetricValue(metric(1.609344, "AVAILABLE", "CURRENCY_PER_MILE"), "USD", "en")).toMatch(/USD\s1$/);
     expect(financialAmount(null, "USD", "en")).toBe("—");
     expect(financialAmount(10, undefined, "en")).toBe("—");
   });

@@ -77,6 +77,23 @@ export const subjectStatusTones = {
     paid: "success",
     cancelled: "neutral",
   },
+  /** Việc trả tiền cho từng tài xế và từng lần gửi lệnh trả. */
+  payouts: {
+    calculated: "neutral",
+    pending: "neutral",
+    no_payment_required: "neutral",
+    scheduled: "processing",
+    submitted: "processing",
+    processing: "moving",
+    payment_pending: "moving",
+    paid: "success",
+    succeeded: "success",
+    retry_scheduled: "warning",
+    validation_required: "urgent",
+    reconciliation_required: "urgent",
+    failed: "error",
+    payment_failed: "error",
+  },
   /** Hạn của giấy tờ. */
   expiry: {
     valid: "success",

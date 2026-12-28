@@ -166,3 +166,17 @@ export const readPagedResponse = <TItem>(
     pageSize: value.pageSize,
   };
 };
+
+/** Reads a list whose rows are in `data` and whose page counts are in `meta.pagination` of the raw envelope. */
+export const readMetaPagedResponse = <TItem>(value: unknown): PagedResponse<TItem> | null => {
+  const envelope = readApiResponse(value);
+  const pagination = envelope?.meta.pagination;
+  if (!envelope?.success || !pagination) return null;
+  return readPagedResponse<TItem>({
+    currentPage: pagination.page,
+    items: envelope.data,
+    pageSize: pagination.size,
+    totalItems: pagination.total,
+    totalPages: pagination.totalPages,
+  });
+};

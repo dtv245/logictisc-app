@@ -17,6 +17,12 @@ export const paged = (items: unknown[]) => ({
   items, totalItems: items.length, totalPages: 1, currentPage: 1, pageSize: 20, hasNext: false,
 });
 
+/** Trang kiểu mới của backend: `data` là mảng, số trang nằm ở `meta.pagination`. */
+export const listPage = (items: unknown[]) => ({ __page: items });
+
+/** Phần lương trả thẳng dữ liệu, không bọc trong `data`. */
+export const raw = (body: unknown) => ({ __raw: body });
+
 /** Trả lỗi như backend thật: mã HTTP, mã lỗi và câu báo. */
 export const failure = (status: number, code = "INTERNAL_ERROR", message = "") => ({ __failure: { status, code, message } });
 
@@ -79,12 +85,20 @@ export const openApp = async (page: Page, address: string, { api = {}, dark, loc
       break;
     }
     const problem = (data as { __failure?: { code: string; message: string; status: number } } | null)?.__failure;
+    const bare = data as { __raw?: unknown } | null;
+    if (bare && "__raw" in bare) return route.fulfill({ body: JSON.stringify(bare.__raw), contentType: "application/json", status: 200 });
+    const items = (data as { __page?: unknown[] } | null)?.__page;
     return route.fulfill({
       status: problem?.status ?? 200,
       contentType: "application/json",
       body: JSON.stringify({
-        success: !problem, code: problem?.code ?? "OK", message: problem?.message ?? "", data: problem ? null : data, errors: [],
-        meta: { timestamp: new Date().toISOString(), path: url.pathname, requestId: "e2e" },
+        success: !problem, code: problem?.code ?? "OK", message: problem?.message ?? "", data: problem ? null : (items ?? data), errors: [],
+        meta: {
+          timestamp: new Date().toISOString(), path: url.pathname, requestId: "e2e",
+          ...(items
+            ? { pagination: { hasNext: false, hasPrevious: false, page: 1, size: Math.max(items.length, 20), total: items.length, totalPages: 1 } }
+            : {}),
+        },
       }),
     });
   });

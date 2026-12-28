@@ -18,7 +18,8 @@ export const ACTIVITY_LIMIT = 100;
 const NO_LOADS: Load[] = [];
 const NO_INVOICES: Invoice[] = [];
 
-const useCustomerRecords = <T extends Invoice | Load>(resource: "invoices" | "loads", customerId?: string) => {
+/** Đơn hoặc hóa đơn gần nhất của một khách. */
+export const useCustomerRecords = <T extends Invoice | Load>(resource: "invoices" | "loads", customerId?: string) => {
   const canList = useCan({ action: "list", resource }).data?.can === true;
   const query = useList<T, ApiError>({
     errorNotification: false,
