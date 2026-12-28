@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { TruckForm } from "@/components/trucks/TruckForm";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
+import { useResourceCreateModal } from "@/hooks/crud/useResourceCreateModal";
 import type { TruckView } from "@/types/handoff.generated";
 
 const ADR_DEPENDENT_FIELDS = new Set([

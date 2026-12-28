@@ -2,7 +2,7 @@
 import { useCan, useDataProvider } from "@refinedev/core";
 import { useQueries } from "@tanstack/react-query";
 
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 
 /** `unknown`: không được xem tài liệu hoặc không đọc được, nên không kết luận là thiếu. */
 export type PodState = "checking" | "found" | "missing" | "unknown";

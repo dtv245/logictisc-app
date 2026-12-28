@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { payrollApi } from "@/api/payroll/payroll.api";
 import { downloadPayslipPdf, savePayslipPdf, type PayslipDownloader } from "@/api/payslips/payslip.api";
 import { RAW_RESPONSE_META } from "@/constants/api";
-import { useFrozenCustomMutation } from "@/hooks/useFrozenCustomMutation";
+import { useFrozenCustomMutation } from "@/hooks/crud/useFrozenCustomMutation";
 import type { PayrollItem, PayrollRun } from "@/types/payroll/payroll.dto";
 import type { PayslipDto } from "@/types/payslips/payslip.dto";
 import { isPayrollLocked } from "@/utils/payroll/payrollRows";

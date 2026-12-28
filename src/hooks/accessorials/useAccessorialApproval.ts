@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AccessorialChargeView } from "@/types/accessorials/accessorial.types";
 import type { ApiHttpError } from "@/lib/httpError";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 
 export const useAccessorialApproval = (loadId: string) => {
   const { t } = useTranslation();

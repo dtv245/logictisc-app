@@ -1,7 +1,7 @@
 import { useCan, useList } from "@refinedev/core";
 
 import { useNotificationAlerts } from "@/components/layout/useNotificationAlerts";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { Notification } from "@/types/notifications/notifications.types";
 import { unreadCountLabel } from "@/utils/notifications/unreadCount";
 

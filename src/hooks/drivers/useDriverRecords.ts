@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
 import type { DriverSectionKey } from "@/constants/driverRecords";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { ApiHttpError } from "@/lib/httpError";
 import type { DriverProfileRecordKey } from "@/types/drivers/driver-profile.types";
 

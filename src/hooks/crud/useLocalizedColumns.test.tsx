@@ -5,7 +5,7 @@
  */
 
 import { createCrudColumns } from "@/components/crud/crudColumns";
-import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
+import { useLocalizedColumns } from "@/hooks/crud/useLocalizedColumns";
 import { loadColumns } from "@/components/loads/columns";
 import { initializeAppI18n } from "@/locales";
 import type { BaseRecord } from "@refinedev/core";

@@ -8,17 +8,17 @@ import { translateOptional } from "@/locales";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 
-import { useResourceEditContract } from "@/hooks/resources/useResourceEditContract";
+import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { statusTone } from "@/utils/statusTone";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
+import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import {
   ResourceFormFields,
 } from "@/components/crud/ResourceFormFields";
-import { useResourceFormSections } from "@/hooks/resources/useResourceFormSections";
+import { useResourceFormSections } from "@/hooks/crud/useResourceFormSections";
 import {
   findSectionKeyForField,
   isEditableResourceName,

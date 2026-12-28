@@ -9,7 +9,7 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { routes } from "@/constants/routes";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 
 interface TenantReauthenticationParams {
   mode: "redirect";

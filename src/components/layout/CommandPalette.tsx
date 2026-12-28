@@ -13,8 +13,8 @@ import { useNavigate } from "react-router-dom";
 
 import { ALL_NAV_ITEMS } from "@/components/layout/navVisibility";
 import { StatusTag } from "@/components/ui/StatusTag";
-import type { NavBadgesMap } from "@/hooks/useNavLiveBadges";
-import { useRecordSearch, type FoundRecord } from "@/hooks/useRecordSearch";
+import type { NavBadgesMap } from "@/hooks/layout/useNavLiveBadges";
+import { useRecordSearch, type FoundRecord } from "@/hooks/layout/useRecordSearch";
 import { searchableText } from "@/utils/searchableText";
 import "./CommandPalette.scss";
 

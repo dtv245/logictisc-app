@@ -16,8 +16,8 @@ import { FilterBar } from "@/components/crud/FilterBar";
 import { BaseTable } from "@/components/ui/BaseTable";
 import { formatMoney } from "@/utils/formatters/money";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
-import { usePaginatedTable } from "@/hooks/usePaginatedTable";
-import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
+import { usePaginatedTable } from "@/hooks/crud/usePaginatedTable";
+import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 
 interface ProductSearchInputProps {
   initialValue: string;

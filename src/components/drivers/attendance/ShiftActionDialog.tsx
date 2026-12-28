@@ -1,7 +1,7 @@
 /** Cửa sổ xem, ghi, sửa hoặc hủy một ca, dùng chung cho hồ sơ tài xế và bảng công cả đội. */
 import { ShiftDetailsDrawer } from "@/components/drivers/attendance/ShiftDetails";
 import { ShiftFormModal, VoidShiftModal, type ShiftDialogProps } from "@/components/drivers/attendance/ShiftDialogs";
-import { useDialogSession } from "@/hooks/useDialogSession";
+import { useDialogSession } from "@/hooks/ui/useDialogSession";
 
 export interface ShiftAction extends Pick<ShiftDialogProps, "driverId" | "shift" | "suggestion"> {
   driverName?: string;

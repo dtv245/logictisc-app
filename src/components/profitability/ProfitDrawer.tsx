@@ -14,7 +14,7 @@ import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import { useOneLoadProfit } from "@/hooks/profitability/useProfitReports";
 import { useProfitText } from "@/hooks/profitability/useProfitText";
-import { useQuickViewRecord } from "@/hooks/useQuickViewRecord";
+import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { Load } from "@/types/loads/load.types";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { COST_KINDS, lossReason, type LoadProfitRow } from "@/utils/profitability/profitRows";

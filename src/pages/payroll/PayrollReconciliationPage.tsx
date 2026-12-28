@@ -18,7 +18,7 @@ import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/
 import { routes } from "@/constants/routes";
 import { usePayrollPaymentActions } from "@/hooks/payroll/usePayrollPaymentActions";
 import { usePayrollText } from "@/hooks/payroll/usePayrollText";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { ApiHttpError } from "@/lib/httpError";
 import type { PayrollCasesPage, PayrollReconciliationCase } from "@/types/payroll/payroll.dto";
 import { apiErrorText } from "@/utils/apiErrorText";

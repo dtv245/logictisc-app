@@ -7,7 +7,7 @@ import { accessorials, costs, loadId, report, tenantKey } from "@/tests/fixtures
 import { ApiHttpError } from "@/lib/httpError";
 import type { CustomParams } from "@refinedev/core";
 
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 // Raw-mode callers (the cost tab) receive the full HTTP envelope at the transport boundary.
 const envelope = (data: unknown) => ({
   success: true, code: "OK", message: "OK", data, errors: [],

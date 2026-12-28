@@ -21,7 +21,7 @@ vi.mock("@/lib/apiClient", () => ({
     },
   }),
 }));
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-1" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-1" } }) }));
 vi.mock("@/api/routing/routing.api", () => ({ fetchRouteEstimate: async () => backend.replies.road ?? null }));
 // jsdom không có WebGL: giữ khung và dấu thật của trang, bỏ phần Mapbox tự vẽ.
 vi.mock("@/components/map/MapShell", () => ({

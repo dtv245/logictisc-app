@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 import { fetchTripPlans } from "@/api/trips/tripTracking.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { useTmsTrucks } from "@/hooks/tms-flow/useTmsQueries";
 import { useTripsByStatus } from "@/hooks/tms-flow/useTripsByStatus";
 import type { TripPlan } from "@/types/tms-flow/fleet.types";

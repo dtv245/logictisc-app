@@ -1,11 +1,11 @@
-import { useFrozenCustomMutation } from "@/hooks/useFrozenCustomMutation";
+import { useFrozenCustomMutation } from "@/hooks/crud/useFrozenCustomMutation";
 /** Consequential payment commands keep single-flight and invalidate only affected tenant evidence. */
 import { RAW_RESPONSE_META } from "@/constants/api";
 import { useCan, useNotification } from "@refinedev/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { toMoneyDecimal } from "@/utils/formatters/money";
 import type { PayrollItem, PayrollRun, PayrollPayment, PayrollPaymentEvent, ReconcileBankPayload, SchedulePayrollPaymentPayload } from "@/types/payroll/payroll.dto";
 import { payrollApi, payrollKeys } from "@/api/payroll/payroll.api";

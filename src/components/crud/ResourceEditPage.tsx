@@ -6,7 +6,7 @@ import { Edit, useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { Form } from "antd";
 
-import { useResourceEditContract } from "@/hooks/resources/useResourceEditContract";
+import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import type { ApiError } from "@/types/api.types";
 import { ResourceFormFields } from "@/components/crud/ResourceFormFields";

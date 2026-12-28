@@ -12,8 +12,8 @@ import { payslip, payslipId } from "@/tests/fixtures/payslip";
 import { settlement, settlementId } from "@/tests/fixtures/settlement";
 import type { PayrollRun } from "@/types/payroll/payroll.dto";
 
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
-vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ data: { id: "user-1", tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/auth/useCurrentUser", () => ({ useCurrentUser: () => ({ data: { id: "user-1", tenantKey: "tenant-finance" } }) }));
 
 const item = payroll.items[0]!;
 const periods = [{ endDate: "2026-09-30", id: payroll.payPeriodId, paymentDate: null, periodCode: "2026-09", startDate: "2026-09-01", status: "OPEN" }];

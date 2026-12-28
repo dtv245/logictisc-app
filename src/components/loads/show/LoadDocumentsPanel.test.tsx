@@ -10,7 +10,7 @@ import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import type { DocumentDto } from "@/types/documents/document.dto";
 
 const identity = vi.hoisted(() => ({ tenantKey: "tenant-documents" as string | undefined }));
-vi.mock("@/hooks/useCurrentTenant", () => ({
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({
   useCurrentTenant: () => ({ tenant: identity.tenantKey ? { tenantKey: identity.tenantKey } : undefined }),
 }));
 

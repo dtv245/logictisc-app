@@ -5,7 +5,7 @@ import React from "react";
 import { useAiFeatures } from "@/hooks/ai/useAiFeatures";
 import * as aiApi from "@/api/ai/ai.api";
 
-vi.mock("@/hooks/useCurrentTenant", () => ({
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({
   useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-test" } }),
 }));
 

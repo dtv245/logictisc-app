@@ -8,8 +8,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { useTenantList } from "@/hooks/useTenantList";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
+import { useTenantList } from "@/hooks/auth/useTenantList";
 import type { CurrentUser } from "@/types/auth.types";
 
 // ---------------------------------------------------------------------------
@@ -20,11 +20,11 @@ import type { CurrentUser } from "@/types/auth.types";
  * useCurrentUser là nguồn dữ liệu của cả hai hook.
  * Mock module để kiểm tra logic suy luận của hook mà không cần Refine context.
  */
-vi.mock("@/hooks/useCurrentUser", () => ({
+vi.mock("@/hooks/auth/useCurrentUser", () => ({
   useCurrentUser: vi.fn(),
 }));
 
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 
 const setCurrentUser = (data: CurrentUser | undefined) => {
   vi.mocked(useCurrentUser).mockReturnValue({

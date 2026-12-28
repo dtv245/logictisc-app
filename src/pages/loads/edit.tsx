@@ -14,7 +14,7 @@ import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { loadShowPath, routes } from "@/constants/routes";
-import { useResourceEditContract } from "@/hooks/resources/useResourceEditContract";
+import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";

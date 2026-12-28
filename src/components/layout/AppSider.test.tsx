@@ -15,7 +15,7 @@ import {
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
 import { JWT_ROLES } from "@/constants/roles";
 import { routes } from "@/constants/routes";
-import type { NavBadgesMap } from "@/hooks/useNavLiveBadges";
+import type { NavBadgesMap } from "@/hooks/layout/useNavLiveBadges";
 import { initializeAppI18n } from "@/locales";
 import { canJwtRolesAccess } from "@/providers/access-control-provider/roleMatrix";
 import { foundationResourcePageRoutes } from "@/resources/apiResources";

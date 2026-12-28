@@ -14,7 +14,7 @@ import { StatusTag } from "@/components/ui/StatusTag";
 import { recordPath, routes } from "@/constants/routes";
 import { useTruckPapers } from "@/hooks/trucks/useTruckPapers";
 import { useTruckTrips } from "@/hooks/trucks/useTruckTrips";
-import { useQuickViewRecord } from "@/hooks/useQuickViewRecord";
+import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { Truck } from "@/types/trucks/truck.types";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { resolveAsyncState } from "@/utils/asyncStateModel";

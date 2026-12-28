@@ -2,7 +2,7 @@ import { useCan, useDataProvider } from "@refinedev/core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 import { larkBaseApi } from "@/api/lark-base/lark-base.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 
 export function useLoadLarkSync(loadId: string) {
   const { tenant } = useCurrentTenant();

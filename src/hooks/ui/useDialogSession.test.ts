@@ -1,7 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useDialogSession } from "@/hooks/useDialogSession";
+import { useDialogSession } from "@/hooks/ui/useDialogSession";
 
 describe("useDialogSession", () => {
   it("giữ nội dung trong lúc đóng và đổi id ở lần mở sau", () => {

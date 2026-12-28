@@ -8,7 +8,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CommandPalette } from "@/components/layout/CommandPalette";
 import { ALL_NAV_ITEMS } from "@/components/layout/navVisibility";
-import type { NavBadgesMap } from "@/hooks/useNavLiveBadges";
+import type { NavBadgesMap } from "@/hooks/layout/useNavLiveBadges";
 import { initializeAppI18n } from "@/locales";
 
 const RECORDS: Record<string, Record<string, unknown>[]> = {

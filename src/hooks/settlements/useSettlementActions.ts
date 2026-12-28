@@ -3,7 +3,7 @@ import { useCan, useCustomMutation, useInvalidate, useNotification } from "@refi
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { DriverSettlementView, SettlementAdjustmentPayload, SettlementStatus } from "@/types/settlements/settlement.dto";
 import { ApiHttpError } from "@/lib/httpError";
 import { SETTLEMENT_ENDPOINTS } from "@/api/settlements/settlement.api";

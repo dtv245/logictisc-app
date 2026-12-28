@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { driverAttendanceApi } from "@/api/drivers/driver-attendance.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { AttendanceShiftView } from "@/types/drivers/driver-attendance.types";
 import { ATTENDANCE_TIME_ZONE, addDays, formatDateInZone } from "@/utils/drivers/attendance";
 import { isCheckOutForgotten } from "@/utils/drivers/shiftState";

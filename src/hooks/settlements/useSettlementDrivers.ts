@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { driverAttendanceApi } from "@/api/drivers/driver-attendance.api";
 import { useSettlements } from "@/hooks/settlements/settlement.query";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { DriverDirectoryItem } from "@/types/drivers/driver-profile.types";
 import { ATTENDANCE_TIME_ZONE, formatDateInZone } from "@/utils/drivers/attendance";
 

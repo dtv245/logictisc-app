@@ -3,7 +3,7 @@ import { useList } from "@refinedev/core";
 import { useTranslation } from "react-i18next";
 
 import { routes } from "@/constants/routes";
-import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
+import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import type { ApiHttpError } from "@/lib/httpError";
 import { translateOptional } from "@/locales";
 import type { Load } from "@/types/loads/load.types";

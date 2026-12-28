@@ -16,7 +16,7 @@ import { DriverPayPolicyModal } from "@/components/settlements/DriverPayPolicyMo
 import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
 import { type DriverPayPolicyRequest, type DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
 import { PAY_METHODS } from "@/constants/driverPayPolicy";
-import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
+import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
 import { usePayPolicyColumns } from "@/components/settlements/usePayPolicyColumns";

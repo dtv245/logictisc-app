@@ -10,7 +10,7 @@ import { NotificationList } from "@/pages/notifications/list";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import type { Notification } from "@/types/notifications/notifications.types";
 
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 
 const today = new Date().toISOString();
 const notices: Notification[] = [

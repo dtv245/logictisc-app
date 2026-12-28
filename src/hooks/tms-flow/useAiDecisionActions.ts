@@ -8,7 +8,7 @@ import {
   tmsKeys,
   type TmsApiError,
 } from "@/api/tms-flow/tmsFlow.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { TmsAiSuggestion } from "@/types/tms-flow/tmsFlow.types";
 import { isStatus } from "@/utils/statusMatch";
 

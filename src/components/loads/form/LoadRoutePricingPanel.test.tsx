@@ -18,7 +18,7 @@ vi.mock("@/hooks/loads/useLoadQuote", () => ({
     return quoteState.current;
   },
 }));
-vi.mock("@/hooks/useRouteEstimate", () => ({
+vi.mock("@/hooks/routing/useRouteEstimate", () => ({
   useRouteEstimate: () => ({ estimate: { distanceMiles: 100, durationMinutes: 120 }, isLoading: false, isError: false }),
 }));
 vi.mock("@refinedev/core", async (importOriginal) => ({

@@ -9,7 +9,7 @@ import { loadId, report } from "@/tests/fixtures/finance";
 import { rating } from "@/tests/fixtures/rating";
 import { ApiHttpError } from "@/lib/httpError";
 const session = vi.hoisted(() => ({ tenantKey: "tenant-finance" as string | undefined }));
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: session.tenantKey } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: session.tenantKey } }) }));
 async function fill() {
   await screen.findByRole("button", { name: "Preview Rating" });
   fireEvent.change(screen.getByLabelText("Currency"), { target: { value: "usd" } });

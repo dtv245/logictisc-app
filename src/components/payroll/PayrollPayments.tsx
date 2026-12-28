@@ -12,7 +12,7 @@ import { StatusTag } from "@/components/ui/StatusTag";
 import { RAW_RESPONSE_META } from "@/constants/api";
 import { usePayrollPaymentActions } from "@/hooks/payroll/usePayrollPaymentActions";
 import { usePayrollText } from "@/hooks/payroll/usePayrollText";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { ApiHttpError } from "@/lib/httpError";
 import type { PayrollItem, PayrollPayment, PayrollRun } from "@/types/payroll/payroll.dto";
 import { apiErrorText } from "@/utils/apiErrorText";

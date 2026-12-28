@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 
 import type { BusinessReports } from "@/hooks/dashboard/useBusinessReports";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { CardState } from "@/types/dashboard/overview.types";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { buildCsvContent, downloadCsvFile, type CsvCell } from "@/utils/csv";

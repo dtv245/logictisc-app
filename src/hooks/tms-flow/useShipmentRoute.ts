@@ -6,7 +6,7 @@
  */
 import { env } from "@/config/env";
 import { useMapboxRoute } from "@/hooks/tms-flow/useMapboxRoute";
-import { useRouteEstimate } from "@/hooks/useRouteEstimate";
+import { useRouteEstimate } from "@/hooks/routing/useRouteEstimate";
 import type { TmsShipmentView } from "@/types/tms-flow/tmsFlow.types";
 import { validateMapboxPublicToken } from "@/utils/tms-flow/mapbox";
 

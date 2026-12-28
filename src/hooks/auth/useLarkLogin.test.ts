@@ -1,7 +1,7 @@
 import { renderHook, act } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 
-import { useLarkLogin } from "@/hooks/useLarkLogin";
+import { useLarkLogin } from "@/hooks/auth/useLarkLogin";
 
 const mockMutate = vi.fn();
 

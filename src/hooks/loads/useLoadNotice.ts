@@ -2,7 +2,7 @@
 import { useTranslation } from "react-i18next";
 
 import { useLoadNextStep } from "@/hooks/loads/useLoadNextStep";
-import { useMinuteClock } from "@/hooks/useMinuteClock";
+import { useMinuteClock } from "@/hooks/ui/useMinuteClock";
 import type { Load } from "@/types/loads/load.types";
 import { loadAlert, loadNextStep, shortDuration } from "@/utils/loads/loadListRow";
 

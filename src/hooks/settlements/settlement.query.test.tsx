@@ -9,7 +9,7 @@ import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { settlement } from "@/tests/fixtures/settlement";
 import { tenantKey } from "@/tests/fixtures/finance";
 import type { SettlementFilterParams } from "@/types/settlements/settlement.dto";
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 function ListProbe() {
   const [filters, setFilters] = useState<SettlementFilterParams>({}); const query = useSettlements(filters);
   return <><span>{query.isLoading ? "loading" : query.settlements.length}</span><button onClick={() => setFilters({ driverId: settlement.driverId, payPeriodId: settlement.payPeriodId, status: "LOCKED", settlementType: "ORIGINAL" })}>Filter</button></>;

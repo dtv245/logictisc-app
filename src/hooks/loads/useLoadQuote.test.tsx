@@ -8,7 +8,7 @@ import { ApiHttpError } from "@/lib/httpError";
 
 const fetchLoadQuote = vi.hoisted(() => vi.fn());
 vi.mock("@/api/loads/loadQuote.api", () => ({ fetchLoadQuote }));
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "t1" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "t1" } }) }));
 
 const input: LoadQuoteInput = {
   customerId: "c-1",

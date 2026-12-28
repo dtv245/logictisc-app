@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { routes } from "@/constants/routes";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { useLogoutUser } from "@/hooks/useLogoutUser";
-import { useSwitchTenant } from "@/hooks/useSwitchTenant";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
+import { useLogoutUser } from "@/hooks/auth/useLogoutUser";
+import { useSwitchTenant } from "@/hooks/auth/useSwitchTenant";
 
 /** Tài khoản ở góc phải đầu trang: cài đặt, đổi công ty, đăng xuất. */
 export const AccountMenu = ({ showName }: { showName: boolean }) => {

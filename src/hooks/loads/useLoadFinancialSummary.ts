@@ -2,7 +2,7 @@
 import { useCan, useCustom } from "@refinedev/core";
 
 import { financialQueryKeys, PROFITABILITY_ENDPOINTS } from "@/api/profitability/profitability.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { ApiHttpError } from "@/lib/httpError";
 import type { LoadProfitabilityReportDto } from "@/types/profitability/profitability.dto";
 

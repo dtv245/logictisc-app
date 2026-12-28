@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { useSettlementPeriod } from "@/hooks/settlements/useSettlementPeriod";
 import { useSettlementText } from "@/hooks/settlements/useSettlementText";
 import { useSettlementTripNames } from "@/hooks/settlements/useSettlementTripNames";

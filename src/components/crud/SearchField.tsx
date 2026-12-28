@@ -13,7 +13,7 @@ import { Input } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
+import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import type { ResourceFilterControl } from "@/lib/crud/resourceFilterControls";
 
 export interface SearchFieldProps {

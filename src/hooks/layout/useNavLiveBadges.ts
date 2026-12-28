@@ -10,7 +10,7 @@ import { createContext, useContext } from "react";
 import { defaultContext, useQuery, QueryClient } from "@tanstack/react-query";
 import { fetchPendingSuggestions } from "@/api/tms-flow/tmsFlow.api";
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 
 export type NavBadge = {
   count: number;

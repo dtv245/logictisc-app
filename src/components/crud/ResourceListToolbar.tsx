@@ -19,7 +19,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
+import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import { EntityPicker } from "@/components/forms/EntityPicker";
 import { filterOptionLabel } from "@/lib/crud/filterOptionLabel";
 import type { ResourceFilterControl } from "@/lib/crud/resourceFilterControls";

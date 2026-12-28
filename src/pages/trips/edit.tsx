@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 
 import { TripForm } from "@/components/trips/TripForm";
 import { routes } from "@/constants/routes";
-import { useResourceEditContract } from "@/hooks/resources/useResourceEditContract";
+import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
 import type { ApiError } from "@/types/api.types";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { toTripFormValues, toTripUpdateValues } from "@/utils/trips/tripDisplay";

@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { useMinuteClock } from "@/hooks/useMinuteClock";
+import { useMinuteClock } from "@/hooks/ui/useMinuteClock";
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());

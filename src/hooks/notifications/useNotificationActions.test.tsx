@@ -7,7 +7,7 @@ import { useNotificationActions } from "@/hooks/notifications/useNotificationAct
 import { NotificationMarkAllRead } from "@/components/layout/NotificationMarkAllRead";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { ApiHttpError } from "@/lib/httpError";
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 function Probe() {
   const actions = useNotificationActions(); const access = useCan({ resource: "notifications", action: "list" });
   return <><button disabled={access.isLoading} onClick={() => void actions.markAllRead().catch(() => undefined)}>Execute</button><span>{actions.pending ? "pending" : "idle"}</span><span>{actions.error?.message}</span></>;

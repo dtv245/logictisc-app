@@ -8,7 +8,7 @@ const harness = vi.hoisted(() => ({
   stops: [] as { loadId: string }[],
 }));
 
-vi.mock("@/hooks/useCurrentTenant", () => ({
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({
   useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-a" } }),
 }));
 

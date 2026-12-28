@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
 
 import type { ApiError } from "@/types/api.types";
-import { useEntityFilters } from "@/hooks/useEntityFilters";
+import { useEntityFilters } from "@/hooks/crud/useEntityFilters";
 import { BaseTable } from "@/components/ui/BaseTable";
 import { RefreshButton } from "@/components/crud/RefreshButton";
 import { ResourceListToolbar } from "@/components/crud/ResourceListToolbar";
@@ -22,11 +22,11 @@ import {
   resourceFormDefinitions,
 } from "@/lib/crud/resourceForms";
 import { findNavTrail } from "@/config/navigation";
-import { useQuickViewParam } from "@/hooks/useQuickViewParam";
-import { useLocalizedColumns } from "@/hooks/useLocalizedColumns";
+import { useQuickViewParam } from "@/hooks/crud/useQuickViewParam";
+import { useLocalizedColumns } from "@/hooks/crud/useLocalizedColumns";
 import { DEFAULT_LIST_PAGE, DEFAULT_LIST_PAGE_SIZE, normalizePage, normalizePageSize } from "@/utils/querySerializer";
 import { TableDataContext } from "@/components/crud/TableDataContext";
-import { usePaginatedTable } from "@/hooks/usePaginatedTable";
+import { usePaginatedTable } from "@/hooks/crud/usePaginatedTable";
 import { statusOptionKey } from "@/utils/statusMatch";
 import { isLoadEditable } from "@/utils/loads/loadMutability";
 import { isPaymentEditable } from "@/utils/payments/paymentMutability";

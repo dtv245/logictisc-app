@@ -14,7 +14,7 @@ import { QuickViewDrawer } from "@/components/ui/QuickViewDrawer";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { useDocumentOwner } from "@/hooks/documents/useDocumentOwner";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
-import { useQuickViewRecord } from "@/hooks/useQuickViewRecord";
+import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { Document } from "@/types/documents/document.types";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { resolveAsyncState } from "@/utils/asyncStateModel";

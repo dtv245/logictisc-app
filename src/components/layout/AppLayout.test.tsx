@@ -12,13 +12,13 @@ const actions = vi.hoisted(() => ({
   switchTenant: vi.fn(),
   can: vi.fn<(permission?: { resource?: string }) => Promise<{ can: boolean }>>(),
 }));
-vi.mock("@/hooks/useCurrentUser", () => ({
+vi.mock("@/hooks/auth/useCurrentUser", () => ({
   useCurrentUser: () => ({ data: { name: "Nguyen Van Admin", email: "admin@logisticsx.com" } }),
 }));
-vi.mock("@/hooks/useSwitchTenant", () => ({
+vi.mock("@/hooks/auth/useSwitchTenant", () => ({
   useSwitchTenant: () => ({ switchTenant: actions.switchTenant, isLoading: false }),
 }));
-vi.mock("@/hooks/useLogoutUser", () => ({
+vi.mock("@/hooks/auth/useLogoutUser", () => ({
   useLogoutUser: () => ({ logoutUser: actions.logout, isLoading: false }),
 }));
 vi.mock("@/components/layout/NotificationHeaderIcon", () => ({
@@ -28,7 +28,7 @@ vi.mock("@refinedev/core", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@refinedev/core")>();
   return { ...actual, useCanWithoutCache: () => ({ can: actions.can }) };
 });
-vi.mock("@/hooks/useRecordSearch", () => ({
+vi.mock("@/hooks/layout/useRecordSearch", () => ({
   useRecordSearch: () => ({ groups: [], isSearching: false, retry: vi.fn() }),
 }));
 vi.mock("@/hooks/ai/useAiFeatures", () => ({

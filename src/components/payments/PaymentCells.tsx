@@ -6,7 +6,7 @@ import { TwoLineCell } from "@/components/ui/TwoLineCell";
 import { recordPath, routes } from "@/constants/routes";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
-import { useQuickViewParam } from "@/hooks/useQuickViewParam";
+import { useQuickViewParam } from "@/hooks/crud/useQuickViewParam";
 import type { ApiError } from "@/types/api.types";
 import type { Invoice } from "@/types/invoices/invoice.types";
 import type { Payment } from "@/types/payments/payments.types";

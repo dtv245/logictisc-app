@@ -7,7 +7,7 @@ import {
   notificationSeverity,
 } from "@/config/notificationKinds";
 import { MAX_LIST_PAGE_SIZE } from "@/constants/pagination";
-import { usePaginatedTable } from "@/hooks/usePaginatedTable";
+import { usePaginatedTable } from "@/hooks/crud/usePaginatedTable";
 import type { ApiHttpError } from "@/lib/httpError";
 import type {
   Notification,

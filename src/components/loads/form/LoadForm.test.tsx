@@ -15,7 +15,7 @@ vi.mock("@/components/forms/EntityPicker", () => ({
 vi.mock("@/hooks/loads/useLoadQuote", () => ({
   useLoadQuote: () => ({ status: "incomplete", quote: null, previousQuote: null, missing: ["customer"], error: null, retry: vi.fn() }),
 }));
-vi.mock("@/hooks/useRouteEstimate", () => ({ useRouteEstimate: () => ({ estimate: null, isLoading: false, isError: false }) }));
+vi.mock("@/hooks/routing/useRouteEstimate", () => ({ useRouteEstimate: () => ({ estimate: null, isLoading: false, isError: false }) }));
 vi.mock("@/hooks/loads/useLoadCustomer", () => ({
   useLoadCustomer: ({ customerId }: { customerId: string }) =>
     customerId ? { name: "Minh Phát", contactName: "Lê Thu Hà", phone: "0909 123 456", taxId: null, notes: null } : {},

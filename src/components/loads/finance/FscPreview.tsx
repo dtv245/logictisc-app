@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { ForbiddenState } from "@/components/ui/ErrorStates";
 import { FormGrid } from "@/components/forms/FormGrid";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { ApiHttpError } from "@/lib/httpError";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { formatDateOnly, formatDateTime } from "@/utils/formatters/dateTime";

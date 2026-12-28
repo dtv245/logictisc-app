@@ -9,7 +9,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { tmsEndpoints } from "@/api/tms-flow/tmsFlow.api";
-import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
+import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import type { ApiError } from "@/types/api.types";
 import type { Load } from "@/types/loads/load.types";
 

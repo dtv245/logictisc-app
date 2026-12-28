@@ -4,8 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 
 import { createPaymentCommands } from "@/api/payments/paymentCommands";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import { normalizeHttpError, type ApiHttpError } from "@/lib/httpError";
 import type { Payment } from "@/types/payments/payments.types";
 

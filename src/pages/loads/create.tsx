@@ -20,7 +20,7 @@ import { routes } from "@/constants/routes";
 import { restoreLoadDraftValues, useLoadDraft } from "@/hooks/loads/useLoadDraft";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import { useReplaceLoadItems } from "@/hooks/loads/useLoadItems";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import type { ApiError } from "@/types/api.types";
 import type { LoadView } from "@/types/handoff.generated";

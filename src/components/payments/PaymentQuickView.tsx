@@ -15,7 +15,7 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { QuickViewDrawer } from "@/components/ui/QuickViewDrawer";
 import { recordPath, routes } from "@/constants/routes";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
-import { useQuickViewRecord } from "@/hooks/useQuickViewRecord";
+import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { Payment } from "@/types/payments/payments.types";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { resolveAsyncState } from "@/utils/asyncStateModel";

@@ -14,7 +14,7 @@ import { QuickViewDrawer } from "@/components/ui/QuickViewDrawer";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { routes } from "@/constants/routes";
 import { useTripSituation } from "@/hooks/trips/useTripSituation";
-import { useQuickViewRecord } from "@/hooks/useQuickViewRecord";
+import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { Trip } from "@/types/trips/trip.types";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { resolveAsyncState } from "@/utils/asyncStateModel";

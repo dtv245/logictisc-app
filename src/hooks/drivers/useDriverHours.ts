@@ -2,8 +2,8 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { driverAttendanceApi } from "@/api/drivers/driver-attendance.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { useMinuteClock } from "@/hooks/useMinuteClock";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
+import { useMinuteClock } from "@/hooks/ui/useMinuteClock";
 import { ATTENDANCE_TIME_ZONE, formatDateInZone, resolvePresetRange } from "@/utils/drivers/attendance";
 
 const REFRESH_MS = 60_000;

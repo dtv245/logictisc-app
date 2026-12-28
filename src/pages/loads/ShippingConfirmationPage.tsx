@@ -8,7 +8,7 @@ import { useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { ShippingConfirmationDocument } from "@/components/loads/ShippingConfirmationDocument";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { routes } from "@/constants/routes";
 import type { CustomerView } from "@/types/handoff.generated";
 import type { Load } from "@/types/loads/load.types";

@@ -27,8 +27,8 @@ import { Select, Spin, type SelectProps } from "antd";
 import { useCallback, useMemo, useState, type UIEvent } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
-import { useInfiniteRelationOptions } from "@/hooks/useInfiniteRelationOptions";
+import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
+import { useInfiniteRelationOptions } from "@/hooks/crud/useInfiniteRelationOptions";
 import { orderByPreference } from "@/utils/recentSelections";
 import type { RelationRecord } from "@/types/crud/resourceForm.types";
 
