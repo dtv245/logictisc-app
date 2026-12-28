@@ -79,7 +79,7 @@ describe("DocumentUploadModal", () => {
 
     fireEvent.click(triggerButton);
 
-    expect(await screen.findByText("Upload Document", { selector: ".ant-modal-title" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Upload Document" })).toBeInTheDocument();
     expect(screen.getByText("Click or drag file to this area to upload")).toBeInTheDocument();
   });
 
@@ -87,7 +87,7 @@ describe("DocumentUploadModal", () => {
     renderModal();
 
     fireEvent.click(screen.getByRole("button", { name: /upload document/i }));
-    await screen.findByText("Upload Document", { selector: ".ant-modal-title" });
+    await screen.findByRole("heading", { name: "Upload Document" });
 
     // Click submit without filling form
     const submitButton = screen.getByRole("button", { name: "Upload" });
@@ -107,7 +107,7 @@ describe("DocumentUploadModal", () => {
     renderModal({ onSuccess, defaultValues: { type: "bill_of_lading" } });
 
     fireEvent.click(screen.getByRole("button", { name: /upload document/i }));
-    await screen.findByText("Upload Document", { selector: ".ant-modal-title" });
+    await screen.findByRole("heading", { name: "Upload Document" });
 
     // Upload a file
     const file = new File(["dummy content"], "test.pdf", { type: "application/pdf" });
@@ -124,7 +124,7 @@ describe("DocumentUploadModal", () => {
     fireEvent.change(loadInput, { target: { value: "load-999" } });
 
     // Submit form
-    const submitButton = document.querySelector(".ant-modal-footer .ant-btn-primary") as HTMLElement;
+    const submitButton = document.querySelector(".resource-form-modal__submit-btn") as HTMLElement;
     fireEvent.click(submitButton);
 
     await waitFor(() => {
@@ -149,9 +149,9 @@ describe("DocumentUploadModal", () => {
 
     renderModal();
     fireEvent.click(screen.getByRole("button", { name: /upload document/i }));
-    await screen.findByText("Upload Document", { selector: ".ant-modal-title" });
+    await screen.findByRole("heading", { name: "Upload Document" });
 
-    const submitButton = document.querySelector(".ant-modal-footer .ant-btn-primary");
+    const submitButton = document.querySelector(".resource-form-modal__submit-btn");
     expect(submitButton).toHaveClass("ant-btn-loading");
     expect(submitButton).toBeDisabled();
   });

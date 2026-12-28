@@ -6,7 +6,7 @@
  * trước khi gửi và `fromLoadApiUnits` khi nạp bản ghi.
  */
 import { Card, Col, Flex, Form, Input, Row } from "antd";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { LOAD_FORM_DEFAULTS, loadCreateDefaults } from "@/components/loads/form/loadFormConfig";
@@ -40,8 +40,49 @@ export const LoadForm = ({
     [initialValues, isEdit],
   );
 
+  // L-08: nhớ xem tên đơn ban đầu là do người dùng tự đặt hay tự sinh theo tuyến.
+  const initialName = String(initialValues?.name ?? "").trim();
+  const initialAutoName = initialValues ? loadRouteName(initialValues) : "";
+  const isCustomNameRef = useRef(Boolean(isEdit && initialName && initialAutoName && initialName !== initialAutoName));
+  useEffect(() => {
+    isCustomNameRef.current = Boolean(isEdit && initialName && initialAutoName && initialName !== initialAutoName);
+  }, [initialAutoName, initialName, isEdit]);
+
+  const watchOptions = { form, preserve: true };
+  const originCity = Form.useWatch("originAddressCity", watchOptions);
+  const originLine1 = Form.useWatch("originAddressLine1", watchOptions);
+  const destCity = Form.useWatch("destinationAddressCity", watchOptions);
+  const destLine1 = Form.useWatch("destinationAddressLine1", watchOptions);
+
+  // L-08: khi sửa tuyến mà người dùng chưa tự đặt tên đơn, cập nhật tên tự sinh theo tuyến mới.
+  useEffect(() => {
+    if (!isEdit || isCustomNameRef.current) return;
+    const nextName = loadRouteName({
+      destinationAddressCity: destCity,
+      destinationAddressLine1: destLine1,
+      originAddressCity: originCity,
+      originAddressLine1: originLine1,
+    });
+    if (!nextName) return;
+    const currentName = String(form.getFieldValue("name") ?? "").trim();
+    if (currentName !== nextName) {
+      form.setFieldValue("name", nextName);
+    }
+  }, [destCity, destLine1, form, isEdit, originCity, originLine1]);
+
+  const handleValuesChange = (changed: Record<string, unknown>, all: Record<string, unknown>) => {
+    if ("name" in changed) {
+      const typed = String(changed.name ?? "").trim();
+      const routeName = loadRouteName(all);
+      isCustomNameRef.current = Boolean(typed && typed !== routeName);
+    }
+    onValuesChange?.(changed, all);
+  };
+
   const handleFinish = (values: Record<string, unknown>) => {
-    const name = String(values.name ?? "").trim() || loadRouteName(values);
+    const rawName = String(values.name ?? "").trim();
+    const routeName = loadRouteName(values);
+    const name = !rawName || (isEdit && !isCustomNameRef.current && routeName) ? routeName || rawName : rawName;
     onFinish?.({ ...values, name });
   };
 
@@ -53,7 +94,7 @@ export const LoadForm = ({
       layout="vertical"
       onFinish={handleFinish}
       onKeyDown={preventEnterSubmit}
-      onValuesChange={onValuesChange}
+      onValuesChange={handleValuesChange}
       scrollToFirstError={{ behavior: "smooth", block: "center" }}
       validateTrigger="onBlur"
     >
@@ -70,8 +111,7 @@ export const LoadForm = ({
                 form={form}
                 isEdit={isEdit}
                 manualOverride={manualPricingOverride}
-                // PUT /api/loads chưa nhận lý do sửa giá, nên chỉ cho nhập giá tay lúc tạo đơn.
-                {...(isEdit ? {} : { onToggleManualOverride: setManualPricingOverride })}
+                onToggleManualOverride={setManualPricingOverride}
               >
                 <Col md={8} xs={24}>
                   <Form.Item

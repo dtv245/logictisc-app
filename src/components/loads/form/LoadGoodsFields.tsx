@@ -113,6 +113,7 @@ export function LoadGoodsFields() {
           />
         )}
       </Form.List>
+      <Typography.Text type="secondary">{t("loadForm.goods.perPackageHint")}</Typography.Text>
       {packages > 0 ? (
         <Typography.Text data-testid="load-goods-total" type="secondary">
           {[

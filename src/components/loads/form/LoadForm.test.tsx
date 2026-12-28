@@ -108,8 +108,9 @@ describe("LoadForm", () => {
     expect(screen.getByText("Chọn điểm giao hàng hoặc nhập đủ địa chỉ.")).toBeInTheDocument();
     expect(screen.getByText("Chọn ngày giờ lấy.")).toBeInTheDocument();
     expect(screen.getByText(/Chưa có cước\. Chờ báo giá/)).toBeInTheDocument();
-    // Chưa nhập gì về địa chỉ thì không bung cả khối địa chỉ ra.
+    // Chưa nhập gì về địa chỉ thì không bung cả khối địa chỉ ra và không báo lỗi vĩ độ/kinh độ thô.
     expect(screen.getByTestId("load-stop-pickup-address")).not.toBeVisible();
+    expect(screen.queryByText(/Vui lòng nhập vĩ độ|Vui lòng nhập kinh độ/i)).not.toBeInTheDocument();
     expect(onFinish).not.toHaveBeenCalled();
   });
 
@@ -232,5 +233,21 @@ describe("LoadForm hàng hóa", () => {
 
     await fill({ source: "MANUAL" });
     await waitFor(() => expect(screen.queryByTestId("enum-legacy-notice")).not.toBeInTheDocument());
+  });
+
+  it("L-08: khi sửa tuyến mà tên đơn đang tự sinh thì tự đổi tên theo tuyến mới", async () => {
+    renderForm({
+      isEdit: true,
+      initialValues: {
+        ...complete,
+        name: "Hồ Chí Minh → Đà Nẵng",
+        destinationAddressCity: "Đà Nẵng",
+        destinationAddressState: "Đà Nẵng",
+      },
+    });
+    await waitFor(() => expect(holder.form?.getFieldValue("name")).toBe("Hồ Chí Minh → Đà Nẵng"));
+
+    await fill({ destinationAddressCity: "Hải Phòng", destinationAddressState: "Hải Phòng" });
+    await waitFor(() => expect(holder.form?.getFieldValue("name")).toBe("Hồ Chí Minh → Hải Phòng"));
   });
 });

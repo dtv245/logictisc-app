@@ -22,8 +22,8 @@
 | L-04 | Hóa đơn trống vẫn lưu được | `fix/form-loi-nang` | xong | Bắt buộc chọn khách, trước thuế > 0, tổng sau giảm trừ >= 0, ô tiền để trống lúc đầu (`InvoiceForm.tsx`) |
 | L-05 | Mở form sửa báo lỗi đỏ khi bản ghi thiếu liên kết (`GET /api/*/null`) | `fix/form-loi-nang` | xong | Chuẩn hóa `null` và `""` thành `undefined` ở cả 3 điểm trong `EntityPicker.tsx` |
 | L-06 | Chuyến COMPLETED/CANCELLED vẫn sửa được | `fix/form-loi-nang` | xong | Dùng `lockedOf` khóa ở `pages/trips/edit.tsx`; nút Sửa đã ẩn ở chi tiết (`TripShow`) và xem nhanh (`TripQuickView`) khi chuyến đã đóng |
-| L-07 | Không tạo được đơn khi chưa có bảng giá | `feat/form-doi-xe-van-hanh` | chưa làm | Thông điệp rõ theo mã lỗi + giữ nháp đơn cùng trình duyệt |
-| L-08 | Sửa đơn đổi tuyến bị mất giá và kẹt | `feat/form-doi-xe-van-hanh` | chưa làm | Giữ giá tuyến cũ + Báo giá lại + giá tay theo `RATE_OVERRIDE` + đổi tên tự sinh |
+| L-07 | Không tạo được đơn khi chưa có bảng giá | `feat/form-doi-xe-van-hanh` | xong | Thông điệp rõ lý do và việc cần làm cho `RATE_RULE_NOT_FOUND`, `RATE_RULE_AMBIGUOUS`, `QUOTE_ROUTING_UNAVAILABLE`; giữ nháp đơn và nói rõ bản nháp chỉ ở trình duyệt này cho người có quyền mở tiếp cùng trình duyệt, không đổi quyền `RATE_OVERRIDE`. |
+| L-08 | Sửa đơn đổi tuyến bị mất giá và kẹt | `feat/form-doi-xe-van-hanh` | xong | Giữ giá cũ trên màn kèm nhãn "Giá của tuyến cũ" + nút "Báo giá lại", mở nhập giá tay theo quyền `RATE_OVERRIDE` kèm ghi chú lý do chưa lưu trên `UpdateLoadRequest`, chặn lưu bằng giá tuyến cũ cho người không có quyền, tự cập nhật tên đơn tự sinh theo tuyến mới. |
 | L-09 | Đơn cũ có nguồn lạ không sửa được (`ENUM_VALUE_INVALID`) | `fix/form-loi-nang` | xong | Tạo `EnumSelect` + `allowedEnumRule` cho mọi ô chọn mã enum (để trống + nhắc chọn lại + chặn lưu mã cũ), dịch rõ `ENUM_VALUE_INVALID` |
 | L-10 | Gõ xong nhấn Tab bị đổi thành gợi ý đầu tiên | `fix/form-loi-nang` | xong | Đổi hạng bằng lái sang `Select` có tìm kiếm (giữ được hạng cũ ngoài danh sách); thêm `defaultActiveFirstOption={false}` cho 4 `AutoComplete` trong `AddressFields.tsx` |
 | L-11 | Bỏ dở form mất dữ liệu, không có câu hỏi | `feat/form-chuan-chung` | xong | Đã tạo `useFormDiscardConfirm` (mọi hộp ngoài Refine), `UnsavedChangesGuard` trong `App.tsx` (modal AntD + `beforeunload`), bật `warnWhenUnsavedChanges` cho form trang, tắt ở `LoadCreate` (giữ nháp tự lưu). Lưu ý: nút Back cứng của trình duyệt (`popstate`) không chặn được bằng modal bất đồng bộ trên `BrowserRouter` (trình duyệt vẫn kích hoạt `beforeunload` khi đóng tab/tải lại). |
@@ -55,15 +55,15 @@
 ### Đơn hàng
 | Form | Tệp | Nhánh | Trạng thái | Phần chưa làm / Lý do |
 |---|---|---|---|---|
-| Tạo đơn | `loads/form/*` | `feat/form-doi-xe-van-hanh` | chưa làm | L-07, chỉ hiện 1 lỗi thiếu điểm lấy/giao (không hiện lỗi vĩ độ/kinh độ thô) |
-| Sửa đơn | `loads/form/*`, `pages/loads/edit.tsx` | `feat/form-doi-xe-van-hanh` | chưa làm | L-08, L-09, chuẩn C-01..C-16 |
-| Dòng hàng | `loads/show/LoadItemsCard`, `loads/LoadItemsFields` | `feat/form-doi-xe-van-hanh` | đang làm | L-01 đã xong ở PR 1; PR 3 thống nhất bảng có tên cột với `LoadGoodsFields`, nút xóa không rớt dòng, ghi rõ cân nặng cả dòng |
-| Bổ sung thông tin thiếu | `loads/LoadMissingInfo` | `feat/form-doi-xe-van-hanh` | chưa làm | Hiện lỗi máy chủ dưới ô, chuẩn C-01..C-16 |
-| Báo sự cố | `loads/show/LoadExceptionReportModal` | `feat/form-doi-xe-van-hanh` | chưa làm | Lỗi theo ô, `ResourceModalFrame`, chuẩn C-01..C-16 |
-| Xử lý xong sự cố | `loads/show/LoadExceptionsCard` | `feat/form-doi-xe-van-hanh` | chưa làm | Chuẩn C-01..C-16 + kiểm thử lưu |
+| Tạo đơn | `loads/form/*` | `feat/form-doi-xe-van-hanh` | xong | L-07, chỉ hiện 1 lỗi thiếu điểm lấy/giao khi địa chỉ chưa mở (không hiện lỗi vĩ độ/kinh độ thô), làm rõ đơn vị mỗi kiện trên bảng hàng. |
+| Sửa đơn | `loads/form/*`, `pages/loads/edit.tsx` | `feat/form-doi-xe-van-hanh` | xong | L-08, L-09, L-11, L-13, C-01..C-16. |
+| Dòng hàng | `loads/show/LoadItemsCard`, `loads/LoadItemsFields` | `feat/form-doi-xe-van-hanh` | xong | L-01, L-13, L-14; dùng chung bố cục bảng có tên cột với `LoadGoodsFields`, nút xóa không rớt dòng, ghi rõ "Khối lượng cả dòng (kg)", hộp dùng `ResourceModalFrame`. |
+| Bổ sung thông tin thiếu | `loads/LoadMissingInfo` | `feat/form-doi-xe-van-hanh` | xong | Áp `applyBackendFieldErrors` map `distance`/`weightLbs`/`volumeCuft` xuống ô nhập và bỏ toast trùng (C-08). |
+| Báo sự cố | `loads/show/LoadExceptionReportModal` | `feat/form-doi-xe-van-hanh` | xong | Đổi sang `ResourceModalFrame` (520px), áp `applyBackendFieldErrors`, C-08 `errorAlert`, L-11. |
+| Xử lý xong sự cố | `loads/show/LoadExceptionsCard` | `feat/form-doi-xe-van-hanh` | xong | Đổi sang `ResourceModalFrame` (520px), áp `applyBackendFieldErrors`, thêm kiểm thử lưu `LoadExceptionsCard.test.tsx`. |
 | Gắn đơn vào chuyến | `LoadAttachTrip`, hộp gắn đơn ở trang chuyến | `feat/form-doi-xe-van-hanh` | chưa làm | L-12, chuẩn C-01..C-16 |
-| Tải tài liệu | `loads/show/DocumentUploadModal` | `feat/form-doi-xe-van-hanh` | chưa làm | Chỉ đồng nhất hình thức, giữ khóa (`DOCUMENT_UPLOAD_CONTRACT_CONFIRMED = false`) |
-| Hóa đơn từ cước, phụ phí xăng dầu | `loads/finance/PrimaryInvoiceForm`, `FscPreview` | `feat/form-doi-xe-van-hanh` | chưa làm | Chỉ đồng nhất hình thức, giữ khóa (`BILLING_COMMANDS_RUNTIME_VERIFIED = false`) |
+| Tải tài liệu | `loads/show/DocumentUploadModal` | `feat/form-doi-xe-van-hanh` | xong | Đồng nhất sang `ResourceModalFrame`, `useSubmitGuard`, `useFormDiscardConfirm`; giữ khóa `DOCUMENT_UPLOAD_CONTRACT_CONFIRMED = false`. |
+| Hóa đơn từ cước, phụ phí xăng dầu | `loads/finance/PrimaryInvoiceForm`, `FscPreview` | `feat/form-doi-xe-van-hanh` | xong | Đồng nhất `validateTrigger="onBlur"`, `scrollToFirstError`, L-14; giữ khóa `BILLING_COMMANDS_RUNTIME_VERIFIED = false`. |
 
 ### Chuyến và điều phối
 | Form | Tệp | Nhánh | Trạng thái | Phần chưa làm / Lý do |

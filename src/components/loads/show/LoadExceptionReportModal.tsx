@@ -1,19 +1,21 @@
 /** Báo một sự cố của đơn (POST /api/loads/{id}/exceptions). */
-import { Alert, App, DatePicker, Form, Input, Modal } from "antd";
+import { App, DatePicker, Form, Input } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { EnumSelect } from "@/components/forms/EnumSelect";
-import { allowedEnumRule } from "@/utils/forms/enumRule";
-
 import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useLoadExceptions } from "@/hooks/loads/useLoadTracking";
+import type { ApiError } from "@/types/api.types";
 import { LOAD_EXCEPTION_TYPES, type LoadExceptionType } from "@/types/loads/loadTracking.types";
-import { apiErrorText } from "@/utils/http/apiErrorText";
+import { applyBackendFieldErrors, hasBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { DATE_TIME_DISPLAY_FORMAT } from "@/utils/forms/dateField";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 
 interface ReportValues {
   occurredAt?: Dayjs | null;
@@ -34,44 +36,60 @@ export function LoadExceptionReportModal({ loadId, onClose, open }: LoadExceptio
   const exceptions = useLoadExceptions(loadId);
   const [error, setError] = useState<string | null>(null);
   const [form] = Form.useForm<ReportValues>();
-  const discard = useFormDiscardConfirm(form, onClose);
+  const closeAndReset = () => {
+    form.resetFields();
+    setError(null);
+    onClose();
+  };
+  const discard = useFormDiscardConfirm(form, closeAndReset);
 
   const report = ({ occurredAt, reason, type }: ReportValues) =>
     guard(async () => {
       setError(null);
       try {
         await exceptions.report({ type, reason: reason.trim(), occurredAt: occurredAt ? occurredAt.toISOString() : null });
+        discard.resetDirty();
         message.success(t("loadDetail.exceptions.reported"));
-        onClose();
+        closeAndReset();
       } catch (failure) {
+        const apiError = failure as ApiError;
+        if (hasBackendFieldErrors(apiError)) {
+          applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, apiError.errors ?? {});
+          setError(null);
+          return;
+        }
         setError(apiErrorText(failure, t, t("loadDetail.exceptions.saveError")));
       }
     });
 
   return (
-    <Modal
-      afterOpenChange={(isOpen) => {
-        if (!isOpen) {
-          form.resetFields();
-          setError(null);
-        }
-      }}
+    <ResourceModalFrame
       cancelText={t("actions.cancel")}
       confirmLoading={exceptions.isSaving}
-      forceRender
+      destroyOnHidden
+      errorAlert={error ? <span data-testid="load-exception-error">{error}</span> : null}
       okText={t("loadDetail.exceptions.report")}
       onCancel={discard.onCancel}
       onOk={() => form.submit()}
       open={open}
+      size="compact"
       title={t("loadDetail.exceptions.report")}
     >
-      {error ? <Alert data-testid="load-exception-error" message={error} showIcon style={{ marginBottom: 12 }} type="error" /> : null}
-      <Form form={form} initialValues={{ type: "DELAY" }} layout="vertical" onFinish={(values) => void report(values)} onKeyDown={preventEnterSubmit}>
+      <Form
+        form={form}
+        initialValues={{ type: "DELAY" }}
+        layout="vertical"
+        onFinish={(values) => void report(values)}
+        onKeyDown={preventEnterSubmit}
+        onValuesChange={discard.markDirty}
+        scrollToFirstError
+        validateTrigger="onBlur"
+      >
         <Form.Item
           label={t("loadDetail.exceptions.type")}
           name="type"
           rules={[
-            { required: true },
+            { required: true, message: t("forms.validation.required") },
             allowedEnumRule(LOAD_EXCEPTION_TYPES, t("forms.enum.legacyValue")),
           ]}
         >
@@ -99,6 +117,6 @@ export function LoadExceptionReportModal({ loadId, onClose, open }: LoadExceptio
           />
         </Form.Item>
       </Form>
-    </Modal>
+    </ResourceModalFrame>
   );
 }

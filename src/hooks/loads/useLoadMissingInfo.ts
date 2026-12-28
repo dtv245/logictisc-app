@@ -10,6 +10,7 @@ import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import type { ApiError } from "@/types/api.types";
 import { resourceMutationContracts } from "@/types/handoff.generated";
 import type { Load } from "@/types/loads/load.types";
+import { hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { loadNextStep } from "@/utils/loads/loadListRow";
 import { missingInfoCards } from "@/utils/loads/loadMissingInfo";
 import { toLoadApiUnits } from "@/utils/loads/loadUnits";
@@ -45,8 +46,10 @@ export const useLoadMissingInfo = (load: Load | undefined) => {
       resource: "loads",
       id: load.id,
       values: buildResourceMutation("loads", toLoadApiUnits(filled, record), record),
-      errorNotification: (error) =>
-        createApiErrorNotification(error, t, { operation: "update", resourceLabel: t("resources.loads") }),
+      errorNotification: (error) => {
+        if (hasBackendFieldErrors(error)) return false;
+        return createApiErrorNotification(error, t, { operation: "update", resourceLabel: t("resources.loads") });
+      },
     });
     // Backend cũng tự kiểm tra sau ít giây, nên lượt hỏi này lỗi thì đơn vẫn đã lưu xong.
     if (isChecked) await gaps.checkGaps().catch(() => gaps.refetch());

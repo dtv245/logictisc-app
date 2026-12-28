@@ -54,7 +54,7 @@ export function PrimaryInvoiceForm({ accepted, runtimeVerified = BILLING_COMMAND
     <InvoiceIssuedModal invoice={invoice} open={issuedOpen} onClose={() => setIssuedOpen(false)} />
     {intent.canRevise() && <Button onClick={() => { intent.reviseRejected(); setFrozen(null); setError(null); }}>{t("paymentCommands.correctRejected")}</Button>}
     {invoice ? <><Alert type="success" message={invoice.invoiceId} description={invoice.status} /><Button loading={pending} disabled={pending || invoice.status !== "DRAFT" || !issueAccess.data?.can} onClick={() => void issue()}>{t("billingCommands.issue")}</Button></> : <>
-      <Form form={form} disabled={pending || Boolean(frozen)} layout="vertical" initialValues={{ lineTaxes: [] }} onKeyDown={preventEnterSubmit}>
+      <Form form={form} disabled={pending || Boolean(frozen)} layout="vertical" initialValues={{ lineTaxes: [] }} onKeyDown={preventEnterSubmit} scrollToFirstError validateTrigger="onBlur">
         <Form.Item name="requirement" label={t("billingCommands.taxRequirement")} rules={[{ required: true }]}><Select options={["REQUIRED", "NOT_REQUIRED"].map((value) => ({ value, label: t(`finance.availability.${value}`, { defaultValue: value }) }))} /></Form.Item>
         {(["reasonCode", "reason", "sourceReference", "assessmentId"] as const).map((name) => <Form.Item key={name} name={name} label={t(`billingCommands.${name}`)} rules={[{ required: name !== "assessmentId" || requirement === "REQUIRED", whitespace: true }]}><Input.TextArea /></Form.Item>)}
         <Form.List name="lineTaxes">{(fields, { add, remove }) => <Space direction="vertical">
