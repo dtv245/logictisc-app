@@ -41,7 +41,7 @@ const SHARED_ICONS: ConfigProviderProps = {
   drawer: CLOSE,
   modal: CLOSE,
   notification: CLOSE,
-  tag: CLOSE,
+  // Không đặt cho `tag`: antd coi mọi nhãn có sẵn biểu tượng đóng là nhãn đóng được.
 };
 
 export const AntdLocaleProvider = ({

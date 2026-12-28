@@ -9,7 +9,7 @@
 import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
 import { initializeAppI18n } from "@/locales";
 import { render, screen, waitFor } from "@testing-library/react";
-import { Table } from "antd";
+import { Alert, Table, Tag } from "antd";
 import type { i18n as I18nInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { describe, expect, it } from "vitest";
@@ -80,5 +80,16 @@ describe("AntdLocaleProvider", () => {
     );
 
     expectEmptyText("No data");
+  });
+
+  it("nhãn và khung báo không tự có nút đóng", () => {
+    const { container } = render(
+      <AntdLocaleProvider>
+        <Tag>Sẵn sàng</Tag>
+        <Alert message="Trễ giờ hẹn giao" />
+      </AntdLocaleProvider>,
+    );
+
+    expect(container.querySelector(".ant-tag-close-icon, .ant-alert-close-icon")).toBeNull();
   });
 });
