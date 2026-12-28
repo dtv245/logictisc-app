@@ -12,7 +12,7 @@
  * 8. Footer: Nút [Hủy] bên trái nút chính, nút Submit duy nhất bên phải có loading và chống double-submit.
  */
 
-import { Button, Modal, Typography } from "antd";
+import { Button, Modal, Typography, type ButtonProps } from "antd";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -24,6 +24,7 @@ export interface ResourceModalFrameProps {
   title: ReactNode;
   subtitle?: ReactNode;
   okText?: ReactNode;
+  okButtonProps?: ButtonProps;
   cancelText?: ReactNode;
   confirmLoading?: boolean;
   formId?: string;
@@ -32,6 +33,8 @@ export interface ResourceModalFrameProps {
   destroyOnHidden?: boolean;
   forceRender?: boolean;
   children: ReactNode;
+  /** C-02: `compact` = 520px (tối đa 4 ô), `wide` = 860px (nhiều hơn 4 ô). */
+  size?: "compact" | "wide";
   width?: number;
   className?: string;
   footer?: ReactNode;
@@ -44,6 +47,7 @@ export const ResourceModalFrame = ({
   title,
   subtitle,
   okText,
+  okButtonProps,
   cancelText,
   confirmLoading = false,
   formId,
@@ -52,11 +56,13 @@ export const ResourceModalFrame = ({
   destroyOnHidden = true,
   forceRender = false,
   children,
-  width = 860,
+  size = "wide",
+  width,
   className,
   footer,
 }: ResourceModalFrameProps) => {
   const { t } = useTranslation();
+  const resolvedWidth = width ?? (size === "compact" ? 520 : 860);
   const resolvedCancelText = cancelText ?? t("actions.cancel", { defaultValue: "Hủy" });
   const resolvedOkText = okText ?? t("actions.save", { defaultValue: "Lưu" });
   const modalContainerRef = useRef<HTMLDivElement>(null);
@@ -119,7 +125,7 @@ export const ResourceModalFrame = ({
       onCancel={onCancel}
       open={open}
       title={null}
-      width={width}
+      width={resolvedWidth}
       wrapClassName="resource-form-modal-wrap"
     >
       <div
@@ -162,11 +168,12 @@ export const ResourceModalFrame = ({
                 </Button>
                 <Button
                   className="resource-form-modal__submit-btn"
-                  disabled={confirmLoading}
+                  type="primary"
+                  {...okButtonProps}
+                  disabled={confirmLoading || Boolean(okButtonProps?.disabled)}
                   {...(formId ? { form: formId, htmlType: "submit" as const } : {})}
                   loading={confirmLoading}
                   onClick={onOk}
-                  type="primary"
                 >
                   {resolvedOkText}
                 </Button>

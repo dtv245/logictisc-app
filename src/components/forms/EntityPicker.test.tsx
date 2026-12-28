@@ -187,4 +187,25 @@ describe("EntityPicker — chọn bản ghi có cuộn vô hạn", () => {
       expect.objectContaining({ queryOptions: expect.objectContaining({ enabled: false }) }),
     );
   });
+
+  it("C-11: hiện dòng phụ phân biệt và làm mờ bản ghi không chọn được kèm lý do", async () => {
+    mocks.getList.mockResolvedValue({
+      data: [
+        { id: "load-1", number: 101, status: "OPEN", customerName: "Minh Phát" },
+        { id: "load-2", number: 102, status: "IN_TRANSIT", customerName: "An Bình" },
+      ],
+      total: 2,
+    });
+
+    renderPicker({
+      optionDisabled: (record) => (record.status === "IN_TRANSIT" ? "Đơn đang chạy" : false),
+      subLabelFormat: (record) => String(record.customerName ?? ""),
+    });
+    openDropdown();
+
+    expect(await screen.findByText("Minh Phát")).toBeInTheDocument();
+    expect(screen.getByText(/An Bình · Đơn đang chạy/)).toBeInTheDocument();
+    const disabledItem = screen.getByText(/An Bình · Đơn đang chạy/).closest(".ant-select-item-option");
+    expect(disabledItem).toHaveClass("ant-select-item-option-disabled");
+  });
 });
