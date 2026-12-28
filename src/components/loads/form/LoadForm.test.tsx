@@ -32,7 +32,7 @@ vi.mock("@refinedev/core", async (importOriginal) => ({
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const holder: { form?: FormInstance } = {};
 
-function Harness({ isEdit = false, onFinish }: { isEdit?: boolean; onFinish?: (values: Record<string, unknown>) => void }) {
+function Harness({ initialValues, isEdit = false, onFinish }: { initialValues?: Record<string, unknown>; isEdit?: boolean; onFinish?: (values: Record<string, unknown>) => void }) {
   const [form] = Form.useForm();
   useEffect(() => {
     holder.form = form;
@@ -40,6 +40,7 @@ function Harness({ isEdit = false, onFinish }: { isEdit?: boolean; onFinish?: (v
   return (
     <LoadForm
       form={form}
+      initialValues={initialValues}
       isEdit={isEdit}
       onFinish={onFinish}
       renderActions={(isReady) => (
@@ -216,5 +217,20 @@ describe("LoadForm hàng hóa", () => {
     expect(screen.getByLabelText("Cước theo bảng giá")).toHaveAttribute("readonly");
     await fill({ distanceKm: 99.9 });
     await waitFor(() => expect(screen.getByLabelText("Quãng đường tính cước")).toHaveValue("99,9"));
+  });
+
+  it("L-09: đơn cũ có nguồn ngoài danh sách thì để ô trống, báo chọn lại và chặn lưu cho tới khi chọn nguồn hợp lệ", async () => {
+    const onFinish = vi.fn();
+    renderForm({ isEdit: true, initialValues: { ...complete, source: "LEGACY_IMPORT" }, onFinish });
+
+    expect(screen.queryByText("LEGACY_IMPORT")).not.toBeInTheDocument();
+    expect(screen.getByText(/Nguồn cũ không còn dùng, hãy chọn lại/i)).toBeInTheDocument();
+
+    save();
+    await waitFor(() => expect(onFinish).not.toHaveBeenCalled());
+    expect((await screen.findAllByText(/Nguồn cũ không còn dùng, hãy chọn lại/i)).length).toBeGreaterThanOrEqual(1);
+
+    await fill({ source: "MANUAL" });
+    await waitFor(() => expect(screen.queryByTestId("enum-legacy-notice")).not.toBeInTheDocument());
   });
 });

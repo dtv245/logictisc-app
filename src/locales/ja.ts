@@ -34,7 +34,9 @@ import { loadForm } from "@/locales/loadForm";
 import { loadList } from "@/locales/loadList";
 
 const shared = {
-  forms: { options: {
+  forms: {
+    enum: { legacyValue: "旧値は利用できなくなりました。リストから選択し直してください。" },
+    options: {
     draft: "下書き",
     open: "車両待ち",
     pending: "確認待ち",

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { PayrollSettlementPicker } from "@/components/payroll/PayrollSettlementPicker";
+import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
 import { CommandError } from "@/components/ui/CommandError";
 import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from "@/constants/currency";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
@@ -133,8 +134,15 @@ export const PayrollCalculateCard = ({ actions, initialPeriodId, onCreated }: Pa
               </Form.Item>
             </Col>
             <Col md={6} xs={24}>
-              <Form.Item label={text("currency")} name="currency" rules={[{ message: text("currencyRequired"), required: true }]}>
-                <Select options={CURRENCY_OPTIONS} />
+              <Form.Item
+                label={text("currency")}
+                name="currency"
+                rules={[
+                  { message: text("currencyRequired"), required: true },
+                  allowedEnumRule(CURRENCY_OPTIONS.map((opt) => opt.value), t("forms.enum.legacyValue")),
+                ]}
+              >
+                <EnumSelect options={CURRENCY_OPTIONS} />
               </Form.Item>
             </Col>
           </Row>

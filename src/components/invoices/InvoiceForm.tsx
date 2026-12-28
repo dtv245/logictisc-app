@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { EntityPicker } from "@/components/forms/EntityPicker";
+import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
 import { FormSection } from "@/components/forms/FormSection";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { InvoiceLoadsSection } from "@/components/invoices/InvoiceLoadsSection";
@@ -159,9 +160,12 @@ export const InvoiceForm = ({
                 <Form.Item
                   label={t("invoices.filterType")}
                   name="type"
-                  rules={[{ message: text("typeRequired"), required: true }]}
+                  rules={[
+                    { message: text("typeRequired"), required: true },
+                    allowedEnumRule(INVOICE_TYPES, t("forms.enum.legacyValue")),
+                  ]}
                 >
-                  <Select options={INVOICE_TYPES.map((value) => ({ label: t(`invoices.types.${value}`), value }))} />
+                  <EnumSelect options={INVOICE_TYPES.map((value) => ({ label: t(`invoices.types.${value}`), value }))} />
                 </Form.Item>
               </Third>
             </Row>
@@ -175,9 +179,12 @@ export const InvoiceForm = ({
                 <Form.Item
                   label={text("currency")}
                   name="subtotalCurrency"
-                  rules={[{ message: text("currencyRequired"), required: true }]}
+                  rules={[
+                    { message: text("currencyRequired"), required: true },
+                    allowedEnumRule(CURRENCY_OPTIONS.map((opt) => opt.value), t("forms.enum.legacyValue")),
+                  ]}
                 >
-                  <Select options={CURRENCY_OPTIONS} />
+                  <EnumSelect options={CURRENCY_OPTIONS} />
                 </Form.Item>
               </Third>
               <Third>
@@ -198,8 +205,12 @@ export const InvoiceForm = ({
                 </Form.Item>
               </Third>
               <Third>
-                <Form.Item label={text("taxBehavior")} name="taxBehavior">
-                  <Select options={TAX_BEHAVIORS.map((value) => ({ label: t(`invoices.taxBehaviors.${value}`), value }))} />
+                <Form.Item
+                  label={text("taxBehavior")}
+                  name="taxBehavior"
+                  rules={[allowedEnumRule(TAX_BEHAVIORS, t("forms.enum.legacyValue"))]}
+                >
+                  <EnumSelect options={TAX_BEHAVIORS.map((value) => ({ label: t(`invoices.taxBehaviors.${value}`), value }))} />
                 </Form.Item>
               </Third>
               <Third>

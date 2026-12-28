@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { FleetPicker } from "@/components/forms/FleetPicker";
+import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { NumberInput } from "@/components/forms/NumberInput";
 import { CURRENCY_OPTIONS } from "@/constants/currency";
@@ -43,7 +44,7 @@ const FieldInput = ({ documents, field, ...input }: { documents: readonly Docume
     case "boolean":
       return <Switch {...input} />;
     case "currency":
-      return <Select {...input} options={CURRENCY_OPTIONS} />;
+      return <EnumSelect {...input} options={CURRENCY_OPTIONS} />;
     case "date":
     case "day":
       return <DatePicker {...input} disabledDate={disabledDate} format={DATE_DISPLAY_FORMAT} style={FULL_WIDTH} />;
@@ -78,7 +79,7 @@ const FieldInput = ({ documents, field, ...input }: { documents: readonly Docume
     case "number":
       return <NumberInput {...input} max={max} min={min} precision={precision} />;
     case "select":
-      return <Select {...input} options={options.map((value) => ({ label: t(`driverProfile.values.${value}`), value }))} />;
+      return <EnumSelect {...input} options={options.map((value) => ({ label: t(`driverProfile.values.${value}`), value }))} />;
     case "textarea":
       return <Input.TextArea {...input} autoSize={{ maxRows: 6, minRows: 2 }} maxLength={maxLength} />;
     case "trip":
@@ -111,6 +112,12 @@ const useRules = (field: DriverRecordField, label: string, group?: OptionalGroup
               : Promise.resolve();
           },
         })]
+      : []),
+    ...(field.kind === "select" && field.options?.length
+      ? [allowedEnumRule(field.options, t("forms.enum.legacyValue"))]
+      : []),
+    ...(field.kind === "currency"
+      ? [allowedEnumRule(CURRENCY_OPTIONS.map((opt) => opt.value), t("forms.enum.legacyValue"))]
       : []),
     ...(field.pattern ? [{ message: invalid, pattern: field.pattern }] : []),
     ...(field.pastOrPresent

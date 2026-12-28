@@ -1,8 +1,9 @@
 /** Ô nhập danh sách dòng hàng (Form.List, đơn vị kg/m³); dùng ở Load Show và wizard tạo Load. */
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
-import { Alert, Button, Form, Input, Select, Space, Typography } from "antd";
+import { Alert, Button, Form, Input, Space, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
 import { NumberInput } from "@/components/forms/NumberInput";
 import { LOAD_ITEM_UNITS } from "@/api/loads/loadItems.api";
 import type { LoadItemFormRow } from "@/types/loads/loadItems.types";
@@ -44,8 +45,15 @@ export function LoadItemsFields({ name = "items", loadWeightKg, loadVolumeM3 }: 
                 <Form.Item name={[field.name, "quantity"]} rules={[{ required: true }]} style={{ marginBottom: 0, width: 110 }}>
                   <NumberInput min={1} precision={0} placeholder={t("loadDetail.items.quantity")} aria-label={t("loadDetail.items.quantity")} />
                 </Form.Item>
-                <Form.Item name={[field.name, "unit"]} rules={[{ required: true }]} style={{ marginBottom: 0, width: 120 }}>
-                  <Select options={unitOptions} aria-label={t("loadDetail.items.unit")} />
+                <Form.Item
+                  name={[field.name, "unit"]}
+                  rules={[
+                    { required: true },
+                    allowedEnumRule(LOAD_ITEM_UNITS, t("forms.enum.legacyValue")),
+                  ]}
+                  style={{ marginBottom: 0, width: 120 }}
+                >
+                  <EnumSelect options={unitOptions} aria-label={t("loadDetail.items.unit")} />
                 </Form.Item>
                 <Form.Item name={[field.name, "weightKg"]} style={{ marginBottom: 0, width: 150 }}>
                   <NumberInput min={0.01} precision={2} placeholder={t("loadDetail.items.weight")} aria-label={t("loadDetail.items.weight")} data-testid={`load-item-weight-${index}`} />

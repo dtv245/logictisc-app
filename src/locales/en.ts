@@ -808,6 +808,7 @@ export const enMessages = {
       },
     },
     actions: { addStop: "Add stop", removeStop: "Remove stop" },
+    enum: { legacyValue: "This legacy value is no longer supported. Please choose a new option." },
     validation: {
       required: "This field is required.",
       requiredField: "Please enter {{field}}.",

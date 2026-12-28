@@ -31,10 +31,12 @@ export const loadForm = {
     type: {
       label: "Loại đơn",
       required: "Chọn loại đơn.",
+      legacyNotice: "Loại đơn cũ không còn dùng, hãy chọn lại.",
     },
     source: {
       label: "Nguồn đơn",
       required: "Chọn nguồn đơn.",
+      legacyNotice: "Nguồn cũ không còn dùng, hãy chọn lại.",
     },
     dispatcher: {
       label: "Điều phối viên",
@@ -234,10 +236,12 @@ export const loadForm = {
     type: {
       label: "Order type",
       required: "Choose an order type.",
+      legacyNotice: "This order type is no longer supported. Please choose a new one.",
     },
     source: {
       label: "Source",
       required: "Choose a source.",
+      legacyNotice: "This legacy source is no longer supported. Please choose a new one.",
     },
     dispatcher: {
       label: "Dispatcher",
@@ -437,10 +441,12 @@ export const loadForm = {
     type: {
       label: "注文種別",
       required: "注文種別を選択してください。",
+      legacyNotice: "旧注文種別は利用できなくなりました。選択し直してください。",
     },
     source: {
       label: "受付元",
       required: "受付元を選択してください。",
+      legacyNotice: "旧受付元は利用できなくなりました。選択し直してください。",
     },
     dispatcher: {
       label: "配車担当",

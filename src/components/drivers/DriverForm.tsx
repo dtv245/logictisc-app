@@ -1,10 +1,11 @@
 /** Form sửa hồ sơ gốc của tài xế. Giấy tờ, hợp đồng và liên hệ sửa ở từng tab của hồ sơ. */
-import { Col, DatePicker, Form, Input, Row, Select } from "antd";
+import { Col, DatePicker, Form, Input, Row } from "antd";
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { SalaryFields } from "@/components/drivers/SalaryFields";
 import { AddressFields } from "@/components/forms/AddressFields";
+import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
 import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
@@ -95,8 +96,15 @@ export const DriverForm = ({
             </Form.Item>
           </Half>
           <Half>
-            <Form.Item label={text("status")} name="status" rules={[{ message: text("statusRequired"), required: true }]}>
-              <Select options={EMPLOYMENT_STATUSES.map((value) => ({ label: t(`drivers.status.${value}`), value }))} />
+            <Form.Item
+              label={text("status")}
+              name="status"
+              rules={[
+                { message: text("statusRequired"), required: true },
+                allowedEnumRule(EMPLOYMENT_STATUSES, t("forms.enum.legacyValue")),
+              ]}
+            >
+              <EnumSelect options={EMPLOYMENT_STATUSES.map((value) => ({ label: t(`drivers.status.${value}`), value }))} />
             </Form.Item>
           </Half>
         </Row>

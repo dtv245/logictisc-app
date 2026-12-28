@@ -1,8 +1,10 @@
 /** Ghi kết quả một lần chi trả theo đúng sao kê ngân hàng; app không cho tự đánh dấu đã trả. */
-import { Alert, Button, DatePicker, Form, Input, InputNumber, Modal, Select } from "antd";
+import { Alert, Button, DatePicker, Form, Input, InputNumber, Modal } from "antd";
 import type { Dayjs } from "dayjs";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
 
 import { CommandError } from "@/components/ui/CommandError";
 import { CURRENCY_OPTIONS } from "@/constants/currency";
@@ -97,14 +99,28 @@ export const ReconcilePayrollPaymentModal = ({ actions, evidenceCase }: Reconcil
         <Alert description={text("recordText")} message={money(evidenceCase.amount, evidenceCase.currency)} showIcon style={{ marginBottom: 16 }} type="info" />
         <CommandError error={actions.error} />
         <Form form={form} initialValues={{ currency: evidenceCase.currency }} layout="vertical" onFinish={(values) => void submit(values)} onKeyDown={preventEnterSubmit}>
-          <Form.Item label={text("outcome")} name="outcome" rules={[{ required: true }]}>
-            <Select options={(["SUCCEEDED", "FAILED"] as const).map((value) => ({ label: t(`payrollRuns.pay.states.${value}`), value }))} />
+          <Form.Item
+            label={text("outcome")}
+            name="outcome"
+            rules={[
+              { required: true },
+              allowedEnumRule(["SUCCEEDED", "FAILED"], t("forms.enum.legacyValue")),
+            ]}
+          >
+            <EnumSelect options={(["SUCCEEDED", "FAILED"] as const).map((value) => ({ label: t(`payrollRuns.pay.states.${value}`), value }))} />
           </Form.Item>
           <Form.Item label={text("amount")} name="amount" rules={[{ required: true }]}>
             <InputNumber min="0" stringMode style={{ width: "100%" }} />
           </Form.Item>
-          <Form.Item label={text("currency")} name="currency" rules={[{ required: true }]}>
-            <Select options={CURRENCY_OPTIONS} />
+          <Form.Item
+            label={text("currency")}
+            name="currency"
+            rules={[
+              { required: true },
+              allowedEnumRule(CURRENCY_OPTIONS.map((opt) => opt.value), t("forms.enum.legacyValue")),
+            ]}
+          >
+            <EnumSelect options={CURRENCY_OPTIONS} />
           </Form.Item>
           <Form.Item label={text("occurredAt")} name="occurredAt" rules={[{ required: true }]}>
             <DatePicker format={`${DATE_DISPLAY_FORMAT} HH:mm`} showTime={{ format: "HH:mm" }} style={{ width: "100%" }} />

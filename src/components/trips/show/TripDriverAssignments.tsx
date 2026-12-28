@@ -7,7 +7,6 @@ import {
   InputNumber,
   Modal,
   Popconfirm,
-  Select,
   Space,
   Table,
   Tag,
@@ -19,6 +18,7 @@ import { useTranslation } from "react-i18next";
 
 import { TRIP_ASSIGNMENT_TYPES } from "@/api/trips/tripExecution.api";
 import { EntityPicker } from "@/components/forms/EntityPicker";
+import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useTripDriverAssignments } from "@/hooks/trips/useTripDriverAssignments";
@@ -324,15 +324,18 @@ export const TripDriverAssignments = ({
           <Form.Item
             name="assignmentType"
             label={t("trips.driverAssignments.assignmentType", "Loại phân công")}
-            rules={[{ required: true }]}
+            rules={[
+              { required: true },
+              allowedEnumRule(TRIP_ASSIGNMENT_TYPES, t("forms.enum.legacyValue")),
+            ]}
           >
-            <Select data-testid="assignment-type-select">
-              {TRIP_ASSIGNMENT_TYPES.map((type) => (
-                <Select.Option key={type} value={type}>
-                  {getAssignmentRoleLabel(type, t)}
-                </Select.Option>
-              ))}
-            </Select>
+            <EnumSelect
+              data-testid="assignment-type-select"
+              options={TRIP_ASSIGNMENT_TYPES.map((type) => ({
+                label: getAssignmentRoleLabel(type, t),
+                value: type,
+              }))}
+            />
           </Form.Item>
 
           <Form.Item

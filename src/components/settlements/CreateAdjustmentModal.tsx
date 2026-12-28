@@ -1,10 +1,11 @@
 /** Creates a linked correction using explicit positive amounts and a stable idempotency key. */
-import { Alert, Col, Form, Input, Row, Select } from "antd";
+import { Alert, Col, Form, Input, Row } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { EntityPicker } from "@/components/forms/EntityPicker";
+import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
 import { FormSection } from "@/components/forms/FormSection";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { CommandError } from "@/components/ui/CommandError";
@@ -105,8 +106,15 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
         <FormSection title={t("settlements.workflow.adjustmentLine")}>
           <Row gutter={[24, 0]}>
             <Col xs={24} sm={8}>
-              <Form.Item name="lineClass" label={t("settlements.workflow.lineClass")} rules={[{ required: true }]}>
-                <Select
+              <Form.Item
+                name="lineClass"
+                label={t("settlements.workflow.lineClass")}
+                rules={[
+                  { required: true },
+                  allowedEnumRule(LINE_CLASSES, t("forms.enum.legacyValue")),
+                ]}
+              >
+                <EnumSelect
                   options={LINE_CLASSES.map((value) => ({
                     value,
                     label: t(`settlements.workflow.lineClasses.${value}`),

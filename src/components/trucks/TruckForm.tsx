@@ -2,11 +2,12 @@
  * Form xe, dùng chung cho hộp thêm nhanh, trang thêm và trang sửa. Tải trọng nhập và gửi bằng kg.
  * Tình trạng chỉ hiện khi sửa vì xe mới luôn sẵn sàng.
  */
-import { Col, Form, Input, InputNumber, Row, Select, Switch } from "antd";
+import { Col, Form, Input, InputNumber, Row, Switch } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { EntityPicker } from "@/components/forms/EntityPicker";
+import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
 import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
 import { NumberInput } from "@/components/forms/NumberInput";
@@ -90,8 +91,15 @@ export const TruckForm = ({
             </Form.Item>
           </Half>
           <Half>
-            <Form.Item label={text("type")} name="type" rules={[{ message: text("typeRequired"), required: true }]}>
-              <Select options={TRUCK_TYPES.map((value) => ({ label: truckTypeLabel(value, t), value }))} />
+            <Form.Item
+              label={text("type")}
+              name="type"
+              rules={[
+                { message: text("typeRequired"), required: true },
+                allowedEnumRule(TRUCK_TYPES, t("forms.enum.legacyValue")),
+              ]}
+            >
+              <EnumSelect options={TRUCK_TYPES.map((value) => ({ label: truckTypeLabel(value, t), value }))} />
             </Form.Item>
           </Half>
           <Half>
@@ -130,8 +138,15 @@ export const TruckForm = ({
           </Half>
           {isEdit ? (
             <Half>
-              <Form.Item label={text("status")} name="status" rules={[{ message: text("statusRequired"), required: true }]}>
-                <Select options={TRUCK_STATUSES.map((value) => ({ label: truckStatusLabel(value, t), value }))} />
+              <Form.Item
+                label={text("status")}
+                name="status"
+                rules={[
+                  { message: text("statusRequired"), required: true },
+                  allowedEnumRule(TRUCK_STATUSES, t("forms.enum.legacyValue")),
+                ]}
+              >
+                <EnumSelect options={TRUCK_STATUSES.map((value) => ({ label: truckStatusLabel(value, t), value }))} />
               </Form.Item>
             </Half>
           ) : (

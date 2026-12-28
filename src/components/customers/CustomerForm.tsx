@@ -2,11 +2,12 @@
  * Form khách hàng, dùng chung cho hộp thêm nhanh, trang thêm và trang sửa.
  * Trạng thái chỉ hiện khi sửa vì khách mới luôn đang hoạt động; địa chỉ và ghi chú thu gọn trong hộp thêm nhanh.
  */
-import { Col, Collapse, Form, Input, Row, Segmented, Select, Switch } from "antd";
+import { Col, Collapse, Form, Input, Row, Segmented, Switch } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { AddressFields } from "@/components/forms/AddressFields";
+import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
 import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
 import { NumberInput } from "@/components/forms/NumberInput";
@@ -161,8 +162,12 @@ export const CustomerForm = ({
             </Form.Item>
           </Half>
           <Half>
-            <Form.Item label={t("customers.info.currency")} name="defaultCurrency">
-              <Select options={CURRENCY_OPTIONS} />
+            <Form.Item
+              label={t("customers.info.currency")}
+              name="defaultCurrency"
+              rules={[allowedEnumRule(CURRENCY_OPTIONS.map((opt) => opt.value), t("forms.enum.legacyValue"))]}
+            >
+              <EnumSelect options={CURRENCY_OPTIONS} />
             </Form.Item>
           </Half>
           <Col span={24}>

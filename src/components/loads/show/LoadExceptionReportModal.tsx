@@ -1,8 +1,10 @@
 /** Báo một sự cố của đơn (POST /api/loads/{id}/exceptions). */
-import { Alert, App, DatePicker, Form, Input, Modal, Select } from "antd";
+import { Alert, App, DatePicker, Form, Input, Modal } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
 
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useLoadExceptions } from "@/hooks/loads/useLoadTracking";
@@ -62,8 +64,15 @@ export function LoadExceptionReportModal({ loadId, onClose, open }: LoadExceptio
     >
       {error ? <Alert data-testid="load-exception-error" message={error} showIcon style={{ marginBottom: 12 }} type="error" /> : null}
       <Form form={form} initialValues={{ type: "DELAY" }} layout="vertical" onFinish={(values) => void report(values)} onKeyDown={preventEnterSubmit}>
-        <Form.Item label={t("loadDetail.exceptions.type")} name="type" rules={[{ required: true }]}>
-          <Select
+        <Form.Item
+          label={t("loadDetail.exceptions.type")}
+          name="type"
+          rules={[
+            { required: true },
+            allowedEnumRule(LOAD_EXCEPTION_TYPES, t("forms.enum.legacyValue")),
+          ]}
+        >
+          <EnumSelect
             options={LOAD_EXCEPTION_TYPES.map((type) => ({ value: type, label: t(`loadDetail.exceptions.types.${type}`) }))}
           />
         </Form.Item>

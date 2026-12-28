@@ -24,8 +24,8 @@
 | L-06 | Chuyến COMPLETED/CANCELLED vẫn sửa được | `fix/form-loi-nang` | xong | Dùng `lockedOf` khóa ở `pages/trips/edit.tsx`; nút Sửa đã ẩn ở chi tiết (`TripShow`) và xem nhanh (`TripQuickView`) khi chuyến đã đóng |
 | L-07 | Không tạo được đơn khi chưa có bảng giá | `feat/form-doi-xe-van-hanh` | chưa làm | Thông điệp rõ theo mã lỗi + giữ nháp đơn cùng trình duyệt |
 | L-08 | Sửa đơn đổi tuyến bị mất giá và kẹt | `feat/form-doi-xe-van-hanh` | chưa làm | Giữ giá tuyến cũ + Báo giá lại + giá tay theo `RATE_OVERRIDE` + đổi tên tự sinh |
-| L-09 | Đơn cũ có nguồn lạ không sửa được (`ENUM_VALUE_INVALID`) | `fix/form-loi-nang` | đang làm | Giá trị ngoài danh sách → trống + nhãn nhắc + bắt buộc chọn lại + dịch `ENUM_VALUE_INVALID` |
-| L-10 | Gõ xong nhấn Tab bị đổi thành gợi ý đầu tiên | `fix/form-loi-nang` | chưa làm | Hạng bằng lái → `Select` có tìm kiếm; 4 `AutoComplete` trong `AddressFields` thêm `defaultActiveFirstOption={false}` |
+| L-09 | Đơn cũ có nguồn lạ không sửa được (`ENUM_VALUE_INVALID`) | `fix/form-loi-nang` | xong | Tạo `EnumSelect` + `allowedEnumRule` cho mọi ô chọn mã enum (để trống + nhắc chọn lại + chặn lưu mã cũ), dịch rõ `ENUM_VALUE_INVALID` |
+| L-10 | Gõ xong nhấn Tab bị đổi thành gợi ý đầu tiên | `fix/form-loi-nang` | đang làm | Hạng bằng lái → `Select` có tìm kiếm; 4 `AutoComplete` trong `AddressFields` thêm `defaultActiveFirstOption={false}` |
 | L-11 | Bỏ dở form mất dữ liệu, không có câu hỏi | `feat/form-chuan-chung` | chưa làm | `useDiscardConfirm` cho hộp + `warnWhenUnsavedChanges` + modal chặn chuyển trang + `beforeunload` |
 | L-12 | Gắn đơn vào chuyến liệt kê cả đơn không gắn được | `feat/form-doi-xe-van-hanh` | chưa làm | Lọc/làm mờ kèm lý do + báo rõ khi chuyến tạo xong mà gắn đơn hỏng + trạng thái/tải trọng xe |
 | L-13 | Báo lỗi hai lần và lời báo khó hiểu | `feat/form-chuan-chung` | chưa làm | Quy tắc C-08, sửa lỗi dòng hàng `0,quantity`, thông báo thành công một câu có tên việc |

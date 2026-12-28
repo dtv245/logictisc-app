@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { AddressCoordinateAutofill } from "@/components/forms/AddressCoordinateAutofill";
 import { AddressFields } from "@/components/forms/AddressFields";
+import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
 import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
 import type { AddressCatalog } from "@/types/address/addressCatalog.types";
@@ -107,9 +108,12 @@ export const TerminalForm = ({
             <Form.Item
               label={t("terminals.info.type")}
               name="type"
-              rules={[{ message: text("typeRequired"), required: true }]}
+              rules={[
+                { message: text("typeRequired"), required: true },
+                allowedEnumRule(TERMINAL_TYPES, t("forms.enum.legacyValue")),
+              ]}
             >
-              <Select
+              <EnumSelect
                 options={TERMINAL_TYPES.map((value) => ({ label: terminalTypeLabel(value, t), value }))}
                 placeholder={text("typeHint")}
               />

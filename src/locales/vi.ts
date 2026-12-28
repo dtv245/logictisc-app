@@ -811,6 +811,7 @@ export const viMessages = {
       },
     },
     actions: { addStop: "Thêm điểm dừng", removeStop: "Xóa điểm dừng" },
+    enum: { legacyValue: "Giá trị cũ không còn dùng, hãy chọn lại." },
     validation: {
       required: "Trường này là bắt buộc.",
       requiredField: "Vui lòng nhập {{field}}.",

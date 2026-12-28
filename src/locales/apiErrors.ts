@@ -67,7 +67,7 @@ export const apiErrorMessages = {
       "RATE_RULE_AMBIGUOUS": "Several rates match with the same priority. Ask accounting to fix the rate setup.",
       "QUOTE_ROUTING_UNAVAILABLE": "The road route could not be calculated. Please try again later.",
       "LOAD_IMMUTABLE_STATUS": "This load is {{status}} and can no longer be changed.",
-      "ENUM_VALUE_INVALID": "{{field}} has an unsupported value. Allowed values: {{allowed}}.",
+      "ENUM_VALUE_INVALID": "The selected value is no longer supported. Please choose an option from the list.",
       "GAP_STILL_VIOLATED": "The load still violates rule {{ruleCode}}. Update the load's {{fieldName}} field first, or dismiss the gap.",
       "GAP_CANNOT_DISMISS_BLOCKING": "Blocking gaps cannot be dismissed. Fill in the missing load data to resolve it."
     },
@@ -90,7 +90,7 @@ export const apiErrorMessages = {
       "Pattern": "Enter a value in the required format.",
       "DecimalMin": "Enter a value of at least {{value}}.",
       "DecimalMax": "Enter a value of at most {{value}}.",
-      "ENUM_VALUE_INVALID": "Choose one of: {{allowed}}."
+      "ENUM_VALUE_INVALID": "This value is no longer supported. Choose an option from the list."
     }
   },
   "vi": {
@@ -159,7 +159,7 @@ export const apiErrorMessages = {
       "RATE_RULE_AMBIGUOUS": "Có nhiều bảng giá cùng độ ưu tiên. Kế toán cần điều chỉnh cấu hình bảng giá.",
       "QUOTE_ROUTING_UNAVAILABLE": "Chưa tính được tuyến đường bộ. Vui lòng thử lại sau.",
       "LOAD_IMMUTABLE_STATUS": "Đơn hàng đang ở trạng thái {{status}} nên không thể thay đổi nữa.",
-      "ENUM_VALUE_INVALID": "Giá trị của {{field}} không hợp lệ. Các giá trị được chấp nhận: {{allowed}}.",
+      "ENUM_VALUE_INVALID": "Giá trị đã chọn không còn được hỗ trợ. Vui lòng chọn lại trong danh sách.",
       "GAP_STILL_VIOLATED": "Đơn hàng vẫn vi phạm luật {{ruleCode}}. Hãy cập nhật trường {{fieldName}} của đơn hàng trước, hoặc bỏ qua gap.",
       "GAP_CANNOT_DISMISS_BLOCKING": "Không thể bỏ qua gap mức BLOCKING. Hãy bổ sung dữ liệu còn thiếu cho đơn hàng để giải quyết."
     },
@@ -182,7 +182,7 @@ export const apiErrorMessages = {
       "Pattern": "Vui lòng nhập đúng định dạng yêu cầu.",
       "DecimalMin": "Vui lòng nhập giá trị ít nhất là {{value}}.",
       "DecimalMax": "Vui lòng nhập giá trị tối đa là {{value}}.",
-      "ENUM_VALUE_INVALID": "Vui lòng chọn một trong các giá trị: {{allowed}}."
+      "ENUM_VALUE_INVALID": "Giá trị cũ không còn dùng, hãy chọn lại trong danh sách."
     }
   }
 } as const;

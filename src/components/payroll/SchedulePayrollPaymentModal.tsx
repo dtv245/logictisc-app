@@ -1,7 +1,9 @@
 /** Hẹn chi trả đúng số thực nhận của bảng lương đã khóa, qua ngân hàng hoặc cổng chi trả đã khai báo. */
-import { Button, Form, Input, Modal, Select, Typography } from "antd";
+import { Button, Form, Input, Modal, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
 
 import { CommandError } from "@/components/ui/CommandError";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
@@ -90,8 +92,15 @@ export const SchedulePayrollPaymentModal = ({ actions, item, retry }: SchedulePa
         </Typography.Paragraph>
         <CommandError error={actions.error} />
         <Form form={form} layout="vertical" onFinish={(values) => void submit(values)} onKeyDown={preventEnterSubmit}>
-          <Form.Item label={text("method")} name="paymentMethod" rules={[{ required: true }]}>
-            <Select options={(["BANK_TRANSFER", "STRIPE"] as const).map((value) => ({ label: text(`methods.${value}`), value }))} />
+          <Form.Item
+            label={text("method")}
+            name="paymentMethod"
+            rules={[
+              { required: true },
+              allowedEnumRule(["BANK_TRANSFER", "STRIPE"], t("forms.enum.legacyValue")),
+            ]}
+          >
+            <EnumSelect options={(["BANK_TRANSFER", "STRIPE"] as const).map((value) => ({ label: text(`methods.${value}`), value }))} />
           </Form.Item>
           <Form.Item label={text("provider")} name="providerKey" rules={[{ max: 100, required: true, whitespace: true }]}>
             <Input maxLength={100} />
