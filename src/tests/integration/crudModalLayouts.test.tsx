@@ -1,5 +1,5 @@
-/** Bề rộng hai cỡ của khung hộp nhập dùng chung (C-02): 860px xếp hai cột, 520px cho hộp tối đa bốn ô. */
-import { render } from "@testing-library/react";
+/** Khung hộp nhập dùng chung (C-02): 860px xếp hai cột, 520px cho hộp tối đa bốn ô, hộp nào cũng có tên. */
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
@@ -17,5 +17,12 @@ describe("Khung hộp nhập dùng chung", () => {
   ])("cỡ $size rộng $width", ({ size, width }) => {
     render(<ResourceModalFrame onCancel={vi.fn()} open size={size} title="Hộp nhập">Nội dung</ResourceModalFrame>);
     expect(document.querySelector(".ant-modal")).toHaveStyle({ width });
+  });
+
+  it("đọc được tên hộp bằng trình đọc màn hình, kể cả khi tiêu đề đổi", () => {
+    const { rerender } = render(<ResourceModalFrame onCancel={vi.fn()} open title="Hẹn chi trả">Nội dung</ResourceModalFrame>);
+    expect(screen.getByRole("dialog", { name: "Hẹn chi trả" })).toBeInTheDocument();
+    rerender(<ResourceModalFrame onCancel={vi.fn()} open title={<b>Hủy phiếu thu</b>}>Nội dung</ResourceModalFrame>);
+    expect(screen.getByRole("dialog", { name: "Hủy phiếu thu" })).toBeInTheDocument();
   });
 });
