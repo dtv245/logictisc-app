@@ -1,18 +1,13 @@
 /** Khung nhìn của bản đồ và ba nút phóng to, thu nhỏ, về khung nhìn đầy đủ. */
-import { Button } from "antd";
-import { LocateFixed, Minus, Plus } from "lucide-react";
-import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useMap } from "@/components/map/MapContext";
+import { MapZoomControls } from "@/components/map/MapZoomControls";
 import type { MapboxLngLat } from "@/types/tms-flow/mapbox.types";
 import { planFocusCamera, type MapPadding } from "@/utils/tms-flow/focusCamera";
 
 const MOVE_MS = 800;
-
-const MapButton = ({ icon, label, onClick }: { icon: ReactNode; label: string; onClick: () => void }) => (
-  <Button aria-label={label} icon={icon} onClick={onClick} title={label} />
-);
 
 interface MapViewProps {
   /** Khung nhìn chỉ đổi khi khóa này đổi, để dữ liệu tải lại không kéo bản đồ khỏi chỗ đang xem. */
@@ -52,10 +47,13 @@ export const MapView = ({ focusKey, hasButtons = true, padding, points }: MapVie
 
   if (!hasButtons) return null;
   return (
-    <div className="map-buttons">
-      <MapButton icon={<Plus />} label={t("fleetMap.map.zoomIn")} onClick={() => map.zoomIn()} />
-      <MapButton icon={<Minus />} label={t("fleetMap.map.zoomOut")} onClick={() => map.zoomOut()} />
-      <MapButton icon={<LocateFixed />} label={t("fleetMap.map.recenter")} onClick={focus} />
-    </div>
+    <MapZoomControls
+      handleRecenter={focus}
+      handleZoomIn={() => map.zoomIn()}
+      handleZoomOut={() => map.zoomOut()}
+      recenterLabel={t("fleetMap.map.recenter")}
+      zoomInLabel={t("fleetMap.map.zoomIn")}
+      zoomOutLabel={t("fleetMap.map.zoomOut")}
+    />
   );
 };

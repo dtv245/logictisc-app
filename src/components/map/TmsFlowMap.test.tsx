@@ -196,15 +196,11 @@ describe("TmsFlowMap route states", () => {
         "Quãng đường & thời gian ước tính: —",
       );
       expect(screen.queryByText(/đường thẳng tham khảo/i)).not.toBeInTheDocument();
-      expect(screen.getByTestId("mapbox-fallback-notice")).toHaveStyle({ height: "100%" });
-      expect(screen.getByTestId("dispatch-map-fallback-status-banner")).toHaveStyle({
-        fontSize: "16px",
-        textAlign: "center",
-      });
-      expect(screen.getByTestId("tms-map-text-route")).toHaveStyle({
-        fontSize: "16px",
-        textAlign: "center",
-      });
+      // Kích thước và màu của khung nằm trong tms-flow.scss, theo nền sáng và nền tối.
+      expect(screen.getByTestId("mapbox-fallback-notice")).toHaveClass("tms-map__fallback-box");
+      expect(screen.getByTestId("dispatch-map-fallback-status-banner")).toHaveClass("tms-map__fallback-message");
+      expect(screen.getByTestId("tms-map-text-route")).toHaveClass("tms-map__fallback-route");
+      expect(screen.getByTestId("mapbox-fallback-notice")).not.toHaveAttribute("style");
       warnSpy.mockRestore();
     });
 

@@ -2,11 +2,9 @@
  * SPLIT-02: pure data helpers for the dispatch map — GeoJSON sources, vehicle
  * status symbols/colours and HTML escaping for popups.
  */
-import { theme, type GlobalToken } from "antd";
-
 import { vehicleIconId } from "@/lib/mapbox/mapIcons";
+import type { StatusTone } from "@/types/status.types";
 import type { DispatchMapVehiclePoint, MapboxLngLat } from "@/types/tms-flow/mapbox.types";
-import { statusColors as toneColors } from "@/utils/status/statusPalette";
 import { statusTone } from "@/utils/status/statusTone";
 
 export function escapeHtml(text: string): string {
@@ -24,21 +22,20 @@ export function statusSymbol(status: DispatchMapVehiclePoint["displayStatus"]): 
   return "■";
 }
 
-/** Popup của Mapbox luôn nền trắng, nên lấy bảng màu sáng dù app đang ở chế độ tối. */
-const LIGHT_TOKEN = theme.getDesignToken() as GlobalToken;
+/** Chữ trạng thái trong khung thông tin: cùng tông với nhãn trong bảng, đổi theo nền sáng, tối của app. */
+const TONE_TEXT: Record<StatusTone, string> = {
+  error: "var(--color-error-text)",
+  moving: "var(--color-info-text)",
+  neutral: "var(--color-neutral-text)",
+  processing: "var(--color-info-text)",
+  success: "var(--color-success-text)",
+  suggestion: "var(--color-text)",
+  urgent: "var(--color-error-text)",
+  warning: "var(--color-warning-text)",
+};
 
-/**
- * Popup colours of a vehicle status: the same tone as its label in tables, so the text stays
- * readable (the solid gold of a maintenance icon is not, on white).
- */
-export function statusColors(status: DispatchMapVehiclePoint["displayStatus"]): {
-  bg: string;
-  border: string;
-  text: string;
-} {
-  const { background, border, text } = toneColors(statusTone(status, "trucks"), LIGHT_TOKEN);
-  return { bg: background, border, text };
-}
+export const statusTextColor = (status: DispatchMapVehiclePoint["displayStatus"]): string =>
+  TONE_TEXT[statusTone(status, "trucks")];
 
 export function buildRouteFeatureCollection(
   coordinates: MapboxLngLat[],

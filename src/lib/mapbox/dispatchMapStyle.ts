@@ -4,8 +4,8 @@
  */
 import type { Map as MapboxMap } from "mapbox-gl";
 
-import { MAP_ICON_HALO, MAP_ICON_PALETTE, MAP_ROUTE_COLOR } from "@/lib/mapbox/mapIcons";
-import { detectMapTheme, vehicleIconLayer } from "@/lib/mapbox/registerMapIcons";
+import { MAP_ICON_HALO, MAP_ROUTE_COLOR, MAP_VEHICLE_COLOR } from "@/lib/mapbox/mapIcons";
+import { detectMapTheme, vehicleHeadingLayer, vehicleIconLayer } from "@/lib/mapbox/registerMapIcons";
 
 export const ROUTE_SOURCE_ID = "dispatch-route-source";
 export const ROUTE_CASING_LAYER_ID = "dispatch-route-casing";
@@ -15,6 +15,7 @@ export const ROUTE_DASHED_LAYER_ID = "dispatch-route-dashed";
 export const VEHICLES_CLUSTER_SOURCE_ID = "dispatch-vehicles-cluster-source";
 export const VEHICLES_CLUSTER_CIRCLE_LAYER_ID = "dispatch-vehicles-cluster-circle";
 export const VEHICLES_CLUSTER_COUNT_LAYER_ID = "dispatch-vehicles-cluster-count";
+export const VEHICLES_HEADING_LAYER_ID = "dispatch-vehicles-heading";
 export const VEHICLES_UNCLUSTERED_LAYER_ID = "dispatch-vehicles-unclustered-point";
 
 export const DEFAULT_VIETNAM_CENTER: [number, number] = [106.660172, 10.762622];
@@ -74,7 +75,7 @@ export function customizeMapboxStyleLayers(map: MapboxMap, primaryColor: string)
         "line-join": "round",
       },
       paint: {
-        "line-color": "#ffffff",
+        "line-color": MAP_ICON_HALO[theme],
         "line-width": 9,
         "line-opacity": 0.95,
       },
@@ -135,7 +136,7 @@ export function customizeMapboxStyleLayers(map: MapboxMap, primaryColor: string)
       source: VEHICLES_CLUSTER_SOURCE_ID,
       filter: ["has", "point_count"],
       paint: {
-        "circle-color": MAP_ICON_PALETTE.logistics.light,
+        "circle-color": MAP_VEHICLE_COLOR,
         "circle-radius": ["step", ["get", "point_count"], 18, 10, 22, 30, 26],
         "circle-stroke-width": 2,
         "circle-stroke-color": MAP_ICON_HALO[theme],
@@ -159,8 +160,11 @@ export function customizeMapboxStyleLayers(map: MapboxMap, primaryColor: string)
     });
   }
 
-  // Vehicles outside a cluster are fleet trucks from the shared icon set (ceta-vehicle-<status>),
-  // rotated by heading. The selected/assigned vehicle is a DOM marker (dispatchMapMarkers), never here.
+  // Vehicles outside a cluster come from the shared icon set (ceta-vehicle-<status>), with an arrow
+  // for the heading. The selected/assigned vehicle is a DOM marker (dispatchMapMarkers), never here.
+  if (!map.getLayer(VEHICLES_HEADING_LAYER_ID)) {
+    map.addLayer(vehicleHeadingLayer(VEHICLES_HEADING_LAYER_ID, VEHICLES_CLUSTER_SOURCE_ID));
+  }
   if (!map.getLayer(VEHICLES_UNCLUSTERED_LAYER_ID)) {
     map.addLayer(vehicleIconLayer(VEHICLES_UNCLUSTERED_LAYER_ID, VEHICLES_CLUSTER_SOURCE_ID));
   }

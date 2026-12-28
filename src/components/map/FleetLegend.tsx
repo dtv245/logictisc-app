@@ -1,7 +1,8 @@
-/** Chú thích màu xe và hai kiểu nét của tuyến đường. */
+/** Chú thích chấm trạng thái của xe và hai màu của tuyến đường. */
 import { theme } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { MAP_ROUTE_COLOR, MAP_ROUTE_DONE_COLOR } from "@/lib/mapbox/mapIcons";
 import { isDarkTheme } from "@/utils/status/statusPalette";
 import { FLEET_STATES, fleetColor } from "@/utils/tms-flow/fleetPalette";
 
@@ -9,7 +10,6 @@ export const FleetLegend = () => {
   const { t } = useTranslation();
   const { token } = theme.useToken();
   const isDark = isDarkTheme(token);
-  const lineColor = fleetColor("running", isDark);
 
   return (
     <ul aria-label={t("fleetMap.legend.title")} className="fleet-legend">
@@ -20,15 +20,11 @@ export const FleetLegend = () => {
         </li>
       ))}
       <li>
-        <span aria-hidden="true" className="fleet-legend__line" style={{ borderTopColor: lineColor }} />
+        <span aria-hidden="true" className="fleet-legend__line" style={{ borderTopColor: MAP_ROUTE_DONE_COLOR }} />
         {t("fleetMap.legend.done")}
       </li>
       <li>
-        <span
-          aria-hidden="true"
-          className="fleet-legend__line fleet-legend__line--dotted"
-          style={{ borderTopColor: lineColor }}
-        />
+        <span aria-hidden="true" className="fleet-legend__line" style={{ borderTopColor: MAP_ROUTE_COLOR }} />
         {t("fleetMap.legend.remaining")}
       </li>
     </ul>

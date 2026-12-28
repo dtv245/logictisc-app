@@ -14,6 +14,7 @@ import {
   MAP_ICON_PALETTE,
   MAP_ICON_PIXEL_RATIO,
   MAP_ICONS,
+  MAP_VEHICLE_COLOR,
   VEHICLE_HEADING_ICON,
   buildMapIconSvg,
   buildVehicleHeadingSvg,
@@ -23,7 +24,7 @@ import {
 
 export const MAP_ICON_PREFIX = "ceta-";
 /** Ảnh mũi tên hướng đi (SDF). */
-const HEADING_PIXEL_RATIO = MAP_ICON_PIXEL_RATIO.puck;
+const HEADING_PIXEL_RATIO = 2;
 const iconPixelRatio = (id: MapIconId): number => MAP_ICON_PIXEL_RATIO[MAP_ICONS[id].shape];
 
 /** Tên ảnh trong style Mapbox của một icon. */
@@ -164,31 +165,27 @@ const IS_LOCATION_LOST: ExpressionSpecification = [
   ["boolean", ["get", "stale"], false],
 ];
 
-/**
- * Mũi tên hướng đi quanh chấm vị trí của xe ĐANG CHỌN; đặt ngay trên vehicleLocationLayer.
- * Xe trong đội không cần mũi tên: chính hình xe tải đã xoay theo heading. Feature cần "heading" (độ).
- */
-export function vehicleHeadingLayer(id: string, source: string, theme: MapTheme): SymbolLayerSpecification {
+/** Nhìn toàn quốc: xe gọn để không che nhau; lại gần thì về đúng cỡ. Mũi tên và dấu xe phải cùng cỡ. */
+const VEHICLE_ICON_SIZE: ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 5, 0.75, 10, 0.9, 14, 1];
+
+/** Mũi tên hướng đi quanh dấu xe, đặt ngay dưới vehicleIconLayer. Feature cần "heading" (độ). */
+export function vehicleHeadingLayer(id: string, source: string): SymbolLayerSpecification {
   return {
     id,
     type: "symbol",
     source,
-    filter: [
-      "all",
-      ["!", ["has", "point_count"]],
-      IS_SELECTED,
-      ["has", "heading"],
-      ["!", IS_LOCATION_LOST],
-    ],
+    // Mất tín hiệu hoặc vị trí cũ thì hướng đi không còn đúng.
+    filter: ["all", ["!", ["has", "point_count"]], ["has", "heading"], ["!", IS_LOCATION_LOST]],
     layout: {
       "icon-image": mapIconImageId(VEHICLE_HEADING_ICON),
+      "icon-size": VEHICLE_ICON_SIZE,
       "icon-rotate": ["get", "heading"],
       "icon-rotation-alignment": "map",
       "icon-allow-overlap": true,
       "icon-ignore-placement": true,
     },
     paint: {
-      "icon-color": MAP_ICON_PALETTE.location[theme],
+      "icon-color": MAP_VEHICLE_COLOR,
     },
   };
 }
@@ -197,9 +194,9 @@ export function vehicleHeadingLayer(id: string, source: string, theme: MapTheme)
 export const DIMMED_VEHICLE_OPACITY = 0.25;
 
 /**
- * Xe trong đội (trừ xe đang chọn): xe tải nhìn từ trên xuống theo "status"
- * (in_use | available | delayed | maintenance | out_of_service | signal_lost | unknown),
- * xoay theo "heading" và nằm phẳng trên mặt bản đồ. Không có nhãn: biển số chỉ hiện khi chọn xe.
+ * Xe trong đội (trừ xe đang chọn): vòng tròn có chấm theo "status"
+ * (in_use | available | delayed | maintenance | out_of_service | signal_lost | unknown).
+ * Không có nhãn: biển số chỉ hiện khi chọn xe.
  */
 export function vehicleIconLayer(id: string, source: string): SymbolLayerSpecification {
   return {
@@ -209,11 +206,7 @@ export function vehicleIconLayer(id: string, source: string): SymbolLayerSpecifi
     filter: ["all", ["!", ["has", "point_count"]], ["!", IS_SELECTED]],
     layout: {
       "icon-image": imageExpr("vehicle-", "status", "vehicle-unknown"),
-      // Nhìn toàn quốc: xe gọn để không che nhau; lại gần: xe lớn dần để thấy rõ chi tiết.
-      "icon-size": ["interpolate", ["linear"], ["zoom"], 5, 0.75, 10, 0.95, 14, 1.2, 17, 1.6],
-      // Mất tín hiệu thì hướng đi không còn đúng: xe đứng thẳng.
-      "icon-rotate": ["case", ["==", ["get", "status"], "signal_lost"], 0, ["coalesce", ["get", "heading"], 0]],
-      "icon-rotation-alignment": "map",
+      "icon-size": VEHICLE_ICON_SIZE,
       "icon-allow-overlap": true,
       "icon-ignore-placement": true,
       "symbol-sort-key": ["case", ["boolean", ["get", "dimmed"], false], 0, 1],
