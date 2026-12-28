@@ -71,7 +71,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   background:
-    radial-gradient(circle at top, rgb(37 99 235 / 8%), transparent 40%),
+    radial-gradient(circle at top, rgb(var(--color-primary-rgb) / 8%), transparent 40%),
     var(--color-bg-layout);
 
   @media (max-width: 480px) {
@@ -336,7 +336,7 @@
     margin: 0;
     font-size: 20px;
     font-weight: v.$font-weight-semibold;
-    line-height: 32px;
+    line-height: 28px;
   }
 
   .ant-typography-secondary {
@@ -1311,8 +1311,9 @@
   }
 
   .ant-result-title {
-    font-size: 28px;
-    line-height: 1.2;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 28px;
     margin-bottom: 8px;
     word-break: break-word;
   }
@@ -1348,10 +1349,6 @@
       svg {
         max-height: 150px;
       }
-    }
-
-    .ant-result-title {
-      font-size: 24px;
     }
 
     .ant-result-subtitle {
@@ -1858,7 +1855,8 @@
 
 .stat-card__value {
   color: var(--color-text);
-  font-size: 24px;
+  font-size: 28px;
+  font-weight: 600;
   line-height: 36px;
   font-variant-numeric: tabular-nums;
 

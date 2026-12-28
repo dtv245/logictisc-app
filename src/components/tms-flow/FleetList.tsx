@@ -1,6 +1,6 @@
 /** Danh sách xe bên cạnh bản đồ: tìm, lọc theo tình trạng, chọn một xe để xem tuyến. */
 import { SearchOutlined } from "@ant-design/icons";
-import { Alert, Button, Empty, Flex, Input, Progress, Segmented, Skeleton, theme } from "antd";
+import { Alert, Button, Empty, Flex, Input, Progress, Segmented, Skeleton } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { FleetDot } from "@/components/map/FleetDot";
@@ -9,9 +9,7 @@ import type { useFleet } from "@/hooks/tms-flow/useFleet";
 import { useFleetFormat } from "@/hooks/tms-flow/useFleetFormat";
 import type { FleetFilter, FleetRoute, FleetVehicle } from "@/types/tms-flow/fleet.types";
 import { displayValue } from "@/utils/formatters/display";
-import { isDarkTheme } from "@/utils/status/statusPalette";
 import { countFleet } from "@/utils/tms-flow/fleet";
-import { fleetColor } from "@/utils/tms-flow/fleetPalette";
 
 interface FleetRowProps {
   isSelected: boolean;
@@ -22,7 +20,6 @@ interface FleetRowProps {
 
 const FleetRow = ({ isSelected, onSelect, route, vehicle }: FleetRowProps) => {
   const { t } = useTranslation();
-  const { token } = theme.useToken();
   const { number, stopPlace, tag, tons } = useFleetFormat();
   const { plate, position, state, stops, trip, truck } = vehicle;
 
@@ -58,7 +55,7 @@ const FleetRow = ({ isSelected, onSelect, route, vehicle }: FleetRowProps) => {
                 percent={percent}
                 showInfo={false}
                 size="small"
-                strokeColor={fleetColor(state, isDarkTheme(token))}
+                status={state === "late" ? "exception" : "normal"}
               />
               <span>{t("fleetMap.list.remaining", { km: number(remainingKm) })}</span>
             </span>

@@ -226,13 +226,6 @@ a {
   opacity: 1;
 }
 
-.ant-input:not([disabled]),
-.ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled),
-.ant-select:not(.ant-select-disabled) .ant-select-selector,
-.ant-picker:not(.ant-picker-disabled) {
-  border-color: var(--color-control-boundary);
-}
-
 .ant-tag-green {
   color: var(--color-success-text) !important;
 }
@@ -244,23 +237,6 @@ a {
 .ant-tag-orange,
 .ant-tag-warning {
   color: var(--color-warning-text) !important;
-}
-
-.ant-btn-default:not(:disabled),
-.ant-input:not([disabled]),
-.ant-input-affix-wrapper:not(.ant-input-affix-wrapper-disabled),
-.ant-select:not(.ant-select-disabled) .ant-select-selector,
-.ant-input-number-outlined:not(.ant-input-number-disabled),
-.ant-input-number-outlined + .ant-space-addon,
-.ant-picker:not(.ant-picker-disabled) {
-  border-color: var(--color-control-boundary) !important;
-}
-
-.ant-picker:not(.ant-picker-disabled) {
-  border-top-color: var(--color-control-boundary) !important;
-  border-right-color: var(--color-control-boundary) !important;
-  border-bottom-color: var(--color-control-boundary) !important;
-  border-left-color: var(--color-control-boundary) !important;
 }
 
 .ant-picker .ant-picker-suffix,
@@ -284,6 +260,16 @@ a {
   outline-offset: 2px !important;
 }
 
+// Ô nhập đã có viền tím và quầng tím của antd, thêm một viền nữa thì chồng hai khung.
+// Viền trong suốt vẫn hiện ở chế độ tương phản cao của hệ điều hành.
+.ant-input:focus-visible,
+.ant-input-affix-wrapper input:focus-visible,
+.ant-input-number-input:focus-visible,
+.ant-picker input:focus-visible,
+.ant-select input:focus-visible {
+  outline-color: transparent !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -294,6 +280,12 @@ a {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
   }
+}
+
+.ant-table,
+.ant-statistic,
+.ant-descriptions {
+  font-variant-numeric: tabular-nums;
 }
 
 .lucide {
