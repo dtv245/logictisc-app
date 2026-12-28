@@ -2,7 +2,7 @@ import { Navigate } from "react-router-dom";
 
 import { ALL_NAV_ITEMS } from "@/components/layout/navVisibility";
 import { useAllowedNavKeys } from "@/components/layout/useAllowedNavKeys";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import { FullPageLoader } from "@/router/FullPageLoader";
 
 /** Đưa người vừa đăng nhập tới mục đầu tiên trong menu mà họ được xem. */

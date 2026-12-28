@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { TerminalForm } from "@/components/terminals/TerminalForm";
-import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
+import { useResourceCreateModal } from "@/hooks/crud/useResourceCreateModal";
 import type { Terminal } from "@/types/terminals/terminal.types";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { isTerminalCodeTaken, terminalFieldErrors } from "@/utils/terminals/terminalDisplay";

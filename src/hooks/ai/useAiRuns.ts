@@ -3,7 +3,7 @@ import { useMany } from "@refinedev/core";
 import { useQuery } from "@tanstack/react-query";
 
 import { aiQueryKeys, fetchAiRuns } from "@/api/ai/ai.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { AiRunFilter } from "@/types/ai/aiSettings.types";
 import type { Load } from "@/types/loads/load.types";
 

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useLoadDraft } from "@/hooks/loads/useLoadDraft";
 
-vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ data: { id: "u1", tenantKey: "t1" } }) }));
+vi.mock("@/hooks/auth/useCurrentUser", () => ({ useCurrentUser: () => ({ data: { id: "u1", tenantKey: "t1" } }) }));
 
 const KEY = "logisticsx.loadDraft.t1.u1";
 const stored = () => JSON.parse(localStorage.getItem(KEY) ?? "null") as { values: Record<string, unknown> } | null;

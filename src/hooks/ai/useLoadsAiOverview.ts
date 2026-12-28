@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { aiQueryKeys, fetchLoadsAiOverview } from "@/api/ai/ai.api";
 import type { LoadAiOverviewItem } from "@/types/ai/ai.types";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 
 export function useLoadsAiOverview(loadIds: string[], enabled = true) {
   const { tenant } = useCurrentTenant();

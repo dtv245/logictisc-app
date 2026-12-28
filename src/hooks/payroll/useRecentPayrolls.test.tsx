@@ -5,7 +5,7 @@ import { useRecentPayrolls } from "@/hooks/payroll/useRecentPayrolls";
 import { payrollId } from "@/tests/fixtures/payroll";
 
 const user = vi.hoisted(() => ({ current: { id: "user-1", tenantKey: "acme" } as { id: string; tenantKey: string } | undefined }));
-vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ data: user.current }) }));
+vi.mock("@/hooks/auth/useCurrentUser", () => ({ useCurrentUser: () => ({ data: user.current }) }));
 const other = "77777777-7777-4777-8777-777777777777";
 
 describe("bảng lương đã mở trên máy này", () => {

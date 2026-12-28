@@ -6,7 +6,7 @@ import { useCan, useDataProvider } from "@refinedev/core";
 import { useQueries } from "@tanstack/react-query";
 
 import { TRIP_EXECUTION_ENDPOINTS } from "@/api/trips/tripExecution.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { Load } from "@/types/loads/load.types";
 import type { Trip } from "@/types/trips/trip.types";
 import type { TripDriverAssignment } from "@/types/trips/trips.types";

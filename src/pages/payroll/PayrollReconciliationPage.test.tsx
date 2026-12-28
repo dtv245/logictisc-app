@@ -8,7 +8,7 @@ import { PayrollReconciliationPage } from "@/pages/payroll/PayrollReconciliation
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { payment } from "@/tests/fixtures/payroll";
 
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 
 const evidenceCase = {
   amount: "811.21", caseEventId: "88888888-8888-4888-8888-888888888888", currency: "EUR", occurredAt: "2026-10-02T10:00:00Z", outcome: "SUCCEEDED", paymentId: payment.id,

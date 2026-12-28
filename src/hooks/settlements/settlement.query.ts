@@ -12,7 +12,7 @@ import type {
 } from "@/types/settlements/settlement.dto";
 import { SETTLEMENT_ENDPOINTS } from "@/api/settlements/settlement.api";
 import { settlementKeys } from "@/api/settlements/settlement.keys";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { isUuid } from "@/utils/uuid";
 import { useQueryClient } from "@tanstack/react-query";

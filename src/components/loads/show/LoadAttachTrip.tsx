@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import { tmsEndpoints } from "@/api/tms-flow/tmsFlow.api";
 import { useTripPlanningActions } from "@/hooks/trips/useTripPlanning";
-import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
+import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import type { ApiError } from "@/types/api.types";
 import type { Trip } from "@/types/trips/trip.types";
 import { apiErrorText } from "@/utils/apiErrorText";

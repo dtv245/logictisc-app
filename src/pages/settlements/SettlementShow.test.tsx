@@ -14,7 +14,7 @@ import { settlement, settlementId } from "@/tests/fixtures/settlement";
 import type { DriverSettlementView, SettlementLineView } from "@/types/settlements/settlement.dto";
 import { KM_PER_MILE } from "@/utils/loads/loadUnits";
 
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance", tenantName: "Vận tải Kiểm Thử" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance", tenantName: "Vận tải Kiểm Thử" } }) }));
 
 const page = <Routes><Route element={<SettlementShow />} path="/settlements/:id" /></Routes>;
 const options = { initialEntries: [`/settlements/${settlementId}`] };

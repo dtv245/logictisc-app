@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { TripForm } from "@/components/trips/TripForm";
-import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
+import { useResourceCreateModal } from "@/hooks/crud/useResourceCreateModal";
 import { useTripCreateSubmit } from "@/hooks/trips/useTripCreateSubmit";
 import type { TripView } from "@/types/handoff.generated";
 

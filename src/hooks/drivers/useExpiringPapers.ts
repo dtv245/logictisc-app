@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { DriverExpiringItemView, DriverExpiringType } from "@/types/drivers/driver-profile.types";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { formatDateOnly } from "@/utils/formatters/dateTime";

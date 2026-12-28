@@ -8,7 +8,7 @@ import { ApiHttpError } from "@/lib/httpError";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { payment, payroll } from "@/tests/fixtures/payroll";
 
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 
 const item = payroll.items[0]!;
 const show = (status: string, request: (options: CustomParams) => Promise<unknown>, role = "ADMIN") =>

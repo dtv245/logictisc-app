@@ -20,7 +20,7 @@ import {
   tmsKeys,
 } from "@/api/tms-flow/tmsFlow.api";
 import { TMS_LOAD_PAGE_SIZE } from "@/constants/tms";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { PagedResponse } from "@/types/api.types";
 import type { LoadResponse } from "@/types/loads/load.dto";
 import type {

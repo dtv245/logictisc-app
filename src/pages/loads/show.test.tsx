@@ -45,7 +45,7 @@ vi.mock("@refinedev/core", () => ({
   useDataProvider: () => () => ({ custom: state.providerCustom }),
   useInvalidate: () => vi.fn(),
 }));
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-1" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-1" } }) }));
 vi.mock("@/hooks/ai/useAiFeatures", () => ({ useAiFeatures: () => ({ enabled: state.ai }) }));
 vi.mock("@/hooks/ai/useLoadsAiOverview", () => ({ useLoadsAiOverview: () => ({ getOverview: () => undefined }) }));
 vi.mock("@/hooks/ai/useLoadAiGaps", () => ({ useLoadAiGaps: () => ({ activeGaps: [], refetch: vi.fn() }) }));

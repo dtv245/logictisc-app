@@ -9,7 +9,7 @@ import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import { payroll, payrollId } from "@/tests/fixtures/payroll";
 import { tenantKey } from "@/tests/fixtures/finance";
 import { ApiHttpError } from "@/lib/httpError";
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 function Probe({ run = payroll, command = { action: "submit-review" } }: { run?: PayrollRun; command?: PayrollCommand }) {
   const actions = usePayrollActions(run); const access = useCan({ resource: "payroll", action: "PAYROLL_VIEW" });
   return <><button disabled={access.isLoading} onClick={() => void actions.execute(command).catch(() => undefined)}>Execute</button><span>{actions.pending ? "pending" : "idle"}</span><span>{actions.error?.message}</span>

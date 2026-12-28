@@ -4,7 +4,7 @@ import type { FormInstance } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useDiscardConfirm } from "@/hooks/useDiscardConfirm";
+import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import type { ApiError } from "@/types/api.types";

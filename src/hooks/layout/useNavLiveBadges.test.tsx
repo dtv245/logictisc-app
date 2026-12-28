@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
 import { fetchPendingSuggestions } from "@/api/tms-flow/tmsFlow.api";
-import { useNavLiveBadges } from "@/hooks/useNavLiveBadges";
+import { useNavLiveBadges } from "@/hooks/layout/useNavLiveBadges";
 import type { DriverExpiringItemView } from "@/types/drivers/driver-profile.types";
 import type { TmsAiSuggestion } from "@/types/tms-flow/tmsFlow.types";
 
@@ -19,7 +19,7 @@ vi.mock("@/api/drivers/driver-profile.api", () => ({
   },
 }));
 
-vi.mock("@/hooks/useCurrentTenant", () => ({
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({
   useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-mock" } }),
 }));
 

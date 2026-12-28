@@ -14,7 +14,7 @@ import { financialQueryKeys } from "@/api/profitability/profitability.api";
 import { ApiHttpError } from "@/lib/httpError";
 import type { AccessorialChargeView } from "@/types/accessorials/accessorial.types";
 import { useAccessorialApproval } from "@/hooks/accessorials/useAccessorialApproval";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 
 export const AccessorialChargesTable = ({ loadId }: { loadId: string }) => {
   const { t, i18n } = useTranslation();

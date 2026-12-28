@@ -13,7 +13,7 @@ import { formatDateTime } from "@/utils/formatters/dateTime";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
 import { financialQueryKeys } from "@/api/profitability/profitability.api";
 import { useShipmentCostWorkflow } from "@/hooks/shipment-costs/useShipmentCostWorkflow";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { ApiResponse } from "@/types/api.types";
 import { RAW_RESPONSE_META } from "@/constants/api";
 import type { ApiHttpError } from "@/lib/httpError";

@@ -11,7 +11,7 @@ import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import type { Notification } from "@/types/notifications/notifications.types";
 import { playNotificationSound } from "@/utils/notifications/notificationSound";
 
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-finance" } }) }));
 vi.mock("@/utils/notifications/notificationSound", () => ({ playNotificationSound: vi.fn() }));
 
 const notice = (id: string, overrides: Partial<Notification>): Notification => ({

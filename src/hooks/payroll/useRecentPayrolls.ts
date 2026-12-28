@@ -4,7 +4,7 @@
  */
 import { useCallback, useMemo, useState } from "react";
 
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import { forgetRecentSelection, readRecentSelections, rememberRecentSelection, type SelectionStorage } from "@/utils/recentSelections";
 import { isUuid } from "@/utils/uuid";
 

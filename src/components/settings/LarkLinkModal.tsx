@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { TwoLineCell } from "@/components/ui/TwoLineCell";
 import { useLarkPeople, type LarkRun } from "@/hooks/lark/useLarkSettings";
-import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
+import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import type { LarkEmployee } from "@/types/lark/larkSettings.types";
 
 interface LarkLinkModalProps {

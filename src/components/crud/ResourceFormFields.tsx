@@ -9,7 +9,7 @@ import { isFullWidthControl } from "@/lib/crud/resourceForms";
 import type { ResourceFormDefinition } from "@/types/crud/resourceForm.types";
 import { FieldRenderer } from "@/components/crud/FieldRenderer";
 import { ResourceFormSectionCard } from "@/components/crud/ResourceFormSectionCard";
-import { useResourceFormSections } from "@/hooks/resources/useResourceFormSections";
+import { useResourceFormSections } from "@/hooks/crud/useResourceFormSections";
 
 export interface ResourceFormFieldsProps {
   /**

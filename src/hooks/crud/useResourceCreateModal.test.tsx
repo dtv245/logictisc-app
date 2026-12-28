@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
+import { useResourceCreateModal } from "@/hooks/crud/useResourceCreateModal";
 import type { ApiError } from "@/types/api.types";
 
 type Props = {
@@ -35,7 +35,7 @@ vi.mock("@refinedev/antd", () => ({
 }));
 vi.mock("@refinedev/core", () => ({ useWarnAboutChange: () => ({ warnWhen: true }) }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock("@/hooks/useDiscardConfirm", () => ({ useDiscardConfirm: () => ({ onCancel: vi.fn() }) }));
+vi.mock("@/hooks/ui/useDiscardConfirm", () => ({ useDiscardConfirm: () => ({ onCancel: vi.fn() }) }));
 vi.mock("@/lib/apiErrorNotification", () => ({
   createApiErrorNotification: (_e: unknown, _t: unknown, options: { key: string }) => ({ key: options.key }),
 }));

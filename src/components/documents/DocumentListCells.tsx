@@ -7,7 +7,7 @@ import { FileIcon } from "@/components/documents/FileIcon";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { TwoLineCell } from "@/components/ui/TwoLineCell";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
-import { useQuickViewParam } from "@/hooks/useQuickViewParam";
+import { useQuickViewParam } from "@/hooks/crud/useQuickViewParam";
 import type { Document } from "@/types/documents/document.types";
 import { documentState, documentTypeLabel, fileSize } from "@/utils/documents/documentDisplay";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";

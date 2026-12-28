@@ -15,7 +15,7 @@ import { recordPath, routes } from "@/constants/routes";
 import type { useDriverBoard } from "@/hooks/drivers/useDriverBoard";
 import { useDriverFormat } from "@/hooks/drivers/useDriverFormat";
 import { useDriverReadiness, type DriverReadiness } from "@/hooks/drivers/useDriverReadiness";
-import { useQuickViewRecord } from "@/hooks/useQuickViewRecord";
+import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { DriverDirectoryItem } from "@/types/drivers/driver-profile.types";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { resolveAsyncState } from "@/utils/asyncStateModel";

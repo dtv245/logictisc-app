@@ -2,7 +2,7 @@ import { Form, type FormInstance } from "antd";
 import { useEffect, useRef } from "react";
 
 import { buildAddressQueryCandidates, geocodeAddressCoordinates } from "@/api/loads/geocode.api";
-import { useDebouncedSearch } from "@/hooks/useDebouncedSearch";
+import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import { loadAddressCatalog } from "@/utils/addressCatalog";
 import { coordinateFieldNames, fillCoordinates } from "@/utils/forms/coordinateFields";
 import { isUsableCoordinate } from "@/utils/routeEstimate";

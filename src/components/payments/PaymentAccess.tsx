@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { PAYMENT_COMMANDS_RUNTIME_VERIFIED } from "@/api/payments/paymentCommands";
 import { ForbiddenState } from "@/components/ui/ErrorStates";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 
 interface PaymentAccessProps {
   action: "create" | "edit" | "PAYMENT_CANCEL";

@@ -6,9 +6,9 @@ import { BankOutlined } from "@ant-design/icons";
 import { Alert, Button, Card, Space, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { useApiError } from "@/hooks/useApiError";
-import { useSwitchTenant } from "@/hooks/useSwitchTenant";
-import { useTenantList } from "@/hooks/useTenantList";
+import { useApiError } from "@/hooks/ui/useApiError";
+import { useSwitchTenant } from "@/hooks/auth/useSwitchTenant";
+import { useTenantList } from "@/hooks/auth/useTenantList";
 
 export const SelectTenantPage = () => {
   const { t } = useTranslation();

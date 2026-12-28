@@ -5,7 +5,7 @@ import { useMemo } from "react";
 
 import { fetchCustomerBalance } from "@/api/customers/customers.api";
 import { DEFAULT_CURRENCY } from "@/constants/currency";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { ApiError } from "@/types/api.types";
 import type { Customer } from "@/types/customers/customer.types";
 import type { Invoice } from "@/types/invoices/invoice.types";

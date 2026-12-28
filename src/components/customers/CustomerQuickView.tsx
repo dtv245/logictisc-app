@@ -21,7 +21,7 @@ import { TagRows } from "@/components/ui/TagRows";
 import { loadShowPath, recordPath, routes } from "@/constants/routes";
 import { useCustomerActivity } from "@/hooks/customers/useCustomerActivity";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
-import { useQuickViewRecord } from "@/hooks/useQuickViewRecord";
+import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { Customer } from "@/types/customers/customer.types";
 import { apiErrorText } from "@/utils/apiErrorText";
 import { resolveAsyncState } from "@/utils/asyncStateModel";

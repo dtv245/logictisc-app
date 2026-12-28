@@ -11,7 +11,7 @@ import {
   findActiveNavItem,
 } from "@/components/layout/navVisibility";
 import { env } from "@/config/env";
-import type { NavBadgesMap } from "@/hooks/useNavLiveBadges";
+import type { NavBadgesMap } from "@/hooks/layout/useNavLiveBadges";
 import "./AppSider.scss";
 
 interface AppSiderProps {

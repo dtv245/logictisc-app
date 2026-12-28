@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { aiQueryKeys, fetchAiSettings } from "@/api/ai/ai.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 
 export const useAiSettings = () => {
   const { tenant } = useCurrentTenant();

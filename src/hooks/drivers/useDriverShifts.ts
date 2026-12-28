@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { driverAttendanceApi } from "@/api/drivers/driver-attendance.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { AttendanceShiftView, ManualShiftRequest } from "@/types/drivers/driver-attendance.types";
 import { ATTENDANCE_TIME_ZONE, type AttendanceDateRange } from "@/utils/drivers/attendance";
 

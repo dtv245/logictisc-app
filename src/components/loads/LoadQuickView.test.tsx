@@ -12,7 +12,7 @@ import { ApiHttpError } from "@/lib/httpError";
 import { initializeAppI18n } from "@/locales";
 import type { Load } from "@/types/loads/load.types";
 
-vi.mock("@/hooks/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "t1" } }) }));
+vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "t1" } }) }));
 vi.mock("@/components/map/TmsFlowMap", () => ({ TmsFlowMap: () => <div data-testid="route-map" /> }));
 vi.mock("@/hooks/tms-flow/useShipmentRoute", () => ({ useShipmentRoute: () => ({ routeCoordinates: [] }) }));
 vi.mock("@/api/ai/ai.api", async (importOriginal) => ({

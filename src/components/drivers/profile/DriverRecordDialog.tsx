@@ -12,7 +12,7 @@ import { useDriverDocuments } from "@/hooks/drivers/useDriverDocuments";
 import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest";
 import { useDriverRecordMutation } from "@/hooks/drivers/useDriverRecords";
 import { useDriverRecordText } from "@/hooks/drivers/useDriverRecordText";
-import { useDialogSession } from "@/hooks/useDialogSession";
+import { useDialogSession } from "@/hooks/ui/useDialogSession";
 import type { ApiError } from "@/types/api.types";
 import type { DriverRecordAction } from "@/types/drivers/driverRecordAction.types";
 import { apiErrorText } from "@/utils/apiErrorText";

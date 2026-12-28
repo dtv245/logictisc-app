@@ -1,11 +1,11 @@
-import { useFrozenCustomMutation } from "@/hooks/useFrozenCustomMutation";
+import { useFrozenCustomMutation } from "@/hooks/crud/useFrozenCustomMutation";
 /** Server workflow guards and shared single-flight for validated payroll commands. */
 import { RAW_RESPONSE_META } from "@/constants/api";
 import { useCan, useNotification } from "@refinedev/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { CalculatePayrollPayload, PayrollRun } from "@/types/payroll/payroll.dto";
 import { payrollApi, payrollKeys } from "@/api/payroll/payroll.api";
 import { apiErrorText } from "@/utils/apiErrorText";

@@ -10,7 +10,7 @@ import { useAiFeatures } from "@/hooks/ai/useAiFeatures";
 import { useLoadAiGaps } from "@/hooks/ai/useLoadAiGaps";
 import { useAiDecisionActions } from "@/hooks/tms-flow/useAiDecisionActions";
 import type { DispatchOrder } from "@/hooks/tms-flow/useDispatchOrders";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
 import { dispatchChecks, isTruckBlocked } from "@/utils/tms-flow/dispatchChecks";
 import { DISPATCH_EVIDENCE_RULE, parseDispatchEvidence } from "@/utils/tms-flow/dispatchEvidence";

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { CustomerForm } from "@/components/customers/CustomerForm";
-import { useResourceCreateModal } from "@/hooks/resources/useResourceCreateModal";
+import { useResourceCreateModal } from "@/hooks/crud/useResourceCreateModal";
 import type { CustomerView } from "@/types/handoff.generated";
 import { customerFieldErrors } from "@/utils/customers/customerDisplay";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";

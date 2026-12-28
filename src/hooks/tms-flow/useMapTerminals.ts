@@ -10,7 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 import { fetchAllTerminals, tmsKeys } from "@/api/tms-flow/tmsFlow.api";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { TerminalResponse } from "@/types/terminals/terminal.dto";
 import { isValidCoordinatePair } from "@/utils/tms-flow/mapbox";
 

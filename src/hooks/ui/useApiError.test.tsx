@@ -6,7 +6,7 @@ import { createInstance, type i18n } from "i18next";
 import type { ReactNode } from "react";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { useApiError } from "@/hooks/useApiError";
+import { useApiError } from "@/hooks/ui/useApiError";
 import { enMessages } from "@/locales/en";
 import { ApiHttpError } from "@/lib/httpError";
 

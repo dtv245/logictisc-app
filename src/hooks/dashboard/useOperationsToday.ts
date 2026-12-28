@@ -9,8 +9,8 @@ import { useMemo } from "react";
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
 import { fetchTripPlans } from "@/api/trips/tripTracking.api";
 import { useAttendanceToday } from "@/hooks/drivers/useAttendanceToday";
-import { useCurrentTenant } from "@/hooks/useCurrentTenant";
-import { useMinuteClock } from "@/hooks/useMinuteClock";
+import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
+import { useMinuteClock } from "@/hooks/ui/useMinuteClock";
 import { useDispatchPermissions } from "@/hooks/tms-flow/useDispatchSuggestion";
 import { useFleet } from "@/hooks/tms-flow/useFleet";
 import {

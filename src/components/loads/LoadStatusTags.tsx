@@ -2,7 +2,7 @@
 import { useTranslation } from "react-i18next";
 
 import { StatusTag } from "@/components/ui/StatusTag";
-import { useMinuteClock } from "@/hooks/useMinuteClock";
+import { useMinuteClock } from "@/hooks/ui/useMinuteClock";
 import type { Load } from "@/types/loads/load.types";
 import type { StatusTone } from "@/types/status.types";
 import { loadAlert, shortDuration, type LoadAlert } from "@/utils/loads/loadListRow";

@@ -6,7 +6,7 @@
 import { useMemo } from "react";
 
 import { useTripStops } from "@/hooks/trips/useTripStops";
-import { useRouteEstimate } from "@/hooks/useRouteEstimate";
+import { useRouteEstimate } from "@/hooks/routing/useRouteEstimate";
 import type { MapboxLngLat } from "@/types/tms-flow/mapbox.types";
 import { buildTripRouteSource } from "@/utils/trips/tripRoute";
 
