@@ -68,4 +68,13 @@ describe("CreateAdjustmentModal", () => {
     await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
     expect(request.mock.calls[0]?.[0].payload).toMatchObject({ lines: [{ amount: "18.25", loadId: "load-1043", tripId: "trip-77" }] });
   });
+  it("hides the load and trip pickers from a role that cannot read those lists", async () => {
+    const list = vi.fn(listRequest);
+    await renderFinance(<Probe />, vi.fn(), { listRequest: list as typeof listRequest, role: "PAYROLL_MANAGER" });
+    fireEvent.click(await screen.findByRole("button", { name: "Open correction" })); const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByLabelText("Reason");
+    expect(within(dialog).queryByLabelText("Load")).not.toBeInTheDocument();
+    expect(within(dialog).queryByLabelText("Trip")).not.toBeInTheDocument();
+    expect(list).not.toHaveBeenCalled();
+  });
 });

@@ -17,6 +17,7 @@ import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 type PaymentForm = Omit<SchedulePayrollPaymentPayload, "idempotencyKey">;
 
 const FORM_ID = "payroll-schedule-form";
+const CODE_FIELDS = { PAYMENT_DESTINATION_NOT_CONFIGURED: "destinationReference" } as const;
 
 interface SchedulePayrollPaymentModalProps {
   actions: PayrollPaymentActionsResult;
@@ -31,7 +32,7 @@ export const SchedulePayrollPaymentModal = ({ actions, item, retry }: SchedulePa
   const { money } = usePayrollText();
   const [form] = Form.useForm<PaymentForm>();
   const [isOpen, setIsOpen] = useState(false);
-  const problem = useSubmitError(form);
+  const problem = useSubmitError(form, { codeFields: CODE_FIELDS });
   const discard = useFormDiscardConfirm(form, () => {
     problem.clear();
     form.resetFields();

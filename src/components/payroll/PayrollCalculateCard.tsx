@@ -174,7 +174,7 @@ export const PayrollCalculateCard = ({ actions, initialPeriodId, onCreated }: Pa
         closable={!actions.pending}
         confirmLoading={actions.pending}
         keyboard={!actions.pending}
-        maskClosable={!actions.pending}
+        maskClosable={false}
         okText={text("submit")}
         onCancel={() => {
           problem.clear();

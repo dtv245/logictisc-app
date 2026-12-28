@@ -30,6 +30,13 @@ const TEXT_FIELDS = [
 ] as const;
 const OUTCOMES = ["SUCCEEDED", "FAILED"] as const;
 const FORM_ID = "payroll-reconcile-form";
+/** Backend so kết quả với lần chi trả và chỉ trả về mã lỗi, không nói ô nào. */
+const CODE_FIELDS = {
+  BANK_COUNTERPARTY_MISMATCH: "counterpartyReference",
+  BANK_TRANSACTION_ALREADY_CLAIMED: "transactionReference",
+  PAYMENT_AMOUNT_MISMATCH: "amount",
+  PAYMENT_CURRENCY_MISMATCH: "currency",
+} as const;
 
 interface ReconcilePayrollPaymentModalProps {
   actions: PayrollPaymentActionsResult;
@@ -42,7 +49,7 @@ export const ReconcilePayrollPaymentModal = ({ actions, evidenceCase }: Reconcil
   const { money } = usePayrollText();
   const [form] = Form.useForm<EvidenceForm>();
   const [isOpen, setIsOpen] = useState(false);
-  const problem = useSubmitError(form);
+  const problem = useSubmitError(form, { codeFields: CODE_FIELDS });
   const currency = Form.useWatch("currency", form) ?? evidenceCase.currency;
   const discard = useFormDiscardConfirm(form, () => {
     problem.clear();

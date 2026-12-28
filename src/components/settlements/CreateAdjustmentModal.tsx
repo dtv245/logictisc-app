@@ -1,4 +1,5 @@
 /** Creates a linked correction using explicit positive amounts and a stable idempotency key. */
+import { CanAccess } from "@refinedev/core";
 import { Alert, Col, Form, Input, Row } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -165,26 +166,31 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
                 <Input.TextArea maxLength={300} rows={2} />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={12}>
-              <Form.Item name="loadId" label={t("settlements.workflow.load")}>
-                <EntityPicker
-                  infiniteScroll
-                  labelFormat={numberedLabel}
-                  placeholder={t("settlements.workflow.selectLoad")}
-                  resource="loads"
-                />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12}>
-              <Form.Item name="tripId" label={t("settlements.workflow.trip")}>
-                <EntityPicker
-                  infiniteScroll
-                  labelFormat={numberedLabel}
-                  placeholder={t("settlements.workflow.selectTrip")}
-                  resource="trips"
-                />
-              </Form.Item>
-            </Col>
+            {/* Đơn và chuyến không bắt buộc: vai không đọc được danh sách thì không thấy ô chọn. */}
+            <CanAccess action="list" fallback={null} resource="loads">
+              <Col xs={24} sm={12}>
+                <Form.Item name="loadId" label={t("settlements.workflow.load")}>
+                  <EntityPicker
+                    infiniteScroll
+                    labelFormat={numberedLabel}
+                    placeholder={t("settlements.workflow.selectLoad")}
+                    resource="loads"
+                  />
+                </Form.Item>
+              </Col>
+            </CanAccess>
+            <CanAccess action="list" fallback={null} resource="trips">
+              <Col xs={24} sm={12}>
+                <Form.Item name="tripId" label={t("settlements.workflow.trip")}>
+                  <EntityPicker
+                    infiniteScroll
+                    labelFormat={numberedLabel}
+                    placeholder={t("settlements.workflow.selectTrip")}
+                    resource="trips"
+                  />
+                </Form.Item>
+              </Col>
+            </CanAccess>
           </Row>
         </FormSection>
       </Form>
