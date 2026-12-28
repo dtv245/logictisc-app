@@ -8,7 +8,7 @@
  * 2. Ngăn xem nhanh nằm trên địa chỉ trang (`?view=<id>`) và có đủ các tình trạng: đang
  *    tải, lỗi, không có quyền, có dữ liệu.
  *
- * `useTable`/`useOne`/`useModalForm` được mock để dựng thẳng từng trạng thái —
+ * `useTable`/`useOne` được mock để dựng thẳng từng trạng thái —
  * đây là unit test cho nhánh render, không phải test tích hợp với Refine.
  */
 
@@ -40,6 +40,7 @@ const tableHeader = () =>
 const state = vi.hoisted(() => ({
   canShow: true,
   dataSource: [] as unknown[],
+  edit: vi.fn(),
   refetchShow: vi.fn(),
   refetchTable: vi.fn(),
   setCurrent: vi.fn(),
@@ -58,6 +59,7 @@ vi.mock("@refinedev/core", () => ({
     getList: vi.fn(async () => ({ data: [], total: 0 })),
     getOne: vi.fn(),
   }),
+  useNavigation: () => ({ edit: state.edit }),
   // `EntityPicker` trong thẻ lọc cũng nạp bản ghi đã chọn qua `useOne`.
   useOne: ({ resource }: { resource: string }) =>
     resource === "loads" ? state.showQueryResult : { data: undefined, isLoading: false },
@@ -76,13 +78,7 @@ vi.mock("@refinedev/antd", () => ({
   ShowButton: ({ children, recordItemId, resource }: { children: ReactNode; recordItemId: string; resource: string }) => (
     <a href={`/${resource}/show/${recordItemId}`}>{children}</a>
   ),
-  useModalForm: () => ({
-    formLoading: false,
-    formProps: {},
-    modalProps: { open: false },
-    show: vi.fn(),
-  }),
-  // `ResourceFormFields` chỉ cần `useSelect`; trả về rỗng để `Select` render trơn.
+  // Các bộ lọc chỉ cần `useSelect`; trả về rỗng để `Select` render trơn.
   useSelect: () => ({ selectProps: {} }),
   useTable: () => ({
     filters: state.tableFilters,
@@ -110,7 +106,7 @@ async function renderList(address = "/loads", quickView?: QuickView) {
       <I18nextProvider i18n={i18n}>
         <AntdLocaleProvider>
           <MemoryRouter initialEntries={[address]}>
-            <ResourceListPage columns={columns} onEdit={vi.fn()} quickView={quickView} resource="loads" />
+            <ResourceListPage columns={columns} quickView={quickView} resource="loads" />
             <Address />
           </MemoryRouter>
         </AntdLocaleProvider>

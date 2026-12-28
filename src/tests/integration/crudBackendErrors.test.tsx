@@ -1,31 +1,24 @@
 /**
  * Lỗi field từ backend phải hiện **tại field**, không chỉ một toast chung.
  *
- * `src/forms/backendFieldErrors.ts` đã có sẵn từ lâu nhưng **không nơi nào gọi**
- * (spec §7 bước 1f, lỗi #12): backend trả 400 kèm `errors[].field` thì người dùng chỉ
- * thấy một thông báo chung và không biết phải sửa ô nào.
+ * Trang thêm (`EntityCreatePage`), trang sửa (`EntityEditPage`) và popup thêm (`useResourceCreateModal`)
+ * tự nối `onMutationError` riêng, nên phủ cả ba: sửa một nơi rồi quên nơi còn lại là đúng kiểu hỏng
+ * mà file này tồn tại để chặn.
  *
- * Có **ba** form dùng chung `resourceFormDefinitions` và chúng không chia sẻ abstraction
- * nào ở tầng gọi — mỗi nơi tự truyền `onMutationError`. Nên test phải phủ cả ba: sửa
- * một nơi rồi quên hai nơi còn lại là đúng kiểu hỏng mà file này tồn tại để chặn.
- *
- * Test đi qua đường thật: render form, bắt lấy `onMutationError` mà component truyền cho
- * Refine, gọi nó bằng một `ApiError` giống lỗi Spring trả về, rồi khẳng định antd hiện
- * message ở field tương ứng. Mock chỉ thay Refine runtime — form instance là antd thật,
- * nên `setFields` chạy thật.
- *
- * Việc tách `originAddress.line1` thành name path là hành vi của chính helper, đã có
- * test riêng ở `src/utils/forms/backendFieldErrors.test.ts`; ở đây chỉ kiểm việc nối dây.
+ * Test đi qua đường thật: render form khách hàng, bắt lấy `onMutationError` mà component truyền cho
+ * Refine, gọi nó bằng một `ApiError` giống lỗi Spring trả về, rồi khẳng định antd hiện message ở
+ * field tương ứng. Mock chỉ thay Refine runtime; form instance là antd thật.
  */
 
 import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
-import { ResourceCreatePage } from "@/components/crud/ResourceCreatePage";
-import { ResourceEditModal } from "@/components/crud/ResourceEditModal";
-import { ResourceEditPage } from "@/components/crud/ResourceEditPage";
+import { EntityCreatePage, EntityEditPage } from "@/components/crud/EntityFormPage";
+import { CustomerCreateModal } from "@/components/customers/CustomerCreateModal";
+import { CustomerForm } from "@/components/customers/CustomerForm";
 import { initializeAppI18n } from "@/locales";
 import { act, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
+import { MemoryRouter } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ApiError } from "@/types/api.types";
@@ -52,16 +45,14 @@ vi.mock("@refinedev/antd", async () => {
   };
 
   return {
-    Create: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-    Edit: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-    // `ResourceFormFields` chỉ cần `useSelect` trả props rỗng để `Select` render trơn.
     useSelect: () => ({ selectProps: {} }),
-    useForm: (props: { onMutationError?: typeof captured.onMutationError }) => {
+    useForm: (props: { onMutationError?: typeof captured.onMutationError; errorNotification?: typeof captured.errorNotification }) => {
+      captured.errorNotification = props.errorNotification;
       const form = useFormInstance(props.onMutationError);
       return {
         form,
         formProps: { form },
-        queryResult: { isLoading: false },
+        queryResult: { data: { data: { id: "c1", name: "Minh Phát", status: "active" } }, isLoading: false },
         saveButtonProps: {},
       };
     },
@@ -101,12 +92,14 @@ const validationError = (errors: Record<string, string[]>): ApiError =>
 const renderInApp = async (node: ReactNode) => {
   render(
     <I18nextProvider i18n={i18n}>
-      <AntdLocaleProvider>{node}</AntdLocaleProvider>
+      <AntdLocaleProvider>
+        <MemoryRouter>{node}</MemoryRouter>
+      </AntdLocaleProvider>
     </I18nextProvider>,
   );
 
   // Form phải render xong trước khi `setFields` có field để gắn lỗi vào.
-  await screen.findByLabelText("Tên");
+  await screen.findByLabelText("Tên khách hàng");
 };
 
 const fireMutationError = (error: ApiError) => {
@@ -124,24 +117,19 @@ const forms: ReadonlyArray<{
   render: () => Promise<void>;
 }> = [
   {
-    name: "ResourceEditModal",
+    name: "EntityEditPage",
     render: () =>
       renderInApp(
-        <ResourceEditModal
-          id="1"
-          onClose={vi.fn()}
-          resource="loads"
-          visible
-        />,
+        <EntityEditPage Form={CustomerForm} nameOf={({ name }) => String(name)} resource="customers" titleOf={(name) => `Sửa ${name}`} />,
       ),
   },
   {
-    name: "ResourceCreatePage",
-    render: () => renderInApp(<ResourceCreatePage resource="loads" />),
+    name: "EntityCreatePage",
+    render: () => renderInApp(<EntityCreatePage Form={CustomerForm} resource="customers" title="Thêm khách hàng" />),
   },
   {
-    name: "ResourceEditPage",
-    render: () => renderInApp(<ResourceEditPage resource="loads" />),
+    name: "CustomerCreateModal",
+    render: () => renderInApp(<CustomerCreateModal trigger={() => null} />),
   },
 ];
 
@@ -171,7 +159,7 @@ describe.each(forms)("$name — lỗi field từ backend", ({ render: renderForm
 
     fireMutationError(
       validationError({
-        distance: ["Khoảng cách phải lớn hơn 0"],
+        email: ["Email không đúng định dạng"],
         name: ["Tên không được để trống"],
       }),
     );
@@ -183,7 +171,7 @@ describe.each(forms)("$name — lỗi field từ backend", ({ render: renderForm
       await screen.findByText("Tên không được để trống", undefined, { timeout: 5000 }),
     ).toBeInTheDocument();
     expect(
-      await screen.findByText("Khoảng cách phải lớn hơn 0", undefined, { timeout: 5000 }),
+      await screen.findByText("Email không đúng định dạng", undefined, { timeout: 5000 }),
     ).toBeInTheDocument();
   });
 
@@ -198,7 +186,7 @@ describe.each(forms)("$name — lỗi field từ backend", ({ render: renderForm
       } as ApiError),
     ).not.toThrow();
 
-    expect(screen.getByLabelText("Tên")).toBeInTheDocument();
+    expect(screen.getByLabelText("Tên khách hàng")).toBeInTheDocument();
   });
 });
 

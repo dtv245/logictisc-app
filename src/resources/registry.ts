@@ -6,13 +6,9 @@ import type { IResourceItem } from "@refinedev/core";
 import type { ComponentType } from "react";
 
 import { routes } from "@/constants/routes";
-import { AccidentCreate } from "@/pages/accidents/create";
-import { AccidentEdit } from "@/pages/accidents/edit";
 import { AccidentList } from "@/pages/accidents/list";
 import { accidentsResource } from "@/resources/accidents.resource";
 import { AccidentShow } from "@/pages/accidents/show";
-import { ContainerCreate } from "@/pages/containers/create";
-import { ContainerEdit } from "@/pages/containers/edit";
 import { ContainerList } from "@/pages/containers/list";
 import { containersResource } from "@/resources/containers.resource";
 import { ContainerShow } from "@/pages/containers/show";
@@ -21,13 +17,9 @@ import { CustomerEdit } from "@/pages/customers/edit";
 import { CustomerList } from "@/pages/customers/list";
 import { customersResource } from "@/resources/customers.resource";
 import { CustomerShow } from "@/pages/customers/show";
-import { DocumentCreate } from "@/pages/documents/create";
-import { DocumentEdit } from "@/pages/documents/edit";
 import { DocumentList } from "@/pages/documents/list";
 import { documentsResource } from "@/resources/documents.resource";
 import { DocumentShow } from "@/pages/documents/show";
-import { DvirCreate } from "@/pages/dvir/create";
-import { DvirEdit } from "@/pages/dvir/edit";
 import { DvirList } from "@/pages/dvir/list";
 import { dvirResource } from "@/resources/dvir.resource";
 import { DvirShow } from "@/pages/dvir/show";
@@ -40,8 +32,6 @@ import { DriverPayrollProfilePage } from "@/pages/drivers/DriverProfilePage";
 import { DriverDetailPage } from "@/pages/drivers/DriverDetailPage";
 import { DriverAttendancePage } from "@/pages/drivers/DriverAttendancePage";
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
-import { HosEldCreate } from "@/pages/hos-eld/create";
-import { HosEldEdit } from "@/pages/hos-eld/edit";
 import { HosEldList } from "@/pages/hos-eld/list";
 import { hosEldResource } from "@/resources/hos-eld.resource";
 import { HosEldShow } from "@/pages/hos-eld/show";
@@ -50,8 +40,6 @@ import { InvoiceEdit } from "@/pages/invoices/edit";
 import { InvoiceList } from "@/pages/invoices/list";
 import { invoicesResource } from "@/resources/invoices.resource";
 import { InvoiceShow } from "@/pages/invoices/show";
-import { LoadBoardCreate } from "@/pages/load-board/create";
-import { LoadBoardEdit } from "@/pages/load-board/edit";
 import { LoadBoardList } from "@/pages/load-board/list";
 import { loadBoardResource } from "@/resources/load-board.resource";
 import { LoadBoardShow } from "@/pages/load-board/show";
@@ -60,13 +48,9 @@ import { LoadEdit } from "@/pages/loads/edit";
 import { LoadList } from "@/pages/loads/list";
 import { loadsResource } from "@/resources/loads.resource";
 import { LoadShow } from "@/pages/loads/show";
-import { MaintenanceCreate } from "@/pages/maintenance/create";
-import { MaintenanceEdit } from "@/pages/maintenance/edit";
 import { MaintenanceList } from "@/pages/maintenance/list";
 import { maintenanceResource } from "@/resources/maintenance.resource";
 import { MaintenanceShow } from "@/pages/maintenance/show";
-import { NotificationCreate } from "@/pages/notifications/create";
-import { NotificationEdit } from "@/pages/notifications/edit";
 import { NotificationList } from "@/pages/notifications/list";
 import { notificationsResource } from "@/resources/notifications.resource";
 import { NotificationShow } from "@/pages/notifications/show";
@@ -75,8 +59,6 @@ import { PaymentEdit } from "@/pages/payments/edit";
 import { PaymentList } from "@/pages/payments/list";
 import { paymentsResource } from "@/resources/payments.resource";
 import { PaymentShow } from "@/pages/payments/show";
-import { ProductCreate } from "@/pages/products/create";
-import { ProductEdit } from "@/pages/products/edit";
 import { ProductList } from "@/pages/products/list";
 import { productsResource } from "@/resources/products.resource";
 import { ProductShow } from "@/pages/products/show";
@@ -105,8 +87,9 @@ interface CrudPageRoutes {
 }
 
 interface CrudPageComponents {
-  Create: ComponentType;
-  Edit: ComponentType;
+  /** Đối tượng chỉ xem thì không có trang tạo và trang sửa. */
+  Create?: ComponentType;
+  Edit?: ComponentType;
   List: ComponentType;
   Show: ComponentType;
 }
@@ -120,33 +103,16 @@ export interface ResourcePageRoute {
 
 const createResourcePageRoutes = (
   resourceRoutes: CrudPageRoutes,
-  components: CrudPageComponents,
-): ResourcePageRoute[] => [
-  {
-    action: "list",
-    component: components.List,
-    path: resourceRoutes.list,
-    resource: resourceRoutes.list.split("/").filter(Boolean)[0] ?? "",
-  },
-  {
-    action: "create",
-    component: components.Create,
-    path: resourceRoutes.create,
-    resource: resourceRoutes.list.split("/").filter(Boolean)[0] ?? "",
-  },
-  {
-    action: "edit",
-    component: components.Edit,
-    path: resourceRoutes.edit,
-    resource: resourceRoutes.list.split("/").filter(Boolean)[0] ?? "",
-  },
-  {
-    action: "show",
-    component: components.Show,
-    path: resourceRoutes.show,
-    resource: resourceRoutes.list.split("/").filter(Boolean)[0] ?? "",
-  },
-];
+  { Create, Edit, List, Show }: CrudPageComponents,
+): ResourcePageRoute[] => {
+  const resource = resourceRoutes.list.split("/").filter(Boolean)[0] ?? "";
+  return [
+    { action: "list", component: List, path: resourceRoutes.list, resource },
+    ...(Create ? [{ action: "create" as const, component: Create, path: resourceRoutes.create, resource }] : []),
+    ...(Edit ? [{ action: "edit" as const, component: Edit, path: resourceRoutes.edit, resource }] : []),
+    { action: "show", component: Show, path: resourceRoutes.show, resource },
+  ];
+};
 
 export const appResources: IResourceItem[] = [
   loadsResource,
@@ -196,34 +162,34 @@ export const appResourcePageRoutes: ResourcePageRoute[] = [
     Create: PaymentCreate, Edit: PaymentEdit, List: PaymentList, Show: PaymentShow,
   }),
   ...createResourcePageRoutes(routes.resources.maintenance, {
-    Create: MaintenanceCreate, Edit: MaintenanceEdit, List: MaintenanceList, Show: MaintenanceShow,
+    List: MaintenanceList, Show: MaintenanceShow,
   }),
   ...createResourcePageRoutes(routes.resources.hosEld, {
-    Create: HosEldCreate, Edit: HosEldEdit, List: HosEldList, Show: HosEldShow,
+    List: HosEldList, Show: HosEldShow,
   }),
   ...createResourcePageRoutes(routes.resources.accidents, {
-    Create: AccidentCreate, Edit: AccidentEdit, List: AccidentList, Show: AccidentShow,
+    List: AccidentList, Show: AccidentShow,
   }),
   ...createResourcePageRoutes(routes.resources.dvir, {
-    Create: DvirCreate, Edit: DvirEdit, List: DvirList, Show: DvirShow,
+    List: DvirList, Show: DvirShow,
   }),
   ...createResourcePageRoutes(routes.resources.documents, {
-    Create: DocumentCreate, Edit: DocumentEdit, List: DocumentList, Show: DocumentShow,
+    List: DocumentList, Show: DocumentShow,
   }),
   ...createResourcePageRoutes(routes.resources.notifications, {
-    Create: NotificationCreate, Edit: NotificationEdit, List: NotificationList, Show: NotificationShow,
+    List: NotificationList, Show: NotificationShow,
   }),
   ...createResourcePageRoutes(routes.resources.terminals, {
     Create: TerminalCreate, Edit: TerminalEdit, List: TerminalList, Show: TerminalShow,
   }),
   ...createResourcePageRoutes(routes.resources.containers, {
-    Create: ContainerCreate, Edit: ContainerEdit, List: ContainerList, Show: ContainerShow,
+    List: ContainerList, Show: ContainerShow,
   }),
   ...createResourcePageRoutes(routes.resources.loadBoard, {
-    Create: LoadBoardCreate, Edit: LoadBoardEdit, List: LoadBoardList, Show: LoadBoardShow,
+    List: LoadBoardList, Show: LoadBoardShow,
   }),
   ...createResourcePageRoutes(routes.resources.products, {
-    Create: ProductCreate, Edit: ProductEdit, List: ProductList, Show: ProductShow,
+    List: ProductList, Show: ProductShow,
   }),
 ];
 

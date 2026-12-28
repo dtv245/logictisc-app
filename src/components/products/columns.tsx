@@ -192,21 +192,21 @@ export const useProductColumns = (
                   resource="products"
                 />
               </Tooltip>
-              <Tooltip title={editLabel}>
-                <EditButton
-                  hideText
-                  aria-label={recordName ? `${editLabel} ${recordName}` : editLabel}
-                  className="refine-edit-button table-action-btn table-action-btn--edit"
-                  onClick={(e) => {
-                    if (actions?.onEdit) {
+              {actions?.onEdit ? (
+                <Tooltip title={editLabel}>
+                  <EditButton
+                    hideText
+                    aria-label={recordName ? `${editLabel} ${recordName}` : editLabel}
+                    className="refine-edit-button table-action-btn table-action-btn--edit"
+                    onClick={(e) => {
                       e.preventDefault();
-                      actions.onEdit(record.id);
-                    }
-                  }}
-                  recordItemId={record.id}
-                  resource="products"
-                />
-              </Tooltip>
+                      actions.onEdit?.(record.id);
+                    }}
+                    recordItemId={record.id}
+                    resource="products"
+                  />
+                </Tooltip>
+              ) : null}
               <Tooltip title={deleteLabel}>
                 <DeleteButton
                   hideText

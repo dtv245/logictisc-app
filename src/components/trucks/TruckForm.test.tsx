@@ -34,6 +34,9 @@ const TruckHarness = (props: HarnessProps) => {
   );
 };
 
+/** Xe đã lưu đủ các ô bắt buộc, dùng cho các bài sửa xe. */
+const VALID = { number: "TRK-01", status: "AVAILABLE", type: "BOX_TRUCK", vehicleCapacity: 20000 };
+
 describe("TruckForm", () => {
   it("chia thành ba nhóm: xe, tài xế và hàng nguy hiểm", () => {
     render(<TruckHarness />);
@@ -52,6 +55,27 @@ describe("TruckForm", () => {
 
     expect(screen.getByLabelText("Nhóm hàng được chở")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Ví dụ: 33/1203")).toBeInTheDocument();
+  });
+
+  it("tắt chứng chỉ ADR thì không gửi nhóm hàng và số biển cam đã nhập", async () => {
+    const handleFinish = vi.fn();
+    render(<TruckHarness initialValues={{ ...VALID, adrEquipmentIsAdrCertified: true, adrEquipmentOrangePlateNumber: "33/1203" }} isEdit onFinish={handleFinish} />);
+    expect(screen.getByPlaceholderText("Ví dụ: 33/1203")).toHaveValue("33/1203");
+
+    fireEvent.click(screen.getByRole("switch", { name: "Được phép chở hàng nguy hiểm (ADR)" }));
+    expect(screen.queryByPlaceholderText("Ví dụ: 33/1203")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Lưu thay đổi" }));
+
+    await waitFor(() => expect(handleFinish).toHaveBeenCalledTimes(1));
+    expect(handleFinish.mock.calls[0]?.[0].adrEquipmentOrangePlateNumber).toBeUndefined();
+  });
+
+  it("tài xế phụ trùng tài xế chính thì báo dưới ô và không gửi", async () => {
+    const handleFinish = vi.fn();
+    render(<TruckHarness initialValues={{ ...VALID, mainDriverId: "driver-1", secondaryDriverId: "driver-1" }} isEdit onFinish={handleFinish} />);
+    fireEvent.click(screen.getByRole("button", { name: "Lưu thay đổi" }));
+    expect(await screen.findByText("Tài xế phụ phải khác tài xế chính")).toBeInTheDocument();
+    expect(handleFinish).not.toHaveBeenCalled();
   });
 
   it("thanh dưới cùng có một nút chính và nút Hủy tách riêng", () => {
