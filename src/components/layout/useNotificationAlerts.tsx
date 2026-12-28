@@ -1,6 +1,6 @@
 /** Thông báo nổi ở góc màn hình (CM-02) cho các tin đến sau khi mở app. */
-import { CloseCircleFilled, ExclamationCircleFilled, WarningFilled } from "@ant-design/icons";
 import { App, Button, theme } from "antd";
+import { CircleAlert, CircleX, TriangleAlert } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -14,9 +14,9 @@ import { playNotificationSound } from "@/utils/notifications/notificationSound";
 
 /** Số giây hiện, 0 là hiện tới khi bấm tắt. Mức "Để biết" không nổi lên, chỉ nằm trong chuông. */
 const ALERTS = {
-  CRITICAL: { seconds: 0, Icon: CloseCircleFilled, color: "red7" },
-  HIGH: { seconds: 10, Icon: WarningFilled, color: "orange7" },
-  MEDIUM: { seconds: 6, Icon: ExclamationCircleFilled, color: "gold6" },
+  CRITICAL: { seconds: 0, Icon: CircleX, color: "red7" },
+  HIGH: { seconds: 10, Icon: TriangleAlert, color: "orange7" },
+  MEDIUM: { seconds: 6, Icon: CircleAlert, color: "gold6" },
   INFO: undefined,
 } as const;
 

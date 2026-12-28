@@ -1,9 +1,9 @@
 /** Khai báo Load Board resource cho Refine. */
-import { FundProjectionScreenOutlined } from "@ant-design/icons";
+import { ClipboardList } from "lucide-react";
 import { routes } from "@/constants/routes";
 import { createResourceConfig } from "@/lib/resourceConfig";
 export const loadBoardResource = createResourceConfig({
-  icon: FundProjectionScreenOutlined,
+  icon: ClipboardList,
   label: "Load Board",
   name: "load-board",
   routes: routes.resources.loadBoard,

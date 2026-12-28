@@ -1,10 +1,10 @@
 /** Khai báo Load resource cho Refine. */
-import { CarOutlined } from "@ant-design/icons";
+import { Truck } from "lucide-react";
 import { routes } from "@/constants/routes";
 import { createResourceConfig } from "@/lib/resourceConfig";
 
 export const loadsResource = createResourceConfig({
-  icon: CarOutlined,
+  icon: Truck,
   label: "Đơn hàng",
   name: "loads",
   routes: routes.resources.loads,

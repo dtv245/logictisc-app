@@ -1,6 +1,6 @@
 /** Vòng tròn có hình xe tải, màu theo tình trạng xe. */
-import { TruckFilled } from "@ant-design/icons";
 import { theme } from "antd";
+import { Truck } from "lucide-react";
 
 import type { FleetState } from "@/types/tms-flow/fleet.types";
 import { fleetColor } from "@/utils/tms-flow/fleetPalette";
@@ -15,7 +15,7 @@ export const FleetDot = ({ state }: { state: FleetState }) => {
       className={isDark || state === "maintenance" ? "fleet-dot fleet-dot--dark-icon" : "fleet-dot"}
       style={{ background: fleetColor(state, isDark) }}
     >
-      <TruckFilled />
+      <Truck />
     </span>
   );
 };

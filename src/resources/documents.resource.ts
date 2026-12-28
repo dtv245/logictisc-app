@@ -1,9 +1,9 @@
 /** Khai báo Document resource cho Refine. */
-import { FileTextOutlined } from "@ant-design/icons";
+import { FileText } from "lucide-react";
 import { routes } from "@/constants/routes";
 import { createResourceConfig } from "@/lib/resourceConfig";
 export const documentsResource = createResourceConfig({
-  icon: FileTextOutlined,
+  icon: FileText,
   label: "Tài liệu",
   name: "documents",
   routes: routes.resources.documents,

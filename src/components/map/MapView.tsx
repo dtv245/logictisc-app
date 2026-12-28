@@ -1,6 +1,6 @@
 /** Khung nhìn của bản đồ và ba nút phóng to, thu nhỏ, về khung nhìn đầy đủ. */
-import { AimOutlined, MinusOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button } from "antd";
+import { LocateFixed, Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -53,9 +53,9 @@ export const MapView = ({ focusKey, hasButtons = true, padding, points }: MapVie
   if (!hasButtons) return null;
   return (
     <div className="map-buttons">
-      <MapButton icon={<PlusOutlined />} label={t("fleetMap.map.zoomIn")} onClick={() => map.zoomIn()} />
-      <MapButton icon={<MinusOutlined />} label={t("fleetMap.map.zoomOut")} onClick={() => map.zoomOut()} />
-      <MapButton icon={<AimOutlined />} label={t("fleetMap.map.recenter")} onClick={focus} />
+      <MapButton icon={<Plus />} label={t("fleetMap.map.zoomIn")} onClick={() => map.zoomIn()} />
+      <MapButton icon={<Minus />} label={t("fleetMap.map.zoomOut")} onClick={() => map.zoomOut()} />
+      <MapButton icon={<LocateFixed />} label={t("fleetMap.map.recenter")} onClick={focus} />
     </div>
   );
 };

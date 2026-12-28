@@ -2,16 +2,7 @@
  * Bốn mức và các loại thông báo (CM-02): biểu tượng, nhóm và màn xử lý của từng loại.
  * Chuông trên đầu trang và trang Thông báo cùng đọc bảng này.
  */
-import {
-  AlertOutlined,
-  BarChartOutlined,
-  BellOutlined,
-  ClockCircleOutlined,
-  FieldTimeOutlined,
-  FileTextOutlined,
-  IdcardOutlined,
-  WalletOutlined,
-} from "@ant-design/icons";
+import { Bell, ChartColumn, CircleAlert, Clock, FileText, IdCard, Timer, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
@@ -62,11 +53,11 @@ const loadTarget: NotificationTarget = {
 const draftInvoices = listFilterUrl(routes.resources.invoices.list, "status", "DRAFT");
 
 export const NOTIFICATION_KINDS: Readonly<Record<NotificationEventType, NotificationKind>> = {
-  LOAD_EXCEPTION: { icon: <AlertOutlined />, group: "operations", target: loadTarget },
-  LOAD_OVERDUE: { icon: <ClockCircleOutlined />, group: "operations", target: loadTarget },
-  LOAD_DELIVERY_RISK: { icon: <FieldTimeOutlined />, group: "operations", target: loadTarget },
+  LOAD_EXCEPTION: { icon: <CircleAlert />, group: "operations", target: loadTarget },
+  LOAD_OVERDUE: { icon: <Clock />, group: "operations", target: loadTarget },
+  LOAD_DELIVERY_RISK: { icon: <Timer />, group: "operations", target: loadTarget },
   DRIVER_DOCUMENT_EXPIRY: {
-    icon: <IdcardOutlined />,
+    icon: <IdCard />,
     group: "documents",
     target: {
       navKey: "app:driver-expiring",
@@ -75,7 +66,7 @@ export const NOTIFICATION_KINDS: Readonly<Record<NotificationEventType, Notifica
     },
   },
   INVOICE_DRAFT_PENDING: {
-    icon: <FileTextOutlined />,
+    icon: <FileText />,
     group: "finance",
     target: {
       navKey: "res:invoices",
@@ -84,7 +75,7 @@ export const NOTIFICATION_KINDS: Readonly<Record<NotificationEventType, Notifica
     },
   },
   PAYROLL_REMINDER: {
-    icon: <WalletOutlined />,
+    icon: <Wallet />,
     group: "finance",
     target: {
       navKey: "app:payroll",
@@ -93,14 +84,14 @@ export const NOTIFICATION_KINDS: Readonly<Record<NotificationEventType, Notifica
     },
   },
   REPORT_READY: {
-    icon: <BarChartOutlined />,
+    icon: <ChartColumn />,
     target: {
       navKey: "app:profitability",
       href: () => routes.profitability,
       labelKey: "notifications.center.actions.openReport",
     },
   },
-  GENERAL: { icon: <BellOutlined /> },
+  GENERAL: { icon: <Bell /> },
 };
 
 /** Mức lạ hoặc thiếu thì coi là chỉ để biết, giống mặc định của backend. */

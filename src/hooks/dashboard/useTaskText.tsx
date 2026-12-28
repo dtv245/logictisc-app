@@ -1,12 +1,5 @@
 /** Chữ, biểu tượng và nơi xử lý của từng việc cần làm. */
-import {
-  AlertOutlined,
-  CarOutlined,
-  ClockCircleOutlined,
-  FieldTimeOutlined,
-  InboxOutlined,
-  SafetyCertificateOutlined,
-} from "@ant-design/icons";
+import { CircleAlert, Clock, Package, ShieldCheck, Timer, Truck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -48,7 +41,7 @@ export const useTaskText = () => {
         };
         return {
           action: text("action"),
-          icon: <AlertOutlined />,
+          icon: <CircleAlert />,
           sub: text(appointment ? "sub" : "subNoAppointment", values),
           title: text("title", { duration: duration(lateMinutes ?? 0), number: trip?.number }),
           to: recordPath(routes.resources.trips.show, String(trip?.id)),
@@ -61,7 +54,7 @@ export const useTaskText = () => {
         const time = text(minutesToPickup < 0 ? "over" : "left", { duration: duration(minutesToPickup) });
         return {
           action: text(hasSuggestion ? "approve" : "action"),
-          icon: <ClockCircleOutlined />,
+          icon: <Clock />,
           isAi: hasSuggestion,
           isPrimary: true,
           sub: hasSuggestion ? text("suggested", { time }) : time,
@@ -73,7 +66,7 @@ export const useTaskText = () => {
         const { load, minutes, overdue } = task;
         return {
           action: text("action"),
-          icon: <AlertOutlined />,
+          icon: <CircleAlert />,
           sub: load.customerName ?? "",
           title: text(overdue, { duration: duration(minutes), number: load.number }),
           to: loadShowPath(load.id),
@@ -82,7 +75,7 @@ export const useTaskText = () => {
       case "missingWeight":
         return {
           action: text("action"),
-          icon: <InboxOutlined />,
+          icon: <Package />,
           sub: text("sub"),
           title: text("title", { number: task.load.number }),
           to: recordPath(routes.resources.loads.edit, task.load.id),
@@ -91,7 +84,7 @@ export const useTaskText = () => {
         const { load, suggestion } = task;
         return {
           action: text("action"),
-          icon: <CarOutlined />,
+          icon: <Truck />,
           isAi: true,
           sub: [suggestion.truckNumber, suggestion.driverName].filter(Boolean).join(", "),
           title: text("title", { number: load.number }),
@@ -103,7 +96,7 @@ export const useTaskText = () => {
         const values = { duration: days(daysUntilExpiry), name: driverName, type: t(`drivers.paper.${type}`) };
         return {
           action: text("action"),
-          icon: <SafetyCertificateOutlined />,
+          icon: <ShieldCheck />,
           sub: text("sub", { date: date(expiryDate) }),
           title: text(daysUntilExpiry <= 0 ? "today" : "title", values),
           to: recordPath(routes.resources.drivers.show, driverId),
@@ -113,7 +106,7 @@ export const useTaskText = () => {
         const { activeShiftCheckInAt, driverName } = task.row;
         return {
           action: text("action"),
-          icon: <FieldTimeOutlined />,
+          icon: <Timer />,
           sub: text("sub", { time: activeShiftCheckInAt ? clock(activeShiftCheckInAt) : "" }),
           title: text("title", { name: driverName }),
           to: driverProfileRoutes.attendance,

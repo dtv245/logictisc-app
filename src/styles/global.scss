@@ -264,7 +264,8 @@ a {
 }
 
 .ant-picker .ant-picker-suffix,
-.ant-picker .anticon {
+.ant-picker .anticon,
+.ant-picker .lucide {
   color: var(--color-text-secondary) !important;
 }
 
@@ -292,6 +293,35 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
+  }
+}
+
+.lucide {
+  flex: none;
+  vertical-align: -0.2em;
+
+  // Cỡ 16 là cỡ chung. Chỗ đặt cỡ chữ lớn hơn (đầu trang, thanh Lark) thì biểu tượng to theo chữ.
+  &[width="16"] {
+    width: max(16px, 1em);
+    height: max(16px, 1em);
+  }
+}
+
+.icon-spin {
+  animation: icon-spin 1s linear infinite;
+}
+
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.collapse-arrow {
+  transition: transform 200ms var(--motion-ease);
+
+  &[data-open="true"] {
+    transform: rotate(90deg);
   }
 }
 

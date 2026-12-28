@@ -1,7 +1,7 @@
 /** Chuông trên đầu trang: số tin chưa đọc, âm báo và bảng xổ xuống năm tin mới nhất. */
 
-import { BellOutlined } from "@ant-design/icons";
 import { Badge, Button, Grid, Popover, type PopoverProps } from "antd";
+import { Bell } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -74,7 +74,7 @@ export const NotificationHeaderIcon = ({
           aria-label={t("resources.notifications")}
           aria-expanded={open}
           aria-haspopup="dialog"
-          icon={<BellOutlined />}
+          icon={<Bell />}
           type="text"
         />
       </Badge>

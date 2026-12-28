@@ -1,4 +1,4 @@
-import { AppstoreOutlined, CarOutlined, ClockCircleOutlined, FileTextOutlined } from "@ant-design/icons";
+import { Clock, FileText, LayoutGrid, Truck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
@@ -10,9 +10,9 @@ import "./LarkTabBar.scss";
 
 /** Ba mục hay dùng nhất khi không ngồi máy tính; các mục còn lại nằm trong "Thêm". */
 const TABS: readonly { icon: ReactNode; labelKey?: string; navKey: string }[] = [
-  { icon: <ClockCircleOutlined aria-hidden />, labelKey: "larkShell.tasks", navKey: "app:tms-dashboard" },
-  { icon: <FileTextOutlined aria-hidden />, navKey: "res:loads" },
-  { icon: <CarOutlined aria-hidden />, navKey: "res:trips" },
+  { icon: <Clock aria-hidden />, labelKey: "larkShell.tasks", navKey: "app:tms-dashboard" },
+  { icon: <FileText aria-hidden />, navKey: "res:loads" },
+  { icon: <Truck aria-hidden />, navKey: "res:trips" },
 ];
 
 interface LarkTabBarProps {
@@ -44,7 +44,7 @@ export const LarkTabBar = ({ allowedKeys, onOpenMenu }: LarkTabBarProps) => {
         );
       })}
       <button className="lark-tab-bar__tab" onClick={onOpenMenu} type="button">
-        <AppstoreOutlined aria-hidden />
+        <LayoutGrid aria-hidden />
         {t("larkShell.more")}
       </button>
     </nav>

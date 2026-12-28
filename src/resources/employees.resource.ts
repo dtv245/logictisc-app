@@ -1,9 +1,9 @@
 /** Khai báo Employee resource cho Refine. */
-import { TeamOutlined } from "@ant-design/icons";
+import { Users } from "lucide-react";
 import { routes } from "@/constants/routes";
 import { createResourceConfig } from "@/lib/resourceConfig";
 export const employeesResource = createResourceConfig({
-  icon: TeamOutlined,
+  icon: Users,
   label: "Nhân viên",
   name: "employees",
   routes: routes.resources.employees,

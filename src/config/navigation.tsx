@@ -2,16 +2,7 @@
  * Menu trái: thứ tự nhóm, mục và quyền cần có để thấy mục đó.
  * `AppSider` vẽ menu, `CommandPalette` tìm trong cùng danh sách này, trang danh sách lấy đường dẫn.
  */
-import {
-  CarOutlined,
-  DashboardOutlined,
-  DeploymentUnitOutlined,
-  DollarOutlined,
-  FolderOpenOutlined,
-  SettingOutlined,
-  TeamOutlined,
-  WalletOutlined,
-} from "@ant-design/icons";
+import { Banknote, FolderOpen, LayoutDashboard, Route, Settings, Truck, Users, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/api/payroll/payroll.api";
@@ -54,14 +45,14 @@ const LOADS_LIST: NavPermission = { resource: "loads", action: "list" };
 export const NAV_ENTRIES: readonly NavEntry[] = [
   {
     key: "app:tms-dashboard",
-    icon: <DashboardOutlined aria-hidden />,
+    icon: <LayoutDashboard aria-hidden />,
     labelKey: "navigation.items.tms-flow",
     route: routes.tmsFlow.root,
     permission: LOADS_LIST,
   },
   {
     key: "zone:operations",
-    icon: <DeploymentUnitOutlined aria-hidden />,
+    icon: <Route aria-hidden />,
     labelKey: "navigation.zones.operations",
     items: [
       { key: "res:loads", labelKey: "navigation.items.loads", route: routes.resources.loads.list, resource: "loads" },
@@ -72,7 +63,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   },
   {
     key: "zone:fleet",
-    icon: <CarOutlined aria-hidden />,
+    icon: <Truck aria-hidden />,
     labelKey: "navigation.zones.fleet",
     items: [
       { key: "res:trucks", labelKey: "navigation.items.trucks", route: routes.resources.trucks.list, resource: "trucks" },
@@ -94,14 +85,14 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   },
   {
     key: "res:customers",
-    icon: <TeamOutlined aria-hidden />,
+    icon: <Users aria-hidden />,
     labelKey: "navigation.items.customers",
     route: routes.resources.customers.list,
     resource: "customers",
   },
   {
     key: "zone:finance",
-    icon: <DollarOutlined aria-hidden />,
+    icon: <Banknote aria-hidden />,
     labelKey: "navigation.zones.finance",
     items: [
       { key: "res:invoices", labelKey: "navigation.items.invoices", route: routes.resources.invoices.list, resource: "invoices" },
@@ -116,7 +107,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   },
   {
     key: "zone:payroll",
-    icon: <WalletOutlined aria-hidden />,
+    icon: <Wallet aria-hidden />,
     labelKey: "navigation.zones.payroll",
     items: [
       {
@@ -136,14 +127,14 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
   },
   {
     key: "res:documents",
-    icon: <FolderOpenOutlined aria-hidden />,
+    icon: <FolderOpen aria-hidden />,
     labelKey: "navigation.items.documents",
     route: routes.resources.documents.list,
     resource: "documents",
   },
   {
     key: "zone:settings",
-    icon: <SettingOutlined aria-hidden />,
+    icon: <Settings aria-hidden />,
     labelKey: "settings.title",
     items: [
       { key: "app:settings", labelKey: "settings.general", route: routes.settings },

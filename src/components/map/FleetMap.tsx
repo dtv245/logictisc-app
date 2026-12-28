@@ -1,6 +1,6 @@
 /** Bản đồ đội xe: mỗi xe một dấu, mỗi chuyến đang chạy một tuyến. Chọn một xe thì chỉ còn xe đó, trừ khi `keepsOthers`. */
-import { CheckOutlined } from "@ant-design/icons";
 import { Grid, theme } from "antd";
+import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -115,7 +115,7 @@ export const FleetMap = ({
             className={isDone ? "fleet-stop fleet-stop--done" : "fleet-stop"}
             style={isDone ? { background: color, borderColor: color } : { borderColor: color, color }}
           >
-            {isDone ? <CheckOutlined /> : badge}
+            {isDone ? <Check /> : badge}
           </span>
           <span className="fleet-marker__label">{label}</span>
         </MapMarker>
