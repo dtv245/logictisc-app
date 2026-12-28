@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { App } from "antd";
+import { App, ConfigProvider } from "antd";
+import { StrictMode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LoadItemsCard } from "@/components/loads/show/LoadItemsCard";
@@ -28,7 +29,14 @@ vi.mock("@/hooks/loads/useLoadItems", () => ({
 }));
 
 const load = (over: Partial<Load> = {}) => ({ id: "101", status: "PLANNED", weightLbs: 2204.62, volumeCuft: null, ...over }) as unknown as Load;
-const renderCard = (over?: Partial<Load>) => render(<App><LoadItemsCard load={load(over)} /></App>);
+const renderCard = (over?: Partial<Load>) =>
+  render(
+    <StrictMode>
+      <ConfigProvider theme={{ token: { motion: false } }}>
+        <App><LoadItemsCard load={load(over)} /></App>
+      </ConfigProvider>
+    </StrictMode>,
+  );
 
 describe("LoadItemsCard", () => {
   beforeEach(() => {
@@ -81,5 +89,73 @@ describe("LoadItemsCard", () => {
     expect(items[0]).toMatchObject({ description: "Gạo ST25", sku: "SKU-1", quantity: 20, unit: "BAG" });
     expect(items[0].weightLbs).toBeCloseTo(1102.31, 1);
     expect(await screen.findByTestId("load-items-save-error")).toHaveTextContent("không khớp");
+  });
+
+  it("L-01: keeps existing 2 lines when opening editor, adding a 3rd line sends all 3 in PUT", async () => {
+    state.data = {
+      loadId: "101",
+      items: [
+        { id: "i1", lineNo: 1, description: "Gạo ST25", sku: "SKU-1", quantity: 10, unit: "BAG", weightLbs: 1102.31, volumeCuft: null },
+        { id: "i2", lineNo: 2, description: "Cà phê", sku: "SKU-2", quantity: 5, unit: "BOX", weightLbs: 440.92, volumeCuft: null },
+      ],
+      totalWeightLbs: 1543.23,
+      totalVolumeCuft: null,
+      loadWeightLbs: 2204.62,
+      loadVolumeCuft: null,
+    };
+    state.replaceItems.mockResolvedValueOnce(undefined);
+    renderCard();
+
+    fireEvent.click(screen.getByTestId("load-items-edit"));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByTestId("load-item-row-0")).toBeInTheDocument();
+    expect(within(dialog).getByTestId("load-item-row-1")).toBeInTheDocument();
+    expect(within(dialog).getByDisplayValue("Gạo ST25")).toBeInTheDocument();
+    expect(within(dialog).getByDisplayValue("Cà phê")).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByTestId("load-item-add"));
+    const thirdRow = await within(dialog).findByTestId("load-item-row-2");
+    fireEvent.change(within(thirdRow).getByPlaceholderText(/mô tả|description|tên hàng/i), {
+      target: { value: "Đường" },
+    });
+
+    fireEvent.click(within(dialog).getByRole("button", { name: /lưu|save/i }));
+    await waitFor(() => expect(state.replaceItems).toHaveBeenCalledTimes(1));
+    const [saved] = state.replaceItems.mock.calls[0];
+    expect(saved).toHaveLength(3);
+    expect(saved.map((item: { description: string }) => item.description)).toEqual([
+      "Gạo ST25",
+      "Cà phê",
+      "Đường",
+    ]);
+  });
+
+  it("L-01: cancelling edits and reopening still shows the server items", async () => {
+    state.data = {
+      loadId: "101",
+      items: [
+        { id: "i1", lineNo: 1, description: "Gạo ST25", sku: "SKU-1", quantity: 10, unit: "BAG", weightLbs: 1102.31, volumeCuft: null },
+        { id: "i2", lineNo: 2, description: "Cà phê", sku: "SKU-2", quantity: 5, unit: "BOX", weightLbs: 440.92, volumeCuft: null },
+      ],
+      totalWeightLbs: 1543.23,
+      totalVolumeCuft: null,
+      loadWeightLbs: 2204.62,
+      loadVolumeCuft: null,
+    };
+    renderCard();
+
+    fireEvent.click(screen.getByTestId("load-items-edit"));
+    const firstDialog = await screen.findByRole("dialog");
+    fireEvent.change(within(firstDialog).getByDisplayValue("Gạo ST25"), {
+      target: { value: "Đã sửa tạm" },
+    });
+    fireEvent.click(within(firstDialog).getByRole("button", { name: /hủy|cancel/i }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    fireEvent.click(screen.getByTestId("load-items-edit"));
+    const secondDialog = await screen.findByRole("dialog");
+    expect(within(secondDialog).getByDisplayValue("Gạo ST25")).toBeInTheDocument();
+    expect(within(secondDialog).getByDisplayValue("Cà phê")).toBeInTheDocument();
+    expect(within(secondDialog).queryByDisplayValue("Đã sửa tạm")).not.toBeInTheDocument();
   });
 });
