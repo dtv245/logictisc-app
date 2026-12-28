@@ -1,5 +1,5 @@
 import { AutoComplete, Col, Collapse, Form, type FormInstance, Input, InputNumber, Row } from "antd";
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAddressFields, type SelectOption } from "@/components/forms/useAddressFields";
@@ -24,6 +24,11 @@ const filterLocationOption = (inputValue: string, option?: SelectOption): boolea
   const needle = normalizeLocationText(inputValue);
   if (!needle) return true;
   return option.searchText.includes(needle);
+};
+
+/** Tab chỉ rời sang ô kế tiếp, không để rc-select tự chọn gợi ý đầu tiên đè lên chữ đã gõ (L-10). */
+const keepTypedValueOnTab = (event: KeyboardEvent) => {
+  if (event.key === "Tab") event.stopPropagation();
 };
 
 /**
@@ -106,7 +111,9 @@ export const AddressFields = ({
         >
           <AutoComplete
             allowClear
+            defaultActiveFirstOption={false}
             filterOption={typingField === "country" ? filterLocationOption : false}
+            onInputKeyDown={keepTypedValueOnTab}
             onBlur={() => setTypingField(null)}
             onOpenChange={(open) => {
               if (!open) setTypingField(null);
@@ -131,7 +138,9 @@ export const AddressFields = ({
         >
           <AutoComplete
             allowClear
+            defaultActiveFirstOption={false}
             filterOption={typingField === "state" ? filterLocationOption : false}
+            onInputKeyDown={keepTypedValueOnTab}
             onBlur={() => setTypingField(null)}
             onOpenChange={(open) => {
               if (!open) setTypingField(null);
@@ -156,7 +165,9 @@ export const AddressFields = ({
         >
           <AutoComplete
             allowClear
+            defaultActiveFirstOption={false}
             filterOption={typingField === "city" ? filterLocationOption : false}
+            onInputKeyDown={keepTypedValueOnTab}
             onBlur={() => setTypingField(null)}
             onOpenChange={(open) => {
               if (!open) setTypingField(null);
@@ -181,7 +192,9 @@ export const AddressFields = ({
         >
           <AutoComplete
             allowClear
+            defaultActiveFirstOption={false}
             filterOption={typingField === "zip" ? filterLocationOption : false}
+            onInputKeyDown={keepTypedValueOnTab}
             onBlur={() => setTypingField(null)}
             onOpenChange={(open) => {
               if (!open) setTypingField(null);

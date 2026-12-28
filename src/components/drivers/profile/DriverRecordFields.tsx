@@ -1,5 +1,5 @@
 /** Các ô nhập của một nhóm giấy tờ, sinh từ khai báo ở `constants/driverRecords`. */
-import { AutoComplete, Col, DatePicker, Form, Input, Radio, Row, Select, Switch, type FormInstance, type FormItemProps } from "antd";
+import { Col, DatePicker, Form, Input, Radio, Row, Select, Switch, type FormInstance, type FormItemProps } from "antd";
 import dayjs from "dayjs";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -58,14 +58,30 @@ const FieldInput = ({ documents, field, ...input }: { documents: readonly Docume
           style={FULL_WIDTH}
         />
       );
-    case "licenseClass":
+    case "licenseClass": {
+      const current = typeof (input as { value?: unknown }).value === "string"
+        ? String((input as { value?: string }).value).trim()
+        : "";
+      const licenseOptions = LICENSE_CLASSES.map((value) => ({
+        label: t(`driverProfile.licenseClasses.${value}`),
+        value: value as string,
+      }));
+      if (current && !LICENSE_CLASSES.some((code) => code === current)) {
+        licenseOptions.push({ label: current, value: current });
+      }
       return (
-        <AutoComplete
+        <Select
           {...input}
-          maxLength={maxLength}
-          options={LICENSE_CLASSES.map((value) => ({ label: t(`driverProfile.licenseClasses.${value}`), value }))}
+          defaultActiveFirstOption={false}
+          onInputKeyDown={(event) => {
+            if (event.key === "Tab") event.stopPropagation();
+          }}
+          optionFilterProp="label"
+          options={licenseOptions}
+          showSearch
         />
       );
+    }
     case "document":
       return (
         <Select
