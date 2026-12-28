@@ -3,6 +3,7 @@ import { Form, Input, Modal, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { CommandError } from "@/components/ui/CommandError";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { UseSettlementActionsResult } from "@/hooks/settlements/useSettlementActions";
 import type { DriverSettlementView } from "@/types/settlements/settlement.dto";
@@ -25,6 +26,7 @@ export const SettlementReasonModal = ({ action, actions, initialReason, onClose,
   const { t } = useTranslation();
   const guard = useSubmitGuard();
   const [form] = Form.useForm<{ reason: string }>();
+  const discard = useFormDiscardConfirm(form, onClose);
   const text = (key: string) => t(`driverSettlements.reason.${action}.${key}`);
   const { error, pending } = actions;
 
@@ -48,7 +50,7 @@ export const SettlementReasonModal = ({ action, actions, initialReason, onClose,
       maskClosable={!pending}
       okButtonProps={{ danger: action === "reversal" }}
       okText={text("submit")}
-      onCancel={onClose}
+      onCancel={discard.onCancel}
       onOk={form.submit}
       open
       title={t(`driverSettlements.actions.${action}`)}

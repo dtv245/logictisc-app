@@ -136,6 +136,18 @@ describe("ShiftFormModal", () => {
     expect(await screen.findByText("Chọn tài xế.")).toBeInTheDocument();
     expect(driverAttendanceApi.createManualShift).not.toHaveBeenCalled();
   });
+
+  it("L-11: hỏi xác nhận khi đóng hộp ca làm đang nhập dở", async () => {
+    const onClose = vi.fn();
+    await renderWithRefine(<ShiftFormModal driverId="driver-1" onClose={onClose} open />);
+    fillField(/Lý do/, "Bổ sung ca");
+    fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    expect(await screen.findByText("Thay đổi bạn vừa nhập chưa được lưu. Đóng lại thì sẽ mất.")).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ thay đổi" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
 });
 
 describe("VoidShiftModal", () => {

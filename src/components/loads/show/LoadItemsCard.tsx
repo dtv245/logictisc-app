@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 
 import { LoadItemsFields } from "@/components/loads/LoadItemsFields";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useLoadItems } from "@/hooks/loads/useLoadItems";
 import type { Load } from "@/types/loads/load.types";
@@ -36,6 +37,10 @@ export function LoadItemsCard({ load }: { load: Load }) {
   const [open, setOpen] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [form] = Form.useForm<{ items: LoadItemFormRow[] }>();
+  const discard = useFormDiscardConfirm(form, () => {
+    form.resetFields();
+    setOpen(false);
+  });
 
   const rows = items.data?.items ?? [];
   const columns: ColumnsType<LoadItemView> = [
@@ -50,6 +55,8 @@ export function LoadItemsCard({ load }: { load: Load }) {
 
   const openEditor = () => {
     setSaveError(null);
+    discard.resetDirty();
+    form.resetFields();
     form.setFieldsValue({ items: toLoadItemFormRows(rows) });
     setOpen(true);
   };
@@ -60,6 +67,7 @@ export function LoadItemsCard({ load }: { load: Load }) {
       setSaveError(null);
       try {
         await items.replaceItems(toLoadItemRequests(values.items));
+        discard.resetDirty();
         message.success(t("loadDetail.items.saved"));
         setOpen(false);
       } catch (error) {
@@ -113,11 +121,11 @@ export function LoadItemsCard({ load }: { load: Load }) {
         cancelText={t("actions.cancel")}
         confirmLoading={items.isSaving}
         onOk={() => void save()}
-        onCancel={() => setOpen(false)}
+        onCancel={discard.onCancel}
         destroyOnHidden
       >
         {saveError && <Alert type="error" showIcon message={saveError} style={{ marginBottom: 12 }} data-testid="load-items-save-error" />}
-        <Form form={form} layout="vertical" onKeyDown={preventEnterSubmit}>
+        <Form form={form} layout="vertical" onKeyDown={preventEnterSubmit} onValuesChange={discard.markDirty}>
           <LoadItemsFields
             loadWeightKg={load.weightLbs != null ? lbsToKg(load.weightLbs) : null}
             loadVolumeM3={load.volumeCuft != null ? cubicFeetToCubicMeters(load.volumeCuft) : null}

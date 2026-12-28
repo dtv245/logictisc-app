@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { EnumSelect } from "@/components/forms/EnumSelect";
 import { allowedEnumRule } from "@/utils/forms/enumRule";
 
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useLoadExceptions } from "@/hooks/loads/useLoadTracking";
 import { LOAD_EXCEPTION_TYPES, type LoadExceptionType } from "@/types/loads/loadTracking.types";
@@ -33,6 +34,7 @@ export function LoadExceptionReportModal({ loadId, onClose, open }: LoadExceptio
   const exceptions = useLoadExceptions(loadId);
   const [error, setError] = useState<string | null>(null);
   const [form] = Form.useForm<ReportValues>();
+  const discard = useFormDiscardConfirm(form, onClose);
 
   const report = ({ occurredAt, reason, type }: ReportValues) =>
     guard(async () => {
@@ -58,7 +60,7 @@ export function LoadExceptionReportModal({ loadId, onClose, open }: LoadExceptio
       confirmLoading={exceptions.isSaving}
       forceRender
       okText={t("loadDetail.exceptions.report")}
-      onCancel={onClose}
+      onCancel={discard.onCancel}
       onOk={() => form.submit()}
       open={open}
       title={t("loadDetail.exceptions.report")}

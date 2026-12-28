@@ -1,5 +1,5 @@
 /** Sửa mã giao dịch và diễn giải của phiếu đang chờ. Backend không cho sửa số tiền. */
-import { useNotification } from "@refinedev/core";
+import { useNotification, useWarnAboutChange } from "@refinedev/core";
 import { Alert, Form, Input } from "antd";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -9,20 +9,24 @@ import { FormSection } from "@/components/forms/FormSection";
 import { recordPath, routes } from "@/constants/routes";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { usePaymentCommand } from "@/hooks/payments/usePaymentCommand";
+import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import type { UpdatePaymentRequest } from "@/types/payments/payment.dto";
 import type { Payment } from "@/types/payments/payments.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
+import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 
 export const PaymentNoteForm = ({ payment }: { payment: Payment }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const guard = useSubmitGuard();
+  const { setWarnWhen } = useWarnAboutChange();
   const { open: notify } = useNotification();
   const [form] = Form.useForm();
   const { error, isSaving, run } = usePaymentCommand();
   const back = () => navigate(recordPath(routes.resources.payments.show, payment.id));
+  const discard = useDiscardConfirm(back);
 
   const save = ({ description, referenceNumber }: UpdatePaymentRequest) =>
     guard(async () => {
@@ -32,6 +36,8 @@ export const PaymentNoteForm = ({ payment }: { payment: Payment }) => {
         { onError: (failure) => applyBackendFieldErrors(form, failure.errors ?? {}), payment },
       );
       if (!saved) return;
+      setWarnWhen(false);
+      allowUnsavedNavigation();
       notify?.({ message: t("payments.edit.saved"), type: "success" });
       back();
     });
@@ -44,6 +50,7 @@ export const PaymentNoteForm = ({ payment }: { payment: Payment }) => {
       layout="vertical"
       onFinish={(values: UpdatePaymentRequest) => void save(values)}
       onKeyDown={preventEnterSubmit}
+      onValuesChange={() => setWarnWhen(true)}
     >
       {error ? (
         <Alert message={apiErrorText(error, t, t("queryError.title"))} showIcon style={{ marginBottom: 16 }} type="error" />
@@ -56,7 +63,7 @@ export const PaymentNoteForm = ({ payment }: { payment: Payment }) => {
           <Input.TextArea allowClear autoSize={{ maxRows: 6, minRows: 2 }} placeholder={t("payments.form.descriptionHint")} />
         </Form.Item>
       </FormSection>
-      <FormFooterBar onCancel={back} saveButtonProps={{ loading: isSaving }} />
+      <FormFooterBar onCancel={discard.onCancel} saveButtonProps={{ loading: isSaving }} />
     </Form>
   );
 };

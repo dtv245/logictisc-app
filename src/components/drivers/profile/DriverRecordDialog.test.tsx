@@ -100,4 +100,21 @@ describe("DriverRecordDialog", () => {
     fireEvent.change(combobox, { target: { value: "C" } });
     expect(document.querySelector(".ant-select-item-option-active")).toBeNull();
   });
+
+  it("L-11: đóng ngay khi chưa nhập gì", async () => {
+    const cleanClose = await show({ kind: "create", section: "emergency-contacts" });
+    fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    expect(cleanClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("L-11: hỏi trước khi đóng khi đã nhập dở", async () => {
+    const dirtyClose = await show({ kind: "create", section: "emergency-contacts" });
+    fillField(/Họ tên/, "Nguyễn Văn An");
+    fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    expect(await screen.findByText("Thay đổi bạn vừa nhập chưa được lưu. Đóng lại thì sẽ mất.")).toBeInTheDocument();
+    expect(dirtyClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ thay đổi" }));
+    await waitFor(() => expect(dirtyClose).toHaveBeenCalledTimes(1));
+  });
 });

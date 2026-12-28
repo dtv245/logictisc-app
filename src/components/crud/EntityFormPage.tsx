@@ -12,12 +12,14 @@ import { findNavTrail } from "@/config/navigation";
 import { recordPath, routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
+import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 
 type Values = Record<string, unknown>;
 export type EntityResource = "customers" | "drivers" | "invoices" | "loads" | "payments" | "terminals" | "trips" | "trucks";
@@ -71,11 +73,14 @@ export const EntityCreatePage = ({ description, fieldErrorsOf, Form, initialValu
   const navigate = useNavigate();
   const guard = useSubmitGuard();
   const list = routes.resources[resource].list;
+  const discard = useDiscardConfirm(() => navigate(list));
   const { form, formProps, saveButtonProps } = useForm<BaseRecord, ApiError, Values>({
     action: "create",
     onMutationError: (error) => applyBackendFieldErrors(form, { ...error.errors, ...fieldErrorsOf?.(error) }),
+    onMutationSuccess: () => allowUnsavedNavigation(),
     redirect: "show",
     resource,
+    warnWhenUnsavedChanges: true,
   });
 
   return (
@@ -83,7 +88,7 @@ export const EntityCreatePage = ({ description, fieldErrorsOf, Form, initialValu
       <Form
         form={form}
         initialValues={initialValues}
-        onCancel={() => navigate(list)}
+        onCancel={discard.onCancel}
         onFinish={(values) =>
           void guard(() => formProps.onFinish?.(buildResourceMutation(resource, values))).catch(() => undefined)
         }
@@ -112,11 +117,16 @@ export const EntityEditPage = ({ fieldErrorsOf, Form, lockedOf, nameOf, resource
       applyBackendFieldErrors(form, { ...error.errors, ...fieldErrorsOf?.(error) });
       contract.reportError(error);
     },
+    onMutationSuccess: () => allowUnsavedNavigation(),
     redirect: "show",
     resource,
+    warnWhenUnsavedChanges: true,
   });
   const record = queryResult?.data?.data as Values | undefined;
   const contract = useResourceEditContract(resource, form, record);
+  const { list, show } = routes.resources[resource];
+  const detail = record?.id ? recordPath(show, String(record.id)) : list;
+  const discard = useDiscardConfirm(() => navigate(detail));
 
   const error = queryResult?.error;
   if (error instanceof ApiHttpError && error.statusCode === 403) return <ForbiddenState />;
@@ -130,8 +140,6 @@ export const EntityEditPage = ({ fieldErrorsOf, Form, lockedOf, nameOf, resource
     );
   }
 
-  const { list, show } = routes.resources[resource];
-  const detail = record?.id ? recordPath(show, String(record.id)) : list;
   const name = record ? nameOf(record) : "";
   const locked = record && lockedOf?.(record);
   return (
@@ -148,7 +156,7 @@ export const EntityEditPage = ({ fieldErrorsOf, Form, lockedOf, nameOf, resource
             form={form}
             initialValues={record}
             isEdit
-            onCancel={() => navigate(detail)}
+            onCancel={discard.onCancel}
             onFinish={(values) =>
               void guard(() => formProps.onFinish?.(contract.prepare(values))).catch(() => undefined)
             }

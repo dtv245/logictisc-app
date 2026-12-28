@@ -9,6 +9,7 @@ import { FleetPicker } from "@/components/forms/FleetPicker";
 import { NumberInput } from "@/components/forms/NumberInput";
 import { useDriverFormat } from "@/hooks/drivers/useDriverFormat";
 import { useShiftMutation } from "@/hooks/drivers/useDriverShifts";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { ApiError } from "@/types/api.types";
 import type { AttendanceShiftView, ManualShiftRequest } from "@/types/drivers/driver-attendance.types";
@@ -108,6 +109,10 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: S
   const { t } = useTranslation();
   const guard = useSubmitGuard();
   const [form] = Form.useForm<ShiftFormValues>();
+  const discard = useFormDiscardConfirm(form, () => {
+    form.resetFields();
+    onClose();
+  });
   const { alert, isLoading, save } = useSaveShift(onClose);
   const text = (key: string) => t(`driverAttendance.form.${key}`);
   const isClosing = Boolean(shift) && shift?.status !== "COMPLETED";
@@ -155,7 +160,7 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: S
       confirmLoading={isLoading}
       destroyOnHidden
       okText={t("actions.save")}
-      onCancel={onClose}
+      onCancel={discard.onCancel}
       onOk={() => form.submit()}
       open={open}
       title={text(isClosing ? "closeTitle" : shift ? "editTitle" : "createTitle")}
@@ -218,6 +223,10 @@ export const VoidShiftModal = ({ driverId, onClose, open, shift }: ShiftDialogPr
   const guard = useSubmitGuard();
   const { date } = useDriverFormat();
   const [form] = Form.useForm<{ reason: string }>();
+  const discard = useFormDiscardConfirm(form, () => {
+    form.resetFields();
+    onClose();
+  });
   const { alert, isLoading, save } = useSaveShift(onClose);
   const submit = ({ reason }: { reason: string }) => {
     if (!driverId || !shift) return;
@@ -232,7 +241,7 @@ export const VoidShiftModal = ({ driverId, onClose, open, shift }: ShiftDialogPr
       destroyOnHidden
       okButtonProps={{ danger: true }}
       okText={t("driverAttendance.void.action")}
-      onCancel={onClose}
+      onCancel={discard.onCancel}
       onOk={() => form.submit()}
       open={open}
       title={t("driverAttendance.void.title", { date: shift ? date(shift.workDate) : "" })}

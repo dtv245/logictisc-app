@@ -150,6 +150,8 @@ describe("LoadItemsCard", () => {
       target: { value: "Đã sửa tạm" },
     });
     fireEvent.click(within(firstDialog).getByRole("button", { name: /hủy|cancel/i }));
+    await screen.findByText("Thay đổi bạn vừa nhập chưa được lưu. Đóng lại thì sẽ mất.");
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ thay đổi" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 
     fireEvent.click(screen.getByTestId("load-items-edit"));

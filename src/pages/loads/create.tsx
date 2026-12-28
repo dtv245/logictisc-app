@@ -54,7 +54,8 @@ export const LoadCreate = () => {
     action: "create",
     redirect: false,
     resource: "loads",
-    warnWhenUnsavedChanges: true,
+    // L-11: trang tạo đơn tự lưu nháp và mời mở lại, không hỏi thêm khi rời trang.
+    warnWhenUnsavedChanges: false,
     // Lỗi từng ô hiện ngay dưới ô nhập; thông báo chung chỉ cho lỗi không gắn được vào ô nào.
     errorNotification: (error) => {
       if (hasBackendFieldErrors(error)) return false;

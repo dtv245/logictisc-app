@@ -11,8 +11,10 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { recordPath, routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
+import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 import { getTripStatusLabel, isClosedTripStatus, toTripFormValues, toTripUpdateValues } from "@/utils/trips/tripDisplay";
 
 export const TripEdit = () => {
@@ -20,6 +22,7 @@ export const TripEdit = () => {
   const navigate = useNavigate();
   const invalidate = useInvalidate();
   const guard = useSubmitGuard();
+  const discard = useDiscardConfirm(() => navigate(routes.resources.trips.list));
 
   const { form, formProps, saveButtonProps, queryResult } = useForm<
     BaseRecord,
@@ -29,12 +32,16 @@ export const TripEdit = () => {
     action: "edit",
     redirect: "show",
     resource: "trips",
+    warnWhenUnsavedChanges: true,
     onMutationError: (error) => {
       applyBackendFieldErrors(form, error.errors ?? {});
       contract.reportError(error);
     },
     // Xe của đơn đi theo xe của chuyến.
-    onMutationSuccess: () => void invalidate({ resource: "loads", invalidates: ["list", "many", "detail"] }),
+    onMutationSuccess: () => {
+      allowUnsavedNavigation();
+      void invalidate({ resource: "loads", invalidates: ["list", "many", "detail"] });
+    },
   });
 
   const trip = queryResult?.data?.data as Record<string, unknown> | undefined;
@@ -74,7 +81,7 @@ export const TripEdit = () => {
             form={form}
             initialValues={formValues}
             saveButtonProps={saveButtonProps}
-            onCancel={() => navigate(routes.resources.trips.list)}
+            onCancel={discard.onCancel}
             onFinish={(values) =>
               void guard(() =>
                 formProps.onFinish?.(contract.prepare(toTripUpdateValues(values, contract.getRecord() ?? {}))),

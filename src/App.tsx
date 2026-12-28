@@ -16,6 +16,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { CustomerLandingPage } from "@/pages/customer/CustomerLandingPage";
 
 import { AppBootstrap, type AppBootstrapProps } from "@/components/layout/AppBootstrap";
+import { UnsavedChangesGuard } from "@/components/forms/UnsavedChangesGuard";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { resolveLarkLoginUrl } from "@/config/apiBaseUrl";
 import {
@@ -214,6 +215,7 @@ export function RuntimeApplication({
           syncWithLocation: true,
         }}
       >
+        <UnsavedChangesGuard />
         <AppRouter
           download={runtime.download}
           diagnosticsState={state}
