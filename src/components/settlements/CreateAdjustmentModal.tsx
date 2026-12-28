@@ -9,13 +9,11 @@ import { EnumSelect } from "@/components/forms/EnumSelect";
 import { allowedEnumRule } from "@/utils/forms/enumRule";
 import { FormSection } from "@/components/forms/FormSection";
 import { MoneyInput } from "@/components/forms/MoneyInput";
-import { CommandError } from "@/components/ui/CommandError";
 import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
+import { useSubmitError } from "@/hooks/forms/useSubmitError";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { UseSettlementActionsResult } from "@/hooks/settlements/useSettlementActions";
-import { ApiHttpError } from "@/lib/httpError";
 import type { SettlementAdjustmentPayload } from "@/types/settlements/settlement.dto";
-import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { numberedLabel } from "@/utils/forms/relationLabels";
 
@@ -25,12 +23,8 @@ type AdjustmentForm = { reason: string } & AdjustmentLine;
 const FORM_ID = "settlement-adjustment-form";
 const LINE_CLASSES = ["EARNING", "DEDUCTION", "REIMBURSEMENT"] as const;
 const LINE_FIELDS = ["lineClass", "lineType", "description", "amount", "loadId", "tripId"] as const;
-const FORM_FIELDS: readonly string[] = ["reason", ...LINE_FIELDS];
 /** Backend báo lỗi theo dòng đầu tiên của danh sách, form chỉ có một dòng. */
 const BACKEND_FIELDS = Object.fromEntries(LINE_FIELDS.map((field) => [`lines[0].${field}`, field]));
-
-const isAdjustmentField = (name: unknown): name is keyof AdjustmentForm =>
-  typeof name === "string" && FORM_FIELDS.includes(name);
 
 interface CreateAdjustmentModalProps {
   actions: UseSettlementActionsResult;
@@ -45,6 +39,7 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
   const guard = useSubmitGuard();
   const [form] = Form.useForm<AdjustmentForm>();
   const discard = useFormDiscardConfirm(form, onClose);
+  const problem = useSubmitError(form, { fieldMap: BACKEND_FIELDS });
   // Keep the key and form on cancel/error so transport retries cannot create a second correction.
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   if (!actions.canExecute("adjustments")) return null;
@@ -59,6 +54,7 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
         ...(loadId ? { loadId } : {}),
         ...(tripId ? { tripId } : {}),
       };
+      problem.clear();
       try {
         const result = await actions.execute({
           action: "adjustments",
@@ -70,19 +66,7 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
         setIdempotencyKey(crypto.randomUUID());
         onCreated(result.id);
       } catch (error) {
-        // Lỗi chung hiện ở `CommandError` ngay trong hộp thoại, ở đây chỉ gắn lỗi vào từng ô.
-        if (!(error instanceof ApiHttpError) || !error.errors) return;
-        applyBackendFieldErrors(
-          {
-            setFields: (fields) =>
-              form.setFields(fields.flatMap(({ name, errors }) => (isAdjustmentField(name) ? [{ name, errors }] : []))),
-            scrollToField: (name, options) => {
-              if (isAdjustmentField(name)) form.scrollToField(name, options);
-            },
-          },
-          error.errors,
-          BACKEND_FIELDS,
-        );
+        problem.fail(error);
       }
     });
 
@@ -90,6 +74,7 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
     <ResourceModalFrame
       confirmLoading={actions.pending}
       destroyOnHidden={false}
+      errorAlert={problem.message}
       formId={FORM_ID}
       okText={t("settlements.workflow.adjustments")}
       onCancel={() => {
@@ -97,7 +82,6 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
       }}
       open={open}
       title={t("settlements.workflow.adjustments")}
-      width={760}
     >
       <Form form={form} id={FORM_ID} layout="vertical" onFinish={submit} onKeyDown={preventEnterSubmit} scrollToFirstError validateTrigger="onBlur">
         <Alert
@@ -107,7 +91,7 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
           type="info"
         />
         <FormSection title={t("settlements.workflow.adjustmentLine")}>
-          <Row gutter={[24, 0]}>
+          <Row gutter={[16, 0]}>
             <Col xs={24} sm={8}>
               <Form.Item
                 name="lineClass"
@@ -164,7 +148,7 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
         </FormSection>
 
         <FormSection title={t("settlements.workflow.adjustmentContext")}>
-          <Row gutter={[24, 0]}>
+          <Row gutter={[16, 0]}>
             <Col span={24}>
               <Form.Item
                 name="reason"
@@ -203,7 +187,6 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
             </Col>
           </Row>
         </FormSection>
-        <CommandError error={actions.error} />
       </Form>
     </ResourceModalFrame>
   );

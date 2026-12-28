@@ -80,12 +80,13 @@ export const useDriverPayPolicy = (id?: string): UseDriverPayPolicyReturn => {
   };
 };
 
+/** Lỗi ném ra để hộp nhập hiện tại chỗ (C-08). */
 export interface UseDriverPayPolicyMutationsReturn {
-  createPolicy: (request: DriverPayPolicyRequest) => Promise<DriverPayPolicyView | null>;
+  createPolicy: (request: DriverPayPolicyRequest) => Promise<DriverPayPolicyView>;
   createNewVersion: (
     previousId: string,
     request: DriverPayPolicyRequest
-  ) => Promise<DriverPayPolicyView | null>;
+  ) => Promise<DriverPayPolicyView>;
   isSubmitting: boolean;
 }
 
@@ -101,13 +102,15 @@ export const useDriverPayPolicyMutations = (): UseDriverPayPolicyMutationsReturn
   >();
 
   const createPolicy = useCallback(
-    async (request: DriverPayPolicyRequest): Promise<DriverPayPolicyView | null> => {
+    async (request: DriverPayPolicyRequest): Promise<DriverPayPolicyView> => {
       setIsSubmitting(true);
       try {
         const response = await mutateCustom({
           url: DRIVER_PAY_POLICY_ENDPOINTS.create,
           method: "post",
           values: request,
+          errorNotification: false,
+          successNotification: false,
         });
 
         open?.({
@@ -121,14 +124,6 @@ export const useDriverPayPolicyMutations = (): UseDriverPayPolicyMutationsReturn
         });
 
         return response.data;
-      } catch (err: unknown) {
-        const apiError = err as ApiError;
-        open?.({
-          type: "error",
-          message: t("settlements.policyCreatedError", "Failed to create pay policy"),
-          description: apiError?.message || String(err),
-        });
-        return null;
       } finally {
         setIsSubmitting(false);
       }
@@ -140,13 +135,15 @@ export const useDriverPayPolicyMutations = (): UseDriverPayPolicyMutationsReturn
     async (
       previousId: string,
       request: DriverPayPolicyRequest
-    ): Promise<DriverPayPolicyView | null> => {
+    ): Promise<DriverPayPolicyView> => {
       setIsSubmitting(true);
       try {
         const response = await mutateCustom({
           url: DRIVER_PAY_POLICY_ENDPOINTS.newVersion(previousId),
           method: "post",
           values: request,
+          errorNotification: false,
+          successNotification: false,
         });
 
         open?.({
@@ -163,17 +160,6 @@ export const useDriverPayPolicyMutations = (): UseDriverPayPolicyMutationsReturn
         });
 
         return response.data;
-      } catch (err: unknown) {
-        const apiError = err as ApiError;
-        open?.({
-          type: "error",
-          message: t(
-            "settlements.policyVersionCreatedError",
-            "Failed to create new policy version"
-          ),
-          description: apiError?.message || String(err),
-        });
-        return null;
       } finally {
         setIsSubmitting(false);
       }

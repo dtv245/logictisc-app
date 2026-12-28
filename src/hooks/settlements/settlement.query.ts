@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { ApiError } from "@/types/api.types";
 import type {
   CalculateSettlementPayload,
+  CreatePayPeriodPayload,
   DriverSettlementView,
   PayPeriodView,
   SettlementFilterParams,
@@ -13,7 +14,6 @@ import type {
 import { SETTLEMENT_ENDPOINTS } from "@/api/settlements/settlement.api";
 import { settlementKeys } from "@/api/settlements/settlement.keys";
 import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
-import { apiErrorText } from "@/utils/http/apiErrorText";
 import { isUuid } from "@/utils/validation/uuid";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -99,7 +99,27 @@ export const usePayPeriods = (): UsePayPeriodsReturn => {
   };
 };
 
+/** Mở một kỳ lương mới rồi tải lại danh sách kỳ. Lỗi ném ra để hộp thoại hiện tại chỗ. */
+export const useCreatePayPeriod = () => {
+  const queryClient = useQueryClient();
+  const { tenant } = useCurrentTenant();
+  const { isLoading, mutateAsync } = useCustomMutation<PayPeriodView, ApiError>();
+  const createPayPeriod = async (values: CreatePayPeriodPayload): Promise<PayPeriodView> => {
+    const { data } = await mutateAsync({
+      errorNotification: false,
+      method: "post",
+      successNotification: false,
+      url: SETTLEMENT_ENDPOINTS.payPeriods,
+      values,
+    });
+    await queryClient.invalidateQueries({ queryKey: settlementKeys.periods(tenant?.tenantKey) });
+    return data;
+  };
+  return { createPayPeriod, isCreating: isLoading };
+};
+
 export interface UseCalculateSettlementReturn {
+  /** Trả `null` khi không được gửi; lỗi của máy chủ ném ra để hộp thoại hiện tại chỗ. */
   calculateSettlement: (
     payload: CalculateSettlementPayload
   ) => Promise<DriverSettlementView | null>;
@@ -154,16 +174,6 @@ export const useCalculateSettlement = (): UseCalculateSettlementReturn => {
         ]);
 
         return response.data;
-      } catch (err: unknown) {
-        open?.({
-          type: "error",
-          message: t(
-            "settlements.calculateError",
-            "Failed to calculate settlement"
-          ),
-          description: apiErrorText(err, t, t("queryError.title")),
-        });
-        return null;
       } finally {
         flight.current = false;
         setIsCalculating(false);

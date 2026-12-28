@@ -9,7 +9,6 @@ import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { toMoneyDecimal } from "@/utils/formatters/money";
 import type { PayrollItem, PayrollRun, PayrollPayment, PayrollPaymentEvent, ReconcileBankPayload, SchedulePayrollPaymentPayload } from "@/types/payroll/payroll.dto";
 import { payrollApi, payrollKeys } from "@/api/payroll/payroll.api";
-import { apiErrorText } from "@/utils/http/apiErrorText";
 import { payrollIsValidated } from "@/hooks/payroll/usePayrollActions";
 export function canScheduleItem(run: PayrollRun, item: PayrollItem, attempts: PayrollPayment[]): boolean {
   try { return ["LOCKED", "PAYMENT_SCHEDULED"].includes(run.status) && payrollIsValidated(run) && ["CALCULATED", "SCHEDULED", "PAYMENT_FAILED"].includes(item.status) && item.taxAvailability === "AVAILABLE" && !item.validationReason && item.jurisdiction != null && item.policyId != null && item.policyVersion != null && item.netAmount != null && toMoneyDecimal(item.netAmount).greaterThan(0) &&
@@ -46,13 +45,15 @@ export function usePayrollPaymentActions(run?: PayrollRun, item?: PayrollItem, a
         ...(settlements.size ? [client.invalidateQueries({ queryKey: ["settlements", tenant?.tenantKey, "list"], refetchType: "active" }), ...[...settlements].map((id) => client.invalidateQueries({ queryKey: ["settlements", tenant?.tenantKey, "detail", id], refetchType: "active" }))] : []),
       ]);
       open?.({ type: "success", message: t("payrollRuns.pay.done") }); return payment;
-    } catch (cause) { const failure = cause instanceof Error ? cause : new Error(t("payrollRuns.payFailed")); setError(failure);
+    } catch (cause) { const failure = cause instanceof Error ? cause : new Error(t("payrollRuns.payFailed"));
+      // Hẹn trả và đối soát có hộp nhập riêng, hộp đó tự hiện lỗi (C-08).
+      if (command.action === "dispatch") setError(failure);
       // Provider dispatch may have committed PROCESSING before I/O failed. Refresh that evidence before permitting another action.
       if (command.action === "dispatch" && item && run) await Promise.all([
         client.invalidateQueries({ queryKey: payrollKeys.payments(tenant?.tenantKey, item.id), refetchType: "active" }),
         client.invalidateQueries({ queryKey: payrollKeys.run(tenant?.tenantKey, run.id), refetchType: "active" }),
       ]);
-      open?.({ type: "error", message: t("payrollRuns.payFailed"), description: apiErrorText(failure, t, failure.message) }); throw failure; }
+      throw failure; }
     finally { flight.current = false; setPending(false); }
   };
   return { canSchedule, canDispatch, canReconcile, execute, pending, error };

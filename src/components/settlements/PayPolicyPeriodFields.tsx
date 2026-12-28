@@ -20,7 +20,7 @@ export const PayPolicyPeriodFields = ({ previousFrom }: PayPolicyPeriodFieldsPro
   const effectiveFrom = Form.useWatch("effectiveFrom", form);
 
   return (
-    <Row gutter={[24, 0]}>
+    <Row gutter={[16, 0]}>
       <Col xs={24} sm={12}>
         <Form.Item
           {...localDateFieldProps}

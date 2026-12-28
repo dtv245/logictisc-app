@@ -103,7 +103,7 @@ describe("PayrollEntryPage", () => {
     await show(request);
     const { confirm, dialog } = await fill();
     fireEvent.click(confirm);
-    expect(await within(dialog).findByText("Currencies do not match.")).toBeInTheDocument();
+    expect(await within(dialog).findByText(/Currencies do not match\./)).toBeInTheDocument();
     expect(within(dialog).getByText(/calculate-request/)).toBeInTheDocument();
     fireEvent.click(confirm);
     expect(await screen.findByText("Opened run")).toBeInTheDocument();

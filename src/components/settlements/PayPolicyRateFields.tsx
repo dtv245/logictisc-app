@@ -24,7 +24,7 @@ export const PayPolicyRateFields = () => {
   const span = isPerDistance || isRevenueShare ? 12 : 8;
 
   return (
-    <Row gutter={[24, 0]}>
+    <Row gutter={[16, 0]}>
       <Col xs={24} sm={span}>
         <Form.Item
           name="payMethod"

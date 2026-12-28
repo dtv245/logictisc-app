@@ -65,7 +65,7 @@ describe("PayrollReconciliationPage", () => {
     fireEvent.change(time, { target: { value: "02/10/2026 10:00" } });
     fireEvent.keyDown(time, { code: "Enter", key: "Enter" });
     fireEvent.click(confirm);
-    expect(await within(dialog).findByText("The bank counterparty does not match the scheduled destination.")).toBeInTheDocument();
+    expect(await within(dialog).findByText(/The bank counterparty does not match the scheduled destination\./)).toBeInTheDocument();
     expect(within(dialog).getByText(/case-conflict/)).toBeInTheDocument();
 
     fireEvent.click(confirm);

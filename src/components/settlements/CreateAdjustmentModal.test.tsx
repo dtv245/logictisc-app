@@ -46,7 +46,8 @@ describe("CreateAdjustmentModal", () => {
     const onCreated = vi.fn(); await renderFinance(<Probe onCreated={onCreated} />, request, { listRequest });
     fireEvent.click(await screen.findByRole("button", { name: "Open correction" })); const dialog = await screen.findByRole("dialog"); await fill(dialog);
     fireEvent.click(within(dialog).getByRole("button", { name: "Create Adjustment" })); expect(await within(dialog).findByText("Amount needs verification")).toBeInTheDocument();
-    expect(within(dialog).getByText(/adjustment-request/)).toBeInTheDocument();
+    // Lỗi đã nằm dưới ô thì không lặp lại ở đầu hộp.
+    expect(within(dialog).queryByTestId("modal-error-alert")).not.toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("button", { name: "Create Adjustment" }));
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith(childId));
     expect(request).toHaveBeenCalledTimes(2);
