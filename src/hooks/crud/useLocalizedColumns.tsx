@@ -8,8 +8,8 @@ import { translateOptional } from "@/locales";
 
 import { StatusTag } from "@/components/ui/StatusTag";
 import type { StatusToneMap } from "@/types/status.types";
-import { statusOptionKey } from "@/utils/statusMatch";
-import { statusTone } from "@/utils/statusTone";
+import { statusOptionKey } from "@/utils/status/statusMatch";
+import { statusTone } from "@/utils/status/statusTone";
 
 type LocalizableColumn<TData extends BaseRecord> = ColumnsType<TData>[number] & {
   titleKey?: string;

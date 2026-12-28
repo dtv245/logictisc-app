@@ -24,8 +24,8 @@ import { usePayrollTitle } from "@/hooks/payroll/usePayrollTitle";
 import { useRecentPayrolls } from "@/hooks/payroll/useRecentPayrolls";
 import { ApiHttpError } from "@/lib/httpError";
 import type { PayrollRun } from "@/types/payroll/payroll.dto";
-import { apiErrorText } from "@/utils/apiErrorText";
-import { isUuid } from "@/utils/uuid";
+import { apiErrorText } from "@/utils/http/apiErrorText";
+import { isUuid } from "@/utils/validation/uuid";
 
 /** Mã bảng lương đúng dạng mà không có trong hệ thống thì backend trả 400, không phải 404. */
 const NOT_FOUND = [400, 404];

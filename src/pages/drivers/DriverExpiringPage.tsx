@@ -17,7 +17,7 @@ import {
   useExpiringPapersExport,
   type ExpiringPaper,
 } from "@/hooks/drivers/useExpiringPapers";
-import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
+import { normalizePage, normalizePageSize } from "@/utils/http/querySerializer";
 
 const TITLE_ID = "expiring-papers-title";
 const [DEFAULT_WINDOW, ...OTHER_WINDOWS] = EXPIRY_WINDOWS;

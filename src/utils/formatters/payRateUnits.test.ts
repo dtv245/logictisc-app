@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { perKmToPerMile, perMileToPerKm } from "@/utils/payRateUnits";
+import { perKmToPerMile, perMileToPerKm } from "@/utils/formatters/payRateUnits";
 
 describe("payRateUnits", () => {
   it("3.000 đ/km là 4.828,032 đ/dặm", () => {

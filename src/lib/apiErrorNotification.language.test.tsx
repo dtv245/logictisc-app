@@ -6,7 +6,7 @@ import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { toRefineHttpError } from "@/lib/httpError";
 import { resolveNotificationContent } from "@/providers/notification-provider";
 import { setTestLocale } from "@/tests/testLocale";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 
 const VIETNAMESE = /[ăâđêôơưàáảãạ]/i;
 const failure = (statusCode: number, code: string, message: string) => toRefineHttpError(statusCode, {

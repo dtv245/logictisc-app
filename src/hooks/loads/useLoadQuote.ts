@@ -15,7 +15,7 @@ import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import { normalizeHttpError, type ApiHttpError } from "@/lib/httpError";
 import type { LoadQuote, LoadQuoteRequest } from "@/types/loads/loadQuote.types";
-import { coordinatesDiffer, isUsableCoordinate } from "@/utils/routeEstimate";
+import { coordinatesDiffer, isUsableCoordinate } from "@/utils/geo/routeEstimate";
 
 export const QUOTE_DEBOUNCE_MS = 700;
 export const QUOTE_TTL_MS = 15 * 60 * 1000;

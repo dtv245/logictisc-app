@@ -16,7 +16,7 @@ import {
   coordinatesDiffer,
   type GeoCoordinate,
   type RouteEstimate,
-} from "@/utils/routeEstimate";
+} from "@/utils/geo/routeEstimate";
 
 const coordinateKey = (coordinate: GeoCoordinate | null | undefined): string =>
   coordinate ? `${coordinate.latitude},${coordinate.longitude}` : "";

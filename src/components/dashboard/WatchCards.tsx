@@ -17,7 +17,7 @@ import type { CardState, OpenIncident } from "@/types/dashboard/overview.types";
 import type { DriverExpiringItemView } from "@/types/drivers/driver-profile.types";
 import type { Notification } from "@/types/notifications/notifications.types";
 import { expiryTone } from "@/utils/drivers/driverPapers";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 
 const SHOWN_ROWS = 4;
 

@@ -1,5 +1,5 @@
 import type { Terminal } from "@/types/terminals/terminal.types";
-import { isUsableCoordinate } from "@/utils/routeEstimate";
+import { isUsableCoordinate } from "@/utils/geo/routeEstimate";
 
 const firstNonBlank = (
   ...values: Array<string | null | undefined>

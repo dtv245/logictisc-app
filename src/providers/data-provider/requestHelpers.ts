@@ -3,9 +3,9 @@ import type { BaseKey, BaseRecord, MetaQuery } from "@refinedev/core";
 import { AxiosHeaders, type AxiosHeaderValue } from "axios";
 
 import { ApiHttpError } from "@/lib/httpError";
-import { isRecord } from "@/utils/envelope";
-import { joinApiItemPath } from "@/utils/apiPath";
-import { selectMutationFields } from "@/utils/mutationFields";
+import { isRecord } from "@/utils/http/envelope";
+import { joinApiItemPath } from "@/utils/http/apiPath";
+import { selectMutationFields } from "@/utils/http/mutationFields";
 import type {
   ApiResourceDefinition,
   LatestRequestCoordinator,

@@ -1,6 +1,6 @@
 /** Authorized paths are built from validated IDs, never from a server-provided arbitrary download URI. */
 import type { LogisticsApiClient } from "@/types/apiClient.types";
-import { isUuid } from "@/utils/uuid";
+import { isUuid } from "@/utils/validation/uuid";
 export const payslipApi = { get: (id: string) => `/api/payslips/${encodeURIComponent(id)}` };
 export const payslipKeys = {
   detail: (tenant: string | undefined, employeeId: string | undefined, id: string) => ["payslips", tenant, "detail", employeeId, id] as const,

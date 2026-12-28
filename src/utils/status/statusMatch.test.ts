@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isStatus, statusOptionKey } from "@/utils/statusMatch";
+import { isStatus, statusOptionKey } from "@/utils/status/statusMatch";
 
 describe("isStatus", () => {
   it("matches regardless of case", () => {

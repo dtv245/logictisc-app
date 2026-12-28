@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { buildCsvContent, downloadCsvFile, formatCsvCell } from "@/utils/csv";
+import { buildCsvContent, downloadCsvFile, formatCsvCell } from "@/utils/export/csv";
 
 afterEach(() => vi.restoreAllMocks());
 

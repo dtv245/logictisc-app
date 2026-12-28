@@ -9,7 +9,7 @@ import { setTestLocale } from "@/tests/testLocale";
 import type { SettlementStatus } from "@/types/settlements/settlement.dto";
 import { settlementStep } from "@/utils/settlements/settlementRows";
 import { SETTLEMENT_STATUSES, SETTLEMENT_TYPES } from "@/utils/settlements/settlementStatus";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 
 const PAY_PERIODS = [{ endDate: "2026-10-15", id: "pp-1", periodCode: "PP-2026-10A", startDate: "2026-10-01", status: "OPEN" }];
 vi.mock("@/hooks/settlements/settlement.query", () => ({ usePayPeriods: () => ({ payPeriods: PAY_PERIODS }) }));

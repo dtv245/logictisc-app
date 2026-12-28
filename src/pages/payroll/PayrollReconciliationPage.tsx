@@ -21,11 +21,11 @@ import { usePayrollText } from "@/hooks/payroll/usePayrollText";
 import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { ApiHttpError } from "@/lib/httpError";
 import type { PayrollCasesPage, PayrollReconciliationCase } from "@/types/payroll/payroll.dto";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { maskPaymentReference } from "@/utils/payroll/paymentDisplay";
 import { payrollReasonText } from "@/utils/payroll/payrollReason";
-import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
-import { statusTone } from "@/utils/statusTone";
+import { normalizePage, normalizePageSize } from "@/utils/http/querySerializer";
+import { statusTone } from "@/utils/status/statusTone";
 
 export const PayrollReconciliationPage = () => {
   const { t } = useTranslation();

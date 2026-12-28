@@ -15,7 +15,7 @@ import { buildResourceMutation } from "@/lib/crud/resourceMutation";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 
 type Values = Record<string, unknown>;

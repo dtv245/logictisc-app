@@ -11,11 +11,11 @@ import { StatusTag } from "@/components/ui/StatusTag";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import type { ApiError, PagedResponse } from "@/types/api.types";
 import type { Container } from "@/types/containers/container.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { displayValue } from "@/utils/formatters/display";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
-import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
-import { statusTone } from "@/utils/statusTone";
+import { normalizePage, normalizePageSize } from "@/utils/http/querySerializer";
+import { statusTone } from "@/utils/status/statusTone";
 
 /** Đã đối chiếu `GET /api/containers?currentTerminalId=` với backend; quyền đọc giống `/api/terminals`. */
 export const CONTAINER_CONTRACT_CONFIRMED = true;

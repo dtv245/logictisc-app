@@ -15,7 +15,7 @@ import { ALL_NAV_ITEMS } from "@/components/layout/navVisibility";
 import { StatusTag } from "@/components/ui/StatusTag";
 import type { NavBadgesMap } from "@/hooks/layout/useNavLiveBadges";
 import { useRecordSearch, type FoundRecord } from "@/hooks/layout/useRecordSearch";
-import { searchableText } from "@/utils/searchableText";
+import { searchableText } from "@/utils/crud/searchableText";
 import "./CommandPalette.scss";
 
 export interface CommandPaletteProps {

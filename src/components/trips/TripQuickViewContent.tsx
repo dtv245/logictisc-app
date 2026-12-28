@@ -9,7 +9,7 @@ import type { Trip } from "@/types/trips/trip.types";
 import { formatDateTime } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { telHref } from "@/utils/formatters/phone";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 import {
   formatStopAddress,
   formatTripDistanceKm,

@@ -23,7 +23,7 @@ import type {
   NotificationSeverity,
 } from "@/types/notifications/notifications.types";
 import type { StatusTone } from "@/types/status.types";
-import { listFilterUrl } from "@/utils/listFilterUrl";
+import { listFilterUrl } from "@/utils/crud/listFilterUrl";
 
 /** Từ gấp nhất tới nhẹ nhất. */
 export const NOTIFICATION_SEVERITY_TONES: Readonly<Record<NotificationSeverity, StatusTone>> = {

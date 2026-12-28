@@ -10,7 +10,7 @@ import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 
 import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
 import { StatusTag } from "@/components/ui/StatusTag";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import type { ApiError } from "@/types/api.types";
@@ -24,7 +24,7 @@ import {
   isEditableResourceName,
   resourceFormDefinitions,
 } from "@/lib/crud/resourceForms";
-import { statusOptionKey } from "@/utils/statusMatch";
+import { statusOptionKey } from "@/utils/status/statusMatch";
 
 interface ResourceEditModalProps {
   resource: string;

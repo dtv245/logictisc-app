@@ -10,7 +10,7 @@ import { routes } from "@/constants/routes";
 import type { Trip } from "@/types/trips/trip.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 import { formatTripDistanceKm, getTripStatusLabel, plannedTripMiles } from "@/utils/trips/tripDisplay";
 
 export interface TripDetailHeaderProps {

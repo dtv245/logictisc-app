@@ -2,7 +2,7 @@
 import { theme } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { isDarkTheme } from "@/utils/statusPalette";
+import { isDarkTheme } from "@/utils/status/statusPalette";
 import { FLEET_STATES, fleetColor } from "@/utils/tms-flow/fleetPalette";
 
 export const FleetLegend = () => {

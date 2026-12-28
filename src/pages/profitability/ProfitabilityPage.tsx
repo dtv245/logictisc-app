@@ -19,7 +19,7 @@ import { useLaneProfit, useLoadProfit, useTruckProfit } from "@/hooks/profitabil
 import { useQuickViewParam } from "@/hooks/crud/useQuickViewParam";
 import type { Load } from "@/types/loads/load.types";
 import { placeName } from "@/utils/loads/loadListRow";
-import { normalizePage, normalizePageSize } from "@/utils/querySerializer";
+import { normalizePage, normalizePageSize } from "@/utils/http/querySerializer";
 
 const TITLE_ID = "profit-title";
 const TABS = ["trucks", "lanes"] as const;

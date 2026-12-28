@@ -6,7 +6,7 @@ import { formatPercentDisplay, formatRate, perKmFractionDigits } from "@/utils/d
 import { EMPTY_VALUE_PLACEHOLDER } from "@/utils/formatters/display";
 import { formatMoney } from "@/utils/formatters/money";
 import { milesToKm } from "@/utils/loads/loadUnits";
-import { perMileToPerKm } from "@/utils/payRateUnits";
+import { perMileToPerKm } from "@/utils/formatters/payRateUnits";
 
 const isMissing = (value: number | string | null | undefined): boolean =>
   value === null || value === undefined || value === "";

@@ -12,9 +12,9 @@ import { StatusTag } from "@/components/ui/StatusTag";
 import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ResourceFormDefinition } from "@/types/crud/resourceForm.types";
-import { resolveAsyncState } from "@/utils/asyncStateModel";
-import { resolveApiErrorMessage } from "@/utils/errorMessages";
-import { statusTone } from "@/utils/statusTone";
+import { resolveAsyncState } from "@/utils/http/asyncStateModel";
+import { resolveApiErrorMessage } from "@/utils/http/errorMessages";
+import { statusTone } from "@/utils/status/statusTone";
 
 interface ResourceQuickViewProps {
   definition?: ResourceFormDefinition;

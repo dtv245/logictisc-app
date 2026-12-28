@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { readApiResponse, readMetaPagedResponse, readPagedResponse } from "@/utils/envelope";
+import { readApiResponse, readMetaPagedResponse, readPagedResponse } from "@/utils/http/envelope";
 
 const meta = {
   timestamp: "2026-07-27T03:00:00Z",

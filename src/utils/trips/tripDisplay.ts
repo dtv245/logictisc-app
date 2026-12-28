@@ -10,8 +10,8 @@ import type { TFunction } from "i18next";
 import type { StatusTone } from "@/types/status.types";
 import type { Trip } from "@/types/trips/trip.types";
 import type { TripStopExecution } from "@/types/trips/trips.types";
-import { convertDistance, formatDistance } from "@/utils/distance";
-import { statusTone } from "@/utils/statusTone";
+import { convertDistance, formatDistance } from "@/utils/formatters/distance";
+import { statusTone } from "@/utils/status/statusTone";
 
 const normalizeKey = (value?: string | null): string =>
   (value ?? "").trim().toUpperCase().replace(/[\s-]+/g, "_");

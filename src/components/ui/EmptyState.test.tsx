@@ -20,7 +20,7 @@
 import { AsyncStateView } from "@/components/ui/AsyncState";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { initializeAppI18n } from "@/locales";
-import type { AsyncState } from "@/utils/asyncStateModel";
+import type { AsyncState } from "@/utils/http/asyncStateModel";
 import { render, screen } from "@testing-library/react";
 import type { i18n as I18nInstance } from "i18next";
 import { I18nextProvider } from "react-i18next";

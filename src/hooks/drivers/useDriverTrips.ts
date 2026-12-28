@@ -4,7 +4,7 @@
  */
 import { useDriverVehicles } from "@/hooks/drivers/useDriverVehicles";
 import { useTruckTrips } from "@/hooks/trucks/useTruckTrips";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 export const useDriverTrips = (driverId: string) => {
   const { byDriver, isLoading, refetch } = useDriverVehicles();

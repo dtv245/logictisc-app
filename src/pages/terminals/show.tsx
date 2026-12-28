@@ -18,7 +18,7 @@ import { recordPath, routes } from "@/constants/routes";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import type { Terminal } from "@/types/terminals/terminal.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { hasCoordinates, terminalTypeLabel } from "@/utils/terminals/terminalDisplay";
 
 const MAP_HEIGHT = 300;

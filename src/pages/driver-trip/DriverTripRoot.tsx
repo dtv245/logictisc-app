@@ -6,7 +6,7 @@ import { Outlet, useParams } from "react-router-dom";
 import { DriverScreen } from "@/components/driver-trip/DriverScreen";
 import { useDriverTrip, type DriverTripView } from "@/hooks/driver-trip/useDriverTrip";
 import { useProofPhoto } from "@/hooks/driver-trip/useProofPhoto";
-import { isClientError } from "@/utils/isClientError";
+import { isClientError } from "@/utils/http/isClientError";
 
 const TripLoader = ({ token }: { token: string }) => {
   const { t } = useTranslation();

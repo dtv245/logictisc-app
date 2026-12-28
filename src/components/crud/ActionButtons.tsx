@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { ResourceDeleteButton } from "@/components/crud/ResourceDeleteButton";
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { useResourceAction } from "@/components/crud/ResourceActionContext";
-import { getRecordDisplayName } from "@/utils/recordName";
+import { getRecordDisplayName } from "@/utils/crud/recordName";
 
 export interface ExtraActionItem {
   key: string;

@@ -1,7 +1,7 @@
 import type { MouseEvent } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { isPlainRowClick } from "@/utils/rowClick";
+import { isPlainRowClick } from "@/utils/crud/rowClick";
 
 const row = document.createElement("div");
 row.innerHTML = "<span id='text'>DH-1</span><a id='link'><b id='inLink'>x</b></a><button id='button'>y</button>";

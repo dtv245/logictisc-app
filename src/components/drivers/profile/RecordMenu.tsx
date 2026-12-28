@@ -7,7 +7,7 @@ import type { DriverSectionKey } from "@/constants/driverRecords";
 import { useDriverAccess } from "@/hooks/drivers/useDriverAccess";
 import type { DriverRecordAction, OpenRecordAction } from "@/types/drivers/driverRecordAction.types";
 import type { DriverRecordRow } from "@/utils/drivers/driverRecordValues";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 interface RecordMenuProps {
   /** Tên của mục, để trình đọc màn hình biết nút này của dòng nào. */

@@ -7,10 +7,10 @@ import { useTranslation } from "react-i18next";
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
 import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { DriverExpiringItemView, DriverExpiringType } from "@/types/drivers/driver-profile.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
-import { downloadXlsx } from "@/utils/xlsx";
+import { downloadXlsx } from "@/utils/export/xlsx";
 
 export const EXPIRY_WINDOWS = [30, 7, 90] as const;
 export type ExpiryWindow = (typeof EXPIRY_WINDOWS)[number];

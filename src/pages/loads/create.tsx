@@ -25,7 +25,7 @@ import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import type { ApiError } from "@/types/api.types";
 import type { LoadView } from "@/types/handoff.generated";
 import type { LoadGoodsRow } from "@/types/loads/loadItems.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { goodsTotals, toItemRows } from "@/utils/loads/loadGoods";
 import { toLoadItemRequests } from "@/utils/loads/loadItemsPayload";

@@ -1,7 +1,7 @@
 /** Contracts for code-based messages, interpolation and legacy error envelopes. */
 import { beforeAll, describe, expect, it } from "vitest";
 import { initializeAppI18n } from "@/locales";
-import { resolveApiErrorMessage } from "@/utils/errorMessages";
+import { resolveApiErrorMessage } from "@/utils/http/errorMessages";
 import { toRefineHttpError } from "@/lib/httpError";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 

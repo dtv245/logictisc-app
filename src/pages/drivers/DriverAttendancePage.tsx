@@ -15,7 +15,7 @@ import { useAttendanceExport } from "@/hooks/drivers/useAttendanceExport";
 import { useForgottenShifts } from "@/hooks/drivers/useForgottenShifts";
 import { useShiftText } from "@/hooks/drivers/useShiftText";
 import { TEAM_PAGE_SIZE, useTeamAttendance } from "@/hooks/drivers/useTeamAttendance";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { ATTENDANCE_TIME_ZONE, formatDateInZone } from "@/utils/drivers/attendance";
 import { nextPeriod, periodAt, previousPeriod, type AttendancePeriod, type AttendanceUnit } from "@/utils/drivers/attendancePeriod";
 

@@ -23,13 +23,13 @@ import { useCustomerActivity } from "@/hooks/customers/useCustomerActivity";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
 import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { Customer } from "@/types/customers/customer.types";
-import { apiErrorText } from "@/utils/apiErrorText";
-import { resolveAsyncState } from "@/utils/asyncStateModel";
+import { apiErrorText } from "@/utils/http/apiErrorText";
+import { resolveAsyncState } from "@/utils/http/asyncStateModel";
 import { loadDay } from "@/utils/customers/customerActivity";
 import { customerStatusLabel } from "@/utils/customers/customerDisplay";
 import { placeName } from "@/utils/loads/loadListRow";
 import { loadStatusLabel } from "@/utils/loads/loadStatusLabel";
-import { statusTone } from "@/utils/statusTone";
+import { statusTone } from "@/utils/status/statusTone";
 
 const SHOWN_LOADS = 5;
 

@@ -11,7 +11,7 @@ import type { ProofPhoto } from "@/hooks/driver-trip/useProofPhoto";
 import type { DriverAction, DriverTrip } from "@/types/driver-trip/driverTrip.types";
 import { hasPhotos, readOutbox, writeOutbox } from "@/utils/driver-trip/driverOutbox";
 import { applyDriverAction } from "@/utils/driver-trip/driverTrip";
-import { isClientError } from "@/utils/isClientError";
+import { isClientError } from "@/utils/http/isClientError";
 
 /** Văn phòng đổi lộ trình hoặc cập nhật sự cố thì trang tự thấy trong chừng này. */
 const REFRESH_MS = 30_000;

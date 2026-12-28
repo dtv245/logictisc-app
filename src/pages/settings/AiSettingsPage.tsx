@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { useAiSettings } from "@/hooks/ai/useAiSettings";
 import { ApiHttpError } from "@/lib/httpError";
 import type { AiSettings } from "@/types/ai/aiSettings.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 
 import "./AiSettings.scss";
 

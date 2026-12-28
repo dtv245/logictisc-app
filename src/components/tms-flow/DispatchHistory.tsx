@@ -10,7 +10,7 @@ import { TwoLineCell } from "@/components/ui/TwoLineCell";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import { HISTORY_PAGE_SIZE, useDispatchHistory, type DispatchHistoryRow } from "@/hooks/tms-flow/useDispatchHistory";
 import { ApiHttpError } from "@/lib/httpError";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { milesToKm } from "@/utils/loads/loadUnits";
 import { isWrittenByAi } from "@/utils/tms-flow/dispatchChecks";
 import { decisionOutcome, DISPATCH_OUTCOME_TONES } from "@/utils/tms-flow/dispatchHistory";

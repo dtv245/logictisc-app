@@ -29,11 +29,11 @@ import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import type { DriverDirectoryItem } from "@/types/drivers/driver-profile.types";
 import type { DriverRecordAction } from "@/types/drivers/driverRecordAction.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { driverName } from "@/utils/drivers/driverDisplay";
 import { telHref } from "@/utils/formatters/phone";
-import { isStatus } from "@/utils/statusMatch";
-import { statusTone } from "@/utils/statusTone";
+import { isStatus } from "@/utils/status/statusMatch";
+import { statusTone } from "@/utils/status/statusTone";
 
 const DriverProfile = ({ driver }: { driver: DriverDirectoryItem }) => {
   const { t } = useTranslation();

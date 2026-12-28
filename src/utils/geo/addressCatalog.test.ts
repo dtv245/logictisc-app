@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { loadAddressCatalog, normalizeLocationText } from "@/utils/addressCatalog";
+import { loadAddressCatalog, normalizeLocationText } from "@/utils/geo/addressCatalog";
 
 describe("addressCatalog", () => {
   it("chuẩn hóa tìm kiếm không phân biệt dấu tiếng Việt", () => {

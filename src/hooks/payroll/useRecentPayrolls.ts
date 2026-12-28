@@ -5,8 +5,8 @@
 import { useCallback, useMemo, useState } from "react";
 
 import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
-import { forgetRecentSelection, readRecentSelections, rememberRecentSelection, type SelectionStorage } from "@/utils/recentSelections";
-import { isUuid } from "@/utils/uuid";
+import { forgetRecentSelection, readRecentSelections, rememberRecentSelection, type SelectionStorage } from "@/utils/crud/recentSelections";
+import { isUuid } from "@/utils/validation/uuid";
 
 const PREFIX = "logisticsx.recentPayrolls";
 

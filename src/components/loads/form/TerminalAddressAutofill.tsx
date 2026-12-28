@@ -2,7 +2,7 @@ import { useOne } from "@refinedev/core";
 import { Form, type FormInstance } from "antd";
 import { useEffect } from "react";
 
-import { loadAddressCatalog } from "@/utils/addressCatalog";
+import { loadAddressCatalog } from "@/utils/geo/addressCatalog";
 import { buildTerminalAddressValues } from "@/utils/loads/terminalAutofill";
 import { countryDisplayName } from "@/utils/terminals/terminalFormValues";
 import type { Terminal } from "@/types/terminals/terminal.types";

@@ -16,9 +16,9 @@ import { useTruckPapers } from "@/hooks/trucks/useTruckPapers";
 import { useTruckTrips } from "@/hooks/trucks/useTruckTrips";
 import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { Truck } from "@/types/trucks/truck.types";
-import { apiErrorText } from "@/utils/apiErrorText";
-import { resolveAsyncState } from "@/utils/asyncStateModel";
-import { statusTone } from "@/utils/statusTone";
+import { apiErrorText } from "@/utils/http/apiErrorText";
+import { resolveAsyncState } from "@/utils/http/asyncStateModel";
+import { statusTone } from "@/utils/status/statusTone";
 import { truckPlate, truckStatusLabel } from "@/utils/trucks/truckDisplay";
 
 const Content = ({ truck }: { truck: Truck }) => {

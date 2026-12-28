@@ -18,8 +18,8 @@ import { useTripDetail } from "@/hooks/trips/useTripDetail";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import type { Trip } from "@/types/trips/trip.types";
-import { apiErrorText } from "@/utils/apiErrorText";
-import { isStatus } from "@/utils/statusMatch";
+import { apiErrorText } from "@/utils/http/apiErrorText";
+import { isStatus } from "@/utils/status/statusMatch";
 import { isClosedTripStatus } from "@/utils/trips/tripDisplay";
 
 export const TripShow = () => {

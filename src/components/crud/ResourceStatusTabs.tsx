@@ -3,7 +3,7 @@ import { Badge, Flex, Tabs, theme } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 const ALL = "all";
 

@@ -3,7 +3,7 @@ import { Alert } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { ApiHttpError } from "@/lib/httpError";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 
 export const CommandError = ({ error }: { error: Error | null }) => {
   const { t } = useTranslation();

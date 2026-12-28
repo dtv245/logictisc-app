@@ -9,7 +9,7 @@ import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { toMoneyDecimal } from "@/utils/formatters/money";
 import type { PayrollItem, PayrollRun, PayrollPayment, PayrollPaymentEvent, ReconcileBankPayload, SchedulePayrollPaymentPayload } from "@/types/payroll/payroll.dto";
 import { payrollApi, payrollKeys } from "@/api/payroll/payroll.api";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { payrollIsValidated } from "@/hooks/payroll/usePayrollActions";
 export function canScheduleItem(run: PayrollRun, item: PayrollItem, attempts: PayrollPayment[]): boolean {
   try { return ["LOCKED", "PAYMENT_SCHEDULED"].includes(run.status) && payrollIsValidated(run) && ["CALCULATED", "SCHEDULED", "PAYMENT_FAILED"].includes(item.status) && item.taxAvailability === "AVAILABLE" && !item.validationReason && item.jurisdiction != null && item.policyId != null && item.policyVersion != null && item.netAmount != null && toMoneyDecimal(item.netAmount).greaterThan(0) &&

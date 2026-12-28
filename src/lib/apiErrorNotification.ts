@@ -9,9 +9,9 @@ import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 import type { CompatibilityNotificationError, ErrorNotificationContext, NotificationContent, NotificationError, StructuredNotificationError } from "@/types/notificationProvider.types";
 
-import { isRecord, readApiResponse } from "@/utils/envelope";
+import { isRecord, readApiResponse } from "@/utils/http/envelope";
 import { ApiHttpError, normalizeHttpError } from "@/lib/httpError";
-import { getStatusFallback, getTransportKind, localizeBackendMessage, resolveApiErrorMessage } from "@/utils/errorMessages";
+import { getStatusFallback, getTransportKind, localizeBackendMessage, resolveApiErrorMessage } from "@/utils/http/errorMessages";
 
 const ERROR_LOCALE_KEYS: Record<string, string> = {
   ERR_NETWORK: "notifications.apiFallback.network",

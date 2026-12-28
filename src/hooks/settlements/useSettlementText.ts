@@ -8,7 +8,7 @@ import { perKmFractionDigits } from "@/utils/drivers/driverPayPolicy";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { formatMoney, toMoneyDecimal, type MoneyValue } from "@/utils/formatters/money";
 import { milesToKm } from "@/utils/loads/loadUnits";
-import { perMileToPerKm } from "@/utils/payRateUnits";
+import { perMileToPerKm } from "@/utils/formatters/payRateUnits";
 
 type Amount = MoneyValue | null | undefined;
 

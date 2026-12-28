@@ -6,7 +6,7 @@ import { RAW_RESPONSE_META } from "@/constants/api";
 import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { ApiHttpError } from "@/lib/httpError";
 import type { PayrollRun } from "@/types/payroll/payroll.dto";
-import { isUuid } from "@/utils/uuid";
+import { isUuid } from "@/utils/validation/uuid";
 
 export const usePayrollRun = (id: string | undefined) => {
   const { tenant } = useCurrentTenant();

@@ -3,9 +3,9 @@ import { useEffect, useRef } from "react";
 
 import { buildAddressQueryCandidates, geocodeAddressCoordinates } from "@/api/loads/geocode.api";
 import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
-import { loadAddressCatalog } from "@/utils/addressCatalog";
+import { loadAddressCatalog } from "@/utils/geo/addressCatalog";
 import { coordinateFieldNames, fillCoordinates } from "@/utils/forms/coordinateFields";
-import { isUsableCoordinate } from "@/utils/routeEstimate";
+import { isUsableCoordinate } from "@/utils/geo/routeEstimate";
 
 export interface AddressCoordinateAutofillProps {
   addressPrefix: string;

@@ -14,7 +14,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { useLarkSettings, type LarkRun } from "@/hooks/lark/useLarkSettings";
 import { useApiError } from "@/hooks/ui/useApiError";
 import { ApiHttpError } from "@/lib/httpError";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 
 import "./LarkSettings.scss";
 

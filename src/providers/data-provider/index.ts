@@ -19,12 +19,12 @@ import type {
 import type { AxiosRequestConfig } from "axios";
 
 import { ApiHttpError } from "@/lib/httpError";
-import { readMetaPagedResponse, readPagedResponse } from "@/utils/envelope";
-import { assertRelativeApiPath } from "@/utils/apiPath";
+import { readMetaPagedResponse, readPagedResponse } from "@/utils/http/envelope";
+import { assertRelativeApiPath } from "@/utils/http/apiPath";
 import {
   serializeCustomQuery,
   serializeListQuery,
-} from "@/utils/querySerializer";
+} from "@/utils/http/querySerializer";
 import type {
   ApiResourceDefinition,
   CreateDataProviderOptions,

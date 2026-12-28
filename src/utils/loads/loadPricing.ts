@@ -5,7 +5,7 @@
  * Hàm thuần, không gọi mạng hay React hook để dễ test và tái sử dụng giữa
  * LoadForm, LoadRoutePricingPanel và LoadSummaryPanel.
  */
-import { isUsableCoordinate, type GeoCoordinate } from "@/utils/routeEstimate";
+import { isUsableCoordinate, type GeoCoordinate } from "@/utils/geo/routeEstimate";
 
 export const METERS_PER_MILE = 1609.344;
 export const EARTH_RADIUS_METERS = 6_371_000;

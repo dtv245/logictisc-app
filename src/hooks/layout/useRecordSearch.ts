@@ -10,8 +10,8 @@ import type { Load } from "@/types/loads/load.types";
 import type { StatusTone } from "@/types/status.types";
 import type { Trip } from "@/types/trips/trip.types";
 import type { Truck } from "@/types/trucks/truck.types";
-import { statusOptionKey } from "@/utils/statusMatch";
-import { statusTone } from "@/utils/statusTone";
+import { statusOptionKey } from "@/utils/status/statusMatch";
+import { statusTone } from "@/utils/status/statusTone";
 import { getTripStatusLabel } from "@/utils/trips/tripDisplay";
 
 const MIN_LENGTH = 2;

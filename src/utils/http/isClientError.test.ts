@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isClientError } from "@/utils/isClientError";
+import { isClientError } from "@/utils/http/isClientError";
 
 describe("isClientError", () => {
   it("identifies 4xx statusCode from Refine HttpError", () => {

@@ -16,8 +16,8 @@ import { documentTypeLabel } from "@/utils/documents/documentDisplay";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { displayValue } from "@/utils/formatters/display";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
-import { isStatus } from "@/utils/statusMatch";
-import { statusTone } from "@/utils/statusTone";
+import { isStatus } from "@/utils/status/statusMatch";
+import { statusTone } from "@/utils/status/statusTone";
 import { truckModel, truckPlate } from "@/utils/trucks/truckDisplay";
 
 type Row = [key: string, value: ReactNode];

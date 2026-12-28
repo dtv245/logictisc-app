@@ -9,7 +9,7 @@ import { ToneIcon } from "@/components/dashboard/ToneIcon";
 import type { CardState } from "@/types/dashboard/overview.types";
 import type { StatusTone } from "@/types/status.types";
 import { EMPTY_VALUE_PLACEHOLDER } from "@/utils/formatters/display";
-import { statusColors } from "@/utils/statusPalette";
+import { statusColors } from "@/utils/status/statusPalette";
 
 export interface Kpi {
   /** Tăng giảm so với kỳ trước; `isGood` quyết định màu, mũi tên quyết định chiều. */

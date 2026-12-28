@@ -21,12 +21,12 @@ import { useQuickViewParam } from "@/hooks/crud/useQuickViewParam";
 import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { Invoice } from "@/types/invoices/invoice.types";
 import type { Payment } from "@/types/payments/payments.types";
-import { apiErrorText } from "@/utils/apiErrorText";
-import { resolveAsyncState } from "@/utils/asyncStateModel";
+import { apiErrorText } from "@/utils/http/apiErrorText";
+import { resolveAsyncState } from "@/utils/http/asyncStateModel";
 import { isLegacyDraftInvoice } from "@/utils/invoices/invoiceMutability";
 import { invoiceKindLabel, isInvoiceCollectible, isInvoiceIssued, isInvoiceOverdue } from "@/utils/invoices/invoiceStatus";
 import { paymentStep, summarizePayments } from "@/utils/payments/paymentStatus";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 interface SectionProps {
   children: ReactNode;

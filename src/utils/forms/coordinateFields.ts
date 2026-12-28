@@ -1,6 +1,6 @@
 import type { FormInstance } from "antd";
 
-import { isUsableCoordinate, type GeoCoordinate } from "@/utils/routeEstimate";
+import { isUsableCoordinate, type GeoCoordinate } from "@/utils/geo/routeEstimate";
 
 export type CoordinateFieldNames = [latitude: string, longitude: string];
 

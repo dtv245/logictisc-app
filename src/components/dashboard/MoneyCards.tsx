@@ -9,7 +9,7 @@ import { routes } from "@/constants/routes";
 import type { BusinessReports } from "@/hooks/dashboard/useBusinessReports";
 import { useOverviewFormat } from "@/hooks/dashboard/useOverviewFormat";
 import { customerShares, metricValue } from "@/utils/dashboard/reports";
-import { chartColors, statusColors } from "@/utils/statusPalette";
+import { chartColors, statusColors } from "@/utils/status/statusPalette";
 
 const SHOWN_CUSTOMERS = 5;
 const SHOWN_CATEGORIES = 6;

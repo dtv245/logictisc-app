@@ -18,7 +18,7 @@ import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
-import { apiErrorText } from "@/utils/apiErrorText";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { isLoadEditable } from "@/utils/loads/loadMutability";
 import { loadStatusLabel } from "@/utils/loads/loadStatusLabel";

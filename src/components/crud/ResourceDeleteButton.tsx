@@ -5,7 +5,7 @@ import { Modal } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
-import { getRecordDisplayName } from "@/utils/recordName";
+import { getRecordDisplayName } from "@/utils/crud/recordName";
 
 interface ResourceDeleteButtonProps extends Omit<DeleteButtonProps, "recordItemId" | "resource"> {
   record: BaseRecord;

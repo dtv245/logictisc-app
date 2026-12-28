@@ -1,4 +1,4 @@
-import { toWireDecimal } from "@/utils/decimal";
+import { toWireDecimal } from "@/utils/formatters/decimal";
 /** Accounting supplies an explicit tax decision for a server-accepted snapshot; no local financial calculation. */
 import { useCan, useDataProvider } from "@refinedev/core";
 import { Alert, Button, Form, Input, InputNumber, Select, Space } from "antd";

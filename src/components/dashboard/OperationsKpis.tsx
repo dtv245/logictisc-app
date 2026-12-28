@@ -14,7 +14,7 @@ import { driverProfileRoutes } from "@/constants/driverProfileRoutes";
 import { loadShowPath, recordPath, routes } from "@/constants/routes";
 import { useOverviewFormat } from "@/hooks/dashboard/useOverviewFormat";
 import { EXPIRING_DAYS, type OperationsToday } from "@/hooks/dashboard/useOperationsToday";
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 import { countFleet } from "@/utils/tms-flow/fleet";
 
 export const OperationsKpis = ({ data }: { data: OperationsToday }) => {

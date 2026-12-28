@@ -5,7 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 import { MapContext } from "@/components/map/MapContext";
 import { MAP_REUSE_GRACE_MS, useSharedMapInstance } from "@/components/map/useSharedMapInstance";
-import { isDarkTheme } from "@/utils/statusPalette";
+import { isDarkTheme } from "@/utils/status/statusPalette";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "./MapShell.css";
 

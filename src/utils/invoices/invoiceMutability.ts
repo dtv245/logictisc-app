@@ -1,4 +1,4 @@
-import { isStatus } from "@/utils/statusMatch";
+import { isStatus } from "@/utils/status/statusMatch";
 
 /** Rated and issued financial history can only change through explicit billing commands. */
 export function isLegacyDraftInvoice(value: unknown): boolean {

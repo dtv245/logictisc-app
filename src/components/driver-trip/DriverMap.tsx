@@ -8,7 +8,7 @@ import { MapShell } from "@/components/map/MapShell";
 import { MapView } from "@/components/map/MapView";
 import type { FleetState } from "@/types/tms-flow/fleet.types";
 import type { MapboxLngLat } from "@/types/tms-flow/mapbox.types";
-import { isDarkTheme } from "@/utils/statusPalette";
+import { isDarkTheme } from "@/utils/status/statusPalette";
 import { fleetColor } from "@/utils/tms-flow/fleetPalette";
 
 const PADDING = { bottom: 24, left: 48, right: 96, top: 32 };
