@@ -175,8 +175,3 @@ Khóa bằng hằng số trong code. Chỉ mở sau khi đã thử với backend
 - `.github/workflows/main.yml` chạy khi có pull request hoặc push vào `main`: lint, so type với bản chụp, test, build và Playwright.
 - `render.yaml` cấu hình Render tự build và deploy nhánh `main` thành trang tĩnh. `VITE_MAPBOX_ACCESS_TOKEN` nhập trong trang quản trị Render.
 - Deploy backend trước nếu frontend cần API mới.
-
-## Tài liệu khác
-
-- `docs/restructure/PROGRESS.md`: quyết định và tiến độ sắp xếp lại code.
-- `docs/UI_UX_IMPLEMENTATION_PROGRESS.md`: tiến độ giao diện.
