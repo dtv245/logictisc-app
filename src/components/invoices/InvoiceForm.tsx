@@ -75,6 +75,10 @@ export const InvoiceForm = ({
   const fillTax = (nextRate = form.getFieldValue("taxRate") as number) => {
     if (nextRate === CUSTOM_RATE) return;
     const { subtotalAmount, subtotalCurrency } = form.getFieldsValue(true) as Values;
+    if (subtotalAmount == null || subtotalAmount === "") {
+      fill({ taxTotalAmount: undefined });
+      return;
+    }
     fill({ taxTotalAmount: taxOf(subtotalAmount, nextRate, String(subtotalCurrency || DEFAULT_CURRENCY)) });
   };
   const selectLoad = (load: Load | undefined) => {
@@ -101,13 +105,11 @@ export const InvoiceForm = ({
       form={form}
       id={formId}
       initialValues={{
-        subtotalAmount: 0,
         subtotalCurrency: DEFAULT_CURRENCY,
         taxBehavior: "EXCLUSIVE",
         taxRate: isEdit
           ? taxRateOf(initialValues?.subtotalAmount, initialValues?.taxTotalAmount, String(initialValues?.subtotalCurrency || DEFAULT_CURRENCY)) ?? CUSTOM_RATE
           : REDUCED_RATE,
-        taxTotalAmount: 0,
         type: "CUSTOMER",
         ...initialValues,
       }}
@@ -124,8 +126,12 @@ export const InvoiceForm = ({
           <FormSection title={text("customerSection")}>
             <Row gutter={[16, 0]}>
               <Third>
-                <Form.Item label={t("invoices.info.customer")} name="customerId">
-                  <EntityPicker placeholder={text("customerHint")} resource="customers" />
+                <Form.Item
+                  label={t("invoices.info.customer")}
+                  name="customerId"
+                  rules={[{ message: text("customerRequired"), required: true }]}
+                >
+                  <EntityPicker placeholder={text("customerHint")} required resource="customers" />
                 </Form.Item>
               </Third>
               <Third>
@@ -178,9 +184,17 @@ export const InvoiceForm = ({
                 <Form.Item
                   label={t("invoices.info.subtotal")}
                   name="subtotalAmount"
-                  rules={[{ message: text("subtotalRequired"), required: true }]}
+                  rules={[
+                    { message: text("subtotalRequired"), required: true },
+                    {
+                      validator: async (_, value) => {
+                        if (value == null || value === "") return;
+                        if (Number(value) <= 0) throw new Error(text("subtotalPositive"));
+                      },
+                    },
+                  ]}
                 >
-                  <MoneyInput currency={currency} />
+                  <MoneyInput currency={currency} min={-Number.MAX_SAFE_INTEGER} />
                 </Form.Item>
               </Third>
               <Third>
@@ -200,11 +214,21 @@ export const InvoiceForm = ({
               </Third>
               <Third>
                 <Form.Item
+                  dependencies={["subtotalAmount"]}
                   label={text("taxAmount")}
                   name="taxTotalAmount"
-                  rules={[{ message: text("taxRequired"), required: true }]}
+                  rules={[
+                    { message: text("taxRequired"), required: true },
+                    ({ getFieldValue }) => ({
+                      validator: async (_, value) => {
+                        if (value == null || value === "") return;
+                        const subtotal = Number(getFieldValue("subtotalAmount") ?? 0);
+                        if (subtotal + Number(value) < 0) throw new Error(text("totalNonNegative"));
+                      },
+                    }),
+                  ]}
                 >
-                  <MoneyInput currency={currency} />
+                  <MoneyInput currency={currency} min={-Number.MAX_SAFE_INTEGER} />
                 </Form.Item>
               </Third>
               <Col span={24}>

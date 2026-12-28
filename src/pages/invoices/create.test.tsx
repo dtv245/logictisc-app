@@ -54,7 +54,7 @@ describe("lập hóa đơn", () => {
     expect(screen.getByRole("radio", { name: "Chọn đơn 1019" })).toBeDisabled();
     expect(screen.getByRole("link", { name: "Mở đơn 1019" })).toHaveAttribute("href", "/loads/show/l1");
     fireEvent.click(screen.getByText("Dĩ An đến Mỹ Tho"));
-    expect(screen.getByLabelText(/Trước thuế/)).toHaveValue("0");
+    expect(screen.getByLabelText(/Trước thuế/)).toHaveValue("");
   });
 
   it("đơn đã có bản nháp thì báo số nháp để không lập trùng", async () => {
@@ -66,8 +66,10 @@ describe("lập hóa đơn", () => {
   });
 
   it("tự nhập bằng USD: cộng theo số lẻ và gửi một loại tiền cho cả ba số", async () => {
-    const { create } = await open({}, "");
+    const { create } = await open({ lists: { customers: [customer] } }, "");
     expect(await screen.findByText("Chọn khách hàng để xem các đơn đã giao.")).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: /Khách hàng/ }));
+    fireEvent.click(await screen.findByTitle("Minh Phát"));
     fireEvent.mouseDown(screen.getByRole("combobox", { name: /Loại tiền/ }));
     fireEvent.click(await screen.findByTitle("USD ($)"));
     fillField(/Trước thuế/, "100,10");
@@ -75,7 +77,7 @@ describe("lập hóa đơn", () => {
     save();
     await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
     expect(create.mock.calls[0][0].variables).toMatchObject({
-      status: "DRAFT", subtotalAmount: 100.1, subtotalCurrency: "USD", taxTotalAmount: 20.2, taxTotalCurrency: "USD",
+      customerId: "c1", status: "DRAFT", subtotalAmount: 100.1, subtotalCurrency: "USD", taxTotalAmount: 20.2, taxTotalCurrency: "USD",
       totalAmount: 120.3, totalCurrency: "USD",
     });
   });
@@ -109,6 +111,28 @@ describe("lập hóa đơn", () => {
     dueDate.dispatchEvent(enter);
     expect(enter.defaultPrevented).toBe(true);
     expect(dueDate).toHaveValue("31/12/2026");
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("L-04: không cho lưu hóa đơn trống (thiếu khách, tiền để trống hoặc <= 0, tổng âm)", async () => {
+    const { create } = await open({ lists: { customers: [customer], loads: [] } }, "");
+    expect(await screen.findByLabelText(/Trước thuế/)).toHaveValue("");
+    expect(screen.getByLabelText(/Tiền thuế/)).toHaveValue("");
+
+    save();
+    expect(await screen.findByText(/Chọn khách hàng/)).toBeInTheDocument();
+    expect(await screen.findByText(/Nhập tiền trước thuế/)).toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+
+    fillField(/Trước thuế/, "0");
+    save();
+    expect(await screen.findByText(/lớn hơn 0/i)).toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+
+    fillField(/Trước thuế/, "100000");
+    fillField(/Tiền thuế/, "-200000");
+    save();
+    expect(await screen.findByText(/không được âm/i)).toBeInTheDocument();
     expect(create).not.toHaveBeenCalled();
   });
 });
