@@ -9,7 +9,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { EntityPicker } from "@/components/forms/EntityPicker";
-import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
 import { FormSection } from "@/components/forms/FormSection";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { InvoiceLoadsSection } from "@/components/invoices/InvoiceLoadsSection";

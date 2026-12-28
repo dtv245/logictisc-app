@@ -3,7 +3,8 @@ import { Button, Form, Input, Modal, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
 
 import { CommandError } from "@/components/ui/CommandError";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";

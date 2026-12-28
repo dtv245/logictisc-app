@@ -7,7 +7,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { PayrollSettlementPicker } from "@/components/payroll/PayrollSettlementPicker";
-import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
 import { CommandError } from "@/components/ui/CommandError";
 import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from "@/constants/currency";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";

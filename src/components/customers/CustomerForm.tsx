@@ -7,7 +7,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { AddressFields } from "@/components/forms/AddressFields";
-import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
 import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
 import { NumberInput } from "@/components/forms/NumberInput";

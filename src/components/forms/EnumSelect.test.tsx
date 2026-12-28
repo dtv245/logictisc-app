@@ -2,7 +2,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Button, Form } from "antd";
 import { describe, expect, it, vi } from "vitest";
 
-import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
 
 const OPTIONS = [
   { label: "Nhập tay", value: "MANUAL" },

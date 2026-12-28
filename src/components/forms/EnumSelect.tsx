@@ -18,13 +18,6 @@ export interface EnumSelectProps extends Omit<SelectProps<string>, "options"> {
   options: readonly EnumOption[];
 }
 
-export const allowedEnumRule = (allowed: readonly string[], message: string) => ({
-  validator: async (_: unknown, value: unknown) => {
-    if (value == null || value === "") return;
-    if (!allowed.includes(String(value))) throw new Error(message);
-  },
-});
-
 export const EnumSelect = ({ legacyMessage, options, status, value, ...rest }: EnumSelectProps) => {
   const { t } = useTranslation();
   const hasValue = value !== undefined && value !== null && String(value) !== "";

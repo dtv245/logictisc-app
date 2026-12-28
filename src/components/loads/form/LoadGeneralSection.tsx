@@ -5,9 +5,10 @@ import { useTranslation } from "react-i18next";
 
 import { CustomerQuickCreateLink } from "@/components/customers/CustomerQuickCreateLink";
 import { EntityPicker } from "@/components/forms/EntityPicker";
-import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
 import { CustomerRouteSuggestion } from "@/components/loads/form/CustomerRouteSuggestion";
-import { LOAD_SERVICE_CODES, LOAD_SOURCE_CODES } from "@/components/loads/form/loadFormConfig";
+import { LOAD_KNOWN_TYPE_CODES, LOAD_SERVICE_CODES, LOAD_SOURCE_CODES } from "@/components/loads/form/loadFormConfig";
 import { LoadStopFields } from "@/components/loads/form/LoadStopFields";
 import { useLoadCustomer } from "@/hooks/loads/useLoadCustomer";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
@@ -26,10 +27,17 @@ export function LoadGeneralSection({ form, isEdit }: LoadGeneralSectionProps) {
   const format = useLoadFormat();
   const [customerPickerKey, setCustomerPickerKey] = useState(0);
   const customerId = Form.useWatch("customerId", form) as string | undefined;
+  const currentType = Form.useWatch("type", form) as string | undefined;
   const originCity = Form.useWatch("originAddressCity", form) as string | undefined;
   const destinationCity = Form.useWatch("destinationAddressCity", form) as string | undefined;
   const customer = useLoadCustomer({ customerId: customerId ?? "" });
   const routeName = loadRouteName({ originAddressCity: originCity, destinationAddressCity: destinationCity });
+  // Giữ mã loại đơn hợp lệ đã lưu (FTL, LTL, DRY_VAN) để sửa ghi chú không bị kẹt,
+  // nhưng vẫn chặn giá trị lạ ngoài danh sách backend chấp nhận (L-09).
+  const allowedTypeCodes =
+    currentType && (LOAD_KNOWN_TYPE_CODES as readonly string[]).includes(currentType) && !(LOAD_SERVICE_CODES as readonly string[]).includes(currentType)
+      ? [...LOAD_SERVICE_CODES, currentType]
+      : LOAD_SERVICE_CODES;
 
   const customerNotes = [
     customer.name && !customer.taxId?.trim() ? t("loadForm.customer.noTaxId") : null,
@@ -93,12 +101,12 @@ export function LoadGeneralSection({ form, isEdit }: LoadGeneralSectionProps) {
             name="type"
             rules={[
               { required: true, message: t("loadForm.type.required") },
-              allowedEnumRule(LOAD_SERVICE_CODES, t("loadForm.type.legacyNotice")),
+              allowedEnumRule(LOAD_KNOWN_TYPE_CODES, t("loadForm.type.legacyNotice")),
             ]}
           >
             <EnumSelect
               legacyMessage={t("loadForm.type.legacyNotice")}
-              options={LOAD_SERVICE_CODES.map((value) => ({ value, label: format.typeName(value) }))}
+              options={allowedTypeCodes.map((value) => ({ value, label: format.typeName(value) }))}
             />
           </Form.Item>
         </Col>

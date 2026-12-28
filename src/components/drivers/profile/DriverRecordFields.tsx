@@ -5,7 +5,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { FleetPicker } from "@/components/forms/FleetPicker";
-import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { NumberInput } from "@/components/forms/NumberInput";
 import { CURRENCY_OPTIONS } from "@/constants/currency";

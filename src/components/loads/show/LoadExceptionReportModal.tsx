@@ -4,7 +4,8 @@ import dayjs, { type Dayjs } from "dayjs";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
 
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useLoadExceptions } from "@/hooks/loads/useLoadTracking";

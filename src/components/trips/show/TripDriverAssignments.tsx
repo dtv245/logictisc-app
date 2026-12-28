@@ -18,7 +18,8 @@ import { useTranslation } from "react-i18next";
 
 import { TRIP_ASSIGNMENT_TYPES } from "@/api/trips/tripExecution.api";
 import { EntityPicker } from "@/components/forms/EntityPicker";
-import { allowedEnumRule, EnumSelect } from "@/components/forms/EnumSelect";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useTripDriverAssignments } from "@/hooks/trips/useTripDriverAssignments";
