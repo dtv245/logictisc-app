@@ -61,13 +61,24 @@ test("Load detail opens its financial drawer from the keyboard, and Escape gives
   await expectModalKeyboardFlow(page, page.getByTestId("load-open-finance"), page.getByRole("dialog", { name: "Tiền của đơn" }));
 });
 
-test("finance menu group opens and closes with Enter and keeps focus on its title", async ({ page }) => {
+test("finance menu group opens and closes with keyboard and keeps focus on its title", async ({ page }) => {
   await page.goto("/e2e/fixtures/sider-role-fixture.html?role=ACCOUNTANT&route=%2Foperations");
   const trigger = page.getByRole("menuitem", { name: "Tài chính" });
+  // Mặc định thu gọn (64px): Enter mở bảng con, Escape đóng và giữ tiêu điểm trên nhóm.
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menuitem", { name: "Hóa đơn" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toBeFocused();
+
+  // Mở rộng menu (220px): Enter đóng/mở nhóm tại chỗ và giữ tiêu điểm trên tiêu đề nhóm.
+  await page.getByRole("button", { name: "Mở rộng thanh điều hướng" }).click();
+  const nav = page.getByRole("navigation", { name: "Thanh điều hướng" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(nav.getByRole("menuitem", { name: "Hóa đơn" })).toBeVisible();
   await expect(trigger).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");

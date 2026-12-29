@@ -10,8 +10,8 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 
 | Số | Nhánh | Đặt trên | Link | Trạng thái |
 |---|---|---|---|---|
-| 1 | `feat/ui-nen-mau` | `feat/form-tai-chinh-luong` | | đang làm |
-| 2 | `feat/ui-khung-app` | `feat/ui-nen-mau` | | chưa |
+| 1 | `feat/ui-nen-mau` | `feat/form-tai-chinh-luong` | https://github.com/dtv245/logictisc-app/pull/35 | xong |
+| 2 | `feat/ui-khung-app` | `feat/ui-nen-mau` | | đang làm |
 | 3 | `feat/ui-danh-sach-va-form` | `feat/ui-khung-app` | | chưa |
 | 4 | `feat/ui-dieu-phoi` | `feat/ui-danh-sach-va-form` | | chưa |
 | 5 | `feat/ui-tong-quan-bao-cao` | `feat/ui-dieu-phoi` | | chưa |
@@ -38,15 +38,15 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 
 | Mục | Việc | Trạng thái | Phần không làm và lý do |
 |---|---|---|---|
-| 4.1 | Cột biểu tượng rộng 64, mở rộng 220, nhớ lựa chọn | chưa | |
-| 4.1 | Thứ tự mục, bảng con khi bấm, mục đang mở màu tím | chưa | |
-| 4.1 | Thông báo, cài đặt, tài khoản ở dưới cùng | chưa | |
-| 4.2 | Thanh ngữ cảnh 56: tên trang, tab, ô tìm, nút chính | chưa | |
-| 4.2 | Nhãn "Cập nhật HH:mm" | chưa | |
-| 4.2 | Vị trí thông báo góc | chưa | |
-| 4.3 | Màn hẹp dưới 992 | chưa | |
-| 4.3 | Khung trong Lark | chưa | |
-| 4.3 | Khóa chuyển trang | chưa | |
+| 4.1 | Cột biểu tượng rộng 64, mở rộng 220, nhớ lựa chọn | xong | |
+| 4.1 | Thứ tự mục, bảng con khi bấm, mục đang mở màu tím | xong | Mục "Báo cáo" sẽ thêm ở PR 5 cùng route `/reports` để tránh liên kết 404 |
+| 4.1 | Thông báo, cài đặt, tài khoản ở dưới cùng | xong | |
+| 4.2 | Thanh ngữ cảnh 56: tên trang, tab, ô tìm, nút chính | xong | |
+| 4.2 | Nhãn "Cập nhật HH:mm" | xong | |
+| 4.2 | Vị trí thông báo góc | xong | |
+| 4.3 | Màn hẹp dưới 992 | xong | |
+| 4.3 | Khung trong Lark | xong | |
+| 4.3 | Khóa chuyển trang | xong | |
 
 ### PR 3, mục 6
 
@@ -96,3 +96,4 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 - Tuyến đường luôn xanh dương phần còn phải đi, xám phần đã đi. Xe trễ báo bằng chấm đỏ, không tô đỏ cả tuyến nữa.
 - Tiêu đề trong khung thông tin trên bản đồ dùng chữ xanh, đỏ đậm hơn màu ghim để đủ tương phản.
 - Trang giới thiệu cho khách luôn nền tối như trước, đổi vàng và đen sang tím và các màu nền tối của app. Sửa luôn nút bị khung hỏi giá che và chữ trong logo bị cắt.
+- PR 2: chưa thêm mục "Báo cáo" vào menu trái khi route `/reports` chưa tồn tại (sẽ thêm ở PR 5); nhấn `Escape` trên menu thu gọn đóng bảng con nổi và trả tiêu điểm về biểu tượng nhóm; ở dải 1200–1359px thu ô tìm nhanh còn 180px (ẩn chữ `Ctrl K`) để tên trang luôn nằm một dòng và tab không bị cắt.
