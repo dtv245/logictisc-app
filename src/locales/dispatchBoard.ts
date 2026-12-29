@@ -2,8 +2,7 @@
 export const dispatchBoard = {
   vi: {
     title: "Điều phối",
-    tracking: "Theo dõi {{count}} chuyến đang chạy",
-    trackingNone: "Bản đồ xe",
+    views: { queue: "Hàng chờ", tracking: "Theo dõi" },
     tabs: {
       assign: "Xếp xe",
       history: "Đề xuất trước đây",
@@ -248,8 +247,7 @@ export const dispatchBoard = {
   },
   en: {
     title: "Dispatch",
-    tracking: "Track {{count}} running trips",
-    trackingNone: "Fleet map",
+    views: { queue: "Queue", tracking: "Tracking" },
     tabs: {
       assign: "Assign trucks",
       history: "Past suggestions",
@@ -494,8 +492,7 @@ export const dispatchBoard = {
   },
   ja: {
     title: "配車",
-    tracking: "走行中の{{count}}便を追跡",
-    trackingNone: "車両マップ",
+    views: { queue: "配車待ち", tracking: "追跡" },
     tabs: {
       assign: "配車する",
       history: "過去の提案",

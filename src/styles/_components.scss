@@ -326,72 +326,51 @@
   }
 }
 
-// Đường dẫn, tên trang và nút chính của trang đã theo khung mới.
+// Tên trang và nút của trang: nằm trên thanh đầu trang, hoặc tại chỗ khi trang vẽ ngoài khung app.
 .page-heading {
   display: flex;
   flex-direction: column;
   gap: 8px;
 
-  h2.ant-typography {
-    margin: 0;
-    font-size: 20px;
-    font-weight: v.$font-weight-semibold;
-    line-height: 28px;
-  }
-
   .ant-typography-secondary {
     margin: 0;
   }
+}
 
-  &__extra {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+.page-heading__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+
+  > .ant-btn {
+    flex: none;
+  }
+
+  h2.ant-typography {
+    margin: 0;
+    font-weight: v.$font-weight-semibold;
+  }
+
+  .ant-breadcrumb {
+    font-size: 12px;
+    line-height: 16px;
   }
 }
 
-// PageHeader — ẩn trực quan khối tiêu đề/mô tả để tiết kiệm diện tích chiều dọc,
-// vẫn giữ nguyên DOM heading (id + aria-labelledby) cho trình đọc màn hình,
-// chỉ hiển thị gọn cụm nút thao tác `extra` ở góc phải khi có.
-.page-header {
-  position: relative;
-  min-height: 0;
-
-  &__heading {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  &--empty {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
+.page-heading__name {
+  min-width: 0;
 }
 
-.ant-space-item:has(> .page-header--empty) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px !important;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+.page-heading__extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  &:empty {
+    display: none;
+  }
 }
 
 // Thẻ lọc của trang danh sách

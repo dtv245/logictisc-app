@@ -62,23 +62,22 @@ export const CustomerShow = () => {
   const { customers, invoices, loads } = routes.resources;
   const forCustomer = `?${new URLSearchParams({ customerId: customer.id })}`;
   return (
-    <main className="resource-list-page" data-testid="customer-show-page">
+    <div className="resource-list-page" data-testid="customer-show-page">
       <PageHeader
         breadcrumb={[<Link key="customers" to={customers.list}>{t("navigation.items.customers")}</Link>, customer.name]}
         extra={
-          <Flex gap={8} wrap>
-            {canCreateInvoice ? (
-              <LinkButton to={`${invoices.create}${forCustomer}`}>{t("customers.createInvoice")}</LinkButton>
-            ) : null}
-            {canCreateLoad ? (
-              <LinkButton icon={<PlusOutlined />} to={`${loads.create}${forCustomer}`} type="primary">
-                {t("customers.createLoad")}
-              </LinkButton>
-            ) : null}
-          </Flex>
+          canCreateInvoice ? (
+            <LinkButton to={`${invoices.create}${forCustomer}`}>{t("customers.createInvoice")}</LinkButton>
+          ) : null
         }
         onBack={() => navigate(customers.list)}
-        showTitle
+        primary={
+          canCreateLoad ? (
+            <LinkButton icon={<PlusOutlined />} to={`${loads.create}${forCustomer}`} type="primary">
+              {t("customers.createLoad")}
+            </LinkButton>
+          ) : null
+        }
         summary={customer.code ? t("customers.codeValue", { value: customer.code }) : undefined}
         tag={<StatusTag label={customerStatusLabel(customer.status, t)} tone={statusTone(customer.status)} />}
         title={customer.name}
@@ -110,6 +109,6 @@ export const CustomerShow = () => {
           </Flex>
         </Col>
       </Row>
-    </main>
+    </div>
   );
 };

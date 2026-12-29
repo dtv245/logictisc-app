@@ -220,11 +220,11 @@ describe("ResourceListPage — FilterBar", () => {
 });
 
 describe("ResourceListPage — khung trang", () => {
-  it("hiện đường dẫn và tên trang giống tên mục trong menu", async () => {
+  it("tên trang giống tên mục trong menu, không có dòng đường dẫn", async () => {
     await renderList();
 
     expect(screen.getByRole("heading", { name: "Đơn hàng" })).toBeInTheDocument();
-    expect(screen.getByRole("navigation")).toHaveTextContent("Vận hành/Đơn hàng");
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 
   it("bấm tab trạng thái thì lọc theo giá trị backend nhận và về trang 1", async () => {

@@ -83,16 +83,14 @@ export const LoadEdit = () => {
   const number = load?.number === undefined ? "" : String(load.number);
 
   return (
-    <main className="resource-list-page" data-testid="load-edit-page">
+    <div className="resource-list-page" data-testid="load-edit-page">
       <PageHeader
         breadcrumb={[
-          t("navigation.zones.operations"),
           <Link key="loads" to={list}>{t("navigation.items.loads")}</Link>,
           <Link key="load" to={detail}>{number}</Link>,
           t("actions.edit"),
         ]}
         onBack={() => navigate(detail)}
-        showTitle
         title={t("loadForm.editTitle", { number })}
       />
       {!load ? (
@@ -132,6 +130,6 @@ export const LoadEdit = () => {
           />
         </>
       )}
-    </main>
+    </div>
   );
 };

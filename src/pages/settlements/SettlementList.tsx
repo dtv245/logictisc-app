@@ -1,7 +1,7 @@
 /** Quyết toán của tài xế theo từng kỳ lương; bấm một dòng để kiểm tra và duyệt. */
 import { CalculatorOutlined } from "@ant-design/icons";
 import { CanAccess } from "@refinedev/core";
-import { Button, Flex } from "antd";
+import { Button } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -34,18 +34,20 @@ export const SettlementList = () => {
           driverId: choices,
           payPeriodId: payPeriods.map((period) => ({ label: periodText(period), value: period.id })),
         }}
-        headerButtons={
-          <Flex gap={8} wrap>
+        extraButtons={
+          <>
             <CanAccess action="POLICY_VIEW" resource="driver-pay-policies">
               <LinkButton to={routes.resources.settlements.policies}>{t("driverSettlements.policies")}</LinkButton>
             </CanAccess>
             <PayPeriodCreateButton />
-            <CanAccess action="SETTLEMENT_CALCULATE" resource="settlements">
-              <Button icon={<CalculatorOutlined />} onClick={() => setIsCalculating(true)} type="primary">
-                {t("driverSettlements.calculate")}
-              </Button>
-            </CanAccess>
-          </Flex>
+          </>
+        }
+        headerButtons={
+          <CanAccess action="SETTLEMENT_CALCULATE" resource="settlements">
+            <Button icon={<CalculatorOutlined />} onClick={() => setIsCalculating(true)} type="primary">
+              {t("driverSettlements.calculate")}
+            </Button>
+          </CanAccess>
         }
         onOpen={openSettlement}
         resource="settlements"

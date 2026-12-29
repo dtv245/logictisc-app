@@ -132,8 +132,9 @@ describe("Điều phối: chọn đơn", () => {
     expect(screen.getByTestId("dispatch-trucks")).toHaveTextContent("51C-482.16");
     expect(screen.getByTestId("dispatch-trucks")).toHaveTextContent("Rỗng 12 km, còn 8,4 giờ lái");
     expect(screen.getByTestId("map")).toHaveTextContent("t1");
-    expect(await screen.findByRole("link", { name: /Theo dõi 3 chuyến đang chạy/u })).toHaveAttribute("href", "/tms/live-tracking");
     expect(screen.getByRole("link", { name: /Tạo đơn hàng/u })).toHaveAttribute("href", "/loads/create");
+    fireEvent.click(await screen.findByRole("tab", { name: "Theo dõi 3" }));
+    expect(screen.getByTestId("address")).toHaveTextContent("/tms/live-tracking");
   });
 
   it("danh sách lỗi thì nói rõ, không ghi 0 đơn, và thử lại được", async () => {

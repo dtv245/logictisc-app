@@ -52,16 +52,15 @@ export const TerminalShow = () => {
   const { edit, list } = routes.resources.terminals;
   const trail = (findNavTrail("terminals") ?? []).map((key) => t(key));
   return (
-    <main className="resource-list-page" data-testid="terminal-show-page">
+    <div className="resource-list-page" data-testid="terminal-show-page">
       <PageHeader
         breadcrumb={[...trail.slice(0, -1), <Link key="list" to={list}>{trail.at(-1)}</Link>, terminal.name]}
-        extra={
+        onBack={() => navigate(list)}
+        primary={
           canEdit ? (
             <LinkButton icon={<EditOutlined />} to={recordPath(edit, terminal.id)} type="primary">{t("terminals.edit")}</LinkButton>
           ) : null
         }
-        onBack={() => navigate(list)}
-        showTitle
         tag={<StatusTag label={terminalTypeLabel(terminal.type, t)} tone="processing" />}
         title={terminal.name}
       />
@@ -79,6 +78,6 @@ export const TerminalShow = () => {
         </Col>
       </Row>
       <TerminalContainers terminalId={terminal.id} />
-    </main>
+    </div>
   );
 };

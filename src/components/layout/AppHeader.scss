@@ -1,60 +1,70 @@
-/* Đầu trang trắng cao 56, chạy hết chiều ngang phía trên menu trái. */
-.app-header.ant-layout-header {
+/* Thanh đầu trang cao 56: tên trang và tab bên trái, ô tìm và nút của trang bên phải. */
+.app-header {
+  box-sizing: border-box;
   display: flex;
   flex: none;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
   background: var(--color-bg-container);
   border-bottom: 1px solid var(--color-border-secondary);
-  line-height: 1.5715;
-
-  @media (max-width: 991.98px) {
-    padding-inline: 12px;
-  }
 }
 
-.app-header__side {
+.app-header__heading {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
-}
 
-.app-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  color: var(--color-text) !important;
-  font-size: 18px;
-  font-weight: 600;
-
-  > svg {
+  > .page-heading__title {
     flex: none;
+
+    h2.ant-typography {
+      white-space: nowrap;
+    }
+  }
+
+  > .ant-typography {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  > .page-tabs {
+    flex: 0 1 auto;
+  }
+
+  > .page-heading__updated {
+    flex: none;
+    margin-inline-start: auto;
   }
 }
 
-.app-brand__name,
-.app-header__account-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.app-header__actions {
+  flex: none;
+
+  &:empty {
+    display: none;
+  }
 }
 
 /* Trông như ô nhập nhưng là nút: bấm hoặc nhấn Ctrl K để mở bảng tìm. */
-.app-header__search {
+.app-search {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 8px;
-  width: 280px;
+  width: 240px;
   height: 32px;
-  margin-inline-end: 8px;
-  padding: 0 11px;
+  padding: 0 12px;
   background: var(--color-bg-container);
   border: 1px solid var(--color-border);
-  border-radius: 6px;
-  color: var(--color-text);
+  border-radius: 8px;
+  color: var(--color-text-secondary);
   font: inherit;
   cursor: pointer;
 
@@ -63,24 +73,60 @@
   }
 
   kbd {
-    color: var(--color-text-secondary);
     font: inherit;
     font-size: 12px;
   }
+
+  @media (max-width: 1359.98px) {
+    width: 180px;
+
+    kbd {
+      display: none;
+    }
+  }
+
+  // Thanh chật thì ô tìm còn biểu tượng, nhường chỗ cho tab và nút của trang.
+  @media (max-width: 1199.98px) {
+    justify-content: center;
+    width: 32px;
+    padding: 0;
+
+    .app-search__label {
+      display: none;
+    }
+  }
 }
 
-.app-header__search-label {
+.app-search__label {
   flex: 1;
-  color: var(--color-text-secondary);
+  overflow: hidden;
   text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.app-header__account.ant-btn {
-  max-width: 220px;
-  padding-inline: 8px;
+/* Màn hẹp: nút menu, tên trang và một nút chính; tab xuống hàng riêng, cuộn ngang được. */
+.app-header--narrow {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-inline: 12px;
 
-  .ant-avatar {
-    flex: none;
-    background: var(--color-primary);
+  .app-header__heading {
+    display: contents;
+  }
+
+  .page-heading__title {
+    flex: 1 1 120px;
+
+    h2.ant-typography {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .page-tabs {
+    flex: 1 0 100%;
+    order: 1;
   }
 }

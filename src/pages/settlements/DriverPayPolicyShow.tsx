@@ -5,13 +5,12 @@ import {
   Button,
   Card,
   Descriptions,
-  Space,
   Spin,
   Tag,
   Typography,
 } from "antd";
 import { ArrowLeftOutlined, PlusOutlined, HistoryOutlined } from "@ant-design/icons";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
@@ -22,7 +21,9 @@ import {
 } from "@/hooks/settlements/driverPayPolicy.query";
 import { DriverPayPolicyModal } from "@/components/settlements/DriverPayPolicyModal";
 import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusTag } from "@/components/ui/StatusTag";
+import { routes } from "@/constants/routes";
 import type { RelationRecord } from "@/types/crud/resourceForm.types";
 import { type DriverPayPolicyRequest } from "@/types/drivers/driverPayPolicy.dto";
 import { formatPayRate, formatRate } from "@/utils/drivers/driverPayPolicy";
@@ -33,6 +34,7 @@ import { driverLabel } from "@/utils/forms/relationLabels";
 import "./Settlements.scss";
 
 const { Text } = Typography;
+const policyList = routes.resources.settlements.policies;
 
 /** Backend chỉ trả về id của tài xế nên phải đọc thêm hồ sơ để hiện tên. */
 const PolicyDriverTag = ({ driverId }: { driverId: string }) => {
@@ -81,7 +83,7 @@ export const DriverPayPolicyShow: React.FC = () => {
     setIsVersionModalOpen(false);
     refetchPolicy();
     refetchList();
-    navigate(`/settlements/policies/${created.id}`);
+    navigate(`${policyList}/${created.id}`);
     return true;
   };
 
@@ -124,7 +126,7 @@ export const DriverPayPolicyShow: React.FC = () => {
             <Button
               type="link"
               icon={<ArrowLeftOutlined />}
-              onClick={() => navigate("/settlements/policies")}
+              onClick={() => navigate(policyList)}
             >
               {t("settlements.backToPolicies", "Back to Policies")}
             </Button>
@@ -140,49 +142,45 @@ export const DriverPayPolicyShow: React.FC = () => {
     value === null ? EMPTY_VALUE_PLACEHOLDER : `${value} ${t("settlements.units.MINUTE")}`;
 
   return (
-    <div className="settlements-container">
-      {/* Top action bar */}
-      <Space wrap style={{ marginBottom: 16, width: "100%" }}>
-        <Button
-          icon={<ArrowLeftOutlined />}
-          onClick={() => navigate("/settlements/policies")}
-        >
-          {t("settlements.backToPolicies", "Back to Policies")}
-        </Button>
-        {isLatest ? (
-          <CanAccess resource="driver-pay-policies" action="POLICY_NEW_VERSION">
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => setIsVersionModalOpen(true)}
-          >
-            {t("settlements.newVersionAction", "Create New Version")}
-          </Button>
-          </CanAccess>
-        ) : (
-          <Button
-            type="default"
-            icon={<HistoryOutlined />}
-            onClick={() => {
-              if (latestVersion) {
-                navigate(`/settlements/policies/${latestVersion.id}`);
-              }
-            }}
-          >
-            {t(
-              "settlements.goToLatestVersion",
-              `Go to Latest Version (v${latestVersion?.policyVersion})`
+    <div className="resource-list-page">
+      <PageHeader
+        breadcrumb={[
+          t("navigation.zones.payroll"),
+          <Link key="list" to={policyList}>{t("settlements.driverPayPoliciesTitle")}</Link>,
+          policy.name,
+        ]}
+        onBack={() => navigate(policyList)}
+        primary={
+          isLatest ? (
+            <CanAccess action="POLICY_NEW_VERSION" resource="driver-pay-policies">
+              <Button icon={<PlusOutlined />} onClick={() => setIsVersionModalOpen(true)} type="primary">
+                {t("settlements.newVersionAction")}
+              </Button>
+            </CanAccess>
+          ) : latestVersion ? (
+            <Button icon={<HistoryOutlined />} onClick={() => navigate(`${policyList}/${latestVersion.id}`)}>
+              {t("settlements.goToLatestVersion")}
+            </Button>
+          ) : null
+        }
+        tag={
+          <>
+            <Tag>v{policy.policyVersion}</Tag>
+            {isLatest ? (
+              <StatusTag label={t("settlements.latest", "Latest / Active")} tone="success" />
+            ) : (
+              <StatusTag label={t("settlements.archived", "Archived (Read-Only)")} />
             )}
-          </Button>
-        )}
-      </Space>
+          </>
+        }
+        title={policy.name}
+      />
 
       {/* Historical version warning */}
       {!isLatest && latestVersion && (
         <Alert
           type="warning"
           showIcon
-          style={{ marginBottom: 20 }}
           message={
             <span>
               {t(
@@ -204,20 +202,8 @@ export const DriverPayPolicyShow: React.FC = () => {
 
       {/* Policy Details Card */}
       <Card
-        title={
-          <div className="policy-show__title-space">
-            <span className="policy-show__title-text">{policy.name}</span>
-            <Tag>v{policy.policyVersion}</Tag>
-            {isLatest ? (
-              <StatusTag label={t("settlements.latest", "Latest / Active")} tone="success" />
-            ) : (
-              <StatusTag label={t("settlements.archived", "Archived (Read-Only)")} />
-            )}
-          </div>
-        }
         variant="borderless"
         className="settlement-card"
-        style={{ marginBottom: 24 }}
       >
         <Descriptions bordered column={{ xs: 1, sm: 2, md: 3 }} className="settlement-descriptions">
           <Descriptions.Item label={t("settlements.policyCode", "Policy Code")}>
@@ -288,7 +274,7 @@ export const DriverPayPolicyShow: React.FC = () => {
           policyCode={policy.policyCode}
           versions={relatedVersions}
           selectedVersionId={policy.id}
-          onSelectVersion={(v) => navigate(`/settlements/policies/${v.id}`)}
+          onSelectVersion={(v) => navigate(`${policyList}/${v.id}`)}
           onCreateNewVersion={() => setIsVersionModalOpen(true)}
         />
       </Card>

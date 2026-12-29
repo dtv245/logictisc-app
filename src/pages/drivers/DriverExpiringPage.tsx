@@ -19,7 +19,6 @@ import {
 } from "@/hooks/drivers/useExpiringPapers";
 import { normalizePage, normalizePageSize } from "@/utils/http/querySerializer";
 
-const TITLE_ID = "expiring-papers-title";
 const [DEFAULT_WINDOW, ...OTHER_WINDOWS] = EXPIRY_WINDOWS;
 
 /** Bộ lọc và trang đang xem nằm trên thanh địa chỉ. */
@@ -53,11 +52,8 @@ export const DriverExpiringPage = () => {
   const windowLabel = (count: number | string) => t("expiringPapers.within", { count: Number(count) });
 
   return (
-    <main aria-labelledby={TITLE_ID} className="resource-list-page">
+    <div className="resource-list-page">
       <PageHeader
-        breadcrumb={[t("navigation.zones.fleet"), t("expiringPapers.title")]}
-        id={TITLE_ID}
-        showTitle
         summary={t("expiringPapers.summary")}
         title={t("expiringPapers.title")}
       />
@@ -107,6 +103,6 @@ export const DriverExpiringPage = () => {
           }}
         />
       </div>
-    </main>
+    </div>
   );
 };

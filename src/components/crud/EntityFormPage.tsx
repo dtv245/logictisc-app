@@ -51,16 +51,15 @@ export const EntityFormFrame = ({ backTo, children, description, record, resourc
   const trail = (findNavTrail(resource) ?? []).map((key) => t(key));
   const list = <Link key="list" to={routes.resources[resource].list}>{trail.at(-1)}</Link>;
   return (
-    <main className="resource-list-page" data-testid={`${resource}-form-page`}>
+    <div className="resource-list-page" data-testid={`${resource}-form-page`}>
       <PageHeader
         breadcrumb={[...trail.slice(0, -1), list, ...(record ? [record, t("actions.edit")] : [title])]}
         description={description}
         onBack={() => navigate(backTo)}
-        showTitle
         title={title}
       />
       {children}
-    </main>
+    </div>
   );
 };
 

@@ -7,7 +7,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TripList } from "@/pages/trips/list";
 
 interface ListProps {
-  headerButtons: ReactNode;
+  extraButtons: ReactNode;
+  headerButtons: () => ReactNode;
   initialFilters?: CrudFilter[];
   quickView: (props: { id?: string; onClose: () => void }) => ReactNode;
   resource: string;
@@ -26,7 +27,9 @@ vi.mock("@/components/crud/ResourceListPage", () => ({
     return (
       <div data-testid="resource-list-page">
         {props.resource}
-        {props.headerButtons}
+        {props.extraButtons}
+        {/* Trang chung chỉ gọi hàm này khi người dùng được tạo, xem ResourceListPage.createButton.test.tsx. */}
+        {received.allowed.has("trips:create") ? props.headerButtons() : null}
         {props.quickView({ id: "trip-9", onClose: () => undefined })}
       </div>
     );

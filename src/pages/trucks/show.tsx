@@ -54,29 +54,27 @@ export const TruckShow = () => {
 
   const list = routes.resources.trucks.list;
   return (
-    <main className="resource-list-page" data-testid="truck-show-page">
+    <div className="resource-list-page" data-testid="truck-show-page">
       <PageHeader
         breadcrumb={[
-          t("navigation.zones.fleet"),
           <Link key="trucks" to={list}>{t("navigation.items.trucks")}</Link>,
           truckPlate(truck),
         ]}
         extra={
-          <Flex gap={8} wrap>
-            {canOpenMap ? (
-              <LinkButton icon={<EnvironmentOutlined />} to={buildTmsUrl("liveTracking", { truckId: truck.id })}>
-                {t("trucks.viewOnMap")}
-              </LinkButton>
-            ) : null}
-            {canEdit ? (
-              <LinkButton icon={<EditOutlined />} to={recordPath(routes.resources.trucks.edit, truck.id)} type="primary">
-                {t("trucks.edit")}
-              </LinkButton>
-            ) : null}
-          </Flex>
+          canOpenMap ? (
+            <LinkButton icon={<EnvironmentOutlined />} to={buildTmsUrl("liveTracking", { truckId: truck.id })}>
+              {t("trucks.viewOnMap")}
+            </LinkButton>
+          ) : null
         }
         onBack={() => navigate(list)}
-        showTitle
+        primary={
+          canEdit ? (
+            <LinkButton icon={<EditOutlined />} to={recordPath(routes.resources.trucks.edit, truck.id)} type="primary">
+              {t("trucks.edit")}
+            </LinkButton>
+          ) : null
+        }
         summary={truckModel(truck)}
         tag={<StatusTag label={truckStatusLabel(truck.status, t)} tone={statusTone(truck.status, "trucks")} />}
         title={truckPlate(truck)}
@@ -106,6 +104,6 @@ export const TruckShow = () => {
           </Flex>
         </Col>
       </Row>
-    </main>
+    </div>
   );
 };

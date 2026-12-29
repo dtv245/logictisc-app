@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { CreateAdjustmentModal } from "@/components/settlements/CreateAdjustmentModal";
-import { SettlementActions, type SettlementDialog } from "@/components/settlements/SettlementActions";
+import { SettlementActions, SettlementNextStep, type SettlementDialog } from "@/components/settlements/SettlementActions";
 import { SettlementAdjustments } from "@/components/settlements/SettlementAdjustments";
 import { SettlementStatusTag } from "@/components/settlements/SettlementCells";
 import { SettlementCheckAlert } from "@/components/settlements/SettlementCheckAlert";
@@ -46,19 +46,24 @@ const SettlementDetail = ({ settlement }: { settlement: DriverSettlementView }) 
   const openSettlement = (target: string) => navigate(settlementPath(target));
 
   return (
-    <main className="resource-list-page" data-testid="settlement-show-page">
+    <div className="resource-list-page" data-testid="settlement-show-page">
       <PageHeader
         breadcrumb={[t("navigation.zones.payroll"), <Link key="list" to={list}>{t("navigation.items.settlements")}</Link>, title]}
         extra={
           <SettlementActions
             actions={actions}
-            gapCount={records.trips.filter(({ gap }) => gap).length}
             onOpenDialog={(kind) => setDialog({ kind })}
             settlement={settlement}
           />
         }
         onBack={() => navigate(list)}
-        showTitle
+        primary={
+          <SettlementNextStep
+            actions={actions}
+            gapCount={records.trips.filter(({ gap }) => gap).length}
+            settlement={settlement}
+          />
+        }
         summary={t("driverSettlements.periodLine", { period: period(settlement) })}
         tag={<SettlementStatusTag status={status} />}
         title={title}
@@ -108,7 +113,7 @@ const SettlementDetail = ({ settlement }: { settlement: DriverSettlementView }) 
           }}
         />
       ) : null}
-    </main>
+    </div>
   );
 };
 

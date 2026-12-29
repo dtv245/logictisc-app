@@ -1,13 +1,14 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { CanAccess } from "@refinedev/core";
-import { Button, Card, Col, Input, Modal, Row, Select, Table, Typography } from "antd";
+import { Button, Card, Input, Modal, Select, Table, Typography } from "antd";
 import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import { FilterBar } from "@/components/crud/FilterBar";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
+import { PageHeader } from "@/components/ui/PageHeader";
 import {
   useDriverPayPolicies,
   useDriverPayPolicyMutations,
@@ -16,13 +17,12 @@ import { DriverPayPolicyModal } from "@/components/settlements/DriverPayPolicyMo
 import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
 import { type DriverPayPolicyRequest, type DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
 import { PAY_METHODS } from "@/constants/driverPayPolicy";
+import { routes } from "@/constants/routes";
 import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
 import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
 import { normalizePage, normalizePageSize } from "@/utils/http/querySerializer";
 import { usePayPolicyColumns } from "@/components/settlements/usePayPolicyColumns";
 import "./Settlements.scss";
-
-const { Title, Text } = Typography;
 
 export const DriverPayPolicyList: React.FC = () => {
   const { t } = useTranslation();
@@ -126,34 +126,25 @@ export const DriverPayPolicyList: React.FC = () => {
   });
 
   return (
-    <div className="settlements-container">
-      <Card variant="borderless" className="settlement-card">
-        <Row justify="space-between" align="middle" gutter={[16, 16]} className="policy-list__header">
-          <Col xs={24} sm={16} className="policy-list__header-title">
-            <Title level={4} style={{ margin: 0 }}>
-              {t("settlements.driverPayPoliciesTitle", "Driver Pay Policies")}
-            </Title>
-            <Text type="secondary">
-              {t(
-                "settlements.policiesSubtitle",
-                "Manage driver compensation rules with immutable version history and audit compliance."
-              )}
-            </Text>
-          </Col>
-          <Col xs={24} sm={8} className="policy-list__header-actions">
-            <CanAccess resource="driver-pay-policies" action="POLICY_CREATE">
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => setPolicyForm({ open: true })}
-              className="policy-list__create-btn"
-            >
-              {t("settlements.createPolicyBtn", "Create Pay Policy")}
+    <div className="resource-list-page">
+      <PageHeader
+        breadcrumb={[
+          t("navigation.zones.payroll"),
+          <Link key="list" to={routes.resources.settlements.list}>{t("navigation.items.settlements")}</Link>,
+          t("settlements.driverPayPoliciesTitle"),
+        ]}
+        description={t("settlements.policiesSubtitle")}
+        onBack={() => navigate(routes.resources.settlements.list)}
+        primary={
+          <CanAccess action="POLICY_CREATE" resource="driver-pay-policies">
+            <Button icon={<PlusOutlined />} onClick={() => setPolicyForm({ open: true })} type="primary">
+              {t("settlements.createPolicyBtn")}
             </Button>
-            </CanAccess>
-          </Col>
-        </Row>
-
+          </CanAccess>
+        }
+        title={t("settlements.driverPayPoliciesTitle")}
+      />
+      <Card variant="borderless" className="settlement-card">
         {/* Filters */}
         <FilterBar
           hasActiveFilter={Boolean(searchTerm || methodFilter !== "ALL" || scopeFilter !== "ALL")}
@@ -240,7 +231,7 @@ export const DriverPayPolicyList: React.FC = () => {
         title={
           <span>
             {t("settlements.versionHistoryTitle", "Version History")}:{" "}
-            <Text code>{historyTargetCode}</Text>
+            <Typography.Text code>{historyTargetCode}</Typography.Text>
           </span>
         }
         open={Boolean(historyTargetCode)}

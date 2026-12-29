@@ -15,8 +15,6 @@ import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import type { CardState } from "@/types/dashboard/overview.types";
 import { isStatus } from "@/utils/status/statusMatch";
 
-const TITLE_ID = "phone-tasks-title";
-
 export const PhoneTasks = () => {
   const { i18n, t } = useTranslation();
   const { dayInSentence, number, time } = useOverviewFormat();
@@ -58,10 +56,8 @@ export const PhoneTasks = () => {
   };
 
   return (
-    <main aria-labelledby={TITLE_ID} className="resource-list-page phone-tasks">
+    <div className="resource-list-page phone-tasks">
       <PageHeader
-        id={TITLE_ID}
-        showTitle
         summary={greeting()}
         title={text("today", { day: dayInSentence(now) })}
       />
@@ -93,6 +89,6 @@ export const PhoneTasks = () => {
           </ul>
         )}
       </OverviewCard>
-    </main>
+    </div>
   );
 };

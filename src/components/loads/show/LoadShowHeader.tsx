@@ -27,10 +27,18 @@ export function LoadShowHeader({ load, onReportException }: LoadShowHeaderProps)
   const list = routes.resources.loads.list;
   const isClosed = isLoadFinalStatus(load.status) || Boolean(load.cancelledAt);
 
+  const editButton = canEdit && !isClosed ? (
+    <LinkButton icon={<EditOutlined />} to={routes.resources.loads.edit.replace(":id", encodeURIComponent(load.id))}>
+      {t("actions.edit")}
+    </LinkButton>
+  ) : null;
+  const invoiceButton = next?.step === "invoice" ? (
+    <LinkButton to={next.to} type="primary">{t("loadList.nextSteps.invoice")}</LinkButton>
+  ) : null;
+
   return (
     <PageHeader
       breadcrumb={[
-        t("navigation.zones.operations"),
         <Link key="loads" to={list}>{t("navigation.items.loads")}</Link>,
         String(load.number),
       ]}
@@ -44,21 +52,11 @@ export function LoadShowHeader({ load, onReportException }: LoadShowHeaderProps)
               {t("loadDetail.exceptions.report")}
             </Button>
           ) : null}
-          {canEdit && !isClosed ? (
-            <LinkButton
-              icon={<EditOutlined />}
-              to={routes.resources.loads.edit.replace(":id", encodeURIComponent(load.id))}
-            >
-              {t("actions.edit")}
-            </LinkButton>
-          ) : null}
-          {next?.step === "invoice" ? (
-            <LinkButton to={next.to} type="primary">{t("loadList.nextSteps.invoice")}</LinkButton>
-          ) : null}
+          {invoiceButton ? editButton : null}
         </>
       }
       onBack={() => navigate(list)}
-      showTitle
+      primary={invoiceButton ?? editButton}
       summary={load.name}
       tag={
         <>

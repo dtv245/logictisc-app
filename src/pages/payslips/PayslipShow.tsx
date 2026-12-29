@@ -81,14 +81,13 @@ export const PayslipShow = ({ download }: { download?: PayslipDownloader }) => {
   });
 
   return (
-    <main className="resource-list-page" data-testid="payslip-page">
+    <div className="resource-list-page" data-testid="payslip-page">
       <PageHeader
-        extra={
+        primary={
           <Button disabled={!download || isDownloading} icon={<DownloadOutlined />} loading={isDownloading} onClick={() => void downloadPdf()} type="primary">
             {text("download")}
           </Button>
         }
-        showTitle
         summary={periodText({ endDate: periodEnd, startDate: periodStart })}
         title={employeeName ? text("title", { name: employeeName }) : text("plain")}
       />
@@ -113,6 +112,6 @@ export const PayslipShow = ({ download }: { download?: PayslipDownloader }) => {
           </Card>
         </Col>
       </Row>
-    </main>
+    </div>
   );
 };

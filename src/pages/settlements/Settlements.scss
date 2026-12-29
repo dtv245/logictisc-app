@@ -4,20 +4,6 @@
 @use "@/styles/variables" as v;
 @use "@/styles/mixins" as m;
 
-.settlements-container {
-  padding: 24px;
-  max-width: 100%;
-  box-sizing: border-box;
-
-  @include m.respond-to("mobile") {
-    padding: 12px;
-  }
-
-  @media (min-width: 768px) and (max-width: 1024px) {
-    padding: 16px;
-  }
-}
-
 .settlement-card {
   border-radius: 8px;
 
@@ -67,50 +53,6 @@
       display: flex;
       flex-direction: column;
     }
-  }
-}
-
-.policy-list__header {
-  margin-bottom: 20px;
-
-  @include m.respond-to("mobile") {
-    margin-bottom: 16px;
-  }
-}
-
-.policy-list__header-title {
-  .ant-typography {
-    word-break: break-word;
-  }
-}
-
-.policy-list__header-actions {
-  display: flex;
-  justify-content: flex-end;
-
-  @include m.respond-to("mobile") {
-    justify-content: flex-start;
-    width: 100%;
-  }
-
-  .policy-list__create-btn {
-    @include m.respond-to("mobile") {
-      width: 100%;
-    }
-  }
-}
-
-.policy-show__title-space {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-
-  .policy-show__title-text {
-    word-break: break-word;
-    font-size: 16px;
-    font-weight: 600;
   }
 }
 

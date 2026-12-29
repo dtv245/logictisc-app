@@ -14,6 +14,7 @@ import { initializeAppI18n } from "@/locales";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const refetch = vi.fn();
@@ -45,7 +46,7 @@ async function renderPage() {
   return render(
     <I18nextProvider i18n={i18n}>
       <AntdLocaleProvider>
-        <ResourceShowPage resource="loads" />
+        <MemoryRouter><ResourceShowPage resource="loads" /></MemoryRouter>
       </AntdLocaleProvider>
     </I18nextProvider>,
   );
