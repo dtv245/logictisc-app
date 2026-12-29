@@ -1,20 +1,20 @@
 /**
  * Danh sách chuyến xe: bảng phân trang và ngăn xem nhanh có bản đồ.
- * `?truck=` (từ thanh ngữ cảnh TMS) lọc bảng theo xe.
+ * `?truck=` (từ thanh ngữ cảnh TMS) lọc bảng theo xe; nút tạo mở ngăn 680px.
  */
-import { EnvironmentOutlined } from "@ant-design/icons";
-import { CreateButton } from "@refinedev/antd";
 import { useCan } from "@refinedev/core";
 import { Button } from "antd";
+import { Map, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { ResourceListPage } from "@/components/crud/ResourceListPage";
-import { TripCreateModal } from "@/components/trips/TripCreateModal";
 import { TripQuickView } from "@/components/trips/TripQuickView";
 import { tripColumns } from "@/components/trips/columns";
+import { LinkButton } from "@/components/ui/LinkButton";
 import { routes } from "@/constants/routes";
 import type { Trip } from "@/types/trips/trip.types";
+import { drawerLocationState } from "@/utils/router/backgroundLocation";
 
 const MapButton = () => {
   const { t } = useTranslation();
@@ -22,7 +22,7 @@ const MapButton = () => {
   // Bản đồ xe đọc danh sách đơn, nên dùng đúng quyền của mục "Bản đồ xe" trong menu.
   const { data: mapAccess } = useCan({ action: "list", resource: "loads" });
   return mapAccess?.can ? (
-    <Button icon={<EnvironmentOutlined />} onClick={() => navigate(routes.tmsFlow.liveTracking)}>
+    <Button icon={<Map aria-hidden size={16} />} onClick={() => navigate(routes.tmsFlow.liveTracking)}>
       {t("tripList.viewOnMap")}
     </Button>
   ) : null;
@@ -30,6 +30,7 @@ const MapButton = () => {
 
 export const TripList = () => {
   const { t } = useTranslation();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const truckId = searchParams.get("truck");
 
@@ -38,18 +39,14 @@ export const TripList = () => {
       columns={tripColumns}
       extraButtons={<MapButton />}
       headerButtons={() => (
-        <TripCreateModal
-          trigger={(show) => (
-            <CreateButton
-              onClick={(event) => {
-                event.preventDefault();
-                show();
-              }}
-            >
-              {t("tripList.create")}
-            </CreateButton>
-          )}
-        />
+        <LinkButton
+          icon={<Plus aria-hidden size={16} />}
+          state={drawerLocationState(location)}
+          to={routes.resources.trips.create}
+          type="primary"
+        >
+          {t("tripList.create")}
+        </LinkButton>
       )}
       initialFilters={truckId ? [{ field: "truckId", operator: "eq", value: truckId }] : undefined}
       quickView={(props) => <TripQuickView {...props} />}

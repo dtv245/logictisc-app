@@ -12,10 +12,12 @@ import {
   Outlet,
   Route,
   Routes,
+  useLocation,
 } from "react-router-dom";
 
 import { useFeatureFlag } from "@/config/useFeatureFlag";
 import { routes } from "@/constants/routes";
+import { readBackgroundLocation } from "@/utils/router/backgroundLocation";
 import { type ReadyBootstrapState } from "@/pages/diagnostics/DiagnosticsPage";
 import { DiagnosticsPage } from "@/pages/diagnostics/DiagnosticsPage";
 import {
@@ -124,6 +126,69 @@ const NotFoundPage = lazy(() =>
     default: module.NotFoundPage,
   })),
 );
+const LoadCreateDrawer = lazy(() =>
+  import("@/pages/loads/create").then((module) => ({ default: module.LoadCreate })),
+);
+const LoadEditDrawer = lazy(() =>
+  import("@/pages/loads/edit").then((module) => ({ default: module.LoadEdit })),
+);
+const TripCreateDrawer = lazy(() =>
+  import("@/pages/trips/create").then((module) => ({ default: module.TripCreate })),
+);
+const TripEditDrawer = lazy(() =>
+  import("@/pages/trips/edit").then((module) => ({ default: module.TripEdit })),
+);
+
+const DrawerRoutes = () => (
+  <Suspense fallback={null}>
+    <Routes>
+      <Route element={<ProtectedRoute />}>
+        <Route element={<TenantGuard />}>
+          {getResourceCapabilities("loads").create ? (
+            <Route
+              path={routes.resources.loads.create}
+              element={
+                <ResourceAccessBoundary action="create" resource="loads">
+                  <LoadCreateDrawer inDrawer />
+                </ResourceAccessBoundary>
+              }
+            />
+          ) : null}
+          {getResourceCapabilities("loads").edit ? (
+            <Route
+              path={routes.resources.loads.edit}
+              element={
+                <ResourceAccessBoundary action="edit" resource="loads">
+                  <LoadEditDrawer inDrawer />
+                </ResourceAccessBoundary>
+              }
+            />
+          ) : null}
+          {getResourceCapabilities("trips").create ? (
+            <Route
+              path={routes.resources.trips.create}
+              element={
+                <ResourceAccessBoundary action="create" resource="trips">
+                  <TripCreateDrawer inDrawer />
+                </ResourceAccessBoundary>
+              }
+            />
+          ) : null}
+          {getResourceCapabilities("trips").edit ? (
+            <Route
+              path={routes.resources.trips.edit}
+              element={
+                <ResourceAccessBoundary action="edit" resource="trips">
+                  <TripEditDrawer inDrawer />
+                </ResourceAccessBoundary>
+              }
+            />
+          ) : null}
+        </Route>
+      </Route>
+    </Routes>
+  </Suspense>
+);
 
 export interface AppRouterProps {
   download?: PayslipDownloader;
@@ -158,10 +223,12 @@ export const AppRouter = ({
   // Cờ tắt thì không có route, địa chỉ rơi xuống trang 404 chung.
   const hasDriverTrip = useFeatureFlag("driverTripLink");
   const hasLarkSettings = useFeatureFlag("larkSettings");
+  const location = useLocation();
+  const backgroundLocation = readBackgroundLocation(location);
 
   return (
     <Suspense fallback={<FullPageLoader />}>
-      <Routes>
+      <Routes location={backgroundLocation ?? location}>
         <Route
           index
           element={<Navigate to={routes.login} replace />}
@@ -317,6 +384,7 @@ export const AppRouter = ({
 
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      {backgroundLocation ? <DrawerRoutes /> : null}
     </Suspense>
   );
 };

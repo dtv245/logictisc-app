@@ -16,6 +16,7 @@ import { useLarkShell } from "@/hooks/lark/useLarkShell";
 import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import { useNarrowScreen } from "@/hooks/ui/useNarrowScreen";
 import { useNavLiveBadges } from "@/hooks/layout/useNavLiveBadges";
+import { readBackgroundLocation } from "@/utils/router/backgroundLocation";
 import "./AppLayout.scss";
 
 const { dispatch, liveTracking } = routes.tmsFlow;
@@ -23,7 +24,10 @@ const { dispatch, liveTracking } = routes.tmsFlow;
 const pageKeyOf = (pathname: string) => (pathname === liveTracking ? dispatch : pathname);
 
 export const AppLayout = () => {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  // Ngăn tạo/sửa mở trên trang nền thì khóa lấy theo trang nền để danh sách phía sau không tải lại.
+  const background = readBackgroundLocation(location);
+  const pageKey = pageKeyOf(background?.pathname ?? location.pathname);
   const narrow = useNarrowScreen();
   // Lark đã có tên app, thông báo và tài khoản của nó; điện thoại chuyển mục bằng thanh dưới.
   const insideLark = useLarkShell();
@@ -79,7 +83,7 @@ export const AppLayout = () => {
         />
         <Layout.Content aria-labelledby={titleId} id="main-content" role="main">
           <div className="app-content">
-            <div className="app-route-transition" key={pageKeyOf(pathname)}>
+            <div className="app-route-transition" key={pageKey}>
               <PageBarContext.Provider value={pageBar}>
                 <Outlet />
               </PageBarContext.Provider>

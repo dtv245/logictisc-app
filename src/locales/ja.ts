@@ -944,6 +944,7 @@ export const jaMessages = {
       initialLoadExtra: "運行作成後、選択した荷物が自動で運行に追加されます。",
       createPageTitle: "新規運行を作成",
       createAction: "運行を作成",
+      saveAction: "運行を保存",
       editPageTitle: "運行を編集",
       locked: "この運行は「{{status}}」のため編集できません",
       lockedHint: "完了またはキャンセル済みの運行は、運行履歴と精算記録を保つため編集できません。",

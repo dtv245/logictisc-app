@@ -113,7 +113,7 @@ export const ProfitTable = <T extends ProfitRow>({
         rowKey="key"
         tableProps={{
           dataSource: rows,
-          loading: report.isLoading,
+          loading: report.isLoading || (report.rows === undefined && !report.error),
           pagination,
           ...(totals.rows > 0 ? { summary } : {}),
         }}

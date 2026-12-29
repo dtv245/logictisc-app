@@ -161,7 +161,7 @@ export const TripForm = ({
             isLoading={disabled}
             onCancel={onCancel}
             saveButtonProps={saveButtonProps}
-            saveText={isEdit ? t("crud.saveChanges") : t("trips.form.createAction")}
+            saveText={isEdit ? t("trips.form.saveAction") : t("trips.form.createAction")}
           />
         ) : null}
       </div>

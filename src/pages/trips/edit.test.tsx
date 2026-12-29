@@ -31,7 +31,7 @@ const openTrip = async (override: Record<string, unknown> = {}) => {
   }
   return mocks;
 };
-const save = () => fireEvent.click(screen.getByRole("button", { name: "Lưu thay đổi" }));
+const save = () => fireEvent.click(screen.getByRole("button", { name: "Lưu chuyến" }));
 
 describe("TripEdit", () => {
   it("hiện km và gửi lại đúng số dặm, trạng thái, phiên bản khi chỉ đổi tên", async () => {
@@ -68,7 +68,7 @@ describe("TripEdit", () => {
     await openTrip({ status });
     expect(await screen.findByTestId("trip-locked-alert")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Xem chuyến xe|View trip/i })).toHaveAttribute("href", "/trips/show/trip-1");
-    expect(screen.queryByRole("button", { name: "Lưu thay đổi" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Lưu chuyến" })).not.toBeInTheDocument();
     expect(screen.queryByLabelText(/Tên chuyến xe/)).not.toBeInTheDocument();
   });
 });

@@ -1054,6 +1054,40 @@
   width: 100%;
 }
 
+.form-drawer .ant-drawer-body {
+  background: var(--color-bg-layout);
+}
+
+.form-drawer__title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.form-drawer__subtitle {
+  font-size: v.$font-size-xs;
+  font-weight: v.$font-weight-regular;
+  line-height: 16px;
+}
+
+.form-drawer__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  width: 100%;
+}
+
+// Chừa sẵn không gian cho dòng lỗi dưới ô bắt buộc để bấm Lưu form trong ngăn không bị nhảy.
+.form-drawer .ant-form-item {
+  margin-bottom: 24px;
+}
+
+.form-drawer .ant-form-item-with-help {
+  margin-bottom: 2px;
+}
+
 /* Bản đồ nhỏ tràn hết bề ngang của ngăn, như trong bản vẽ. */
 /* Bản đồ trong ngăn chạm hai mép ngăn. */
 .quick-view-drawer__bleed {

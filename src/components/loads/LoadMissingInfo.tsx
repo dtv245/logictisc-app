@@ -3,6 +3,7 @@ import { PhoneOutlined, RobotOutlined } from "@ant-design/icons";
 import { App, Button, DatePicker, Flex, Form, Input, Popover, Typography, theme, type ButtonProps, type FormInstance } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 
 import { NumberInput } from "@/components/forms/NumberInput";
 import { useCanEditLoad } from "@/components/loads/useCanEditLoad";
@@ -24,6 +25,7 @@ import { DATE_TIME_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateF
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { isDeliveryAfterPickup } from "@/utils/loads/loadSchedule";
 import type { LoadInfoField, MissingInfoCard } from "@/utils/loads/loadMissingInfo";
+import { drawerLocationState } from "@/utils/router/backgroundLocation";
 
 const REASON_MAX = 1000;
 const NUMBER_UNITS = { distanceKm: "km", volumeM3: "m³", weightKg: "kg" } as const;
@@ -110,6 +112,7 @@ interface LoadMissingInfoProps {
 
 export const LoadMissingInfo = ({ form, info, load }: LoadMissingInfoProps) => {
   const { i18n, t } = useTranslation();
+  const location = useLocation();
   const { message } = App.useApp();
   const guard = useSubmitGuard();
   const { type } = useLoadFormat();
@@ -132,7 +135,11 @@ export const LoadMissingInfo = ({ form, info, load }: LoadMissingInfoProps) => {
     translateOptional(i18n, (name) => t(name), `loadList.missing.questions.${gap?.ruleCode ?? key}`, gap?.question ?? key);
 
   const formLink = canEdit ? (
-    <LinkButton size="small" to={routes.resources.loads.edit.replace(":id", encodeURIComponent(load.id))}>
+    <LinkButton
+      size="small"
+      state={drawerLocationState(location)}
+      to={routes.resources.loads.edit.replace(":id", encodeURIComponent(load.id))}
+    >
       {t("loadList.missing.openForm")}
     </LinkButton>
   ) : null;

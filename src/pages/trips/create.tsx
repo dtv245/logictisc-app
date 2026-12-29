@@ -1,10 +1,12 @@
-/** Trang tạo mới chuyến xe (/trips/create), dùng khung EntityFormFrame (C-01) và TripForm. */
+/** Trang / ngăn 680px tạo mới chuyến xe (/trips/create), dùng chung TripForm. */
 import { useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
+import { Button } from "antd";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { EntityFormFrame } from "@/components/crud/EntityFormPage";
+import { FormDrawerFrame } from "@/components/crud/FormDrawerFrame";
 import { TripForm } from "@/components/trips/TripForm";
 import { recordPath, routes } from "@/constants/routes";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
@@ -16,13 +18,25 @@ import type { TripView } from "@/types/handoff.generated";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { crudSuccessNotification } from "@/utils/forms/crudNotifications";
 import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
+import { readBackgroundLocation } from "@/utils/router/backgroundLocation";
 
-export const TripCreate = () => {
+export interface TripCreateProps {
+  /** Mở dạng ngăn 680px phía trên trang nền (mục 6.3). */
+  inDrawer?: boolean;
+}
+
+export const TripCreate = ({ inDrawer = false }: TripCreateProps = {}) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const background = readBackgroundLocation(location);
   const guard = useSubmitGuard();
   const list = routes.resources.trips.list;
-  const discard = useDiscardConfirm(() => navigate(list));
+  const closeDrawer = () => {
+    if (background) navigate(-1);
+    else navigate(list);
+  };
+  const discard = useDiscardConfirm(inDrawer ? closeDrawer : () => navigate(list));
   const { isAttachingLoad, preparePayload, attachPendingLoad, clearPendingLoad } =
     useTripCreateSubmit();
 
@@ -70,26 +84,50 @@ export const TripCreate = () => {
   });
 
   const isBusy = formLoading || isAttachingLoad;
+  const formNode = (
+    <TripForm
+      disabled={isBusy}
+      form={form}
+      isModal={inDrawer}
+      onCancel={discard.onCancel}
+      onFinish={(values) =>
+        void guard(async () => {
+          try {
+            const payload = preparePayload(values);
+            await formProps.onFinish?.(payload as unknown as Record<string, unknown>);
+          } catch {
+            clearPendingLoad();
+          }
+        })
+      }
+      onValuesChange={formProps.onValuesChange}
+      saveButtonProps={{ ...saveButtonProps, loading: isBusy }}
+    />
+  );
+
+  if (inDrawer) {
+    return (
+      <FormDrawerFrame
+        footer={
+          <>
+            <Button disabled={isBusy} onClick={discard.onCancel}>{t("actions.cancel")}</Button>
+            <Button loading={isBusy} onClick={() => form.submit()} type="primary">
+              {t("trips.form.createAction")}
+            </Button>
+          </>
+        }
+        onClose={discard.onCancel}
+        testId="trips-form-page"
+        title={t("trips.form.createPageTitle")}
+      >
+        {formNode}
+      </FormDrawerFrame>
+    );
+  }
 
   return (
     <EntityFormFrame backTo={list} resource="trips" title={t("trips.form.createPageTitle")}>
-      <TripForm
-        disabled={isBusy}
-        form={form}
-        onCancel={discard.onCancel}
-        onFinish={(values) =>
-          void guard(async () => {
-            try {
-              const payload = preparePayload(values);
-              await formProps.onFinish?.(payload as unknown as Record<string, unknown>);
-            } catch {
-              clearPendingLoad();
-            }
-          })
-        }
-        onValuesChange={formProps.onValuesChange}
-        saveButtonProps={{ ...saveButtonProps, loading: isBusy }}
-      />
+      {formNode}
     </EntityFormFrame>
   );
 };
