@@ -745,6 +745,8 @@ export const viMessages = {
     },
   },
   common: {
+    updatedAt: "Cập nhật {{time}}",
+    updatedAtHint: "Giờ app tải số liệu lần cuối, chưa phải giờ xe gửi vị trí.",
     condition: { ok: "Đạt", warn: "Cần chú ý", fail: "Không đạt" },
     back: "Quay lại",
     navigate: "Chuyển trang",
@@ -1123,7 +1125,6 @@ export const viMessages = {
     collapseSider: "Thu gọn thanh điều hướng",
     expandSider: "Mở rộng thanh điều hướng",
     zones: {
-      operations: "Vận hành",
       fleet: "Đội xe",
       finance: "Tài chính",
       payroll: "Lương tài xế",
@@ -1162,6 +1163,7 @@ export const viMessages = {
       payroll: "Bảng lương",
       "payroll-reconciliation": "Đối soát bảng lương",
       drivers: "Tài xế",
+      "driver-list": "Danh sách tài xế",
       "driver-expiring": "Giấy tờ đến hạn",
       "driver-attendance": "Chấm công",
       employees: "Nhân viên",
