@@ -56,6 +56,16 @@ export const InvoiceAmountCell = ({ amount, currency }: { amount?: number | null
   return amount == null ? "—" : format(amount, currency);
 };
 
+export const InvoiceSubtotalCell = ({ invoice }: InvoiceCellProps) => {
+  const { t } = useTranslation();
+  const { amount: format } = useLoadFormat();
+  const subtotal = invoice.subtotalAmount == null ? "—" : format(invoice.subtotalAmount, invoice.subtotalCurrency);
+  const tax = invoice.taxTotalAmount != null && invoice.taxTotalAmount > 0
+    ? `${t("invoices.columns.tax")}: ${format(invoice.taxTotalAmount, invoice.taxTotalCurrency)}`
+    : null;
+  return <TwoLineCell main={subtotal} sub={tax} />;
+};
+
 /** Một việc nên làm tiếp: nháp thì sửa, còn nợ thì ghi tiền về, còn lại thì xem. */
 export const InvoiceActionCell = ({ invoice }: InvoiceCellProps) => {
   const { t } = useTranslation();

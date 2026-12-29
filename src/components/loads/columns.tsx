@@ -1,15 +1,13 @@
-/** Các cột của bảng đơn hàng. Backend chỉ sắp xếp được theo số đơn và trạng thái. */
+/** Các cột của bảng đơn hàng (8 cột, không mất dữ liệu). Backend chỉ sắp xếp được theo số đơn và trạng thái. */
 import { createCrudColumns } from "@/components/crud/crudColumns";
 import {
   LoadCargoCell,
-  LoadDistanceCell,
   LoadFeeCell,
   LoadNextStepCell,
   LoadNumberCell,
   LoadRouteCell,
   LoadScheduleCell,
   LoadStatusCell,
-  LoadTruckCell,
   LoadTypeCell,
 } from "@/components/loads/LoadListCells";
 import type { Load } from "@/types/loads/load.types";
@@ -47,17 +45,6 @@ export const loadColumns = createCrudColumns<Load>(
       render: (_, load) => <LoadTypeCell load={load} />,
     },
     {
-      dataIndex: "assignedTruckNumber",
-      titleKey: "loadList.columns.truck",
-      render: (_, load) => <LoadTruckCell load={load} />,
-    },
-    {
-      dataIndex: "distance",
-      titleKey: "loadList.columns.distance",
-      numeric: true,
-      render: (_, load) => <LoadDistanceCell load={load} />,
-    },
-    {
       dataIndex: "deliveryCostAmount",
       titleKey: "loadList.columns.fee",
       numeric: true,
@@ -69,11 +56,12 @@ export const loadColumns = createCrudColumns<Load>(
       status: true,
       statusLabel: loadStatusLabel,
       sorter: true,
+      width: 190,
       render: (_, load) => <LoadStatusCell load={load} />,
     },
   ],
   {
-    actionsWidth: 120,
+    actionsWidth: 112,
     fixedActions: "right",
     renderActions: (load) => <LoadNextStepCell load={load} />,
   },
