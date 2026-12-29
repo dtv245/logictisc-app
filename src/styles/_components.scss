@@ -373,25 +373,51 @@
   }
 }
 
-// Thẻ lọc của trang danh sách
+// Thẻ lọc của trang danh sách (khi nằm trong thẻ bảng: một hàng 32px, không khung ngoài).
 .resource-list-toolbar {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 24px;
+  gap: 12px;
+  padding: 16px 24px;
   background: var(--color-bg-container);
   border: 1px solid var(--color-border-secondary);
   border-radius: v.$radius-lg;
 
+  &--embedded {
+    padding: 12px 16px;
+    border: 0;
+    border-bottom: 1px solid var(--color-border-secondary);
+    border-radius: 0;
+
+    .resource-list-toolbar__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .resource-list-toolbar__field {
+      flex: 0 1 180px;
+
+      &--search {
+        flex: 0 1 220px;
+      }
+    }
+  }
+
   @include m.respond-to("mobile") {
-    padding: 16px;
+    padding: 12px 16px;
   }
 
   &__main {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px 24px;
+    gap: 8px 12px;
 
     @include m.respond-to("mobile") {
       gap: 8px;
@@ -400,7 +426,7 @@
 
   &__field {
     display: flex;
-    flex: 0 1 280px;
+    flex: 0 1 220px;
     align-items: center;
     gap: 8px;
     min-width: 0;
@@ -448,13 +474,21 @@
     line-height: 1;
   }
 
-  &__reset {
+  &__trailing {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     margin-inline-start: auto;
 
     @include m.respond-to("mobile") {
       order: 1;
-      min-height: 44px;
       margin-inline-start: 0;
+    }
+  }
+
+  &__reset {
+    @include m.respond-to("mobile") {
+      min-height: 44px;
     }
   }
 

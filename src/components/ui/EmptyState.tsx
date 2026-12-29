@@ -13,12 +13,13 @@
  * `aria-live="polite"` là chủ ý: danh sách đang có dữ liệu rồi chuyển sang rỗng
  * (do lọc hoặc do xoá) là thay đổi cần được trình đọc màn hình đọc lên.
  */
-import { Button, Empty, Space, Typography } from "antd";
+import { Button, Flex, Typography } from "antd";
+import { Inbox, SearchX } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 export interface EmptyStateProps {
-  /** Nút hành động, thường là "Tạo mới". Antd render phần này dưới mô tả. */
+  /** Nút hành động, thường là "Tạo mới". */
   action?: ReactNode;
   description?: ReactNode;
   title?: ReactNode;
@@ -54,21 +55,23 @@ export function EmptyState({
 
   return (
     <section aria-live="polite" className="app-empty-state">
-      <Empty
-        image={Empty.PRESENTED_IMAGE_SIMPLE}
-        description={
-          <Space direction="vertical" size={4}>
-            <Typography.Text strong className="app-empty-state__title">
-              {title ?? defaultTitle}
-            </Typography.Text>
-            <Typography.Text type="secondary" className="app-empty-state__description">
-              {description ?? defaultDescription}
-            </Typography.Text>
-          </Space>
-        }
-      >
-        {action ?? filterResetAction}
-      </Empty>
+      <div aria-hidden="true" className="app-empty-state__icon">
+        {isFiltered ? <SearchX /> : <Inbox />}
+      </div>
+      <div className="app-empty-state__text">
+        <Typography.Text strong className="app-empty-state__title">
+          {title ?? defaultTitle}
+        </Typography.Text>
+        <Typography.Text type="secondary" className="app-empty-state__description">
+          {description ?? defaultDescription}
+        </Typography.Text>
+      </div>
+      {filterResetAction || action ? (
+        <Flex align="center" className="app-empty-state__actions" gap={8} justify="center" wrap>
+          {filterResetAction}
+          {action}
+        </Flex>
+      ) : null}
     </section>
   );
 }

@@ -53,6 +53,8 @@ export interface EntityPickerProps {
   required?: boolean;
   /** Tên resource của Refine, ví dụ `customers`. */
   resource: string;
+  /** Cỡ ô chọn (mặc định 40px theo theme, truyền `small` cho thanh lọc 32px). */
+  size?: SelectProps["size"];
   value?: string | null;
   /** Danh sách các ID giá trị cần loại trừ khỏi options (ví dụ tài xế chính đã chọn) */
   excludeValues?: readonly (string | number)[];
@@ -164,6 +166,7 @@ function PagedEntityPicker({
   preferredValues,
   required,
   resource,
+  size,
   subLabelFormat,
   value,
 }: EntityPickerProps) {
@@ -228,6 +231,7 @@ function PagedEntityPicker({
       filterOption={false}
       placeholder={placeholder}
       showSearch
+      size={size}
       style={{ width: "100%" }}
     />
   );
@@ -246,6 +250,7 @@ function InfiniteEntityPicker({
   preferredValues,
   required,
   resource,
+  size,
   subLabelFormat,
   value,
 }: EntityPickerProps) {
@@ -326,6 +331,7 @@ function InfiniteEntityPicker({
       {...(hasRichOptions ? { optionLabelProp: "label", optionRender: renderPickerOption } : {})}
       placeholder={placeholder}
       showSearch
+      size={size}
       style={{ width: "100%" }}
       value={normalizedValue}
     />
