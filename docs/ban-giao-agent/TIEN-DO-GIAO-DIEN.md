@@ -81,12 +81,12 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 | 7 | Sắp lại Tổng quan, giữ đủ thẻ | xong | "So với hôm qua", "so với tuần trước": API vận hành không có kỳ trước nên không ghi |
 | 7 | Báo cáo thành trang `/reports` | xong | Chỉ có kỳ tháng; báo cáo tuần và quý chưa có API (mục 9) |
 | 7 | Biểu đồ | xong | |
-| 8 | Hóa đơn, phiếu thu, lợi nhuận | chưa | |
-| 8 | Quyết toán, bảng lương | chưa | |
-| 8 | Khách hàng, kho bãi, chấm công, giấy tờ, tài liệu | chưa | |
-| 8 | Cài đặt, trang trong Lark | chưa | |
-| 8 | Trang tài xế trên điện thoại, trang khách hàng | chưa | |
-| 10 | Đổi nốt biểu tượng cũ, xóa code không dùng | chưa | |
+| 8 | Hóa đơn, phiếu thu, lợi nhuận | xong | |
+| 8 | Quyết toán, bảng lương | xong | "Tải phiếu PDF" vẫn mờ: lệnh đang khóa, giữ nguyên |
+| 8 | Khách hàng, kho bãi, chấm công, giấy tờ, tài liệu | xong | |
+| 8 | Cài đặt, trang trong Lark | xong | |
+| 8 | Trang tài xế trên điện thoại, trang khách hàng | xong | Gửi yêu cầu từ trang khách hàng mở thư soạn sẵn: chưa có API nhận yêu cầu. Ảnh `public/images/customer/hero-containers.webp` là tệp rỗng, cần ảnh thật |
+| 10 | Đổi nốt biểu tượng cũ, xóa code không dùng | xong | |
 
 ## Tự quyết
 
@@ -108,3 +108,5 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 - PR 5, trang 403 và 404: bỏ hình minh họa của thư viện, dùng biểu tượng cùng bộ với app.
 - PR 5, trang giới thiệu cho khách: nút của khung hỏi giá trước đây bấm không có gì xảy ra. Chưa có API nhận yêu cầu nên nút đổi thành "Gửi yêu cầu" và mở thư soạn sẵn tới địa chỉ liên hệ đã có trên trang.
 - PR 5, dọn code: xóa `TripCreateModal` vì không màn nào mở nữa từ PR 3; bốn bài kiểm tra của nó chuyển nguyên sang ngăn tạo chuyến đang dùng (`src/pages/trips/create.test.tsx`), không bỏ bài nào. Gói `@ant-design/icons` vẫn nằm trong `package.json` vì antd cần, nhưng `src` không còn gọi trực tiếp.
+- PR 5, sửa sau khi soát ảnh: thẻ tóm tắt ở form lập hóa đơn, ghi phiếu thu, tạo đơn và thêm tài xế thẳng hàng với thẻ bên trái; ô tìm của danh sách rộng 260px và trên điện thoại chiếm cả hàng; dòng mô tả của Chính sách lương viết ngắn lại để không bị cắt.
+- PR 5, sửa hai lỗi có từ PR trước, thấy khi soát lại: trong ngăn tạo đơn và chuyến, dòng báo lỗi đè lên nhãn bên dưới (PR 3); ở menu thu gọn, nhấn Enter rồi Escape thật nhanh thì mất tiêu điểm bàn phím (PR 2). Cả hai có bài e2e canh.
