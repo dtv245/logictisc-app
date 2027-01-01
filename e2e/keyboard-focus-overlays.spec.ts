@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { openApp } from "./fixtures/appApi";
+import { invoicesApi } from "./fixtures/invoicesApi";
 import { openOrders } from "./fixtures/ordersApi";
 
 async function expectModalKeyboardFlow(page: Page, trigger: Locator, overlay: Locator, openKey: "Enter" | "Space" = "Enter") {
@@ -122,4 +124,28 @@ test("quick search opens by click, Enter, Space and Ctrl K, takes the typing and
     await expect(input).toBeHidden();
     await expect(trigger).toBeFocused();
   }
+});
+
+test("the tab row keeps its full width until the quick search is at its smallest", async ({ page }) => {
+  await openApp(page, "/invoices", { api: invoicesApi() });
+  await page.getByRole("tab").first().waitFor();
+  // Mỗi máy một phông chữ, nên thử nhiều cỡ chữ để chắc chắn gặp lúc ô tìm mới thu một phần.
+  await page.addStyleTag({ content: ".app-header * { letter-spacing: var(--test-spacing, 0) !important }" });
+  let partlyShrunk = 0;
+  for (let step = -12; step <= 12; step += 1) {
+    await page.evaluate((spacing) => document.documentElement.style.setProperty("--test-spacing", `${spacing}px`), step / 20);
+    await page.waitForTimeout(150);
+    const { missing, search } = await page.evaluate(() => {
+      const width = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().width ?? 0;
+      return {
+        missing: width(".app-header .ant-tabs-nav-list") - width(".app-header .ant-tabs-nav-wrap"),
+        search: width(".app-search"),
+      };
+    });
+    if (search <= 141) continue;
+    if (search < 179) partlyShrunk += 1;
+    // Thiếu dù chỉ 0,1px thì nút "thêm" của hàng tab hiện rồi ẩn mãi, tab rung và không bấm được.
+    expect(missing, `cỡ chữ ${step / 20}px, ô tìm rộng ${search}px`).toBeLessThan(0.05);
+  }
+  expect(partlyShrunk).toBeGreaterThan(0);
 });
