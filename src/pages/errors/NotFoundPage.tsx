@@ -4,6 +4,7 @@
 
 import { Button, Result } from "antd";
 import { useGo } from "@refinedev/core";
+import { MapPinOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { routes } from "@/constants/routes";
@@ -16,7 +17,7 @@ export const NotFoundPage = () => {
     <div className="system-status-page">
       <Result
         className="system-status-result"
-        status="404"
+        icon={<MapPinOff aria-hidden size={56} strokeWidth={1.5} />}
         title="404"
         subTitle={t("errors.notFound")}
         extra={

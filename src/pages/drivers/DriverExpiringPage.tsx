@@ -1,6 +1,6 @@
 /** Giấy tờ của tài xế sắp hết hạn, để gia hạn trước khi tài xế không được xếp chuyến. */
-import { DownloadOutlined } from "@ant-design/icons";
-import { Alert, Button, Flex, Grid } from "antd";
+import { Alert, Button } from "antd";
+import { Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
@@ -47,41 +47,41 @@ export const DriverExpiringPage = () => {
   const { days, page, pageSize, setParam, type } = useExpiringParams();
   const papers = useExpiringPapers({ days, page, pageSize, type });
   const { exportPapers, isExporting } = useExpiringPapersExport();
-  // Trên điện thoại nút xuất chỉ còn biểu tượng để nhường chỗ cho hàng tab.
-  const { sm: hasRoom = true } = Grid.useBreakpoint();
   const windowLabel = (count: number | string) => t("expiringPapers.within", { count: Number(count) });
 
   return (
     <div className="resource-list-page">
       <PageHeader
-        summary={t("expiringPapers.summary")}
+        description={t("expiringPapers.summary")}
+        extra={
+          <>
+            <RefreshButton isFetching={papers.isFetching} onClick={papers.refetch} />
+            <Button
+              disabled={papers.total === 0}
+              icon={<Download />}
+              loading={isExporting}
+              onClick={() => void exportPapers({ days, type })}
+            >
+              {t("expiringPapers.export")}
+            </Button>
+          </>
+        }
+        tabs={
+          <ResourceStatusTabs
+            allLabel={windowLabel(DEFAULT_WINDOW)}
+            counts={papers.counts && { ...papers.counts, all: papers.counts[DEFAULT_WINDOW] }}
+            inHeader
+            labelOf={windowLabel}
+            onChange={(value) => setParam({ days: value })}
+            statuses={OTHER_WINDOWS.map(String)}
+            value={days === DEFAULT_WINDOW ? undefined : String(days)}
+          />
+        }
         title={t("expiringPapers.title")}
       />
       <Alert message={t("expiringPapers.notice")} showIcon type="error" />
 
       <div className="resource-list-card">
-        <ResourceStatusTabs
-          allLabel={windowLabel(DEFAULT_WINDOW)}
-          counts={papers.counts && { ...papers.counts, all: papers.counts[DEFAULT_WINDOW] }}
-          extra={
-            <Flex align="center" gap={8}>
-              <Button
-                aria-label={t("expiringPapers.export")}
-                disabled={papers.total === 0}
-                icon={<DownloadOutlined />}
-                loading={isExporting}
-                onClick={() => void exportPapers({ days, type })}
-              >
-                {hasRoom ? t("expiringPapers.export") : null}
-              </Button>
-              <RefreshButton isFetching={papers.isFetching} onClick={papers.refetch} />
-            </Flex>
-          }
-          labelOf={windowLabel}
-          onChange={(value) => setParam({ days: value })}
-          statuses={OTHER_WINDOWS.map(String)}
-          value={days === DEFAULT_WINDOW ? undefined : String(days)}
-        />
         <BaseTable<ExpiringPaper>
           columns={expiringPaperColumns({ date, t, type })}
           emptyText={<EmptyState description={t("expiringPapers.empty", { count: days })} />}

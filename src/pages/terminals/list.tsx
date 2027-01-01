@@ -1,6 +1,6 @@
 /** Danh sách kho bãi: bảng địa điểm bên trái, bản đồ đánh số bên phải. */
-import { PlusOutlined } from "@ant-design/icons";
 import { Button, Card } from "antd";
+import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ResourceListPage } from "@/components/crud/ResourceListPage";
@@ -17,7 +17,7 @@ export const TerminalList = () => {
   return (
     <ResourceListPage<Terminal>
       aside={({ openView, records, viewId }) => (
-        <Card loading={!records} styles={{ body: { padding: 0 } }} title={t("terminals.map.title")}>
+        <Card className="terminals-map-card" loading={!records} title={t("terminals.map.title")}>
           <TerminalsMap height={MAP_HEIGHT} onSelect={openView} selectedId={viewId} terminals={records ?? []} />
         </Card>
       )}
@@ -26,7 +26,7 @@ export const TerminalList = () => {
       headerButtons={() => (
         <TerminalCreateModal
           trigger={(show) => (
-            <Button icon={<PlusOutlined />} onClick={show} type="primary">{t("terminals.create")}</Button>
+            <Button icon={<Plus />} onClick={show} type="primary">{t("terminals.create")}</Button>
           )}
         />
       )}

@@ -1799,6 +1799,28 @@
   }
 }
 
+/* Bản đồ kho bãi kéo cao theo thẻ bên cạnh. */
+.terminals-map-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  > .ant-card-body {
+    flex: 1;
+    padding: 0;
+  }
+}
+
+.terminals-map {
+  position: relative;
+  height: 100%;
+
+  > .map-shell {
+    position: absolute;
+    inset: 0;
+  }
+}
+
 // Số thứ tự của một nơi, giống nhau trong bảng và trên bản đồ.
 .place-number {
   display: inline-flex;

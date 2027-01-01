@@ -1,53 +1,40 @@
-import React, { useMemo, useState } from "react";
+/** Một phiên bản chính sách thù lao: các mức đang áp dụng và lịch sử phiên bản của cùng mã. */
 import { CanAccess, useOne } from "@refinedev/core";
-import {
-  Alert,
-  Button,
-  Card,
-  Descriptions,
-  Spin,
-  Tag,
-  Typography,
-} from "antd";
-import { ArrowLeftOutlined, PlusOutlined, HistoryOutlined } from "@ant-design/icons";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Alert, Button, Card, Descriptions, Skeleton, Typography } from "antd";
+import { History, Plus } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useNavigate, useParams } from "react-router-dom";
 
+import { DriverPayPolicyModal } from "@/components/settlements/DriverPayPolicyModal";
+import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
 import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { StatusTag } from "@/components/ui/StatusTag";
+import { routes } from "@/constants/routes";
 import {
   useDriverPayPolicies,
   useDriverPayPolicy,
   useDriverPayPolicyMutations,
 } from "@/hooks/settlements/driverPayPolicy.query";
-import { DriverPayPolicyModal } from "@/components/settlements/DriverPayPolicyModal";
-import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { StatusTag } from "@/components/ui/StatusTag";
-import { routes } from "@/constants/routes";
 import type { RelationRecord } from "@/types/crud/resourceForm.types";
-import { type DriverPayPolicyRequest } from "@/types/drivers/driverPayPolicy.dto";
+import type { DriverPayPolicyRequest } from "@/types/drivers/driverPayPolicy.dto";
 import { formatPayRate, formatRate } from "@/utils/drivers/driverPayPolicy";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { EMPTY_VALUE_PLACEHOLDER } from "@/utils/formatters/display";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { driverLabel } from "@/utils/forms/relationLabels";
-import "./Settlements.scss";
 
-const { Text } = Typography;
 const policyList = routes.resources.settlements.policies;
 
 /** Backend chỉ trả về id của tài xế nên phải đọc thêm hồ sơ để hiện tên. */
-const PolicyDriverTag = ({ driverId }: { driverId: string }) => {
+const PolicyDriverName = ({ driverId }: { driverId: string }) => {
   const { t } = useTranslation();
   const { data } = useOne({ resource: "drivers", id: driverId });
-  return (
-    <Tag style={{ whiteSpace: "normal" }}>
-      {data?.data ? driverLabel(data.data as RelationRecord) : t("settlements.specificDriver")}
-    </Tag>
-  );
+  return <>{data?.data ? driverLabel(data.data as RelationRecord) : t("settlements.specificDriver")}</>;
 };
 
-export const DriverPayPolicyShow: React.FC = () => {
+export const DriverPayPolicyShow = () => {
   const { id } = useParams<{ id: string }>();
   const { i18n, t } = useTranslation();
   const locale = toIntlLocale(i18n.language);
@@ -65,7 +52,6 @@ export const DriverPayPolicyShow: React.FC = () => {
 
   const [isVersionModalOpen, setIsVersionModalOpen] = useState(false);
 
-  // Find all versions for this policy code
   const relatedVersions = useMemo(() => {
     if (!policy) return [];
     return policies
@@ -87,59 +73,34 @@ export const DriverPayPolicyShow: React.FC = () => {
     return true;
   };
 
-  if (isPolicyLoading) {
+  if (isPolicyLoading) return <Card><Skeleton active paragraph={{ rows: 8 }} /></Card>;
+  if (isPolicyError && policyError?.statusCode === 403) return <ForbiddenState />;
+  if (isPolicyError && policyError?.statusCode !== 404) {
     return (
-      <div style={{ display: "flex", justifyContent: "center", padding: 80 }}>
-        <Spin size="large" />
-      </div>
+      <QueryErrorState
+        description={policyError?.message}
+        onRetry={() => void refetchPolicy()}
+        retrying={isPolicyLoading}
+      />
     );
   }
-
-  if (isPolicyError) {
-    if (policyError?.statusCode === 403) {
-      return (
-        <div style={{ padding: 24 }}>
-          <ForbiddenState />
-        </div>
-      );
-    }
-    if (policyError?.statusCode !== 404) {
-      return (
-        <div style={{ padding: 24 }}>
-          <QueryErrorState
-            description={policyError?.message}
-            onRetry={() => void refetchPolicy()}
-            retrying={isPolicyLoading}
-          />
-        </div>
-      );
-    }
-  }
-
   if (!policy) {
     return (
-      <div style={{ padding: 24 }}>
-        <Alert
-          type="error"
-          message={t("settlements.policyNotFound", "Policy not found")}
-          description={
-            <Button
-              type="link"
-              icon={<ArrowLeftOutlined />}
-              onClick={() => navigate(policyList)}
-            >
-              {t("settlements.backToPolicies", "Back to Policies")}
-            </Button>
-          }
-        />
-      </div>
+      <Alert
+        action={<Button onClick={() => navigate(policyList)} size="small">{t("settlements.backToPolicies")}</Button>}
+        message={t("settlements.policyNotFound")}
+        showIcon
+        type="error"
+      />
     );
   }
 
   const { currency } = policy;
-  const day = (value: string | null, fallback?: string) => formatDateOnly(value, { fallback, locale });
   const minutes = (value: number | null) =>
     value === null ? EMPTY_VALUE_PLACEHOLDER : `${value} ${t("settlements.units.MINUTE")}`;
+  const rate = (value: number | null, unit: "HOUR" | "NIGHT" | "STOP") =>
+    formatRate(value, { currency, locale, unit: t(`settlements.units.${unit}`) });
+  const item = (key: string, children: ReactNode) => ({ children, key, label: t(`settlements.${key}`) });
 
   return (
     <div className="resource-list-page">
@@ -153,133 +114,67 @@ export const DriverPayPolicyShow: React.FC = () => {
         primary={
           isLatest ? (
             <CanAccess action="POLICY_NEW_VERSION" resource="driver-pay-policies">
-              <Button icon={<PlusOutlined />} onClick={() => setIsVersionModalOpen(true)} type="primary">
+              <Button icon={<Plus />} onClick={() => setIsVersionModalOpen(true)} type="primary">
                 {t("settlements.newVersionAction")}
               </Button>
             </CanAccess>
           ) : latestVersion ? (
-            <Button icon={<HistoryOutlined />} onClick={() => navigate(`${policyList}/${latestVersion.id}`)}>
+            <Button icon={<History />} onClick={() => navigate(`${policyList}/${latestVersion.id}`)}>
               {t("settlements.goToLatestVersion")}
             </Button>
           ) : null
         }
-        tag={
-          <>
-            <Tag>v{policy.policyVersion}</Tag>
-            {isLatest ? (
-              <StatusTag label={t("settlements.latest", "Latest / Active")} tone="success" />
-            ) : (
-              <StatusTag label={t("settlements.archived", "Archived (Read-Only)")} />
-            )}
-          </>
-        }
+        summary={`v${policy.policyVersion}`}
+        tag={isLatest
+          ? <StatusTag label={t("settlements.latest")} tone="success" />
+          : <StatusTag label={t("settlements.archived")} />}
         title={policy.name}
       />
 
-      {/* Historical version warning */}
-      {!isLatest && latestVersion && (
+      {!isLatest && latestVersion ? (
         <Alert
-          type="warning"
+          description={t("settlements.historicalDetails")}
+          message={t("settlements.historicalNotice")}
           showIcon
-          message={
-            <span>
-              {t(
-                "settlements.historicalNotice",
-                `This is an archived version (v${policy.policyVersion}). Historical policy versions are strictly immutable.`
-              )}
-            </span>
-          }
-          description={
-            <span>
-              {t(
-                "settlements.historicalDetails",
-                `The active version is v${latestVersion.policyVersion}. New versions must be created from the latest version.`
-              )}
-            </span>
-          }
+          type="warning"
         />
-      )}
+      ) : null}
 
-      {/* Policy Details Card */}
-      <Card
-        variant="borderless"
-        className="settlement-card"
-      >
-        <Descriptions bordered column={{ xs: 1, sm: 2, md: 3 }} className="settlement-descriptions">
-          <Descriptions.Item label={t("settlements.policyCode", "Policy Code")}>
-            <Text strong copyable className="break-all">
-              {policy.policyCode}
-            </Text>
-          </Descriptions.Item>
-          <Descriptions.Item label={t("settlements.scope", "Driver Scope")}>
-            {policy.driverId ? (
-              <PolicyDriverTag driverId={policy.driverId} />
-            ) : (
-              <Tag>{t("settlements.defaultAllDrivers", "Default (All Drivers)")}</Tag>
-            )}
-          </Descriptions.Item>
-          <Descriptions.Item label={t("settlements.payMethod", "Pay Method")}>
-            <Tag>{t(`settlements.payMethods.${policy.payMethod}`)}</Tag>
-          </Descriptions.Item>
-
-          <Descriptions.Item label={t("settlements.primaryRate", "Compensation Rate")} span={2}>
-            <Text strong className="break-word" style={{ fontSize: 16 }}>
-              {formatPayRate(policy, t, locale)}
-            </Text>
-          </Descriptions.Item>
-          <Descriptions.Item label={t("settlements.currency", "Currency")}>
-            {currency}
-          </Descriptions.Item>
-
-          <Descriptions.Item label={t("settlements.effectiveFrom", "Effective From")}>
-            <span className="tabular-nums">{day(policy.effectiveFrom)}</span>
-          </Descriptions.Item>
-          <Descriptions.Item label={t("settlements.effectiveTo", "Effective To")}>
-            <span className="tabular-nums">{day(policy.effectiveTo, t("settlements.indefinite", "Present / Indefinite"))}</span>
-          </Descriptions.Item>
-          <Descriptions.Item label={t("settlements.status", "Active Status")}>
-            {policy.active ? (
-              <StatusTag label={t("settlements.active", "Active")} tone="success" />
-            ) : (
-              <StatusTag label={t("settlements.inactive", "Inactive")} />
-            )}
-          </Descriptions.Item>
-
-          <Descriptions.Item label={t("settlements.detentionRate", "Detention Rate")}>
-            <span className="tabular-nums">{formatRate(policy.detentionRate, { currency, locale, unit: t("settlements.units.HOUR") })}</span>
-          </Descriptions.Item>
-          <Descriptions.Item label={t("settlements.detentionFreeMinutes", "Detention Free Time")}>
-            <span className="tabular-nums">{minutes(policy.detentionFreeMinutes)}</span>
-          </Descriptions.Item>
-          <Descriptions.Item label={t("settlements.detentionBlockMinutes", "Detention Block")}>
-            <span className="tabular-nums">{minutes(policy.detentionBlockMinutes)}</span>
-          </Descriptions.Item>
-
-          <Descriptions.Item label={t("settlements.layoverRate", "Layover Rate")}>
-            <span className="tabular-nums">{formatRate(policy.layoverRate, { currency, locale, unit: t("settlements.units.NIGHT") })}</span>
-          </Descriptions.Item>
-          <Descriptions.Item label={t("settlements.stopPayRate", "Stop Pay Rate")}>
-            <span className="tabular-nums">{formatRate(policy.stopPayRate, { currency, locale, unit: t("settlements.units.STOP") })}</span>
-          </Descriptions.Item>
-        </Descriptions>
+      <Card title={t("settlements.policyDetails")}>
+        <Descriptions
+          column={{ md: 2, xl: 3, xs: 1 }}
+          items={[
+            item("policyCode", <Typography.Text copyable>{policy.policyCode}</Typography.Text>),
+            item("scope", policy.driverId
+              ? <PolicyDriverName driverId={policy.driverId} />
+              : t("settlements.defaultAllDrivers")),
+            item("status", policy.active
+              ? <StatusTag label={t("settlements.active")} tone="success" />
+              : <StatusTag label={t("settlements.inactive")} />),
+            item("payMethod", t(`settlements.payMethods.${policy.payMethod}`)),
+            item("primaryRate", <strong>{formatPayRate(policy, t, locale)}</strong>),
+            item("currency", currency),
+            item("effectiveFrom", formatDateOnly(policy.effectiveFrom, { locale })),
+            item("effectiveTo", formatDateOnly(policy.effectiveTo, { fallback: t("settlements.indefinite"), locale })),
+            item("detentionRate", rate(policy.detentionRate, "HOUR")),
+            item("detentionFreeMinutes", minutes(policy.detentionFreeMinutes)),
+            item("detentionBlockMinutes", minutes(policy.detentionBlockMinutes)),
+            item("layoverRate", rate(policy.layoverRate, "NIGHT")),
+            item("stopPayRate", rate(policy.stopPayRate, "STOP")),
+          ]}
+        />
       </Card>
 
-      {/* Version History Table */}
-      <Card
-        title={t("settlements.versionHistoryTitle", "Version History for this Policy Code")}
-        variant="borderless"
-        className="settlement-card"
-      >
+      <Card className="table-card" title={t("settlements.versionHistoryTitle")}>
         <DriverPayPolicyVersionHistory
+          onSelectVersion={({ id: versionId }) => navigate(`${policyList}/${versionId}`)}
           policyCode={policy.policyCode}
-          versions={relatedVersions}
           selectedVersionId={policy.id}
-          onSelectVersion={(v) => navigate(`${policyList}/${v.id}`)}
-          onCreateNewVersion={() => setIsVersionModalOpen(true)}
+          versions={relatedVersions}
         />
       </Card>
 
-      {latestVersion && (
+      {latestVersion ? (
         <DriverPayPolicyModal
           isSubmitting={isSubmitting}
           onClose={() => setIsVersionModalOpen(false)}
@@ -287,7 +182,7 @@ export const DriverPayPolicyShow: React.FC = () => {
           open={isVersionModalOpen}
           previousPolicy={latestVersion}
         />
-      )}
+      ) : null}
     </div>
   );
 };

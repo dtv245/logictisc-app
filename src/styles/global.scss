@@ -240,7 +240,6 @@ a {
 }
 
 .ant-picker .ant-picker-suffix,
-.ant-picker .anticon,
 .ant-picker .lucide {
   color: var(--color-text-secondary) !important;
 }
@@ -303,6 +302,10 @@ a {
     width: max(16px, 1em);
     height: max(16px, 1em);
   }
+}
+
+.ant-result-icon .lucide {
+  color: var(--color-text-tertiary);
 }
 
 .icon-spin {

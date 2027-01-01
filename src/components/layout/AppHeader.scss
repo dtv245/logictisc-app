@@ -55,7 +55,10 @@
 /* Trông như ô nhập nhưng là nút: bấm hoặc nhấn Ctrl K để mở bảng tìm. */
 .app-search {
   display: flex;
-  flex: none;
+  // Thanh chật thì ô tìm thu lại trước, tab chỉ bị gom khi vẫn không đủ chỗ.
+  flex: 0 1000 auto;
+  container-type: inline-size;
+  min-width: 140px;
   align-items: center;
   gap: 8px;
   width: 240px;
@@ -75,20 +78,22 @@
   kbd {
     font: inherit;
     font-size: 12px;
-  }
 
-  @media (max-width: 1359.98px) {
-    width: 180px;
-
-    kbd {
+    @container (max-width: 190px) {
       display: none;
     }
   }
 
+  @media (max-width: 1359.98px) {
+    width: 180px;
+  }
+
   // Thanh chật thì ô tìm còn biểu tượng, nhường chỗ cho tab và nút của trang.
   @media (max-width: 1199.98px) {
+    flex: none;
     justify-content: center;
     width: 32px;
+    min-width: 0;
     padding: 0;
 
     .app-search__label {
@@ -118,10 +123,18 @@
   .page-heading__title {
     flex: 1 1 120px;
 
+    // Nút chính chiếm gần hết thanh: tên dài thì xuống hai dòng, trang con có thêm nút quay lại nên chữ nhỏ hơn.
     h2.ant-typography {
+      display: -webkit-box;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      font-size: 18px;
+      line-height: 20px;
+    }
+
+    &:has(> .ant-btn) h2.ant-typography {
+      font-size: 16px;
     }
   }
 
