@@ -1155,6 +1155,7 @@ export const enMessages = {
       payments: "Payments",
       expenses: "Expenses",
       profitability: "Profitability",
+      reports: "Reports",
       settlements: "Settlements",
       "pay-policies": "Driver pay policies",
       payroll: "Payroll",

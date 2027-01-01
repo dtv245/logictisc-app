@@ -27,6 +27,7 @@ export const routes = {
   larkSettings: "/settings/lark",
   profitability: "/finance/profitability",
   fleetMileageAttributions: "/fleet/mileage-attributions",
+  reports: "/reports",
   payroll: "/payroll",
   payrollShow: "/payroll/:id",
   payrollReconciliation: "/payroll/reconciliation",

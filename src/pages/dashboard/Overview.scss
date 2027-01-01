@@ -1,18 +1,12 @@
-/* Tổng quan: các thẻ xếp thành hàng, thẻ nào bị ẩn vì không có quyền thì thẻ cùng hàng giãn ra lấp chỗ. */
+/* Tổng quan và Báo cáo: các thẻ xếp thành hàng, thẻ nào bị ẩn vì không có quyền thì thẻ cùng hàng giãn ra lấp chỗ. */
 .overview-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
 }
 
-.overview-toolbar,
 .overview-kpis {
   flex: 1 1 100%;
-}
-
-.overview-toolbar {
-  display: flex;
-  justify-content: flex-end;
 }
 
 .overview-kpis,

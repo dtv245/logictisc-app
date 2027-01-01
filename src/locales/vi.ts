@@ -1158,6 +1158,7 @@ export const viMessages = {
       payments: "Thanh toán",
       expenses: "Chi phí",
       profitability: "Lợi nhuận",
+      reports: "Báo cáo",
       settlements: "Quyết toán",
       "pay-policies": "Chính sách lương tài xế",
       payroll: "Bảng lương",

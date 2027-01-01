@@ -36,14 +36,15 @@ test("vận hành hôm nay: việc gấp nhất đứng đầu và mỗi việc 
   await expect(page).toHaveURL(new RegExp(`/tms/dispatch\\?shipment=${loadId(1024)}`));
 });
 
-test("kinh doanh: số liệu trong tháng, tuyến chưa có chi phí không bị ghi là lãi, đổi được sang bảng", async ({ page }) => {
+test("báo cáo: số liệu trong tháng, tuyến chưa có chi phí không bị ghi là lãi, đổi được sang bảng", async ({ page }) => {
   const calls = await openApp(page, address, { api: overviewApi() });
   await expect(page.getByRole("region", { name: "Chuyến hôm nay" })).toBeVisible();
-  // Chưa mở tab thì chưa hỏi báo cáo nào.
+  // Chưa mở Báo cáo thì chưa hỏi báo cáo nào, và Tổng quan không còn tab.
   expect(calls.filter((call) => call.includes("/api/reports/"))).toEqual([]);
+  await expect(page.getByRole("tab")).toHaveCount(0);
 
-  await page.getByRole("tab", { name: /^Kinh doanh/ }).click();
-  await expect(page).toHaveURL(/tab=business/);
+  await page.getByRole("menuitem", { name: "Báo cáo" }).click();
+  await expect(page).toHaveURL(/\/reports$/);
   await expect(page.getByRole("link").filter({ hasText: "Lãi gộp" })).toContainText("114 triệu");
   await expect(page.getByRole("link").filter({ hasText: "Nợ quá hạn" })).toContainText("trên 313 triệu phải thu");
 
@@ -64,7 +65,8 @@ test("kinh doanh: số liệu trong tháng, tuyến chưa có chi phí không b�
 test("người không được đọc chuyến, tài xế hay báo cáo thì không thấy phần đó và màn không gọi các API đó", async ({ page }) => {
   const calls = await openApp(page, address, { api: overviewApi(), roles: ["DISPATCHER"] });
   await expect(page.getByRole("region", { name: "Tài xế hôm nay" })).toBeVisible();
-  await expect(page.getByRole("tab")).toHaveCount(0);
+  await expect(page.getByRole("menuitem", { name: "Điều phối" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Báo cáo" })).toHaveCount(0);
 
   const accountant = await page.context().newPage();
   const accountantCalls = await openApp(accountant, address, { api: overviewApi(), roles: ["ACCOUNTANT"] });
@@ -73,6 +75,18 @@ test("người không được đọc chuyến, tài xế hay báo cáo thì kh�
     await expect(accountant.getByRole("region", { name })).toHaveCount(0);
   }
   expect(accountantCalls.filter((call) => /\/api\/(trips|drivers)/.test(call))).toEqual([]);
+  expect(calls.filter((call) => call.includes("/api/reports/"))).toEqual([]);
+});
+
+test("link cũ của tab Kinh doanh mở trang Báo cáo; không có quyền thì ở lại Tổng quan và không gọi báo cáo", async ({ page }) => {
+  await openApp(page, `${address}?tab=business`, { api: overviewApi() });
+  await expect(page).toHaveURL(/\/reports$/);
+
+  const dispatcher = await page.context().newPage();
+  const calls = await openApp(dispatcher, `${address}?tab=business`, { api: overviewApi(), roles: ["DISPATCHER"] });
+  await expect(dispatcher.getByRole("region", { name: "Chuyến hôm nay" })).toBeVisible();
+  await dispatcher.goto("/reports");
+  await expect(dispatcher.getByText(/không có quyền/i).first()).toBeVisible();
   expect(calls.filter((call) => call.includes("/api/reports/"))).toEqual([]);
 });
 
@@ -118,9 +132,10 @@ test("máy không vẽ được bản đồ vẫn đọc được từng xe đan
 
 test("mọi thẻ nằm gọn trong màn, không đè nhau, ở các cỡ màn", async ({ page }) => {
   await openApp(page, address, { api: overviewApi() });
-  for (const tab of ["operations", "business"]) {
-    if (tab === "business") await page.getByRole("tab", { name: /^Kinh doanh/ }).click();
-    await expect(page.getByRole("region", { name: tab === "business" ? /^Tuyến có lãi/ : "Hoạt động gần đây" })).toBeVisible();
+  for (const path of [address, "/reports"]) {
+    if (path !== address) await page.goto(path);
+    await page.setViewportSize({ width: 1920, height: 900 });
+    await expect(page.getByRole("region", { name: path === address ? "Hoạt động gần đây" : /^Tuyến có lãi/ })).toBeVisible();
     for (const width of [1920, 1440, 1024, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

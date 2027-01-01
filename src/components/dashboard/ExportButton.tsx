@@ -1,4 +1,4 @@
-/** Tải số liệu đang xem của tab kinh doanh về máy. Bảng nào chưa có dữ liệu thì không bấm được. */
+/** Tải số liệu đang xem của trang Báo cáo về máy. Bảng nào chưa có dữ liệu thì không bấm được. */
 import { DownloadOutlined } from "@ant-design/icons";
 import { Button, Dropdown, type MenuProps } from "antd";
 import dayjs from "dayjs";

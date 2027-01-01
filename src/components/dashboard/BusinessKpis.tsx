@@ -1,4 +1,4 @@
-/** Sáu ô số của tab kinh doanh, so với cùng những ngày đó của tháng trước. */
+/** Sáu ô số của trang Báo cáo, so với cùng những ngày đó của tháng trước. */
 import {
   ClockCircleOutlined,
   DollarOutlined,

@@ -3,7 +3,7 @@
  * `AppSider` vẽ menu, `CommandPalette` tìm trong cùng danh sách này, trang danh sách lấy đường dẫn.
  */
 import {
-  Banknote, FolderOpen, IdCard, LayoutDashboard, Milestone, Package, Route, Settings, Truck, Users, Wallet,
+  Banknote, ChartColumn, FolderOpen, IdCard, LayoutDashboard, Milestone, Package, Route, Settings, Truck, Users, Wallet,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -136,6 +136,13 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
         permission: { resource: "profitability", action: "PROFITABILITY_VIEW" },
       },
     ],
+  },
+  {
+    key: "app:reports",
+    icon: <ChartColumn aria-hidden />,
+    labelKey: "navigation.items.reports",
+    route: routes.reports,
+    permission: { resource: "reports", action: "FINANCIAL_VIEW" },
   },
   {
     key: "zone:payroll",

@@ -181,6 +181,7 @@ const shared = {
       invoices: "請求書",
       payments: "入金",
       profitability: "収益性",
+      reports: "レポート",
       settlements: "精算",
       "pay-policies": "給与規程",
       payroll: "給与計算",

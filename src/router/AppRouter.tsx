@@ -54,6 +54,9 @@ const LarkCallbackPage = lazy(() =>
 const ProfitabilityPage = lazy(() =>
   import("@/pages/profitability/ProfitabilityPage").then((module) => ({ default: module.ProfitabilityPage })),
 );
+const ReportsPage = lazy(() =>
+  import("@/pages/dashboard/ReportsPage").then((module) => ({ default: module.ReportsPage })),
+);
 const PayslipShowPage = lazy(() => import("@/pages/payslips/PayslipShow").then((module) => ({ default: module.PayslipShow })));
 const PayrollEntryPage = lazy(() => import("@/pages/payroll/PayrollEntryPage").then((module) => ({ default: module.PayrollEntryPage })));
 const PayrollReconciliationPage = lazy(() => import("@/pages/payroll/PayrollReconciliationPage").then((module) => ({ default: module.PayrollReconciliationPage })));
@@ -336,6 +339,11 @@ export const AppRouter = ({
               <Route path={routes.profitability} element={
                 <ResourceAccessBoundary resource="profitability" action="PROFITABILITY_VIEW">
                   <ProfitabilityPage />
+                </ResourceAccessBoundary>
+              } />
+              <Route path={routes.reports} element={
+                <ResourceAccessBoundary resource="reports" action="FINANCIAL_VIEW">
+                  <ReportsPage />
                 </ResourceAccessBoundary>
               } />
               <Route
