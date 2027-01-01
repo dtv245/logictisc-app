@@ -1,15 +1,16 @@
-/** Tab "Bật tắt và quyền": AI đang chạy ở đâu, ai được dùng, gửi gì ra ngoài. Tất cả chỉ để xem. */
-import { Alert, Card, Col, Descriptions, Flex, List, Row, Switch, Table, Typography } from "antd";
+/** Tab "Bật tắt và quyền": AI đang chạy ở đâu, ai được dùng, gửi gì ra ngoài. Chỉ đổi được dịch vụ AI bên ngoài. */
+import { Card, Col, List, Row, Switch, Table, Typography } from "antd";
 import { CircleCheck, CircleX, Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { AiProviderCard } from "@/components/settings/AiProviderCard";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { TwoLineCell } from "@/components/ui/TwoLineCell";
 import { NEVER_SENT_TO_PROVIDER, SENT_TO_PROVIDER } from "@/constants/aiRules";
+import type { useAiProvider } from "@/hooks/ai/useAiProvider";
 import type { JwtRole } from "@/providers/access-control-provider/jwtRoles";
 import { rolesCan } from "@/providers/access-control-provider/roleMatrix";
 import type { AiSettings } from "@/types/ai/aiSettings.types";
-import { toIntlLocale } from "@/utils/formatters/intlLocale";
 
 interface SwitchRow {
   /** Mặc định của máy chủ, khi khác thì công ty đang có cài đặt riêng. */
@@ -28,10 +29,15 @@ const accessOf = (role: string) => {
 const ROLES = ["ADMIN", "DISPATCHER", "ACCOUNTANT", "PAYROLL", "PAYROLL_MANAGER", "DRIVER"] as const satisfies readonly JwtRole[];
 const ACCESS_TONES = { full: "success", none: "neutral", use: "success" } as const;
 
-export const AiGeneralTab = ({ settings }: { settings: AiSettings }) => {
-  const { i18n, t } = useTranslation();
+interface AiGeneralTabProps {
+  provider: ReturnType<typeof useAiProvider>;
+  settings: AiSettings;
+}
+
+export const AiGeneralTab = ({ provider, settings }: AiGeneralTabProps) => {
+  const { t } = useTranslation();
   const text = (key: string, values?: Record<string, unknown>) => t(`aiSettings.${key}`, values);
-  const { defaults, dispatchEnabled, gapEnabled, isAutonomousLocked, maxTokens, model, provider } = settings;
+  const { defaults, dispatchEnabled, gapEnabled, isAutonomousLocked } = settings;
 
   const switches = (rows: readonly SwitchRow[]) => (
     <List
@@ -93,36 +99,7 @@ export const AiGeneralTab = ({ settings }: { settings: AiSettings }) => {
         </Card>
       </Col>
       <Col xl={12} xs={24}>
-        <Card
-          className="ai-settings__card"
-          extra={
-            <StatusTag
-              label={provider ? text("provider.using", { name: provider }) : text("provider.none")}
-              tone={provider ? "success" : "neutral"}
-            />
-          }
-          title={text("provider.title")}
-        >
-          <Flex gap={16} vertical>
-            {provider ? null : (
-              <Alert description={text("provider.offPaused")} message={text("provider.offRunning")} showIcon type="info" />
-            )}
-            <Descriptions
-              className="resource-detail-view"
-              column={1}
-              items={[
-                ...(provider ? [{ children: model ?? text("provider.noModel"), key: "model", label: text("provider.model") }] : []),
-                { children: text("provider.keyHidden"), key: "key", label: text("provider.key") },
-                {
-                  children: text("provider.tokens", { value: maxTokens.toLocaleString(toIntlLocale(i18n.language)) }),
-                  key: "length",
-                  label: text("provider.length"),
-                },
-              ]}
-              size="small"
-            />
-          </Flex>
-        </Card>
+        <AiProviderCard inUse={settings} provider={provider} />
       </Col>
       <Col xl={12} xs={24}>
         <Card className="ai-settings__card" title={text("data.title")}>

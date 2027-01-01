@@ -1,4 +1,4 @@
-/** Cài đặt AI: AI đang chạy ở đâu, chấm điểm thế nào, gửi gì ra ngoài. Chỉ xem, vì chỉ máy chủ đổi được. */
+/** Cài đặt AI: dùng dịch vụ nào, AI chạy ở đâu, chấm điểm thế nào, gửi gì ra ngoài. */
 import { Alert, Card, Skeleton } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,6 +11,7 @@ import { AiScoringTab } from "@/components/settings/AiScoringTab";
 import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageTabs } from "@/components/ui/PageTabs";
+import { useAiProvider } from "@/hooks/ai/useAiProvider";
 import { useAiSettings } from "@/hooks/ai/useAiSettings";
 import { ApiHttpError } from "@/lib/httpError";
 import type { AiSettings } from "@/types/ai/aiSettings.types";
@@ -24,6 +25,7 @@ export const AiSettingsPage = () => {
   const { t } = useTranslation();
   const [search, setSearch] = useSearchParams();
   const settings = useAiSettings();
+  const provider = useAiProvider();
   const active = TABS.find((key) => key === search.get("tab")) ?? "general";
 
   const withSettings = (render: (loaded: AiSettings) => ReactNode) => {
@@ -42,7 +44,7 @@ export const AiSettingsPage = () => {
   };
   const content = {
     checks: <AiRequiredInfoTab />,
-    general: withSettings((loaded) => <AiGeneralTab settings={loaded} />),
+    general: withSettings((loaded) => <AiGeneralTab provider={provider} settings={loaded} />),
     log: <AiRunLog />,
     scoring: withSettings((loaded) => <AiScoringTab settings={loaded} />),
   };
@@ -61,7 +63,7 @@ export const AiSettingsPage = () => {
         }
         title={t("aiSettings.title")}
       />
-      <Alert message={t("aiSettings.readOnly")} showIcon type="info" />
+      <Alert message={t(provider.settings.data ? "aiSettings.providerOnly" : "aiSettings.readOnly")} showIcon type="info" />
       {content[active]}
     </div>
   );

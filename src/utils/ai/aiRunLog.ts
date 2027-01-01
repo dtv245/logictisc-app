@@ -13,7 +13,8 @@ export const AI_RUN_OUTCOME_TONES: Readonly<Record<AiRunOutcome, StatusTone>> = 
   success: "success",
 };
 
-const usedProvider = ({ source }: AiRun) => source.startsWith("groq_");
+/** Backend ghi tên dịch vụ ở đầu, ví dụ `groq_llm_evidence_rerank_v1`. */
+const usedProvider = ({ source }: AiRun) => /^(?:groq|gemini)_/u.test(source);
 
 export const aiRunOutcome = (run: AiRun): AiRunOutcome => {
   if (run.status === "FALLBACK") return "noEvidence";

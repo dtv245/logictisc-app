@@ -53,6 +53,7 @@ export const aiQueryKeys = {
     ["ai", tenant, "dispatch-sessions", sessionId] as const,
   runs: (tenant: string | undefined, filter: AiRunFilter) => ["ai", tenant, "runs", filter] as const,
   settings: (tenant: string | undefined) => ["ai", tenant, "settings"] as const,
+  provider: (tenant: string | undefined) => ["ai", tenant, "provider"] as const,
 };
 
 export async function fetchAiFeatures(): Promise<AiFeatures> {

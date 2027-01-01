@@ -8,6 +8,9 @@
  */
 export const backendErrorSentences: Readonly<Record<"vi" | "en", Readonly<Record<string, string>>>> = {
   en: {
+    AI_API_KEY_REQUIRED: "Enter the API key of this AI service.",
+    AI_API_KEY_UNREADABLE: "The saved API key cannot be read. Enter it again.",
+    AI_KEY_STORAGE_NOT_CONFIGURED: "The server has no encryption key yet, so the API key cannot be saved.",
     AI_APPROVAL_DISABLED: "Approving AI suggestions is turned off. Ask an administrator to turn it on.",
     AI_FEATURE_DISABLED: "AI Dispatch is not enabled for your workspace.",
     AI_LLM_NOT_CONFIGURED: "The AI provider is not configured, so no suggestion was created.",

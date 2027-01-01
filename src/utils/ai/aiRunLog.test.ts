@@ -11,6 +11,7 @@ const run = (values: Partial<AiRun>): AiRun => ({
 describe("aiRunLog", () => {
   it.each([
     ["AI xếp lại", { source: "groq_llm_evidence_rerank_v1" }, "success", "figures"],
+    ["Gemini xếp lại", { source: "gemini_llm_evidence_rerank_v1" }, "success", "figures"],
     ["xếp theo công thức", { source: "deterministic_evidence_v1" }, "formula", "unknown"],
     ["không đủ dữ liệu", { source: "evidence_unavailable", status: "FALLBACK" }, "noEvidence", "nothing"],
     ["kiểm tra đơn", { source: "gap_rules_v1", type: "GAP_EVALUATION" }, "success", "nothing"],
