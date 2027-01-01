@@ -1,8 +1,8 @@
 /** Lazy load-scoped documents: server pagination, identity guards and transport dates. */
-import { UploadOutlined } from "@ant-design/icons";
 import { useCan, useDataProvider, useList } from "@refinedev/core";
 import { Button, Card, Spin } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -106,7 +106,7 @@ export const LoadDocumentsPanel = ({ loadId }: LoadDocumentsPanelProps) => {
           defaultValues={{ loadId }}
           onSuccess={() => void query.refetch()}
           trigger={(show) => (
-            <Button icon={<UploadOutlined />} onClick={show} data-testid="upload-document-btn">
+            <Button icon={<Upload />} onClick={show} data-testid="upload-document-btn">
               {t("documents.upload.button")}
             </Button>
           )}

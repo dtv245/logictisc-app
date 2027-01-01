@@ -1,6 +1,6 @@
 /** Mở lại bảng lương: các bảng đã mở trên máy này, hoặc dán địa chỉ của bảng lập ở máy khác. */
-import { CloseOutlined } from "@ant-design/icons";
 import { Button, Card, Flex, Form, Input, Skeleton, Space, Typography } from "antd";
+import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -34,7 +34,7 @@ const RecentPayroll = ({ id, onForget }: { id: string; onForget: (id: string) =>
       )}
       <Button
         aria-label={t("payrollRuns.recent.forget")}
-        icon={<CloseOutlined />}
+        icon={<X />}
         onClick={() => onForget(id)}
         size="small"
         title={t("payrollRuns.recent.forget")}

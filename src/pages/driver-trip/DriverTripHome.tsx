@@ -1,7 +1,7 @@
 /** Chuyến hôm nay của tài xế: đi đâu, mấy giờ, và một nút cho việc kế tiếp. */
-import { CompassOutlined, FileTextOutlined } from "@ant-design/icons";
 import { Alert, Button, Card } from "antd";
 
+import { FileText, Navigation } from "lucide-react";
 import { CallButton } from "@/components/driver-trip/CallButton";
 import { DriverScreen } from "@/components/driver-trip/DriverScreen";
 import { OutboxNotice } from "@/components/driver-trip/OutboxNotice";
@@ -37,7 +37,7 @@ export const DriverTripHome = () => {
     </div>
   );
   const go = stop ? (
-    <LinkButton block icon={<CompassOutlined />} size="large" to={paths.stop(stop.id)} type="primary">{goLabel()}</LinkButton>
+    <LinkButton block icon={<Navigation />} size="large" to={paths.stop(stop.id)} type="primary">{goLabel()}</LinkButton>
   ) : undefined;
 
   return (
@@ -63,7 +63,7 @@ export const DriverTripHome = () => {
       <Card size="small">
         <div className="driver-row">
           <TwoLineCell main={text("waybill.title")} sub={text(waybillUrl ? "waybill.hint" : "waybill.none")} />
-          <Button disabled={!waybillUrl} href={waybillUrl ?? undefined} icon={<FileTextOutlined />} rel="noopener noreferrer" target="_blank">
+          <Button disabled={!waybillUrl} href={waybillUrl ?? undefined} icon={<FileText />} rel="noopener noreferrer" target="_blank">
             {text("waybill.open")}
           </Button>
         </div>

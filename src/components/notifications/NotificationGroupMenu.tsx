@@ -1,15 +1,15 @@
-import { BellOutlined, CarOutlined, DollarOutlined, IdcardOutlined } from "@ant-design/icons";
 import { Menu, Typography } from "antd";
+import { Banknote, Bell, IdCard, Truck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { NotificationCenter, NotificationGroupFilter } from "@/hooks/notifications/useNotificationCenter";
 
 const ICONS: Record<NotificationGroupFilter, ReactNode> = {
-  all: <BellOutlined />,
-  operations: <CarOutlined />,
-  documents: <IdcardOutlined />,
-  finance: <DollarOutlined />,
+  all: <Bell />,
+  operations: <Truck />,
+  documents: <IdCard />,
+  finance: <Banknote />,
 };
 
 /** Lọc theo nhóm việc; số bên phải là số tin của nhóm, chỉ hiện khi đã tải được danh sách. */

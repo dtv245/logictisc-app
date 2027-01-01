@@ -1,6 +1,6 @@
 /** Lương từng tài xế và dòng cộng; bấm một dòng để xem phiếu lương. */
-import { DownloadOutlined } from "@ant-design/icons";
 import { Alert, Button, Card, Table, Typography, type TableColumnsType } from "antd";
+import { Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -62,7 +62,7 @@ export const PayrollTable = ({ hasNameError, isLoadingNames, nameOf, onExport, o
   return (
     <Card
       className="table-card"
-      extra={items.length > 0 ? <Button icon={<DownloadOutlined />} onClick={onExport}>{t("payrollRuns.actions.export")}</Button> : null}
+      extra={items.length > 0 ? <Button icon={<Download />} onClick={onExport}>{t("payrollRuns.actions.export")}</Button> : null}
       title={text("title", { count: items.length })}
     >
       {hasNameError ? (

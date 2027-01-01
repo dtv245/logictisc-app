@@ -2,10 +2,10 @@
  * Từng dòng hàng của đơn (GET/PUT /api/loads/{id}/items).
  * Sửa được khi có quyền sửa đơn và đơn chưa giao, chưa hoàn tất, chưa hủy (backend cũng chặn).
  */
-import { EditOutlined } from "@ant-design/icons";
 import { useCan } from "@refinedev/core";
 import { Alert, App, Button, Card, Form, Skeleton, Table, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -109,7 +109,7 @@ export function LoadItemsCard({ load }: { load: Load }) {
       className="table-card"
       title={t("loadDetail.items.title")}
       extra={editable && !items.isLoading && !items.isError ? (
-        <Button icon={<EditOutlined />} onClick={openEditor} data-testid="load-items-edit">{t("loadDetail.items.edit")}</Button>
+        <Button icon={<Pencil />} onClick={openEditor} data-testid="load-items-edit">{t("loadDetail.items.edit")}</Button>
       ) : null}
       data-testid="load-items-card"
     >

@@ -1,6 +1,6 @@
 /** Nút "…" của một mục trong hồ sơ: xem, sửa, xem số đầy đủ, ngưng dùng, theo quyền của người đang dùng. */
-import { MoreOutlined } from "@ant-design/icons";
 import { Button, Dropdown, type MenuProps } from "antd";
+import { Ellipsis } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { DriverSectionKey } from "@/constants/driverRecords";
@@ -39,7 +39,7 @@ export const RecordMenu = ({ name, onAction, record, section }: RecordMenuProps)
 
   return (
     <Dropdown menu={{ items }} trigger={["click"]}>
-      <Button aria-label={t("driverProfile.actions.more", { name })} icon={<MoreOutlined />} size="small" type="text" />
+      <Button aria-label={t("driverProfile.actions.more", { name })} icon={<Ellipsis />} size="small" type="text" />
     </Dropdown>
   );
 };

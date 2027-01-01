@@ -1,6 +1,6 @@
 /** Mục "Còn thiếu thông tin" của một đơn: hỏi đúng chỗ thiếu, nhập tại chỗ. */
-import { PhoneOutlined, RobotOutlined } from "@ant-design/icons";
 import { App, Button, DatePicker, Flex, Form, Input, Popover, Typography, theme, type ButtonProps, type FormInstance } from "antd";
+import { Phone, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
@@ -202,7 +202,7 @@ export const LoadMissingInfo = ({ form, info, load }: LoadMissingInfoProps) => {
               >
                 <Flex align="flex-start" gap={8} justify="space-between">
                   <Typography.Text strong>
-                    {isSuggestion ? <RobotOutlined aria-hidden style={{ marginInlineEnd: 4 }} /> : null}
+                    {isSuggestion ? <Sparkles aria-hidden style={{ marginInlineEnd: 4 }} /> : null}
                     {question}
                   </Typography.Text>
                   <StatusTag
@@ -234,7 +234,7 @@ export const LoadMissingInfo = ({ form, info, load }: LoadMissingInfoProps) => {
                   contact: [contact.contactName, contact.phone].filter(Boolean).join(", "),
                 })}
               </Typography.Text>
-              <Button href={telHref(contact.phone)} icon={<PhoneOutlined />}>{t("loadList.missing.call")}</Button>
+              <Button href={telHref(contact.phone)} icon={<Phone />}>{t("loadList.missing.call")}</Button>
             </Flex>
           ) : null}
         </Flex>

@@ -2,8 +2,8 @@
  * Tóm tắt đơn bên phải form: tuyến trên bản đồ, quãng đường, giờ dự kiến đến và các điều kiện để xếp xe.
  * Chỉ đọc giá trị của form; cự ly và cước do phần cước điền theo báo giá máy chủ.
  */
-import { CheckCircleFilled, CloseCircleFilled, MinusCircleOutlined } from "@ant-design/icons";
 import { Button, Card, Descriptions, Flex, Form, Typography, theme, type DescriptionsProps, type FormInstance } from "antd";
+import { CircleCheck, CircleMinus, CircleX } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -39,11 +39,11 @@ const Check = ({ check }: { check: ReadinessCheck }) => {
   return (
     <Flex align="flex-start" component="li" data-ready={isDone} data-testid={`load-ready-${check.key}`} gap={8}>
       {isDone ? (
-        <CheckCircleFilled aria-hidden style={{ color: token.colorSuccess, marginTop: 4 }} />
+        <CircleCheck aria-hidden style={{ color: token.colorSuccess, marginTop: 4 }} />
       ) : check.isStarted ? (
-        <CloseCircleFilled aria-hidden style={{ color: token.colorError, marginTop: 4 }} />
+        <CircleX aria-hidden style={{ color: token.colorError, marginTop: 4 }} />
       ) : (
-        <MinusCircleOutlined aria-hidden style={{ color: token.colorTextTertiary, marginTop: 4 }} />
+        <CircleMinus aria-hidden style={{ color: token.colorTextTertiary, marginTop: 4 }} />
       )}
       <Typography.Text {...(isDone ? {} : { type: check.isStarted ? "danger" as const : "secondary" as const })}>{text}</Typography.Text>
     </Flex>

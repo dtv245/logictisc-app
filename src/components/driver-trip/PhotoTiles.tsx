@@ -1,5 +1,5 @@
 /** Các ảnh đã chụp và ô chụp thêm; dùng làm ô nhập trong form. */
-import { CameraOutlined, CheckCircleFilled, CloseOutlined } from "@ant-design/icons";
+import { Camera, CircleCheck, X } from "lucide-react";
 import { useRef } from "react";
 
 import { CameraInput } from "@/components/driver-trip/CameraInput";
@@ -26,13 +26,13 @@ export const PhotoTiles = ({ id, label, onChange, value = [] }: PhotoTilesProps)
           onClick={() => onChange?.(value.filter((item) => item !== photo))}
           type="button"
         >
-          <CheckCircleFilled aria-hidden />
+          <CircleCheck aria-hidden />
           {text("photos.number", { number: index + 1 })}
-          <CloseOutlined aria-hidden className="driver-photos__remove" />
+          <X aria-hidden className="driver-photos__remove" />
         </button>
       ))}
       <button className="driver-photos__tile" onClick={() => inputRef.current?.click()} type="button">
-        <CameraOutlined aria-hidden />
+        <Camera aria-hidden />
         {text(value.length > 0 ? "photos.more" : "photos.take")}
       </button>
       <CameraInput onTake={(photo) => onChange?.([...value, photo])} ref={inputRef} />

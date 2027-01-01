@@ -1,6 +1,6 @@
 /** Thẻ của một nhóm giấy tờ: tên, nút thêm (khi được sửa) và nội dung. */
-import { PlusOutlined } from "@ant-design/icons";
 import { Button, Card, Flex } from "antd";
+import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -21,7 +21,7 @@ export const RecordCard = ({ children, extra, isTable = false, onAction, section
   const { t } = useTranslation();
   const { canEditSection } = useDriverAccess();
   const add = canEditSection(section) ? (
-    <Button icon={<PlusOutlined />} onClick={() => onAction({ kind: "create", section })}>
+    <Button icon={<Plus />} onClick={() => onAction({ kind: "create", section })}>
       {t(`driverProfile.add.${section}`)}
     </Button>
   ) : null;

@@ -1,7 +1,7 @@
 /** Danh sách xe: bảng phân trang, lọc theo tình trạng và loại thùng, ngăn xem nhanh có bản đồ. */
-import { EnvironmentOutlined, PlusOutlined } from "@ant-design/icons";
 import { useCan } from "@refinedev/core";
 import { Button } from "antd";
+import { MapPin, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ResourceListPage } from "@/components/crud/ResourceListPage";
@@ -17,7 +17,7 @@ const MapButton = () => {
   // Bản đồ xe đọc danh sách đơn, nên dùng đúng quyền của mục "Bản đồ xe" trong menu.
   const canOpenMap = useCan({ action: "list", resource: "loads" }).data?.can === true;
   return canOpenMap ? (
-    <LinkButton icon={<EnvironmentOutlined />} to={routes.tmsFlow.liveTracking}>{t("trucks.viewOnMap")}</LinkButton>
+    <LinkButton icon={<MapPin />} to={routes.tmsFlow.liveTracking}>{t("trucks.viewOnMap")}</LinkButton>
   ) : null;
 };
 
@@ -30,7 +30,7 @@ export const TruckList = () => {
       headerButtons={() => (
         <TruckCreateModal
           trigger={(show) => (
-            <Button icon={<PlusOutlined />} onClick={show} type="primary">{t("trucks.create")}</Button>
+            <Button icon={<Plus />} onClick={show} type="primary">{t("trucks.create")}</Button>
           )}
         />
       )}

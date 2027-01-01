@@ -1,4 +1,3 @@
-import { PlusOutlined, TeamOutlined, UserOutlined } from "@ant-design/icons";
 import {
   Alert,
   Button,
@@ -11,6 +10,7 @@ import {
   Typography,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { Plus, User, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -146,7 +146,7 @@ export const TripDriverAssignments = ({
       key: "driverName",
       render: (name: string, record: TripDriverAssignment) => (
         <Space>
-          <UserOutlined style={{ color: "var(--color-text-tertiary)" }} />
+          <User style={{ color: "var(--color-text-tertiary)" }} />
           <Typography.Text strong>{name || record.driverId}</Typography.Text>
         </Space>
       ),
@@ -263,7 +263,7 @@ export const TripDriverAssignments = ({
       <div className={styles.cardHeader}>
         <div>
           <h3 className={styles.cardTitle}>
-            <TeamOutlined style={{ marginRight: 8 }} />
+            <Users style={{ marginRight: 8 }} />
             {t("trips.driverAssignments.title")}
           </h3>
           <p className={styles.cardSubtitle}>
@@ -274,7 +274,7 @@ export const TripDriverAssignments = ({
         {canManage ? (
           <Button
             type="primary"
-            icon={<PlusOutlined />}
+            icon={<Plus />}
             onClick={handleOpenModal}
             data-testid="assign-driver-btn"
           >

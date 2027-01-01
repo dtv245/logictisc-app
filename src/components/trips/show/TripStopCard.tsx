@@ -1,6 +1,6 @@
 /** Một điểm dừng trong danh sách: việc gì, ở đâu, giờ dự kiến hoặc giờ thật, và trạng thái. */
-import { ArrowDownOutlined, ArrowUpOutlined, DisconnectOutlined, LockOutlined } from "@ant-design/icons";
 import { Button, Popconfirm, Tooltip, Typography } from "antd";
+import { ArrowDown, ArrowUp, Lock, Unlink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -98,7 +98,7 @@ export const TripStopDetails = ({
     if (isLockedStop(stop)) {
       return (
         <Tooltip title={lockedText}>
-          <LockOutlined aria-label={lockedText} />
+          <Lock aria-label={lockedText} role="img" />
         </Tooltip>
       );
     }
@@ -108,7 +108,7 @@ export const TripStopDetails = ({
           aria-label={t("trips.stops.reorderMoveUp", "Đưa lên trên")}
           data-testid={`trip-stop-move-up-${index}`}
           disabled={!canMoveUp}
-          icon={<ArrowUpOutlined />}
+          icon={<ArrowUp />}
           onClick={() => onMove(-1)}
           type="text"
         />
@@ -116,7 +116,7 @@ export const TripStopDetails = ({
           aria-label={t("trips.stops.reorderMoveDown", "Đưa xuống dưới")}
           data-testid={`trip-stop-move-down-${index}`}
           disabled={!canMoveDown}
-          icon={<ArrowDownOutlined />}
+          icon={<ArrowDown />}
           onClick={() => onMove(1)}
           type="text"
         />
@@ -149,7 +149,7 @@ export const TripStopDetails = ({
               danger
               data-testid={`stop-detach-load-${stop.loadId}`}
               disabled={isPlanning}
-              icon={<DisconnectOutlined />}
+              icon={<Unlink />}
               size="small"
               type="link"
             >

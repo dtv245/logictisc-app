@@ -1,7 +1,7 @@
 /** Nút ở đầu trang quyết toán: in bảng công, một việc cần làm tiếp và các việc ít gặp. */
-import { DownOutlined, PrinterOutlined } from "@ant-design/icons";
 import { useCan } from "@refinedev/core";
 import { Button, Dropdown } from "antd";
+import { ChevronDown, Printer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
@@ -50,10 +50,10 @@ export const SettlementActions = ({ actions, onOpenDialog, settlement }: Settlem
           }}
           trigger={["click"]}
         >
-          <Button>{t("driverSettlements.actions.more")} <DownOutlined /></Button>
+          <Button>{t("driverSettlements.actions.more")} <ChevronDown /></Button>
         </Dropdown>
       ) : null}
-      <LinkButton icon={<PrinterOutlined />} to={recordPath(routes.resources.settlements.print, id)}>
+      <LinkButton icon={<Printer />} to={recordPath(routes.resources.settlements.print, id)}>
         {t("driverSettlements.actions.print")}
       </LinkButton>
     </>

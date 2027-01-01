@@ -1,6 +1,6 @@
 /** Tab "Bật tắt và quyền": AI đang chạy ở đâu, ai được dùng, gửi gì ra ngoài. Tất cả chỉ để xem. */
-import { CheckCircleFilled, CloseCircleFilled, LockOutlined } from "@ant-design/icons";
 import { Alert, Card, Col, Descriptions, Flex, List, Row, Switch, Table, Typography } from "antd";
+import { CircleCheck, CircleX, Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { StatusTag } from "@/components/ui/StatusTag";
@@ -40,7 +40,7 @@ export const AiGeneralTab = ({ settings }: { settings: AiSettings }) => {
       renderItem={({ fallback, isLocked, isOn, key }) => (
         <List.Item>
           <TwoLineCell
-            main={<>{text(`features.${key}.name`)} {isLocked ? <LockOutlined aria-hidden /> : null}</>}
+            main={<>{text(`features.${key}.name`)} {isLocked ? <Lock aria-hidden /> : null}</>}
             sub={
               fallback === undefined || fallback === isOn
                 ? text(`features.${key}.where`)
@@ -131,7 +131,7 @@ export const AiGeneralTab = ({ settings }: { settings: AiSettings }) => {
               <Typography.Text strong>{text("data.sent")}</Typography.Text>
               <ul className="ai-settings__marks">
                 {SENT_TO_PROVIDER.map((key) => (
-                  <li key={key}><CheckCircleFilled aria-hidden className="ai-settings__yes" /><span>{text(`data.items.${key}`)}</span></li>
+                  <li key={key}><CircleCheck aria-hidden className="ai-settings__yes" /><span>{text(`data.items.${key}`)}</span></li>
                 ))}
               </ul>
             </Col>
@@ -139,7 +139,7 @@ export const AiGeneralTab = ({ settings }: { settings: AiSettings }) => {
               <Typography.Text strong>{text("data.never")}</Typography.Text>
               <ul className="ai-settings__marks">
                 {NEVER_SENT_TO_PROVIDER.map((key) => (
-                  <li key={key}><CloseCircleFilled aria-hidden className="ai-settings__no" /><span>{text(`data.items.${key}`)}</span></li>
+                  <li key={key}><CircleX aria-hidden className="ai-settings__no" /><span>{text(`data.items.${key}`)}</span></li>
                 ))}
               </ul>
             </Col>

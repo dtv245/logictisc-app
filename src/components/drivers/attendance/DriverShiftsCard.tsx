@@ -1,7 +1,7 @@
 /** Bảng ca làm của một tài xế trong khoảng ngày đang chọn, kèm ghi, sửa và hủy ca. */
-import { MoreOutlined, PlusOutlined } from "@ant-design/icons";
 import { Alert, Button, Card, DatePicker, Dropdown, Flex, Skeleton, Table, type TableColumnsType } from "antd";
 import dayjs from "dayjs";
+import { Ellipsis, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -68,7 +68,7 @@ export const DriverShiftsCard = ({ canEdit, driverId }: DriverShiftsCardProps) =
         >
           <Button
             aria-label={t("driverProfile.actions.more", { name: day(shift.workDate) })}
-            icon={<MoreOutlined />}
+            icon={<Ellipsis />}
             size="small"
             type="text"
           />
@@ -124,7 +124,7 @@ export const DriverShiftsCard = ({ canEdit, driverId }: DriverShiftsCardProps) =
             value={[dayjs(range.from), dayjs(range.to)]}
           />
           {canEdit ? (
-            <Button icon={<PlusOutlined />} onClick={() => setAction({ driverId, kind: "form" })}>
+            <Button icon={<Plus />} onClick={() => setAction({ driverId, kind: "form" })}>
               {t("driverAttendance.form.createTitle")}
             </Button>
           ) : null}

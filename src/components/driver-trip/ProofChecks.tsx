@@ -1,6 +1,6 @@
 /** Ba điều phải có ở ảnh biên bản: đọc được, có chữ ký, chụp tại điểm giao. */
-import { CheckOutlined, ClockCircleOutlined, CloseOutlined, QuestionOutlined } from "@ant-design/icons";
 import { Card } from "antd";
+import { Check, CircleQuestionMark, Clock, X } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useDriverTripText } from "@/hooks/driver-trip/useDriverTripText";
@@ -11,10 +11,10 @@ import { ARRIVAL_RADIUS_METERS, metersBetween } from "@/utils/driver-trip/driver
 
 type CheckState = "good" | "bad" | "unknown" | "waiting";
 const ICONS: Record<CheckState, ReactNode> = {
-  bad: <CloseOutlined aria-hidden />,
-  good: <CheckOutlined aria-hidden />,
-  unknown: <QuestionOutlined aria-hidden />,
-  waiting: <ClockCircleOutlined aria-hidden />,
+  bad: <X aria-hidden />,
+  good: <Check aria-hidden />,
+  unknown: <CircleQuestionMark aria-hidden />,
+  waiting: <Clock aria-hidden />,
 };
 
 interface ProofChecksProps {

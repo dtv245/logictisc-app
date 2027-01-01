@@ -1,5 +1,5 @@
 /** Phiếu thu đã ghi và tuổi nợ của khách. */
-import { PlusOutlined } from "@ant-design/icons";
+import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ResourceListPage } from "@/components/crud/ResourceListPage";
@@ -17,7 +17,7 @@ export const PaymentList = () => {
       columns={paymentColumns}
       footer={<PaymentAgingCard />}
       headerButtons={() => (
-        <LinkButton icon={<PlusOutlined />} to={routes.resources.payments.create} type="primary">{t("payments.record")}</LinkButton>
+        <LinkButton icon={<Plus />} to={routes.resources.payments.create} type="primary">{t("payments.record")}</LinkButton>
       )}
       quickView={(props) => <PaymentQuickView {...props} />}
       resource="payments"

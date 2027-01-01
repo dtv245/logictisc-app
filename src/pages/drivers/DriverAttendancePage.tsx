@@ -1,7 +1,7 @@
 /** Chấm công của cả đội: sửa ca thiếu giờ ra trước ngày tính lương, xem giờ làm theo tuần hoặc tháng. */
-import { DownloadOutlined, LeftOutlined, PlusOutlined, RightOutlined } from "@ant-design/icons";
 import { useCan } from "@refinedev/core";
 import { Alert, Button, Card, Grid, Segmented, Space, Typography } from "antd";
+import { ChevronLeft, ChevronRight, Download, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -64,9 +64,9 @@ const PeriodSwitch = ({ label, onChange, period }: PeriodSwitchProps) => {
   };
   return (
     <Space>
-      <Button {...step("previous")} icon={<LeftOutlined />} />
+      <Button {...step("previous")} icon={<ChevronLeft />} />
       <Typography.Text strong>{label}</Typography.Text>
-      <Button {...step("next")} icon={<RightOutlined />} iconPosition="end" />
+      <Button {...step("next")} icon={<ChevronRight />} iconPosition="end" />
     </Space>
   );
 };
@@ -89,7 +89,7 @@ export const DriverAttendancePage = () => {
         extra={
           <Button
             disabled={team.total === 0}
-            icon={<DownloadOutlined />}
+            icon={<Download />}
             loading={isExporting}
             onClick={() => void exportRange(period)}
           >
@@ -98,7 +98,7 @@ export const DriverAttendancePage = () => {
         }
         primary={
           canEdit ? (
-            <Button icon={<PlusOutlined />} onClick={() => setAction({ kind: "form" })} type="primary">
+            <Button icon={<Plus />} onClick={() => setAction({ kind: "form" })} type="primary">
               {t("driverAttendance.form.createTitle")}
             </Button>
           ) : null

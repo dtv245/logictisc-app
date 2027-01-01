@@ -1,5 +1,5 @@
 /** Nút ở đầu trang bảng lương: việc cần làm tiếp của bước đang ở (`main`), và các lệnh còn lại. */
-import { CheckOutlined } from "@ant-design/icons";
+import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
@@ -41,7 +41,7 @@ export const PayrollActions = ({ actions, main = false, run }: PayrollActionsPro
             }}
             title={label}
             triggerAriaLabel={label}
-            triggerLabel={command === "approve" ? <><CheckOutlined /> {label}</> : label}
+            triggerLabel={command === "approve" ? <><Check /> {label}</> : label}
           />
         );
       })}
