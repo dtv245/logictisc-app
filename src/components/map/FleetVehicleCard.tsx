@@ -1,5 +1,5 @@
-/** Thẻ của xe đang chọn trên bản đồ: chuyến, giờ đến, hàng trên xe, từng điểm dừng và việc làm tiếp. */
-import { Button, Descriptions, Flex, Progress, theme, Timeline, Typography } from "antd";
+/** Thẻ của xe đang chọn trên bản đồ: chuyến, giờ đến, hàng trên xe và việc làm tiếp. */
+import { Button, Descriptions, Flex, Progress, Typography } from "antd";
 import { Phone, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,37 +7,28 @@ import { Link } from "react-router-dom";
 
 import { LinkButton } from "@/components/ui/LinkButton";
 import { StatusTag } from "@/components/ui/StatusTag";
-import { TwoLineCell } from "@/components/ui/TwoLineCell";
 import { loadShowPath, recordPath, routes } from "@/constants/routes";
 import { useFleetFormat } from "@/hooks/tms-flow/useFleetFormat";
 import { useFleetVehicleDetail } from "@/hooks/tms-flow/useFleetVehicleDetail";
 import type { FleetRoute, FleetVehicle } from "@/types/tms-flow/fleet.types";
 import { displayValue } from "@/utils/formatters/display";
 import { telHref } from "@/utils/formatters/phone";
-import { isStatus } from "@/utils/status/statusMatch";
-import { isDarkTheme } from "@/utils/status/statusPalette";
-import { fleetColor } from "@/utils/tms-flow/fleetPalette";
 
 import "./FleetVehicleCard.scss";
 
 interface FleetVehicleCardProps {
-  /** Bỏ phần từng điểm dừng, cho chỗ chỉ cần xem nhanh. */
-  isCompact?: boolean;
   onClose: () => void;
   route?: FleetRoute;
   vehicle: FleetVehicle;
 }
 
-export const FleetVehicleCard = ({ isCompact = false, onClose, route, vehicle }: FleetVehicleCardProps) => {
+export const FleetVehicleCard = ({ onClose, route, vehicle }: FleetVehicleCardProps) => {
   const { t } = useTranslation();
-  const { token } = theme.useToken();
-  const { clock, number, stopName, stopTime, stopTimes, tag, tons } = useFleetFormat();
+  const { clock, number, stopName, stopTime, tag, tons } = useFleetFormat();
   const detail = useFleetVehicleDetail(vehicle);
-  const { etas, group, plate, position, situation, state, stops, trip, truck } = vehicle;
+  const { group, plate, position, situation, stops, trip, truck } = vehicle;
   const { lateMinutes, nextEta, nextStop } = situation;
   const text = (key: string, values?: Record<string, unknown>) => t(`fleetMap.card.${key}`, values);
-  const isDark = isDarkTheme(token);
-  const color = fleetColor(state, isDark);
 
   const truckType = t(`fleetMap.truckTypes.${truck.type.toUpperCase()}`, { defaultValue: "" });
   const subtitle = [
@@ -73,29 +64,12 @@ export const FleetVehicleCard = ({ isCompact = false, onClose, route, vehicle }:
   if (route?.remainingKm != null && route.totalKm) {
     rows.push(["remaining", text("remainingValue", { left: number(route.remainingKm), total: number(route.totalKm) })]);
   }
+  // Xe đang ở giữa hai điểm khi điểm trước đã rời và điểm tới chưa đến.
+  const isBetweenStops = nextStop !== undefined && stops.indexOf(nextStop) > 0 && !nextStop.arrivedAt;
   if (!position) rows.push(["position", t("fleetMap.list.noPosition")]);
+  else if (isBetweenStops) rows.push(["position", text("onTheWay")]);
 
   const capacity = truck.vehicleCapacity;
-  const nextIndex = nextStop ? stops.indexOf(nextStop) : -1;
-  // Xe đang ở giữa hai điểm khi điểm trước đã rời và điểm tới chưa đến.
-  const isBetweenStops = nextIndex > 0 && !nextStop?.arrivedAt;
-  const timeline = stops.flatMap((stop, index) => {
-    const isDone = isStatus(stop.status, "departed");
-    const stopItem = {
-      children: <TwoLineCell main={stopName(stop)} sub={stopTimes(stop, etas.find((item) => item.stopId === stop.id))} />,
-      color: isDone ? fleetColor("available", isDark) : index === nextIndex && stop.arrivedAt ? color : "gray",
-      key: stop.id,
-    };
-    if (!isBetweenStops || index !== nextIndex) return [stopItem];
-    const left = route?.remainingKm;
-    const here = (
-      <TwoLineCell
-        main={text("onTheWay")}
-        sub={left == null ? undefined : text("kmLeft", { km: number(left) })}
-      />
-    );
-    return [{ children: here, color, key: "here" }, stopItem];
-  });
 
   const action = {
     free: <LinkButton to={routes.tmsFlow.dispatch} type="primary">{text("assign")}</LinkButton>,
@@ -119,6 +93,7 @@ export const FleetVehicleCard = ({ isCompact = false, onClose, route, vehicle }:
       <Typography.Text type="secondary">{subtitle}</Typography.Text>
       {rows.length > 0 ? (
         <Descriptions
+          colon={false}
           column={1}
           items={rows.map(([key, children]) => ({ children, key, label: text(key) }))}
           size="small"
@@ -139,9 +114,8 @@ export const FleetVehicleCard = ({ isCompact = false, onClose, route, vehicle }:
           />
         </div>
       ) : null}
-      {timeline.length > 0 && !isCompact ? <Timeline items={timeline} /> : null}
       {route?.isReference ? <Typography.Text type="secondary">{text("reference")}</Typography.Text> : null}
-      <Flex gap={8} wrap>
+      <Flex className="fleet-card__actions" gap={8} wrap>
         {detail.phone ? <Button href={telHref(detail.phone)} icon={<Phone />}>{text("call")}</Button> : null}
         {action}
       </Flex>

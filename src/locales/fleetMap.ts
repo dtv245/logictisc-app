@@ -11,6 +11,7 @@ export const fleetMap = {
       stopped: "Ngừng {{count}}",
     },
     list: {
+      title: "Đội xe",
       label: "Danh sách xe",
       empty: "Chưa có xe nào",
       noMatch: "Không có xe nào khớp",
@@ -40,6 +41,8 @@ export const fleetMap = {
       eta: "{{name}}, dự kiến {{time}}",
       appointment: "{{name}}, hẹn {{time}}",
     },
+    detail: { title: "Xe đang chọn", empty: "Chọn một xe để xem chuyến, tuyến đường và nhật ký." },
+    log: { title: "Nhật ký chuyến", arrived: "Đến {{name}}", departed: "Rời {{name}}", empty: "Xe chưa đến điểm nào." },
     card: {
       close: "Xem tất cả xe",
       missing: "Không tìm thấy xe này, hoặc bạn không có quyền xem.",
@@ -55,7 +58,6 @@ export const fleetMap = {
       cargoValue: "{{weight}} trên {{capacity}} kg",
       position: "Vị trí",
       onTheWay: "Đang trên đường",
-      kmLeft: "còn {{km}} km",
       reference: "Chưa lấy được đường bộ nên bản đồ nối thẳng các điểm dừng.",
       call: "Gọi tài xế",
       openTrip: "Mở chuyến",
@@ -100,6 +102,7 @@ export const fleetMap = {
       stopped: "Off {{count}}",
     },
     list: {
+      title: "Fleet",
       label: "Trucks",
       empty: "No trucks yet",
       noMatch: "No trucks match",
@@ -129,6 +132,8 @@ export const fleetMap = {
       eta: "{{name}}, due {{time}}",
       appointment: "{{name}}, booked {{time}}",
     },
+    detail: { title: "Selected truck", empty: "Choose a truck to see its trip, route and log." },
+    log: { title: "Trip log", arrived: "Arrived: {{name}}", departed: "Left: {{name}}", empty: "The truck has not reached any stop yet." },
     card: {
       close: "Show all trucks",
       missing: "This truck was not found, or you do not have access to it.",
@@ -144,7 +149,6 @@ export const fleetMap = {
       cargoValue: "{{weight}} of {{capacity}} kg",
       position: "Position",
       onTheWay: "On the way",
-      kmLeft: "{{km}} km left",
       reference: "Road directions are not available, so the map joins the stops with straight lines.",
       call: "Call driver",
       openTrip: "Open trip",
@@ -189,6 +193,7 @@ export const fleetMap = {
       stopped: "休止 {{count}}",
     },
     list: {
+      title: "車両",
       label: "車両一覧",
       empty: "車両はまだありません",
       noMatch: "該当する車両はありません",
@@ -218,6 +223,8 @@ export const fleetMap = {
       eta: "{{name}}、{{time}}到着予定",
       appointment: "{{name}}、{{time}}予約",
     },
+    detail: { title: "選択中の車両", empty: "車両を選ぶと、便・ルート・記録が表示されます。" },
+    log: { title: "運行記録", arrived: "{{name}}に到着", departed: "{{name}}を出発", empty: "まだどの停車地にも到着していません。" },
     card: {
       close: "すべての車両を表示",
       missing: "この車両が見つからないか、表示する権限がありません。",
@@ -233,7 +240,6 @@ export const fleetMap = {
       cargoValue: "{{weight}} / {{capacity}} kg",
       position: "位置",
       onTheWay: "移動中",
-      kmLeft: "残り {{km}} km",
       reference: "道路経路を取得できないため、停車地を直線で結んでいます。",
       call: "ドライバーに電話",
       openTrip: "便を開く",

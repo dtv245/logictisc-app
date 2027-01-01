@@ -19,7 +19,8 @@ const STATE_ORDER: Record<FleetState, number> = { late: 0, running: 1, available
 
 const EMPTY_PLAN: TripPlan = { etas: [], stops: [] };
 
-const truckState = (truck: TruckResponse): FleetState => {
+/** Tình trạng của xe khi chưa tính tới chuyến. */
+export const truckState = (truck: TruckResponse): FleetState => {
   if (isStatus(truck.status, "in_use")) return "running";
   if (isStatus(truck.status, "available")) return "available";
   return isStatus(truck.status, "maintenance") ? "maintenance" : "stopped";
@@ -30,7 +31,8 @@ const groupOf = (state: FleetState): FleetVehicle["group"] => {
   return state === "available" ? "free" : "stopped";
 };
 
-const lngLat = (latitude?: number | null, longitude?: number | null): MapboxLngLat | null =>
+/** Toạ độ theo thứ tự của bản đồ; thiếu hoặc sai thì trả `null`. */
+export const lngLat = (latitude?: number | null, longitude?: number | null): MapboxLngLat | null =>
   isValidCoordinatePair(latitude, longitude) ? [Number(longitude), Number(latitude)] : null;
 
 /** Xe trễ đứng đầu, rồi xe đang chạy, xe trống, xe ngừng; xe chưa có vị trí nằm cuối. */

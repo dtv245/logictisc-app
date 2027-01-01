@@ -1,7 +1,6 @@
 /** Các điều kiện app đối chiếu được trước khi duyệt; phần còn lại backend kiểm lúc bấm duyệt. */
-import { CheckCircleFilled, ClockCircleOutlined, CloseCircleFilled, ExclamationCircleFilled } from "@ant-design/icons";
-import { Card, Flex, theme, Typography, type GlobalToken } from "antd";
-import type { ReactNode } from "react";
+import { Typography } from "antd";
+import { CircleAlert, CircleCheck, CircleX, Clock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { StatusTag } from "@/components/ui/StatusTag";
@@ -10,22 +9,18 @@ import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import type { DispatchCheck, DispatchCheckState } from "@/utils/tms-flow/dispatchChecks";
 
-const icon = (state: DispatchCheckState, token: GlobalToken): ReactNode => {
-  switch (state) {
-    case "pass":
-      return <CheckCircleFilled style={{ color: token.colorSuccess }} />;
-    case "warning":
-      return <ExclamationCircleFilled style={{ color: token.colorWarning }} />;
-    case "blocked":
-      return <CloseCircleFilled style={{ color: token.colorError }} />;
-    case "later":
-      return <ClockCircleOutlined style={{ color: token.colorTextTertiary }} />;
-  }
-};
+const ICONS = {
+  blocked: <CircleX />,
+  later: <Clock />,
+  pass: <CircleCheck />,
+  warning: <CircleAlert />,
+} as const satisfies Record<DispatchCheckState, unknown>;
+
+/** Điều phải xem đứng trước, vì cột hẹp nên phần cuối danh sách thường phải cuộn. */
+const ORDER: Record<DispatchCheckState, number> = { blocked: 0, warning: 1, pass: 2, later: 3 };
 
 export function DispatchChecksCard({ checks }: { checks: DispatchCheck[] }) {
   const { i18n, t } = useTranslation();
-  const { token } = theme.useToken();
   const format = useLoadFormat();
   const text = (key: string, values?: Record<string, unknown>) => t(`dispatchBoard.checks.${key}`, values);
   const count = (state: DispatchCheckState) => checks.filter((check) => check.state === state).length;
@@ -43,9 +38,9 @@ export function DispatchChecksCard({ checks }: { checks: DispatchCheck[] }) {
     });
 
   return (
-    <Card
-      data-testid="dispatch-checks"
-      extra={
+    <section className="panel-card" data-testid="dispatch-checks">
+      <div className="panel-card__head">
+        <strong>{text("title", { count: checks.length })}</strong>
         <StatusTag
           label={[
             text("summary.pass", { count: count("pass") }),
@@ -54,27 +49,22 @@ export function DispatchChecksCard({ checks }: { checks: DispatchCheck[] }) {
           ].filter(Boolean).join(", ")}
           tone={blocked > 0 ? "error" : warnings > 0 ? "warning" : "success"}
         />
-      }
-      title={text("title", { count: checks.length })}
-    >
-      <ol className="plain-list dispatch-checks">
-        {checks.map((check, index) => (
-          <li key={check.name}>
-            <Flex align="flex-start" gap={12}>
-              <span aria-label={text(`states.${check.state}`)} role="img">{icon(check.state, token)}</span>
-              <div className="two-line-cell">
-                <div>{index + 1}. {text(`names.${check.name}`)}</div>
-                <Typography.Text
-                  className="two-line-cell__sub"
-                  type={check.state === "blocked" ? "danger" : check.state === "warning" ? "warning" : "secondary"}
-                >
-                  {detail(check)}
-                </Typography.Text>
-              </div>
-            </Flex>
+      </div>
+      <ul className="plain-list panel-checks">
+        {[...checks].sort((left, right) => ORDER[left.state] - ORDER[right.state]).map((check) => (
+          <li className={`panel-checks__item panel-checks__item--${check.state}`} key={check.name}>
+            <span aria-label={text(`states.${check.state}`)} role="img">{ICONS[check.state]}</span>
+            <span>
+              {text(`names.${check.name}`)}
+              <Typography.Text
+                type={check.state === "blocked" ? "danger" : check.state === "warning" ? "warning" : "secondary"}
+              >
+                {detail(check)}
+              </Typography.Text>
+            </span>
           </li>
         ))}
-      </ol>
-    </Card>
+      </ul>
+    </section>
   );
 }

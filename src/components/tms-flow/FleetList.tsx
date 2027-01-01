@@ -1,6 +1,6 @@
-/** Danh sách xe bên cạnh bản đồ: tìm, lọc theo tình trạng, chọn một xe để xem tuyến. */
-import { SearchOutlined } from "@ant-design/icons";
+/** Cột trái của tab Theo dõi: tìm, lọc theo tình trạng, chọn một xe để xem tuyến. */
 import { Alert, Button, Empty, Flex, Input, Progress, Segmented, Skeleton } from "antd";
+import { Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { FleetDot } from "@/components/map/FleetDot";
@@ -90,15 +90,15 @@ export const FleetList = ({ filter, fleet, onFilter, onQuery, onSelect, query, r
   );
 
   const body = () => {
-    if (fleet.isLoading) return <Skeleton active className="fleet-list__state" paragraph={{ rows: 8 }} title={false} />;
+    if (fleet.isLoading) return <Skeleton active paragraph={{ rows: 8 }} title={false} />;
     if (fleet.isError) {
-      return <Alert action={retry} className="fleet-list__state" message={t("fleetMap.list.error")} showIcon type="error" />;
+      return <Alert action={retry} message={t("fleetMap.list.error")} showIcon type="error" />;
     }
     if (shown.length === 0) {
       const isFiltered = fleet.vehicles.length > 0;
       return (
         <Empty
-          className="fleet-list__state"
+          className="side-panel__empty"
           description={t(isFiltered ? "fleetMap.list.noMatch" : "fleetMap.list.empty")}
           image={Empty.PRESENTED_IMAGE_SIMPLE}
         >
@@ -131,14 +131,14 @@ export const FleetList = ({ filter, fleet, onFilter, onQuery, onSelect, query, r
   };
 
   return (
-    <section aria-label={t("fleetMap.list.label")} className="fleet-list" data-testid="live-tracking-list">
-      <Flex className="fleet-list__tools" gap={12} vertical>
+    <div className="fleet-list" data-testid="live-tracking-list">
+      <Flex gap={8} vertical>
         <Input
           allowClear
           aria-label={t("fleetMap.search")}
           onChange={(event) => onQuery(event.target.value)}
           placeholder={t("fleetMap.search")}
-          prefix={<SearchOutlined />}
+          prefix={<Search />}
           value={query}
         />
         <Segmented<FleetFilter>
@@ -153,6 +153,6 @@ export const FleetList = ({ filter, fleet, onFilter, onQuery, onSelect, query, r
         {fleet.tripsError ? <Alert action={retry} message={t("fleetMap.list.tripsError")} showIcon type="warning" /> : null}
       </Flex>
       {body()}
-    </section>
+    </div>
   );
 };

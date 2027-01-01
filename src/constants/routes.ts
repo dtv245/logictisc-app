@@ -35,6 +35,8 @@ export const routes = {
   tmsFlow: {
     root: "/tms",
     dispatch: "/tms/dispatch",
+    /** Tab Chờ duyệt của Điều phối. */
+    pending: "/tms/dispatch?view=pending",
     // Legacy: chỉ dùng cho route chuyển hướng
     approvals: "/tms/approvals",
     // Legacy: chỉ dùng cho route chuyển hướng

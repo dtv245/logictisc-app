@@ -367,7 +367,7 @@ async function expectPageMarker(page: Page, marker: string): Promise<void> {
   await expect(page.getByText(marker, { exact: false }).first()).toBeVisible();
 }
 
-/** Màn rộng: danh sách và bản đồ cao bằng nhau, vừa hết khung nhìn. Điện thoại: bản đồ nằm trên danh sách. */
+/** Từ 992: danh sách nằm cạnh bản đồ, bản đồ vừa hết khung nhìn. Hẹp hơn: bản đồ nằm trên danh sách. */
 async function expectMapBesideList(page: Page, width: number): Promise<void> {
   // Đọc cùng lúc hai khung trong một lượt evaluate và chờ sau setViewportSize để không lệch giữa lúc thanh bên vừa đóng/mở.
   await expect.poll(async () => {
@@ -382,7 +382,7 @@ async function expectMapBesideList(page: Page, width: number): Promise<void> {
       };
     });
     if (!rects) return "missing";
-    if (width < 768) {
+    if (width < 992) {
       return rects.map.y + rects.map.height <= rects.list.y + 1
         ? "ok"
         : `stacked:${rects.map.y + rects.map.height}>${rects.list.y}`;
@@ -473,7 +473,9 @@ test("sidebar navigation preserves browser history and query-only updates do not
   await page.evaluate(() => {
     (window as Window & { __tmsTransitionNode?: Element | null }).__tmsTransitionNode = document.querySelector(".app-route-transition");
   });
-  await page.getByRole("tab", { name: "Đề xuất trước đây" }).click();
+  await page.getByRole("tab", { name: /^Chờ duyệt/ }).click();
+  await expect(page).toHaveURL(/view=pending/);
+  await page.getByRole("link", { name: "Đề xuất trước đây" }).click();
   await expect(page).toHaveURL(/tab=history/);
   await expect.poll(() => page.evaluate(() => {
     const w = window as Window & { __tmsTransitionNode?: Element | null };

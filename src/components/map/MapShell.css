@@ -129,6 +129,7 @@
 
 .fleet-marker {
   z-index: 1;
+  font-family: var(--font-family-base);
 }
 
 .fleet-marker:has(.fleet-marker__button) {

@@ -2,9 +2,12 @@ import { Refine, type DataProvider } from "@refinedev/core";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { App as AntdApp } from "antd";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { DispatchLayout } from "@/pages/tms-flow/DispatchLayout";
 import { DispatchPage } from "@/pages/tms-flow/DispatchPage";
+import { LiveTrackingPage } from "@/pages/tms-flow/LiveTrackingPage";
+import { setScreenWidth } from "@/tests/fixtures/screenWidth";
 
 type Row = Record<string, unknown>;
 
@@ -42,23 +45,29 @@ vi.mock("@/lib/apiClient", async () => {
   };
 });
 vi.mock("@/hooks/auth/useCurrentTenant", () => ({ useCurrentTenant: () => ({ tenant: { tenantKey: "tenant-1" } }) }));
-vi.mock("@/components/loads/LoadRoute", () => ({
-  LoadRoute: ({ truckId }: { truckId?: string }) => <div data-testid="map">{truckId ?? "no-truck"}</div>,
-}));
+vi.mock("@/hooks/tms-flow/useShipmentRoute", () => ({ useShipmentRoute: () => backend.replies.road }));
+vi.mock("@/components/map/MapShell", () => import("@/tests/fixtures/mapMocks"));
+vi.mock("@/components/map/MapMarker", () => import("@/tests/fixtures/mapMocks"));
+vi.mock("@/components/map/MapView", () => import("@/tests/fixtures/mapMocks"));
+vi.mock("@/components/map/FleetRouteLayer", () => import("@/tests/fixtures/mapMocks"));
+vi.mock("@/components/map/TerminalLayer", () => import("@/tests/fixtures/mapMocks"));
 vi.mock("@/components/loads/LoadQuickView", () => ({
   LoadQuickView: ({ id }: { id?: string }) => (id ? <div data-testid="quick-view">{id}</div> : null),
 }));
 
 const order = (number: number, extra: Row = {}): Row => ({
   id: `l${number}`, number, name: `Đơn ${number}`, customerName: "Minh Phát", status: "OPEN", isHazmat: false, weightLbs: 8818.49, volumeCuft: 423.78,
-  originAddressCity: "Dĩ An", destinationAddressCity: "Cái Răng", ...extra,
+  originAddressCity: "Dĩ An", destinationAddressCity: "Cái Răng", originLocationLatitude: 10.9, originLocationLongitude: 106.77,
+  destinationLocationLatitude: 10, destinationLocationLongitude: 105.75, ...extra,
 });
 const suggestion = (extra: Row = {}): Row => ({
   decisionId: "d1", loadId: "l1024", rank: 1, truckId: "t1", truckNumber: "51C-482.16", driverId: "e1", driverName: "Nguyễn Văn An",
   score: 74.7, confidence: "HIGH", status: "Suggested", reasoning: "Xe gần điểm lấy nhất.", metrics: { deadheadMiles: 7.5, hosRemainingHours: 8.4 }, ...extra,
 });
 const second = suggestion({ decisionId: "d2", rank: 2, truckId: "t2", truckNumber: "51D-064.92", driverId: "e2", driverName: "Đỗ Mạnh Hùng", score: 66.1 });
-const truck = (id: string, extra: Row = {}): Row => ({ id, number: id, status: "AVAILABLE", type: "BOX_TRUCK", vehicleCapacity: 8000, ...extra });
+const truck = (id: string, extra: Row = {}): Row => ({
+  id, number: id, status: "AVAILABLE", type: "BOX_TRUCK", vehicleCapacity: 8000, currentLocationLatitude: 10.8, currentLocationLongitude: 106.7, ...extra,
+});
 const valid = { hasActiveRecord: true, expiryStatus: "VALID" };
 const summary = { license: valid, healthCheck: valid, upcomingExpirations: [] };
 const page = (items: Row[], extra: Row = {}) => ({ items, totalItems: items.length, totalPages: 1, currentPage: 1, pageSize: 20, ...extra });
@@ -96,7 +105,10 @@ const renderPage = (address = "/tms/dispatch") => {
         <AntdApp>
           <Address />
           <Routes>
-            <Route element={<DispatchPage />} path="/tms/dispatch" />
+            <Route element={<DispatchLayout />}>
+              <Route element={<DispatchPage />} path="/tms/dispatch" />
+              <Route element={<LiveTrackingPage />} path="/tms/live-tracking" />
+            </Route>
             <Route element={null} path="*" />
           </Routes>
         </AntdApp>
@@ -110,12 +122,14 @@ const pickedOrder = () => within(screen.getByTestId("dispatch-orders")).queryByR
 
 beforeEach(() => {
   denied = new Set();
+  setScreenWidth(1440);
   trucks = { t1: truck("t1"), t2: truck("t2") };
   backend.sent = [];
   backend.replies = {
     [QUEUE]: page([order(1025), order(1024)]),
     [PENDING]: [suggestion(), second],
     "/api/ai/loads/overview": [overview("l1025"), overview("l1024", { latestSessionId: "s1" })],
+    road: { isError: false, isFallbackStraightLine: false, isLoading: false, routeCoordinates: [[106.77, 10.9], [106.2, 10.4], [105.75, 10]] },
     "/api/ai/features": { enabled: true, dispatchOptimization: true, dryRun: false },
     "/api/ai/gaps": { gaps: [] },
     "/api/ai/dispatch/sessions/s1": { id: "s1", number: 118, startedAt: "2026-12-27T03:00:00Z", decisions: [suggestion(), second] },
@@ -124,6 +138,8 @@ beforeEach(() => {
   };
 });
 
+afterEach(() => vi.unstubAllGlobals());
+
 describe("Điều phối: chọn đơn", () => {
   it("chọn sẵn đơn đang có đề xuất, kèm xe hạng 1, và dẫn sang các màn liên quan", async () => {
     renderPage();
@@ -131,7 +147,9 @@ describe("Điều phối: chọn đơn", () => {
     expect(pickedOrder()).toHaveAccessibleName(/1024/u);
     expect(screen.getByTestId("dispatch-trucks")).toHaveTextContent("51C-482.16");
     expect(screen.getByTestId("dispatch-trucks")).toHaveTextContent("Rỗng 12 km, còn 8,4 giờ lái");
-    expect(screen.getByTestId("map")).toHaveTextContent("t1");
+    const map = within(screen.getByTestId("dispatch-map"));
+    expect(await map.findByRole("button", { name: /51C-482\.16/u, pressed: true })).toBeInTheDocument();
+    await waitFor(() => expect(map.getByTestId("route-count")).toHaveTextContent("1"));
     expect(screen.getByRole("link", { name: /Tạo đơn hàng/u })).toHaveAttribute("href", "/loads/create");
     fireEvent.click(await screen.findByRole("tab", { name: "Theo dõi 3" }));
     expect(screen.getByTestId("address")).toHaveTextContent("/tms/live-tracking");
@@ -224,6 +242,103 @@ describe("Điều phối: chọn đơn", () => {
     expect(screen.getByText("Thiếu trọng lượng, chưa xếp xe được")).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Bổ sung" })[0]);
     expect(screen.getByTestId("quick-view")).toHaveTextContent("l1026");
+  });
+});
+
+describe("Điều phối: bản đồ và hai cột", () => {
+  it("chuyển tab thì giữ nguyên khung bản đồ", async () => {
+    renderPage();
+    const map = await screen.findByTestId("dispatch-map");
+    fireEvent.click(await screen.findByRole("tab", { name: /Theo dõi/u }));
+    expect(await screen.findByTestId("live-tracking-map")).toBe(map);
+    fireEvent.click(screen.getByRole("tab", { name: /Chờ duyệt/u }));
+    expect(await screen.findByTestId("dispatch-map")).toBe(map);
+  });
+
+  it("đáy bản đồ nêu giờ hẹn của đơn; chưa lấy được đường bộ thì nói rõ là nối thẳng", async () => {
+    backend.replies.road = { isError: true, isFallbackStraightLine: false, isLoading: false, routeCoordinates: [] };
+    backend.replies[QUEUE] = page([order(1024, { requestedDeliveryDate: "2027-01-05T09:00:00Z" })]);
+    renderPage();
+    const progress = await screen.findByRole("region", { name: "Đơn 1024" });
+    expect(progress).toHaveTextContent("Dĩ An đến Cái Răng");
+    expect(progress).toHaveTextContent("Hẹn 05/01 16:00");
+    expect(progress).toHaveTextContent("bản đồ nối thẳng hai điểm");
+  });
+
+  it("đơn thiếu tọa độ thì nói rõ vì sao chưa có tuyến", async () => {
+    backend.replies[QUEUE] = page([order(1024, { destinationLocationLatitude: null })]);
+    renderPage();
+    expect(await screen.findByText(/chưa có đủ tọa độ/u)).toBeInTheDocument();
+    expect(screen.getByTestId("route-count")).toHaveTextContent("0");
+  });
+
+  it("màn 1280 mở cột đơn trước; bấm một đơn hoặc nhấn Enter thì sang cột xe", async () => {
+    setScreenWidth(1280);
+    renderPage();
+    const orders = screen.getByRole("region", { name: "Đơn chờ xếp xe" });
+    const picked = await within(orders).findByRole("radio", { name: /1024/u });
+    expect(within(orders).getByRole("button", { name: "Thu cột Đơn chờ xếp xe" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mở cột Xe phù hợp" })).toBeInTheDocument();
+
+    fireEvent.keyDown(picked, { key: "Enter" });
+    expect(await screen.findByRole("button", { name: "Thu cột Xe phù hợp" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Mở cột Đơn chờ xếp xe" }));
+    expect(within(orders).getByRole("button", { name: "Thu cột Đơn chờ xếp xe" })).toBeInTheDocument();
+    expect(orders).toHaveFocus();
+  });
+
+  it("link chỉ đích danh một đơn thì màn 1280 mở luôn cột xe", async () => {
+    setScreenWidth(1280);
+    renderPage("/tms/dispatch?shipment=l1024");
+    expect(await screen.findByTestId("suggestion-approve")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Mở cột Đơn chờ xếp xe" })).toBeInTheDocument();
+  });
+});
+
+describe("Điều phối: chờ duyệt", () => {
+  it("chỉ liệt kê đơn đang có đề xuất, đếm theo đơn, kể cả đơn chưa nằm trong trang đã tải", async () => {
+    backend.replies[PENDING] = [suggestion(), second, suggestion({ decisionId: "d3", loadId: "l1021" })];
+    renderPage("/tms/dispatch?view=pending");
+    const orders = screen.getByTestId("dispatch-orders");
+    expect(await within(orders).findByText("2 đơn")).toBeInTheDocument();
+    expect(within(orders).getByRole("radio", { name: /1024/u })).toBeChecked();
+    expect(within(orders).getByRole("radio", { name: /1021/u })).toBeInTheDocument();
+    expect(within(orders).queryByRole("radio", { name: /1025/u })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Chờ duyệt 2", selected: true })).toBeInTheDocument();
+  });
+
+  it("duyệt bằng các nút như Hàng chờ; từ chối xong thì sang đơn kế tiếp", async () => {
+    backend.replies[PENDING] = [suggestion(), suggestion({ decisionId: "d3", loadId: "l1025" })];
+    backend.replies[REJECT] = () => {
+      backend.replies[PENDING] = [suggestion({ decisionId: "d3", loadId: "l1025" })];
+      return suggestion({ status: "Rejected" });
+    };
+    renderPage("/tms/dispatch?view=pending");
+    await waitFor(() => expect(pickedOrder()).toHaveAccessibleName(/1024/u));
+    fireEvent.click(await screen.findByTestId("suggestion-reject"));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("radio", { name: "Muốn tài xế quen tuyến hơn" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Lưu lý do" }));
+    await waitFor(() => expect(pickedOrder()).toHaveAccessibleName(/1025/u));
+  });
+
+  it("không có đề xuất thì nói rõ và vẫn mở được đề xuất trước đây", async () => {
+    backend.replies[PENDING] = [];
+    backend.replies["/api/ai/dispatch/sessions"] = { items: [{ id: "s1", number: 118 }], totalItems: 1 };
+    renderPage("/tms/dispatch?view=pending");
+    expect(await screen.findByText("Không có đề xuất nào chờ duyệt")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Đề xuất trước đây" }));
+    expect(await screen.findByTestId("dispatch-history")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Chờ duyệt/u, selected: true })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Về Chờ duyệt" })).toHaveAttribute("href", "/tms/dispatch?view=pending");
+  });
+
+  it("chưa tải được đề xuất thì báo lỗi, không nói là hết việc", async () => {
+    backend.replies[PENDING] = { fail: 500 };
+    renderPage("/tms/dispatch?view=pending");
+    const orders = screen.getByTestId("dispatch-orders");
+    expect(await within(orders).findByText("Chưa tải được các đề xuất chờ duyệt.")).toBeInTheDocument();
+    expect(orders).not.toHaveTextContent("Không có đề xuất nào chờ duyệt");
   });
 });
 
@@ -376,7 +491,7 @@ describe("Điều phối: duyệt và từ chối", () => {
     denied = new Set(["ai-dispatch:AI_DISPATCH_VIEW", "ai-dispatch:AI_DISPATCH_APPROVE", "ai-dispatch:AI_DISPATCH_RUN"]);
     renderPage();
     expect(await screen.findByRole("radio", { name: /1024/u })).toBeInTheDocument();
-    expect(screen.queryByRole("tab", { name: "Đề xuất trước đây" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /Chờ duyệt/u })).not.toBeInTheDocument();
     expect(sentTo(PENDING)).toHaveLength(0);
   });
 });

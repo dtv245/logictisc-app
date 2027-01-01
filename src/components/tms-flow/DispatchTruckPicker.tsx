@@ -1,6 +1,6 @@
-/** Bước 3 của Điều phối: chọn xe trong danh sách app chấm điểm, duyệt hoặc nói vì sao không dùng. */
-import { Alert, Button, Card, Checkbox, Empty, Flex, Progress, Radio, Skeleton, Typography } from "antd";
-import { useState, type ReactNode } from "react";
+/** Các xe app chấm điểm cho đơn đang chọn, hoặc lý do vì sao chưa có xe nào. */
+import { Alert, Button, Empty, Flex, Progress, Radio, Skeleton, Typography } from "antd";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { LinkButton } from "@/components/ui/LinkButton";
@@ -13,7 +13,7 @@ import type { Load } from "@/types/loads/load.types";
 import type { TmsAiSuggestion } from "@/types/tms-flow/tmsFlow.types";
 import type { TruckResponse } from "@/types/trucks/truck.dto";
 import { milesToKm } from "@/utils/loads/loadUnits";
-import { isTruckBlocked, loadWeightKg } from "@/utils/tms-flow/dispatchChecks";
+import { loadWeightKg } from "@/utils/tms-flow/dispatchChecks";
 
 interface TruckOptionProps {
   load: Load;
@@ -29,82 +29,78 @@ const TruckOption = ({ load, suggestion, truck }: TruckOptionProps) => {
   const capacity = truck?.vehicleCapacity;
   const percent = weight && capacity ? Math.round((weight / capacity) * 100) : null;
   const { deadheadMiles, hosRemainingHours } = suggestion.metrics ?? {};
-  const isFirst = suggestion.rank === 1;
+  const body = [
+    capacity ? t("fleetMap.list.tons", { tons: number(capacity / 1000, 1) }) : null,
+    truck ? t(`fleetMap.truckTypes.${truck.type.toUpperCase()}`, { defaultValue: "" }) : null,
+  ].filter(Boolean).join(" ");
 
   return (
-    <Radio className="dispatch-truck" value={suggestion.decisionId}>
-      <Flex align="center" gap={8} justify="space-between" wrap>
-        <Flex align="center" gap={8} wrap>
+    <Radio value={suggestion.decisionId}>
+      <span className="choice-card__head">
+        <span className="choice-card__names">
           <Typography.Text strong>{suggestion.truckNumber ?? truck?.number}</Typography.Text>
-          {suggestion.rank ? (
-            <StatusTag label={text("rank", { rank: suggestion.rank })} tone={isFirst ? "suggestion" : "neutral"} />
-          ) : null}
-        </Flex>
+          {body ? <span className="choice-card__facts">{body}</span> : null}
+        </span>
         {suggestion.score == null ? null : (
-          <Typography.Text strong>{text("score", { score: number(Number(suggestion.score), 1) })}</Typography.Text>
+          <span className="choice-card__score">
+            <strong>{number(Number(suggestion.score), 1)}</strong> {text("points")}
+          </span>
         )}
-      </Flex>
-      <Typography.Text className="dispatch-truck__line" type="secondary">
-        {[suggestion.driverName, capacity ? text("capacity", { kg: number(capacity) }) : null].filter(Boolean).join(", ")}
-      </Typography.Text>
+      </span>
+      <span className="choice-card__head">
+        <span>{suggestion.driverName}</span>
+        {suggestion.rank ? (
+          <StatusTag label={text("rank", { rank: suggestion.rank })} tone={suggestion.rank === 1 ? "success" : "neutral"} />
+        ) : null}
+      </span>
       {percent === null ? null : (
-        <Progress
-          aria-label={text("loadRatio", { percent })}
-          percent={percent}
-          format={() => `${percent}%`}
-          size="small"
-          status={percent > 100 ? "exception" : "normal"}
-        />
+        <span className="choice-card__capacity">
+          <Progress
+            aria-label={text("loadRatio", { percent })}
+            percent={percent}
+            showInfo={false}
+            size="small"
+            status={percent > 100 ? "exception" : "normal"}
+          />
+          <span className={percent > 100 ? "choice-card__over" : undefined}>
+            {text("loadOnTruck", { capacity: number(capacity ?? 0), percent, weight: number(weight ?? 0) })}
+          </span>
+        </span>
       )}
-      <Typography.Text className="dispatch-truck__line" type="secondary">
+      <span className="choice-card__facts">
         {[
           deadheadMiles == null ? null : text("deadhead", { km: number(milesToKm(deadheadMiles)) }),
           hosRemainingHours == null ? null : text("driving", { hours: number(hosRemainingHours, 1) }),
         ].filter(Boolean).join(", ")}
-      </Typography.Text>
+      </span>
     </Radio>
   );
 };
 
 interface DispatchTruckPickerProps {
-  canApprove: boolean;
   canView: boolean;
   dispatch: ReturnType<typeof useDispatchSuggestion>;
   isLoading: boolean;
   isSuggestionsError: boolean;
-  onApprove: () => void;
-  onReject: () => void;
   onRetry: () => void;
   order?: DispatchOrder;
 }
 
 export function DispatchTruckPicker({
-  canApprove,
   canView,
   dispatch,
   isLoading,
   isSuggestionsError,
-  onApprove,
-  onReject,
   onRetry,
   order,
 }: DispatchTruckPickerProps) {
   const { t } = useTranslation();
-  const format = useLoadFormat();
-  // Đọc cảnh báo của xe nào thì chỉ tính cho xe đó.
-  const [readFor, setReadFor] = useState<string>();
-  const { actions, checks, selected, suggestions, truckOf } = dispatch;
+  const { selected, suggestions, truckOf } = dispatch;
   const text = (key: string, values?: Record<string, unknown>) => t(`dispatchBoard.trucks.${key}`, values);
-
-  const warnings = checks.filter(({ state }) => state === "warning").length;
-  const isBlocked = order !== undefined && selected !== undefined && isTruckBlocked(order.load, truckOf(selected.truckId));
-  // Không duyệt một đề xuất mà người bấm không đọc được là xe nào, tài xế nào.
-  const isIncomplete = selected !== undefined && !(selected.truckNumber && selected.driverName);
-  const isUnread = warnings > 0 && readFor !== selected?.decisionId;
 
   const empty = (message: string, hint?: string, action?: ReactNode) => (
     <Empty
-      className="dispatch-empty"
+      className="side-panel__empty"
       description={
         <Flex gap={4} vertical>
           <span>{message}</span>
@@ -139,69 +135,24 @@ export function DispatchTruckPicker({
         ? empty(text("notFound"), text("notFoundHint"), manual)
         : empty(text("none"), text("noneHint"));
     }
-
     return (
-      <Flex gap={12} vertical>
-        <Radio.Group
-          aria-label={text("title")}
-          className="dispatch-trucks"
-          name="dispatch-truck"
-          onChange={(event) => dispatch.choose(event.target.value)}
-          value={selected.decisionId}
-        >
+      <Radio.Group
+        aria-label={text("title")}
+        className="choice-list"
+        name="dispatch-truck"
+        onChange={(event) => dispatch.choose(event.target.value)}
+        value={selected.decisionId}
+      >
+        <ul className="plain-list">
           {suggestions.map((suggestion) => (
-            <TruckOption key={suggestion.decisionId} load={order.load} suggestion={suggestion} truck={truckOf(suggestion.truckId)} />
+            <li className="choice-card" key={suggestion.decisionId}>
+              <TruckOption load={order.load} suggestion={suggestion} truck={truckOf(suggestion.truckId)} />
+            </li>
           ))}
-        </Radio.Group>
-        {canApprove ? (
-          <>
-            {isIncomplete ? <Alert message={text("incomplete")} showIcon type="warning" /> : null}
-            {warnings > 0 && !isBlocked ? (
-              <Checkbox
-                checked={!isUnread}
-                data-testid="dispatch-read-warnings"
-                onChange={(event) => setReadFor(event.target.checked ? selected.decisionId : undefined)}
-              >
-                {text("acknowledge", { count: warnings })}
-              </Checkbox>
-            ) : null}
-            <Button
-              block
-              data-testid="suggestion-approve"
-              disabled={isBlocked || isIncomplete || isUnread}
-              loading={actions.pending}
-              onClick={onApprove}
-              size="large"
-              type="primary"
-            >
-              {text("approve")}
-            </Button>
-            <Button block data-testid="suggestion-reject" disabled={actions.pending || isIncomplete} onClick={onReject}>
-              {text("reject")}
-            </Button>
-            <Typography.Text type="secondary">{text("approveHint")}</Typography.Text>
-          </>
-        ) : (
-          <Typography.Text type="secondary">{text("approveForbidden")}</Typography.Text>
-        )}
-      </Flex>
+        </ul>
+      </Radio.Group>
     );
   };
 
-  return (
-    <Card
-      className="dispatch-card"
-      data-testid="dispatch-trucks"
-      extra={
-        order ? (
-          <Typography.Text type="secondary">
-            {[format.weight(order.load), format.volume(order.load)].filter(Boolean).join(", ")}
-          </Typography.Text>
-        ) : null
-      }
-      title={text("title")}
-    >
-      {content()}
-    </Card>
-  );
+  return <div data-testid="dispatch-trucks">{content()}</div>;
 }
