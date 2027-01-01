@@ -875,13 +875,9 @@
   width: 100%;
 }
 
-// Chừa sẵn không gian cho dòng lỗi dưới ô bắt buộc để bấm Lưu form trong ngăn không bị nhảy.
+// Chừa sẵn chỗ cho dòng lỗi; antd tự bù đúng khoảng này khi báo lỗi nên form trong ngăn không nhảy.
 .form-drawer .ant-form-item {
   margin-bottom: 24px;
-}
-
-.form-drawer .ant-form-item-with-help {
-  margin-bottom: 2px;
 }
 
 /* Bản đồ nhỏ tràn hết bề ngang của ngăn, như trong bản vẽ. */
