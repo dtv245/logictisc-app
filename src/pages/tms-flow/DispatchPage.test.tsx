@@ -257,7 +257,7 @@ describe("Điều phối: bản đồ và hai cột", () => {
 
   it("đáy bản đồ nêu giờ hẹn của đơn; chưa lấy được đường bộ thì nói rõ là nối thẳng", async () => {
     backend.replies.road = { isError: true, isFallbackStraightLine: false, isLoading: false, routeCoordinates: [] };
-    backend.replies[QUEUE] = page([order(1024, { requestedDeliveryDate: "2027-01-05T09:00:00Z" })]);
+    backend.replies[QUEUE] = page([order(1024, { requestedDeliveryDate: new Date(2027, 0, 5, 16).toISOString() })]);
     renderPage();
     const progress = await screen.findByRole("region", { name: "Đơn 1024" });
     expect(progress).toHaveTextContent("Dĩ An đến Cái Răng");
