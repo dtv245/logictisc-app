@@ -2190,7 +2190,7 @@ export const enMessages = {
       }
     },
     driverPayPoliciesTitle: "Driver Pay Policies",
-    policiesSubtitle: "Manage driver compensation rules with immutable version history and audit compliance.",
+    policiesSubtitle: "Changing a rate creates a new version, old versions stay as they were",
     createPolicyBtn: "Create Pay Policy",
     createPolicyTitle: "Create Driver Pay Policy",
     newVersionTitle: "Create New Policy Version",

@@ -306,7 +306,11 @@
       flex: 0 1 180px;
 
       &--search {
-        flex: 0 1 220px;
+        flex: 0 1 260px;
+
+        @include m.respond-to("mobile") {
+          flex: 1 1 100%;
+        }
       }
     }
   }
@@ -966,7 +970,7 @@
 /* Khung bên phải của form dài đi theo khi cuộn. */
 .form-aside {
   position: sticky;
-  top: 80px;
+  top: 16px;
 }
 
 /* Tổng tiền: tên khoản bên trái, số tiền thẳng hàng bên phải. */

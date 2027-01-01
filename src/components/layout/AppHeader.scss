@@ -120,7 +120,7 @@
     display: contents;
   }
 
-  .page-heading__title {
+  .app-header__heading > .page-heading__title {
     flex: 1 1 120px;
 
     // Nút chính chiếm gần hết thanh: tên dài thì xuống hai dòng, trang con có thêm nút quay lại nên chữ nhỏ hơn.
@@ -131,6 +131,7 @@
       -webkit-line-clamp: 2;
       font-size: 18px;
       line-height: 20px;
+      white-space: normal;
     }
 
     &:has(> .ant-btn) h2.ant-typography {

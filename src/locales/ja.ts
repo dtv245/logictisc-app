@@ -1385,7 +1385,7 @@ export const jaMessages = {
       }
     },
     driverPayPoliciesTitle: "ドライバー給与規程",
-    policiesSubtitle: "不変のバージョン履歴と監査コンプライアンスを備えたドライバー報酬ルールを管理します。",
+    policiesSubtitle: "単価の変更は新しいバージョンとして保存され、旧バージョンはそのまま残ります",
     createPolicyBtn: "規程を作成",
     createPolicyTitle: "ドライバー給与規程の作成",
     newVersionTitle: "新しいポリシーバージョンの作成",
