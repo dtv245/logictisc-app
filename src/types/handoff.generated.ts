@@ -1,4 +1,4 @@
-/** Generated transport catalog: 489 schemas. Run scripts/generate-handoff-types.py; do not edit.
+/** Generated transport catalog: 497 schemas. Run scripts/generate-handoff-types.py; do not edit.
  * Required/optional follow OAS; optional alone does not prove response non-nullability.
  * Semantic notes apply to CurrentUserResponse and metadata clears; runtime validators remain separate. */
 export type AcceptRequest = { "idempotencyKey": string; "expectedInputFingerprint": string; };
@@ -149,11 +149,13 @@ export type ApiResponseRoleView = { "success"?: boolean; "code"?: string; "messa
 export type ApiResponseRoutePreviewView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: RoutePreviewView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
 export type ApiResponseRunResult = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: RunResult; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
 export type ApiResponseSessionDetail = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: SessionDetail; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseSettingsView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: SettingsView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
 export type ApiResponseShipmentCostView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: ShipmentCostView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
 export type ApiResponseSuggestion = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Suggestion; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
 export type ApiResponseSummary = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: Summary; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
 export type ApiResponseTaxAssessment = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TaxAssessment; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
 export type ApiResponseTerminalView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TerminalView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
+export type ApiResponseTestResult = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TestResult; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
 export type ApiResponseTransitTimeReport = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TransitTimeReport; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
 export type ApiResponseTripDriverAssignmentView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TripDriverAssignmentView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
 export type ApiResponseTripEtaView = { "success"?: boolean; "code"?: string; "message"?: string; "data"?: TripEtaView; "errors"?: Array<ApiError>; "meta"?: ResponseMeta; "params"?: Record<string, unknown> | null; };
@@ -385,6 +387,7 @@ export type Profile = { "jurisdiction"?: PayrollJurisdiction; "workerClassificat
 export type ProfileView = { "id"?: string; "employeeId"?: string; "jurisdiction"?: PayrollJurisdiction; "workerClassification"?: "EMPLOYEE" | "CONTRACTOR"; "effectiveFrom"?: string; "effectiveTo"?: string; "version"?: number; "active"?: boolean; };
 export type ProfitabilityMileageMetrics = { "totalMiles"?: MetricDto; "loadedMiles"?: MetricDto; "emptyMiles"?: MetricDto; "revenuePerTotalMile"?: MetricDto; "costPerTotalMile"?: MetricDto; "breakEvenLoadedRate"?: MetricDto; };
 export type Provenance = { "source"?: Source; "context"?: CandidateContext; "evidenceReference"?: string; "evidenceVersion"?: string; "unit"?: string; "observedAt"?: string; "expiresAt"?: string; "maxAgeSeconds"?: number; };
+export type ProviderView = { "provider"?: string; "defaultModel"?: string; "model"?: string; "keyLast4"?: string; "updatedAt"?: string; };
 export type Publish = { "code": string; "version"?: number; "membershipStates": { [key: string]: boolean; }; "capacityStates": { [key: string]: boolean; }; "activityStates": { [key: string]: "PRODUCTIVE" | "NON_PRODUCTIVE" | "EXCLUDED" | "UNAVAILABLE"; }; "sources": Array<Source>; "approvalReference": string; };
 export type PublishRequest = { "code": string; "version"?: number; "eligibilitySourcePolicy": Policy; "scoringPolicy": OptimizationScoringPolicy; "approvalReference": string; };
 export type PublishedPolicy = { "id"?: string; "code"?: string; "version"?: number; "eligibilitySourcePolicy"?: Policy; "scoringPolicy"?: OptimizationScoringPolicy; "approvalReference"?: string; "publishedBy"?: string; "publishedAt"?: string; };
@@ -431,11 +434,14 @@ export type Run = { "id"?: string; "policyId"?: string; "createdAt"?: string; "p
 export type RunAuditView = { "id"?: string; "runType"?: string; "status"?: string; "loadId"?: string; "modelName"?: string; "promptVersion"?: string; "inputTokens"?: number; "outputTokens"?: number; "totalTokens"?: number; "estimatedCostUsd"?: number; "latencyMs"?: number; "errorMessage"?: string; "resultSummary"?: string; "createdAt"?: string; };
 export type RunRequest = { "idempotencyKey"?: string; "policyId"?: string; "targets"?: Array<Target>; "driverIds"?: Array<string>; "truckIds"?: Array<string>; "sourceSelections"?: Array<SourceSelection>; "tenantScope"?: string; };
 export type RunResult = { "sessionId"?: string; "sessionNumber"?: number; "status"?: string; "runStatus"?: string; "resultCode"?: string; "mode"?: string; "rankingSource"?: string; "modelUsed"?: string; "tokensUsed"?: TokenUsage; "estimatedCostUsd"?: number; "summary"?: string; "suggestions"?: Array<Suggestion>; };
+export type SaveRequest = { "choice": string; "model"?: string; "apiKey"?: string; };
 export type SchedulePayrollPaymentRequest = { "idempotencyKey": string; "paymentMethod": string; "providerKey"?: string; "destinationReference"?: string; };
 export type Scope = { "loadId": string; "tripId": string; "driverId": string; "truckId": string; };
 export type Score = { "policy"?: OptimizationScoringPolicy; "components"?: { [key: string]: ComponentResult; }; "finalScore"?: number; };
+export type ServerView = { "provider"?: string; "model"?: string; };
 export type SessionDetail = { "id"?: string; "number"?: number; "mode"?: string; "status"?: string; "triggeredByUserId"?: string; "startedAt"?: string; "completedAt"?: string; "modelUsed"?: string; "decisionCount"?: number; "estimatedCostUsd"?: number; "summary"?: string; "errorMessage"?: string; "decisions"?: Array<Suggestion>; "decisionsPagination"?: PageInfo; };
 export type SetPickupBusinessDateRequest = { "requestedPickupBusinessDate": string; "provenance": PickupBusinessDateProvenance; "expectedChangeId"?: string; };
+export type SettingsView = { "choice"?: string; "canStoreKeys"?: boolean; "server"?: ServerView; "providers"?: Array<ProviderView>; };
 export type SettlementAdjustmentRequest = { "idempotencyKey": string; "reason": string; "lines": Array<Line>; };
 export type SettlementLineView = { "id"?: string; "lineType"?: string; "lineClass"?: string; "loadId"?: string; "tripId"?: string; "description"?: string; "quantity"?: number; "unit"?: string; "rate"?: number; "amount"?: number; "currency"?: string; "sourceId"?: string; };
 export type SettlementReversalRequest = { "reason": string; };
@@ -457,6 +463,8 @@ export type TaxDecision = { "requirement": string; "reasonCode": string; "reason
 export type TaxEvidence = { "assessmentId"?: string; "loadId"?: string; "customerId"?: string; "sourceType"?: string; "sourceReference"?: string; "jurisdiction"?: string; "taxableBasis"?: number; "taxAmount"?: number; "currency"?: string; "policyVersion"?: string; "assessedAt"?: string; "assessedBy"?: string; };
 export type TenantDefault = { "jurisdiction": PayrollJurisdiction; };
 export type TerminalView = { "id"?: string; "name"?: string; "code"?: string; "countryCode"?: string; "type"?: string; "notes"?: string; "addressCity"?: string; "addressCountry"?: string; "addressLine1"?: string; "addressLine2"?: string; "addressState"?: string; "addressZipCode"?: string; "latitude"?: number; "longitude"?: number; "workingHoursOpen"?: string; "workingHoursClose"?: string; "createdAt"?: string; "lastModifiedAt"?: string; };
+export type TestRequest = { "provider": string; "model"?: string; "apiKey"?: string; };
+export type TestResult = { "status"?: string; "models"?: Array<string>; };
 export type TokenUsage = { "input"?: number; "output"?: number; "total"?: number; "measured"?: boolean; };
 export type Totals = { "distanceMeters"?: number; "travelSeconds"?: number; "waitSeconds"?: number; "serviceSeconds"?: number; "estimatedCompletion"?: string; };
 export type TransitTimeReport = { "eligibleLoadCount"?: number; "averageTransitMinutes"?: number; };
