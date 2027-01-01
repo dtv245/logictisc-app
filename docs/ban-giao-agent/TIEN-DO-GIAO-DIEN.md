@@ -14,7 +14,7 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 | 2 | `feat/ui-khung-app` | `feat/ui-nen-mau` | https://github.com/dtv245/logictisc-app/pull/36 | xong |
 | 3 | `feat/ui-danh-sach-va-form` | `feat/ui-khung-app` | https://github.com/dtv245/logictisc-app/pull/37 | xong |
 | 4 | `feat/ui-dieu-phoi` | `feat/ui-danh-sach-va-form` | https://github.com/dtv245/logictisc-app/pull/38 | xong |
-| 5 | `feat/ui-tong-quan-bao-cao` | `feat/ui-dieu-phoi` | | đang làm |
+| 5 | `feat/ui-tong-quan-bao-cao` | `feat/ui-dieu-phoi` | https://github.com/dtv245/logictisc-app/pull/39 | xong |
 
 ## Việc
 
