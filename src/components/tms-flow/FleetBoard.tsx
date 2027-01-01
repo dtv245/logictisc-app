@@ -1,7 +1,7 @@
 /** Tab Theo dõi: danh sách xe và bản đồ dùng chung một bộ lọc; xe đang chọn nằm trên địa chỉ trang. */
 import { Alert, Button, Empty } from "antd";
 import { Truck } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
@@ -10,11 +10,13 @@ import { FleetVehicleCard } from "@/components/map/FleetVehicleCard";
 import { WorkspaceMap } from "@/components/tms-flow/DispatchWorkspace";
 import { FleetList } from "@/components/tms-flow/FleetList";
 import { SidePanel } from "@/components/tms-flow/SidePanel";
+import { StopReorderCard } from "@/components/tms-flow/StopReorderCard";
 import { TripLogCard } from "@/components/tms-flow/TripLogCard";
 import { TripProgress } from "@/components/tms-flow/TripProgress";
 import { useWorkspace, useWorkspaceUpdatedAt } from "@/components/tms-flow/WorkspaceContext";
 import { useFleet } from "@/hooks/tms-flow/useFleet";
 import { useFleetRoutes } from "@/hooks/tms-flow/useFleetRoutes";
+import { useStopReorder } from "@/hooks/tms-flow/useStopReorder";
 import type { FleetFilter } from "@/types/tms-flow/fleet.types";
 import { filterFleet, parseFleetFilter } from "@/utils/tms-flow/fleet";
 import { workspacePadding } from "@/utils/tms-flow/workspacePadding";
@@ -33,6 +35,15 @@ export const FleetBoard = ({ isAllowed }: { isAllowed: boolean }) => {
   const isMissing = Boolean(selectedId) && !selected && !fleet.isLoading && !fleet.isError;
   const shown = filterFleet(fleet.vehicles, filter, query);
   const routes = useFleetRoutes(fleet.vehicles);
+
+  const reorder = useStopReorder({ refetch: fleet.refetch, vehicle: selected });
+  const offeredStops = reorder.appliedAt ? undefined : reorder.proposal?.stops;
+  /** Cùng xe đó nhưng đi theo thứ tự được đề xuất, để lấy tuyến tím. */
+  const offered = useMemo(
+    () => (selected && offeredStops ? [{ ...selected, stops: offeredStops }] : []),
+    [offeredStops, selected],
+  );
+  const offeredRoute = useFleetRoutes(offered).get(offered[0]?.truck.id ?? "");
 
   const show = (next: { filter?: FleetFilter; truckId?: string }) => {
     const nextFilter = next.filter ?? filter;
@@ -79,6 +90,12 @@ export const FleetBoard = ({ isAllowed }: { isAllowed: boolean }) => {
     }
     return (
       <>
+        <StopReorderCard
+          isReference={offeredRoute?.isReference === true}
+          key={`reorder-${selected.truck.id}`}
+          reorder={reorder}
+          vehicle={selected}
+        />
         <div className="panel-card panel-card--flush">
           <FleetVehicleCard
             key={selected.truck.id}
@@ -125,6 +142,8 @@ export const FleetBoard = ({ isAllowed }: { isAllowed: boolean }) => {
           onSelect={toggle}
           others="dots"
           padding={workspacePadding(panels.isStacked, Boolean(selected?.trip))}
+          proposed={offeredRoute && { isDrawing: reorder.sending === "apply", line: offeredRoute.remaining }}
+          routeKey={reorder.appliedAt ? String(reorder.appliedAt) : undefined}
           routes={routes}
           selected={selected}
           vehicles={shown}

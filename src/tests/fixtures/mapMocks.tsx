@@ -17,3 +17,7 @@ export const MapView = () => null;
 export const FleetRouteLayer = ({ lines }: { lines: unknown[] }) => <output data-testid="route-count">{lines.length}</output>;
 
 export const MapTerminals = () => null;
+
+export const ProposedRouteLayer = ({ isDrawing }: { isDrawing: boolean }) => (
+  <output data-testid="proposed-route">{isDrawing ? "drawing" : "still"}</output>
+);

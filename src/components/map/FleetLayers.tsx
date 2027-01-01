@@ -8,6 +8,7 @@ import { FleetLegend } from "@/components/map/FleetLegend";
 import { FleetRouteLayer } from "@/components/map/FleetRouteLayer";
 import { MapMarker } from "@/components/map/MapMarker";
 import { MapView } from "@/components/map/MapView";
+import { ProposedRouteLayer } from "@/components/map/ProposedRouteLayer";
 import { MapTerminals } from "@/components/map/TerminalLayer";
 import { useFleetFormat } from "@/hooks/tms-flow/useFleetFormat";
 import { MAP_ICON_PALETTE } from "@/lib/mapbox/mapIcons";
@@ -35,12 +36,16 @@ interface FleetLayersProps {
   onSelect: (truckId: string) => void;
   /** Khoảng trống chừa quanh tuyến cho các thẻ nằm đè lên bản đồ. */
   padding: MapPadding;
+  /** Tuyến của xe đang chọn theo thứ tự điểm dừng được đề xuất; `isDrawing` là lúc đang áp dụng. */
+  proposed?: { isDrawing: boolean; line: MapboxLngLat[] };
   routes: ReadonlyMap<string, FleetRoute>;
   /**
    * Chọn một xe thì các xe khác còn lại gì: `all` giữ nguyên cả tuyến, `dots` chỉ còn dấu xe,
    * `none` ẩn hẳn.
    */
   others?: "all" | "dots" | "none";
+  /** Đổi khi tuyến của xe đang chọn vừa đổi, để bản đồ thu vừa tuyến mới. */
+  routeKey?: string;
   selected?: FleetVehicle;
   vehicles: readonly FleetVehicle[];
   /** Đổi khi người dùng lọc, để bản đồ ôm lại các xe còn hiện. */
@@ -52,6 +57,8 @@ export const FleetLayers = ({
   onSelect,
   others = "none",
   padding,
+  proposed,
+  routeKey = "",
   routes,
   selected,
   vehicles,
@@ -71,7 +78,12 @@ export const FleetLayers = ({
   const lines = routed.flatMap(({ truck }) => {
     const route = routes.get(truck.id);
     return route
-      ? [{ done: route.done, isFaded: truck.id !== selected?.truck.id, remaining: route.remaining }]
+      ? [{
+          done: route.done,
+          isFaded: truck.id !== selected?.truck.id,
+          isReplaced: proposed?.isDrawing,
+          remaining: route.remaining,
+        }]
       : [];
   });
   const stops = routed.flatMap(({ etas, stops: tripStops, truck }) => {
@@ -104,6 +116,7 @@ export const FleetLayers = ({
     <>
       <MapTerminals />
       <FleetRouteLayer lines={lines} />
+      {proposed ? <ProposedRouteLayer {...proposed} /> : null}
       {stops.map(({ badge, color, isDone, key, label, point }) => (
         <MapMarker className={markerClass(point)} key={key} label={label} position={point}>
           <span
@@ -135,11 +148,11 @@ export const FleetLayers = ({
         </MapMarker>
       ))}
       <MapView
-        focusKey={[only?.truck.id ?? viewKey, lines.length > 0, points.length > 0, isWide].join("|")}
+        focusKey={[only?.truck.id ?? viewKey, routeKey, lines.length > 0, points.length > 0, isWide].join("|")}
         padding={padding}
         points={points}
       />
-      {hasLegend ? <FleetLegend /> : null}
+      {hasLegend ? <FleetLegend hasProposal={proposed !== undefined} /> : null}
     </>
   );
 };

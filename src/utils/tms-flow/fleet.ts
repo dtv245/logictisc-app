@@ -51,7 +51,7 @@ export const buildFleet = (
   return trucks
     .map((truck): FleetVehicle => {
       const trip = tripByTruck.get(truck.id);
-      const { etas, stops } = (trip && plans[String(trip.id)]) ?? EMPTY_PLAN;
+      const { etas, serviceMinutes, stops } = (trip && plans[String(trip.id)]) ?? EMPTY_PLAN;
       const situation = describeTripSituation(stops, etas);
       const openState = situation.lateMinutes === null ? "running" : "late";
       const state = trip ? openState : truckState(truck);
@@ -60,6 +60,7 @@ export const buildFleet = (
         group: groupOf(state),
         plate: truckPlate(truck),
         position: lngLat(truck.currentLocationLatitude, truck.currentLocationLongitude),
+        serviceMinutes,
         situation,
         state,
         stops,

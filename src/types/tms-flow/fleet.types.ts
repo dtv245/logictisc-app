@@ -13,6 +13,8 @@ export type FleetState = "late" | "running" | "available" | "maintenance" | "sto
 /** Điểm dừng và giờ dự kiến của một chuyến; giờ dự kiến để trống khi backend chưa tính được. */
 export interface TripPlan {
   etas: StopEta[];
+  /** Số phút xếp dỡ mỗi điểm mà backend dùng để tính giờ dự kiến. */
+  serviceMinutes?: number;
   stops: TripStopExecution[];
 }
 
@@ -21,6 +23,7 @@ export interface FleetVehicle {
   group: FleetGroup;
   plate: string;
   position: MapboxLngLat | null;
+  serviceMinutes?: number;
   situation: TripSituation;
   state: FleetState;
   stops: TripStopExecution[];

@@ -84,7 +84,7 @@ export const FleetList = ({ filter, fleet, onFilter, onQuery, onSelect, query, r
   const { t } = useTranslation();
   const counts = countFleet(fleet.vehicles);
   const retry = (
-    <Button onClick={fleet.refetch} size="small">
+    <Button onClick={() => void fleet.refetch()} size="small">
       {t("actions.retry")}
     </Button>
   );
