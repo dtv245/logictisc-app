@@ -15,10 +15,6 @@
   @include m.tabular-nums;
 }
 
-.font-semibold {
-  font-weight: v.$font-weight-semibold !important;
-}
-
 .sr-only {
   @include m.visually-hidden;
 }
