@@ -91,6 +91,18 @@ test("finance menu group opens and closes with keyboard and keeps focus on its t
   await expect(trigger).toBeFocused();
 });
 
+test("collapsed menu group keeps focus when Escape follows Enter right away", async ({ page }) => {
+  await page.goto("/e2e/fixtures/sider-role-fixture.html?role=ACCOUNTANT&route=%2Foperations");
+  const trigger = page.getByRole("menuitem", { name: "Tài chính" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  // Thư viện đưa tiêu điểm vào bảng con trễ vài khung hình, nên phải xem lại sau khi bảng đã đóng hẳn.
+  await expect(page.getByRole("menuitem", { name: "Hóa đơn" })).toBeHidden();
+  await page.waitForTimeout(400);
+  await expect(trigger).toBeFocused();
+});
+
 test("quick search opens by click, Enter, Space and Ctrl K, takes the typing and gives focus back", async ({ page }) => {
   await page.goto("/e2e/fixtures/sider-fixture.html?route=%2Ftrips");
   const trigger = page.getByRole("button", { name: "Tìm đơn, chuyến, biển số" });

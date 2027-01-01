@@ -101,7 +101,15 @@ export const AppSider = ({
             ?.querySelector<HTMLElement>(`.ant-menu-submenu-title[data-menu-id$="${triggerKey}"]`)
             ?.focus();
         focusTrigger();
-        requestAnimationFrame(focusTrigger);
+        // Sau Enter, thư viện đợi 6 khung hình mới đưa tiêu điểm vào bảng con; Escape nhấn sớm hơn thì phải giành lại.
+        let framesLeft = 10;
+        const keepFocus = () => {
+          const focused = document.activeElement;
+          if (!focused || focused === document.body || focused.closest(".ant-menu-submenu-popup")) focusTrigger();
+          framesLeft -= 1;
+          if (framesLeft > 0) requestAnimationFrame(keepFocus);
+        };
+        requestAnimationFrame(keepFocus);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
