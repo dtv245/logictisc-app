@@ -1,11 +1,10 @@
 /** Hàng ô số đầu màn. Ô có địa chỉ thì cả ô là một link; dòng nhỏ cho biết số đó gồm những gì. */
-import { ArrowDownOutlined, ArrowUpOutlined } from "@ant-design/icons";
 import { Button, Card, Skeleton, theme } from "antd";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
-import { ToneIcon } from "@/components/dashboard/ToneIcon";
 import type { CardState } from "@/types/dashboard/overview.types";
 import type { StatusTone } from "@/types/status.types";
 import { EMPTY_VALUE_PLACEHOLDER } from "@/utils/formatters/display";
@@ -32,6 +31,7 @@ const KpiBody = ({ item }: { item: Kpi }) => {
   const { change, icon, isAlarming, label, state, sub, tone, unit, value } = item;
   const { t } = useTranslation();
   const { token } = theme.useToken();
+  const alarm = isAlarming ? { color: statusColors(tone, token).text } : undefined;
   const changeColor = change ? statusColors(change.isGood ? "success" : "error", token).text : undefined;
 
   const figures = () => {
@@ -46,14 +46,14 @@ const KpiBody = ({ item }: { item: Kpi }) => {
     }
     return (
       <>
-        <div className="overview-kpi__value" style={isAlarming ? { color: statusColors(tone, token).text } : undefined}>
+        <div className="overview-kpi__value" style={alarm}>
           {value ?? EMPTY_VALUE_PLACEHOLDER}
           {unit && value !== null ? <small>{` ${unit}`}</small> : null}
         </div>
         <div className="overview-kpi__sub">
           {change ? (
             <span style={{ color: changeColor }}>
-              {change.isUp ? <ArrowUpOutlined aria-hidden="true" /> : <ArrowDownOutlined aria-hidden="true" />}
+              {change.isUp ? <ArrowUp size={12} aria-hidden="true" /> : <ArrowDown size={12} aria-hidden="true" />}
               <span className="sr-only">{t(change.isUp ? "overview.business.up" : "overview.business.down")}</span>
               {` ${change.text} `}
             </span>
@@ -68,7 +68,7 @@ const KpiBody = ({ item }: { item: Kpi }) => {
     <>
       <div className="overview-kpi__head">
         <span>{label}</span>
-        <ToneIcon tone={tone}>{icon}</ToneIcon>
+        <span aria-hidden="true" className="overview-kpi__icon" style={alarm}>{icon}</span>
       </div>
       {figures()}
     </>

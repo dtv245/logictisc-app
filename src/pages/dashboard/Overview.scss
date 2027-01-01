@@ -45,12 +45,31 @@
   }
 }
 
+.overview-kpi.ant-card-hoverable:hover {
+  border-color: var(--color-primary);
+}
+
+// Tên ô một dòng để các số đứng thẳng hàng; màn rất hẹp thì cho xuống dòng, không cắt chữ.
 .overview-kpi__head {
   display: flex;
   gap: 8px;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   color: var(--color-text-secondary);
+  white-space: nowrap;
+
+  @media (max-width: 359.98px) {
+    white-space: normal;
+  }
+}
+
+.overview-kpi__icon {
+  display: inline-flex;
+
+  .lucide {
+    width: 20px;
+    height: 20px;
+  }
 }
 
 .overview-kpi__value {
@@ -63,6 +82,7 @@
   small {
     font-weight: 400;
     font-size: 14px;
+    line-height: 1;
   }
 }
 
@@ -172,9 +192,44 @@
 
     .ant-card-extra {
       justify-content: flex-start;
+      max-width: 100%;
       margin: 0;
       padding: 0;
     }
+
+    .ant-card-extra > .ant-segmented {
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    // Nút mở bản đồ lớn nằm cùng hàng với tên thẻ, không chiếm riêng một hàng.
+    > .ant-card > .ant-card-head {
+      position: relative;
+    }
+
+    .overview-map__open {
+      position: absolute;
+      inset-block-start: 8px;
+      inset-inline-end: 12px;
+    }
+  }
+}
+
+/* Hai thẻ ngắn xếp chồng cạnh một thẻ cao, để không thừa khoảng trống. */
+.overview-stack {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+
+  @media (min-width: 992px) {
+    flex-basis: calc((100% - 32px) / 3 - 0.1px);
+  }
+
+  > .overview-card {
+    flex: 1 1 auto;
   }
 }
 
@@ -230,7 +285,7 @@
 }
 
 .overview-map__canvas {
-  height: 600px;
+  height: 460px;
 
   @media (max-width: 767.98px) {
     height: 360px;

@@ -13,8 +13,8 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 | 1 | `feat/ui-nen-mau` | `feat/form-tai-chinh-luong` | https://github.com/dtv245/logictisc-app/pull/35 | xong |
 | 2 | `feat/ui-khung-app` | `feat/ui-nen-mau` | https://github.com/dtv245/logictisc-app/pull/36 | xong |
 | 3 | `feat/ui-danh-sach-va-form` | `feat/ui-khung-app` | https://github.com/dtv245/logictisc-app/pull/37 | xong |
-| 4 | `feat/ui-dieu-phoi` | `feat/ui-danh-sach-va-form` | | đang làm |
-| 5 | `feat/ui-tong-quan-bao-cao` | `feat/ui-dieu-phoi` | | chưa |
+| 4 | `feat/ui-dieu-phoi` | `feat/ui-danh-sach-va-form` | https://github.com/dtv245/logictisc-app/pull/38 | xong |
+| 5 | `feat/ui-tong-quan-bao-cao` | `feat/ui-dieu-phoi` | | đang làm |
 
 ## Việc
 
@@ -78,9 +78,9 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 
 | Mục | Việc | Trạng thái | Phần không làm và lý do |
 |---|---|---|---|
-| 7 | Sắp lại Tổng quan, giữ đủ thẻ | chưa | |
-| 7 | Báo cáo thành trang `/reports` | chưa | |
-| 7 | Biểu đồ | chưa | |
+| 7 | Sắp lại Tổng quan, giữ đủ thẻ | xong | "So với hôm qua", "so với tuần trước": API vận hành không có kỳ trước nên không ghi |
+| 7 | Báo cáo thành trang `/reports` | xong | Chỉ có kỳ tháng; báo cáo tuần và quý chưa có API (mục 9) |
+| 7 | Biểu đồ | xong | |
 | 8 | Hóa đơn, phiếu thu, lợi nhuận | chưa | |
 | 8 | Quyết toán, bảng lương | chưa | |
 | 8 | Khách hàng, kho bãi, chấm công, giấy tờ, tài liệu | chưa | |
@@ -101,3 +101,5 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 - PR 4, bố cục: từ 1281 đến 1439 chỉ mở một cột mỗi lúc; link có sẵn đơn hoặc xe thì mở cột phải; màn xếp dọc mà chưa chọn xe thì ẩn cột chi tiết; thẻ tiến trình chừa một dải dưới để logo và ghi công Mapbox luôn nhìn thấy.
 - PR 4, nội dung: số trên tab Chờ duyệt là số đơn, không phải số đề xuất; phím mũi tên đổi đơn nhưng không đổi cột, bấm hoặc Enter mới đổi; ô dặn AI và nút chạy nằm ở cột phải; bảng lý do loại xe gộp vào thẻ xe; nút "Tạo đơn hàng" có cả ở Theo dõi; duyệt hoặc từ chối xong thì chuyển sang đơn kế tiếp; `/tms/approvals` vẫn dẫn về `/tms/dispatch`.
 - PR 4, đổi thứ tự điểm dừng: nhãn là "Gợi ý" chứ không phải "AI gợi ý" vì đây là phép tính, không phải AI viết; nhãn trễ trên thẻ tính theo điểm cuối, giống thẻ tiến trình; viền đỏ khi điểm cuối đang trễ, tím khi không trễ, xanh lá khi đã áp dụng; bấm "Bỏ qua" hoặc "Hoàn tác" thì không đề xuất lại cho tới khi chuyến có thay đổi; thẻ giữ nguyên trong lúc gửi, tuyến mới vẽ xong mới báo đã đổi.
+- PR 5, Tổng quan: bản đồ thấp lại còn 460px để hàng "Chuyến hôm nay" lộ ra ngay ở màn 1440x900; "Việc cần làm" hiện 7 việc đầu, phần còn lại vẫn mở được như cũ; "Sự cố" và "Giấy tờ" xếp chồng cạnh "Lịch xe" để không thừa khoảng trống; nút "Điều phối" trong thẻ "Đơn chưa có xe" thành nút thường vì nút tím đã có trên thanh.
+- PR 5, Báo cáo: nút làm mới và "Xuất báo cáo" nằm trên thanh; "Chi phí theo loại" đổi từ xanh dương sang tím (một dãy một màu); link cũ `?tab=business` của người không có quyền vẫn ở lại Tổng quan.

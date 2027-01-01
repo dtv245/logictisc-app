@@ -57,7 +57,7 @@ export const CostCard = ({ report }: { report: BusinessReports["costs"] }) => {
       state={report}
       title={t("overview.business.costTitle")}
     >
-      <BarList color={chartColors(token)[1]} rows={rows} />
+      <BarList color={chartColors(token)[0]} rows={rows} />
     </OverviewCard>
   );
 };
@@ -92,7 +92,7 @@ export const ReceivablesCard = ({ report }: { report: BusinessReports["aging"] }
 
   // Trong hạn là xanh, quá hạn là đỏ, không có hạn trả là xám; không chia đỏ thành nhiều sắc độ khó phân biệt.
   const colorOf = (id: string) => {
-    if (id === "current") return token.blue6;
+    if (id === "current") return statusColors("processing", token).text;
     return id === "noDueDate" ? token.colorTextTertiary : statusColors("error", token).text;
   };
   const buckets = (report.data?.buckets ?? []).flatMap(({ amount, id }) => {
@@ -114,7 +114,7 @@ export const ReceivablesCard = ({ report }: { report: BusinessReports["aging"] }
     >
       <div aria-hidden="true" className="overview-segments">
         {segments.map(({ color, id, percent, value }) => (
-          <span key={id} style={{ background: color, color: token.colorTextLightSolid, flexGrow: value }}>
+          <span key={id} style={{ background: color, color: token.colorBgContainer, flexGrow: value }}>
             {percent >= LABELLED_PERCENT ? `${percent}%` : null}
           </span>
         ))}

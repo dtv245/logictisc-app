@@ -1,6 +1,6 @@
 /** Ba thẻ cuối của tab vận hành: sự cố đang mở, giấy tờ đến hạn, hoạt động gần đây. */
-import { SafetyCertificateOutlined, WarningOutlined } from "@ant-design/icons";
 import { theme, Timeline, Typography } from "antd";
+import { IdCard, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -44,7 +44,7 @@ export const IncidentsCard = ({ hasMore, items, now, state }: WatchCardProps<Ope
           return (
             <OverviewRow
               end={detectedAt ? <Typography.Text type="secondary">{recent(detectedAt, now)}</Typography.Text> : null}
-              icon={<WarningOutlined />}
+              icon={<TriangleAlert />}
               key={id}
               sub={reason}
               title={
@@ -86,7 +86,7 @@ export const ExpiringCard = ({ items, state }: WatchCardProps<DriverExpiringItem
                 tone={expiryTone(daysUntilExpiry)}
               />
             }
-            icon={<SafetyCertificateOutlined />}
+            icon={<IdCard />}
             key={`${itemId}-${type}`}
             sub={t("overview.expiring.sub", { date: date(expiryDate), type: t(`drivers.paper.${type}`) })}
             title={<Link to={recordPath(routes.resources.drivers.show, driverId)}>{driverName}</Link>}

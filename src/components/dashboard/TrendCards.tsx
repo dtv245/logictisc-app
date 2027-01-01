@@ -36,6 +36,7 @@ const useChartStyle = () => {
     axis: { axisLine: false, tick, tickLine: false },
     colors: chartColors(token),
     cursor: { fill: token.colorFillTertiary },
+    cursorLine: { stroke: token.colorBorder },
     grid: token.colorBorderSecondary,
     label: { fill: token.colorText, fontSize: 12 },
     surface: token.colorBgContainer,
@@ -58,6 +59,9 @@ interface RevenueCardProps {
   state: CardState;
 }
 
+/** Dòng đầu của thẻ khi rê chuột: "Tháng 8/2026", trục chỉ ghi "T8". */
+const fullMonth = (_: unknown, payload: ReadonlyArray<{ payload?: { month?: string } }>) => payload[0]?.payload?.month;
+
 const inMillions = (amount: number | null) => (amount === null ? null : Math.round((amount / MILLION) * 100) / 100);
 
 export const RevenueCard = ({ now, points, state }: RevenueCardProps) => {
@@ -68,8 +72,9 @@ export const RevenueCard = ({ now, points, state }: RevenueCardProps) => {
   const text = (key: string, values?: Record<string, unknown>) => t(`overview.business.${key}`, values);
   const today = dayjs(now);
 
-  const data = points.map(({ cost, month, revenue }) => ({
+  const data = points.map(({ cost, key, month, revenue }) => ({
     cost: inMillions(cost),
+    month: text("monthYear", { month, year: key.slice(0, 4) }),
     name: text("monthShort", { month }),
     revenue: inMillions(revenue),
   }));
@@ -115,10 +120,15 @@ export const RevenueCard = ({ now, points, state }: RevenueCardProps) => {
       ) : (
         <ResponsiveContainer height={TREND_HEIGHT} width="100%">
           <BarChart accessibilityLayer barGap={2} data={data} margin={{ bottom: 0, left: -16, right: 8, top: 20 }}>
-            <CartesianGrid stroke={grid} vertical={false} />
+            <CartesianGrid stroke={grid} strokeDasharray="4 4" vertical={false} />
             <XAxis dataKey="name" {...axis} />
             <YAxis tickFormatter={(value: number) => number(value)} {...axis} />
-            <Tooltip cursor={cursor} formatter={(value) => number(Number(value), 2)} {...tooltip} />
+            <Tooltip
+              cursor={cursor}
+              formatter={(value) => text("millionValue", { value: number(Number(value), 2) })}
+              labelFormatter={fullMonth}
+              {...tooltip}
+            />
             <Bar dataKey="revenue" fill={colors[0]} isAnimationActive={false} maxBarSize={24} name={text("revenue")} radius={[4, 4, 0, 0]}>
               <LabelList dataKey="revenue" formatter={(value) => number(Number(value), 1)} position="top" {...label} />
             </Bar>
@@ -142,12 +152,16 @@ interface OnTimeCardProps {
 export const OnTimeCard = ({ points, reports, state }: OnTimeCardProps) => {
   const { t } = useTranslation();
   const { duration, number } = useOverviewFormat();
-  const { axis, colors, grid, label, surface, tooltip } = useChartStyle();
+  const { axis, colors, cursorLine, grid, label, surface, tooltip } = useChartStyle();
   const text = (key: string, values?: Record<string, unknown>) => t(`overview.business.${key}`, values);
   const report = reports.onTime.data;
   const delays = reports.delays.data;
 
-  const data = points.map(({ month, onTime }) => ({ name: text("monthShort", { month }), onTime }));
+  const data = points.map(({ key, month, onTime }) => ({
+    month: text("monthYear", { month, year: key.slice(0, 4) }),
+    name: text("monthShort", { month }),
+    onTime,
+  }));
   const known = data.flatMap(({ onTime }) => (onTime === null ? [] : [onTime]));
   // Trục bắt đầu ở bội số 10 ngay dưới tháng thấp nhất để thấy được thay đổi.
   const low = Math.max(0, Math.floor((Math.min(...known) - 1) / 10) * 10);
@@ -174,10 +188,15 @@ export const OnTimeCard = ({ points, reports, state }: OnTimeCardProps) => {
     >
       <ResponsiveContainer height={ON_TIME_HEIGHT} width="100%">
         <LineChart accessibilityLayer data={data} margin={{ bottom: 0, left: -20, right: 24, top: 20 }}>
-          <CartesianGrid stroke={grid} vertical={false} />
+          <CartesianGrid stroke={grid} strokeDasharray="4 4" vertical={false} />
           <XAxis dataKey="name" {...axis} />
           <YAxis domain={[low, 100]} tickCount={3} {...axis} />
-          <Tooltip formatter={(value) => `${number(Number(value), 1)}%`} {...tooltip} />
+          <Tooltip
+            cursor={cursorLine}
+            formatter={(value) => `${number(Number(value), 1)}%`}
+            labelFormatter={fullMonth}
+            {...tooltip}
+          />
           <Line
             connectNulls={false}
             dataKey="onTime"

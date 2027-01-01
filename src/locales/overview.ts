@@ -192,7 +192,7 @@ export const overview = {
       overdueSub: "trên {{total}} triệu phải thu",
       million: "triệu",
       millionValue: "{{value}} triệu",
-      samePeriod: "so với cùng kỳ tháng {{month}}",
+      samePeriod: "so cùng kỳ tháng {{month}}",
       vsMonth: "so với tháng {{month}}",
       noCompare: "Tháng {{month}} không có số để so sánh",
       points: "{{value}} điểm",
