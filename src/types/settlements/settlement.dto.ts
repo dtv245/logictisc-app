@@ -81,6 +81,14 @@ export interface PayPeriodView {
   status: string;
 }
 
+/** `POST /api/pay-periods`; ngày trả lương có thể để trống. */
+export interface CreatePayPeriodPayload {
+  periodCode: string;
+  startDate: string;
+  endDate: string;
+  paymentDate?: string | null;
+}
+
 export interface ValidationReasonPayload {
   reason: string;
 }

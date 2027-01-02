@@ -1,13 +1,17 @@
 import { useWarnAboutChange } from "@refinedev/core";
+import { Form } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { DriverPayPolicyForm } from "@/components/settlements/DriverPayPolicyForm";
+import { useSubmitError } from "@/hooks/forms/useSubmitError";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
-import type { DriverPayPolicyRequest, DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
+import type { DriverPayPolicyFormValues, DriverPayPolicyRequest, DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
 
 const FORM_ID = "driver-pay-policy-form";
+/** Form nhập theo km và phần trăm, backend lưu theo dặm và tỷ lệ. */
+const BACKEND_FIELDS = { perMileRate: "perKmRate", revenuePercentage: "revenuePercentageInput" } as const;
 
 export interface DriverPayPolicyModalProps {
   open: boolean;
@@ -15,7 +19,7 @@ export interface DriverPayPolicyModalProps {
   previousPolicy?: DriverPayPolicyView;
   isSubmitting: boolean;
   onClose: () => void;
-  /** Trả về `true` khi backend đã lưu. */
+  /** Trả về `true` khi backend đã lưu; lỗi ném ra để hiện trong hộp. */
   onSubmit: (request: DriverPayPolicyRequest) => Promise<boolean>;
 }
 
@@ -30,16 +34,27 @@ export const DriverPayPolicyModal = ({
   const { t } = useTranslation();
   const guard = useSubmitGuard();
   const { setWarnWhen, warnWhen } = useWarnAboutChange();
-  const { onCancel } = useDiscardConfirm(onClose);
+  const [form] = Form.useForm<DriverPayPolicyFormValues>();
+  const problem = useSubmitError(form, { fieldMap: BACKEND_FIELDS });
+  const { onCancel } = useDiscardConfirm(() => {
+    problem.clear();
+    onClose();
+  });
 
   const handleSubmit = (request: DriverPayPolicyRequest) =>
     guard(async () => {
-      if (await onSubmit(request)) setWarnWhen(false);
+      problem.clear();
+      try {
+        if (await onSubmit(request)) setWarnWhen(false);
+      } catch (error) {
+        problem.fail(error);
+      }
     });
 
   return (
     <ResourceModalFrame
       confirmLoading={isSubmitting}
+      errorAlert={problem.message}
       formId={FORM_ID}
       maskClosable={!warnWhen}
       okText={previousPolicy ? t("settlements.submitNewVersion") : t("settlements.submitCreatePolicy")}
@@ -50,6 +65,7 @@ export const DriverPayPolicyModal = ({
     >
       <DriverPayPolicyForm
         disabled={isSubmitting}
+        form={form}
         formId={FORM_ID}
         onSubmit={(request) => void handleSubmit(request)}
         onValuesChange={() => setWarnWhen(true)}

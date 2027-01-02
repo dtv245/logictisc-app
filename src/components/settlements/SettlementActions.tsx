@@ -75,7 +75,8 @@ export const SettlementActions = ({ actions, gapCount, onOpenDialog, settlement 
           }
           disabled={actions.pending || !actions.canExecute(next)}
           onConfirm={async () => {
-            await actions.execute({ action: next });
+            // Lỗi hiện trên trang (`CommandError`), nên hộp hỏi đóng lại để thấy được.
+            await actions.execute({ action: next }).catch(() => undefined);
           }}
           title={t(`driverSettlements.actions.${next}`)}
           triggerAriaLabel={t(`driverSettlements.actions.${next}`)}

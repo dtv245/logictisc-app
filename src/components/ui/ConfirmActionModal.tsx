@@ -117,7 +117,7 @@ export function ConfirmActionModal({
           </Button>,
         ]}
         keyboard={!isPending}
-        maskClosable={!isPending}
+        maskClosable={false}
         closable={!isPending}
       >
         {description}

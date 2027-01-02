@@ -41,7 +41,7 @@ describe("chi trả cho một tài xế", () => {
     fireEvent.change(within(dialog).getByLabelText("Bank or payout provider"), { target: { value: "configured-bank" } });
     fireEvent.change(within(dialog).getByLabelText("Account number or recipient ID"), { target: { value: "account-reference" } });
     fireEvent.click(submit);
-    expect(await within(dialog).findByText("Configure an authoritative payment provider before dispatch.")).toBeInTheDocument();
+    expect(await within(dialog).findByText(/Configure an authoritative payment provider before dispatch\./)).toBeInTheDocument();
     expect(within(dialog).getByText(/provider-request/)).toBeInTheDocument();
     fireEvent.click(submit);
 

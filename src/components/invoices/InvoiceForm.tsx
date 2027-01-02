@@ -277,7 +277,7 @@ export const InvoiceForm = ({
               </Flex>
               <Flex gap={8} vertical>
                 <Button block type="primary" {...saveButtonProps} htmlType="submit" onClick={undefined}>
-                  {isEdit ? t("actions.save") : text("saveDraft")}
+                  {text(isEdit ? "save" : "saveDraft")}
                 </Button>
                 <Button block onClick={onCancel}>{t("actions.cancel")}</Button>
               </Flex>

@@ -1,8 +1,8 @@
 import type { BaseRecord, CrudFilter } from "@refinedev/core";
-import { useCan } from "@refinedev/core";
+import { useCan, useNavigation } from "@refinedev/core";
 import { Col, Row, type TableProps } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
 
@@ -12,7 +12,6 @@ import { BaseTable } from "@/components/ui/BaseTable";
 import { RefreshButton } from "@/components/crud/RefreshButton";
 import { ResourceListToolbar } from "@/components/crud/ResourceListToolbar";
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
-import { ResourceEditModal } from "@/components/crud/ResourceEditModal";
 import { ResourceActionContext } from "@/components/crud/ResourceActionContext";
 import { ResourceQuickView } from "@/components/crud/ResourceQuickView";
 import { ResourceStatusTabs } from "@/components/crud/ResourceStatusTabs";
@@ -50,8 +49,6 @@ interface ResourceListPageProps<TData extends BaseRecord> {
   filterOptions?: Readonly<Record<string, readonly { label: string; value: string }[]>>;
   /** Bộ lọc khởi tạo của bảng (ví dụ lọc chuyến theo xe từ `?truck=`). */
   initialFilters?: CrudFilter[];
-  /** Màn có form riêng thì mở trang sửa ở đây thay cho popup sửa dựng từ định nghĩa trường. */
-  onEdit?: (id: string | number) => void;
   /** Bấm vào dòng thì mở trang riêng của bản ghi thay cho ngăn xem nhanh. */
   onOpen?: (id: string | number) => void;
   /** Ngăn xem nhanh riêng của màn; bỏ trống thì dùng ngăn chung dựng từ định nghĩa trường. */
@@ -71,7 +68,6 @@ export const ResourceListPage = <TData extends BaseRecord>({
   resource,
   headerButtons,
   initialFilters,
-  onEdit,
   onOpen,
   quickView,
   summary,
@@ -130,8 +126,6 @@ export const ResourceListPage = <TData extends BaseRecord>({
     setFilters,
   });
 
-  const [editId, setEditId] = useState<string | number | null>(null);
-
   const { closeView, openView, viewId } = useQuickViewParam();
 
   const isEditable = isEditableResourceName(resource);
@@ -166,10 +160,8 @@ export const ResourceListPage = <TData extends BaseRecord>({
     />
   );
 
-  const showEdit = useCallback(
-    (id: string | number) => (onEdit ? onEdit(id) : setEditId(id)),
-    [onEdit],
-  );
+  const { edit } = useNavigation();
+  const showEdit = useCallback((id: string | number) => edit(resource, id), [edit, resource]);
   const openRecord = useCallback(
     ({ id }: BaseRecord) => {
       if (id !== undefined) (onOpen ?? openView)(id);
@@ -294,15 +286,6 @@ export const ResourceListPage = <TData extends BaseRecord>({
         {footer}
       </div>
 
-      {isEditable && capabilities.edit && !onEdit && (
-        <ResourceEditModal
-          id={editId}
-          onClose={() => setEditId(null)}
-          resource={resource}
-          visible={Boolean(editId)}
-        />
-      )}
-
       {quickView?.({ id: viewId, onClose: closeView })}
       {quickView || onOpen ? null : (
         <ResourceQuickView
@@ -310,11 +293,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
           id={viewId}
           isEditable={canEditRecord}
           onClose={closeView}
-          onEdit={(id) => {
-            // Trang sửa riêng là một địa chỉ mới, nên Quay lại sẽ về đúng ngăn đang xem.
-            if (!onEdit) closeView();
-            showEdit(id);
-          }}
+          onEdit={showEdit}
           resource={resource}
           statusLabelOf={statusLabelOf}
         />

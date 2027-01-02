@@ -9,8 +9,8 @@
 |---|---|---|---|---|---|
 | 1 | `fix/form-loi-nang` | `main` | L-01..L-06, L-09, L-10 | đã mở | https://github.com/dtv245/logictisc-app/pull/31 |
 | 2 | `feat/form-chuan-chung` | `fix/form-loi-nang` | C-01..C-16 dùng chung, `CHUAN-FORM.md`, bộ kiểm thử chung, L-11, L-13 | đã mở | https://github.com/dtv245/logictisc-app/pull/32 |
-| 3 | `feat/form-doi-xe-van-hanh` | `feat/form-chuan-chung` | Khách hàng, kho bãi, xe, tài xế, đơn hàng, chuyến xe, điều phối, L-07, L-08, L-12, L-14 | đang làm | — |
-| 4 | `feat/form-tai-chinh-luong` | `feat/form-doi-xe-van-hanh` | F-01, hóa đơn, phiếu thu, quyết toán, lương, xóa code form không dùng | chưa làm | — |
+| 3 | `feat/form-doi-xe-van-hanh` | `feat/form-chuan-chung` | Khách hàng, kho bãi, xe, tài xế, đơn hàng, chuyến xe, điều phối, L-07, L-08, L-12, L-14 | đã mở | https://github.com/dtv245/logictisc-app/pull/33 |
+| 4 | `feat/form-tai-chinh-luong` | `feat/form-doi-xe-van-hanh` | F-01, hóa đơn, phiếu thu, quyết toán, lương, xóa code form không dùng | đã mở | https://github.com/dtv245/logictisc-app/pull/34 |
 
 ## 2. Lỗi đã xác nhận (Mục 3)
 
@@ -36,7 +36,7 @@
 | Mã | Hạng mục | Nhánh | Trạng thái | Phần chưa làm / Ghi chú |
 |---|---|---|---|---|
 | C-01..C-16 | Chuẩn chung + `docs/ban-giao-agent/CHUAN-FORM.md` + bộ kiểm thử dùng chung | `feat/form-chuan-chung` | xong | Đã viết `CHUAN-FORM.md`, cập nhật `EntityFormFrame`, `ResourceModalFrame` (520/860px + `errorAlert`), `EntityPicker` (C-11 dòng phụ + mục mờ kèm lý do), `useResourceEditContract` (C-13 `Giữ bản của tôi`), và dựng bộ kiểm thử dùng chung `src/tests/fixtures/formContractSuite.ts` (bài 2, 3, 4, 6). |
-| F-01 | Mở kỳ lương (`POST /api/pay-periods`) + kiểm tra chuỗi quyết toán/lương | `feat/form-tai-chinh-luong` | chưa làm | Nút ở màn Quyết toán + empty state, chống chồng ngày, nút sang Chính sách khi thiếu |
+| F-01 | Mở kỳ lương (`POST /api/pay-periods`) + kiểm tra chuỗi quyết toán/lương | `feat/form-tai-chinh-luong` | xong | Nút "Mở kỳ lương" ở màn Quyết toán, trong lời báo chưa có kỳ của hộp Tính quyết toán và màn Bảng lương. Điền sẵn tháng kế tiếp, báo trùng ngày dưới ô ngày, trùng mã dưới ô mã. Thiếu chính sách thì có lối sang màn Chính sách lương. Đã thử cả chuỗi với backend chạy ở máy, xem mục 7. |
 
 ## 4. Từng form trong hệ thống (Mục 5)
 
@@ -77,15 +77,15 @@
 ### Tài chính và lương
 | Form | Tệp | Nhánh | Trạng thái | Phần chưa làm / Lý do |
 |---|---|---|---|---|
-| Hóa đơn: tạo, sửa | `invoices/InvoiceForm` | `feat/form-tai-chinh-luong` | chưa làm | L-02..L-05 (PR 1); hoàn thiện C-01..C-16 (PR 4) |
-| Phiếu thu | `payments/PaymentForm` | `feat/form-tai-chinh-luong` | chưa làm | L-02, L-03 (PR 1); hoàn thiện C-01..C-16 (PR 4) |
-| Ghi chú, hủy phiếu thu | `PaymentNoteForm`, `PaymentCancelModal` | `feat/form-tai-chinh-luong` | chưa làm | Hủy bắt buộc có lý do, lỗi theo ô, kiểm thử lưu |
-| Chính sách trả tài xế | `settlements/DriverPayPolicyForm`, `DriverPayPolicyModal` | `feat/form-tai-chinh-luong` | chưa làm | L-03 (PR 1); nhắc trước khi lưu rằng chính sách không sửa được (PR 4) |
-| Mở kỳ lương (F-01) | `settlements/*` | `feat/form-tai-chinh-luong` | chưa làm | Dựng mới theo F-01 |
-| Tính quyết toán | `settlements/CalculateSettlementModal` | `feat/form-tai-chinh-luong` | chưa làm | Chuẩn C-01..C-16, xử lý `DRIVER_PAY_POLICY_UNAVAILABLE`, kiểm thử chuỗi |
-| Điều chỉnh, duyệt, khóa, mở lại quyết toán | `CreateAdjustmentModal`, `SettlementReasonModal` | `feat/form-tai-chinh-luong` | chưa làm | Chuẩn C-01..C-16, kiểm thử chuỗi |
-| Tính lương, hẹn trả, đối soát | `payroll/PayrollCalculateCard`, `RecentPayrolls`, `SchedulePayrollPaymentModal`, `ReconcilePayrollPaymentModal` | `feat/form-tai-chinh-luong` | chưa làm | Chuẩn C-01..C-16, kiểm thử chuỗi |
-| Xóa code form không dùng | `create.tsx`/`edit.tsx` của 9 resource 404, `ResourceCreatePage`, `ResourceEditPage`, kiểm tra `ResourceEditModal` & `resourceForms.ts` | `feat/form-tai-chinh-luong` | chưa làm | Kiểm tra toàn bộ import và hộp của `pages/products/list.tsx` trước khi xóa |
+| Hóa đơn: tạo, sửa | `invoices/InvoiceForm` | `feat/form-tai-chinh-luong` | xong | Lưu khi trống báo dưới ô, nút "Lưu hóa đơn" khi sửa. Đã lập và mở lại một hóa đơn nháp trên backend ở máy. |
+| Phiếu thu | `payments/PaymentForm` | `feat/form-tai-chinh-luong` | xong | Lỗi một chỗ, lỗi địa chỉ người trả tự mở khối địa chỉ. Đã ghi một phiếu trên backend ở máy. |
+| Ghi chú, hủy phiếu thu | `PaymentNoteForm`, `PaymentCancelModal` | `feat/form-tai-chinh-luong` | xong | Hủy bắt buộc có lý do, hỏi trước khi bỏ dở. Đã sửa ghi chú và hủy phiếu trên backend ở máy, lý do được lưu. |
+| Chính sách trả tài xế | `settlements/DriverPayPolicyForm`, `DriverPayPolicyModal` | `feat/form-tai-chinh-luong` | xong | Nhắc trước khi lưu rằng chính sách không sửa được, lỗi nằm trong hộp. Đã tạo trên backend ở máy. |
+| Mở kỳ lương (F-01) | `settlements/*` | `feat/form-tai-chinh-luong` | xong | `crud/PayPeriodCreateButton`, xem F-01. |
+| Tính quyết toán | `settlements/CalculateSettlementModal` | `feat/form-tai-chinh-luong` | xong | Có nút mở kỳ khi chưa có kỳ, lối sang Chính sách lương khi `DRIVER_PAY_POLICY_UNAVAILABLE`. Đã tính trên backend ở máy. |
+| Điều chỉnh, duyệt, khóa, mở lại quyết toán | `CreateAdjustmentModal`, `SettlementReasonModal` | `feat/form-tai-chinh-luong` | xong | Lỗi theo ô, một chỗ. Vai không đọc được đơn, chuyến thì không thấy hai ô chọn đó (trước đây bị từ chối 403). Đã gửi duyệt, duyệt, khóa, điều chỉnh trên backend ở máy. |
+| Tính lương, hẹn trả, đối soát | `payroll/PayrollCalculateCard`, `RecentPayrolls`, `SchedulePayrollPaymentModal`, `ReconcilePayrollPaymentModal` | `feat/form-tai-chinh-luong` | xong | Bấm đúp không còn làm hộp xác nhận tự đóng. Sai số tiền, tiền tệ, người nhận hoặc mã giao dịch khi đối soát thì báo dưới đúng ô. Đã chạy tới "Đã chi trả xong", phần thuế dùng bộ tính giả (mục 7). |
+| Xóa code form không dùng | `create.tsx`/`edit.tsx` của 9 resource 404, `ResourceCreatePage`, `ResourceEditPage`, kiểm tra `ResourceEditModal` & `resourceForms.ts` | `feat/form-tai-chinh-luong` | xong | Xóa 18 trang tạo, sửa không mở được, `ResourceCreatePage`, `ResourceEditPage`, `ResourceEditModal` và phần chỉ chúng dùng. Không danh sách nào còn mở hộp sửa cũ. Bấm Sửa ở danh sách thì mở trang sửa. Giữ `resourceFormDefinitions` vì bộ lọc và ngăn xem còn dùng. |
 
 ## 5. Việc của backend (chỉ ghi lại, không tự làm)
 
@@ -96,9 +96,11 @@
 | `GET` danh sách cho quy tắc giá và hợp đồng giá | Có `POST /api/rating/rules`, `/api/rating/contracts` nhưng không đọc lại được danh sách, nên chưa làm được màn Bảng giá |
 | Cho ghi lý do sửa giá khi sửa đơn | Tạo đơn có (`pricing`), sửa đơn (`UpdateLoadRequest`) không có |
 | Chặn sửa chuyến COMPLETED và CANCELLED | Đã thử với chuyến COMPLETED, hiện backend vẫn nhận |
-| Chặn hai kỳ lương chồng ngày nhau | Hiện chỉ chặn trùng mã (`PAY_PERIOD_EXISTS`). Chưa kiểm tra xem hai kỳ chồng nhau có làm một chuyến được tính hai lần không |
+| Chặn hai kỳ lương chồng ngày nhau | Hiện chỉ chặn trùng mã (`PAY_PERIOD_EXISTS`). Đã thử ở máy: chuyến đã tính ở kỳ này thì kỳ chồng ngày bị từ chối (`SETTLEMENT_SOURCE_ALREADY_USED`), nên không trả hai lần, nhưng vẫn mở được kỳ thừa |
 | Không bắt buộc email tài xế, không bắt buộc mã bưu chính của kho bãi và đơn | Nhiều tài xế không có email, địa chỉ ở Việt Nam thường không ghi mã bưu chính |
 | Đọc và lưu cấu hình lương | Có lệnh ghi trong `/api/payroll/configuration`, chưa có lệnh đọc |
+| Thêm bộ tính thuế và bảo hiểm (`PayrollTaxAdapter`) | Backend chưa có bộ nào, nên mọi bảng lương dừng ở "Cần kiểm tra" và không duyệt, khóa, chi trả được |
+| Nối ngân hàng hoặc cổng chi trả lương | Bấm "Gửi lệnh chi trả" luôn bị từ chối vì chưa có nhà cung cấp nào được cấu hình |
 | Kiểm tra định dạng điện thoại, mã số thuế | Hiện backend nhận mọi chữ |
 | Bật dịch vụ tính đường đi (`ROUTE_OPTIMIZATION_OSRM_BASE_URL`) | Thiếu thì báo giá trả 503 và không tạo được đơn nếu không có quyền nhập giá tay |
 
@@ -109,3 +111,26 @@ Ghi chú địa chỉ Việt Nam: từ 01/07/2025 Việt Nam còn 34 tỉnh, th�
 - Bắt đầu từ `main` (`f7083004`) vì PR #28, PR #29 và PR #30 đã gộp vào `main`.
 - Đường dẫn dùng chung sau PR #30 đã chuyển sang `src/hooks/crud/`, `src/hooks/ui/`, `src/utils/http/apiErrorText.ts`; giữ nguyên cấu trúc thư mục hiện tại, đặt `useSubmitGuard` ở `src/hooks/forms/useSubmitGuard.ts` và `preventEnterSubmit` ở `src/utils/forms/preventEnterSubmit.ts`.
 - L-14 mã số thuế khách hàng: khi `addressCountry` còn để trống (do khối Địa chỉ thu gọn trên hộp tạo nhanh) hoặc chọn Việt Nam (`VN`/`Việt Nam`), áp dụng kiểm tra MST Việt Nam (10 số, 12 số hoặc 10-3 số); chỉ bỏ qua khi người dùng chọn rõ quốc gia ngoài Việt Nam.
+- Kỳ lương điền sẵn bắt đầu ngay sau kỳ cuối cùng, tới hết tháng đó. Chưa có kỳ nào thì lấy tháng sau. Mã đã có thì thêm số thứ tự.
+- Không đọc được danh sách kỳ thì khóa nút "Mở kỳ lương", vì không kiểm tra được trùng ngày.
+- Lệnh xác nhận rồi chạy (duyệt, khóa, gửi chi trả) hỏng thì đóng hộp xác nhận và hiện lỗi ở trang, để chỉ báo một chỗ.
+- Khung hộp form dùng chung tự đặt tên hộp theo tiêu đề, vì antd chỉ đặt tên khi tiêu đề nằm ở prop `title`.
+- Bấm ra ngoài không đóng hộp xác nhận: lần bấm thứ hai của một cú bấm đúp rơi vào nền và đóng luôn hộp vừa mở.
+- Không giới hạn độ dài ghi chú hóa đơn, mã giao dịch và diễn giải phiếu thu, vì backend không giới hạn.
+- Kiểm thử của trang tạo, sửa dựng sẵn được chuyển sang form đang dùng (sửa chuyến, thêm khách, form xe). Bài chỉ kiểm tra thành phần đã xóa thì xóa cùng thành phần đó.
+
+## 7. Đã thử với backend chạy ở máy
+
+Backend `main` (`4d77c81`), PostgreSQL 16, dữ liệu mẫu, cơ sở dữ liệu riêng có chữ "demo".
+
+| Bước | Kết quả |
+|---|---|
+| Tạo chính sách lương 3.000 đ/km | Được. Bấm đúp chỉ gửi một yêu cầu, Enter ở ô ngày không gửi |
+| Mở kỳ lương 10/2026 từ hộp Tính quyết toán | Được, kỳ mới tự được chọn. Trùng ngày và trùng mã báo dưới ô |
+| Tính quyết toán, gửi duyệt, duyệt, khóa | Được. 51 km thành 153.879 đ |
+| Tạo bản điều chỉnh | Được, trừ 50.000 đ |
+| Tính lương | Chạy, nhưng dừng ở "Cần kiểm tra" vì backend chưa có bộ tính thuế |
+| Gửi duyệt, duyệt, khóa sổ, hẹn chi trả | Được, sau khi thêm bộ tính thuế giả vào bản sao backend ở máy |
+| Gửi lệnh chi trả | Backend từ chối vì chưa nối ngân hàng. App hiện đúng lý do |
+| Đối soát | Được. Dòng cần đối soát được tạo thẳng trong cơ sở dữ liệu demo vì chưa có ngân hàng báo về |
+| Ghi phiếu thu, sửa ghi chú, hủy phiếu, lập hóa đơn nháp | Được |

@@ -13,12 +13,12 @@ import { MoneyInput } from "@/components/forms/MoneyInput";
 import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { routes } from "@/constants/routes";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
+import { useSubmitError } from "@/hooks/forms/useSubmitError";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import { usePayableInvoice, type PayableInvoice } from "@/hooks/payments/usePayableInvoice";
 import { usePaymentCommand } from "@/hooks/payments/usePaymentCommand";
 import { apiErrorText } from "@/utils/http/apiErrorText";
-import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 import { invoiceStatusLabel, isInvoiceCollectible } from "@/utils/invoices/invoiceStatus";
@@ -86,7 +86,8 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
   const discard = useDiscardConfirm(() => navigate(routes.resources.payments.list));
   const { open: notify } = useNotification();
   const [form] = Form.useForm();
-  const { error, isFrozen, isSaving, run } = usePaymentCommand();
+  const problem = useSubmitError(form);
+  const { isFrozen, isSaving, run } = usePaymentCommand();
   const text = (key: string, values?: Record<string, string>) => t(`payments.form.${key}`, values);
 
   const values = (Form.useWatch([], { form, preserve: true }) ?? {}) as Partial<PaymentCreateValues>;
@@ -108,9 +109,15 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
 
   const save = (formValues: PaymentCreateValues) =>
     guard(async () => {
+      problem.clear();
       const saved = await run(
         (commands) => (commands.hasCreateIntent() ? commands.retryCreate() : commands.create({ ...formValues, amountCurrency: currency })),
-        { onError: (failure) => applyBackendFieldErrors(form, failure.errors ?? {}) },
+        {
+          onError: (failure) => {
+            if (Object.keys(failure.errors ?? {}).some((field) => field.startsWith("billingAddress"))) setIsAddressOpened(true);
+            problem.fail(failure);
+          },
+        },
       );
       if (!saved) return;
       setWarnWhen(false);
@@ -214,10 +221,10 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
           <Card className="form-aside" title={invoice ? text("summary", { number: String(invoice.number) }) : text("summaryEmpty")}>
             <Flex gap={16} vertical>
               <PayableSummary amount={Number(values.amountAmount ?? 0)} payable={payable} />
-              {error ? (
+              {problem.message ? (
                 <Alert
                   description={isFrozen ? text("unknownResult") : undefined}
-                  message={apiErrorText(error, t, t("queryError.title"))}
+                  message={problem.message}
                   showIcon
                   type="error"
                 />

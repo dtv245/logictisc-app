@@ -46,7 +46,8 @@ describe("CreateAdjustmentModal", () => {
     const onCreated = vi.fn(); await renderFinance(<Probe onCreated={onCreated} />, request, { listRequest });
     fireEvent.click(await screen.findByRole("button", { name: "Open correction" })); const dialog = await screen.findByRole("dialog"); await fill(dialog);
     fireEvent.click(within(dialog).getByRole("button", { name: "Create Adjustment" })); expect(await within(dialog).findByText("Amount needs verification")).toBeInTheDocument();
-    expect(within(dialog).getByText(/adjustment-request/)).toBeInTheDocument();
+    // Lỗi đã nằm dưới ô thì không lặp lại ở đầu hộp.
+    expect(within(dialog).queryByTestId("modal-error-alert")).not.toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("button", { name: "Create Adjustment" }));
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith(childId));
     expect(request).toHaveBeenCalledTimes(2);
@@ -66,5 +67,14 @@ describe("CreateAdjustmentModal", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Create Adjustment" }));
     await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
     expect(request.mock.calls[0]?.[0].payload).toMatchObject({ lines: [{ amount: "18.25", loadId: "load-1043", tripId: "trip-77" }] });
+  });
+  it("hides the load and trip pickers from a role that cannot read those lists", async () => {
+    const list = vi.fn(listRequest);
+    await renderFinance(<Probe />, vi.fn(), { listRequest: list as typeof listRequest, role: "PAYROLL_MANAGER" });
+    fireEvent.click(await screen.findByRole("button", { name: "Open correction" })); const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByLabelText("Reason");
+    expect(within(dialog).queryByLabelText("Load")).not.toBeInTheDocument();
+    expect(within(dialog).queryByLabelText("Trip")).not.toBeInTheDocument();
+    expect(list).not.toHaveBeenCalled();
   });
 });

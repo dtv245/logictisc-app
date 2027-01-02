@@ -8,7 +8,6 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { payrollApi } from "@/api/payroll/payroll.api";
 import { ReconcilePayrollPaymentModal } from "@/components/payroll/ReconcilePayrollPaymentModal";
-import { CommandError } from "@/components/ui/CommandError";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -116,7 +115,6 @@ export const PayrollReconciliationPage = () => {
         showTitle
         title={title}
       />
-      <CommandError error={actions.error} />
       {query.isError ? (
         <QueryErrorState description={apiErrorText(query.error, t, t("crud.loadError"))} onRetry={() => void query.refetch()} retrying={query.isFetching} />
       ) : (

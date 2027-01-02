@@ -65,8 +65,10 @@ describe("PayrollReconciliationPage", () => {
     fireEvent.change(time, { target: { value: "02/10/2026 10:00" } });
     fireEvent.keyDown(time, { code: "Enter", key: "Enter" });
     fireEvent.click(confirm);
-    expect(await within(dialog).findByText("The bank counterparty does not match the scheduled destination.")).toBeInTheDocument();
-    expect(within(dialog).getByText(/case-conflict/)).toBeInTheDocument();
+    const mismatch = await within(dialog).findByText(/The bank counterparty does not match the scheduled destination\./);
+    // Lỗi của ô nào nằm dưới ô đó, không lặp lại ở đầu hộp.
+    expect(mismatch.closest(".ant-form-item")).toContainElement(within(dialog).getByLabelText("Recipient account number"));
+    expect(within(dialog).queryByTestId("modal-error-alert")).not.toBeInTheDocument();
 
     fireEvent.click(confirm);
     fireEvent.click(confirm);
@@ -84,6 +86,26 @@ describe("PayrollReconciliationPage", () => {
     expect(within(dialog).getByRole("button", { name: "Cancel" })).toBeDisabled();
     finish({ eventId: "bank-event", payment: { ...payment, status: "SUCCEEDED" }, reason: null, sourceKey: "applied-evidence", status: "APPLIED" });
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("lỗi không thuộc ô nào hiện ở đầu hộp kèm mã yêu cầu", async () => {
+    await renderFinance(<PayrollReconciliationPage />, async ({ method }) => {
+      if (method === "get") return cases;
+      throw new ApiHttpError({ code: "PAYMENT_RECONCILIATION_CASE_CLOSED", message: "Case closed", requestId: "case-conflict", statusCode: 409 });
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "Record bank result" }));
+    const dialog = await screen.findByRole("dialog");
+    for (const [label, value] of [
+      ["Bank", "verified-bank"], ["Transaction number on the statement", "unique-bank-transaction"], ["Recipient account number", "explicit-destination"],
+      ["Statement file name or number", "bank-statement-101"], ["Reason", "Verified statement"], ["Amount", "811.21"],
+    ] as const) fireEvent.change(within(dialog).getByLabelText(label), { target: { value } });
+    fireEvent.mouseDown(within(dialog).getByLabelText("Result on the statement"));
+    fireEvent.click(await screen.findByText("Paid", { selector: ".ant-select-item-option-content" }));
+    const time = within(dialog).getByLabelText("Transaction time");
+    fireEvent.change(time, { target: { value: "02/10/2026 10:00" } });
+    fireEvent.keyDown(time, { code: "Enter", key: "Enter" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Record bank result" }));
+    expect(await within(dialog).findByTestId("modal-error-alert")).toHaveTextContent("case-conflict");
   });
 
   it("người không làm lương thì không vào được và không tải gì", async () => {

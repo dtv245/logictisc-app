@@ -30,7 +30,8 @@ export const PayrollActions = ({ actions, run }: { actions: PayrollActionsResult
             disabled={actions.pending}
             key={command}
             onConfirm={async () => {
-              await actions.execute({ action: command });
+              // Lỗi hiện trên trang (`CommandError`), nên hộp hỏi đóng lại để thấy được.
+              await actions.execute({ action: command }).catch(() => undefined);
             }}
             title={label}
             triggerAriaLabel={label}

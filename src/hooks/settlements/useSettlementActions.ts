@@ -7,7 +7,6 @@ import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { DriverSettlementView, SettlementAdjustmentPayload, SettlementStatus } from "@/types/settlements/settlement.dto";
 import { ApiHttpError } from "@/lib/httpError";
 import { SETTLEMENT_ENDPOINTS } from "@/api/settlements/settlement.api";
-import { apiErrorText } from "@/utils/http/apiErrorText";
 
 export type SettlementCommand =
   | { action: "submitReview" | "approve" | "lock" | "resolveValidation" }
@@ -21,6 +20,7 @@ export const SETTLEMENT_COMMAND_STATES: Record<SettlementAction, readonly Settle
 };
 export interface UseSettlementActionsResult {
   pending: boolean;
+  /** Lỗi của lệnh không có hộp nhập, trang hiện một lần. */
   error: Error | null;
   /** Có quyền và quyết toán đang ở đúng bước. */
   canExecute: (action: SettlementAction) => boolean;
@@ -71,8 +71,8 @@ export function useSettlementActions(settlement: DriverSettlementView): UseSettl
       return result.data;
     } catch (cause) {
       const failure = cause instanceof Error ? cause : new Error(t("settlements.workflow.actionFailed"));
-      setError(failure);
-      open?.({ type: "error", message: t("settlements.workflow.actionFailed"), description: apiErrorText(failure, t, failure.message) });
+      // Lệnh có hộp nhập thì hộp đó tự hiện lỗi; lệnh bấm là chạy thì trang hiện (C-08).
+      if (!("payload" in command)) setError(failure);
       throw failure;
     } finally { flight.current = false; setPending(false); }
   };

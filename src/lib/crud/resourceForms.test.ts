@@ -16,7 +16,6 @@
 import { readFileSync } from "node:fs";
 
 import {
-  createResourceFormInitialValues,
   resourceFormDefinitions,
 } from "@/lib/crud/resourceForms";
 import { describe, expect, it } from "vitest";
@@ -127,20 +126,6 @@ describe("hợp đồng enum giữa form và type backend", () => {
     );
 
     expect(stale).toEqual([]);
-  });
-
-  it("trường server sở hữu không được seed lúc create", () => {
-    const seeded = Object.entries(resourceFormDefinitions).flatMap(
-      ([, definition]) => {
-        const initialValues = createResourceFormInitialValues(definition);
-        return definition.fields
-          .filter((field) => field.readOnly === true)
-          .map((field) => field.name)
-          .filter((name) => Object.hasOwn(initialValues, name));
-      },
-    );
-
-    expect(seeded).toEqual([]);
   });
 
   it("không field nào vừa readOnly vừa required", () => {

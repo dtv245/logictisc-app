@@ -14,7 +14,7 @@
 
 import { Alert, Button, Modal, Typography, type ButtonProps } from "antd";
 import type { ReactNode } from "react";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 export interface ResourceModalFrameProps {
@@ -68,6 +68,7 @@ export const ResourceModalFrame = ({
   const resolvedWidth = width ?? (size === "compact" ? 520 : 860);
   const resolvedCancelText = cancelText ?? t("actions.cancel", { defaultValue: "Hủy" });
   const resolvedOkText = okText ?? t("actions.save", { defaultValue: "Lưu" });
+  const titleId = useId();
   const modalContainerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(triggerElement ?? null);
 
@@ -96,6 +97,11 @@ export const ResourceModalFrame = ({
       return () => window.clearTimeout(timer);
     }
   }, [open]);
+
+  // a11y: antd chỉ đặt tên hộp theo prop `title`, còn tiêu đề ở đây nằm trong thân hộp
+  const nameDialog = useCallback((node: HTMLDivElement | null) => {
+    node?.closest('[role="dialog"]')?.setAttribute("aria-labelledby", node.id);
+  }, []);
 
   // a11y: Trả focus về trigger sau khi modal đóng
   const handleAfterClose = useCallback(() => {
@@ -138,13 +144,15 @@ export const ResourceModalFrame = ({
       >
         {/* Fixed Header: Tiêu đề + mô tả ngắn */}
         <div className="resource-form-modal__header">
-          {typeof title === "string" ? (
-            <Typography.Title className="resource-form-modal__title" level={4}>
-              {title}
-            </Typography.Title>
-          ) : (
-            <div className="resource-form-modal__title">{title}</div>
-          )}
+          <div id={titleId} ref={nameDialog}>
+            {typeof title === "string" ? (
+              <Typography.Title className="resource-form-modal__title" level={4}>
+                {title}
+              </Typography.Title>
+            ) : (
+              <div className="resource-form-modal__title">{title}</div>
+            )}
+          </div>
           {subtitle && (
             <Typography.Text className="resource-form-modal__subtitle" type="secondary">
               {subtitle}

@@ -51,6 +51,18 @@ describe("ConfirmActionModal", () => {
     });
   });
 
+  it("stays open when the second click of a double click lands on the backdrop", async () => {
+    renderConfirmAction(vi.fn());
+    fireEvent.click(screen.getByRole("button", { name: "Approve action" }));
+    await screen.findByRole("dialog", { name: "Confirm action" });
+    const backdrop = document.querySelector(".ant-modal-wrap")!;
+    fireEvent.mouseDown(backdrop);
+    fireEvent.click(backdrop);
+    expect(screen.getByRole("dialog", { name: "Confirm action" })).toBeInTheDocument();
+    expect(document.querySelector(".ant-modal-wrap")).toBeVisible();
+    expect(document.querySelector(".ant-modal.ant-zoom-leave")).toBeNull();
+  });
+
   it("closes after the action succeeds", async () => {
     const onConfirm = vi.fn().mockResolvedValue(undefined);
     renderConfirmAction(onConfirm);

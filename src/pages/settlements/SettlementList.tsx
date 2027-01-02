@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
+import { PayPeriodCreateButton } from "@/components/crud/PayPeriodCreateButton";
 import { ResourceListPage } from "@/components/crud/ResourceListPage";
 import { CalculateSettlementModal } from "@/components/settlements/CalculateSettlementModal";
 import { settlementColumns } from "@/components/settlements/settlement.columns";
@@ -38,6 +39,7 @@ export const SettlementList = () => {
             <CanAccess action="POLICY_VIEW" resource="driver-pay-policies">
               <LinkButton to={routes.resources.settlements.policies}>{t("driverSettlements.policies")}</LinkButton>
             </CanAccess>
+            <PayPeriodCreateButton />
             <CanAccess action="SETTLEMENT_CALCULATE" resource="settlements">
               <Button icon={<CalculatorOutlined />} onClick={() => setIsCalculating(true)} type="primary">
                 {t("driverSettlements.calculate")}

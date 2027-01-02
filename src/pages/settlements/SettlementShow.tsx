@@ -63,7 +63,7 @@ const SettlementDetail = ({ settlement }: { settlement: DriverSettlementView }) 
         tag={<SettlementStatusTag status={status} />}
         title={title}
       />
-      {dialog ? null : <CommandError error={actions.error} />}
+      <CommandError error={actions.error} />
       <SettlementSteps settlement={settlement} />
       <SettlementCheckAlert
         actions={actions}
