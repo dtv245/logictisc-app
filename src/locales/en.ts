@@ -1886,6 +1886,7 @@ export const enMessages = {
       initialLoadExtra: "The selected load will be attached right after the trip is created.",
       createPageTitle: "Create trip",
       createAction: "Create trip",
+      saveAction: "Save trip",
       editPageTitle: "Edit trip",
       locked: "This trip is {{status}} and can no longer be edited",
       lockedHint: "Completed or cancelled trips are locked to preserve execution and settlement history.",

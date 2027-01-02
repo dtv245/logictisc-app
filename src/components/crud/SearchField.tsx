@@ -9,7 +9,7 @@
  * Gõ phím chỉ cập nhật bản nháp; sau khi debounce mới đẩy giá trị lên cha, để mỗi
  * phím gõ không kéo theo một request danh sách.
  */
-import { Input } from "antd";
+import { Input, type InputProps } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -20,10 +20,11 @@ export interface SearchFieldProps {
   control: ResourceFilterControl;
   id?: string;
   onChange: (value: string | undefined) => void;
+  size?: InputProps["size"];
   value: string | undefined;
 }
 
-export const SearchField = ({ control, id, onChange, value }: SearchFieldProps) => {
+export const SearchField = ({ control, id, onChange, size, value }: SearchFieldProps) => {
   const { t } = useTranslation();
   const applied = value ?? "";
   const [draft, setDraft] = useState(applied);
@@ -63,6 +64,7 @@ export const SearchField = ({ control, id, onChange, value }: SearchFieldProps) 
       id={id}
       onChange={(event) => setDraft(event.target.value)}
       placeholder={control.kind === "search" ? t("filters.searchPlaceholder") : label}
+      size={size}
       style={{ width: "100%" }}
       value={draft}
     />

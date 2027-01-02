@@ -1,4 +1,4 @@
-/** Cột của danh sách hóa đơn. */
+/** Cột của danh sách hóa đơn (8 cột, gộp tiền trước thuế và thuế thành ô hai dòng). */
 import { createCrudColumns } from "@/components/crud/crudColumns";
 import {
   InvoiceActionCell,
@@ -7,6 +7,7 @@ import {
   InvoiceDueCell,
   InvoiceNumberCell,
   InvoiceSentCell,
+  InvoiceSubtotalCell,
 } from "@/components/invoices/InvoiceListCells";
 import { InvoiceStatusTags } from "@/components/invoices/InvoiceStatusTags";
 import type { Invoice } from "@/types/invoices/invoice.types";
@@ -40,13 +41,7 @@ export const invoiceColumns = createCrudColumns<Invoice>(
       dataIndex: "subtotalAmount",
       titleKey: "invoices.columns.subtotal",
       numeric: true,
-      render: (_, { subtotalAmount, subtotalCurrency }) => <InvoiceAmountCell amount={subtotalAmount} currency={subtotalCurrency} />,
-    },
-    {
-      dataIndex: "taxTotalAmount",
-      titleKey: "invoices.columns.tax",
-      numeric: true,
-      render: (_, { taxTotalAmount, taxTotalCurrency }) => <InvoiceAmountCell amount={taxTotalAmount} currency={taxTotalCurrency} />,
+      render: (_, invoice) => <InvoiceSubtotalCell invoice={invoice} />,
     },
     {
       dataIndex: "totalAmount",
@@ -58,7 +53,7 @@ export const invoiceColumns = createCrudColumns<Invoice>(
       dataIndex: "status",
       titleKey: "invoices.columns.status",
       sorter: true,
-      width: 160,
+      width: 170,
       render: (_, invoice) => <InvoiceStatusTags invoice={invoice} />,
     },
   ],

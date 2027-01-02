@@ -4,7 +4,7 @@
  */
 import { CheckCircleFilled, CloseCircleFilled, MinusCircleOutlined } from "@ant-design/icons";
 import { Button, Card, Descriptions, Flex, Form, Typography, theme, type DescriptionsProps, type FormInstance } from "antd";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TmsFlowMap } from "@/components/map/TmsFlowMap";
@@ -21,7 +21,8 @@ import { coordinatesDiffer } from "@/utils/geo/routeEstimate";
 interface LoadSummaryPanelProps {
   form: FormInstance;
   isEdit?: boolean;
-  renderActions: (isReady: boolean) => ReactNode;
+  onReadyChange?: (isReady: boolean) => void;
+  renderActions?: (isReady: boolean) => ReactNode;
 }
 
 const Check = ({ check }: { check: ReadinessCheck }) => {
@@ -49,7 +50,7 @@ const Check = ({ check }: { check: ReadinessCheck }) => {
   );
 };
 
-export function LoadSummaryPanel({ form, isEdit = false, renderActions }: LoadSummaryPanelProps) {
+export function LoadSummaryPanel({ form, isEdit = false, onReadyChange, renderActions }: LoadSummaryPanelProps) {
   const { i18n, t } = useTranslation();
   const { dayTime, money, number } = useLoadFormat();
   // Đọc cả ô không hiển thị (tọa độ, báo giá) để tóm tắt luôn khớp với dữ liệu sẽ gửi.
@@ -74,6 +75,10 @@ export function LoadSummaryPanel({ form, isEdit = false, renderActions }: LoadSu
   const durationMinutes = route.durationSeconds === null ? null : Math.round(route.durationSeconds / 60);
   const arrival = estimateDeliveryAt(values.requestedPickupDate as DateInput, durationMinutes)?.toISOString();
   const checks = loadReadiness(values, durationMinutes);
+  const isReady = checks.every(({ missing }) => missing.length === 0);
+  useEffect(() => {
+    onReadyChange?.(isReady);
+  }, [isReady, onReadyChange]);
   const goods = isEdit
     ? { packages: 0, weightKg: Number(values.weightKg) || null, volumeM3: Number(values.volumeM3) || null }
     : goodsTotals(values.items as LoadGoodsRow[] | undefined);
@@ -137,7 +142,7 @@ export function LoadSummaryPanel({ form, isEdit = false, renderActions }: LoadSu
           </Flex>
         </Flex>
       )}
-      {renderActions(checks.every(({ missing }) => missing.length === 0))}
+      {renderActions?.(isReady)}
     </Card>
   );
 }

@@ -96,9 +96,12 @@ export const AppSider = ({
       const triggerKey = flyoutKeys.at(-1);
       setFlyoutKeys([]);
       if (triggerKey) {
-        navRef.current
-          ?.querySelector<HTMLElement>(`.ant-menu-submenu-title[data-menu-id$="${triggerKey}"]`)
-          ?.focus();
+        const focusTrigger = () =>
+          navRef.current
+            ?.querySelector<HTMLElement>(`.ant-menu-submenu-title[data-menu-id$="${triggerKey}"]`)
+            ?.focus();
+        focusTrigger();
+        requestAnimationFrame(focusTrigger);
       }
     };
     window.addEventListener("keydown", handleKeyDown);

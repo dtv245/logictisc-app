@@ -35,17 +35,19 @@ vi.mock("@/components/crud/ResourceListPage", () => ({
     );
   },
 }));
-vi.mock("@refinedev/antd", () => ({
-  CreateButton: ({ children }: { children: ReactNode }) => <button type="button">{children}</button>,
-}));
-vi.mock("@/components/trips/TripCreateModal", () => ({
-  TripCreateModal: ({ trigger }: { trigger: (show: () => void) => ReactNode }) => trigger(() => undefined),
-}));
 vi.mock("@/components/trips/TripQuickView", () => ({
   TripQuickView: ({ id }: { id?: string }) => <div>{`xem nhanh ${id}`}</div>,
 }));
 
-const Address = () => <output data-testid="address">{useLocation().pathname}</output>;
+const Address = () => {
+  const loc = useLocation();
+  return (
+    <>
+      <output data-testid="address">{loc.pathname}</output>
+      <output data-testid="bg">{(loc.state as { backgroundLocation?: { pathname?: string } } | null)?.backgroundLocation?.pathname ?? ""}</output>
+    </>
+  );
+};
 const renderList = (address = "/trips") =>
   render(
     <MemoryRouter initialEntries={[address]}>
@@ -76,9 +78,17 @@ describe("TripList", () => {
     expect(screen.getByTestId("address")).toHaveTextContent("/tms/live-tracking");
   });
 
+  it("opens the create drawer route over /trips when clicking create", () => {
+    renderList("/trips");
+    fireEvent.click(screen.getByRole("link", { name: /tripList\.create|Tạo chuyến/ }));
+    expect(screen.getByTestId("address")).toHaveTextContent("/trips/create");
+    expect(screen.getByTestId("bg")).toHaveTextContent("/trips");
+  });
+
   it("hides the map and create buttons from people without those permissions", () => {
     received.allowed = new Set();
     renderList();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 });

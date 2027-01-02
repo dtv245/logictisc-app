@@ -1,9 +1,9 @@
 /** Điều phối: xếp xe cho đơn đang chờ và xem lại các đề xuất trước đây. */
-import { PlusOutlined } from "@ant-design/icons";
 import { useCan } from "@refinedev/core";
 import { Tabs } from "antd";
+import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 
 import { DispatchBoard } from "@/components/tms-flow/DispatchBoard";
 import { DispatchHistory } from "@/components/tms-flow/DispatchHistory";
@@ -12,12 +12,20 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { routes } from "@/constants/routes";
 import { useDispatchPermissions } from "@/hooks/tms-flow/useDispatchSuggestion";
+import { drawerLocationState } from "@/utils/router/backgroundLocation";
 
 const CreateLoadButton = () => {
   const { t } = useTranslation();
+  const location = useLocation();
   const canCreate = useCan({ action: "create", resource: "loads" }).data?.can === true;
   return canCreate ? (
-    <LinkButton icon={<PlusOutlined />} to={routes.resources.loads.create}>{t("loadList.create")}</LinkButton>
+    <LinkButton
+      icon={<Plus aria-hidden size={16} />}
+      state={drawerLocationState(location)}
+      to={routes.resources.loads.create}
+    >
+      {t("loadList.create")}
+    </LinkButton>
   ) : null;
 };
 

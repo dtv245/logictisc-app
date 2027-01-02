@@ -17,20 +17,58 @@ test("/loads là trang danh sách, có tab trạng thái và mỗi đơn một b
   // Cả trang chỉ hỏi thông tin thiếu một lượt.
   expect(calls.filter((call) => call.includes("/api/ai/loads/overview"))).toHaveLength(1);
 
-  await page.getByRole("tab", { name: "Đã giao" }).click();
+  // Thanh ngữ cảnh đưa các trạng thái thừa vào nút "..." của Tabs khi màn hẹp (mục 6.1).
+  const more = page.locator(".page-tabs .ant-tabs-nav-more");
+  if (await more.isVisible()) {
+    await more.click();
+    await page.getByRole("option", { name: "Đã giao" }).click();
+  } else {
+    await page.getByRole("tab", { name: "Đã giao" }).click();
+  }
   await expect(page.getByRole("row", row(1024))).toBeHidden();
   await expect(page.getByRole("row", row(1022))).toBeVisible();
   expect(calls.some((call) => call.startsWith("GET /api/loads?") && call.includes("status=DELIVERED"))).toBe(true);
 });
 
-test("bước tiếp theo và nút tạo đơn dẫn tới đúng màn", async ({ page }) => {
-  await openOrders(page, "/loads");
+test("bước tiếp theo dẫn tới Điều phối; nút Tạo đơn mở ngăn 680px trên nền danh sách, tải lại thì thành trang riêng", async ({ page }) => {
+  const calls = await openOrders(page, "/loads");
   await page.getByRole("link", { name: "Điều phối: đơn 1024" }).click();
   await expect(page).toHaveURL(/\/tms\/dispatch\?.*shipment=/u);
 
   await page.goBack();
+  const listCallsBefore = calls.filter((call) => call.startsWith("GET /api/loads?")).length;
   await page.getByRole("link", { name: "Tạo đơn hàng" }).click();
   await expect(page).toHaveURL(/\/loads\/create$/u);
+  const drawer = page.getByRole("dialog");
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByTestId("load-create-page")).toBeVisible();
+  await expect(drawer.getByRole("button", { name: "Tạo đơn" })).toBeVisible();
+  // Danh sách phía sau vẫn đứng yên, không tải lại khi mở ngăn.
+  await expect(page.getByRole("row", row(1024))).toBeVisible();
+  expect(calls.filter((call) => call.startsWith("GET /api/loads?")).length).toBe(listCallsBefore);
+
+  // Chưa nhập gì: nhấn Escape đóng ngay về /loads.
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(page).toHaveURL(/\/loads(\?|$)/u);
+
+  // Mở lại, nhập dở rồi nhấn Escape: hỏi xác nhận trước khi bỏ.
+  await page.getByRole("link", { name: "Tạo đơn hàng" }).click();
+  await expect(drawer).toBeVisible();
+  await drawer.getByLabel("Ghi chú cho tài xế").fill("Gọi trước 15 phút");
+  await page.keyboard.press("Escape");
+  const confirm = page.getByRole("dialog", { name: "Bỏ thay đổi?" });
+  await expect(confirm).toBeVisible();
+  await confirm.getByRole("button", { name: "Bỏ thay đổi" }).click();
+  await expect(drawer).toBeHidden();
+  await expect(page).toHaveURL(/\/loads(\?|$)/u);
+
+  // Mở lại rồi tải lại trang: không còn trang nền nên mở trang đầy đủ.
+  await page.getByRole("link", { name: "Tạo đơn hàng" }).click();
+  await expect(drawer).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId("load-create-page")).toBeVisible();
+  await expect(page.locator(".form-drawer")).toHaveCount(0);
 });
 
 test("ngăn xem nhanh nằm trên địa chỉ trang, mở và đóng được bằng bàn phím", async ({ page }) => {

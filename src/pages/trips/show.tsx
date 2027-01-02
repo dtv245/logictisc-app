@@ -2,7 +2,7 @@
 import { useCan, useShow } from "@refinedev/core";
 import { Alert, Card, Col, Flex, Row, Skeleton } from "antd";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { TripCargoCard } from "@/components/trips/show/TripCargoCard";
@@ -19,13 +19,16 @@ import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import type { Trip } from "@/types/trips/trip.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
+import { drawerLocationState } from "@/utils/router/backgroundLocation";
 import { isStatus } from "@/utils/status/statusMatch";
 import { isClosedTripStatus } from "@/utils/trips/tripDisplay";
 
 export const TripShow = () => {
   const { t } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
-  const { queryResult } = useShow<Trip, ApiError>({ resource: "trips" });
+  const { id } = useParams();
+  const { queryResult } = useShow<Trip, ApiError>({ ...(id ? { id } : {}), resource: "trips" });
   const { error } = queryResult;
   const trip = queryResult.data?.data;
   const detail = useTripDetail(trip);
@@ -60,7 +63,9 @@ export const TripShow = () => {
         canEdit={canEditTrips && isOpen && getResourceCapabilities("trips").edit}
         isRefreshing={queryResult.isFetching}
         loadCount={detail.loadCount}
-        onNavigate={(path) => navigate(path)}
+        onNavigate={(path) =>
+          navigate(path, path.startsWith("/trips/edit/") ? { state: drawerLocationState(location) } : undefined)
+        }
         onRefresh={() => void queryResult.refetch()}
         stops={detail.stops}
         trip={trip}

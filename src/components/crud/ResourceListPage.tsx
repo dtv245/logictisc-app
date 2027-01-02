@@ -215,17 +215,30 @@ export const ResourceListPage = <TData extends BaseRecord>({
     };
   }, [tableProps]);
 
+  const statusTabs = statusControl?.options ? (
+    <ResourceStatusTabs
+      counts={tabCounts}
+      inHeader
+      labelOf={(value) =>
+        statusControl.optionLabels ? t(`${statusControl.optionLabels}.${value}`) : statusLabelOf(value)}
+      onChange={(status) => entityFilters.setFilter(statusControl.field, status)}
+      statuses={statusControl.options}
+      value={entityFilters.value[statusControl.field]}
+    />
+  ) : null;
+
   const tableCard = (
     <div className="resource-list-card">
-      {statusControl?.options ? (
-        <ResourceStatusTabs
+      {filterControls.length > 0 ? (
+        <ResourceListToolbar
+          controls={filterControls}
+          embedded
           extra={refreshButton}
-          counts={tabCounts}
-          labelOf={(value) =>
-            statusControl.optionLabels ? t(`${statusControl.optionLabels}.${value}`) : statusLabelOf(value)}
-          onChange={(status) => entityFilters.setFilter(statusControl.field, status)}
-          statuses={statusControl.options}
-          value={entityFilters.value[statusControl.field]}
+          filterValues={entityFilters.value}
+          onFilterChange={entityFilters.setFilter}
+          onFilterReset={entityFilters.reset}
+          onFiltersApply={entityFilters.setFilters}
+          resource={resource}
         />
       ) : (
         <div className="resource-list-card__bar">
@@ -240,6 +253,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
         <BaseTable<TData>
           fitToShell={!footer}
           columns={localizedColumns}
+          emptyAction={canCreate ? resolvedHeaderButtons : undefined}
           isFiltered={Object.values(entityFilters.value).some(Boolean)}
           onResetFilters={entityFilters.reset}
           onRowClick={openRecord}
@@ -260,21 +274,11 @@ export const ResourceListPage = <TData extends BaseRecord>({
         <PageHeader
           extra={extraButtons}
           primary={resolvedHeaderButtons}
+          tabs={statusTabs}
           title={navTrail?.at(-1) ?? resourceLabel}
         />
 
         {summary}
-
-        {filterControls.length > 0 ? (
-          <ResourceListToolbar
-            controls={filterControls}
-            filterValues={entityFilters.value}
-            onFilterChange={entityFilters.setFilter}
-            onFilterReset={entityFilters.reset}
-            onFiltersApply={entityFilters.setFilters}
-            resource={resource}
-          />
-        ) : null}
 
         {aside && !tableQueryResult.error ? (
           <Row gutter={[16, 16]}>

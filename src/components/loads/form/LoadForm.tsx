@@ -20,16 +20,22 @@ import { loadRouteName } from "@/utils/loads/loadRouteName";
 
 export interface LoadFormProps
   extends Pick<EntityFormProps, "disabled" | "form" | "initialValues" | "isEdit" | "onFinish" | "onValuesChange"> {
-  /** Các nút lưu dưới phần tóm tắt; `isReady` là đơn đã đủ thông tin để xếp xe. */
-  renderActions: (isReady: boolean) => ReactNode;
+  /** Mở trong ngăn 680px: xếp một cột, phần tóm tắt nằm cuối form và nút nằm ở chân ngăn. */
+  inDrawer?: boolean;
+  /** Thông báo cho ngăn biết đơn đã đủ điều kiện xếp xe hay chưa. */
+  onReadyChange?: (isReady: boolean) => void;
+  /** Các nút lưu dưới phần tóm tắt (khi mở trang đầy đủ); `isReady` là đơn đã đủ thông tin để xếp xe. */
+  renderActions?: (isReady: boolean) => ReactNode;
 }
 
 export const LoadForm = ({
   disabled,
   form,
+  inDrawer = false,
   initialValues,
   isEdit = false,
   onFinish,
+  onReadyChange,
   onValuesChange,
   renderActions,
 }: LoadFormProps) => {
@@ -102,7 +108,7 @@ export const LoadForm = ({
       <Form.Item hidden name="expectedVersion"><Input /></Form.Item>
 
       <Row gutter={[16, 16]}>
-        <Col lg={17} xs={24}>
+        <Col lg={inDrawer ? 24 : 17} xs={24}>
           <Flex gap={16} vertical>
             <LoadGeneralSection form={form} isEdit={isEdit} />
             <LoadCargoSection form={form} isEdit={isEdit} />
@@ -113,7 +119,7 @@ export const LoadForm = ({
                 manualOverride={manualPricingOverride}
                 onToggleManualOverride={setManualPricingOverride}
               >
-                <Col md={8} xs={24}>
+                <Col md={inDrawer ? 24 : 8} xs={24}>
                   <Form.Item
                     label={t("loadForm.notes.label")}
                     name="notes"
@@ -126,9 +132,14 @@ export const LoadForm = ({
             </Card>
           </Flex>
         </Col>
-        <Col lg={7} xs={24}>
-          <div className="form-aside">
-            <LoadSummaryPanel form={form} isEdit={isEdit} renderActions={renderActions} />
+        <Col lg={inDrawer ? 24 : 7} xs={24}>
+          <div className={inDrawer ? undefined : "form-aside"}>
+            <LoadSummaryPanel
+              form={form}
+              isEdit={isEdit}
+              onReadyChange={onReadyChange}
+              renderActions={inDrawer ? undefined : renderActions}
+            />
           </div>
         </Col>
       </Row>

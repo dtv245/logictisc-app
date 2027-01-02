@@ -39,7 +39,7 @@ const nameInput = () => screen.getByLabelText(/Tên chuyến xe/);
 const distanceInput = () => screen.getByLabelText(/Tổng quãng đường dự kiến/);
 const type = (value: string) => fillField(/Tên chuyến xe/, value);
 const save = async () => {
-  const button = screen.getByRole("button", { name: "Lưu thay đổi" });
+  const button = screen.getByRole("button", { name: "Lưu chuyến" });
   await waitFor(() => expect(button).toBeEnabled());
   fireEvent.click(button);
 };

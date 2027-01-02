@@ -373,25 +373,51 @@
   }
 }
 
-// Thẻ lọc của trang danh sách
+// Thẻ lọc của trang danh sách (khi nằm trong thẻ bảng: một hàng 32px, không khung ngoài).
 .resource-list-toolbar {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 24px;
+  gap: 12px;
+  padding: 16px 24px;
   background: var(--color-bg-container);
   border: 1px solid var(--color-border-secondary);
   border-radius: v.$radius-lg;
 
+  &--embedded {
+    padding: 12px 16px;
+    border: 0;
+    border-bottom: 1px solid var(--color-border-secondary);
+    border-radius: 0;
+
+    .resource-list-toolbar__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .resource-list-toolbar__field {
+      flex: 0 1 180px;
+
+      &--search {
+        flex: 0 1 220px;
+      }
+    }
+  }
+
   @include m.respond-to("mobile") {
-    padding: 16px;
+    padding: 12px 16px;
   }
 
   &__main {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px 24px;
+    gap: 8px 12px;
 
     @include m.respond-to("mobile") {
       gap: 8px;
@@ -400,7 +426,7 @@
 
   &__field {
     display: flex;
-    flex: 0 1 280px;
+    flex: 0 1 220px;
     align-items: center;
     gap: 8px;
     min-width: 0;
@@ -448,13 +474,21 @@
     line-height: 1;
   }
 
-  &__reset {
+  &__trailing {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     margin-inline-start: auto;
 
     @include m.respond-to("mobile") {
       order: 1;
-      min-height: 44px;
       margin-inline-start: 0;
+    }
+  }
+
+  &__reset {
+    @include m.respond-to("mobile") {
+      min-height: 44px;
     }
   }
 
@@ -687,6 +721,34 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+// Chấm điểm lấy (xanh lá) và điểm giao (đỏ) trên ô tuyến hai dòng.
+.route-point {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+
+  > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+
+    &--origin {
+      background: var(--color-success);
+    }
+
+    &--destination {
+      background: var(--color-error);
+    }
+  }
 }
 
 // =============================================================================
@@ -954,6 +1016,76 @@
 // Vùng bọc cả màn nhận con trỏ khi ngăn mở, không phải chỗ người dùng bấm.
 .ant-drawer:focus-visible {
   outline: none;
+}
+
+// Ngăn xem nhanh (480px) và ngăn form (680px): bo góc trái 16px, bóng --shadow-xl, đầu/chân đứng yên.
+.quick-view-drawer-root .ant-drawer-content,
+.form-drawer-root .ant-drawer-content {
+  border-radius: 16px 0 0 16px;
+  box-shadow: var(--shadow-xl);
+
+  @include m.respond-to("mobile") {
+    border-radius: 0;
+  }
+}
+
+.quick-view-drawer .ant-drawer-header,
+.form-drawer .ant-drawer-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--color-border-secondary);
+
+  @include m.respond-to("mobile") {
+    padding: 12px 16px;
+  }
+}
+
+.quick-view-drawer .ant-drawer-footer,
+.form-drawer .ant-drawer-footer {
+  padding: 12px 24px;
+  border-top: 1px solid var(--color-border-secondary);
+  background: var(--color-bg-container);
+
+  @include m.respond-to("mobile") {
+    padding: 12px 16px;
+  }
+}
+
+.quick-view-drawer__footer {
+  width: 100%;
+}
+
+.form-drawer .ant-drawer-body {
+  background: var(--color-bg-layout);
+}
+
+.form-drawer__title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.form-drawer__subtitle {
+  font-size: v.$font-size-xs;
+  font-weight: v.$font-weight-regular;
+  line-height: 16px;
+}
+
+.form-drawer__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  width: 100%;
+}
+
+// Chừa sẵn không gian cho dòng lỗi dưới ô bắt buộc để bấm Lưu form trong ngăn không bị nhảy.
+.form-drawer .ant-form-item {
+  margin-bottom: 24px;
+}
+
+.form-drawer .ant-form-item-with-help {
+  margin-bottom: 2px;
 }
 
 /* Bản đồ nhỏ tràn hết bề ngang của ngăn, như trong bản vẽ. */

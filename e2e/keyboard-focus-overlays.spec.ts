@@ -20,13 +20,19 @@ async function expectModalKeyboardFlow(page: Page, trigger: Locator, overlay: Lo
   await expect(trigger).toBeFocused();
 }
 
-test("Load list create button works from the keyboard and opens the create page", async ({ page }) => {
+test("Load list create button works from the keyboard and opens the 680px create drawer", async ({ page }) => {
   await openOrders(page, "/loads");
   const trigger = page.getByRole("link", { name: "Tạo đơn hàng" });
   await trigger.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/loads\/create$/u);
+  const drawer = page.getByRole("dialog");
+  await expect(drawer).toBeVisible();
   await expect(page.locator(".resource-form-modal")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(page).toHaveURL(/\/loads(\?|$)/u);
+  await expect(trigger).toBeFocused();
 });
 
 test("Load quick view opens from the load number or the row itself, and Escape gives focus back", async ({ page }) => {

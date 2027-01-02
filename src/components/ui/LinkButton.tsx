@@ -4,11 +4,12 @@ import type { MouseEvent } from "react";
 import { useHref, useLinkClickHandler } from "react-router-dom";
 
 interface LinkButtonProps extends Omit<ButtonProps, "href" | "onClick"> {
+  state?: unknown;
   to: string;
 }
 
-export const LinkButton = ({ to, ...props }: LinkButtonProps) => {
-  const navigateOnClick = useLinkClickHandler<HTMLAnchorElement>(to);
+export const LinkButton = ({ state, to, ...props }: LinkButtonProps) => {
+  const navigateOnClick = useLinkClickHandler<HTMLAnchorElement>(to, { state });
   return (
     <Button
       {...props}

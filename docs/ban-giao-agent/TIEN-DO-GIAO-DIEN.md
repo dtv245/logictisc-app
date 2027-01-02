@@ -11,8 +11,8 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 | Số | Nhánh | Đặt trên | Link | Trạng thái |
 |---|---|---|---|---|
 | 1 | `feat/ui-nen-mau` | `feat/form-tai-chinh-luong` | https://github.com/dtv245/logictisc-app/pull/35 | xong |
-| 2 | `feat/ui-khung-app` | `feat/ui-nen-mau` | | đang làm |
-| 3 | `feat/ui-danh-sach-va-form` | `feat/ui-khung-app` | | chưa |
+| 2 | `feat/ui-khung-app` | `feat/ui-nen-mau` | https://github.com/dtv245/logictisc-app/pull/36 | xong |
+| 3 | `feat/ui-danh-sach-va-form` | `feat/ui-khung-app` | | đang làm |
 | 4 | `feat/ui-dieu-phoi` | `feat/ui-danh-sach-va-form` | | chưa |
 | 5 | `feat/ui-tong-quan-bao-cao` | `feat/ui-dieu-phoi` | | chưa |
 
@@ -52,15 +52,15 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 
 | Mục | Việc | Trạng thái | Phần không làm và lý do |
 |---|---|---|---|
-| 6.1 | Kiểu bảng chung, cột đứng yên | chưa | |
-| 6.1 | Tab trạng thái lên thanh, bộ lọc trong thẻ bảng | chưa | |
-| 6.1 | Khung xám khi tải, màn trống, màn lỗi | chưa | |
-| 6.1 | Đơn hàng còn 8 cột | chưa | |
-| 6.1 | Các danh sách khác tối đa 8 cột ở 1440 | chưa | |
-| 6.2 | Ngăn xem nhanh 480 | chưa | |
-| 6.3 | Ngăn tạo và sửa đơn hàng 680 | chưa | |
-| 6.3 | Ngăn tạo và sửa chuyến xe 680 | chưa | |
-| 6.3 | Sửa C-01, C-02 trong `CHUAN-FORM.md` | chưa | |
+| 6.1 | Kiểu bảng chung, cột đứng yên | xong | |
+| 6.1 | Tab trạng thái lên thanh, bộ lọc trong thẻ bảng | xong | Số đơn trên từng tab trạng thái chỉ hiện ở các màn có API trả số (tài xế, lợi nhuận); các danh sách khác thiếu API đếm theo trạng thái (mục 9) |
+| 6.1 | Khung xám khi tải, màn trống, màn lỗi | xong | |
+| 6.1 | Đơn hàng còn 8 cột | xong | |
+| 6.1 | Các danh sách khác tối đa 8 cột ở 1440 | xong | Hóa đơn gộp 9 → 8 cột; mọi danh sách còn lại đều ≤ 8 cột |
+| 6.2 | Ngăn xem nhanh 480 | xong | |
+| 6.3 | Ngăn tạo và sửa đơn hàng 680 | xong | Dải "AI điền sẵn từ tin Zalo" chưa có backend (mục 9) |
+| 6.3 | Ngăn tạo và sửa chuyến xe 680 | xong | |
+| 6.3 | Sửa C-01, C-02 trong `CHUAN-FORM.md` | xong | |
 
 ### PR 4, mục 5
 
@@ -97,3 +97,4 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 - Tiêu đề trong khung thông tin trên bản đồ dùng chữ xanh, đỏ đậm hơn màu ghim để đủ tương phản.
 - Trang giới thiệu cho khách luôn nền tối như trước, đổi vàng và đen sang tím và các màu nền tối của app. Sửa luôn nút bị khung hỏi giá che và chữ trong logo bị cắt.
 - PR 2: chưa thêm mục "Báo cáo" vào menu trái khi route `/reports` chưa tồn tại (sẽ thêm ở PR 5); nhấn `Escape` trên menu thu gọn đóng bảng con nổi và trả tiêu điểm về biểu tượng nhóm; ở dải 1200–1359px thu ô tìm nhanh còn 180px (ẩn chữ `Ctrl K`) để tên trang luôn nằm một dòng và tab không bị cắt.
+- PR 3: gắn mã phiên nạp trang (`drawerSession`) vào `location.state` của ngăn 680px để mở trong app thì hiện ngăn trên nền danh sách (không tải lại bảng phía sau), còn F5 tải lại hoặc mở trực tiếp URL thì mở trang đầy đủ; giữ `ProfitTable` ở khung xám trong nhịp chờ `tenant` ban đầu thay vì chớp trạng thái rỗng; cột trạng thái Đơn hàng rộng 190px kèm biển số xe để không bị cắt chữ ở 1440 và 1280.

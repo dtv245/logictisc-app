@@ -52,6 +52,8 @@ export interface BaseTableProps<TData extends BaseRecord> {
   tableProps: TableProps<TData>;
   /** Mặc định `"id"`: mọi resource trong hệ thống đều có khoá này. */
   rowKey?: string;
+  /** Nút hành động phụ (thường là nút Tạo) hiện trên trạng thái rỗng khi có quyền. */
+  emptyAction?: ReactNode;
   /** Nội dung khi không có dòng nào. Mặc định là trạng thái rỗng dùng chung. */
   emptyText?: ReactNode;
   /** Mặc định cuộn ngang khi cột không vừa, thay vì bóp cột lại cho vừa. */
@@ -74,14 +76,14 @@ const TABLE_THEME = {
   components: {
     Table: {
       headerBg: "var(--color-bg-subtle)",
-      headerColor: "var(--color-text)",
-      headerSplitColor: "var(--color-border-secondary)",
+      headerColor: "var(--color-text-secondary)",
+      headerSplitColor: "transparent",
       headerBorderRadius: 0,
       borderColor: "var(--color-border-secondary)",
       rowHoverBg: "var(--color-bg-hover)",
       rowSelectedBg: "var(--color-primary-light)",
       rowSelectedHoverBg: "var(--color-primary-light-hover)",
-      cellPaddingBlock: 12,
+      cellPaddingBlock: 10,
       cellPaddingInline: 16,
       fontSize: 13,
       fontWeightStrong: 600,
@@ -93,8 +95,33 @@ const TABLE_THEME = {
   },
 };
 
+const SKELETON_ROW_COUNT = 8;
+
+const isStatusColumn = <TData extends BaseRecord>(column: ColumnType<TData>) => {
+  const key = String(column.key ?? column.dataIndex ?? "").toLowerCase();
+  return key === "status" || key.endsWith("status") || key === "availability";
+};
+
+const renderSkeletonCell = <TData extends BaseRecord>(column: ColumnType<TData>) => {
+  const keyStr = String(column.key ?? column.dataIndex ?? "");
+  if (keyStr === "actions") {
+    return <span aria-hidden className="base-table-skeleton__icon" />;
+  }
+  if (isStatusColumn(column)) {
+    return <span aria-hidden className="base-table-skeleton__pill" />;
+  }
+  const right = column.align === "right";
+  return (
+    <div aria-hidden className={`base-table-skeleton__lines${right ? " base-table-skeleton__lines--right" : ""}`}>
+      <span className="base-table-skeleton__bar base-table-skeleton__bar--main" />
+      <span className="base-table-skeleton__bar base-table-skeleton__bar--sub" />
+    </div>
+  );
+};
+
 const BaseTableComponent = <TData extends BaseRecord>({
   columns,
+  emptyAction,
   emptyText,
   isFiltered = false,
   minHeight = 360,
@@ -225,8 +252,34 @@ const BaseTableComponent = <TData extends BaseRecord>({
     if (emptyText !== undefined) {
       return emptyText;
     }
-    return <EmptyState isFiltered={isFiltered} onResetFilters={onResetFilters} />;
-  }, [emptyText, isFiltered, onResetFilters]);
+    return <EmptyState action={emptyAction} isFiltered={isFiltered} onResetFilters={onResetFilters} />;
+  }, [emptyAction, emptyText, isFiltered, onResetFilters]);
+
+  const isLoading = Boolean(tableProps.loading || isFetching);
+  const hasRows = Boolean(tableProps.dataSource && tableProps.dataSource.length > 0);
+  const isInitialLoading = isLoading && !hasRows;
+  const isRefetching = isLoading && hasRows;
+
+  // Lần tải đầu: 8 dòng khung xám đúng hình của cột thay cho vòng xoay.
+  const skeletonColumns = useMemo(() => {
+    if (!isInitialLoading) return processedColumns;
+    return processedColumns.map((col) => {
+      if ("children" in col && Array.isArray(col.children)) return col;
+      const column = col as ColumnType<TData>;
+      return {
+        ...column,
+        render: () => renderSkeletonCell(column),
+      };
+    });
+  }, [isInitialLoading, processedColumns]);
+
+  const skeletonData = useMemo(
+    () =>
+      Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => ({
+        [rowKey]: `__skeleton-row-${index}`,
+      })) as unknown as TData[],
+    [rowKey],
+  );
 
   // 1. Nhánh lỗi: thay hẳn bảng bằng QueryErrorState
   if (error !== undefined && error !== null) {
@@ -242,8 +295,6 @@ const BaseTableComponent = <TData extends BaseRecord>({
     );
   }
 
-  const isLoading = Boolean(tableProps.loading || isFetching);
-
   const handleTableChange: TableProps<TData>["onChange"] = (pagination, filters, sorter, extra) => {
     const safePagination = pagination
       ? {
@@ -257,18 +308,21 @@ const BaseTableComponent = <TData extends BaseRecord>({
   return (
     <ConfigProvider theme={TABLE_THEME}>
       <div
+        aria-busy={isLoading || undefined}
         ref={wrapperRef}
-        className={`base-table-wrapper ${layout ? "base-table-wrapper--fit-shell" : ""} ${isLoading ? "base-table-wrapper--loading" : ""} ${className ?? ""}`.trim()}
+        className={`base-table-wrapper ${layout ? "base-table-wrapper--fit-shell" : ""} ${isLoading ? "base-table-wrapper--loading" : ""} ${isRefetching ? "base-table-wrapper--refetching" : ""} ${className ?? ""}`.trim()}
         style={layout ? { height: layout.height, minHeight: 0 } : { minHeight: isLoading ? minHeight : undefined }}
       >
         <Table<TData>
           {...tableProps}
-          columns={processedColumns}
+          columns={skeletonColumns}
+          dataSource={isInitialLoading ? skeletonData : tableProps.dataSource}
+          loading={false}
           locale={{
             emptyText: resolvedEmptyText,
           }}
           onChange={handleTableChange}
-          {...(onRowClick
+          {...(onRowClick && !isInitialLoading
             ? {
                 onRow: (record: TData) => ({
                   className: "base-table-row--clickable",
@@ -277,8 +331,10 @@ const BaseTableComponent = <TData extends BaseRecord>({
                   },
                 }),
               }
-            : {})}
-          pagination={processedPagination}
+            : isInitialLoading
+              ? { onRow: () => ({ className: "base-table-skeleton-row" }) }
+              : {})}
+          pagination={isInitialLoading ? false : processedPagination}
           rowKey={rowKey}
           scroll={resolvedScroll}
           {...(sticky !== undefined ? { sticky } : {})}

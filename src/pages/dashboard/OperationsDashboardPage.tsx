@@ -1,11 +1,11 @@
 /** Tổng quan: bây giờ phải làm gì trước, và tháng này kinh doanh ra sao. */
-import { PlusOutlined } from "@ant-design/icons";
 import { useCan } from "@refinedev/core";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "antd";
 import dayjs from "dayjs";
+import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 
 import { RefreshButton } from "@/components/crud/RefreshButton";
 import { BusinessTab } from "@/components/dashboard/BusinessTab";
@@ -19,6 +19,7 @@ import { useOperationsToday } from "@/hooks/dashboard/useOperationsToday";
 import { useOverviewFormat } from "@/hooks/dashboard/useOverviewFormat";
 import { useLarkShell } from "@/hooks/lark/useLarkShell";
 import { useNarrowScreen } from "@/hooks/ui/useNarrowScreen";
+import { drawerLocationState } from "@/utils/router/backgroundLocation";
 
 import "./Overview.scss";
 
@@ -26,6 +27,7 @@ const Overview = () => {
   const { t } = useTranslation();
   const { dayOf, time } = useOverviewFormat();
   const queryClient = useQueryClient();
+  const location = useLocation();
   const isFetching = useIsFetching({ type: "active" }) > 0;
   const [search, setSearch] = useSearchParams();
   const canCreate = useCan({ action: "create", resource: "loads" }).data?.can === true;
@@ -52,7 +54,13 @@ const Overview = () => {
               onClick={() => void queryClient.refetchQueries({ type: "active" })}
             />
             {canCreate ? (
-              <LinkButton icon={<PlusOutlined />} to={routes.resources.loads.create}>{t("overview.create")}</LinkButton>
+              <LinkButton
+                icon={<Plus aria-hidden size={16} />}
+                state={drawerLocationState(location)}
+                to={routes.resources.loads.create}
+              >
+                {t("overview.create")}
+              </LinkButton>
             ) : null}
           </>
         }

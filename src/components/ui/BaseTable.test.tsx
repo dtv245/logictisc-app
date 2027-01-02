@@ -120,17 +120,30 @@ describe("BaseTable — trạng thái lỗi", () => {
 });
 
 describe("BaseTable — trạng thái bình thường", () => {
-  it("chuyển `loading` cho antd thay vì thay bảng bằng spinner", () => {
-    // Đây là điểm khác `AsyncStateView`: bảng vẫn còn nguyên khi đang tải lại.
-    renderTable(
+  it("lần tải đầu hiện 8 dòng khung xám theo đúng cột, không hiện vòng xoay hay chữ rỗng", () => {
+    const { container } = renderTable(
+      { isFetching: true },
+      { dataSource: [], loading: true },
+    );
+
+    expect(header()).toBeInTheDocument();
+    expect(visibleTable()).not.toBeNull();
+    expect(container.querySelectorAll(".base-table-skeleton-row")).toHaveLength(8);
+    expect(container.querySelector(".ant-spin-spinning")).toBeNull();
+    expect(screen.queryByText("Chưa có dữ liệu")).not.toBeInTheDocument();
+  });
+
+  it("tải lại khi đã có dữ liệu thì giữ nguyên dòng cũ và làm mờ nhẹ thay vì hiện vòng xoay", () => {
+    const { container } = renderTable(
       { isFetching: true },
       { dataSource: [{ id: "1", name: "A" }], loading: true },
     );
 
     expect(header()).toBeInTheDocument();
     expect(visibleTable()).not.toBeNull();
-    // antd phủ lớp loading lên bảng đang có, không dựng lại từ đầu.
-    expect(document.querySelector(".ant-spin-spinning")).not.toBeNull();
+    expect(screen.getByText("A")).toBeInTheDocument();
+    expect(container.querySelector(".base-table-wrapper--refetching")).not.toBeNull();
+    expect(container.querySelector(".ant-spin-spinning")).toBeNull();
   });
 
   it("giữ tiêu đề cột khi không có dòng nào, và hiện trạng thái rỗng bên trong bảng", () => {
