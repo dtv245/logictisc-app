@@ -6,8 +6,12 @@ import type { ApiError } from "@/types/api.types";
 
 type Props = {
   resource: string;
-  onMutationSuccess: (data: { data?: { id: string } }) => void;
-  successNotification: () => { key: string; message: string };
+  onMutationSuccess: (data: { data?: Record<string, unknown> }) => void;
+  successNotification: (data?: { data?: Record<string, unknown> }) => {
+    key: string;
+    message: string;
+    description?: string;
+  };
   errorNotification: (error?: ApiError) => unknown;
   onMutationError: (error: ApiError) => void;
 };
@@ -34,13 +38,10 @@ vi.mock("@refinedev/antd", () => ({
   },
 }));
 vi.mock("@refinedev/core", () => ({ useWarnAboutChange: () => ({ warnWhen: true }) }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("@/hooks/ui/useDiscardConfirm", () => ({ useDiscardConfirm: () => ({ onCancel: vi.fn() }) }));
-vi.mock("@/lib/apiErrorNotification", () => ({
-  createApiErrorNotification: (_e: unknown, _t: unknown, options: { key: string }) => ({ key: options.key }),
-}));
 
 const conflict = { statusCode: 409, message: "exists" } as ApiError;
+const serverError = { statusCode: 500, code: "INTERNAL_ERROR", message: "boom" } as ApiError;
 const fieldError = { statusCode: 400, message: "bad", errors: { code: ["taken"] } } as ApiError;
 
 beforeEach(() => {
@@ -52,42 +53,58 @@ beforeEach(() => {
 });
 
 describe("useResourceCreateModal", () => {
-  it("wires the resource, form id and notification keys", () => {
-    const { result } = renderHook(() => useResourceCreateModal({ resource: "terminals", resourceLabel: "Cảng" }));
-    expect(mocks.props?.resource).toBe("terminals");
-    expect(result.current.formId).toBe("create-terminals-form");
-    expect(mocks.props?.successNotification().key).toBe("create-terminals");
-    expect(mocks.props?.errorNotification(conflict)).toEqual({ key: "create-terminals" });
+  it("wires the resource, form id, single-sentence success toast, and suppresses corner error toasts (C-08, L-13)", () => {
+    const { result } = renderHook(() => useResourceCreateModal({ resource: "trucks", resourceLabel: "Xe" }));
+    expect(mocks.props?.resource).toBe("trucks");
+    expect(result.current.formId).toBe("create-trucks-form");
+
+    const notice = mocks.props?.successNotification({ data: { licensePlate: "51C-123.45" } });
+    expect(notice?.key).toBe("create-trucks");
+    expect(notice?.message).toBe("Đã thêm xe 51C-123.45");
+    expect(notice?.description).toBeUndefined();
+
+    // C-08: lỗi hộp hiện ngay trong hộp (Alert hoặc dưới ô), không bật thêm thông báo góc.
+    expect(mocks.props?.errorNotification(serverError)).toBe(false);
     expect(result.current.frameProps.maskClosable).toBe(false);
+  });
+
+  it("shows general modal errors in frameProps.errorAlert without duplicating field errors (C-08)", () => {
+    const { result } = renderHook(() =>
+      useResourceCreateModal({
+        resource: "terminals",
+        resourceLabel: "Kho bãi",
+        isShownInForm: (error) => error.statusCode === 409,
+      }),
+    );
+
+    act(() => mocks.props?.onMutationError(fieldError));
+    expect(result.current.frameProps.errorAlert).toBeNull();
+
+    act(() => mocks.props?.onMutationError(conflict));
+    expect(result.current.frameProps.errorAlert).toBeNull();
+
+    act(() => mocks.props?.onMutationError(serverError));
+    expect(result.current.frameProps.errorAlert).toBeTruthy();
+
+    act(() => result.current.show());
+    expect(result.current.frameProps.errorAlert).toBeNull();
   });
 
   it("calls onSuccess on every success and onCreated only with data", () => {
     const onSuccess = vi.fn();
     const onCreated = vi.fn();
     renderHook(() => useResourceCreateModal({ resource: "payments", resourceLabel: "x", onSuccess, onCreated }));
-    mocks.props?.onMutationSuccess({});
-    mocks.props?.onMutationSuccess({ data: { id: "p1" } });
+    act(() => mocks.props?.onMutationSuccess({}));
+    act(() => mocks.props?.onMutationSuccess({ data: { id: "p1" } }));
     expect(onSuccess).toHaveBeenCalledTimes(2);
     expect(onCreated).toHaveBeenCalledOnce();
     expect(onCreated).toHaveBeenCalledWith({ id: "p1" });
   });
 
-  it("keeps field errors and errors shown in the form out of toasts", () => {
-    renderHook(() =>
-      useResourceCreateModal({
-        resource: "terminals",
-        resourceLabel: "x",
-        isShownInForm: (error) => error.statusCode === 409,
-      }),
-    );
-    expect(mocks.props?.errorNotification(fieldError)).toBe(false);
-    expect(mocks.props?.errorNotification(conflict)).toBe(false);
-  });
-
   it("runs onError, then applies backend field errors to the form", () => {
     const onError = vi.fn();
     renderHook(() => useResourceCreateModal({ resource: "trucks", resourceLabel: "x", onError }));
-    mocks.props?.onMutationError(fieldError);
+    act(() => mocks.props?.onMutationError(fieldError));
     expect(onError).toHaveBeenCalledWith(fieldError, mocks.form);
     expect(mocks.form.setFields).toHaveBeenCalled();
   });

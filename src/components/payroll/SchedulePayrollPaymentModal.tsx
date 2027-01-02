@@ -7,6 +7,7 @@ import { EnumSelect } from "@/components/forms/EnumSelect";
 import { allowedEnumRule } from "@/utils/forms/enumRule";
 
 import { CommandError } from "@/components/ui/CommandError";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { PayrollPaymentActionsResult } from "@/hooks/payroll/usePayrollPaymentActions";
 import { usePayrollText } from "@/hooks/payroll/usePayrollText";
@@ -33,6 +34,10 @@ export const SchedulePayrollPaymentModal = ({ actions, item, retry }: SchedulePa
   const { money } = usePayrollText();
   const [form] = Form.useForm<PaymentForm>();
   const [isOpen, setIsOpen] = useState(false);
+  const discard = useFormDiscardConfirm(form, () => {
+    form.resetFields();
+    setIsOpen(false);
+  });
   // Giữ nguyên khóa khi gửi lại sau lỗi, để backend không ghi hai lần trả.
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const method = Form.useWatch("paymentMethod", form);
@@ -81,7 +86,7 @@ export const SchedulePayrollPaymentModal = ({ actions, item, retry }: SchedulePa
         keyboard={!actions.pending}
         maskClosable={!actions.pending}
         okText={title}
-        onCancel={() => setIsOpen(false)}
+        onCancel={discard.onCancel}
         onOk={form.submit}
         open={isOpen}
         title={title}

@@ -2,6 +2,7 @@
 import { Form, Input, Modal, Radio, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
@@ -25,6 +26,10 @@ export function RejectSuggestionModal({ isSaving, onClose, onSubmit, open, truck
   const { t } = useTranslation();
   const guard = useSubmitGuard();
   const [form] = Form.useForm<RejectValues>();
+  const discard = useFormDiscardConfirm(form, () => {
+    form.resetFields();
+    onClose();
+  });
   const choice = Form.useWatch("choice", form);
   const text = (key: string, values?: Record<string, unknown>) => t(`dispatchBoard.reject.${key}`, values);
 
@@ -39,7 +44,7 @@ export function RejectSuggestionModal({ isSaving, onClose, onSubmit, open, truck
       destroyOnHidden
       okButtonProps={{ disabled: !choice }}
       okText={text("save")}
-      onCancel={onClose}
+      onCancel={discard.onCancel}
       onOk={() => form.submit()}
       open={open}
       title={text("title", { truck: truckNumber })}

@@ -12,6 +12,7 @@ import { useDriverDocuments } from "@/hooks/drivers/useDriverDocuments";
 import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest";
 import { useDriverRecordMutation } from "@/hooks/drivers/useDriverRecords";
 import { useDriverRecordText } from "@/hooks/drivers/useDriverRecordText";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useDialogSession } from "@/hooks/ui/useDialogSession";
 import type { ApiError } from "@/types/api.types";
@@ -53,6 +54,7 @@ const RecordForm = ({ action, driverId, onClose, open }: DialogProps) => {
   const { t } = useTranslation();
   const guard = useSubmitGuard();
   const [form] = Form.useForm<Record<string, unknown>>();
+  const discard = useFormDiscardConfirm(form, onClose);
   const { error, isLoading, mutateAsync } = useDriverRecordMutation(driverId);
   const done = useSaved(onClose);
   const { record, section } = action;
@@ -77,7 +79,7 @@ const RecordForm = ({ action, driverId, onClose, open }: DialogProps) => {
       confirmLoading={isLoading}
       destroyOnHidden
       okText={t("actions.save")}
-      onCancel={onClose}
+      onCancel={discard.onCancel}
       onOk={() => form.submit()}
       open={open}
       title={t(`driverProfile.${action.kind === "edit" ? "edit" : "add"}.${section}`)}

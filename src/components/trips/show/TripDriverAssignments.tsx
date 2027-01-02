@@ -21,6 +21,7 @@ import { EntityPicker } from "@/components/forms/EntityPicker";
 import { EnumSelect } from "@/components/forms/EnumSelect";
 import { allowedEnumRule } from "@/utils/forms/enumRule";
 import { StatusTag } from "@/components/ui/StatusTag";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useTripDriverAssignments } from "@/hooks/trips/useTripDriverAssignments";
 import type {
@@ -79,6 +80,7 @@ export const TripDriverAssignments = ({
     setIsModalOpen(false);
     form.resetFields();
   };
+  const discard = useFormDiscardConfirm(form, handleCloseModal);
 
   const handleAssignSubmit = () =>
     guard(async () => {
@@ -285,7 +287,7 @@ export const TripDriverAssignments = ({
           "Phân công tài xế cho chuyến đi",
         )}
         open={isModalOpen}
-        onCancel={handleCloseModal}
+        onCancel={discard.onCancel}
         onOk={handleAssignSubmit}
         confirmLoading={isSubmitting}
         destroyOnHidden

@@ -7,8 +7,8 @@
 
 | # | Nhánh | Base | Phạm vi | Trạng thái | Link PR |
 |---|---|---|---|---|---|
-| 1 | `fix/form-loi-nang` | `main` | L-01..L-06, L-09, L-10 | đang làm | — |
-| 2 | `feat/form-chuan-chung` | `fix/form-loi-nang` | C-01..C-16 dùng chung, `CHUAN-FORM.md`, bộ kiểm thử chung, L-11, L-13 | chưa làm | — |
+| 1 | `fix/form-loi-nang` | `main` | L-01..L-06, L-09, L-10 | đã mở | https://github.com/dtv245/logictisc-app/pull/31 |
+| 2 | `feat/form-chuan-chung` | `fix/form-loi-nang` | C-01..C-16 dùng chung, `CHUAN-FORM.md`, bộ kiểm thử chung, L-11, L-13 | đang làm | — |
 | 3 | `feat/form-doi-xe-van-hanh` | `feat/form-chuan-chung` | Khách hàng, kho bãi, xe, tài xế, đơn hàng, chuyến xe, điều phối, L-07, L-08, L-12, L-14 | chưa làm | — |
 | 4 | `feat/form-tai-chinh-luong` | `feat/form-doi-xe-van-hanh` | F-01, hóa đơn, phiếu thu, quyết toán, lương, xóa code form không dùng | chưa làm | — |
 
@@ -26,16 +26,16 @@
 | L-08 | Sửa đơn đổi tuyến bị mất giá và kẹt | `feat/form-doi-xe-van-hanh` | chưa làm | Giữ giá tuyến cũ + Báo giá lại + giá tay theo `RATE_OVERRIDE` + đổi tên tự sinh |
 | L-09 | Đơn cũ có nguồn lạ không sửa được (`ENUM_VALUE_INVALID`) | `fix/form-loi-nang` | xong | Tạo `EnumSelect` + `allowedEnumRule` cho mọi ô chọn mã enum (để trống + nhắc chọn lại + chặn lưu mã cũ), dịch rõ `ENUM_VALUE_INVALID` |
 | L-10 | Gõ xong nhấn Tab bị đổi thành gợi ý đầu tiên | `fix/form-loi-nang` | xong | Đổi hạng bằng lái sang `Select` có tìm kiếm (giữ được hạng cũ ngoài danh sách); thêm `defaultActiveFirstOption={false}` cho 4 `AutoComplete` trong `AddressFields.tsx` |
-| L-11 | Bỏ dở form mất dữ liệu, không có câu hỏi | `feat/form-chuan-chung` | chưa làm | `useDiscardConfirm` cho hộp + `warnWhenUnsavedChanges` + modal chặn chuyển trang + `beforeunload` |
+| L-11 | Bỏ dở form mất dữ liệu, không có câu hỏi | `feat/form-chuan-chung` | xong | Đã tạo `useFormDiscardConfirm` (mọi hộp ngoài Refine), `UnsavedChangesGuard` trong `App.tsx` (modal AntD + `beforeunload`), bật `warnWhenUnsavedChanges` cho form trang, tắt ở `LoadCreate` (giữ nháp tự lưu). Lưu ý: nút Back cứng của trình duyệt (`popstate`) không chặn được bằng modal bất đồng bộ trên `BrowserRouter` (trình duyệt vẫn kích hoạt `beforeunload` khi đóng tab/tải lại). |
 | L-12 | Gắn đơn vào chuyến liệt kê cả đơn không gắn được | `feat/form-doi-xe-van-hanh` | chưa làm | Lọc/làm mờ kèm lý do + báo rõ khi chuyến tạo xong mà gắn đơn hỏng + trạng thái/tải trọng xe |
-| L-13 | Báo lỗi hai lần và lời báo khó hiểu | `feat/form-chuan-chung` | chưa làm | Quy tắc C-08, sửa lỗi dòng hàng `0,quantity`, thông báo thành công một câu có tên việc |
+| L-13 | Báo lỗi hai lần và lời báo khó hiểu | `feat/form-chuan-chung` | xong | Áp chuẩn C-08 một lỗi một chỗ ở trang (`EntityCreatePage`, `EntityEditPage`, `TripCreate`, `TripEdit`, `LoadEdit`) và hộp (`useResourceCreateModal` + `ResourceModalFrame` `errorAlert`), sửa thông báo dòng hàng `0,quantity` (`LoadItemsFields`), đổi thông báo thành công thành một câu có tên việc và bản ghi (`crudNotifications.ts`). |
 | L-14 | Số bị đổi ngầm hoặc nhận giá trị vô lý | `feat/form-doi-xe-van-hanh` | chưa làm | Bỏ clamp `min`/`max` ngầm sang `rules`, quãng đường/tải trọng > 0, kiểm tra SĐT/MST/VIN |
 
 ## 3. Form dựng thêm (Mục 6) và Chuẩn chung (Mục 4)
 
 | Mã | Hạng mục | Nhánh | Trạng thái | Phần chưa làm / Ghi chú |
 |---|---|---|---|---|
-| C-01..C-16 | Chuẩn chung + `docs/ban-giao-agent/CHUAN-FORM.md` + bộ kiểm thử dùng chung | `feat/form-chuan-chung` | chưa làm | Cập nhật các component dùng chung và bộ kiểm thử bài 2, 3, 4, 6 |
+| C-01..C-16 | Chuẩn chung + `docs/ban-giao-agent/CHUAN-FORM.md` + bộ kiểm thử dùng chung | `feat/form-chuan-chung` | xong | Đã viết `CHUAN-FORM.md`, cập nhật `EntityFormFrame`, `ResourceModalFrame` (520/860px + `errorAlert`), `EntityPicker` (C-11 dòng phụ + mục mờ kèm lý do), `useResourceEditContract` (C-13 `Giữ bản của tôi`), và dựng bộ kiểm thử dùng chung `src/tests/fixtures/formContractSuite.ts` (bài 2, 3, 4, 6). |
 | F-01 | Mở kỳ lương (`POST /api/pay-periods`) + kiểm tra chuỗi quyết toán/lương | `feat/form-tai-chinh-luong` | chưa làm | Nút ở màn Quyết toán + empty state, chống chồng ngày, nút sang Chính sách khi thiếu |
 
 ## 4. Từng form trong hệ thống (Mục 5)

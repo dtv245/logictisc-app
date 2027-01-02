@@ -10,6 +10,7 @@ import { allowedEnumRule } from "@/utils/forms/enumRule";
 import { FormSection } from "@/components/forms/FormSection";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { CommandError } from "@/components/ui/CommandError";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { UseSettlementActionsResult } from "@/hooks/settlements/useSettlementActions";
 import { ApiHttpError } from "@/lib/httpError";
@@ -43,6 +44,7 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
   const { t } = useTranslation();
   const guard = useSubmitGuard();
   const [form] = Form.useForm<AdjustmentForm>();
+  const discard = useFormDiscardConfirm(form, onClose);
   // Keep the key and form on cancel/error so transport retries cannot create a second correction.
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   if (!actions.canExecute("adjustments")) return null;
@@ -91,7 +93,7 @@ export function CreateAdjustmentModal({ actions, currency, onClose, onCreated, o
       formId={FORM_ID}
       okText={t("settlements.workflow.adjustments")}
       onCancel={() => {
-        if (!actions.pending) onClose();
+        if (!actions.pending) discard.onCancel();
       }}
       open={open}
       title={t("settlements.workflow.adjustments")}

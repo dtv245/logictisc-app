@@ -9,10 +9,22 @@ import type { EntityFormProps } from "@/types/crud/entityForm.types";
 const state = vi.hoisted(() => ({
   onFinish: vi.fn(),
   record: { id: "c-1", name: "Minh Phát" } as Record<string, unknown> | undefined,
+  reportError: vi.fn(),
+  useFormOptions: undefined as
+    | {
+        errorNotification?: (error?: unknown) => unknown;
+        onMutationError?: (error: unknown) => void;
+        successNotification?: (data?: { data?: Record<string, unknown> }) => {
+          message?: string;
+          description?: string;
+        };
+      }
+    | undefined,
 }));
 
 vi.mock("@refinedev/antd", () => ({
-  useForm: () => {
+  useForm: (options: typeof state.useFormOptions) => {
+    state.useFormOptions = options;
     const [form] = Form.useForm();
     return {
       form,
@@ -36,7 +48,7 @@ vi.mock("@/hooks/crud/useResourceEditContract", () => ({
     feedback: null,
     onValuesChange: vi.fn(),
     prepare: (values: Record<string, unknown>) => values,
-    reportError: vi.fn(),
+    reportError: state.reportError,
   }),
 }));
 
@@ -49,9 +61,11 @@ const SimpleForm = ({ form, initialValues, onFinish }: EntityFormProps) => (
   </Form>
 );
 
-describe("EntityFormPage (L-02)", () => {
+describe("EntityFormPage (L-02, L-13)", () => {
   beforeEach(() => {
     state.onFinish.mockReset();
+    state.reportError.mockReset();
+    state.useFormOptions = undefined;
     state.record = { id: "c-1", name: "Minh Phát" };
   });
 
@@ -105,5 +119,44 @@ describe("EntityFormPage (L-02)", () => {
     await new Promise((resolve) => setTimeout(resolve, 30));
     expect(state.onFinish).toHaveBeenCalledTimes(1);
     resolveFirst();
+  });
+
+  it("L-13: suppresses corner toast for field errors and version conflict, and sends single-sentence success toast", () => {
+    render(
+      <MemoryRouter>
+        <EntityEditPage
+          Form={SimpleForm}
+          fieldErrorsOf={(error) => (error.code === "DUPLICATE_CODE" ? { name: ["Trùng mã"] } : {})}
+          nameOf={(r) => String(r.name ?? "")}
+          resource="trucks"
+          titleOf={(name) => `Sửa ${name}`}
+        />
+      </MemoryRouter>,
+    );
+
+    const opts = state.useFormOptions!;
+    // Lỗi ô từ backend hoặc fieldErrorsOf không bật toast góc, không đẩy lên contract.reportError.
+    const fieldErr = { statusCode: 400, code: "DUPLICATE_CODE", message: "dup" };
+    expect(opts.errorNotification?.(fieldErr)).toBe(false);
+    opts.onMutationError?.(fieldErr);
+    expect(state.reportError).not.toHaveBeenCalled();
+
+    // Lỗi sửa trùng 409 VERSION_CONFLICT không bật toast góc, chỉ đẩy vào hộp so sánh contract.reportError.
+    const conflictErr = { statusCode: 409, code: "VERSION_CONFLICT", message: "stale" };
+    expect(opts.errorNotification?.(conflictErr)).toBe(false);
+    opts.onMutationError?.(conflictErr);
+    expect(state.reportError).toHaveBeenCalledWith(conflictErr);
+
+    // Lỗi chung bật một toast góc, không đẩy thêm vào contract.reportError.
+    state.reportError.mockClear();
+    const serverErr = { statusCode: 500, code: "INTERNAL_ERROR", message: "boom" };
+    expect(opts.errorNotification?.(serverErr)).toBeTruthy();
+    opts.onMutationError?.(serverErr);
+    expect(state.reportError).not.toHaveBeenCalled();
+
+    // Thông báo thành công một câu, không có description "Thao tác thành công".
+    const success = opts.successNotification?.({ data: { licensePlate: "51C-123.45" } });
+    expect(success?.message).toBe("Đã cập nhật xe 51C-123.45");
+    expect(success?.description).toBeUndefined();
   });
 });

@@ -16,11 +16,14 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { loadShowPath, routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
+import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { crudSuccessNotification, isVersionConflictError } from "@/utils/forms/crudNotifications";
+import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 import { isLoadEditable } from "@/utils/loads/loadMutability";
 import { loadStatusLabel } from "@/utils/loads/loadStatusLabel";
 import { fromLoadApiUnits, toLoadApiUnits } from "@/utils/loads/loadUnits";
@@ -34,14 +37,26 @@ export const LoadEdit = () => {
     action: "edit",
     redirect: "show",
     resource: "loads",
-    // Lỗi từng ô hiện ngay dưới ô nhập; thông báo chung chỉ cho lỗi không gắn được vào ô nào.
+    warnWhenUnsavedChanges: true,
+    onMutationSuccess: () => allowUnsavedNavigation(),
+    // C-08 / L-13: lỗi ô chỉ dưới ô, sửa trùng chỉ ở hộp so sánh; lỗi chung báo một chỗ ở góc.
     errorNotification: (error) => {
-      if (hasBackendFieldErrors(error)) return false;
-      return createApiErrorNotification(error, t, { operation: "update", resourceLabel: t("resources.loads") });
+      if (hasBackendFieldErrors(error) || isVersionConflictError(error)) return false;
+      return createApiErrorNotification(error, t, { key: "update-loads", operation: "update", resourceLabel: t("resources.loads") });
     },
+    successNotification: (data, values) =>
+      crudSuccessNotification({
+        action: "update",
+        key: "update-loads",
+        record: (data?.data as Record<string, unknown> | undefined) ?? (values as Record<string, unknown> | undefined),
+        resource: "loads",
+        t,
+      }),
     onMutationError: (error) => {
       applyBackendFieldErrors(form, error.errors ?? {});
-      contract.reportError(error);
+      if (isVersionConflictError(error)) {
+        contract.reportError(error);
+      }
     },
   });
 
@@ -49,6 +64,9 @@ export const LoadEdit = () => {
   // Form hiển thị km/kg/m³; bản ghi và payload PUT giữ dặm/lbs/ft³ của backend.
   const contract = useResourceEditContract("loads", form, load, { toFormValues: fromLoadApiUnits });
   const formValues = useMemo(() => fromLoadApiUnits(load), [load]);
+  const list = routes.resources.loads.list;
+  const detail = load?.id ? loadShowPath(String(load.id)) : list;
+  const discard = useDiscardConfirm(() => navigate(detail));
 
   const error = queryResult?.error;
   if (error instanceof ApiHttpError && error.statusCode === 403) return <ForbiddenState />;
@@ -62,8 +80,6 @@ export const LoadEdit = () => {
     );
   }
 
-  const list = routes.resources.loads.list;
-  const detail = load?.id ? loadShowPath(String(load.id)) : list;
   const number = load?.number === undefined ? "" : String(load.number);
 
   return (
@@ -110,7 +126,7 @@ export const LoadEdit = () => {
             renderActions={() => (
               <Flex gap={8} vertical>
                 <Button block type="primary" {...saveButtonProps}>{t("crud.saveChanges")}</Button>
-                <Button block disabled={Boolean(saveButtonProps.disabled)} onClick={() => navigate(detail)}>{t("actions.cancel")}</Button>
+                <Button block disabled={Boolean(saveButtonProps.disabled)} onClick={discard.onCancel}>{t("actions.cancel")}</Button>
               </Flex>
             )}
           />

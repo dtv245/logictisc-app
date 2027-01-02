@@ -8,14 +8,19 @@ import { TripForm } from "@/components/trips/TripForm";
 import { routes } from "@/constants/routes";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useTripCreateSubmit } from "@/hooks/trips/useTripCreateSubmit";
+import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
+import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import type { ApiError } from "@/types/api.types";
 import type { TripView } from "@/types/handoff.generated";
-import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { crudSuccessNotification } from "@/utils/forms/crudNotifications";
+import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 
 export const TripCreate = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const guard = useSubmitGuard();
+  const discard = useDiscardConfirm(() => navigate(routes.resources.trips.list));
   const { isAttachingLoad, preparePayload, attachPendingLoad, clearPendingLoad } =
     useTripCreateSubmit();
 
@@ -27,7 +32,25 @@ export const TripCreate = () => {
     action: "create",
     redirect: false,
     resource: "trips",
+    warnWhenUnsavedChanges: true,
+    errorNotification: (error) => {
+      if (hasBackendFieldErrors(error)) return false;
+      return createApiErrorNotification(error, t, {
+        key: "create-trips",
+        operation: "create",
+        resourceLabel: t("notifications.resourceNames.trips"),
+      });
+    },
+    successNotification: (data) =>
+      crudSuccessNotification({
+        action: "create",
+        key: "create-trips",
+        record: data?.data as Record<string, unknown> | undefined,
+        resource: "trips",
+        t,
+      }),
     onMutationSuccess: (result) => {
+      allowUnsavedNavigation();
       const created = result?.data;
       const tripId = created?.id;
       if (!created || !tripId) {
@@ -56,7 +79,7 @@ export const TripCreate = () => {
       <TripForm
         disabled={isBusy}
         form={form}
-        onCancel={() => navigate(routes.resources.trips.list)}
+        onCancel={discard.onCancel}
         onFinish={(values) =>
           void guard(async () => {
             try {

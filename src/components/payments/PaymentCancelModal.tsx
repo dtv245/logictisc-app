@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { PaymentAccess } from "@/components/payments/PaymentAccess";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { usePaymentCommand } from "@/hooks/payments/usePaymentCommand";
 import type { Payment } from "@/types/payments/payments.types";
@@ -19,6 +20,8 @@ interface PaymentCancelProps {
 const CancelForm = ({ onClose, payment }: PaymentCancelProps) => {
   const { t } = useTranslation();
   const guard = useSubmitGuard();
+  const [form] = Form.useForm<{ reason: string }>();
+  const discard = useFormDiscardConfirm(form, onClose);
   const { open: notify } = useNotification();
   const { error, isSaving, run } = usePaymentCommand();
 
@@ -31,7 +34,7 @@ const CancelForm = ({ onClose, payment }: PaymentCancelProps) => {
     });
 
   return (
-    <Form<{ reason: string }> disabled={isSaving} layout="vertical" onFinish={(values) => void cancel(values)} onKeyDown={preventEnterSubmit}>
+    <Form<{ reason: string }> disabled={isSaving} form={form} layout="vertical" onFinish={(values) => void cancel(values)} onKeyDown={preventEnterSubmit}>
       <Typography.Paragraph>{t("payments.cancel.text", { number: payment.invoiceNumber ?? "" })}</Typography.Paragraph>
       <Form.Item
         label={t("payments.cancel.reason")}
@@ -42,7 +45,7 @@ const CancelForm = ({ onClose, payment }: PaymentCancelProps) => {
       </Form.Item>
       {error ? <Alert message={apiErrorText(error, t, t("queryError.title"))} showIcon style={{ marginBottom: 16 }} type="error" /> : null}
       <Flex gap={8} justify="flex-end" wrap>
-        <Button onClick={onClose}>{t("payments.cancel.keep")}</Button>
+        <Button onClick={discard.onCancel}>{t("payments.cancel.keep")}</Button>
         <Button danger htmlType="submit" loading={isSaving} type="primary">{t("payments.cancel.confirm")}</Button>
       </Flex>
     </Form>

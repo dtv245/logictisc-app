@@ -1,5 +1,5 @@
 /** Form ghi phiếu thu: chọn hóa đơn, nhập tiền khách trả, bên phải là số còn phải thu. */
-import { useNotification } from "@refinedev/core";
+import { useNotification, useWarnAboutChange } from "@refinedev/core";
 import { Alert, Button, Card, Col, Descriptions, Flex, Form, Input, Row, Skeleton, Typography } from "antd";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,11 +14,13 @@ import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { routes } from "@/constants/routes";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
+import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import { usePayableInvoice, type PayableInvoice } from "@/hooks/payments/usePayableInvoice";
 import { usePaymentCommand } from "@/hooks/payments/usePaymentCommand";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
+import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 import { invoiceStatusLabel, isInvoiceCollectible } from "@/utils/invoices/invoiceStatus";
 import { billingAddressText, customerBillingAddress, isBillingAddressComplete } from "@/utils/payments/billingAddress";
 
@@ -80,6 +82,8 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
   const { money } = useCustomerFormat();
   const navigate = useNavigate();
   const guard = useSubmitGuard();
+  const { setWarnWhen } = useWarnAboutChange();
+  const discard = useDiscardConfirm(() => navigate(routes.resources.payments.list));
   const { open: notify } = useNotification();
   const [form] = Form.useForm();
   const { error, isFrozen, isSaving, run } = usePaymentCommand();
@@ -109,6 +113,8 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
         { onError: (failure) => applyBackendFieldErrors(form, failure.errors ?? {}) },
       );
       if (!saved) return;
+      setWarnWhen(false);
+      allowUnsavedNavigation();
       notify?.({ message: text("saved"), type: "success" });
       navigate(`${routes.resources.payments.list}?view=${encodeURIComponent(saved.id)}`);
     });
@@ -126,6 +132,7 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
         if (errorFields.some(({ name }) => String(name[0]).startsWith("billingAddress"))) setIsAddressOpened(true);
       }}
       onValuesChange={(changed: Partial<PaymentCreateValues>) => {
+        setWarnWhen(true);
         if ("invoiceId" in changed) form.resetFields([AMOUNT]);
       }}
       scrollToFirstError
@@ -219,7 +226,7 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
                 <Button block disabled={blocked || isSaving} htmlType="submit" loading={isSaving} type="primary">
                   {isFrozen && !isSaving ? t("actions.retry") : t("payments.record")}
                 </Button>
-                <Button block disabled={isSaving} onClick={() => navigate(routes.resources.payments.list)}>{t("actions.cancel")}</Button>
+                <Button block disabled={isSaving} onClick={discard.onCancel}>{t("actions.cancel")}</Button>
               </Flex>
               <Typography.Text type="secondary">{text("pendingNote")}</Typography.Text>
             </Flex>

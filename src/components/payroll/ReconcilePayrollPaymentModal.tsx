@@ -9,6 +9,7 @@ import { allowedEnumRule } from "@/utils/forms/enumRule";
 
 import { CommandError } from "@/components/ui/CommandError";
 import { CURRENCY_OPTIONS } from "@/constants/currency";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { PayrollPaymentActionsResult } from "@/hooks/payroll/usePayrollPaymentActions";
 import { usePayrollText } from "@/hooks/payroll/usePayrollText";
@@ -41,6 +42,10 @@ export const ReconcilePayrollPaymentModal = ({ actions, evidenceCase }: Reconcil
   const { money } = usePayrollText();
   const [form] = Form.useForm<EvidenceForm>();
   const [isOpen, setIsOpen] = useState(false);
+  const discard = useFormDiscardConfirm(form, () => {
+    form.resetFields();
+    setIsOpen(false);
+  });
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   if (!actions.canReconcile) return null;
   const text = (key: string) => t(`payrollRuns.cases.${key}`);
@@ -92,7 +97,7 @@ export const ReconcilePayrollPaymentModal = ({ actions, evidenceCase }: Reconcil
         keyboard={!actions.pending}
         maskClosable={!actions.pending}
         okText={text("record")}
-        onCancel={() => setIsOpen(false)}
+        onCancel={discard.onCancel}
         onOk={form.submit}
         open={isOpen}
         title={text("record")}

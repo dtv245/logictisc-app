@@ -281,7 +281,7 @@ const shared = {
 } as const;
 
 export const jaMessages = {
-  "contractAlignment": {"instantHelp": "オフセット付き ISO 日時（例：2026-10-07T09:00:00+07:00）", "runtimePending": "バックエンドの実行環境の検証を待っています", "employeeRequired": "この操作には従業員と連携したアカウントが必要です。", "draftKept": "下書きは保持されています。現在のサーバー値を確認して競合を解決してください。", "compareServer": "現在の値と比較", "draft": "下書き", "server": "現在のサーバー値", "useServer": "下書きを破棄して現在のサーバー値を使用"},
+  "contractAlignment": {"instantHelp": "オフセット付き ISO 日時（例：2026-10-07T09:00:00+07:00）", "runtimePending": "バックエンドの実行環境の検証を待っています", "employeeRequired": "この操作には従業員と連携したアカウントが必要です。", "draftKept": "下書きは保持されています。現在のサーバー値を確認して競合を解決してください。", "compareServer": "現在の値と比較", "draft": "下書き", "server": "現在のサーバー値", "useServer": "下書きを破棄して現在のサーバー値を使用", "keepMine": "自分の変更を保持"},
   "paymentCommands": {"correctRejected": "拒否されたコマンドを修正"},
   "messaging": {"notMember": "アクセスできません。現在のメンバーシップが必要です。", "conversation": "会話", "previous": "前のページ", "next": "次のページ", "empty": "メッセージはありません", "name": "会話名", "create": "非公開の会話を作成", "content": "メッセージ", "send": "メッセージを送信"},
   "contractErrors": {"PAYMENT_AMOUNT_INVALID": "小数点以下2桁以内の正の金額を入力してください。", "DECIMAL_PRECISION_UNSUPPORTED": "この金額をクライアントで正確に表現できません。丸めた値は送信していません。", "CONTRACT_VERSION_UNAVAILABLE": "バックエンドから編集用のバージョンが提供されていません。", "COMMAND_INTENT_FROZEN": "別の操作を開始する前に元のコマンドの結果を確認してください。", "CONCURRENT_MODIFICATION_CONFLICT": "編集中にレコードが変更されました。", "PAYMENT_IDEMPOTENCY_CONFLICT": "このキーは別の支払い操作に使用されています。", "PAYMENT_EXCEEDS_INVOICE_BALANCE": "支払額が現在の請求残高を超えています。", "CURRENCY_MISMATCH": "通貨が一致しません。", "INVOICE_IMMUTABLE_HISTORY": "請求コマンドで財務履歴を訂正してください。", "LOAD_PICKUP_DATE_CONFLICT": "集荷の業務日が変更されました。現在の日付と監査参照を確認してください。"},

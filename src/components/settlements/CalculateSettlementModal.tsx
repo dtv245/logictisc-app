@@ -2,6 +2,7 @@
 import { Form, Modal, Select, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useCalculateSettlement, usePayPeriods } from "@/hooks/settlements/settlement.query";
 import { useSettlementDrivers } from "@/hooks/settlements/useSettlementDrivers";
@@ -21,6 +22,7 @@ const CalculateForm = ({ onClose, onSuccess }: Omit<CalculateSettlementModalProp
   const guard = useSubmitGuard();
   const text = (key: string) => t(`driverSettlements.form.${key}`);
   const [form] = Form.useForm<CalculateSettlementPayload>();
+  const discard = useFormDiscardConfirm(form, onClose);
   const { periodText } = useSettlementText();
   const { isLoading: isLoadingPeriods, payPeriods } = usePayPeriods();
   const drivers = useSettlementDrivers();
@@ -42,7 +44,7 @@ const CalculateForm = ({ onClose, onSuccess }: Omit<CalculateSettlementModalProp
       keyboard={!isCalculating}
       maskClosable={!isCalculating}
       okText={text("submit")}
-      onCancel={onClose}
+      onCancel={discard.onCancel}
       onOk={form.submit}
       open
       title={text("title")}

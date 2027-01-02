@@ -2,7 +2,7 @@
  * Thêm tài xế: nhập một lần cả thông tin, giấy tờ, hợp đồng và liên hệ. Mỗi thẻ là một lần gửi
  * riêng; thẻ nào đã lưu thì khóa lại, thẻ nào lỗi thì giữ nguyên dữ liệu để sửa và lưu tiếp.
  */
-import { useNotification, useOne, type BaseRecord } from "@refinedev/core";
+import { useNotification, useOne, useWarnAboutChange, type BaseRecord } from "@refinedev/core";
 import { Alert, Col, ConfigProvider, DatePicker, Form, Input, Row, Tag, type FormInstance } from "antd";
 import dayjs from "dayjs";
 import { useRef, type ReactNode } from "react";
@@ -33,6 +33,7 @@ import { missingLicenseClass } from "@/utils/drivers/licenseClass";
 import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { DATE_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
+import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 
 const Third = ({ children }: { children: ReactNode }) => <Col md={8} xs={24}>{children}</Col>;
 const Half = ({ children }: { children: ReactNode }) => <Col sm={12} xs={24}>{children}</Col>;
@@ -90,6 +91,7 @@ export const DriverCreateForm = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { open } = useNotification();
+  const { setWarnWhen } = useWarnAboutChange();
   const guard = useSubmitGuard();
   const { canViewHr } = useDriverAccess();
   const { driverId, failures, isSaving, save, saved } = useDriverIntake(canViewHr);
@@ -125,6 +127,8 @@ export const DriverCreateForm = () => {
     guard(async () => {
       const result = await save(submitted, isReady.current);
       if (result.failures.length === 0 && result.driverId) {
+        setWarnWhen(false);
+        allowUnsavedNavigation();
         open?.({ message: text(isReady.current ? "savedReady" : "savedLater"), type: "success" });
         navigate(recordPath(routes.resources.drivers.show, result.driverId), { replace: true });
         return;
@@ -145,6 +149,7 @@ export const DriverCreateForm = () => {
         layout="vertical"
         onFinish={(submitted) => void submit(submitted)}
         onKeyDown={preventEnterSubmit}
+        onValuesChange={() => setWarnWhen(true)}
         scrollToFirstError={{ block: "center" }}
         validateTrigger="onBlur"
       >

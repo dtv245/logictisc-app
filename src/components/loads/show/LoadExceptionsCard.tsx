@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useCanEditLoad } from "@/components/loads/useCanEditLoad";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { TwoLineCell } from "@/components/ui/TwoLineCell";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import { useLoadExceptions } from "@/hooks/loads/useLoadTracking";
@@ -29,6 +30,7 @@ export function LoadExceptionsCard({ loadId }: { loadId: string }) {
   const [resolving, setResolving] = useState<LoadExceptionView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [form] = Form.useForm<{ resolution: string }>();
+  const discard = useFormDiscardConfirm(form, () => setResolving(null));
 
   const typeLabel = (type: string) => t(`loadDetail.exceptions.types.${type}`, { defaultValue: type });
 
@@ -133,7 +135,7 @@ export function LoadExceptionsCard({ loadId }: { loadId: string }) {
         confirmLoading={exceptions.isSaving}
         destroyOnHidden
         okText={t("loadDetail.exceptions.resolve")}
-        onCancel={() => setResolving(null)}
+        onCancel={discard.onCancel}
         onOk={() => form.submit()}
         open={resolving !== null}
         title={resolving ? typeLabel(resolving.type) : ""}

@@ -68,4 +68,21 @@ describe("editing a record someone else just changed", () => {
     await save();
     await waitFor(() => expect(api.current()).toMatchObject({ name: "Final", totalDistance: 777, version: 3 }));
   });
+
+  it("C-13: choosing Keep my changes adopts the new server version while keeping the draft so the user can review and save", async () => {
+    const api = backend();
+    await renderFinance(<ResourceEditModal resource="trips" id="trip-1" visible onClose={vi.fn()} />, vi.fn(), { providerOverride: api.provider });
+    await waitFor(() => expect(nameInput()).toHaveValue("Morning run"));
+
+    api.otherUserSaves({ totalDistance: 888 });
+    type("My kept draft");
+    await save();
+
+    fireEvent.click(await screen.findByText("Compare current values"));
+    fireEvent.click(await screen.findByText("Keep my changes"));
+    expect(nameInput()).toHaveValue("My kept draft");
+
+    await save();
+    await waitFor(() => expect(api.current()).toMatchObject({ name: "My kept draft", version: 3 }));
+  });
 });
