@@ -12,6 +12,8 @@ export interface FleetRouteLine {
   done: MapboxLngLat[];
   /** Nhiều tuyến cùng hiện thì phần đã đi vẽ nhạt để không lấn dấu xe. */
   isFaded: boolean;
+  /** Đang đổi sang tuyến khác thì cả tuyến cũ mờ đi. */
+  isReplaced?: boolean;
   remaining: MapboxLngLat[];
 }
 
@@ -22,15 +24,20 @@ const REMAINING_LAYER_ID = "fleet-route-remaining";
 
 const isPart = (part: "done" | "remaining") => ["==", ["get", "part"], part] as ["==", unknown, string];
 
+const opacityOf = (part: "done" | "remaining", isFaded: boolean, isReplaced: boolean): number => {
+  if (isReplaced && part === "remaining") return 0.35;
+  return isFaded && part === "done" ? 0.5 : 1;
+};
+
 const toFeatures = (lines: readonly FleetRouteLine[]) => ({
   type: "FeatureCollection" as const,
-  features: lines.flatMap(({ done, isFaded, remaining }) =>
+  features: lines.flatMap(({ done, isFaded, isReplaced, remaining }) =>
     ([["done", done], ["remaining", remaining]] as const)
       .filter(([, coordinates]) => coordinates.length > 1)
       .map(([part, coordinates]) => ({
         type: "Feature" as const,
         geometry: { type: "LineString" as const, coordinates },
-        properties: { opacity: isFaded && part === "done" ? 0.5 : 1, part },
+        properties: { opacity: opacityOf(part, isFaded, isReplaced === true), part },
       }))),
 });
 
@@ -62,7 +69,7 @@ const draw = (map: MapboxMap, lines: readonly FleetRouteLine[]) => {
     filter: isPart("remaining"),
     id: REMAINING_LAYER_ID,
     layout,
-    paint: { "line-color": MAP_ROUTE_COLOR, "line-width": 4 },
+    paint: { "line-color": MAP_ROUTE_COLOR, "line-opacity": ["get", "opacity"], "line-width": 4 },
     source: SOURCE_ID,
     type: "line",
   });

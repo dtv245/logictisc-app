@@ -55,7 +55,11 @@ export const useFleet = ({ enabled = true }: { enabled?: boolean } = {}) => {
     /** Lúc tải danh sách xe; backend chưa trả giờ ghi nhận vị trí. */
     loadedAt: trucksQuery.dataUpdatedAt,
     plans,
-    refetch: () => void Promise.all([trucksQuery.refetch(), running.refetch(), dispatched.refetch()]),
+    /** Tải lại xe, chuyến và điểm dừng; xong thì mọi số liệu đã mới. */
+    refetch: async () => {
+      await Promise.all([trucksQuery.refetch(), running.refetch(), dispatched.refetch()]);
+      if (trackedIds.length > 0) await plansQuery.refetch();
+    },
     /** Mọi chuyến đang mở đã có xe, kể cả chuyến thứ hai của cùng một xe. */
     trips,
     tripsError: running.isError || dispatched.isError,

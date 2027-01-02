@@ -71,6 +71,9 @@ const TmsOperationsDashboardPage = lazy(() =>
     default: module.OperationsDashboardPage,
   })),
 );
+const TmsDispatchLayout = lazy(() =>
+  import("@/pages/tms-flow/DispatchLayout").then((module) => ({ default: module.DispatchLayout })),
+);
 const TmsDispatchPage = lazy(() =>
   import("@/pages/tms-flow/DispatchPage").then((module) => ({ default: module.DispatchPage })),
 );
@@ -321,9 +324,12 @@ export const AppRouter = ({
                 }
               >
                 <Route index element={<TmsOperationsDashboardPage />} />
-                <Route path="dispatch" element={<LegacyDispatchLink><TmsDispatchPage /></LegacyDispatchLink>} />
+                {/* Ba tab của Điều phối chung một trang cha, nên chuyển tab không dựng lại bản đồ. */}
+                <Route element={<TmsDispatchLayout />}>
+                  <Route path="dispatch" element={<LegacyDispatchLink><TmsDispatchPage /></LegacyDispatchLink>} />
+                  <Route path="live-tracking" element={<TmsLiveTrackingPage />} />
+                </Route>
                 <Route path="approvals" element={<LegacyDispatchLink />} />
-                <Route path="live-tracking" element={<TmsLiveTrackingPage />} />
                 {/* Link cũ: chi tiết lô hàng đã gộp vào hồ sơ Load (tab Điều phối). */}
                 <Route path="shipments/:shipmentId" element={<TmsShipmentRedirectPage />} />
               </Route>

@@ -70,6 +70,12 @@ export const MAP_VEHICLE_COLOR = "#4F46E5";
 /** Phần đường xe còn phải đi trên mọi bản đồ. */
 export const MAP_ROUTE_COLOR = "#3B82F6";
 
+/** Tuyến theo thứ tự điểm dừng đang được đề xuất, chưa áp dụng. */
+export const MAP_ROUTE_PROPOSED_COLOR: ThemeColor = { light: "#6A3AFE", dark: "#A78BFA" };
+
+/** Thời gian vẽ hết tuyến đề xuất khi áp dụng. */
+export const ROUTE_DRAW_MS = 800;
+
 /** Phần đường xe đã đi qua. */
 export const MAP_ROUTE_DONE_COLOR = "#94A3B8";
 

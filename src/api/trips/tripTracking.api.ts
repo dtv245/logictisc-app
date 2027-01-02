@@ -21,6 +21,7 @@ const fetchTripPlan = async (tripId: string, { signal, withEta = true }: TripPla
   ]);
   return {
     etas: eta?.data.stops ?? [],
+    serviceMinutes: eta?.data.serviceMinutesPerStop,
     stops: [...stops.data].sort((left, right) => left.order - right.order),
   };
 };

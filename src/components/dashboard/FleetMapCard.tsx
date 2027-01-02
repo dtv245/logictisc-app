@@ -62,7 +62,6 @@ export const FleetMapCard = ({ routes: fleetRoutes, state, vehicles }: FleetMapC
     : shown.find(({ truck }) => truck.id === chosenId);
   const card = selected ? (
     <FleetVehicleCard
-      isCompact
       key={selected.truck.id}
       onClose={() => setChosenId(null)}
       route={fleetRoutes.get(selected.truck.id)}

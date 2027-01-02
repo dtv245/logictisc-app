@@ -12,8 +12,8 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 |---|---|---|---|---|
 | 1 | `feat/ui-nen-mau` | `feat/form-tai-chinh-luong` | https://github.com/dtv245/logictisc-app/pull/35 | xong |
 | 2 | `feat/ui-khung-app` | `feat/ui-nen-mau` | https://github.com/dtv245/logictisc-app/pull/36 | xong |
-| 3 | `feat/ui-danh-sach-va-form` | `feat/ui-khung-app` | | đang làm |
-| 4 | `feat/ui-dieu-phoi` | `feat/ui-danh-sach-va-form` | | chưa |
+| 3 | `feat/ui-danh-sach-va-form` | `feat/ui-khung-app` | https://github.com/dtv245/logictisc-app/pull/37 | xong |
+| 4 | `feat/ui-dieu-phoi` | `feat/ui-danh-sach-va-form` | | đang làm |
 | 5 | `feat/ui-tong-quan-bao-cao` | `feat/ui-dieu-phoi` | | chưa |
 
 ## Việc
@@ -66,13 +66,13 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 
 | Mục | Việc | Trạng thái | Phần không làm và lý do |
 |---|---|---|---|
-| 5.1 | Ba tab dùng chung một bản đồ, giữ mọi link cũ | chưa | |
-| 5.1 | Tab Hàng chờ | chưa | |
-| 5.1 | Tab Theo dõi | chưa | |
-| 5.1 | Tab Chờ duyệt | chưa | |
-| 5.1 | Màn 1280 và màn hẹp | chưa | |
-| 5.2 | Nội dung thẻ đơn, thẻ xe, thẻ tiến trình | chưa | |
-| 5.3 | Đổi thứ tự điểm dừng, ba trạng thái | chưa | |
+| 5.1 | Ba tab dùng chung một bản đồ, giữ mọi link cũ | xong | Bộ lọc ngày, kho, loại xe trên thanh: API hàng chờ chưa nhận (mục 9) |
+| 5.1 | Tab Hàng chờ | xong | |
+| 5.1 | Tab Theo dõi | xong | Cột trái vẫn là danh sách xe như trước, không phải danh sách chuyến, để còn thấy xe trống và xe ngừng |
+| 5.1 | Tab Chờ duyệt | xong | Duyệt phụ phí, đổi xe, giảm giá: chưa có API (mục 9) |
+| 5.1 | Màn 1280 và màn hẹp | xong | |
+| 5.2 | Nội dung thẻ đơn, thẻ xe, thẻ tiến trình | xong | Chi phí tuyến và giờ lái liên tục: chưa có API (mục 9) |
+| 5.3 | Đổi thứ tự điểm dừng, ba trạng thái | xong | Không có dòng chi phí, không nêu lý do kẹt xe, không tự gửi Zalo: chưa có API (mục 9) |
 
 ### PR 5, mục 7 và 8
 
@@ -98,3 +98,6 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 - Trang giới thiệu cho khách luôn nền tối như trước, đổi vàng và đen sang tím và các màu nền tối của app. Sửa luôn nút bị khung hỏi giá che và chữ trong logo bị cắt.
 - PR 2: chưa thêm mục "Báo cáo" vào menu trái khi route `/reports` chưa tồn tại (sẽ thêm ở PR 5); nhấn `Escape` trên menu thu gọn đóng bảng con nổi và trả tiêu điểm về biểu tượng nhóm; ở dải 1200–1359px thu ô tìm nhanh còn 180px (ẩn chữ `Ctrl K`) để tên trang luôn nằm một dòng và tab không bị cắt.
 - PR 3: gắn mã phiên nạp trang (`drawerSession`) vào `location.state` của ngăn 680px để mở trong app thì hiện ngăn trên nền danh sách (không tải lại bảng phía sau), còn F5 tải lại hoặc mở trực tiếp URL thì mở trang đầy đủ; giữ `ProfitTable` ở khung xám trong nhịp chờ `tenant` ban đầu thay vì chớp trạng thái rỗng; cột trạng thái Đơn hàng rộng 190px kèm biển số xe để không bị cắt chữ ở 1440 và 1280.
+- PR 4, bố cục: từ 1281 đến 1439 chỉ mở một cột mỗi lúc; link có sẵn đơn hoặc xe thì mở cột phải; màn xếp dọc mà chưa chọn xe thì ẩn cột chi tiết; thẻ tiến trình chừa một dải dưới để logo và ghi công Mapbox luôn nhìn thấy.
+- PR 4, nội dung: số trên tab Chờ duyệt là số đơn, không phải số đề xuất; phím mũi tên đổi đơn nhưng không đổi cột, bấm hoặc Enter mới đổi; ô dặn AI và nút chạy nằm ở cột phải; bảng lý do loại xe gộp vào thẻ xe; nút "Tạo đơn hàng" có cả ở Theo dõi; duyệt hoặc từ chối xong thì chuyển sang đơn kế tiếp; `/tms/approvals` vẫn dẫn về `/tms/dispatch`.
+- PR 4, đổi thứ tự điểm dừng: nhãn là "Gợi ý" chứ không phải "AI gợi ý" vì đây là phép tính, không phải AI viết; nhãn trễ trên thẻ tính theo điểm cuối, giống thẻ tiến trình; viền đỏ khi điểm cuối đang trễ, tím khi không trễ, xanh lá khi đã áp dụng; bấm "Bỏ qua" hoặc "Hoàn tác" thì không đề xuất lại cho tới khi chuyến có thay đổi; thẻ giữ nguyên trong lúc gửi, tuyến mới vẽ xong mới báo đã đổi.

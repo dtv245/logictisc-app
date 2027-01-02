@@ -8,6 +8,8 @@ test("duyệt một đề xuất: đọc cảnh báo, duyệt, mở chuyến v�
   const calls: DispatchCalls = {};
   await openApp(page, "/tms/dispatch", { api: dispatchApi({ licenseExpiring: true }, calls) });
 
+  // Màn 1280 chỉ mở một cột: bấm vào đơn thì cột xe mở ra.
+  await page.getByText("1024, Minh Phát").click();
   const approve = page.getByTestId("suggestion-approve");
   await expect(approve).toBeDisabled();
   await page.getByTestId("dispatch-read-warnings").check();
@@ -32,7 +34,7 @@ test("xếp xe cho đơn chưa có đề xuất, gửi kèm lời dặn", async 
 
 test("từ chối kèm lý do rồi app đưa xe kế tiếp lên", async ({ page }) => {
   const calls: DispatchCalls = {};
-  await openApp(page, "/tms/dispatch", { api: dispatchApi({}, calls) });
+  await openApp(page, `/tms/dispatch?decision=${decisionId(1)}`, { api: dispatchApi({}, calls) });
 
   await page.getByTestId("suggestion-reject").click();
   const dialog = page.getByRole("dialog");
@@ -42,6 +44,32 @@ test("từ chối kèm lý do rồi app đưa xe kế tiếp lên", async ({ pag
   await expect(dialog).toBeHidden();
   await expect(page.getByTestId("dispatch-trucks")).not.toContainText("51C-482.16");
   expect(calls.reject).toMatchObject({ id: decisionId(1), reason: "Cần xe có bửng nâng" });
+});
+
+test("chờ duyệt: chỉ có đơn đang có đề xuất, mở được đề xuất trước đây rồi quay lại", async ({ page }) => {
+  await openApp(page, "/tms/dispatch", { api: dispatchApi() });
+  await page.getByRole("tab", { name: /^Chờ duyệt/ }).click();
+  await expect(page).toHaveURL(/view=pending/);
+
+  const orders = page.getByTestId("dispatch-orders");
+  await expect(orders.getByRole("radio")).toHaveCount(1);
+  await expect(orders).toContainText("1024, Minh Phát");
+  await orders.getByRole("link", { name: "Đề xuất trước đây" }).click();
+  await expect(page.getByTestId("dispatch-history")).toBeVisible();
+  await page.getByRole("link", { name: "Về Chờ duyệt" }).click();
+  await expect(orders).toBeVisible();
+});
+
+test("màn rộng mở cả hai cột, thu từng cột thì bản đồ rộng ra", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openApp(page, "/tms/dispatch", { api: dispatchApi() });
+  await expect(page.getByTestId("suggestion-approve")).toBeVisible();
+
+  const map = page.getByTestId("dispatch-map");
+  const before = (await map.boundingBox())!.width;
+  await page.getByRole("button", { name: "Thu cột Đơn chờ xếp xe" }).click();
+  await expect(page.getByRole("button", { name: "Mở cột Đơn chờ xếp xe" })).toBeFocused();
+  expect((await map.boundingBox())!.width).toBeGreaterThan(before + 200);
 });
 
 test("đơn thiếu trọng lượng: bấm Bổ sung là mở được chỗ điền", async ({ page }) => {

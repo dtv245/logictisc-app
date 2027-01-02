@@ -140,7 +140,7 @@ export const useOperationsToday = () => {
     error: (fleet.tripsError && fleet.trips.length === 0) || (planned.isError && !planned.data),
     isLoading: can.trips && (fleet.isTripsLoading || planned.isLoading || (plannedPlans.isLoading && plannedPlans.isFetching)),
     refetch: () => {
-      fleet.refetch();
+      void fleet.refetch();
       void planned.refetch();
     },
   };

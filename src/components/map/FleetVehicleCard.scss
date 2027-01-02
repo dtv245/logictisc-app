@@ -10,15 +10,19 @@
     line-height: 24px;
   }
 
-  .ant-timeline {
-    margin-top: 8px;
+  // Tên mục bên trái, giá trị bên phải.
+  .ant-descriptions-item-container {
+    gap: 12px;
+    justify-content: space-between;
   }
 
-  .ant-timeline-item-last {
-    padding-bottom: 0;
+  .ant-descriptions-item-content {
+    flex: none;
+    max-width: 65%;
+    text-align: right;
   }
+}
 
-  .ant-timeline-item-last > .ant-timeline-item-content {
-    min-height: 0;
-  }
+.fleet-card__actions > .ant-btn {
+  flex: 1;
 }

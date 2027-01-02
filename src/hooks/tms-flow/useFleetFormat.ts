@@ -25,6 +25,14 @@ export const useFleetFormat = () => {
     const stopType = (stop: TripStopExecution) => getStopTypeMeta(stop.type, t).label;
 
     return {
+      /** Xe tới điểm cuối trễ hay đúng giờ; chưa có giờ dự kiến hoặc giờ hẹn thì không có nhãn. */
+      arrivalTag: ({ etas, stops }: FleetVehicle): { label: string; tone: StatusTone } | undefined => {
+        const late = etas.find(({ stopId }) => stopId === stops[stops.length - 1]?.id)?.lateMinutes;
+        if (late == null) return undefined;
+        return late > 0
+          ? { label: t("fleetMap.tag.late", { duration: formatTripDuration(late, t) }), tone: "error" }
+          : { label: t("fleetMap.tag.onTime"), tone: "success" };
+      },
       clock,
       number,
       stopPlace,
