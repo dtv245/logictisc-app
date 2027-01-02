@@ -8,9 +8,9 @@
  * - Sửa giá tay chỉ dành cho người có quyền `rates:RATE_OVERRIDE` và bắt buộc nhập lý do.
  */
 import { useCan } from "@refinedev/core";
-import { Button, Col, Form, Input, Row, Typography, type FormInstance } from "antd";
+import { Alert, Button, Col, Form, Input, Row, Space, Typography, type FormInstance } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { MoneyInput } from "@/components/forms/MoneyInput";
@@ -65,6 +65,7 @@ export function LoadRoutePricingPanel({
   const customerId = Form.useWatch("customerId", watchOptions);
   const pickupDate = toBusinessDate(Form.useWatch("requestedPickupDate", watchOptions));
   const serviceType = Form.useWatch("type", watchOptions) as string | undefined;
+  const currentAmount = Form.useWatch("deliveryCostAmount", watchOptions) as number | undefined;
   const overrideAccess = useCan({ resource: "rates", action: "RATE_OVERRIDE" });
   const canOverride = Boolean(overrideAccess.data?.can);
 
@@ -80,6 +81,14 @@ export function LoadRoutePricingPanel({
 
   // Khi sửa, giữ cước và cự ly đã lưu cho tới khi người dùng đổi đầu vào tính giá.
   const keepsSavedPrice = isEdit && !form.isFieldsTouched(PRICE_INPUT_FIELDS);
+
+  // L-08: nhớ giá đã lưu của tuyến cũ để giữ lại trên màn hình khi tuyến đổi và chưa báo giá được.
+  const savedAmountRef = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (isEdit && keepsSavedPrice && typeof currentAmount === "number" && Number.isFinite(currentAmount)) {
+      savedAmountRef.current = currentAmount;
+    }
+  }, [currentAmount, isEdit, keepsSavedPrice]);
 
   const quoteState = useLoadQuote({
     customerId: keepsSavedPrice ? undefined : customerId,
@@ -106,6 +115,8 @@ export function LoadRoutePricingPanel({
   }, [form, keepsSavedPrice, manualOverride, meters]);
 
   const { status, quote } = quoteState;
+  const isStaleSavedEdit = isEdit && !keepsSavedPrice && !manualOverride && !(status === "ready" && quote);
+
   useEffect(() => {
     if (manualOverride || keepsSavedPrice) return;
     if (status === "ready" && quote) {
@@ -113,11 +124,24 @@ export function LoadRoutePricingPanel({
       form.setFieldValue("pricingQuote", quote);
       return;
     }
-    form.setFieldValue("deliveryCostAmount", undefined);
     form.setFieldValue("pricingQuote", undefined);
-  }, [form, keepsSavedPrice, manualOverride, quote, status]);
+    // L-08: khi đang sửa đơn mà đổi tuyến nhưng chưa có báo giá mới, giữ lại giá của tuyến cũ để không xóa trắng màn.
+    if (isEdit) {
+      if (savedAmountRef.current !== undefined) {
+        form.setFieldValue("deliveryCostAmount", savedAmountRef.current);
+      }
+      return;
+    }
+    form.setFieldValue("deliveryCostAmount", undefined);
+  }, [form, isEdit, keepsSavedPrice, manualOverride, quote, status]);
 
-  const priceSource = manualOverride ? "manual" : keepsSavedPrice ? "saved" : "quoted";
+  const priceSource = manualOverride
+    ? "manual"
+    : keepsSavedPrice
+      ? "saved"
+      : isStaleSavedEdit
+        ? "staleSaved"
+        : "quoted";
   const lock = manualOverride ? {} : { readOnly: true, variant: "filled" as const };
 
   return (
@@ -130,24 +154,46 @@ export function LoadRoutePricingPanel({
         <Col md={8} xs={24}>
           <Form.Item
             extra={
-              onToggleManualOverride && canOverride ? (
-                <Button
-                  onClick={() => {
-                    const next = !manualOverride;
-                    form.setFieldValue(next ? "pricingQuote" : "priceOverrideReason", undefined);
-                    onToggleManualOverride(next);
-                  }}
-                  size="small"
-                  style={{ paddingInline: 0 }}
-                  type="link"
-                >
-                  {t(manualOverride ? "loadForm.price.useQuote" : "loadForm.price.override")}
-                </Button>
-              ) : null
+              <Space size={12} wrap>
+                {isStaleSavedEdit ? (
+                  <Button
+                    data-testid="load-price-requote"
+                    onClick={quoteState.retry}
+                    size="small"
+                    style={{ paddingInline: 0 }}
+                    type="link"
+                  >
+                    {t("loadForm.price.requote")}
+                  </Button>
+                ) : null}
+                {onToggleManualOverride && canOverride ? (
+                  <Button
+                    onClick={() => {
+                      const next = !manualOverride;
+                      form.setFieldValue(next ? "pricingQuote" : "priceOverrideReason", undefined);
+                      onToggleManualOverride(next);
+                    }}
+                    size="small"
+                    style={{ paddingInline: 0 }}
+                    type="link"
+                  >
+                    {t(manualOverride ? "loadForm.price.useQuote" : "loadForm.price.override")}
+                  </Button>
+                ) : null}
+              </Space>
             }
             label={t(`loadForm.price.amount.${priceSource}`)}
             name="deliveryCostAmount"
-            rules={[{ required: true, message: t("loadForm.price.required") }]}
+            rules={[
+              { required: true, message: t("loadForm.price.required") },
+              {
+                validator: async () => {
+                  if (isStaleSavedEdit) {
+                    throw new Error(t("loadForm.price.staleRouteRequiresQuote"));
+                  }
+                },
+              },
+            ]}
           >
             <MoneyInput currency={LOAD_PRICING_CURRENCY} {...lock} />
           </Form.Item>
@@ -161,26 +207,41 @@ export function LoadRoutePricingPanel({
               { type: "number", min: 0.1, message: t("loadForm.price.distancePositive") },
             ]}
           >
-            <NumberInput min={0} precision={1} unit="km" {...lock} />
+            <NumberInput precision={1} unit="km" {...lock} />
           </Form.Item>
         </Col>
         {children}
         {manualOverride ? (
-          <Col span={24}>
-            <Form.Item
-              label={t("loadForm.price.reason")}
-              name="priceOverrideReason"
-              rules={[{ required: true, whitespace: true, message: t("loadForm.price.reasonRequired") }]}
-            >
-              <Input.TextArea maxLength={500} placeholder={t("loadForm.price.reasonPlaceholder")} rows={2} />
-            </Form.Item>
-          </Col>
+          isEdit ? (
+            <Col span={24} style={{ marginBottom: 12 }}>
+              <Alert
+                data-testid="load-edit-override-note"
+                message={t("loadForm.price.editOverrideReasonNote")}
+                showIcon
+                type="info"
+              />
+            </Col>
+          ) : (
+            <Col span={24}>
+              <Form.Item
+                label={t("loadForm.price.reason")}
+                name="priceOverrideReason"
+                rules={[{ required: true, whitespace: true, message: t("loadForm.price.reasonRequired") }]}
+              >
+                <Input.TextArea maxLength={500} placeholder={t("loadForm.price.reasonPlaceholder")} rows={2} />
+              </Form.Item>
+            </Col>
+          )
         ) : null}
       </Row>
       {keepsSavedPrice ? (
         <Typography.Text type="secondary">{t("loadForm.price.keepsSaved")}</Typography.Text>
       ) : manualOverride ? null : (
-        <LoadQuoteBreakdown {...quoteState} onRetry={quoteState.retry} />
+        <LoadQuoteBreakdown
+          {...quoteState}
+          onRetry={quoteState.retry}
+          showDraftHint={!isEdit && !canOverride}
+        />
       )}
     </div>
   );

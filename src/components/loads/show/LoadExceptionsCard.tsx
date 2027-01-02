@@ -2,11 +2,12 @@
  * Sự cố của đơn (GET /api/loads/{id}/exceptions, POST .../{exceptionId}/resolve).
  * Đơn không có sự cố thì không có thẻ này; báo sự cố mới bằng nút ở đầu trang.
  */
-import { Alert, App, Button, Card, Form, Input, Modal, Table, Typography } from "antd";
+import { Alert, App, Button, Card, Form, Input, Table, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { useCanEditLoad } from "@/components/loads/useCanEditLoad";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { TwoLineCell } from "@/components/ui/TwoLineCell";
@@ -14,7 +15,9 @@ import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import { useLoadExceptions } from "@/hooks/loads/useLoadTracking";
+import type { ApiError } from "@/types/api.types";
 import type { LoadExceptionView } from "@/types/loads/loadTracking.types";
+import { applyBackendFieldErrors, hasBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
@@ -49,6 +52,7 @@ export function LoadExceptionsCard({ loadId }: { loadId: string }) {
   if (exceptions.items.length === 0) return null;
 
   const openResolve = (item: LoadExceptionView) => {
+    discard.resetDirty();
     form.resetFields();
     setError(null);
     setResolving(item);
@@ -59,9 +63,16 @@ export function LoadExceptionsCard({ loadId }: { loadId: string }) {
       setError(null);
       try {
         await exceptions.resolve(resolving.id, resolution.trim());
+        discard.resetDirty();
         message.success(t("loadDetail.exceptions.resolvedOk"));
         setResolving(null);
       } catch (failure) {
+        const apiError = failure as ApiError;
+        if (hasBackendFieldErrors(apiError)) {
+          applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, apiError.errors ?? {});
+          setError(null);
+          return;
+        }
         setError(apiErrorText(failure, t, t("loadDetail.exceptions.saveError")));
       }
     });
@@ -130,19 +141,28 @@ export function LoadExceptionsCard({ loadId }: { loadId: string }) {
         scroll={{ x: "max-content" }}
         size="middle"
       />
-      <Modal
+      <ResourceModalFrame
         cancelText={t("actions.cancel")}
         confirmLoading={exceptions.isSaving}
         destroyOnHidden
+        errorAlert={error}
         okText={t("loadDetail.exceptions.resolve")}
         onCancel={discard.onCancel}
         onOk={() => form.submit()}
         open={resolving !== null}
+        size="compact"
         title={resolving ? typeLabel(resolving.type) : ""}
       >
         <Typography.Paragraph type="secondary">{resolving?.reason}</Typography.Paragraph>
-        {error ? <Alert message={error} showIcon style={{ marginBottom: 12 }} type="error" /> : null}
-        <Form form={form} layout="vertical" onFinish={(values) => void resolve(values)} onKeyDown={preventEnterSubmit}>
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={(values) => void resolve(values)}
+          onKeyDown={preventEnterSubmit}
+          onValuesChange={discard.markDirty}
+          scrollToFirstError
+          validateTrigger="onBlur"
+        >
           <Form.Item
             label={t("loadDetail.exceptions.resolution")}
             name="resolution"
@@ -151,7 +171,7 @@ export function LoadExceptionsCard({ loadId }: { loadId: string }) {
             <Input.TextArea maxLength={TEXT_MAX} rows={3} showCount />
           </Form.Item>
         </Form>
-      </Modal>
+      </ResourceModalFrame>
     </Card>
   );
 }

@@ -1,22 +1,26 @@
-/** Trang sửa chuyến xe, dùng chung TripForm với trang tạo và popup. */
-import { Edit, useForm } from "@refinedev/antd";
+/** Trang sửa chuyến xe, dùng khung EntityFormFrame (C-01) và TripForm. */
+import { useForm } from "@refinedev/antd";
 import { useInvalidate, type BaseRecord } from "@refinedev/core";
-import { Alert } from "antd";
+import { Alert, Card, Skeleton } from "antd";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
+import { EntityFormFrame } from "@/components/crud/EntityFormPage";
 import { TripForm } from "@/components/trips/TripForm";
+import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { recordPath, routes } from "@/constants/routes";
 import { useResourceEditContract } from "@/hooks/crud/useResourceEditContract";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
+import { ApiHttpError } from "@/lib/httpError";
 import type { ApiError } from "@/types/api.types";
 import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
 import { crudSuccessNotification, isVersionConflictError } from "@/utils/forms/crudNotifications";
 import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
+import { apiErrorText } from "@/utils/http/apiErrorText";
 import { getTripStatusLabel, isClosedTripStatus, toTripFormValues, toTripUpdateValues } from "@/utils/trips/tripDisplay";
 
 export const TripEdit = () => {
@@ -24,7 +28,6 @@ export const TripEdit = () => {
   const navigate = useNavigate();
   const invalidate = useInvalidate();
   const guard = useSubmitGuard();
-  const discard = useDiscardConfirm(() => navigate(routes.resources.trips.list));
 
   const { form, formProps, saveButtonProps, queryResult } = useForm<
     BaseRecord,
@@ -67,12 +70,27 @@ export const TripEdit = () => {
   const trip = queryResult?.data?.data as Record<string, unknown> | undefined;
   const formValues = useMemo(() => trip && toTripFormValues(trip), [trip]);
   const contract = useResourceEditContract("trips", form, trip, { toFormValues: toTripFormValues });
+  const { list, show } = routes.resources.trips;
+  const detail = trip?.id ? recordPath(show, String(trip.id)) : list;
+  const discard = useDiscardConfirm(() => navigate(detail));
+
+  const error = queryResult?.error;
+  if (error instanceof ApiHttpError && error.statusCode === 403) return <ForbiddenState />;
+  if (error && !trip) {
+    return (
+      <QueryErrorState
+        description={apiErrorText(error, t, t("crud.loadError"))}
+        onRetry={() => void queryResult?.refetch()}
+        retrying={Boolean(queryResult?.isFetching)}
+      />
+    );
+  }
 
   const lockedOf = (record: Record<string, unknown>) =>
     isClosedTripStatus(record.status as string | undefined) ? (
       <Alert
         action={
-          <LinkButton size="small" to={recordPath(routes.resources.trips.show, String(record.id))}>
+          <LinkButton size="small" to={recordPath(show, String(record.id))}>
             {t("trips.form.lockedOpen")}
           </LinkButton>
         }
@@ -84,16 +102,16 @@ export const TripEdit = () => {
       />
     ) : null;
   const locked = trip ? lockedOf(trip) : null;
+  const name = trip ? (trip.number ? `#${String(trip.number)}` : String(trip.name ?? "")) : "";
 
   return (
-    <Edit
-      breadcrumb={false}
-      footerButtons={() => null}
-      isLoading={queryResult?.isLoading}
-      saveButtonProps={saveButtonProps}
-      title={t("trips.form.editPageTitle", "Sửa chuyến xe")}
+    <EntityFormFrame
+      backTo={detail}
+      record={name ? <Link key="record" to={detail}>{name}</Link> : undefined}
+      resource="trips"
+      title={t("trips.form.editPageTitle")}
     >
-      {locked || (
+      {locked || (trip ? (
         <>
           {contract.feedback}
           <TripForm
@@ -113,7 +131,11 @@ export const TripEdit = () => {
             }}
           />
         </>
-      )}
-    </Edit>
+      ) : (
+        <Card>
+          <Skeleton active paragraph={{ rows: 6 }} />
+        </Card>
+      ))}
+    </EntityFormFrame>
   );
 };

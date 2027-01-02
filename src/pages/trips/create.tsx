@@ -1,11 +1,12 @@
-/** Trang tạo mới chuyến xe (/trips/create), dùng chung TripForm với TripCreateModal. */
-import { Create, useForm } from "@refinedev/antd";
+/** Trang tạo mới chuyến xe (/trips/create), dùng khung EntityFormFrame (C-01) và TripForm. */
+import { useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
+import { EntityFormFrame } from "@/components/crud/EntityFormPage";
 import { TripForm } from "@/components/trips/TripForm";
-import { routes } from "@/constants/routes";
+import { recordPath, routes } from "@/constants/routes";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useTripCreateSubmit } from "@/hooks/trips/useTripCreateSubmit";
 import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
@@ -20,7 +21,8 @@ export const TripCreate = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const guard = useSubmitGuard();
-  const discard = useDiscardConfirm(() => navigate(routes.resources.trips.list));
+  const list = routes.resources.trips.list;
+  const discard = useDiscardConfirm(() => navigate(list));
   const { isAttachingLoad, preparePayload, attachPendingLoad, clearPendingLoad } =
     useTripCreateSubmit();
 
@@ -54,11 +56,11 @@ export const TripCreate = () => {
       const created = result?.data;
       const tripId = created?.id;
       if (!created || !tripId) {
-        navigate(routes.resources.trips.list);
+        navigate(list);
         return;
       }
       void attachPendingLoad(created).finally(() => {
-        navigate(routes.resources.trips.show.replace(":id", encodeURIComponent(tripId)));
+        navigate(recordPath(routes.resources.trips.show, tripId));
       });
     },
     onMutationError: (error) => {
@@ -70,12 +72,7 @@ export const TripCreate = () => {
   const isBusy = formLoading || isAttachingLoad;
 
   return (
-    <Create
-      breadcrumb={false}
-      footerButtons={() => null}
-      saveButtonProps={{ ...saveButtonProps, loading: isBusy }}
-      title={t("trips.form.createPageTitle", "Tạo chuyến xe mới")}
-    >
+    <EntityFormFrame backTo={list} resource="trips" title={t("trips.form.createPageTitle")}>
       <TripForm
         disabled={isBusy}
         form={form}
@@ -93,6 +90,6 @@ export const TripCreate = () => {
         onValuesChange={formProps.onValuesChange}
         saveButtonProps={{ ...saveButtonProps, loading: isBusy }}
       />
-    </Create>
+    </EntityFormFrame>
   );
 };

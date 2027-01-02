@@ -109,9 +109,10 @@ export function LoadStopFields({ coordinatesRequired, form, stop }: LoadStopFiel
       <div data-testid={`load-stop-${side}-address`} hidden={!isAddressOpen}>
         <AddressFields
           coordinatePrefix={coordinatePrefix}
-          coordinatesRequired={coordinatesRequired}
+          coordinatesRequired={coordinatesRequired && (isAddressOpen || Boolean(address))}
           includeCoordinates
           prefix={addressPrefix}
+          required={isAddressOpen || Boolean(address)}
         />
       </div>
       <TerminalAddressAutofill addressPrefix={addressPrefix} coordinatePrefix={coordinatePrefix} form={form} terminalField={terminalField} />

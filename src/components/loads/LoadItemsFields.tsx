@@ -1,15 +1,19 @@
-/** Ô nhập danh sách dòng hàng (Form.List, đơn vị kg/m³); dùng ở Load Show và wizard tạo Load. */
+/**
+ * Ô nhập danh sách dòng hàng (Form.List, đơn vị kg/m³ cho cả dòng); dùng ở Load Show.
+ * Dùng chung bố cục bảng có tên cột với `LoadGoodsFields` để nút xóa không rớt dòng.
+ */
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
-import { Alert, Button, Form, Input, Space, Typography } from "antd";
+import { Alert, Button, Flex, Form, Input, Table, Typography, type TableProps } from "antd";
 import { useTranslation } from "react-i18next";
 
-import { EnumSelect } from "@/components/forms/EnumSelect";
-import { allowedEnumRule } from "@/utils/forms/enumRule";
-import { NumberInput } from "@/components/forms/NumberInput";
 import { LOAD_ITEM_UNITS } from "@/api/loads/loadItems.api";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { NumberInput } from "@/components/forms/NumberInput";
 import type { LoadItemFormRow } from "@/types/loads/loadItems.types";
-import { VOLUME_TOLERANCE_M3, WEIGHT_TOLERANCE_KG, checkMeasure } from "@/utils/loads/loadItemsPayload";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
+import { numberRangeRule, positiveNumberRule } from "@/utils/forms/fieldValidators";
+import { VOLUME_TOLERANCE_M3, WEIGHT_TOLERANCE_KG, checkMeasure } from "@/utils/loads/loadItemsPayload";
 
 export interface LoadItemsFieldsProps {
   /** Tên field của Form.List. */
@@ -17,6 +21,12 @@ export interface LoadItemsFieldsProps {
   /** Tổng của Load để đối chiếu; bỏ trống khi Load chưa có số đo. */
   loadWeightKg?: number | null;
   loadVolumeM3?: number | null;
+}
+
+interface ItemRow {
+  index: number;
+  key: number;
+  name: number;
 }
 
 export function LoadItemsFields({ name = "items", loadWeightKg, loadVolumeM3 }: LoadItemsFieldsProps) {
@@ -29,72 +39,154 @@ export function LoadItemsFields({ name = "items", loadWeightKg, loadVolumeM3 }: 
   const volume = checkMeasure(rows.map((row) => row?.volumeM3), loadVolumeM3, VOLUME_TOLERANCE_M3);
   const unitOptions = LOAD_ITEM_UNITS.map((unit) => ({ value: unit, label: t(`loadDetail.items.units.${unit}`) }));
 
+  const columns = (remove: (rowName: number) => void): TableProps<ItemRow>["columns"] => [
+    {
+      title: t("loadDetail.items.lineNo"),
+      width: 48,
+      render: (_, { index }) => <Typography.Text type="secondary">{index + 1}</Typography.Text>,
+    },
+    {
+      title: t("loadDetail.items.description"),
+      render: (_, { name: rowName }) => (
+        <Form.Item
+          name={[rowName, "description"]}
+          rules={[
+            { required: true, whitespace: true, message: t("loadDetail.items.descriptionRequired") },
+            { max: 500, message: t("loadDetail.items.descriptionMax", { max: 500 }) },
+          ]}
+          style={{ marginBottom: 0, minWidth: 180 }}
+        >
+          <Input placeholder={t("loadDetail.items.description")} aria-label={t("loadDetail.items.description")} />
+        </Form.Item>
+      ),
+    },
+    {
+      title: t("loadDetail.items.sku"),
+      width: 120,
+      render: (_, { name: rowName }) => (
+        <Form.Item
+          name={[rowName, "sku"]}
+          rules={[{ max: 100, message: t("loadDetail.items.skuMax", { max: 100 }) }]}
+          style={{ marginBottom: 0 }}
+        >
+          <Input placeholder={t("loadDetail.items.sku")} aria-label={t("loadDetail.items.sku")} />
+        </Form.Item>
+      ),
+    },
+    {
+      title: t("loadDetail.items.quantity"),
+      width: 104,
+      render: (_, { name: rowName }) => (
+        <Form.Item
+          name={[rowName, "quantity"]}
+          rules={[
+            { required: true, message: t("loadDetail.items.quantityRequired") },
+            numberRangeRule({ message: t("forms.validation.minValue", { min: 1 }), min: 1 }),
+          ]}
+          style={{ marginBottom: 0 }}
+        >
+          <NumberInput precision={0} placeholder={t("loadDetail.items.quantity")} aria-label={t("loadDetail.items.quantity")} />
+        </Form.Item>
+      ),
+    },
+    {
+      title: t("loadDetail.items.unit"),
+      width: 120,
+      render: (_, { name: rowName }) => (
+        <Form.Item
+          name={[rowName, "unit"]}
+          rules={[
+            { required: true, message: t("loadDetail.items.unitRequired") },
+            allowedEnumRule(LOAD_ITEM_UNITS, t("forms.enum.legacyValue")),
+          ]}
+          style={{ marginBottom: 0 }}
+        >
+          <EnumSelect options={unitOptions} aria-label={t("loadDetail.items.unit")} />
+        </Form.Item>
+      ),
+    },
+    {
+      title: t("loadDetail.items.weight"),
+      width: 145,
+      render: (_, { index, name: rowName }) => (
+        <Form.Item
+          name={[rowName, "weightKg"]}
+          rules={[positiveNumberRule(t("forms.validation.positive"))]}
+          style={{ marginBottom: 0 }}
+        >
+          <NumberInput
+            precision={2}
+            placeholder={t("loadDetail.items.weight")}
+            aria-label={t("loadDetail.items.weight")}
+            data-testid={`load-item-weight-${index}`}
+          />
+        </Form.Item>
+      ),
+    },
+    {
+      title: t("loadDetail.items.volume"),
+      width: 135,
+      render: (_, { name: rowName }) => (
+        <Form.Item
+          name={[rowName, "volumeM3"]}
+          rules={[positiveNumberRule(t("forms.validation.positive"))]}
+          style={{ marginBottom: 0 }}
+        >
+          <NumberInput precision={3} placeholder={t("loadDetail.items.volume")} aria-label={t("loadDetail.items.volume")} />
+        </Form.Item>
+      ),
+    },
+    {
+      key: "remove",
+      width: 48,
+      render: (_, { name: rowName }) => (
+        <Button
+          icon={<DeleteOutlined />}
+          danger
+          type="text"
+          aria-label={t("loadDetail.items.remove")}
+          onClick={() => remove(rowName)}
+        />
+      ),
+    },
+  ];
+
   return (
-    <Space direction="vertical" size={8} style={{ width: "100%" }} data-testid="load-items-fields">
+    <Flex gap={8} vertical style={{ width: "100%" }} data-testid="load-items-fields">
       <Form.List name={name}>
         {(fields, { add, remove }) => (
-          <>
-            {fields.map((field, index) => (
-              <Space key={field.key} wrap align="start" style={{ width: "100%" }} data-testid={`load-item-row-${index}`}>
-                <Typography.Text type="secondary" style={{ display: "inline-block", width: 24, paddingTop: 5 }}>{index + 1}</Typography.Text>
-                <Form.Item
-                  name={[field.name, "description"]}
-                  rules={[
-                    { required: true, whitespace: true, message: t("loadDetail.items.descriptionRequired") },
-                    { max: 500, message: t("loadDetail.items.descriptionMax", { max: 500 }) },
-                  ]}
-                  style={{ marginBottom: 0, minWidth: 220 }}
-                >
-                  <Input placeholder={t("loadDetail.items.description")} aria-label={t("loadDetail.items.description")} />
-                </Form.Item>
-                <Form.Item
-                  name={[field.name, "sku"]}
-                  rules={[{ max: 100, message: t("loadDetail.items.skuMax", { max: 100 }) }]}
-                  style={{ marginBottom: 0, width: 130 }}
-                >
-                  <Input placeholder={t("loadDetail.items.sku")} aria-label={t("loadDetail.items.sku")} />
-                </Form.Item>
-                <Form.Item
-                  name={[field.name, "quantity"]}
-                  rules={[{ required: true, message: t("loadDetail.items.quantityRequired") }]}
-                  style={{ marginBottom: 0, width: 110 }}
-                >
-                  <NumberInput min={1} precision={0} placeholder={t("loadDetail.items.quantity")} aria-label={t("loadDetail.items.quantity")} />
-                </Form.Item>
-                <Form.Item
-                  name={[field.name, "unit"]}
-                  rules={[
-                    { required: true, message: t("loadDetail.items.unitRequired") },
-                    allowedEnumRule(LOAD_ITEM_UNITS, t("forms.enum.legacyValue")),
-                  ]}
-                  style={{ marginBottom: 0, width: 120 }}
-                >
-                  <EnumSelect options={unitOptions} aria-label={t("loadDetail.items.unit")} />
-                </Form.Item>
-                <Form.Item name={[field.name, "weightKg"]} style={{ marginBottom: 0, width: 150 }}>
-                  <NumberInput min={0.01} precision={2} placeholder={t("loadDetail.items.weight")} aria-label={t("loadDetail.items.weight")} data-testid={`load-item-weight-${index}`} />
-                </Form.Item>
-                <Form.Item name={[field.name, "volumeM3"]} style={{ marginBottom: 0, width: 140 }}>
-                  <NumberInput min={0.001} precision={3} placeholder={t("loadDetail.items.volume")} aria-label={t("loadDetail.items.volume")} />
-                </Form.Item>
-                <Button icon={<DeleteOutlined />} danger type="text" aria-label={t("loadDetail.items.remove")} onClick={() => remove(field.name)} />
-              </Space>
-            ))}
-            <Button icon={<PlusOutlined />} onClick={() => add({ quantity: 1, unit: "PALLET" })} data-testid="load-item-add">
-              {t("loadDetail.items.add")}
-            </Button>
-          </>
+          <Table<ItemRow>
+            className="goods-table"
+            columns={columns(remove) ?? []}
+            dataSource={fields.map(({ key, name: rowName }, index) => ({ index, key, name: rowName }))}
+            footer={() => (
+              <Button block icon={<PlusOutlined />} onClick={() => add({ quantity: 1, unit: "PALLET" })} data-testid="load-item-add" type="dashed">
+                {t("loadDetail.items.add")}
+              </Button>
+            )}
+            onRow={(row) => ({ "data-testid": `load-item-row-${row.index}` }) as Record<string, string>}
+            pagination={false}
+            scroll={{ x: 880 }}
+            size="small"
+          />
         )}
       </Form.List>
       <Typography.Text type="secondary">{t("loadDetail.items.hint")}</Typography.Text>
       {!weight.matches && weight.total !== null && loadWeightKg != null && (
-        <Alert type="warning" showIcon data-testid="load-items-weight-mismatch"
-          message={t("loadDetail.items.weightMismatch", { lines: fmt(weight.total, 2), load: fmt(loadWeightKg, 2) })} />
+        <Alert
+          type="warning"
+          showIcon
+          data-testid="load-items-weight-mismatch"
+          message={t("loadDetail.items.weightMismatch", { lines: fmt(weight.total, 2), load: fmt(loadWeightKg, 2) })}
+        />
       )}
       {!volume.matches && volume.total !== null && loadVolumeM3 != null && (
-        <Alert type="warning" showIcon
-          message={t("loadDetail.items.volumeMismatch", { lines: fmt(volume.total, 3), load: fmt(loadVolumeM3, 3) })} />
+        <Alert
+          type="warning"
+          showIcon
+          message={t("loadDetail.items.volumeMismatch", { lines: fmt(volume.total, 3), load: fmt(loadVolumeM3, 3) })}
+        />
       )}
-    </Space>
+    </Flex>
   );
 }

@@ -1,5 +1,6 @@
 /** Biên bản giao hàng: ảnh vừa chụp, người ký, số kiện nhận và kiện hỏng. */
-import { Button, Checkbox, Form, Input, InputNumber } from "antd";
+import { Button, Checkbox, Form, Input } from "antd";
+import { useTranslation } from "react-i18next";
 import { Navigate, useParams } from "react-router-dom";
 
 import { CallButton } from "@/components/driver-trip/CallButton";
@@ -9,11 +10,13 @@ import { OutboxNotice } from "@/components/driver-trip/OutboxNotice";
 import { PhotoPreview } from "@/components/driver-trip/PhotoPreview";
 import { PhotoTiles } from "@/components/driver-trip/PhotoTiles";
 import { ProofChecks } from "@/components/driver-trip/ProofChecks";
+import { NumberInput } from "@/components/forms/NumberInput";
 import { driverTripPaths } from "@/constants/driverTripPaths";
 import { useDriverTripView } from "@/hooks/driver-trip/useDriverTrip";
 import { useDriverTripText } from "@/hooks/driver-trip/useDriverTripText";
 import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { currentStop, nextStep } from "@/utils/driver-trip/driverTrip";
+import { numberRangeRule } from "@/utils/forms/fieldValidators";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 interface ProofForm {
@@ -26,6 +29,7 @@ interface ProofForm {
 }
 
 export const DriverProofPage = () => {
+  const { t } = useTranslation();
   const { stopId } = useParams();
   const { outbox, photo, record, takePhoto, token, trip } = useDriverTripView();
   const { join, packages, text } = useDriverTripText();
@@ -92,6 +96,7 @@ export const DriverProofPage = () => {
             onKeyDown={preventEnterSubmit}
             scrollToFirstError
             size="large"
+            validateTrigger="onBlur"
           >
             {isRefused ? (
               <Form.Item label={text("proof.reason")} name="refusalReason" rules={[{ message: text("proof.reasonRequired"), required: true, whitespace: true }]}>
@@ -115,6 +120,7 @@ export const DriverProofPage = () => {
                 name="received"
                 rules={[
                   { message: text("proof.countRequired"), required: true },
+                  numberRangeRule({ message: t("forms.validation.nonNegative"), min: 0 }),
                   {
                     validator: async (_, received: number | undefined) => {
                       const sum = (received ?? 0) + ((form.getFieldValue("damaged") as number | undefined) ?? 0);
@@ -125,10 +131,15 @@ export const DriverProofPage = () => {
                   },
                 ]}
               >
-                <InputNumber inputMode="numeric" min={0} precision={0} />
+                <NumberInput inputMode="numeric" precision={0} />
               </Form.Item>
-              <Form.Item label={text("proof.damaged")} name="damaged" normalize={(value: number | null) => value ?? 0}>
-                <InputNumber inputMode="numeric" min={0} precision={0} />
+              <Form.Item
+                label={text("proof.damaged")}
+                name="damaged"
+                normalize={(value: number | null) => value ?? 0}
+                rules={[numberRangeRule({ message: t("forms.validation.nonNegative"), min: 0 })]}
+              >
+                <NumberInput inputMode="numeric" precision={0} />
               </Form.Item>
             </div>
             {damaged > 0 ? (

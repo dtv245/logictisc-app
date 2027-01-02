@@ -15,6 +15,7 @@ import { NumberInput } from "@/components/forms/NumberInput";
 import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from "@/constants/currency";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
 import { CUSTOMER_STATUSES, customerStatusLabel } from "@/utils/customers/customerDisplay";
+import { phoneNumberRule, vietnamTaxIdRule } from "@/utils/forms/fieldValidators";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 export interface CustomerFormProps extends EntityFormProps {
@@ -74,7 +75,7 @@ export const CustomerForm = ({
       validateTrigger="onBlur"
     >
       <FormSection title={text("company")}>
-        <Row gutter={[24, 0]}>
+        <Row gutter={[16, 0]}>
           <Col md={isEdit ? 12 : 24} xs={24}>
             <Form.Item
               label={text("name")}
@@ -114,7 +115,18 @@ export const CustomerForm = ({
             </Form.Item>
           </Half>
           <Half>
-            <Form.Item label={t("customers.info.taxId")} name="taxId">
+            <Form.Item
+              dependencies={["addressCountry"]}
+              label={t("customers.info.taxId")}
+              name="taxId"
+              rules={[
+                ({ getFieldValue }) =>
+                  vietnamTaxIdRule(
+                    () => getFieldValue("addressCountry"),
+                    t("forms.validation.taxIdInvalid"),
+                  ),
+              ]}
+            >
               <Input placeholder={example("0312345678")} />
             </Form.Item>
           </Half>
@@ -122,7 +134,7 @@ export const CustomerForm = ({
       </FormSection>
 
       <FormSection title={t("customers.info.contact")}>
-        <Row gutter={[24, 0]}>
+        <Row gutter={[16, 0]}>
           <Half>
             <Form.Item
               label={t("customers.info.email")}
@@ -133,7 +145,11 @@ export const CustomerForm = ({
             </Form.Item>
           </Half>
           <Half>
-            <Form.Item label={t("customers.info.phone")} name="phone">
+            <Form.Item
+              label={t("customers.info.phone")}
+              name="phone"
+              rules={[phoneNumberRule(t("forms.validation.phoneInvalid"))]}
+            >
               <Input inputMode="tel" placeholder={example("028 3822 1234")} />
             </Form.Item>
           </Half>
@@ -143,7 +159,11 @@ export const CustomerForm = ({
             </Form.Item>
           </Half>
           <Half>
-            <Form.Item label={t("customers.info.contactPhone")} name="contactPhone" rules={[maxLength(50)]}>
+            <Form.Item
+              label={t("customers.info.contactPhone")}
+              name="contactPhone"
+              rules={[maxLength(50), phoneNumberRule(t("forms.validation.phoneInvalid"))]}
+            >
               <Input inputMode="tel" placeholder={example("0901 234 567")} />
             </Form.Item>
           </Half>
@@ -151,7 +171,7 @@ export const CustomerForm = ({
       </FormSection>
 
       <FormSection title={t("customers.info.billing")}>
-        <Row gutter={[24, 0]}>
+        <Row gutter={[16, 0]}>
           <Half>
             <Form.Item
               extra={text("termsHint")}
@@ -159,7 +179,7 @@ export const CustomerForm = ({
               name="paymentTermsDays"
               rules={[{ message: text("termsInvalid"), min: 0, type: "number" }]}
             >
-              <NumberInput min={0} placeholder={example("30")} precision={0} unit={text("day")} />
+              <NumberInput placeholder={example("30")} precision={0} unit={text("day")} />
             </Form.Item>
           </Half>
           <Half>

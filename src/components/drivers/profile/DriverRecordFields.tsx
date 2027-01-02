@@ -16,6 +16,7 @@ import { hasValue } from "@/utils/drivers/driverIntake";
 import { nowInVietnam } from "@/utils/drivers/driverRecordValues";
 import { LICENSE_CLASSES } from "@/utils/drivers/licenseClass";
 import { DATE_DISPLAY_FORMAT } from "@/utils/forms/dateField";
+import { numberRangeRule, phoneNumberRule } from "@/utils/forms/fieldValidators";
 
 const FULL_WIDTH = { width: "100%" };
 
@@ -37,7 +38,7 @@ interface DriverRecordFieldsProps {
 
 const FieldInput = ({ documents, field, ...input }: { documents: readonly Document[]; field: DriverRecordField }) => {
   const { t } = useTranslation();
-  const { kind, max, maxLength, min, options = [], pastOrPresent, precision } = field;
+  const { kind, maxLength, options = [], pastOrPresent, precision } = field;
   const today = pastOrPresent ? nowInVietnam() : undefined;
   const disabledDate = today ? (current: dayjs.Dayjs) => current.isAfter(today, "day") : undefined;
 
@@ -94,7 +95,7 @@ const FieldInput = ({ documents, field, ...input }: { documents: readonly Docume
     case "money":
       return <MoneyInput {...input} />;
     case "number":
-      return <NumberInput {...input} max={max} min={min} precision={precision} />;
+      return <NumberInput {...input} precision={precision} />;
     case "select":
       return <EnumSelect {...input} options={options.map((value) => ({ label: t(`driverProfile.values.${value}`), value }))} />;
     case "textarea":
@@ -136,6 +137,21 @@ const useRules = (field: DriverRecordField, label: string, group?: OptionalGroup
     ...(field.kind === "currency"
       ? [allowedEnumRule(CURRENCY_OPTIONS.map((opt) => opt.value), t("forms.enum.legacyValue"))]
       : []),
+    ...(field.kind === "number" && (field.min !== undefined || field.max !== undefined)
+      ? [
+          numberRangeRule({
+            max: field.max,
+            message:
+              field.min !== undefined && field.max !== undefined
+                ? t("forms.validation.range", { max: field.max, min: field.min })
+                : field.min !== undefined
+                  ? t("forms.validation.minValue", { min: field.min })
+                  : invalid,
+            min: field.min,
+          }),
+        ]
+      : []),
+    ...(field.key === "phoneNumber" ? [phoneNumberRule(t("forms.validation.phoneInvalid"))] : []),
     ...(field.pattern ? [{ message: invalid, pattern: field.pattern }] : []),
     ...(field.pastOrPresent
       ? [{
@@ -191,7 +207,7 @@ export const DriverRecordCols = ({ documents = [], fields, form, path, span = 12
 );
 
 export const DriverRecordFields = (props: DriverRecordFieldsProps) => (
-  <Row gutter={16}>
+  <Row gutter={[16, 0]}>
     <DriverRecordCols {...props} />
   </Row>
 );

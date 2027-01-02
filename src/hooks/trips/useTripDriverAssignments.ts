@@ -16,7 +16,10 @@ export interface UseTripDriverAssignmentsReturn {
   error: ApiError | null;
   refetch: () => void;
   isSubmitting: boolean;
-  assignDriver: (payload: AssignDriverPayload) => Promise<boolean>;
+  assignDriver: (
+    payload: AssignDriverPayload,
+    options?: { onError?: (error: ApiError) => void; silentError?: boolean },
+  ) => Promise<boolean>;
   unassignDriver: (assignmentId: string) => Promise<boolean>;
 }
 
@@ -49,7 +52,10 @@ export const useTripDriverAssignments = (
   >();
 
   const assignDriver = useCallback(
-    async (payload: AssignDriverPayload): Promise<boolean> => {
+    async (
+      payload: AssignDriverPayload,
+      options?: { onError?: (error: ApiError) => void; silentError?: boolean },
+    ): Promise<boolean> => {
       if (isSubmittingRef.current) {
         return false;
       }
@@ -65,7 +71,7 @@ export const useTripDriverAssignments = (
 
         open?.({
           type: "success",
-          message: t("trips.driverAssignments.assignSuccess", "Driver assigned successfully"),
+          message: t("trips.driverAssignments.assignSuccess"),
         });
 
         invalidate({
@@ -77,12 +83,13 @@ export const useTripDriverAssignments = (
         return true;
       } catch (err) {
         const apiError = err as ApiError;
-        open?.({
-          type: "error",
-          message:
-            apiError?.message ||
-            t("trips.driverAssignments.assignFailed", "Failed to assign driver"),
-        });
+        options?.onError?.(apiError);
+        if (!options?.silentError) {
+          open?.({
+            type: "error",
+            message: apiError?.message || t("trips.driverAssignments.assignFailed"),
+          });
+        }
         return false;
       } finally {
         isSubmittingRef.current = false;

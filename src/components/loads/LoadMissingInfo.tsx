@@ -15,9 +15,11 @@ import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
 import type { LoadMissingInfoState } from "@/hooks/loads/useLoadMissingInfo";
 import { translateOptional } from "@/locales";
 import type { AiGap } from "@/types/ai/ai.types";
+import type { ApiError } from "@/types/api.types";
 import type { Load } from "@/types/loads/load.types";
 import { telHref } from "@/utils/formatters/phone";
 import { apiErrorText } from "@/utils/http/apiErrorText";
+import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { DATE_TIME_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { isDeliveryAfterPickup } from "@/utils/loads/loadSchedule";
@@ -25,6 +27,7 @@ import type { LoadInfoField, MissingInfoCard } from "@/utils/loads/loadMissingIn
 
 const REASON_MAX = 1000;
 const NUMBER_UNITS = { distanceKm: "km", volumeM3: "m³", weightKg: "kg" } as const;
+const MISSING_FIELD_MAP = { distance: "distanceKm", volumeCuft: "volumeM3", weightLbs: "weightKg" } as const;
 
 const InfoField = ({ field, label, load }: { field: LoadInfoField; label: string; load: Load }) => {
   const { t } = useTranslation();
@@ -157,7 +160,27 @@ export const LoadMissingInfo = ({ form, info, load }: LoadMissingInfoProps) => {
       <Typography.Title id="load-missing-info" level={5} style={{ fontSize: 14, margin: "0 0 12px" }}>
         {t("loadList.missing.title", { count: info.cards.length })}
       </Typography.Title>
-      <Form disabled={info.isBusy} form={form} onFinish={(values) => void guard(() => info.save(values).then(() => form.resetFields(), () => undefined))} onKeyDown={preventEnterSubmit}>
+      <Form
+        disabled={info.isBusy}
+        form={form}
+        onFinish={(values) =>
+          void guard(() =>
+            info.save(values).then(
+              () => form.resetFields(),
+              (error: unknown) => {
+                applyBackendFieldErrors(
+                  form as unknown as FieldErrorFormTarget,
+                  (error as ApiError | undefined)?.errors ?? {},
+                  MISSING_FIELD_MAP,
+                );
+              },
+            ),
+          )
+        }
+        onKeyDown={preventEnterSubmit}
+        scrollToFirstError
+        validateTrigger="onBlur"
+      >
         <Flex gap={12} vertical>
           {info.cards.map((card) => {
             const { fields, gap, isBlocking, key } = card;

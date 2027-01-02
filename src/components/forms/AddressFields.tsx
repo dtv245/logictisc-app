@@ -3,6 +3,7 @@ import { useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAddressFields, type SelectOption } from "@/components/forms/useAddressFields";
+import { numberRangeRule } from "@/utils/forms/fieldValidators";
 import { normalizeLocationText } from "@/utils/geo/addressCatalog";
 
 export interface AddressFieldsProps {
@@ -230,11 +231,13 @@ export const AddressFields = ({
                         label={t("addressFields.latitude")}
                         name={latName}
                         required={coordinatesRequired}
-                        rules={[checkCoordinate(t("addressFields.latitudeRequired"), latName, lngName)]}
+                        rules={[
+                          checkCoordinate(t("addressFields.latitudeRequired"), latName, lngName),
+                          numberRangeRule({ max: 90, message: t("forms.validation.range", { max: 90, min: -90 }), min: -90 }),
+                        ]}
                       >
                         <InputNumber
-                          max={90}
-                          min={-90}
+                          changeOnBlur={false}
                           placeholder={t("addressFields.latitudePlaceholder")}
                           precision={6}
                           style={{ width: "100%" }}
@@ -247,11 +250,13 @@ export const AddressFields = ({
                         label={t("addressFields.longitude")}
                         name={lngName}
                         required={coordinatesRequired}
-                        rules={[checkCoordinate(t("addressFields.longitudeRequired"), lngName, latName)]}
+                        rules={[
+                          checkCoordinate(t("addressFields.longitudeRequired"), lngName, latName),
+                          numberRangeRule({ max: 180, message: t("forms.validation.range", { max: 180, min: -180 }), min: -180 }),
+                        ]}
                       >
                         <InputNumber
-                          max={180}
-                          min={-180}
+                          changeOnBlur={false}
                           placeholder={t("addressFields.longitudePlaceholder")}
                           precision={6}
                           style={{ width: "100%" }}

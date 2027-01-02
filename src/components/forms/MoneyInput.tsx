@@ -9,14 +9,13 @@ export interface MoneyInputProps extends Omit<NumberInputProps, "unit"> {
   per?: string;
 }
 
-/** Ô nhập tiền dùng chung cho mọi form. */
-export const MoneyInput = ({ currency, min = 0, per, precision, ...props }: MoneyInputProps) => {
+/** Ô nhập tiền dùng chung cho mọi form (không kẹp ngầm `min`, kiểm tra qua `rules`). */
+export const MoneyInput = ({ currency, per, precision, ...props }: MoneyInputProps) => {
   const code = currency || DEFAULT_CURRENCY;
 
   return (
     <NumberInput
       {...props}
-      min={min}
       precision={precision ?? currencyFractionDigits(code)}
       unit={per ? `${code}/${per}` : code}
     />

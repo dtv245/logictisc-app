@@ -17,6 +17,7 @@ import { ApiHttpError } from "@/lib/httpError";
 import type { PayrollReconciliationCase, ReconcileBankPayload } from "@/types/payroll/payroll.dto";
 import { DATE_DISPLAY_FORMAT } from "@/utils/forms/dateField";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { numberRangeRule } from "@/utils/forms/fieldValidators";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 type EvidenceForm = Omit<ReconcileBankPayload, "caseEventId" | "idempotencyKey" | "occurredAt"> & { occurredAt: Dayjs };
@@ -115,8 +116,15 @@ export const ReconcilePayrollPaymentModal = ({ actions, evidenceCase }: Reconcil
           >
             <EnumSelect options={(["SUCCEEDED", "FAILED"] as const).map((value) => ({ label: t(`payrollRuns.pay.states.${value}`), value }))} />
           </Form.Item>
-          <Form.Item label={text("amount")} name="amount" rules={[{ required: true }]}>
-            <InputNumber min="0" stringMode style={{ width: "100%" }} />
+          <Form.Item
+            label={text("amount")}
+            name="amount"
+            rules={[
+              { required: true },
+              numberRangeRule({ message: t("forms.validation.nonNegative"), min: 0 }),
+            ]}
+          >
+            <InputNumber changeOnBlur={false} stringMode style={{ width: "100%" }} />
           </Form.Item>
           <Form.Item
             label={text("currency")}

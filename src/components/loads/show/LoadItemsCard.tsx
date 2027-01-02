@@ -4,11 +4,12 @@
  */
 import { EditOutlined } from "@ant-design/icons";
 import { useCan } from "@refinedev/core";
-import { Alert, App, Button, Card, Form, Modal, Skeleton, Table, Typography } from "antd";
+import { Alert, App, Button, Card, Form, Skeleton, Table, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { LoadItemsFields } from "@/components/loads/LoadItemsFields";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
@@ -113,25 +114,25 @@ export function LoadItemsCard({ load }: { load: Load }) {
       data-testid="load-items-card"
     >
       {body}
-      <Modal
+      <ResourceModalFrame
         open={open}
         title={t("loadDetail.items.title")}
         width={1040}
         okText={t("loadDetail.items.save")}
         cancelText={t("actions.cancel")}
         confirmLoading={items.isSaving}
+        errorAlert={saveError ? <span data-testid="load-items-save-error">{saveError}</span> : null}
         onOk={() => void save()}
         onCancel={discard.onCancel}
         destroyOnHidden
       >
-        {saveError && <Alert type="error" showIcon message={saveError} style={{ marginBottom: 12 }} data-testid="load-items-save-error" />}
-        <Form form={form} layout="vertical" onKeyDown={preventEnterSubmit} onValuesChange={discard.markDirty}>
+        <Form form={form} layout="vertical" onKeyDown={preventEnterSubmit} onValuesChange={discard.markDirty} scrollToFirstError validateTrigger="onBlur">
           <LoadItemsFields
             loadWeightKg={load.weightLbs != null ? lbsToKg(load.weightLbs) : null}
             loadVolumeM3={load.volumeCuft != null ? cubicFeetToCubicMeters(load.volumeCuft) : null}
           />
         </Form>
-      </Modal>
+      </ResourceModalFrame>
     </Card>
   );
 }

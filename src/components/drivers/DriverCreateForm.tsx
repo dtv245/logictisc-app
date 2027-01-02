@@ -32,6 +32,7 @@ import { nowInVietnam } from "@/utils/drivers/driverRecordValues";
 import { missingLicenseClass } from "@/utils/drivers/licenseClass";
 import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { DATE_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
+import { phoneNumberRule } from "@/utils/forms/fieldValidators";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 
@@ -156,7 +157,7 @@ export const DriverCreateForm = () => {
         <Row gutter={[16, 16]}>
           <Col lg={16} xs={24}>
             <FormSection extra={savedTag("driver", "profile")} title={text("person")}>
-              <Row gutter={16}>
+              <Row gutter={[16, 0]}>
                 <Lock when={isSaved("driver")}>
                   <Half>
                     <Form.Item
@@ -174,7 +175,10 @@ export const DriverCreateForm = () => {
                     <Form.Item
                       label={text("phone")}
                       name="phoneNumber"
-                      rules={[{ message: text("phoneRequired"), required: true, whitespace: true }]}
+                      rules={[
+                        { message: text("phoneRequired"), required: true, whitespace: true },
+                        phoneNumberRule(t("forms.validation.phoneInvalid")),
+                      ]}
                     >
                       <Input inputMode="tel" />
                     </Form.Item>
@@ -196,13 +200,13 @@ export const DriverCreateForm = () => {
               </Row>
             </FormSection>
             <FormSection extra={savedTag("licenses", "health-checks")} title={text("papers")}>
-              <Row gutter={16}>
+              <Row gutter={[16, 0]}>
                 {group("licenses", 6)}
                 {group("health-checks", 6)}
               </Row>
             </FormSection>
             <FormSection extra={savedTag("driver", "contracts", "bank-accounts")} title={text("work")}>
-              <Row gutter={16}>
+              <Row gutter={[16, 0]}>
                 <Lock when={isSaved("driver")}>
                   <Third>
                     <Form.Item
@@ -226,13 +230,13 @@ export const DriverCreateForm = () => {
               </Lock>
               {canViewHr ? (
                 <>
-                  <Row gutter={16}>{group("contracts", 8)}</Row>
-                  <Row gutter={16}>{group("bank-accounts", 8)}</Row>
+                  <Row gutter={[16, 0]}>{group("contracts", 8)}</Row>
+                  <Row gutter={[16, 0]}>{group("bank-accounts", 8)}</Row>
                 </>
               ) : null}
             </FormSection>
             <FormSection extra={savedTag("emergency-contacts")} title={text("emergency")}>
-              <Row gutter={16}>{group("emergency-contacts", 8)}</Row>
+              <Row gutter={[16, 0]}>{group("emergency-contacts", 8)}</Row>
             </FormSection>
           </Col>
           <Col lg={8} xs={24}>

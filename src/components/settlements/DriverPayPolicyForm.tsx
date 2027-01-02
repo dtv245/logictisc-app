@@ -17,6 +17,7 @@ import type {
 import { toPayPolicyFormValues, toPayPolicyRequest } from "@/utils/drivers/driverPayPolicy";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { numberRangeRule } from "@/utils/forms/fieldValidators";
 import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { driverLabel } from "@/utils/forms/relationLabels";
 
@@ -163,13 +164,21 @@ export const DriverPayPolicyForm = ({
             </Form.Item>
           </Col>
           <Col xs={24} sm={8}>
-            <Form.Item name="detentionFreeMinutes" label={t("settlements.detentionFreeMinutes")}>
-              <NumberInput min={0} precision={0} unit={t("settlements.units.MINUTE")} />
+            <Form.Item
+              name="detentionFreeMinutes"
+              label={t("settlements.detentionFreeMinutes")}
+              rules={[numberRangeRule({ message: t("forms.validation.nonNegative"), min: 0 })]}
+            >
+              <NumberInput precision={0} unit={t("settlements.units.MINUTE")} />
             </Form.Item>
           </Col>
           <Col xs={24} sm={8}>
-            <Form.Item name="detentionBlockMinutes" label={t("settlements.detentionBlockMinutes")}>
-              <NumberInput min={1} precision={0} unit={t("settlements.units.MINUTE")} />
+            <Form.Item
+              name="detentionBlockMinutes"
+              label={t("settlements.detentionBlockMinutes")}
+              rules={[numberRangeRule({ message: t("forms.validation.minValue", { min: 1 }), min: 1 })]}
+            >
+              <NumberInput precision={0} unit={t("settlements.units.MINUTE")} />
             </Form.Item>
           </Col>
           <Col xs={24} sm={12}>

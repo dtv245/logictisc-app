@@ -16,12 +16,12 @@ export function LoadCargoSection({ form, isEdit }: { form: FormInstance; isEdit:
         <Row gutter={[16, 0]}>
           <Col md={8} xs={24}>
             <Form.Item extra={t("loadForm.goods.linesHint")} label={t("loadForm.goods.weight")} name="weightKg" rules={positive}>
-              <NumberInput min={0.01} placeholder={t("loadForm.goods.unknown")} precision={2} unit="kg" />
+              <NumberInput placeholder={t("loadForm.goods.unknown")} precision={2} unit="kg" />
             </Form.Item>
           </Col>
           <Col md={8} xs={24}>
             <Form.Item label={t("loadForm.goods.volume")} name="volumeM3" rules={positive}>
-              <NumberInput min={0.001} placeholder={t("loadForm.goods.unknown")} precision={3} unit="m³" />
+              <NumberInput placeholder={t("loadForm.goods.unknown")} precision={3} unit="m³" />
             </Form.Item>
           </Col>
         </Row>
