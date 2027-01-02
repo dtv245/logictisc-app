@@ -9,6 +9,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { EntityPicker } from "@/components/forms/EntityPicker";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
 import { FormSection } from "@/components/forms/FormSection";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { InvoiceLoadsSection } from "@/components/invoices/InvoiceLoadsSection";
@@ -19,6 +21,7 @@ import type { EntityFormProps } from "@/types/crud/entityForm.types";
 import type { Customer } from "@/types/customers/customer.types";
 import type { Load } from "@/types/loads/load.types";
 import { calendarDateFieldProps, DATE_DISPLAY_FORMAT } from "@/utils/forms/dateField";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { NEW_INVOICE_STATUS, TAX_RATES, taxOf, taxRateOf, toInvoiceApi } from "@/utils/invoices/invoicePayload";
 import { INVOICE_TYPES } from "@/utils/invoices/invoiceStatus";
 
@@ -74,6 +77,10 @@ export const InvoiceForm = ({
   const fillTax = (nextRate = form.getFieldValue("taxRate") as number) => {
     if (nextRate === CUSTOM_RATE) return;
     const { subtotalAmount, subtotalCurrency } = form.getFieldsValue(true) as Values;
+    if (subtotalAmount == null || subtotalAmount === "") {
+      fill({ taxTotalAmount: undefined });
+      return;
+    }
     fill({ taxTotalAmount: taxOf(subtotalAmount, nextRate, String(subtotalCurrency || DEFAULT_CURRENCY)) });
   };
   const selectLoad = (load: Load | undefined) => {
@@ -100,18 +107,17 @@ export const InvoiceForm = ({
       form={form}
       id={formId}
       initialValues={{
-        subtotalAmount: 0,
         subtotalCurrency: DEFAULT_CURRENCY,
         taxBehavior: "EXCLUSIVE",
         taxRate: isEdit
           ? taxRateOf(initialValues?.subtotalAmount, initialValues?.taxTotalAmount, String(initialValues?.subtotalCurrency || DEFAULT_CURRENCY)) ?? CUSTOM_RATE
           : REDUCED_RATE,
-        taxTotalAmount: 0,
         type: "CUSTOMER",
         ...initialValues,
       }}
       layout="vertical"
       onFinish={(values: Values) => onFinish?.({ ...toInvoiceApi(values), status: NEW_INVOICE_STATUS })}
+      onKeyDown={preventEnterSubmit}
       onValuesChange={handleChange}
       scrollToFirstError
       validateTrigger="onBlur"
@@ -122,8 +128,12 @@ export const InvoiceForm = ({
           <FormSection title={text("customerSection")}>
             <Row gutter={[16, 0]}>
               <Third>
-                <Form.Item label={t("invoices.info.customer")} name="customerId">
-                  <EntityPicker placeholder={text("customerHint")} resource="customers" />
+                <Form.Item
+                  label={t("invoices.info.customer")}
+                  name="customerId"
+                  rules={[{ message: text("customerRequired"), required: true }]}
+                >
+                  <EntityPicker placeholder={text("customerHint")} required resource="customers" />
                 </Form.Item>
               </Third>
               <Third>
@@ -151,9 +161,12 @@ export const InvoiceForm = ({
                 <Form.Item
                   label={t("invoices.filterType")}
                   name="type"
-                  rules={[{ message: text("typeRequired"), required: true }]}
+                  rules={[
+                    { message: text("typeRequired"), required: true },
+                    allowedEnumRule(INVOICE_TYPES, t("forms.enum.legacyValue")),
+                  ]}
                 >
-                  <Select options={INVOICE_TYPES.map((value) => ({ label: t(`invoices.types.${value}`), value }))} />
+                  <EnumSelect options={INVOICE_TYPES.map((value) => ({ label: t(`invoices.types.${value}`), value }))} />
                 </Form.Item>
               </Third>
             </Row>
@@ -167,23 +180,38 @@ export const InvoiceForm = ({
                 <Form.Item
                   label={text("currency")}
                   name="subtotalCurrency"
-                  rules={[{ message: text("currencyRequired"), required: true }]}
+                  rules={[
+                    { message: text("currencyRequired"), required: true },
+                    allowedEnumRule(CURRENCY_OPTIONS.map((opt) => opt.value), t("forms.enum.legacyValue")),
+                  ]}
                 >
-                  <Select options={CURRENCY_OPTIONS} />
+                  <EnumSelect options={CURRENCY_OPTIONS} />
                 </Form.Item>
               </Third>
               <Third>
                 <Form.Item
                   label={t("invoices.info.subtotal")}
                   name="subtotalAmount"
-                  rules={[{ message: text("subtotalRequired"), required: true }]}
+                  rules={[
+                    { message: text("subtotalRequired"), required: true },
+                    {
+                      validator: async (_, value) => {
+                        if (value == null || value === "") return;
+                        if (Number(value) <= 0) throw new Error(text("subtotalPositive"));
+                      },
+                    },
+                  ]}
                 >
                   <MoneyInput currency={currency} />
                 </Form.Item>
               </Third>
               <Third>
-                <Form.Item label={text("taxBehavior")} name="taxBehavior">
-                  <Select options={TAX_BEHAVIORS.map((value) => ({ label: t(`invoices.taxBehaviors.${value}`), value }))} />
+                <Form.Item
+                  label={text("taxBehavior")}
+                  name="taxBehavior"
+                  rules={[allowedEnumRule(TAX_BEHAVIORS, t("forms.enum.legacyValue"))]}
+                >
+                  <EnumSelect options={TAX_BEHAVIORS.map((value) => ({ label: t(`invoices.taxBehaviors.${value}`), value }))} />
                 </Form.Item>
               </Third>
               <Third>
@@ -198,9 +226,19 @@ export const InvoiceForm = ({
               </Third>
               <Third>
                 <Form.Item
+                  dependencies={["subtotalAmount"]}
                   label={text("taxAmount")}
                   name="taxTotalAmount"
-                  rules={[{ message: text("taxRequired"), required: true }]}
+                  rules={[
+                    { message: text("taxRequired"), required: true },
+                    ({ getFieldValue }) => ({
+                      validator: async (_, value) => {
+                        if (value == null || value === "") return;
+                        const subtotal = Number(getFieldValue("subtotalAmount") ?? 0);
+                        if (subtotal + Number(value) < 0) throw new Error(text("totalNonNegative"));
+                      },
+                    }),
+                  ]}
                 >
                   <MoneyInput currency={currency} />
                 </Form.Item>
@@ -239,7 +277,7 @@ export const InvoiceForm = ({
               </Flex>
               <Flex gap={8} vertical>
                 <Button block type="primary" {...saveButtonProps} htmlType="submit" onClick={undefined}>
-                  {isEdit ? t("actions.save") : text("saveDraft")}
+                  {text(isEdit ? "save" : "saveDraft")}
                 </Button>
                 <Button block onClick={onCancel}>{t("actions.cancel")}</Button>
               </Flex>

@@ -23,7 +23,7 @@ describe("sửa ghi chú phiếu thu", () => {
     expect(await screen.findByLabelText("Diễn giải")).toHaveValue("Thu tiền mặt");
     fillField(/Mã giao dịch ngân hàng/, " FT9 ");
     fillField(/Diễn giải/, "");
-    fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lưu ghi chú" }));
     expect(await screen.findByText("Ngăn xem phiếu")).toBeInTheDocument();
     await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
     expect(send.mock.calls[0][0]).toMatchObject({ method: "put" });
@@ -33,6 +33,6 @@ describe("sửa ghi chú phiếu thu", () => {
   it("phiếu đã đối chiếu thì không có form", async () => {
     await open({ status: "COMPLETED" });
     expect(await screen.findByText("Phiếu này không sửa được nữa")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Lưu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Lưu ghi chú" })).not.toBeInTheDocument();
   });
 });

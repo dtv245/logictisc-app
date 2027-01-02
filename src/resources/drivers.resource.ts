@@ -1,10 +1,10 @@
-import { TeamOutlined } from "@ant-design/icons";
+import { Users } from "lucide-react";
 
 import { routes } from "@/constants/routes";
 import { createResourceConfig } from "@/lib/resourceConfig";
 
 export const driversResource = createResourceConfig({
-  icon: TeamOutlined,
+  icon: Users,
   label: "Tài xế",
   name: "drivers",
   routes: routes.resources.drivers,

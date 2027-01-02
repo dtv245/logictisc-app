@@ -82,7 +82,7 @@ export const TruckScheduleCard = ({ now, schedule, state }: TruckScheduleCardPro
       empty={text("empty")}
       extra={lanes.length > 0 ? <Typography.Text type="secondary">{text("now", { time: time(now) })}</Typography.Text> : null}
       isEmpty={lanes.length === 0}
-      size="half"
+      size="two-thirds"
       state={state}
       title={text("title")}
     >

@@ -34,7 +34,7 @@ describe("địa chỉ bắt buộc", () => {
     fireEvent.change(screen.getByPlaceholderText("Ví dụ: 12 Nguyễn Huệ"), {
       target: { value: "25 Nguyễn Văn Linh" },
     });
-    fireEvent.change(screen.getByPlaceholderText("Ví dụ: Quận 1"), {
+    fireEvent.change(screen.getByPlaceholderText("Ví dụ: Phường Bến Nghé, Thủ Đức"), {
       target: { value: "Hồ Chí Minh" },
     });
     fireEvent.change(screen.getByPlaceholderText("Ví dụ: Hồ Chí Minh"), {
@@ -104,5 +104,33 @@ describe("địa chỉ bắt buộc", () => {
     expect(await screen.findByText("Vui lòng nhập kinh độ")).toBeInTheDocument();
     expect(panel).toHaveAttribute("aria-expanded", "true");
     expect(onFinish).not.toHaveBeenCalled();
+  });
+
+  it("L-10: gõ vào ô địa chỉ không tự chọn sẵn gợi ý đầu tiên khi nhấn Tab", async () => {
+    render(
+      <Form>
+        <AddressFields includeCoordinates={false} prefix="originAddress" />
+      </Form>,
+    );
+
+    const countryInput = screen.getByPlaceholderText("Ví dụ: Việt Nam");
+    fireEvent.mouseDown(countryInput);
+    fireEvent.change(countryInput, { target: { value: "Việt Nam" } });
+    const vnOptions = await screen.findAllByText(/Việt Nam \(VN\)/);
+    fireEvent.click(vnOptions[vnOptions.length - 1]);
+
+    const stateInput = screen.getByPlaceholderText("Ví dụ: Hồ Chí Minh");
+    fireEvent.mouseDown(stateInput);
+    fireEvent.change(stateInput, { target: { value: "Hà" } });
+    const matches = await screen.findAllByText(/^Hà /);
+    expect(matches.length).toBeGreaterThan(0);
+
+    // Chờ effect setTimeout của rc-select rồi nhấn Tab: chữ đã gõ phải giữ nguyên, không bị đổi thành "Hà Giang".
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const tabEvent = new KeyboardEvent("keydown", { key: "Tab", code: "Tab", keyCode: 9, which: 9, bubbles: true, cancelable: true });
+    stateInput.dispatchEvent(tabEvent);
+    fireEvent.blur(stateInput);
+    expect(tabEvent.defaultPrevented).toBe(false);
+    expect(stateInput).toHaveValue("Hà");
   });
 });

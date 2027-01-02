@@ -12,10 +12,12 @@ import {
   Outlet,
   Route,
   Routes,
+  useLocation,
 } from "react-router-dom";
 
 import { useFeatureFlag } from "@/config/useFeatureFlag";
 import { routes } from "@/constants/routes";
+import { readBackgroundLocation } from "@/utils/router/backgroundLocation";
 import { type ReadyBootstrapState } from "@/pages/diagnostics/DiagnosticsPage";
 import { DiagnosticsPage } from "@/pages/diagnostics/DiagnosticsPage";
 import {
@@ -52,6 +54,9 @@ const LarkCallbackPage = lazy(() =>
 const ProfitabilityPage = lazy(() =>
   import("@/pages/profitability/ProfitabilityPage").then((module) => ({ default: module.ProfitabilityPage })),
 );
+const ReportsPage = lazy(() =>
+  import("@/pages/dashboard/ReportsPage").then((module) => ({ default: module.ReportsPage })),
+);
 const PayslipShowPage = lazy(() => import("@/pages/payslips/PayslipShow").then((module) => ({ default: module.PayslipShow })));
 const PayrollEntryPage = lazy(() => import("@/pages/payroll/PayrollEntryPage").then((module) => ({ default: module.PayrollEntryPage })));
 const PayrollReconciliationPage = lazy(() => import("@/pages/payroll/PayrollReconciliationPage").then((module) => ({ default: module.PayrollReconciliationPage })));
@@ -68,6 +73,9 @@ const TmsOperationsDashboardPage = lazy(() =>
   import("@/pages/dashboard/OperationsDashboardPage").then((module) => ({
     default: module.OperationsDashboardPage,
   })),
+);
+const TmsDispatchLayout = lazy(() =>
+  import("@/pages/tms-flow/DispatchLayout").then((module) => ({ default: module.DispatchLayout })),
 );
 const TmsDispatchPage = lazy(() =>
   import("@/pages/tms-flow/DispatchPage").then((module) => ({ default: module.DispatchPage })),
@@ -124,6 +132,69 @@ const NotFoundPage = lazy(() =>
     default: module.NotFoundPage,
   })),
 );
+const LoadCreateDrawer = lazy(() =>
+  import("@/pages/loads/create").then((module) => ({ default: module.LoadCreate })),
+);
+const LoadEditDrawer = lazy(() =>
+  import("@/pages/loads/edit").then((module) => ({ default: module.LoadEdit })),
+);
+const TripCreateDrawer = lazy(() =>
+  import("@/pages/trips/create").then((module) => ({ default: module.TripCreate })),
+);
+const TripEditDrawer = lazy(() =>
+  import("@/pages/trips/edit").then((module) => ({ default: module.TripEdit })),
+);
+
+const DrawerRoutes = () => (
+  <Suspense fallback={null}>
+    <Routes>
+      <Route element={<ProtectedRoute />}>
+        <Route element={<TenantGuard />}>
+          {getResourceCapabilities("loads").create ? (
+            <Route
+              path={routes.resources.loads.create}
+              element={
+                <ResourceAccessBoundary action="create" resource="loads">
+                  <LoadCreateDrawer inDrawer />
+                </ResourceAccessBoundary>
+              }
+            />
+          ) : null}
+          {getResourceCapabilities("loads").edit ? (
+            <Route
+              path={routes.resources.loads.edit}
+              element={
+                <ResourceAccessBoundary action="edit" resource="loads">
+                  <LoadEditDrawer inDrawer />
+                </ResourceAccessBoundary>
+              }
+            />
+          ) : null}
+          {getResourceCapabilities("trips").create ? (
+            <Route
+              path={routes.resources.trips.create}
+              element={
+                <ResourceAccessBoundary action="create" resource="trips">
+                  <TripCreateDrawer inDrawer />
+                </ResourceAccessBoundary>
+              }
+            />
+          ) : null}
+          {getResourceCapabilities("trips").edit ? (
+            <Route
+              path={routes.resources.trips.edit}
+              element={
+                <ResourceAccessBoundary action="edit" resource="trips">
+                  <TripEditDrawer inDrawer />
+                </ResourceAccessBoundary>
+              }
+            />
+          ) : null}
+        </Route>
+      </Route>
+    </Routes>
+  </Suspense>
+);
 
 export interface AppRouterProps {
   download?: PayslipDownloader;
@@ -158,10 +229,12 @@ export const AppRouter = ({
   // Cờ tắt thì không có route, địa chỉ rơi xuống trang 404 chung.
   const hasDriverTrip = useFeatureFlag("driverTripLink");
   const hasLarkSettings = useFeatureFlag("larkSettings");
+  const location = useLocation();
+  const backgroundLocation = readBackgroundLocation(location);
 
   return (
     <Suspense fallback={<FullPageLoader />}>
-      <Routes>
+      <Routes location={backgroundLocation ?? location}>
         <Route
           index
           element={<Navigate to={routes.login} replace />}
@@ -254,15 +327,23 @@ export const AppRouter = ({
                 }
               >
                 <Route index element={<TmsOperationsDashboardPage />} />
-                <Route path="dispatch" element={<LegacyDispatchLink><TmsDispatchPage /></LegacyDispatchLink>} />
+                {/* Ba tab của Điều phối chung một trang cha, nên chuyển tab không dựng lại bản đồ. */}
+                <Route element={<TmsDispatchLayout />}>
+                  <Route path="dispatch" element={<LegacyDispatchLink><TmsDispatchPage /></LegacyDispatchLink>} />
+                  <Route path="live-tracking" element={<TmsLiveTrackingPage />} />
+                </Route>
                 <Route path="approvals" element={<LegacyDispatchLink />} />
-                <Route path="live-tracking" element={<TmsLiveTrackingPage />} />
                 {/* Link cũ: chi tiết lô hàng đã gộp vào hồ sơ Load (tab Điều phối). */}
                 <Route path="shipments/:shipmentId" element={<TmsShipmentRedirectPage />} />
               </Route>
               <Route path={routes.profitability} element={
                 <ResourceAccessBoundary resource="profitability" action="PROFITABILITY_VIEW">
                   <ProfitabilityPage />
+                </ResourceAccessBoundary>
+              } />
+              <Route path={routes.reports} element={
+                <ResourceAccessBoundary resource="reports" action="FINANCIAL_VIEW">
+                  <ReportsPage />
                 </ResourceAccessBoundary>
               } />
               <Route
@@ -317,6 +398,7 @@ export const AppRouter = ({
 
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
+      {backgroundLocation ? <DrawerRoutes /> : null}
     </Suspense>
   );
 };

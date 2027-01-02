@@ -4,8 +4,8 @@ import {
   buildRouteFeatureCollection,
   buildVehiclesFeatureCollection,
   escapeHtml,
-  statusColors,
   statusSymbol,
+  statusTextColor,
 } from "@/utils/tms-flow/dispatchMapFeatures";
 import type { DispatchMapVehiclePoint } from "@/types/tms-flow/mapbox.types";
 
@@ -37,9 +37,9 @@ describe("dispatch map features", () => {
     expect(statusSymbol("signal_lost")).toBe("▲");
     expect(statusSymbol("available")).toBe("✓");
     // Cùng tông với nhãn trong bảng: sẵn sàng xanh lá, đang chạy xanh dương, bảo dưỡng vàng.
-    expect(statusColors("available").text).toBe("#237804");
-    expect(statusColors("in_use").text).toBe("#0958d9");
-    expect(statusColors("maintenance").text).toBe("#874d00");
-    expect(statusColors("signal_lost")).toEqual(statusColors("out_of_service"));
+    expect(statusTextColor("available")).toBe("var(--color-success-text)");
+    expect(statusTextColor("in_use")).toBe("var(--color-info-text)");
+    expect(statusTextColor("maintenance")).toBe("var(--color-warning-text)");
+    expect(statusTextColor("signal_lost")).toEqual(statusTextColor("out_of_service"));
   });
 });

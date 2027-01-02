@@ -36,7 +36,7 @@ describe("new API error codes", () => {
     expect(describe_(error, "en")).toBe("This load is DELIVERED and can no longer be changed.");
   });
 
-  it("shows the allowed values of ENUM_VALUE_INVALID from params.allowed", () => {
+  it("translates ENUM_VALUE_INVALID into plain language and keeps params.allowed parsed", () => {
     const error = failure(400, {
       code: "ENUM_VALUE_INVALID",
       message: "status must be one of [PENDING, ASSIGNED]",
@@ -49,7 +49,10 @@ describe("new API error codes", () => {
       }],
     });
     expect(describe_(error)).toBe(
-      "Giá trị của status không hợp lệ. Các giá trị được chấp nhận: PENDING, ASSIGNED.",
+      "Giá trị đã chọn không còn được hỗ trợ. Vui lòng chọn lại trong danh sách.",
+    );
+    expect(describe_(error, "en")).toBe(
+      "The selected value is no longer supported. Please choose an option from the list.",
     );
     expect(error.backendErrors[0]?.params).toEqual({ allowed: "PENDING, ASSIGNED" });
   });

@@ -6,7 +6,13 @@ import { FormFooterBar } from "@/components/forms/FormFooterBar";
 import { FormSection } from "@/components/forms/FormSection";
 import { NumberInput } from "@/components/forms/NumberInput";
 import type { EntityFormProps } from "@/types/crud/entityForm.types";
+import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { positiveNumberRule } from "@/utils/forms/fieldValidators";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { numberedLabel } from "@/utils/forms/relationLabels";
+import { loadStatusLabel } from "@/utils/loads/loadStatusLabel";
+import { unattachableLoadReason } from "@/utils/trips/attachableLoad";
+import { truckStatusLabel } from "@/utils/trucks/truckDisplay";
 
 /**
  * TripForm — Form dùng chung cho popup tạo nhanh, trang tạo và trang sửa chuyến.
@@ -26,12 +32,28 @@ export const TripForm = ({
   disabled = false,
   onCancel,
 }: EntityFormProps) => {
-  const { t } = useTranslation();
+  const { i18n, t } = useTranslation();
+  const locale = toIntlLocale(i18n.language);
 
   const defaultValues = {
     status: "PLANNED",
-    totalDistanceKm: 0,
     ...initialValues,
+  };
+
+  const truckSubLabel = (record: Record<string, unknown>): string | undefined => {
+    const parts: string[] = [];
+    if (record.status) parts.push(truckStatusLabel(String(record.status), t));
+    if (typeof record.vehicleCapacity === "number" && record.vehicleCapacity > 0) {
+      parts.push(`${record.vehicleCapacity.toLocaleString(locale)} kg`);
+    }
+    return parts.length > 0 ? parts.join(" · ") : undefined;
+  };
+
+  const loadSubLabel = (record: Record<string, unknown>): string | undefined => {
+    const status = record.status ? loadStatusLabel(String(record.status), t) : undefined;
+    const customer = typeof record.customerName === "string" && record.customerName.trim() ? record.customerName.trim() : undefined;
+    const parts = [status, customer].filter(Boolean);
+    return parts.length > 0 ? parts.join(" · ") : undefined;
   };
 
   return (
@@ -42,37 +64,30 @@ export const TripForm = ({
       initialValues={defaultValues}
       layout="vertical"
       onFinish={onFinish}
+      onKeyDown={preventEnterSubmit}
       onValuesChange={onValuesChange}
       scrollToFirstError
       validateTrigger="onBlur"
     >
       <div style={isModal ? undefined : { maxWidth: 880, margin: "0 auto" }}>
         <FormSection
-          title={t("trips.form.sectionInfoTitle", "Thông tin chuyến xe")}
-          description={t(
-            "trips.form.sectionInfoDesc",
-            "1 chuyến = 1 lượt xe chạy, có thể gom 1 hoặc nhiều đơn",
-          )}
+          title={t("trips.form.sectionInfoTitle")}
+          description={t("trips.form.sectionInfoDesc")}
         >
-          <Row gutter={[20, 0]}>
+          <Row gutter={[16, 0]}>
             <Col span={24}>
               <Form.Item
-                label={t("trips.form.nameLabel", "Tên chuyến xe / Hành trình")}
+                label={t("trips.form.nameLabel")}
                 name="name"
                 rules={[
                   {
                     required: true,
                     whitespace: true,
-                    message: t("trips.form.nameRequired", "Vui lòng nhập tên chuyến xe"),
+                    message: t("trips.form.nameRequired"),
                   },
                 ]}
               >
-                <Input
-                  placeholder={t(
-                    "trips.form.namePlaceholder",
-                    "Ví dụ: Tuyến HCM – Bình Dương #108",
-                  )}
-                />
+                <Input placeholder={t("trips.form.namePlaceholder")} />
               </Form.Item>
             </Col>
 
@@ -82,38 +97,33 @@ export const TripForm = ({
 
             <Col xs={24} sm={12}>
               <Form.Item
-                label={t("trips.form.distanceLabel", "Tổng quãng đường dự kiến")}
+                label={t("trips.form.distanceLabel")}
                 name="totalDistanceKm"
                 rules={[
                   {
                     required: true,
-                    message: t("trips.form.distanceRequired", "Vui lòng nhập tổng quãng đường"),
+                    message: t("trips.form.distanceRequired"),
                   },
+                  positiveNumberRule(t("forms.validation.positive")),
                 ]}
               >
-                <NumberInput min={0} placeholder="0" precision={1} unit="km" />
+                <NumberInput placeholder="240" precision={1} unit="km" />
               </Form.Item>
             </Col>
 
             <Col xs={24} sm={12}>
               <Form.Item
-                extra={
-                  isEdit
-                    ? t("trips.form.truckEditExtra", "Đổi xe thì mọi đơn trong chuyến đổi theo")
-                    : t("trips.form.truckExtra", "Có thể gán sau bằng nút Sửa ở trang chi tiết chuyến")
-                }
-                label={t("trips.form.truckLabel", "Xe tải thực hiện")}
+                extra={isEdit ? t("trips.form.truckEditExtra") : t("trips.form.truckExtra")}
+                label={t("trips.form.truckLabel")}
                 name="truckId"
               >
                 <EntityPicker
                   labelFormat={(r) =>
-                    r.number ? `${r.number} (${r.licensePlate || "Xe"})` : String(r.id ?? "")
+                    r.number ? `${r.number}${r.licensePlate ? ` (${r.licensePlate})` : ""}` : String(r.id ?? "")
                   }
-                  placeholder={t(
-                    "trips.form.truckPlaceholder",
-                    "Tìm và chọn xe tải (tùy chọn)",
-                  )}
+                  placeholder={t("trips.form.truckPlaceholder")}
                   resource="trucks"
+                  subLabelFormat={truckSubLabel}
                 />
               </Form.Item>
             </Col>
@@ -122,30 +132,23 @@ export const TripForm = ({
 
         {!isEdit ? (
           <FormSection
-            title={t("trips.form.sectionLoadTitle", "Đơn hàng ban đầu (Tùy chọn)")}
-            description={t(
-              "trips.form.sectionLoadDesc",
-              "Gắn sẵn một đơn hàng vào chuyến ngay khi tạo để tự sinh điểm lấy và giao hàng",
-            )}
+            title={t("trips.form.sectionLoadTitle")}
+            description={t("trips.form.sectionLoadDesc")}
           >
-            <Row gutter={[20, 0]}>
+            <Row gutter={[16, 0]}>
               <Col span={24}>
                 <Form.Item
-                  extra={t(
-                    "trips.form.initialLoadExtra",
-                    "Sau khi tạo chuyến, hệ thống sẽ tự gắn đơn hàng này vào lộ trình chuyến.",
-                  )}
-                  label={t("trips.form.initialLoadLabel", "Đơn hàng cần gắn vào chuyến")}
+                  extra={t("trips.form.initialLoadExtra")}
+                  label={t("trips.form.initialLoadLabel")}
                   name="initialLoadId"
                 >
                   <EntityPicker
                     infiniteScroll
                     labelFormat={numberedLabel}
-                    placeholder={t(
-                      "trips.form.initialLoadPlaceholder",
-                      "Tìm theo mã hoặc tên đơn hàng (tùy chọn)",
-                    )}
+                    optionDisabled={(record) => unattachableLoadReason(record, t)}
+                    placeholder={t("trips.form.initialLoadPlaceholder")}
                     resource="loads"
+                    subLabelFormat={loadSubLabel}
                   />
                 </Form.Item>
               </Col>
@@ -158,7 +161,7 @@ export const TripForm = ({
             isLoading={disabled}
             onCancel={onCancel}
             saveButtonProps={saveButtonProps}
-            saveText={isEdit ? t("crud.saveChanges", "Lưu thay đổi") : t("trips.form.createAction", "Tạo chuyến xe")}
+            saveText={isEdit ? t("trips.form.saveAction") : t("trips.form.createAction")}
           />
         ) : null}
       </div>

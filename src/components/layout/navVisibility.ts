@@ -31,10 +31,12 @@ export const findActiveNavItem = (
   let best: { itemKey: string; groupKey?: string; length: number } | undefined;
   for (const entry of entries) {
     const groupKey = isNavGroup(entry) ? entry.key : undefined;
-    for (const { key, route } of isNavGroup(entry) ? entry.items : [entry]) {
-      const matches = pathname === route || pathname.startsWith(`${route}/`);
-      if (matches && route.length > (best?.length ?? 0)) {
-        best = { itemKey: key, groupKey, length: route.length };
+    for (const { alsoAt = [], key, route } of isNavGroup(entry) ? entry.items : [entry]) {
+      for (const path of [route, ...alsoAt]) {
+        const matches = pathname === path || pathname.startsWith(`${path}/`);
+        if (matches && path.length > (best?.length ?? 0)) {
+          best = { itemKey: key, groupKey, length: path.length };
+        }
       }
     }
   }

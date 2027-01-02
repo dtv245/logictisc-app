@@ -1,7 +1,7 @@
 /** Hồ sơ xe: vì sao bị chặn, thông tin xe, vị trí, chuyến đang chạy và giấy tờ. */
-import { EditOutlined, EnvironmentOutlined } from "@ant-design/icons";
 import { useCan, useShow } from "@refinedev/core";
 import { Card, Col, Flex, Row, Skeleton } from "antd";
+import { MapPin, Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -54,29 +54,27 @@ export const TruckShow = () => {
 
   const list = routes.resources.trucks.list;
   return (
-    <main className="resource-list-page" data-testid="truck-show-page">
+    <div className="resource-list-page" data-testid="truck-show-page">
       <PageHeader
         breadcrumb={[
-          t("navigation.zones.fleet"),
           <Link key="trucks" to={list}>{t("navigation.items.trucks")}</Link>,
           truckPlate(truck),
         ]}
         extra={
-          <Flex gap={8} wrap>
-            {canOpenMap ? (
-              <LinkButton icon={<EnvironmentOutlined />} to={buildTmsUrl("liveTracking", { truckId: truck.id })}>
-                {t("trucks.viewOnMap")}
-              </LinkButton>
-            ) : null}
-            {canEdit ? (
-              <LinkButton icon={<EditOutlined />} to={recordPath(routes.resources.trucks.edit, truck.id)} type="primary">
-                {t("trucks.edit")}
-              </LinkButton>
-            ) : null}
-          </Flex>
+          canOpenMap ? (
+            <LinkButton icon={<MapPin />} to={buildTmsUrl("liveTracking", { truckId: truck.id })}>
+              {t("trucks.viewOnMap")}
+            </LinkButton>
+          ) : null
         }
         onBack={() => navigate(list)}
-        showTitle
+        primary={
+          canEdit ? (
+            <LinkButton icon={<Pencil />} to={recordPath(routes.resources.trucks.edit, truck.id)} type="primary">
+              {t("trucks.edit")}
+            </LinkButton>
+          ) : null
+        }
         summary={truckModel(truck)}
         tag={<StatusTag label={truckStatusLabel(truck.status, t)} tone={statusTone(truck.status, "trucks")} />}
         title={truckPlate(truck)}
@@ -106,6 +104,6 @@ export const TruckShow = () => {
           </Flex>
         </Col>
       </Row>
-    </main>
+    </div>
   );
 };

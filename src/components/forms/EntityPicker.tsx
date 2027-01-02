@@ -23,7 +23,7 @@
  */
 import { useSelect } from "@refinedev/antd";
 import { useOne, type BaseRecord } from "@refinedev/core";
-import { Select, Spin, type SelectProps } from "antd";
+import { Select, Spin, Typography, type SelectProps } from "antd";
 import { useCallback, useMemo, useState, type UIEvent } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -37,6 +37,10 @@ export interface EntityPickerProps {
   disabled?: boolean;
   /** Trả về nhãn hiển thị cho một bản ghi; bỏ trống thì dùng `labelField`. */
   labelFormat?: (record: RelationRecord) => string | undefined;
+  /** C-11: dòng phụ phân biệt (mã, biển số, trạng thái, tải trọng). */
+  subLabelFormat?: (record: RelationRecord) => string | undefined;
+  /** C-11: trả về chuỗi lý do hoặc `true` nếu bản ghi không chọn được (hiển thị mờ kèm lý do). */
+  optionDisabled?: (record: RelationRecord) => string | boolean | undefined;
   /** Field dùng làm nhãn khi không có `labelFormat`. Mặc định `name`. */
   labelField?: string;
   /**
@@ -49,7 +53,9 @@ export interface EntityPickerProps {
   required?: boolean;
   /** Tên resource của Refine, ví dụ `customers`. */
   resource: string;
-  value?: string;
+  /** Cỡ ô chọn (mặc định 40px theo theme, truyền `small` cho thanh lọc 32px). */
+  size?: SelectProps["size"];
+  value?: string | null;
   /** Danh sách các ID giá trị cần loại trừ khỏi options (ví dụ tài xế chính đã chọn) */
   excludeValues?: readonly (string | number)[];
   /** Số bản ghi mỗi trang; luôn giới hạn tối đa 50. */
@@ -67,9 +73,18 @@ export interface EntityPickerProps {
 }
 
 interface PickerOption {
+  disabled?: boolean;
+  disabledReason?: string;
   label: string;
+  subLabel?: string;
   value: string;
 }
+
+const normalizePickerValue = (value: string | null | undefined): string | undefined => {
+  if (value === undefined || value === null) return undefined;
+  const trimmed = String(value).trim();
+  return trimmed.length > 0 ? trimmed : undefined;
+};
 
 const resolveLabel = (
   record: BaseRecord,
@@ -83,10 +98,36 @@ const toOption = (
   record: BaseRecord,
   labelField?: string,
   labelFormat?: (record: RelationRecord) => string | undefined,
-): PickerOption => ({
-  label: resolveLabel(record, labelField, labelFormat),
-  value: String(record.id ?? ""),
-});
+  subLabelFormat?: (record: RelationRecord) => string | undefined,
+  optionDisabled?: (record: RelationRecord) => string | boolean | undefined,
+): PickerOption => {
+  const relation = record as RelationRecord;
+  const disabledResult = optionDisabled?.(relation);
+  const disabled = Boolean(disabledResult);
+  const disabledReason = typeof disabledResult === "string" && disabledResult.trim() ? disabledResult.trim() : undefined;
+  const subLabel = subLabelFormat?.(relation)?.trim() || undefined;
+  return {
+    label: resolveLabel(record, labelField, labelFormat),
+    value: String(record.id ?? ""),
+    ...(subLabel ? { subLabel } : {}),
+    ...(disabled ? { disabled: true } : {}),
+    ...(disabledReason ? { disabledReason } : {}),
+  };
+};
+
+const renderPickerOption: SelectProps<string, PickerOption>["optionRender"] = (option) => {
+  const data = option.data;
+  const detail = [data.subLabel, data.disabledReason].filter(Boolean).join(" · ");
+  if (!detail) return option.label;
+  return (
+    <div style={{ lineHeight: 1.35 }}>
+      <div>{option.label}</div>
+      <Typography.Text style={{ display: "block", fontSize: 12 }} type="secondary">
+        {detail}
+      </Typography.Text>
+    </div>
+  );
+};
 
 const applyOptionFilters = (
   options: PickerOption[] | undefined,
@@ -119,15 +160,19 @@ function PagedEntityPicker({
   labelField,
   labelFormat,
   onChange,
+  optionDisabled,
   pageSize,
   placeholder,
   preferredValues,
   required,
   resource,
+  size,
+  subLabelFormat,
   value,
 }: EntityPickerProps) {
+  const normalizedValue = normalizePickerValue(value);
   const safePageSize = Math.min(50, Math.max(1, Math.trunc(pageSize ?? 50)));
-  const { selectProps } = useSelect<BaseRecord>({
+  const { query, selectProps } = useSelect<BaseRecord>({
     resource,
     optionLabel: (item: BaseRecord) => resolveLabel(item, labelField, labelFormat),
     optionValue: (item: BaseRecord) => String(item.id ?? ""),
@@ -142,30 +187,51 @@ function PagedEntityPicker({
     ],
     // Chỉ truyền khi có giá trị: `defaultValue` khiến Refine nạp bản ghi theo id để
     // dựng nhãn, nhờ đó filter khôi phục từ URL hiện tên thay vì id thô.
-    ...(value === undefined ? {} : { defaultValue: value }),
+    ...(normalizedValue === undefined ? {} : { defaultValue: normalizedValue }),
   });
 
+  const recordsById = useMemo(() => {
+    const map = new Map<string, BaseRecord>();
+    for (const item of query?.data?.data ?? []) {
+      map.set(String(item.id ?? ""), item);
+    }
+    return map;
+  }, [query?.data?.data]);
+
+  const enrichedOptions = useMemo(() => {
+    const base = selectProps.options as PickerOption[] | undefined;
+    if (!base || (!subLabelFormat && !optionDisabled)) return base;
+    return base.map((opt) => {
+      const record = recordsById.get(String(opt.value));
+      return record ? toOption(record, labelField, labelFormat, subLabelFormat, optionDisabled) : opt;
+    });
+  }, [labelField, labelFormat, optionDisabled, recordsById, selectProps.options, subLabelFormat]);
+
   const options = applyOptionFilters(
-    selectProps.options as PickerOption[] | undefined,
+    enrichedOptions,
     excludeValues,
     preferredValues,
   );
 
+  const hasRichOptions = Boolean(subLabelFormat || optionDisabled);
+
   return (
-    <Select<string>
+    <Select<string, PickerOption>
       // `useSelect` khai `selectProps.value` là **option object**, nhưng `optionValue`
       // ở trên khiến giá trị thật khi chạy là id dạng chuỗi. Ép kiểu tại đúng chỗ này
       // thay vì để kiểu sai lan ra props của component.
-      {...(selectProps as SelectProps<string>)}
+      {...(selectProps as SelectProps<string, PickerOption>)}
       id={id}
       options={options}
-      {...(value === undefined ? {} : { value })}
+      {...(hasRichOptions ? { optionLabelProp: "label", optionRender: renderPickerOption } : {})}
+      {...(value === undefined ? {} : { value: normalizedValue })}
       {...(onChange === undefined ? {} : { onChange })}
       allowClear={!required}
       disabled={disabled}
       filterOption={false}
       placeholder={placeholder}
       showSearch
+      size={size}
       style={{ width: "100%" }}
     />
   );
@@ -178,11 +244,14 @@ function InfiniteEntityPicker({
   labelField,
   labelFormat,
   onChange,
+  optionDisabled,
   pageSize,
   placeholder,
   preferredValues,
   required,
   resource,
+  size,
+  subLabelFormat,
   value,
 }: EntityPickerProps) {
   const { t } = useTranslation();
@@ -196,30 +265,30 @@ function InfiniteEntityPicker({
   });
 
   const fetchedOptions = useMemo(
-    () => relation.options.map((record) => toOption(record, labelField, labelFormat)),
-    [relation.options, labelField, labelFormat],
+    () => relation.options.map((record) => toOption(record, labelField, labelFormat, subLabelFormat, optionDisabled)),
+    [relation.options, labelField, labelFormat, optionDisabled, subLabelFormat],
   );
 
   const hasResource = resource.trim().length > 0;
-  const valueString = value === undefined ? undefined : String(value).trim();
-  const isMissing = hasResource && valueString !== undefined && valueString.length > 0 &&
-    !fetchedOptions.some((option) => option.value === valueString);
+  const normalizedValue = normalizePickerValue(value);
+  const isMissing = hasResource && normalizedValue !== undefined &&
+    !fetchedOptions.some((option) => option.value === normalizedValue);
 
   // Giá trị đang chọn có thể nằm ngoài trang đầu (form sửa, filter khôi phục từ
   // URL). Nạp riêng bản ghi đó để nhãn vẫn đúng thay vì hiển thị id thô.
   const selected = useOne<BaseRecord>({
     resource,
-    id: value ?? "",
+    id: normalizedValue ?? "",
     queryOptions: { enabled: isMissing, staleTime: 60_000 },
   });
   const selectedRecord = selected.data?.data;
   const options = useMemo(() => {
     const merged = [...fetchedOptions];
     if (isMissing && selectedRecord) {
-      merged.unshift(toOption(selectedRecord, labelField, labelFormat));
+      merged.unshift(toOption(selectedRecord, labelField, labelFormat, subLabelFormat, optionDisabled));
     }
     return applyOptionFilters(merged, excludeValues, preferredValues) ?? [];
-  }, [excludeValues, fetchedOptions, isMissing, labelField, labelFormat, preferredValues, selectedRecord]);
+  }, [excludeValues, fetchedOptions, isMissing, labelField, labelFormat, optionDisabled, preferredValues, selectedRecord, subLabelFormat]);
 
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = relation;
   const handlePopupScroll = useCallback(
@@ -238,8 +307,10 @@ function InfiniteEntityPicker({
     [onChange],
   );
 
+  const hasRichOptions = Boolean(subLabelFormat || optionDisabled);
+
   return (
-    <Select<string>
+    <Select<string, PickerOption>
       id={id}
       allowClear={!required}
       disabled={disabled}
@@ -257,10 +328,12 @@ function InfiniteEntityPicker({
       onPopupScroll={handlePopupScroll}
       onSearch={setSearchInput}
       options={options}
+      {...(hasRichOptions ? { optionLabelProp: "label", optionRender: renderPickerOption } : {})}
       placeholder={placeholder}
       showSearch
+      size={size}
       style={{ width: "100%" }}
-      value={value}
+      value={normalizedValue}
     />
   );
 }

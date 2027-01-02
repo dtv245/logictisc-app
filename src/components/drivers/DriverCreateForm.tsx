@@ -2,8 +2,8 @@
  * Thêm tài xế: nhập một lần cả thông tin, giấy tờ, hợp đồng và liên hệ. Mỗi thẻ là một lần gửi
  * riêng; thẻ nào đã lưu thì khóa lại, thẻ nào lỗi thì giữ nguyên dữ liệu để sửa và lưu tiếp.
  */
-import { useNotification, useOne, type BaseRecord } from "@refinedev/core";
-import { Alert, Col, ConfigProvider, DatePicker, Form, Input, Row, Tag, type FormInstance } from "antd";
+import { useNotification, useOne, useWarnAboutChange, type BaseRecord } from "@refinedev/core";
+import { Alert, Col, ConfigProvider, DatePicker, Form, Input, Row, type FormInstance } from "antd";
 import dayjs from "dayjs";
 import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,10 +14,12 @@ import { DriverRecordCols } from "@/components/drivers/profile/DriverRecordField
 import { SalaryFields } from "@/components/drivers/SalaryFields";
 import { FleetPicker } from "@/components/forms/FleetPicker";
 import { FormSection } from "@/components/forms/FormSection";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { recordPath, routes } from "@/constants/routes";
 import { useDriverAccess } from "@/hooks/drivers/useDriverAccess";
 import { useDriverIntake, type IntakeFailure, type IntakeStep } from "@/hooks/drivers/useDriverIntake";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import {
   hasValue,
@@ -31,6 +33,9 @@ import { nowInVietnam } from "@/utils/drivers/driverRecordValues";
 import { missingLicenseClass } from "@/utils/drivers/licenseClass";
 import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { DATE_DISPLAY_FORMAT, isoDateFieldProps } from "@/utils/forms/dateField";
+import { phoneNumberRule } from "@/utils/forms/fieldValidators";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
+import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 
 const Third = ({ children }: { children: ReactNode }) => <Col md={8} xs={24}>{children}</Col>;
 const Half = ({ children }: { children: ReactNode }) => <Col sm={12} xs={24}>{children}</Col>;
@@ -88,6 +93,8 @@ export const DriverCreateForm = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { open } = useNotification();
+  const { setWarnWhen } = useWarnAboutChange();
+  const guard = useSubmitGuard();
   const { canViewHr } = useDriverAccess();
   const { driverId, failures, isSaving, save, saved } = useDriverIntake(canViewHr);
   const [form] = Form.useForm<DriverIntakeValues>();
@@ -100,7 +107,7 @@ export const DriverCreateForm = () => {
   /** Thẻ gồm nhiều lần gửi: chỉ ghi "Đã lưu" khi mọi phần có nhập đều đã lưu. */
   const savedTag = (...steps: ("driver" | IntakeSection)[]) => {
     const filled = steps.filter((step) => step === "driver" || isGroupFilled(values.groups?.[step]));
-    return filled.length > 0 && filled.every(isSaved) ? <Tag color="success">{text("saved")}</Tag> : null;
+    return filled.length > 0 && filled.every(isSaved) ? <StatusTag label={text("saved")} tone="success" /> : null;
   };
   const group = (section: IntakeSection, span?: number) => (
     <Lock when={isSaved(section)}>
@@ -118,20 +125,22 @@ export const DriverCreateForm = () => {
   const contractType = values.groups?.contracts?.contractType;
   const needsContractExpiry = hasValue(contractType) && contractType !== "INDEFINITE";
 
-  const submit = async (submitted: DriverIntakeValues) => {
-    if (isSaving) return;
-    const result = await save(submitted, isReady.current);
-    if (result.failures.length === 0 && result.driverId) {
-      open?.({ message: text(isReady.current ? "savedReady" : "savedLater"), type: "success" });
-      navigate(recordPath(routes.resources.drivers.show, result.driverId), { replace: true });
-      return;
-    }
-    window.scrollTo({ behavior: "smooth", top: 0 });
-    const [first] = result.failures;
-    const prefix = first.step === "driver" ? "" : `groups.${first.step}.`;
-    const errors = Object.entries(first.error.errors ?? {}).map(([key, messages]) => [`${prefix}${key}`, messages]);
-    applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, Object.fromEntries(errors));
-  };
+  const submit = (submitted: DriverIntakeValues) =>
+    guard(async () => {
+      const result = await save(submitted, isReady.current);
+      if (result.failures.length === 0 && result.driverId) {
+        setWarnWhen(false);
+        allowUnsavedNavigation();
+        open?.({ message: text(isReady.current ? "savedReady" : "savedLater"), type: "success" });
+        navigate(recordPath(routes.resources.drivers.show, result.driverId), { replace: true });
+        return;
+      }
+      window.scrollTo({ behavior: "smooth", top: 0 });
+      const [first] = result.failures;
+      const prefix = first.step === "driver" ? "" : `groups.${first.step}.`;
+      const errors = Object.entries(first.error.errors ?? {}).map(([key, messages]) => [`${prefix}${key}`, messages]);
+      applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, Object.fromEntries(errors));
+    });
 
   return (
     <>
@@ -141,13 +150,15 @@ export const DriverCreateForm = () => {
         initialValues={{ joinedDate: dayjs().startOf("day").toISOString(), salaryCurrency: DEFAULT_CURRENCY, salaryType: "MONTHLY" }}
         layout="vertical"
         onFinish={(submitted) => void submit(submitted)}
+        onKeyDown={preventEnterSubmit}
+        onValuesChange={() => setWarnWhen(true)}
         scrollToFirstError={{ block: "center" }}
         validateTrigger="onBlur"
       >
         <Row gutter={[16, 16]}>
           <Col lg={16} xs={24}>
             <FormSection extra={savedTag("driver", "profile")} title={text("person")}>
-              <Row gutter={16}>
+              <Row gutter={[16, 0]}>
                 <Lock when={isSaved("driver")}>
                   <Half>
                     <Form.Item
@@ -165,7 +176,10 @@ export const DriverCreateForm = () => {
                     <Form.Item
                       label={text("phone")}
                       name="phoneNumber"
-                      rules={[{ message: text("phoneRequired"), required: true, whitespace: true }]}
+                      rules={[
+                        { message: text("phoneRequired"), required: true, whitespace: true },
+                        phoneNumberRule(t("forms.validation.phoneInvalid")),
+                      ]}
                     >
                       <Input inputMode="tel" />
                     </Form.Item>
@@ -187,13 +201,13 @@ export const DriverCreateForm = () => {
               </Row>
             </FormSection>
             <FormSection extra={savedTag("licenses", "health-checks")} title={text("papers")}>
-              <Row gutter={16}>
+              <Row gutter={[16, 0]}>
                 {group("licenses", 6)}
                 {group("health-checks", 6)}
               </Row>
             </FormSection>
             <FormSection extra={savedTag("driver", "contracts", "bank-accounts")} title={text("work")}>
-              <Row gutter={16}>
+              <Row gutter={[16, 0]}>
                 <Lock when={isSaved("driver")}>
                   <Third>
                     <Form.Item
@@ -217,13 +231,13 @@ export const DriverCreateForm = () => {
               </Lock>
               {canViewHr ? (
                 <>
-                  <Row gutter={16}>{group("contracts", 8)}</Row>
-                  <Row gutter={16}>{group("bank-accounts", 8)}</Row>
+                  <Row gutter={[16, 0]}>{group("contracts", 8)}</Row>
+                  <Row gutter={[16, 0]}>{group("bank-accounts", 8)}</Row>
                 </>
               ) : null}
             </FormSection>
             <FormSection extra={savedTag("emergency-contacts")} title={text("emergency")}>
-              <Row gutter={16}>{group("emergency-contacts", 8)}</Row>
+              <Row gutter={[16, 0]}>{group("emergency-contacts", 8)}</Row>
             </FormSection>
           </Col>
           <Col lg={8} xs={24}>

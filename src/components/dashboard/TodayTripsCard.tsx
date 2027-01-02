@@ -1,5 +1,5 @@
 /** Bảng chuyến hôm nay: chuyến trễ đứng đầu, kèm điểm kế tiếp, giờ dự kiến so với giờ hẹn và mức đầy tải. */
-import { Progress, Table, theme, Typography } from "antd";
+import { Progress, Table, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -15,10 +15,8 @@ import type { FleetRoute, FleetVehicle } from "@/types/tms-flow/fleet.types";
 import { EMPTY_VALUE_PLACEHOLDER } from "@/utils/formatters/display";
 import { lbsToKg, milesToKm } from "@/utils/loads/loadUnits";
 import { isStatus } from "@/utils/status/statusMatch";
-import { isDarkTheme } from "@/utils/status/statusPalette";
 import { statusTone } from "@/utils/status/statusTone";
 import { loadIdsOnBoard } from "@/utils/tms-flow/fleet";
-import { fleetColor } from "@/utils/tms-flow/fleetPalette";
 import { getTripStatusLabel } from "@/utils/trips/tripDisplay";
 
 interface TodayTripsCardProps {
@@ -56,11 +54,9 @@ const cargoKg = (item: TodayTrip, loads: ReadonlyMap<string, Load>): number | nu
 
 export const TodayTripsCard = ({ loads, routes: fleetRoutes, state, trips, vehicles }: TodayTripsCardProps) => {
   const { t } = useTranslation();
-  const { token } = theme.useToken();
   const navigate = useNavigate();
   const { clock, duration, number, stopName, stopPlace, stopTime } = useOverviewFormat();
   const text = (key: string, values?: Record<string, unknown>) => t(`overview.trips.${key}`, values);
-  const isDark = isDarkTheme(token);
   const planned = trips.filter(({ trip }) => isStatus(trip.status, "planned")).length;
   const vehicleOf = ({ trip }: TodayTrip) => vehicles.find(({ truck }) => truck.id === trip.truckId);
 
@@ -112,7 +108,7 @@ export const TodayTripsCard = ({ loads, routes: fleetRoutes, state, trips, vehic
             format={() => `${situation.doneCount}/${stops.length}`}
             percent={(situation.doneCount / stops.length) * 100}
             size="small"
-            strokeColor={situation.lateMinutes === null ? undefined : fleetColor("late", isDark)}
+            status={situation.lateMinutes === null ? "normal" : "exception"}
           />
         ),
       title: text("done"),

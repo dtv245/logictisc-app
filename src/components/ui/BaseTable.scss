@@ -57,6 +57,13 @@
     min-height: 380px;
   }
 
+  // Tải lại: giữ dữ liệu cũ và làm mờ nhẹ thay vì che bằng vòng xoay.
+  &--refetching .ant-table-tbody {
+    opacity: 0.55;
+    pointer-events: none;
+    transition: opacity v.$transition-fast;
+  }
+
   // Tinh chỉnh Ant Table
   .ant-table-wrapper {
     width: 100%;
@@ -84,13 +91,18 @@
         position: sticky;
         top: 0;
         z-index: 2;
+        height: 40px;
         background: var(--color-bg-subtle);
-        color: var(--base-table-text);
+        color: var(--color-text-secondary);
         font-weight: v.$font-weight-semibold;
-        font-size: v.$font-size-sm;
-        padding: 12px 16px;
+        font-size: v.$font-size-xs;
+        padding: 10px 16px;
         border-bottom: 1px solid var(--color-border-secondary);
         white-space: nowrap;
+
+        &::before {
+          display: none !important;
+        }
 
         &.ant-table-column-has-sorters:hover {
           background: var(--color-bg-hover);
@@ -110,10 +122,12 @@
         padding-inline-end: 24px;
       }
 
-      // Thân bảng & Hàng
+      // Thân bảng & Hàng: cao 60, không kẻ dọc.
       .ant-table-tbody > tr.ant-table-row {
+        height: 60px;
+
         > td {
-          padding: 12px 16px;
+          padding: 10px 16px;
           border-bottom: 1px solid var(--color-border-secondary);
           background: var(--base-table-row-bg);
           color: var(--base-table-text);
@@ -122,8 +136,7 @@
 
           // Căn phải dùng tabular-nums
           &.ant-table-cell-align-right,
-          &[style*="text-align: right"],
-          &.table-cell-numeric {
+          &[style*="text-align: right"] {
             font-variant-numeric: tabular-nums;
           }
         }
@@ -139,11 +152,19 @@
 
         &.ant-table-row-selected > td {
           background: var(--base-table-row-selected-bg);
+
+          .two-line-cell__sub {
+            color: var(--color-text-secondary);
+          }
         }
 
         &.ant-table-row-selected:hover > td,
         &.ant-table-row-selected > td.ant-table-cell-row-hover {
           background: var(--base-table-row-selected-hover-bg);
+        }
+
+        &.base-table-skeleton-row:hover > td {
+          background: var(--base-table-row-bg);
         }
       }
 
@@ -235,9 +256,69 @@
   border-radius: 0;
 }
 
+@keyframes base-table-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.base-table-skeleton__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &--right {
+    align-items: flex-end;
+  }
+}
+
+.base-table-skeleton__bar,
+.base-table-skeleton__pill,
+.base-table-skeleton__icon {
+  display: inline-block;
+  background: var(--color-bg-active);
+  animation: base-table-skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+.base-table-skeleton__bar {
+  height: 12px;
+  border-radius: 6px;
+
+  &--main {
+    width: 112px;
+    max-width: 100%;
+  }
+
+  &--sub {
+    width: 72px;
+    max-width: 70%;
+    height: 10px;
+  }
+}
+
+.base-table-skeleton__pill {
+  width: 88px;
+  height: 24px;
+  border-radius: v.$radius-full;
+}
+
+.base-table-skeleton__icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .base-table-wrapper,
-  .base-table-wrapper .ant-table-tbody > tr.ant-table-row > td {
+  .base-table-wrapper .ant-table-tbody > tr.ant-table-row > td,
+  .base-table-skeleton__bar,
+  .base-table-skeleton__pill,
+  .base-table-skeleton__icon {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -247,13 +328,35 @@
 
 // Wrapper căn giữa cho EmptyState trong bảng
 .app-empty-state {
-  padding: v.$spacing-xl v.$spacing-md;
+  padding: v.$spacing-2xl v.$spacing-md;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 12px;
+  text-align: center;
 
-  .ant-empty-description {
-    color: var(--color-text-secondary);
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: v.$radius-full;
+    background: var(--color-bg-subtle);
+    color: var(--color-text-tertiary);
+    border: 1px solid var(--color-border-secondary);
+
+    .lucide {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   &__title {
@@ -262,8 +365,12 @@
   }
 
   &__description {
-    font-size: v.$font-size-xs;
+    font-size: v.$font-size-sm;
     color: var(--color-text-secondary);
+  }
+
+  &__actions {
+    margin-top: 4px;
   }
 }
 

@@ -3,7 +3,7 @@ import { ShowButton } from "@refinedev/antd";
 import { useCan } from "@refinedev/core";
 import { Button, Flex } from "antd";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { ResourceDeleteButton } from "@/components/crud/ResourceDeleteButton";
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
@@ -18,6 +18,7 @@ import { useQuickViewRecord } from "@/hooks/crud/useQuickViewRecord";
 import type { Trip } from "@/types/trips/trip.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { resolveAsyncState } from "@/utils/http/asyncStateModel";
+import { drawerLocationState } from "@/utils/router/backgroundLocation";
 import { statusTone } from "@/utils/status/statusTone";
 import { getTripStatusLabel, isClosedTripStatus } from "@/utils/trips/tripDisplay";
 
@@ -29,6 +30,7 @@ interface TripQuickViewProps {
 
 export const TripQuickView = ({ id, onClose }: TripQuickViewProps) => {
   const { t } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
   const { isForbidden, query, record: trip, shownId } = useQuickViewRecord<Trip>("trips", id);
   const situation = useTripSituation(id ? trip : undefined);
@@ -54,7 +56,9 @@ export const TripQuickView = ({ id, onClose }: TripQuickViewProps) => {
             {canEdit ? (
               <Button
                 onClick={() =>
-                  navigate(routes.resources.trips.edit.replace(":id", encodeURIComponent(shownId)))
+                  navigate(routes.resources.trips.edit.replace(":id", encodeURIComponent(shownId)), {
+                    state: drawerLocationState(location),
+                  })
                 }
               >
                 {t("actions.edit")}

@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 
 import { driverProfileApi } from "@/api/drivers/driver-profile.api";
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { AccidentPlaceAutofill } from "@/components/drivers/profile/AccidentPlaceAutofill";
 import { DriverRecordFields } from "@/components/drivers/profile/DriverRecordFields";
 import { DRIVER_RECORD_SECTIONS, SENSITIVE_FIELDS, type SensitiveSectionKey } from "@/constants/driverRecords";
@@ -12,12 +13,15 @@ import { useDriverDocuments } from "@/hooks/drivers/useDriverDocuments";
 import { useDriverProfileRequest } from "@/hooks/drivers/useDriverProfileRequest";
 import { useDriverRecordMutation } from "@/hooks/drivers/useDriverRecords";
 import { useDriverRecordText } from "@/hooks/drivers/useDriverRecordText";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useDialogSession } from "@/hooks/ui/useDialogSession";
 import type { ApiError } from "@/types/api.types";
 import type { DriverRecordAction } from "@/types/drivers/driverRecordAction.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { toFormValues, toRequestBody, visibleFields, type DriverRecordRow } from "@/utils/drivers/driverRecordValues";
-import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { applyBackendFieldErrors, hasBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 interface DialogProps {
   action: DriverRecordAction;
@@ -49,7 +53,9 @@ const SaveError = ({ error }: { error: unknown }) => {
 
 const RecordForm = ({ action, driverId, onClose, open }: DialogProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const [form] = Form.useForm<Record<string, unknown>>();
+  const discard = useFormDiscardConfirm(form, onClose);
   const { error, isLoading, mutateAsync } = useDriverRecordMutation(driverId);
   const done = useSaved(onClose);
   const { record, section } = action;
@@ -58,40 +64,47 @@ const RecordForm = ({ action, driverId, onClose, open }: DialogProps) => {
   // Chưa có tệp nào để chọn thì không hỏi; giá trị đang lưu vẫn được gửi lại nguyên vẹn.
   const shown = visibleFields(fields, action.kind === "edit").filter(({ kind }) => kind !== "document" || documents.length > 0);
 
-  const submit = async (values: Record<string, unknown>) => {
-    if (isLoading) return;
-    try {
-      await mutateAsync({ body: toRequestBody(fields, values, record), recordId: record?.id, section });
-      done("saved");
-    } catch (reason) {
-      applyBackendFieldErrors(form, (reason as ApiError).errors ?? {});
-    }
-  };
+  const submit = (values: Record<string, unknown>) =>
+    guard(async () => {
+      try {
+        await mutateAsync({ body: toRequestBody(fields, values, record), recordId: record?.id, section });
+        done("saved");
+      } catch (reason) {
+        applyBackendFieldErrors(form, (reason as ApiError).errors ?? {});
+      }
+    });
+
+  const generalError =
+    error && !hasBackendFieldErrors(error as ApiError)
+      ? apiErrorText(error, t, t("driverProfile.errors.saveFailed"))
+      : null;
 
   return (
-    <Modal
+    <ResourceModalFrame
       cancelText={t("common.cancel")}
       confirmLoading={isLoading}
       destroyOnHidden
+      errorAlert={generalError}
       okText={t("actions.save")}
-      onCancel={onClose}
+      onCancel={discard.onCancel}
       onOk={() => form.submit()}
       open={open}
+      size={shown.length <= 4 ? "compact" : "wide"}
       title={t(`driverProfile.${action.kind === "edit" ? "edit" : "add"}.${section}`)}
-      width={720}
     >
-      <SaveError error={error} />
       <Form
         form={form}
         initialValues={toFormValues(fields, record)}
         layout="vertical"
         onFinish={(values: Record<string, unknown>) => void submit(values)}
+        onKeyDown={preventEnterSubmit}
         scrollToFirstError={{ block: "center" }}
+        validateTrigger="onBlur"
       >
         {section === "accidents" ? <AccidentPlaceAutofill form={form} /> : null}
         <DriverRecordFields documents={documents} fields={shown} form={form} />
       </Form>
-    </Modal>
+    </ResourceModalFrame>
   );
 };
 
@@ -157,11 +170,14 @@ const SensitiveDrawer = ({ action, driverId, onClose, open }: DialogProps) => {
 
 const DeactivateRecord = ({ action, driverId, onClose, open }: DialogProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const { error, isLoading, mutateAsync } = useDriverRecordMutation(driverId);
   const done = useSaved(onClose);
   const group = action.section === "accidents" ? "cancelAccident" : "deactivate";
   const submit = () =>
-    mutateAsync({ recordId: action.record?.id, section: action.section }).then(() => done("deactivated"), () => undefined);
+    guard(() =>
+      mutateAsync({ recordId: action.record?.id, section: action.section }).then(() => done("deactivated"), () => undefined),
+    );
 
   return (
     <Modal

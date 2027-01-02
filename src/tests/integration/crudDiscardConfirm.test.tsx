@@ -1,5 +1,5 @@
 /**
- * Modal sửa phải hỏi bằng modal antd, không phải `window.confirm`.
+ * Hộp nhập phải hỏi bằng modal antd, không phải `window.confirm`.
  *
  * `useModalForm` với `warnWhenUnsavedChanges: true` tự hỏi khi đóng — bằng
  * `window.confirm`, hộp thoại của trình duyệt. Test này khoá việc thay nó: bấm "Hủy" trên
@@ -16,7 +16,8 @@
  */
 
 import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
-import { ResourceEditModal } from "@/components/crud/ResourceEditModal";
+import { CustomerCreateModal } from "@/components/customers/CustomerCreateModal";
+import { DriverPayPolicyModal } from "@/components/settlements/DriverPayPolicyModal";
 import { initializeAppI18n } from "@/locales";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { App as AntdApp } from "antd";
@@ -107,8 +108,12 @@ beforeEach(() => {
   closeCalls.count = 0;
 });
 
-const renderModal = (onClose: () => void): ReactNode => (
-  <ResourceEditModal id="1" onClose={onClose} resource="loads" visible />
+/** Hộp thêm khách đóng bằng `close` của Refine. */
+const createModal = <CustomerCreateModal trigger={() => null} />;
+
+/** Hộp chính sách lương do màn cha mở và đóng. */
+const policyModal = (onClose: () => void): ReactNode => (
+  <DriverPayPolicyModal isSubmitting={false} onClose={onClose} onSubmit={vi.fn()} open />
 );
 
 const openModal = (node: ReactNode) => {
@@ -157,10 +162,10 @@ const click = (name: string) => {
 /** Nhãn nút huỷ lấy từ locale antd của app. */
 const clickCancel = () => click("Hủy");
 
-describe("ResourceEditModal — xác nhận bỏ thay đổi", () => {
+describe("Hộp thêm mới — xác nhận bỏ thay đổi", () => {
   it("hỏi bằng modal antd khi form còn thay đổi chưa lưu", async () => {
     store.reset(true);
-    const { confirmSpy } = openModal(renderModal(vi.fn()));
+    const { confirmSpy } = openModal(createModal);
 
     clickCancel();
 
@@ -173,7 +178,7 @@ describe("ResourceEditModal — xác nhận bỏ thay đổi", () => {
 
   it("không đóng khi người dùng chọn tiếp tục sửa", async () => {
     store.reset(true);
-    openModal(renderModal(vi.fn()));
+    openModal(createModal);
 
     clickCancel();
     await waitForConfirmDialog();
@@ -184,7 +189,7 @@ describe("ResourceEditModal — xác nhận bỏ thay đổi", () => {
 
   it("đóng sau khi xác nhận, không hỏi lại bằng hộp thoại trình duyệt", async () => {
     store.reset(true);
-    const { confirmSpy } = openModal(renderModal(vi.fn()));
+    const { confirmSpy } = openModal(createModal);
 
     clickCancel();
     await waitForConfirmDialog();
@@ -198,7 +203,7 @@ describe("ResourceEditModal — xác nhận bỏ thay đổi", () => {
 
   it("đóng thẳng, không hỏi, khi form không có thay đổi", () => {
     store.reset(false);
-    const { confirmSpy } = openModal(renderModal(vi.fn()));
+    const { confirmSpy } = openModal(createModal);
 
     clickCancel();
 
@@ -210,18 +215,16 @@ describe("ResourceEditModal — xác nhận bỏ thay đổi", () => {
 });
 
 /**
- * `ResourceEditModal` nhận `onClose` từ cha, nên việc báo cho cha được khẳng định riêng.
+ * `DriverPayPolicyModal` nhận `onClose` từ cha, nên việc báo cho cha được khẳng định riêng.
  *
  * Đây là lỗi có thật đã sửa: trước kia `onClose()` chạy vô điều kiện trong `onCancel`, nên
  * huỷ hộp thoại xác nhận vẫn làm modal cha đóng.
  */
-describe("ResourceEditModal — báo cho cha khi đóng", () => {
+describe("Hộp do màn cha mở — báo cho cha khi đóng", () => {
   it("không gọi `onClose` khi người dùng còn muốn sửa tiếp", async () => {
     store.reset(true);
     const onClose = vi.fn();
-    openModal(
-      <ResourceEditModal id="1" onClose={onClose} resource="loads" visible />,
-    );
+    openModal(policyModal(onClose));
 
     clickCancel();
     await waitForConfirmDialog();
@@ -234,9 +237,7 @@ describe("ResourceEditModal — báo cho cha khi đóng", () => {
   it("gọi `onClose` đúng một lần sau khi xác nhận bỏ thay đổi", async () => {
     store.reset(true);
     const onClose = vi.fn();
-    openModal(
-      <ResourceEditModal id="1" onClose={onClose} resource="loads" visible />,
-    );
+    openModal(policyModal(onClose));
 
     clickCancel();
     await waitForConfirmDialog();

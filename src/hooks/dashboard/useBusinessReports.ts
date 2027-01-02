@@ -1,4 +1,4 @@
-/** Mọi báo cáo của tab Kinh doanh. Báo cáo nào hỏng thì chỉ thẻ của báo cáo đó báo lỗi. */
+/** Mọi số liệu của trang Báo cáo. Báo cáo nào hỏng thì chỉ thẻ của báo cáo đó báo lỗi. */
 import { useQueries, useQuery } from "@tanstack/react-query";
 
 import { fetchReport, type ReportName, type ReportParams } from "@/api/dashboard/dashboard.api";

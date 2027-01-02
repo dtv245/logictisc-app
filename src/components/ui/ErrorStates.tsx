@@ -6,9 +6,16 @@
  * from a particular router and never infer authorization behavior.
  */
 import { Button, Result, Space, Typography } from "antd";
+import { Lock, MapPinOff } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+
+/** Hình vẽ sẵn của antd giữ màu riêng ở nền tối, nên 403 và 404 dùng biểu tượng của app. */
+const STATUS_ICONS = {
+  "403": <Lock aria-hidden size={56} strokeWidth={1.5} />,
+  "404": <MapPinOff aria-hidden size={56} strokeWidth={1.5} />,
+} as const;
 
 interface StateShellProps {
   status: "error" | "warning" | "403" | "404";
@@ -33,7 +40,7 @@ function StateShell({
       role={status === "error" ? "alert" : "region"}
     >
       <Result
-        status={status}
+        {...(status === "403" || status === "404" ? { icon: STATUS_ICONS[status] } : { status })}
         title={
           <Typography.Title id={titleId} level={3}>
             {title}

@@ -62,7 +62,7 @@ describe("LoadEdit gửi PUT", () => {
     await waitFor(() => expect(screen.getByLabelText(/Tên đơn/)).toHaveValue(stored.name));
 
     fillField(/Ghi chú cho tài xế/, "Gọi trước 1 tiếng");
-    fireEvent.click(screen.getByRole("button", { name: "Lưu thay đổi" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lưu đơn" }));
 
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
     const { variables } = update.mock.calls[0]![0] as { variables: Record<string, unknown> };

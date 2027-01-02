@@ -10,7 +10,9 @@ import { PhotoTiles } from "@/components/driver-trip/PhotoTiles";
 import { useDevicePosition } from "@/hooks/driver-trip/useDevicePosition";
 import type { DriverTripView } from "@/hooks/driver-trip/useDriverTrip";
 import { useDriverTripText } from "@/hooks/driver-trip/useDriverTripText";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { DriverIncidentType, DriverTrip } from "@/types/driver-trip/driverTrip.types";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 const EMERGENCY_PHONE = "115";
 const NEEDS_PHOTO: ReadonlySet<DriverIncidentType> = new Set(["ACCIDENT", "DAMAGE"]);
@@ -37,6 +39,7 @@ interface IncidentFormProps {
 
 export const IncidentForm = ({ back, outbox, record, trip }: IncidentFormProps) => {
   const { join, text, time } = useDriverTripText();
+  const guard = useSubmitGuard();
   const [form] = Form.useForm<IncidentValues>();
   const hasInjury = Form.useWatch("hasInjury", form) === true;
   const { isLoading, position, readAt } = useDevicePosition();
@@ -45,14 +48,16 @@ export const IncidentForm = ({ back, outbox, record, trip }: IncidentFormProps) 
   const place = lastKnown?.label;
 
   const send = ({ description, photos = [], ...rest }: IncidentValues) =>
-    record({
-      ...rest,
-      at: new Date().toISOString(),
-      description: description?.trim() ?? "",
-      photos,
-      position: point ?? null,
-      type: "incident",
-    });
+    void guard(() =>
+      record({
+        ...rest,
+        at: new Date().toISOString(),
+        description: description?.trim() ?? "",
+        photos,
+        position: point ?? null,
+        type: "incident",
+      }),
+    );
   const yesOrNo = [{ label: text("yes"), value: true }, { label: text("no"), value: false }];
   const mustAnswer = [{ message: text("incident.answer"), required: true }];
 
@@ -70,7 +75,7 @@ export const IncidentForm = ({ back, outbox, record, trip }: IncidentFormProps) 
       title={text("incident.title")}
     >
       <OutboxNotice {...outbox} />
-      <Form className="driver-form" form={form} layout="vertical" onFinish={send} requiredMark={false} scrollToFirstError size="large">
+      <Form className="driver-form" form={form} layout="vertical" onFinish={send} onKeyDown={preventEnterSubmit} requiredMark={false} scrollToFirstError size="large" validateTrigger="onBlur">
         <Card size="small" title={text("incident.type")}>
           <Form.Item name="incidentType" rules={[{ message: text("incident.typeRequired"), required: true }]}>
             <IncidentTypes />

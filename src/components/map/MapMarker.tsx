@@ -7,6 +7,8 @@ import { useMap } from "@/components/map/MapContext";
 import type { MapboxLngLat } from "@/types/tms-flow/mapbox.types";
 
 interface MapMarkerProps {
+  /** Phần của dấu nằm đúng tọa độ; ghim nhọn đầu thì neo ở đáy. */
+  anchor?: "bottom" | "center";
   children: ReactNode;
   className?: string;
   label: string;
@@ -21,19 +23,25 @@ const createElement = (label: string): HTMLDivElement => {
   return element;
 };
 
-export const MapMarker = ({ children, className = "", label, position: [longitude, latitude] }: MapMarkerProps) => {
+export const MapMarker = ({
+  anchor = "center",
+  children,
+  className = "",
+  label,
+  position: [longitude, latitude],
+}: MapMarkerProps) => {
   const map = useMap();
   const [element] = useState(() => createElement(label));
   const markerRef = useRef<mapboxgl.Marker | null>(null);
 
   useEffect(() => {
-    const marker = new mapboxgl.Marker({ anchor: "center", element });
+    const marker = new mapboxgl.Marker({ anchor, element });
     markerRef.current = marker;
     return () => {
       markerRef.current = null;
       marker.remove();
     };
-  }, [element, map]);
+  }, [anchor, element, map]);
 
   useEffect(() => {
     markerRef.current?.setLngLat([longitude, latitude]).addTo(map);

@@ -19,7 +19,7 @@ describe("ResourceListPage — nút tạo mới", () => {
   it("hiện headerButtons khi có quyền tạo và ẩn khi không có", async () => {
     const page = <ResourceListPage columns={COLUMNS} headerButtons={customerButton} resource="customers" />;
     const { unmount } = await renderWithRefine(page);
-    expect(await screen.findByRole("button", { name: "Popup riêng Khách hàng" })).toBeInTheDocument();
+    expect((await screen.findAllByRole("button", { name: "Popup riêng Khách hàng" })).length).toBeGreaterThanOrEqual(1);
     unmount();
 
     await renderWithRefine(page, { canCreate: false });

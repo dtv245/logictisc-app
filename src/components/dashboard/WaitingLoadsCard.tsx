@@ -1,7 +1,7 @@
 /** Đơn chưa có xe, gần giờ lấy nhất đứng đầu, kèm xe mà AI đang đề xuất. */
-import { RobotOutlined } from "@ant-design/icons";
 import { Table, theme, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -106,10 +106,10 @@ export const WaitingLoadsCard = ({ now, state, suggestions, total, waiting }: Wa
   return (
     <OverviewCard
       empty={text("empty")}
-      extra={<LinkButton size="small" to={routes.tmsFlow.dispatch} type="primary">{t("overview.dispatch")}</LinkButton>}
+      extra={<LinkButton size="small" to={routes.tmsFlow.dispatch}>{t("overview.dispatch")}</LinkButton>}
       isEmpty={waiting.length === 0}
       isFlush
-      size="half"
+      size="two-thirds"
       state={state}
       title={text("title")}
     >
@@ -128,7 +128,7 @@ export const WaitingLoadsCard = ({ now, state, suggestions, total, waiting }: Wa
       ) : null}
       {proposed ? (
         <div className="overview-suggestion" style={{ background: colors.background, borderColor: colors.border }}>
-          <RobotOutlined aria-label={t("overview.tasks.aiLabel")} role="img" style={{ color: colors.text }} />
+          <Sparkles size={16} aria-label={t("overview.tasks.aiLabel")} role="img" style={{ color: colors.text }} />
           <div>
             <strong>
               {text("suggestion", { number: proposed.load.number, truck: proposed.suggestion.truckNumber ?? "" })}

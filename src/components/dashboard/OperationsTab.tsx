@@ -1,4 +1,4 @@
-/** Tab "Vận hành hôm nay": bây giờ phải làm gì trước. */
+/** Các thẻ của Tổng quan, việc phải làm trước nằm trên. */
 import { DriversTodayCard } from "@/components/dashboard/DriversTodayCard";
 import { FleetMapCard } from "@/components/dashboard/FleetMapCard";
 import { LoadStatusCard } from "@/components/dashboard/LoadStatusCard";
@@ -29,6 +29,11 @@ export const OperationsTab = ({ data }: { data: OperationsToday }) => {
           vehicles={fleet.vehicles}
         />
       ) : null}
+      {can.trips && can.trucks ? <TruckScheduleCard now={now} schedule={schedule} state={fleet.state} /> : null}
+      <div className="overview-stack">
+        <IncidentsCard hasMore={incidents.hasMore} items={incidents.items} now={now} state={incidents.state} />
+        {can.drivers ? <ExpiringCard items={expiring.items} state={expiring.state} /> : null}
+      </div>
       <WaitingLoadsCard
         now={now}
         state={waiting.state}
@@ -36,7 +41,7 @@ export const OperationsTab = ({ data }: { data: OperationsToday }) => {
         total={waiting.total}
         waiting={waiting.items}
       />
-      {can.trips && can.trucks ? <TruckScheduleCard now={now} schedule={schedule} state={fleet.state} /> : null}
+      <LoadStatusCard snapshot={loads.snapshot} state={loads.state} />
       {can.attendance ? (
         <DriversTodayCard
           canOpenDrivers={can.drivers}
@@ -45,9 +50,6 @@ export const OperationsTab = ({ data }: { data: OperationsToday }) => {
           total={drivers.total}
         />
       ) : null}
-      <LoadStatusCard snapshot={loads.snapshot} state={loads.state} />
-      <IncidentsCard hasMore={incidents.hasMore} items={incidents.items} now={now} state={incidents.state} />
-      {can.drivers ? <ExpiringCard items={expiring.items} state={expiring.state} /> : null}
       {can.notifications ? <ActivityCard items={notifications.items} now={now} state={notifications.state} /> : null}
     </div>
   );

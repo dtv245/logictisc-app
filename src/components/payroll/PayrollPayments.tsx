@@ -88,7 +88,8 @@ export const PayrollPayments = ({ item, run }: { item: PayrollItem; run: Payroll
                       description={text("sendConfirm", { amount: money(payment.amount, payment.currency), provider: payment.providerKey ?? named("methods", payment.paymentMethod) })}
                       disabled={actions.pending}
                       onConfirm={async () => {
-                        await actions.execute({ action: "dispatch", payment });
+                        // Lỗi hiện ngay phía trên (`CommandError`), nên hộp hỏi đóng lại để thấy được.
+                        await actions.execute({ action: "dispatch", payment }).catch(() => undefined);
                       }}
                       title={text("send")}
                       triggerAriaLabel={text("send")}

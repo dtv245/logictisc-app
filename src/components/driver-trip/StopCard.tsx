@@ -1,7 +1,7 @@
 /** Thẻ điểm dừng: địa chỉ, giờ dự kiến và giờ hẹn, số hàng, nút chỉ đường và gọi. */
-import { CompassOutlined } from "@ant-design/icons";
 import { Button, Card, Descriptions } from "antd";
 
+import { Navigation } from "lucide-react";
 import { CallButton } from "@/components/driver-trip/CallButton";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { useDriverTripText } from "@/hooks/driver-trip/useDriverTripText";
@@ -35,7 +35,7 @@ export const StopCard = ({ stop }: { stop: DriverStop }) => {
         {!times.arrived && (point || contact) ? (
           <div className="driver-pair">
             {point ? (
-              <Button block href={directionsUrl(point)} icon={<CompassOutlined />} rel="noopener noreferrer" size="large" target="_blank">
+              <Button block href={directionsUrl(point)} icon={<Navigation />} rel="noopener noreferrer" size="large" target="_blank">
                 {text("directions")}
               </Button>
             ) : null}

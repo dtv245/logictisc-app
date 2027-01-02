@@ -3,7 +3,7 @@ import { Refine, type AuthProvider, type BaseRecord, type CustomParams, type Dat
 import routerProvider from "@refinedev/react-router-v6";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { App as AntdApp } from "antd";
+import { App as AntdApp, ConfigProvider } from "antd";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -89,24 +89,26 @@ export async function renderWithRefine(node: ReactNode, {
     <MemoryRouter initialEntries={at ? [at.url] : undefined}>
       <I18nextProvider i18n={i18n}>
         <AntdLocaleProvider>
-          <AntdApp>
-            <QueryClientProvider client={client}>
-              <Refine
-                authProvider={identity ? authProviderOf(identity) : undefined}
-                accessControlProvider={{
-                  can: async ({ action, resource }) => ({
-                    can: !denied.includes(`${resource}:${action}`) && (action !== "create" || canCreate),
-                  }),
-                }}
-                dataProvider={dataProvider}
-                options={{ disableTelemetry: true }}
-                resources={at ? appResources : RESOURCES}
-                routerProvider={at ? routerProvider : undefined}
-              >
-                {at ? <Routes><Route element={node} path={at.path} />{others}</Routes> : node}
-              </Refine>
-            </QueryClientProvider>
-          </AntdApp>
+          <ConfigProvider theme={{ token: { motion: false } }}>
+            <AntdApp>
+              <QueryClientProvider client={client}>
+                <Refine
+                  authProvider={identity ? authProviderOf(identity) : undefined}
+                  accessControlProvider={{
+                    can: async ({ action, resource }) => ({
+                      can: !denied.includes(`${resource}:${action}`) && (action !== "create" || canCreate),
+                    }),
+                  }}
+                  dataProvider={dataProvider}
+                  options={{ disableTelemetry: true }}
+                  resources={at ? appResources : RESOURCES}
+                  routerProvider={at ? routerProvider : undefined}
+                >
+                  {at ? <Routes><Route element={node} path={at.path} />{others}</Routes> : node}
+                </Refine>
+              </QueryClientProvider>
+            </AntdApp>
+          </ConfigProvider>
         </AntdLocaleProvider>
       </I18nextProvider>
     </MemoryRouter>,

@@ -20,9 +20,19 @@ export interface LoadQuoteBreakdownProps {
   missing: LoadQuoteMissingInput[];
   error: ApiHttpError | null;
   onRetry: () => void;
+  /** L-07: khi người tạo đơn không có quyền sửa giá tay, giải thích bản nháp vẫn giữ trên trình duyệt này. */
+  showDraftHint?: boolean;
 }
 
-export function LoadQuoteBreakdown({ status, quote, previousQuote, missing, error, onRetry }: LoadQuoteBreakdownProps) {
+export function LoadQuoteBreakdown({
+  status,
+  quote,
+  previousQuote,
+  missing,
+  error,
+  onRetry,
+  showDraftHint = false,
+}: LoadQuoteBreakdownProps) {
   const { i18n, t } = useTranslation();
   const locale = toIntlLocale(i18n.language);
   const money = (value: number | string, currency: string) => formatMoney(value, { locale, currency });
@@ -45,7 +55,16 @@ export function LoadQuoteBreakdown({ status, quote, previousQuote, missing, erro
       <Alert
         action={<Button onClick={onRetry} size="small">{t("actions.retry")}</Button>}
         data-testid="load-quote-error"
-        description={quoteErrorMessage(error, t)}
+        description={
+          <Flex gap={4} vertical>
+            <span>{quoteErrorMessage(error, t)}</span>
+            {showDraftHint ? (
+              <Typography.Text data-testid="load-quote-draft-hint" type="secondary">
+                {t("loadForm.quote.draftKeptHint")}
+              </Typography.Text>
+            ) : null}
+          </Flex>
+        }
         message={t("loadForm.quote.failed")}
         showIcon
         type="warning"

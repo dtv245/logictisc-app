@@ -4,11 +4,10 @@
  * - Màu dịu (giảm bão hòa), viền mảnh, KHÔNG gradient / bóng đổ → không bị cảm giác "nhựa".
  * - Mỗi icon có bản light và dark, khớp mapbox://styles/mapbox/light-v11 và dark-v11.
  *
- * Năm kiểu hình:
+ * Bốn kiểu hình:
  *   poi     — chỉ glyph + halo, giống điểm POI của Mapbox (kho, cảng, trạm xăng...)
  *   badge   — glyph trắng trong vòng tròn nhỏ (sự cố giao thông)
- *   vehicle — xe tải nhìn từ trên xuống, đầu xe hướng lên (bắc); layer xoay theo heading
- *   puck    — vị trí xe đang chọn: chấm GPS xanh dương + halo nhạt; mũi tên hướng đi là ảnh SDF riêng
+ *   vehicle — vòng tròn tím than có hình xe tải, chấm trạng thái ở góc phải trên; mũi tên hướng đi là ảnh SDF riêng
  *   pin     — ghim giọt nước A/B cho điểm lấy / giao hàng; điểm đã xong in dấu check
  */
 
@@ -34,7 +33,7 @@ import temakiStorageTank from "temaki/icons/storage_tank.svg?raw";
 import temakiTire from "temaki/icons/tire.svg?raw";
 
 export type MapTheme = "light" | "dark";
-export type MapIconShape = "poi" | "badge" | "vehicle" | "puck" | "pin";
+export type MapIconShape = "poi" | "badge" | "vehicle" | "pin";
 
 interface ThemeColor {
   light: string;
@@ -42,18 +41,18 @@ interface ThemeColor {
 }
 
 /**
- * Màu trên bản đồ. Nhóm xe dùng màu đặc của bộ màu chuẩn (CM-01) nên trùng với nhãn trong bảng:
- * đang chạy xanh dương, sẵn sàng xanh lá, trễ đỏ, bảo dưỡng vàng, ngừng chạy xám. Địa điểm và dịch
- * vụ giữ màu dịu, cùng tông với bản đồ nền light-v11 / dark-v11.
+ * Màu trên bản đồ. Nhóm xe là màu chấm trạng thái, trùng với chấm của nhãn trong bảng: đang chạy xanh dương,
+ * sẵn sàng xanh lá, trễ đỏ, bảo dưỡng vàng, ngừng chạy xám. Địa điểm và dịch vụ giữ màu dịu, cùng tông
+ * với bản đồ nền light-v11 / dark-v11.
  */
 export const MAP_ICON_PALETTE = {
-  moving: { light: "#1677FF", dark: "#4096FF" },
-  available: { light: "#389E0D", dark: "#73D13D" },
-  delayed: { light: "#CF1322", dark: "#FF7875" },
-  maintenance: { light: "#FAAD14", dark: "#FFC53D" },
-  inactive: { light: "#8C8C8C", dark: "#BFBFBF" },
-  pickup: { light: "#2F7D5B", dark: "#5FBF92" },
-  delivery: { light: "#B5473A", dark: "#E58A7E" },
+  moving: { light: "#3B82F6", dark: "#60A5FA" },
+  available: { light: "#10B981", dark: "#34D399" },
+  delayed: { light: "#F43F5E", dark: "#FB7185" },
+  maintenance: { light: "#F59E0B", dark: "#FBBF24" },
+  inactive: { light: "#94A3B8", dark: "#94A3B8" },
+  pickup: { light: "#10B981", dark: "#34D399" },
+  delivery: { light: "#F43F5E", dark: "#FB7185" },
   logistics: { light: "#4A6580", dark: "#9DB6D0" },
   industry: { light: "#8A6440", dark: "#CFAE88" },
   water: { light: "#2C7DA0", dark: "#7CC0DC" },
@@ -61,17 +60,27 @@ export const MAP_ICON_PALETTE = {
   service: { light: "#5C6670", dark: "#AAB4BE" },
   danger: { light: "#B83A32", dark: "#E5867E" },
   warning: { light: "#B8741A", dark: "#E0A458" },
-  /** Chấm vị trí GPS của xe đang chọn; cùng màu với đường đi. */
-  location: { light: "#1677FF", dark: "#4096FF" },
 } as const satisfies Record<string, ThemeColor>;
 
 export type MapIconColorKey = keyof typeof MAP_ICON_PALETTE;
 
-/** Màu đường đi của xe trên mọi bản đồ. */
-export const MAP_ROUTE_COLOR = "#1677FF";
+/** Thân của mọi dấu xe và cụm xe; trạng thái nằm ở chấm góc phải trên. */
+export const MAP_VEHICLE_COLOR = "#4F46E5";
+
+/** Phần đường xe còn phải đi trên mọi bản đồ. */
+export const MAP_ROUTE_COLOR = "#3B82F6";
+
+/** Tuyến theo thứ tự điểm dừng đang được đề xuất, chưa áp dụng. */
+export const MAP_ROUTE_PROPOSED_COLOR: ThemeColor = { light: "#6A3AFE", dark: "#A78BFA" };
+
+/** Thời gian vẽ hết tuyến đề xuất khi áp dụng. */
+export const ROUTE_DRAW_MS = 800;
+
+/** Phần đường xe đã đi qua. */
+export const MAP_ROUTE_DONE_COLOR = "#94A3B8";
 
 /** Màu halo / viền tách icon khỏi nền bản đồ (thay cho bóng đổ). */
-export const MAP_ICON_HALO: ThemeColor = { light: "#FFFFFF", dark: "#15191E" };
+export const MAP_ICON_HALO: ThemeColor = { light: "#FFFFFF", dark: "#111827" };
 
 export interface MapIconDef {
   glyph?: string;
@@ -83,12 +92,12 @@ export interface MapIconDef {
   letter?: string;
   /** Ghim của điểm đã hoàn thành: in dấu check thay cho chữ cái. */
   check?: boolean;
-  /** Xe mất tín hiệu: nền rỗng, viền đứt. */
+  /** Xe mất tín hiệu: vòng tròn rỗng, viền đứt. */
   hollow?: boolean;
 }
 
 export const MAP_ICONS = {
-  // Xe trong đội — id = "vehicle-" + trạng thái của DispatchMapVehicleStatus. Hình xe tự vẽ, không dùng glyph.
+  // Xe trong đội — id = "vehicle-" + trạng thái của DispatchMapVehicleStatus. Màu là màu của chấm trạng thái.
   "vehicle-in_use": { shape: "vehicle", color: "moving", label: "Xe đang chạy" },
   "vehicle-available": { shape: "vehicle", color: "available", label: "Xe sẵn sàng" },
   "vehicle-delayed": { shape: "vehicle", color: "delayed", label: "Xe trễ lịch" },
@@ -96,10 +105,6 @@ export const MAP_ICONS = {
   "vehicle-out_of_service": { shape: "vehicle", color: "inactive", label: "Xe ngừng hoạt động" },
   "vehicle-signal_lost": { shape: "vehicle", color: "inactive", label: "Mất tín hiệu", hollow: true },
   "vehicle-unknown": { shape: "vehicle", color: "inactive", label: "Chưa rõ trạng thái" },
-
-  // Vị trí của xe đang chọn (chấm GPS)
-  "vehicle-location": { shape: "puck", color: "location", label: "Vị trí xe đang chọn" },
-  "vehicle-location-lost": { shape: "puck", color: "inactive", label: "Vị trí xe (mất GPS hoặc vị trí cũ)", hollow: true },
 
   // Điểm dừng của lô hàng
   "stop-pickup": { shape: "pin", color: "pickup", label: "Điểm lấy hàng", letter: "A" },
@@ -145,20 +150,16 @@ export const VEHICLE_HEADING_ICON = "vehicle-heading";
 export const MAP_ICON_SIZE: Record<MapIconShape, { width: number; height: number }> = {
   poi: { width: 21, height: 21 },
   badge: { width: 24, height: 24 },
-  vehicle: { width: 44, height: 44 },
-  puck: { width: 34, height: 34 },
+  // Chừa chỗ cho mũi tên hướng đi quanh vòng tròn.
+  vehicle: { width: 48, height: 48 },
   pin: { width: 26, height: 35 },
 };
 
-/**
- * Độ phân giải ảnh nạp vào Mapbox (ảnh px trên mỗi CSS px). Xe tải nhiều chi tiết nhỏ, lại bị xoay và
- * phóng to theo zoom nên cần ảnh dày hơn các icon phẳng.
- */
+/** Độ phân giải ảnh nạp vào Mapbox (ảnh px trên mỗi CSS px). Dấu xe phóng to theo zoom nên cần ảnh dày hơn. */
 export const MAP_ICON_PIXEL_RATIO: Record<MapIconShape, number> = {
   poi: 2,
   badge: 2,
   vehicle: 4,
-  puck: 2,
   pin: 2,
 };
 
@@ -167,72 +168,24 @@ export const MAP_ICON_ANCHOR: Record<MapIconShape, "center" | "bottom"> = {
   poi: "center",
   badge: "center",
   vehicle: "center",
-  puck: "center",
   pin: "bottom",
 };
 
-/** Đổi trạng thái xe (dispatch map hoặc dashboard) sang id icon xe tải của đội xe. */
+/** Đổi trạng thái xe (dispatch map hoặc dashboard) sang id dấu xe. */
 export function vehicleIconId(status: string | null | undefined): MapIconId {
   const normalized = status === "moving" ? "in_use" : status === "idle" ? "available" : status;
   const id = `vehicle-${normalized ?? "unknown"}`;
   return id in MAP_ICONS && MAP_ICONS[id as MapIconId].shape === "vehicle" ? (id as MapIconId) : "vehicle-unknown";
 }
 
-/** Chấm vị trí của xe đang chọn: xám khi mất GPS hoặc vị trí đã cũ, xanh dương khi còn tin cậy. */
-export function vehicleLocationIconId(lost: boolean): MapIconId {
-  return lost ? "vehicle-location-lost" : "vehicle-location";
-}
+/** Bán kính vòng tròn của dấu xe, chưa tính viền. */
+export const VEHICLE_RADIUS = 15;
 
-/**
- * Xe đầu kéo kéo container nhìn từ trên xuống, đầu xe hướng lên; (c, c) là tâm xoay.
- * `outline` là đường bao để vẽ viền; `body` là xe đủ chi tiết: lốp, gương, kính, đèn, gân thùng.
- * Khối được tạo bằng các dải sáng / tối phẳng, không dùng gradient nên vẫn sắc khi thu nhỏ.
- */
-function truckDrawing(c: number, paint: string, theme: MapTheme): { outline: string; body: string } {
-  const rect = (x: number, y: number, w: number, h: number, rx: number, attrs = "") =>
-    `<rect x="${c + x}" y="${c + y}" width="${w}" height="${h}" rx="${rx}"${attrs ? ` ${attrs}` : ""}/>`;
-  /** Vẽ một chi tiết ở cả hai bên thân xe. */
-  const pair = (x: number, y: number, w: number, h: number, rx: number, attrs = "") =>
-    rect(-x - w, y, w, h, rx, attrs) + rect(x, y, w, h, rx, attrs);
-
-  // Lốp và gương phải tách khỏi viền halo, vốn gần đen ở nền tối.
-  const rubber = theme === "light" ? "#1B1F24" : "#6B7682";
-  const cabPath =
-    `M ${c - 5.8} ${c - 8.6} V ${c - 15.6} Q ${c - 5.6} ${c - 18.4} ${c - 3} ${c - 18.8} ` +
-    `Q ${c} ${c - 19.3} ${c + 3} ${c - 18.8} Q ${c + 5.6} ${c - 18.4} ${c + 5.8} ${c - 15.6} V ${c - 8.6} Z`;
-  const cab = `<path d="${cabPath}"/>`;
-  const trailer = rect(-6.5, -6.6, 13, 25.6, 0.7);
-
-  const ribs = Array.from({ length: 9 }, (_, index) => c - 3.8 + index * 2.5)
-    .map((y) => `M ${c - 5.2} ${y} H ${c + 5.2}`)
-    .join(" ");
-
-  const body =
-    // Khung gầm nối cabin với thùng, lốp ló ra hai bên.
-    rect(-3, -9.5, 6, 4, 0.4, 'fill="#2B3138"') +
-    `<g fill="${rubber}">${pair(5.4, -16, 1.3, 3.4, 0.5)}${pair(5.4, -10.6, 1.3, 3.2, 0.5)}` +
-    `${pair(6, 8.4, 1.2, 3.1, 0.5)}${pair(6, 12.4, 1.2, 3.1, 0.5)}</g>` +
-    // Gương chiếu hậu.
-    `<g fill="${rubber}">${pair(5.6, -17.2, 1.9, 1.1, 0.4)}</g>` +
-    // Cabin: thân, kính chắn gió, kính cửa, tấm hướng gió trên nóc, đèn pha.
-    `<path d="${cabPath}" fill="${paint}"/>` +
-    `<path d="M ${c - 4.6} ${c - 16.2} Q ${c} ${c - 18} ${c + 4.6} ${c - 16.2} L ${c + 3.9} ${c - 13.9} Q ${c} ${c - 14.8} ${c - 3.9} ${c - 13.9} Z" fill="#1F2D3A"/>` +
-    `<path d="M ${c - 3.9} ${c - 16.1} Q ${c - 2.4} ${c - 16.7} ${c - 1} ${c - 16.8} L ${c - 1.8} ${c - 14.5} L ${c - 3.4} ${c - 14.2} Z" fill="#BBD3E6" fill-opacity="0.75"/>` +
-    `<g fill="#1F2D3A">${pair(4.9, -13.4, 0.9, 2.3, 0.3)}</g>` +
-    rect(-3.7, -12.9, 7.4, 3.7, 0.9, 'fill="#FFFFFF" fill-opacity="0.32"') +
-    `<g fill="#FFF3C4">${pair(3, -18.6, 1.7, 0.9, 0.4)}</g>` +
-    // Thùng container: thân, cạnh trái hứng sáng, cạnh phải tối, gân tôn, nẹp hai đầu, đèn hậu.
-    rect(-6.5, -6.6, 13, 25.6, 0.7, `fill="${paint}"`) +
-    rect(-6.5, -6.6, 1.3, 25.6, 0.5, 'fill="#FFFFFF" fill-opacity="0.38"') +
-    rect(5.2, -6.6, 1.3, 25.6, 0.5, 'fill="#000000" fill-opacity="0.26"') +
-    `<path d="${ribs}" fill="none" stroke="#000000" stroke-opacity="0.24" stroke-width="0.6"/>` +
-    `<path d="${ribs}" transform="translate(0 0.65)" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="0.6"/>` +
-    rect(-6.5, -6.6, 13, 1.1, 0.5, 'fill="#000000" fill-opacity="0.22"') +
-    rect(-6.5, 17.9, 13, 1.1, 0.5, 'fill="#000000" fill-opacity="0.32"') +
-    `<g fill="#E5483D">${pair(3.9, 18.1, 2, 0.8, 0.2)}</g>`;
-
-  return { outline: cab + trailer, body };
-}
+/** Hình xe tải của lucide (24×24), cùng bộ biểu tượng với phần còn lại của app. */
+const TRUCK_GLYPH =
+  '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/>' +
+  '<path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>' +
+  '<circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>';
 
 /** Lấy phần thân của file SVG (bỏ khai báo XML, thẻ svg, id và fill) để tự tô màu. */
 export function extractGlyph(svgRaw: string): string {
@@ -300,29 +253,20 @@ export function buildMapIconSvg(id: MapIconId, theme: MapTheme, pixelRatio = 1):
       break;
     }
     case "vehicle": {
-      // Xe tải nhìn từ trên xuống, nằm giữa khung vuông để xoay quanh tâm mà không bị cắt.
-      // Viền halo + hairline thay cho bóng đổ, giống các icon còn lại.
-      const { outline, body: truck } = truckDrawing(width / 2, color.light, theme);
-      body =
-        `<g fill="${hairline}" stroke="${hairline}" stroke-width="3.2" stroke-linejoin="round">${outline}</g>` +
-        `<g fill="${halo}" stroke="${halo}" stroke-width="2.2" stroke-linejoin="round">${outline}</g>`;
-      body += def.hollow
-        ? `<g fill="${halo}" stroke="${color[theme]}" stroke-width="1.3" stroke-dasharray="2.6 2">${outline}</g>`
-        : truck;
-      break;
-    }
-    case "puck": {
-      // Chấm GPS: halo nhạt + chấm đặc viền trắng, đúng tâm tọa độ. Mũi tên hướng đi là lớp riêng.
       const c = width / 2;
-      const tone = color[theme];
+      const r = VEHICLE_RADIUS;
+      const dot = { x: c + 12, y: c - 12 };
+      const ink = def.hollow ? MAP_VEHICLE_COLOR : "#FFFFFF";
       body =
-        `<circle cx="${c}" cy="${c}" r="13" fill="${tone}" fill-opacity="0.18"/>` +
-        `<circle cx="${c}" cy="${c}" r="13" fill="none" stroke="${tone}" stroke-opacity="0.35" stroke-width="1"/>` +
-        `<circle cx="${c}" cy="${c}" r="8" fill="${hairline}"/>` +
-        `<circle cx="${c}" cy="${c}" r="7.5" fill="#FFFFFF"/>` +
+        `<circle cx="${c}" cy="${c}" r="${r + 2.5}" fill="${hairline}"/>` +
+        `<circle cx="${c}" cy="${c}" r="${r + 2}" fill="#FFFFFF"/>` +
         (def.hollow
-          ? `<circle cx="${c}" cy="${c}" r="4.6" fill="none" stroke="${tone}" stroke-width="1.6" stroke-dasharray="2.4 1.8"/>`
-          : `<circle cx="${c}" cy="${c}" r="5.2" fill="${tone}"/>`);
+          ? `<circle cx="${c}" cy="${c}" r="${r - 0.8}" fill="none" stroke="${MAP_VEHICLE_COLOR}" stroke-width="1.6" stroke-dasharray="3 2.4"/>`
+          : `<circle cx="${c}" cy="${c}" r="${r}" fill="${MAP_VEHICLE_COLOR}"/>`) +
+        `<g transform="translate(${c - 8} ${c - 8}) scale(${16 / 24})" fill="none" stroke="${ink}" stroke-width="2" ` +
+        `stroke-linecap="round" stroke-linejoin="round">${TRUCK_GLYPH}</g>` +
+        `<circle cx="${dot.x}" cy="${dot.y}" r="7" fill="${halo}"/>` +
+        `<circle cx="${dot.x}" cy="${dot.y}" r="5.5" fill="${color.light}"/>`;
       break;
     }
     case "pin": {
@@ -338,7 +282,7 @@ export function buildMapIconSvg(id: MapIconId, theme: MapTheme, pixelRatio = 1):
       const center = def.check
         ? `<path d="M ${cx - 4.2} ${cy + 0.2} L ${cx - 1.2} ${cy + 3.2} L ${cx + 4.4} ${cy - 2.8}" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
         : def.letter
-          ? `<text x="${cx}" y="${cy + 4.2}" text-anchor="middle" font-family="DIN Pro, Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">${def.letter}</text>`
+          ? `<text x="${cx}" y="${cy + 4.2}" text-anchor="middle" font-family="Inter Variable, DIN Pro, Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">${def.letter}</text>`
           : `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#FFFFFF"/>`;
       body =
         `<path d="${drop(r + 2.5, tipY + 0.5)}" fill="${hairline}"/>` +
@@ -358,16 +302,16 @@ export function buildMapIconSvg(id: MapIconId, theme: MapTheme, pixelRatio = 1):
   };
 }
 
-/** Mũi tên hướng đi của chấm vị trí (màu đen, nạp dạng SDF để tô lại). Cùng khung với chấm vị trí. */
+/** Mũi tên hướng đi sát ngoài dấu xe (màu đen, nạp dạng SDF để tô lại). Cùng khung với dấu xe. */
 export function buildVehicleHeadingSvg(pixelRatio = 1): BuiltMapIcon {
-  const { width, height } = MAP_ICON_SIZE.puck;
+  const { width, height } = MAP_ICON_SIZE.vehicle;
   const c = width / 2;
   return {
     width: width * pixelRatio,
     height: height * pixelRatio,
     svg:
       `<svg xmlns="http://www.w3.org/2000/svg" width="${width * pixelRatio}" height="${height * pixelRatio}" viewBox="0 0 ${width} ${height}">` +
-      `<path d="M ${c} 0.8 L ${c + 5} 7.6 Q ${c} 5.9 ${c - 5} 7.6 Z" fill="#000000"/></svg>`,
+      `<path d="M ${c} 0.5 L ${c + 5} 6.4 Q ${c} 4.6 ${c - 5} 6.4 Z" fill="#000000"/></svg>`,
   };
 }
 

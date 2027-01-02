@@ -1,10 +1,14 @@
-import { useState } from "react";
-import { InboxOutlined, UploadOutlined } from "@ant-design/icons";
-import { Button, Form, Input, Modal, Select, Upload, message } from "antd";
+import { Button, Form, Input, Select, Upload, message } from "antd";
 import type { UploadFile } from "antd/es/upload/interface";
+import { Inbox, Upload as UploadIcon } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { apiErrorText } from "@/utils/http/apiErrorText";
-import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
+import { applyBackendFieldErrors, hasBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { useDocumentUpload } from "@/hooks/documents/useDocumentUpload";
 import { DOCUMENT_UPLOAD_CONTRACT_CONFIRMED } from "@/api/documents/documents.api";
 import type { Document, DocumentType } from "@/types/documents/document.types";
@@ -40,25 +44,40 @@ const ConfirmedDocumentUploadModal = ({
   onSuccess,
 }: DocumentUploadModalProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const [open, setOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [form] = Form.useForm<FormValues>();
+  const handleClose = () => {
+    if (isLoading) return;
+    setOpen(false);
+    setSubmitError(null);
+    form.resetFields();
+    setFileList([]);
+  };
+  const discard = useFormDiscardConfirm(form, handleClose);
 
   const { upload, isLoading } = useDocumentUpload({
     onSuccess: (doc) => {
+      discard.resetDirty();
       message.success(t("documents.upload.uploadSuccess"));
       handleClose();
       onSuccess?.(doc);
     },
     onError: (err) => {
-      if (err.errors) {
-        applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, err.errors);
+      if (hasBackendFieldErrors(err)) {
+        applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, err.errors ?? {});
+        setSubmitError(null);
+        return;
       }
-      message.error(apiErrorText(err, t, t("documents.upload.uploadFailed")));
+      setSubmitError(apiErrorText(err, t, t("documents.upload.uploadFailed")));
     },
   });
 
   const handleOpen = () => {
+    discard.resetDirty();
+    setSubmitError(null);
     form.resetFields();
     if (defaultValues) {
       form.setFieldsValue(defaultValues);
@@ -67,40 +86,35 @@ const ConfirmedDocumentUploadModal = ({
     setOpen(true);
   };
 
-  const handleClose = () => {
-    if (isLoading) return;
-    setOpen(false);
-    form.resetFields();
-    setFileList([]);
-  };
+  const handleSubmit = () =>
+    void guard(async () => {
+      setSubmitError(null);
+      try {
+        const values = await form.validateFields();
+        const rawFile = (fileList[0]?.originFileObj ?? fileList[0]) as unknown as File | undefined;
 
-  const handleSubmit = async () => {
-    try {
-      const values = await form.validateFields();
-      const rawFile = (fileList[0]?.originFileObj ?? fileList[0]) as unknown as File | undefined;
+        if (!rawFile) {
+          form.setFields([
+            {
+              name: "file",
+              errors: [t("documents.upload.fileRequired")],
+            },
+          ]);
+          return;
+        }
 
-      if (!rawFile) {
-        form.setFields([
-          {
-            name: "file",
-            errors: [t("documents.upload.fileRequired")],
-          },
-        ]);
-        return;
+        await upload({
+          file: rawFile,
+          type: values.type,
+          description: values.description,
+          loadId: values.loadId,
+          truckId: values.truckId,
+          employeeId: values.employeeId,
+        });
+      } catch {
+        // Form validation errors or upload error handled in hook
       }
-
-      await upload({
-        file: rawFile,
-        type: values.type,
-        description: values.description,
-        loadId: values.loadId,
-        truckId: values.truckId,
-        employeeId: values.employeeId,
-      });
-    } catch {
-      // Form validation errors or upload error handled in hook
-    }
-  };
+    });
 
   const typeOptions = DOCUMENT_TYPES.map((value) => ({ label: documentTypeLabel(value, t), value }));
 
@@ -110,7 +124,7 @@ const ConfirmedDocumentUploadModal = ({
         trigger(handleOpen)
       ) : (
         <Button
-          icon={<UploadOutlined />}
+          icon={<UploadIcon />}
           onClick={handleOpen}
           type="primary"
         >
@@ -118,21 +132,26 @@ const ConfirmedDocumentUploadModal = ({
         </Button>
       )}
 
-      <Modal
+      <ResourceModalFrame
         confirmLoading={isLoading}
-        destroyOnClose
+        destroyOnHidden
+        errorAlert={submitError}
         okButtonProps={{ disabled: isLoading }}
         okText={t("documents.upload.submit")}
-        onCancel={handleClose}
+        onCancel={discard.onCancel}
         onOk={handleSubmit}
         open={open}
+        size="wide"
         title={t("documents.upload.title")}
       >
         <Form
           form={form}
           initialValues={defaultValues}
           layout="vertical"
-          style={{ marginTop: 16 }}
+          onKeyDown={preventEnterSubmit}
+          onValuesChange={discard.markDirty}
+          scrollToFirstError
+          validateTrigger="onBlur"
         >
           <Form.Item
             name="file"
@@ -152,7 +171,7 @@ const ConfirmedDocumentUploadModal = ({
               }}
             >
               <p className="ant-upload-drag-icon">
-                <InboxOutlined />
+                <Inbox aria-hidden size={40} strokeWidth={1.25} />
               </p>
               <p className="ant-upload-text">
                 {t("documents.upload.draggerText")}
@@ -210,7 +229,7 @@ const ConfirmedDocumentUploadModal = ({
             <Input placeholder="employee-id" />
           </Form.Item>
         </Form>
-      </Modal>
+      </ResourceModalFrame>
     </>
   );
 };

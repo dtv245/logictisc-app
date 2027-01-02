@@ -1,9 +1,9 @@
 /** Khai báo Container resource cho Refine. */
-import { InboxOutlined } from "@ant-design/icons";
+import { Package } from "lucide-react";
 import { routes } from "@/constants/routes";
 import { createResourceConfig } from "@/lib/resourceConfig";
 export const containersResource = createResourceConfig({
-  icon: InboxOutlined,
+  icon: Package,
   label: "Container",
   name: "containers",
   routes: routes.resources.containers,

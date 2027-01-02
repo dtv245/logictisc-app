@@ -8,7 +8,6 @@ import { useTranslation } from "react-i18next";
 import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import type { CalculatePayrollPayload, PayrollRun } from "@/types/payroll/payroll.dto";
 import { payrollApi, payrollKeys } from "@/api/payroll/payroll.api";
-import { apiErrorText } from "@/utils/http/apiErrorText";
 export type PayrollCommand = { action: "calculate"; payload: CalculatePayrollPayload } | { action: "recalculate" | "submit-review" | "approve" | "lock" };
 export type PayrollAction = PayrollCommand["action"];
 const states: Record<Exclude<PayrollAction, "calculate">, string[]> = {
@@ -39,8 +38,7 @@ export function usePayrollActions(run?: PayrollRun) {
       await client.invalidateQueries({ queryKey: payrollKeys.run(tenant?.tenantKey, result.data.id), refetchType: "active" });
       open?.({ type: "success", message: t(`payrollRuns.done.${command.action}`) }); return result.data;
     } catch (cause) {
-      const failure = cause instanceof Error ? cause : new Error(t("payrollRuns.failed")); setError(failure);
-      open?.({ type: "error", message: t("payrollRuns.failed"), description: apiErrorText(failure, t, failure.message) }); throw failure;
+      const failure = cause instanceof Error ? cause : new Error(t("payrollRuns.failed")); setError(failure); throw failure;
     } finally { flight.current = false; setPending(false); }
   };
   return { canExecute, execute, pending, error };

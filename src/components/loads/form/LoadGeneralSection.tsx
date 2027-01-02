@@ -1,12 +1,14 @@
 /** Thẻ "Khách và tuyến": khách, loại đơn, điều phối viên, điểm lấy và điểm giao. */
-import { Card, Col, Collapse, Form, Input, Row, Select, Typography, type FormInstance } from "antd";
+import { Card, Col, Collapse, Form, Input, Row, Typography, type FormInstance } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { CustomerQuickCreateLink } from "@/components/customers/CustomerQuickCreateLink";
 import { EntityPicker } from "@/components/forms/EntityPicker";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
 import { CustomerRouteSuggestion } from "@/components/loads/form/CustomerRouteSuggestion";
-import { LOAD_SERVICE_CODES, LOAD_SOURCE_CODES } from "@/components/loads/form/loadFormConfig";
+import { LOAD_KNOWN_TYPE_CODES, LOAD_SERVICE_CODES, LOAD_SOURCE_CODES } from "@/components/loads/form/loadFormConfig";
 import { LoadStopFields } from "@/components/loads/form/LoadStopFields";
 import { useLoadCustomer } from "@/hooks/loads/useLoadCustomer";
 import { useLoadFormat } from "@/hooks/loads/useLoadFormat";
@@ -14,10 +16,6 @@ import { loadRouteName } from "@/utils/loads/loadRouteName";
 
 const employeeName = (employee: Record<string, unknown>) =>
   String(employee.name ?? "") || `${employee.firstName ?? ""} ${employee.lastName ?? ""}`.trim() || String(employee.id);
-
-/** Đơn cũ có thể mang mã không còn cho chọn mới: vẫn phải hiện đúng tên của nó. */
-const withCurrent = (codes: readonly string[], current: string | undefined) =>
-  current && !codes.includes(current) ? [...codes, current] : codes;
 
 interface LoadGeneralSectionProps {
   form: FormInstance;
@@ -29,12 +27,17 @@ export function LoadGeneralSection({ form, isEdit }: LoadGeneralSectionProps) {
   const format = useLoadFormat();
   const [customerPickerKey, setCustomerPickerKey] = useState(0);
   const customerId = Form.useWatch("customerId", form) as string | undefined;
-  const type = Form.useWatch("type", form) as string | undefined;
-  const source = Form.useWatch("source", form) as string | undefined;
+  const currentType = Form.useWatch("type", form) as string | undefined;
   const originCity = Form.useWatch("originAddressCity", form) as string | undefined;
   const destinationCity = Form.useWatch("destinationAddressCity", form) as string | undefined;
   const customer = useLoadCustomer({ customerId: customerId ?? "" });
   const routeName = loadRouteName({ originAddressCity: originCity, destinationAddressCity: destinationCity });
+  // Giữ mã loại đơn hợp lệ đã lưu (FTL, LTL, DRY_VAN) để sửa ghi chú không bị kẹt,
+  // nhưng vẫn chặn giá trị lạ ngoài danh sách backend chấp nhận (L-09).
+  const allowedTypeCodes =
+    currentType && (LOAD_KNOWN_TYPE_CODES as readonly string[]).includes(currentType) && !(LOAD_SERVICE_CODES as readonly string[]).includes(currentType)
+      ? [...LOAD_SERVICE_CODES, currentType]
+      : LOAD_SERVICE_CODES;
 
   const customerNotes = [
     customer.name && !customer.taxId?.trim() ? t("loadForm.customer.noTaxId") : null,
@@ -93,13 +96,33 @@ export function LoadGeneralSection({ form, isEdit }: LoadGeneralSectionProps) {
           </Form.Item>
         </Col>
         <Col md={8} xs={24}>
-          <Form.Item label={t("loadForm.type.label")} name="type" rules={[{ required: true, message: t("loadForm.type.required") }]}>
-            <Select options={withCurrent(LOAD_SERVICE_CODES, type).map((value) => ({ value, label: format.typeName(value) }))} />
+          <Form.Item
+            label={t("loadForm.type.label")}
+            name="type"
+            rules={[
+              { required: true, message: t("loadForm.type.required") },
+              allowedEnumRule(LOAD_KNOWN_TYPE_CODES, t("loadForm.type.legacyNotice")),
+            ]}
+          >
+            <EnumSelect
+              legacyMessage={t("loadForm.type.legacyNotice")}
+              options={allowedTypeCodes.map((value) => ({ value, label: format.typeName(value) }))}
+            />
           </Form.Item>
         </Col>
         <Col md={8} xs={24}>
-          <Form.Item label={t("loadForm.source.label")} name="source" rules={[{ required: true, message: t("loadForm.source.required") }]}>
-            <Select options={withCurrent(LOAD_SOURCE_CODES, source).map((value) => ({ value, label: format.sourceName(value) }))} />
+          <Form.Item
+            label={t("loadForm.source.label")}
+            name="source"
+            rules={[
+              { required: true, message: t("loadForm.source.required") },
+              allowedEnumRule(LOAD_SOURCE_CODES, t("loadForm.source.legacyNotice")),
+            ]}
+          >
+            <EnumSelect
+              legacyMessage={t("loadForm.source.legacyNotice")}
+              options={LOAD_SOURCE_CODES.map((value) => ({ value, label: format.sourceName(value) }))}
+            />
           </Form.Item>
         </Col>
         <Col md={8} xs={24}>

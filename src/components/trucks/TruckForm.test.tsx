@@ -34,6 +34,9 @@ const TruckHarness = (props: HarnessProps) => {
   );
 };
 
+/** Xe đã lưu đủ các ô bắt buộc, dùng cho các bài sửa xe. */
+const VALID = { number: "TRK-01", status: "AVAILABLE", type: "BOX_TRUCK", vehicleCapacity: 20000 };
+
 describe("TruckForm", () => {
   it("chia thành ba nhóm: xe, tài xế và hàng nguy hiểm", () => {
     render(<TruckHarness />);
@@ -52,6 +55,27 @@ describe("TruckForm", () => {
 
     expect(screen.getByLabelText("Nhóm hàng được chở")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Ví dụ: 33/1203")).toBeInTheDocument();
+  });
+
+  it("tắt chứng chỉ ADR thì không gửi nhóm hàng và số biển cam đã nhập", async () => {
+    const handleFinish = vi.fn();
+    render(<TruckHarness initialValues={{ ...VALID, adrEquipmentIsAdrCertified: true, adrEquipmentOrangePlateNumber: "33/1203" }} isEdit onFinish={handleFinish} />);
+    expect(screen.getByPlaceholderText("Ví dụ: 33/1203")).toHaveValue("33/1203");
+
+    fireEvent.click(screen.getByRole("switch", { name: "Được phép chở hàng nguy hiểm (ADR)" }));
+    expect(screen.queryByPlaceholderText("Ví dụ: 33/1203")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Lưu thay đổi" }));
+
+    await waitFor(() => expect(handleFinish).toHaveBeenCalledTimes(1));
+    expect(handleFinish.mock.calls[0]?.[0].adrEquipmentOrangePlateNumber).toBeUndefined();
+  });
+
+  it("tài xế phụ trùng tài xế chính thì báo dưới ô và không gửi", async () => {
+    const handleFinish = vi.fn();
+    render(<TruckHarness initialValues={{ ...VALID, mainDriverId: "driver-1", secondaryDriverId: "driver-1" }} isEdit onFinish={handleFinish} />);
+    fireEvent.click(screen.getByRole("button", { name: "Lưu thay đổi" }));
+    expect(await screen.findByText("Tài xế phụ phải khác tài xế chính")).toBeInTheDocument();
+    expect(handleFinish).not.toHaveBeenCalled();
   });
 
   it("thanh dưới cùng có một nút chính và nút Hủy tách riêng", () => {
@@ -96,5 +120,33 @@ describe("TruckForm", () => {
     expect(screen.getByText("Đang chạy")).toBeInTheDocument();
     expect(screen.getByLabelText("Tải trọng")).toHaveValue("20.000");
     expect(screen.getByRole("button", { name: "Lưu thay đổi" })).toBeInTheDocument();
+  });
+
+  it("L-14: năm sản xuất 1800 không bị đổi ngầm sang 1990, tải trọng 0 kg bị chặn, VIN ngắn chỉ cảnh báo", async () => {
+    const onFinish = vi.fn();
+    render(<TruckHarness onFinish={onFinish} />);
+
+    fireEvent.change(screen.getByLabelText("Số hiệu xe"), { target: { value: "TRK-99" } });
+    fireEvent.change(screen.getByLabelText("Tải trọng"), { target: { value: "0" } });
+    const yearInput = screen.getByLabelText("Năm sản xuất");
+    fireEvent.change(yearInput, { target: { value: "1800" } });
+    fireEvent.blur(yearInput);
+    expect(yearInput).toHaveValue("1.800");
+
+    fireEvent.change(screen.getByLabelText("Số khung"), { target: { value: "SHORT" } });
+    fireEvent.click(screen.getByRole("button", { name: "Thêm xe" }));
+
+    expect(await screen.findByText(/lớn hơn 0/i)).toBeInTheDocument();
+    expect(await screen.findByText(/1990/)).toBeInTheDocument();
+    expect(await screen.findByText(/17 ký tự/)).toBeInTheDocument();
+    expect(onFinish).not.toHaveBeenCalled();
+
+    // Sửa tải trọng và năm hợp lệ, giữ nguyên VIN ngắn: vẫn cho lưu vì VIN chỉ warningOnly.
+    fireEvent.change(screen.getByLabelText("Tải trọng"), { target: { value: "5000" } });
+    fireEvent.change(yearInput, { target: { value: "2024" } });
+    fireEvent.click(screen.getByRole("button", { name: "Thêm xe" }));
+
+    await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
+    expect(onFinish.mock.calls[0][0]).toMatchObject({ vehicleCapacity: 5000, vin: "SHORT", year: 2024 });
   });
 });

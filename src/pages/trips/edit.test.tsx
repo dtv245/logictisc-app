@@ -21,14 +21,17 @@ vi.mock("@refinedev/antd", async (importOriginal) => {
   return { ...rest, useForm: (props: object) => useAntdForm({ ...props, id: "trip-1" }) };
 });
 
-const openTrip = async () => {
+const openTrip = async (override: Record<string, unknown> = {}) => {
+  const record = { ...trip, ...override };
   const mocks = await renderWithRefine(<Routes><Route element={<TripEdit />} path="*" /></Routes>, {
-    lists: { trips: [trip], trucks: [{ id: "truck-1", number: "TRK-01", licensePlate: "51C-123.45" }] },
+    lists: { trips: [record], trucks: [{ id: "truck-1", number: "TRK-01", licensePlate: "51C-123.45" }] },
   });
-  await waitFor(() => expect(screen.getByLabelText(/Tên chuyến xe/)).toHaveValue(trip.name));
+  if (!override.status || (override.status !== "COMPLETED" && override.status !== "CANCELLED")) {
+    await waitFor(() => expect(screen.getByLabelText(/Tên chuyến xe/)).toHaveValue(String(record.name)));
+  }
   return mocks;
 };
-const save = () => fireEvent.click(screen.getByRole("button", { name: "Lưu thay đổi" }));
+const save = () => fireEvent.click(screen.getByRole("button", { name: "Lưu chuyến" }));
 
 describe("TripEdit", () => {
   it("hiện km và gửi lại đúng số dặm, trạng thái, phiên bản khi chỉ đổi tên", async () => {
@@ -59,5 +62,13 @@ describe("TripEdit", () => {
     save();
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
     expect(update.mock.calls[0]?.[0].variables.totalDistance).toBeCloseTo(99.978, 2);
+  });
+
+  it.each(["COMPLETED", "CANCELLED"])("L-06: chuyến %s hiện lời giải thích khóa thay cho form", async (status) => {
+    await openTrip({ status });
+    expect(await screen.findByTestId("trip-locked-alert")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Xem chuyến xe|View trip/i })).toHaveAttribute("href", "/trips/show/trip-1");
+    expect(screen.queryByRole("button", { name: "Lưu chuyến" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Tên chuyến xe/)).not.toBeInTheDocument();
   });
 });

@@ -1,7 +1,7 @@
 /** Một phiếu lương đã phát hành: tài xế xem phiếu của mình, bộ phận lương xem mọi phiếu. */
-import { DownloadOutlined } from "@ant-design/icons";
 import { useCan, useCustom } from "@refinedev/core";
 import { Button, Card, Col, Flex, Row, Skeleton, Typography } from "antd";
+import { Download } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router-dom";
@@ -81,14 +81,13 @@ export const PayslipShow = ({ download }: { download?: PayslipDownloader }) => {
   });
 
   return (
-    <main className="resource-list-page" data-testid="payslip-page">
+    <div className="resource-list-page" data-testid="payslip-page">
       <PageHeader
-        extra={
-          <Button disabled={!download || isDownloading} icon={<DownloadOutlined />} loading={isDownloading} onClick={() => void downloadPdf()} type="primary">
+        primary={
+          <Button disabled={!download || isDownloading} icon={<Download />} loading={isDownloading} onClick={() => void downloadPdf()} type="primary">
             {text("download")}
           </Button>
         }
-        showTitle
         summary={periodText({ endDate: periodEnd, startDate: periodStart })}
         title={employeeName ? text("title", { name: employeeName }) : text("plain")}
       />
@@ -113,6 +112,6 @@ export const PayslipShow = ({ download }: { download?: PayslipDownloader }) => {
           </Card>
         </Col>
       </Row>
-    </main>
+    </div>
   );
 };

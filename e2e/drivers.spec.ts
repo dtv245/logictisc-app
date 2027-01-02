@@ -37,7 +37,8 @@ test("hồ sơ tài xế: sửa bằng lái gửi lại ảnh và không ghi đ�
 
   await page.getByRole("button", { name: "Việc khác: Bằng lái hạng C" }).click();
   await page.getByRole("menuitem", { name: "Sửa" }).click();
-  await page.getByLabel("Hạng bằng").fill("CE");
+  await page.locator(".ant-select", { has: page.getByLabel("Hạng bằng") }).click();
+  await page.getByTitle("CE, xe đầu kéo kéo rơ moóc").click();
   await page.getByRole("button", { name: "Lưu" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   expect(sent).toMatchObject({ active: true, licenseClass: "CE", licenseNumber: null });

@@ -6,6 +6,7 @@ import { useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NotificationHeaderIcon } from "@/components/layout/NotificationHeaderIcon";
+import { useNotificationFeed } from "@/components/layout/useNotificationFeed";
 import { ApiHttpError } from "@/lib/httpError";
 import { renderFinance } from "@/tests/fixtures/FinanceTestHarness";
 import type { Notification } from "@/types/notifications/notifications.types";
@@ -22,12 +23,13 @@ const high = notice("high", { severity: "HIGH", eventType: "LOAD_OVERDUE" });
 const medium = notice("medium", { severity: "MEDIUM", eventType: "INVOICE_DRAFT_PENDING" });
 const info = notice("info", { severity: "INFO", eventType: "GENERAL" });
 
+const Bell = () => <NotificationHeaderIcon feed={useNotificationFeed()} />;
 const Shell = () => {
   const [signedIn, setSignedIn] = useState(true);
   const { pathname, search } = useLocation();
   return (
     <>
-      {signedIn ? <NotificationHeaderIcon /> : null}
+      {signedIn ? <Bell /> : null}
       <button onClick={() => setSignedIn(false)} type="button">Sign out</button>
       <output data-testid="address">{pathname + search}</output>
     </>

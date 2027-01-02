@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { ForbiddenState } from "@/components/ui/ErrorStates";
 import { FormGrid } from "@/components/forms/FormGrid";
 import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { useCurrentTenant } from "@/hooks/auth/useCurrentTenant";
 import { ApiHttpError } from "@/lib/httpError";
 import { financialAmount } from "@/utils/formatters/financialDisplay";
@@ -107,7 +108,7 @@ export function FscPreview({ loadId }: { loadId: string }) {
     <Alert type="info" showIcon message={t("rating.previewHelp")} />
     {error && <Alert type="error" showIcon message={error instanceof ApiHttpError ? t(`rating.errors.${error.code}`, { defaultValue: error.message }) : error.message}
       description={error instanceof ApiHttpError ? `${error.code}${error.requestId ? ` / ${t("bootstrap.requestId.label")}: ${error.requestId}` : ""}` : undefined} />}
-    <Form form={form} layout="vertical" disabled={pending || acceptanceFrozen} onFinish={(values) => void preview(values)} onValuesChange={() => { if (!acceptanceFrozen) { setResult(null); setPreviewRequest(null); setError(null); } }}>
+    <Form form={form} layout="vertical" disabled={pending || acceptanceFrozen} onFinish={(values) => void preview(values)} onKeyDown={preventEnterSubmit} onValuesChange={() => { if (!acceptanceFrozen) { setResult(null); setPreviewRequest(null); setError(null); } }} scrollToFirstError validateTrigger="onBlur">
       <FormGrid columns={2} items={[
         ...textFields.map((name) => ({ key: name, fullWidth: name === "contextSource" || name === "accessorialIds", node:
           <Form.Item name={name} label={t(`rating.${name}`)} rules={[
@@ -125,7 +126,7 @@ export function FscPreview({ loadId }: { loadId: string }) {
           { validator: async (_, value: number | null | undefined) => {
             if (Boolean(form.getFieldValue("contractId")?.trim()) !== (value != null) || (value != null && (!Number.isInteger(value) || value < 1))) throw new Error(t("rating.contractPairRequired"));
           } },
-        ]}><InputNumber min={1} precision={0} style={{ width: "100%" }} /></Form.Item> },
+        ]}><InputNumber changeOnBlur={false} precision={0} style={{ width: "100%" }} /></Form.Item> },
       ]} />
       <Button type="primary" htmlType="submit" loading={pending} disabled={pending || acceptanceFrozen}>{t("rating.preview")}</Button>
     </Form>

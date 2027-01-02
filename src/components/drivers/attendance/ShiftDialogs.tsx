@@ -1,20 +1,25 @@
 /** Ghi, sửa và hủy ca làm thay tài xế. Lần nào cũng phải ghi lý do để lưu lịch sử sửa công. */
 import { useNotification } from "@refinedev/core";
-import { Alert, Col, DatePicker, Form, Input, Modal, Row, Typography } from "antd";
+import { Alert, Col, DatePicker, Form, Input, Row, Typography } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { EntityPicker } from "@/components/forms/EntityPicker";
 import { FleetPicker } from "@/components/forms/FleetPicker";
 import { NumberInput } from "@/components/forms/NumberInput";
 import { useDriverFormat } from "@/hooks/drivers/useDriverFormat";
 import { useShiftMutation } from "@/hooks/drivers/useDriverShifts";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { ApiError } from "@/types/api.types";
 import type { AttendanceShiftView, ManualShiftRequest } from "@/types/drivers/driver-attendance.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { ATTENDANCE_TIME_ZONE, toAttendanceApiInstant, toZonedDayjs } from "@/utils/drivers/attendance";
 import { applyBackendFieldErrors, type FieldErrorFormTarget } from "@/utils/forms/backendFieldErrors";
 import { DATE_TIME_DISPLAY_FORMAT } from "@/utils/forms/dateField";
+import { numberRangeRule } from "@/utils/forms/fieldValidators";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { driverLabel } from "@/utils/forms/relationLabels";
 
 interface ShiftFormValues extends Omit<ManualShiftRequest, "checkInAt" | "checkOutAt" | "timezone"> {
@@ -104,20 +109,26 @@ const ReasonField = () => {
 /** Có `shift` là sửa ca đó (hoặc ghi giờ ra nếu ca còn mở), không có là ghi ca mới. */
 export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: ShiftDialogProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const [form] = Form.useForm<ShiftFormValues>();
+  const discard = useFormDiscardConfirm(form, () => {
+    form.resetFields();
+    onClose();
+  });
   const { alert, isLoading, save } = useSaveShift(onClose);
   const text = (key: string) => t(`driverAttendance.form.${key}`);
   const isClosing = Boolean(shift) && shift?.status !== "COMPLETED";
 
-  const submit = async ({ driverId: chosenDriver, ...values }: ShiftFormValues) => {
-    const owner = driverId ?? chosenDriver;
-    if (isLoading || !owner) return;
-    try {
-      await save({ body: toRequest(values), driverId: owner, shift }, text("saved"));
-    } catch (reason) {
-      applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, (reason as ApiError).errors ?? {});
-    }
-  };
+  const submit = ({ driverId: chosenDriver, ...values }: ShiftFormValues) =>
+    guard(async () => {
+      const owner = driverId ?? chosenDriver;
+      if (!owner) return;
+      try {
+        await save({ body: toRequest(values), driverId: owner, shift }, text("saved"));
+      } catch (reason) {
+        applyBackendFieldErrors(form as unknown as FieldErrorFormTarget, (reason as ApiError).errors ?? {});
+      }
+    });
   const time = (name: "checkInAt" | "checkOutAt") => (
     <Col sm={12} xs={24}>
       <Form.Item
@@ -146,16 +157,16 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: S
   );
 
   return (
-    <Modal
+    <ResourceModalFrame
       cancelText={t("common.cancel")}
       confirmLoading={isLoading}
       destroyOnHidden
       okText={t("actions.save")}
-      onCancel={onClose}
+      onCancel={discard.onCancel}
       onOk={() => form.submit()}
       open={open}
+      size="wide"
       title={text(isClosing ? "closeTitle" : shift ? "editTitle" : "createTitle")}
-      width={720}
     >
       {alert ?? (isClosing ? <Alert message={text("closeHint")} showIcon style={{ marginBottom: 16 }} type="info" /> : null)}
       <Form<ShiftFormValues>
@@ -163,14 +174,16 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: S
         initialValues={toFormValues({ shift, suggestion })}
         layout="vertical"
         onFinish={(values) => void submit(values)}
+        onKeyDown={preventEnterSubmit}
         scrollToFirstError={{ block: "center" }}
+        validateTrigger="onBlur"
       >
         {driverId === undefined ? (
           <Form.Item label={text("driver")} name="driverId" rules={[{ message: text("driverRequired"), required: true }]}>
             <EntityPicker labelFormat={driverLabel} placeholder={text("chooseDriver")} resource="drivers" />
           </Form.Item>
         ) : null}
-        <Row gutter={16}>
+        <Row gutter={[16, 0]}>
           {time("checkInAt")}
           {time("checkOutAt")}
           <Col sm={12} xs={24}>
@@ -184,8 +197,12 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: S
             </Form.Item>
           </Col>
           <Col sm={8} xs={24}>
-            <Form.Item label={text("breakMinutes")} name="breakMinutes">
-              <NumberInput max={1440} min={0} precision={0} unit={text("minutes")} />
+            <Form.Item
+              label={text("breakMinutes")}
+              name="breakMinutes"
+              rules={[numberRangeRule({ max: 1440, message: t("forms.validation.range", { max: 1440, min: 0 }), min: 0 })]}
+            >
+              <NumberInput precision={0} unit={text("minutes")} />
             </Form.Item>
           </Col>
           <Col sm={8} xs={24}>
@@ -204,38 +221,44 @@ export const ShiftFormModal = ({ driverId, onClose, open, shift, suggestion }: S
         </Form.Item>
         <ReasonField />
       </Form>
-    </Modal>
+    </ResourceModalFrame>
   );
 };
 
 export const VoidShiftModal = ({ driverId, onClose, open, shift }: ShiftDialogProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const { date } = useDriverFormat();
   const [form] = Form.useForm<{ reason: string }>();
+  const discard = useFormDiscardConfirm(form, () => {
+    form.resetFields();
+    onClose();
+  });
   const { alert, isLoading, save } = useSaveShift(onClose);
   const submit = ({ reason }: { reason: string }) => {
-    if (!driverId || !shift || isLoading) return;
+    if (!driverId || !shift) return;
     // Lỗi đã hiện ngay trong cửa sổ.
-    void save({ driverId, reason: reason.trim(), shift }, t("driverAttendance.void.done")).catch(() => undefined);
+    void guard(() => save({ driverId, reason: reason.trim(), shift }, t("driverAttendance.void.done"))).catch(() => undefined);
   };
 
   return (
-    <Modal
+    <ResourceModalFrame
       cancelText={t("driverAttendance.void.keep")}
       confirmLoading={isLoading}
       destroyOnHidden
       okButtonProps={{ danger: true }}
       okText={t("driverAttendance.void.action")}
-      onCancel={onClose}
+      onCancel={discard.onCancel}
       onOk={() => form.submit()}
       open={open}
+      size="compact"
       title={t("driverAttendance.void.title", { date: shift ? date(shift.workDate) : "" })}
     >
       {alert}
       <Typography.Paragraph>{t("driverAttendance.void.description")}</Typography.Paragraph>
-      <Form form={form} layout="vertical" onFinish={submit}>
+      <Form form={form} layout="vertical" onFinish={submit} onKeyDown={preventEnterSubmit} validateTrigger="onBlur">
         <ReasonField />
       </Form>
-    </Modal>
+    </ResourceModalFrame>
   );
 };

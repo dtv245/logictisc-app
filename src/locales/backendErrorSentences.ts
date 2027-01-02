@@ -8,6 +8,9 @@
  */
 export const backendErrorSentences: Readonly<Record<"vi" | "en", Readonly<Record<string, string>>>> = {
   en: {
+    AI_API_KEY_REQUIRED: "Enter the API key of this AI service.",
+    AI_API_KEY_UNREADABLE: "The saved API key cannot be read. Enter it again.",
+    AI_KEY_STORAGE_NOT_CONFIGURED: "The server has no encryption key yet, so the API key cannot be saved.",
     AI_APPROVAL_DISABLED: "Approving AI suggestions is turned off. Ask an administrator to turn it on.",
     AI_FEATURE_DISABLED: "AI Dispatch is not enabled for your workspace.",
     AI_LLM_NOT_CONFIGURED: "The AI provider is not configured, so no suggestion was created.",
@@ -15,6 +18,7 @@ export const backendErrorSentences: Readonly<Record<"vi" | "en", Readonly<Record
     BLOCKED_BY_GAP: "The load cannot be dispatched while it has unresolved blocking gaps.",
     CONCURRENT_MODIFICATION: "Someone else has just changed this data. Reload and try again.",
     DECISION_NOT_PENDING: "This suggestion is no longer waiting for a decision.",
+    ENUM_VALUE_INVALID: "The selected value is no longer supported. Please choose an option from the list.",
     FEASIBILITY_FAILED: "The suggestion is no longer feasible. Create a new one.",
     GAP_ALREADY_RESOLVED: "This gap has already been resolved.",
     GROQ_API_KEY_MISSING: "The AI provider key is not configured. Contact an administrator.",
@@ -33,7 +37,7 @@ export const backendErrorSentences: Readonly<Record<"vi" | "en", Readonly<Record
     INVALID_VALUE: "Giá trị gửi lên không hợp lệ.",
     INVALID_RANGE: "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.",
     INVALID_REPORT_LIMIT: "Số dòng báo cáo phải từ 1 đến 100.",
-    ENUM_VALUE_INVALID: "Có trường mang giá trị không được hỗ trợ.",
+    ENUM_VALUE_INVALID: "Giá trị đã chọn không còn được hỗ trợ. Vui lòng chọn lại trong danh sách.",
     EXPECTED_VERSION_REQUIRED: "Thiếu phiên bản dữ liệu. Hãy tải lại rồi thử lại.",
     IDEMPOTENCY_KEY_INVALID: "Mã chống gửi trùng không hợp lệ. Hãy tải lại trang rồi thử lại.",
     INVALID_STATE_TRANSITION: "Không thể chuyển sang trạng thái này từ trạng thái hiện tại.",

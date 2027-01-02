@@ -1,7 +1,7 @@
 /** Trang một kho bãi: thông tin, vị trí trên bản đồ và container đang nằm tại đó. */
-import { EditOutlined } from "@ant-design/icons";
 import { useCan, useShow } from "@refinedev/core";
 import { Alert, Card, Col, Row, Skeleton } from "antd";
+import { Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -52,16 +52,15 @@ export const TerminalShow = () => {
   const { edit, list } = routes.resources.terminals;
   const trail = (findNavTrail("terminals") ?? []).map((key) => t(key));
   return (
-    <main className="resource-list-page" data-testid="terminal-show-page">
+    <div className="resource-list-page" data-testid="terminal-show-page">
       <PageHeader
         breadcrumb={[...trail.slice(0, -1), <Link key="list" to={list}>{trail.at(-1)}</Link>, terminal.name]}
-        extra={
+        onBack={() => navigate(list)}
+        primary={
           canEdit ? (
-            <LinkButton icon={<EditOutlined />} to={recordPath(edit, terminal.id)} type="primary">{t("terminals.edit")}</LinkButton>
+            <LinkButton icon={<Pencil />} to={recordPath(edit, terminal.id)} type="primary">{t("terminals.edit")}</LinkButton>
           ) : null
         }
-        onBack={() => navigate(list)}
-        showTitle
         tag={<StatusTag label={terminalTypeLabel(terminal.type, t)} tone="processing" />}
         title={terminal.name}
       />
@@ -73,12 +72,12 @@ export const TerminalShow = () => {
           </Card>
         </Col>
         <Col lg={12} xs={24}>
-          <Card styles={{ body: { padding: 0 } }} title={t("terminals.map.title")}>
+          <Card className="terminals-map-card" title={t("terminals.map.title")}>
             <TerminalsMap height={MAP_HEIGHT} terminals={[terminal]} />
           </Card>
         </Col>
       </Row>
       <TerminalContainers terminalId={terminal.id} />
-    </main>
+    </div>
   );
 };

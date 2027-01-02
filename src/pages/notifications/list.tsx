@@ -21,8 +21,7 @@ export const NotificationList = () => {
             ? t("notifications.center.unreadCount", { unread: center.unreadLabel })
             : undefined
         }
-        extra={<NotificationMarkAllRead />}
-        showTitle
+        primary={<NotificationMarkAllRead />}
         title={t("resources.notifications")}
       />
       <div className="notification-center">

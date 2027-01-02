@@ -2,19 +2,23 @@
  * Từng dòng hàng của đơn (GET/PUT /api/loads/{id}/items).
  * Sửa được khi có quyền sửa đơn và đơn chưa giao, chưa hoàn tất, chưa hủy (backend cũng chặn).
  */
-import { EditOutlined } from "@ant-design/icons";
 import { useCan } from "@refinedev/core";
-import { Alert, App, Button, Card, Form, Modal, Skeleton, Table, Typography } from "antd";
+import { Alert, App, Button, Card, Form, Skeleton, Table, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { LoadItemsFields } from "@/components/loads/LoadItemsFields";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { useLoadItems } from "@/hooks/loads/useLoadItems";
 import type { Load } from "@/types/loads/load.types";
 import type { LoadItemFormRow, LoadItemView } from "@/types/loads/loadItems.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { isLoadFinalStatus } from "@/utils/loads/loadMutability";
 import { toLoadItemFormRows, toLoadItemRequests } from "@/utils/loads/loadItemsPayload";
 import { cubicFeetToCubicMeters, lbsToKg } from "@/utils/loads/loadUnits";
@@ -26,6 +30,7 @@ export function LoadItemsCard({ load }: { load: Load }) {
   const kg = (lbs?: number | null) => (lbs != null ? `${number(lbsToKg(lbs))} kg` : "—");
   const m3 = (cuft?: number | null) => (cuft != null ? `${number(cubicFeetToCubicMeters(cuft))} m³` : "—");
   const { message } = App.useApp();
+  const guard = useSubmitGuard();
   const loadId = String(load.id);
   const items = useLoadItems(loadId);
   const canEditLoad = useCan({ resource: "loads", action: "edit", params: { id: loadId } }).data?.can === true;
@@ -33,6 +38,10 @@ export function LoadItemsCard({ load }: { load: Load }) {
   const [open, setOpen] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [form] = Form.useForm<{ items: LoadItemFormRow[] }>();
+  const discard = useFormDiscardConfirm(form, () => {
+    form.resetFields();
+    setOpen(false);
+  });
 
   const rows = items.data?.items ?? [];
   const columns: ColumnsType<LoadItemView> = [
@@ -47,21 +56,25 @@ export function LoadItemsCard({ load }: { load: Load }) {
 
   const openEditor = () => {
     setSaveError(null);
+    discard.resetDirty();
+    form.resetFields();
     form.setFieldsValue({ items: toLoadItemFormRows(rows) });
     setOpen(true);
   };
 
-  const save = async () => {
-    const values = await form.validateFields();
-    setSaveError(null);
-    try {
-      await items.replaceItems(toLoadItemRequests(values.items));
-      message.success(t("loadDetail.items.saved"));
-      setOpen(false);
-    } catch (error) {
-      setSaveError(apiErrorText(error, t, t("loadDetail.items.saveError")));
-    }
-  };
+  const save = () =>
+    guard(async () => {
+      const values = await form.validateFields();
+      setSaveError(null);
+      try {
+        await items.replaceItems(toLoadItemRequests(values.items));
+        discard.resetDirty();
+        message.success(t("loadDetail.items.saved"));
+        setOpen(false);
+      } catch (error) {
+        setSaveError(apiErrorText(error, t, t("loadDetail.items.saveError")));
+      }
+    }).catch(() => undefined);
 
   const body = (() => {
     if (items.isLoading) return <Skeleton active className="table-card__state" paragraph={{ rows: 2 }} title={false} />;
@@ -96,30 +109,30 @@ export function LoadItemsCard({ load }: { load: Load }) {
       className="table-card"
       title={t("loadDetail.items.title")}
       extra={editable && !items.isLoading && !items.isError ? (
-        <Button icon={<EditOutlined />} onClick={openEditor} data-testid="load-items-edit">{t("loadDetail.items.edit")}</Button>
+        <Button icon={<Pencil />} onClick={openEditor} data-testid="load-items-edit">{t("loadDetail.items.edit")}</Button>
       ) : null}
       data-testid="load-items-card"
     >
       {body}
-      <Modal
+      <ResourceModalFrame
         open={open}
         title={t("loadDetail.items.title")}
         width={1040}
         okText={t("loadDetail.items.save")}
         cancelText={t("actions.cancel")}
         confirmLoading={items.isSaving}
+        errorAlert={saveError ? <span data-testid="load-items-save-error">{saveError}</span> : null}
         onOk={() => void save()}
-        onCancel={() => setOpen(false)}
+        onCancel={discard.onCancel}
         destroyOnHidden
       >
-        {saveError && <Alert type="error" showIcon message={saveError} style={{ marginBottom: 12 }} data-testid="load-items-save-error" />}
-        <Form form={form} layout="vertical" preserve={false}>
+        <Form form={form} layout="vertical" onKeyDown={preventEnterSubmit} onValuesChange={discard.markDirty} scrollToFirstError validateTrigger="onBlur">
           <LoadItemsFields
             loadWeightKg={load.weightLbs != null ? lbsToKg(load.weightLbs) : null}
             loadVolumeM3={load.volumeCuft != null ? cubicFeetToCubicMeters(load.volumeCuft) : null}
           />
         </Form>
-      </Modal>
+      </ResourceModalFrame>
     </Card>
   );
 }

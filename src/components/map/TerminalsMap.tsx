@@ -13,6 +13,7 @@ import type { MapPadding } from "@/utils/tms-flow/focusCamera";
 const PADDING: MapPadding = { bottom: 56, left: 56, right: 72, top: 48 };
 
 interface TerminalsMapProps {
+  /** Chiều cao nhỏ nhất; thẻ cao hơn thì bản đồ cao theo. */
   height: number;
   onSelect?: (id: string) => void;
   selectedId?: string;
@@ -34,7 +35,7 @@ export const TerminalsMap = ({ height, onSelect, selectedId, terminals }: Termin
   const longitudes = located.map(({ point: [longitude] }) => longitude);
   const middle = (Math.min(...longitudes) + Math.max(...longitudes)) / 2;
   return (
-    <div style={{ height }}>
+    <div className="terminals-map" style={{ minHeight: height }}>
       <MapShell testId="terminals-map">
         {located.map(({ number, point, terminal }) => {
           const isActive = terminal.id === selectedId;

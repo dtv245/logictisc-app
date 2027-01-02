@@ -8,7 +8,6 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { payrollApi } from "@/api/payroll/payroll.api";
 import { ReconcilePayrollPaymentModal } from "@/components/payroll/ReconcilePayrollPaymentModal";
-import { CommandError } from "@/components/ui/CommandError";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -109,14 +108,12 @@ export const PayrollReconciliationPage = () => {
   ];
 
   return (
-    <main className="resource-list-page" data-testid="payroll-reconciliation-page">
+    <div className="resource-list-page" data-testid="payroll-reconciliation-page">
       <PageHeader
         breadcrumb={[t("navigation.zones.payroll"), <Link key="entry" to={routes.payroll}>{t("payrollRuns.title.plain")}</Link>, title]}
         onBack={() => navigate(routes.payroll)}
-        showTitle
         title={title}
       />
-      <CommandError error={actions.error} />
       {query.isError ? (
         <QueryErrorState description={apiErrorText(query.error, t, t("crud.loadError"))} onRetry={() => void query.refetch()} retrying={query.isFetching} />
       ) : (
@@ -141,6 +138,6 @@ export const PayrollReconciliationPage = () => {
           />
         </Card>
       )}
-    </main>
+    </div>
   );
 };

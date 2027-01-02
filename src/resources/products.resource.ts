@@ -2,13 +2,13 @@
  * Khai báo Product resource cho Refine.
  */
 
-import { AppstoreOutlined } from "@ant-design/icons";
+import { LayoutGrid } from "lucide-react";
 
 import { routes } from "@/constants/routes";
 import { createResourceConfig } from "@/lib/resourceConfig";
 
 export const productsResource = createResourceConfig({
-  icon: AppstoreOutlined,
+  icon: LayoutGrid,
   label: "Sản phẩm",
   name: "products",
   routes: routes.resources.products,

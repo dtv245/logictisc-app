@@ -1,4 +1,4 @@
-import { Alert, Col, Form, Input, Radio, Row } from "antd";
+import { Alert, Col, Form, Input, Radio, Row, type FormInstance } from "antd";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -17,9 +17,13 @@ import type {
 import { toPayPolicyFormValues, toPayPolicyRequest } from "@/utils/drivers/driverPayPolicy";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
+import { numberRangeRule } from "@/utils/forms/fieldValidators";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 import { driverLabel } from "@/utils/forms/relationLabels";
 
 export interface DriverPayPolicyFormProps {
+  /** Hộp nhập giữ form để gắn lỗi backend vào đúng ô. */
+  form: FormInstance<DriverPayPolicyFormValues>;
   /** Nút gửi nằm ở chân popup nên nối với form qua id. */
   formId: string;
   disabled?: boolean;
@@ -39,6 +43,7 @@ const NEW_POLICY: Partial<DriverPayPolicyFormValues> = {
 
 /** Form chính sách trả lương, dùng cho cả tạo mới và tạo phiên bản kế tiếp. */
 export const DriverPayPolicyForm = ({
+  form,
   formId,
   disabled,
   previousPolicy,
@@ -46,7 +51,6 @@ export const DriverPayPolicyForm = ({
   onValuesChange,
 }: DriverPayPolicyFormProps) => {
   const { i18n, t } = useTranslation();
-  const [form] = Form.useForm<DriverPayPolicyFormValues>();
   const isDefaultScope = Form.useWatch("isDefaultScope", form);
   const currency = Form.useWatch("currency", form);
   const isNewVersion = previousPolicy !== undefined;
@@ -63,27 +67,31 @@ export const DriverPayPolicyForm = ({
       initialValues={initialValues}
       layout="vertical"
       onFinish={(values) => onSubmit(toPayPolicyRequest(values, previousPolicy))}
+      onKeyDown={preventEnterSubmit}
       onValuesChange={onValuesChange}
       scrollToFirstError
       validateTrigger="onBlur"
     >
-      {previousPolicy && (
-        <Alert
-          message={t("settlements.newVersionNotice", {
-            from: formatDateOnly(previousPolicy.effectiveFrom, { locale: toIntlLocale(i18n.language) }),
-            version: previousPolicy.policyVersion,
-          })}
-          showIcon
-          style={{ marginBottom: 24 }}
-          type="info"
-        />
-      )}
+      <Alert
+        description={
+          previousPolicy
+            ? t("settlements.newVersionNotice", {
+                from: formatDateOnly(previousPolicy.effectiveFrom, { locale: toIntlLocale(i18n.language) }),
+                version: previousPolicy.policyVersion,
+              })
+            : undefined
+        }
+        message={t("settlements.policyLockedNotice")}
+        showIcon
+        style={{ marginBottom: 24 }}
+        type="info"
+      />
 
       <FormSection
         description={t("settlements.policyIdentificationHint")}
         title={t("settlements.policyIdentification")}
       >
-        <Row gutter={[24, 0]}>
+        <Row gutter={[16, 0]}>
           <Col xs={24} sm={12}>
             <Form.Item
               name="policyCode"
@@ -154,20 +162,28 @@ export const DriverPayPolicyForm = ({
         description={t("settlements.accessorialHint")}
         title={t("settlements.detentionAndAccessorial")}
       >
-        <Row gutter={[24, 0]}>
+        <Row gutter={[16, 0]}>
           <Col xs={24} sm={8}>
             <Form.Item name="detentionRate" label={t("settlements.detentionRate")}>
               <MoneyInput currency={currency} per={t("settlements.units.HOUR")} />
             </Form.Item>
           </Col>
           <Col xs={24} sm={8}>
-            <Form.Item name="detentionFreeMinutes" label={t("settlements.detentionFreeMinutes")}>
-              <NumberInput min={0} precision={0} unit={t("settlements.units.MINUTE")} />
+            <Form.Item
+              name="detentionFreeMinutes"
+              label={t("settlements.detentionFreeMinutes")}
+              rules={[numberRangeRule({ message: t("forms.validation.nonNegative"), min: 0 })]}
+            >
+              <NumberInput precision={0} unit={t("settlements.units.MINUTE")} />
             </Form.Item>
           </Col>
           <Col xs={24} sm={8}>
-            <Form.Item name="detentionBlockMinutes" label={t("settlements.detentionBlockMinutes")}>
-              <NumberInput min={1} precision={0} unit={t("settlements.units.MINUTE")} />
+            <Form.Item
+              name="detentionBlockMinutes"
+              label={t("settlements.detentionBlockMinutes")}
+              rules={[numberRangeRule({ message: t("forms.validation.minValue", { min: 1 }), min: 1 })]}
+            >
+              <NumberInput precision={0} unit={t("settlements.units.MINUTE")} />
             </Form.Item>
           </Col>
           <Col xs={24} sm={12}>

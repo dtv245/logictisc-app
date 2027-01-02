@@ -1,6 +1,6 @@
 /** Bản đồ cả đội xe. Bấm một xe thì thẻ bên trái đổi sang xe đó, các xe khác vẫn ở trên bản đồ. */
-import { FullscreenOutlined } from "@ant-design/icons";
 import { Empty, Grid, Segmented } from "antd";
+import { Maximize2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -62,7 +62,6 @@ export const FleetMapCard = ({ routes: fleetRoutes, state, vehicles }: FleetMapC
     : shown.find(({ truck }) => truck.id === chosenId);
   const card = selected ? (
     <FleetVehicleCard
-      isCompact
       key={selected.truck.id}
       onClose={() => setChosenId(null)}
       route={fleetRoutes.get(selected.truck.id)}
@@ -89,7 +88,8 @@ export const FleetMapCard = ({ routes: fleetRoutes, state, vehicles }: FleetMapC
           ) : null}
           <LinkButton
             aria-label={t("overview.map.open")}
-            icon={<FullscreenOutlined />}
+            className="overview-map__open"
+            icon={<Maximize2 />}
             size="small"
             title={t("overview.map.open")}
             to={routes.tmsFlow.liveTracking}

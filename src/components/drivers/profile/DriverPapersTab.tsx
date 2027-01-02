@@ -1,6 +1,6 @@
 /** Tab Giấy tờ: một bảng cho mọi loại giấy, nhắc giấy sắp hết hạn, chi tiết bằng lái và bảo hiểm. */
-import { DownOutlined, PlusOutlined } from "@ant-design/icons";
 import { Alert, Button, Card, Col, Descriptions, Dropdown, Flex, Row, Table, type TableColumnsType } from "antd";
+import { ChevronDown, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { RecordArea } from "@/components/drivers/profile/RecordArea";
@@ -144,9 +144,9 @@ export const DriverPapersTab = ({ driverId, onAction, sections = ALL_PAPERS }: D
               }}
               trigger={["click"]}
             >
-              <Button icon={<PlusOutlined />}>
+              <Button icon={<Plus />}>
                 {t("driverProfile.papers.add")}
-                <DownOutlined />
+                <ChevronDown />
               </Button>
             </Dropdown>
           ) : null

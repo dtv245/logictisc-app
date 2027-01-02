@@ -13,6 +13,7 @@ import { LoadList } from "../../src/pages/loads/list";
 import { LoadShow } from "../../src/pages/loads/show";
 import { DocumentList } from "../../src/pages/documents/list";
 import type { Load } from "../../src/types/loads/load.types";
+import "@fontsource-variable/inter";
 import "@/styles/global.scss";
 
 const i18n = await initializeAppI18n({ locale: "en", fallbackLocale: "en", strictMissingKeys: true });

@@ -1,7 +1,7 @@
 /** Màn đăng nhập: bằng Lark, hoặc bằng tài khoản công ty khi Lark đang lỗi. */
-import { LoginOutlined, SafetyCertificateOutlined } from "@ant-design/icons";
 import { useLogin } from "@refinedev/core";
 import { Alert, Button, Card, Typography } from "antd";
+import { LogIn, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
@@ -29,7 +29,7 @@ export const LoginPage = () => {
         <div className="login-actions">
           <Button
             block
-            icon={<LoginOutlined aria-hidden="true" />}
+            icon={<LogIn aria-hidden="true" />}
             loading={larkLogin.isLoading}
             onClick={() => larkLogin.startLogin(returnTo)}
             size="large"
@@ -48,7 +48,7 @@ export const LoginPage = () => {
         </div>
         <Alert message={t("auth.insideLark")} showIcon type="info" />
         <Typography.Text className="login-footer" type="secondary">
-          <SafetyCertificateOutlined aria-hidden="true" /> {t("auth.staffOnly")}
+          <ShieldCheck aria-hidden="true" /> {t("auth.staffOnly")}
         </Typography.Text>
       </Card>
     </main>

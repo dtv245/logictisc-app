@@ -1,7 +1,7 @@
-/** Tải số liệu đang xem của tab kinh doanh về máy. Bảng nào chưa có dữ liệu thì không bấm được. */
-import { DownloadOutlined } from "@ant-design/icons";
+/** Tải số liệu đang xem của trang Báo cáo về máy. Bảng nào chưa có dữ liệu thì không bấm được. */
 import { Button, Dropdown, type MenuProps } from "antd";
 import dayjs from "dayjs";
+import { Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { BusinessReports } from "@/hooks/dashboard/useBusinessReports";
@@ -92,7 +92,7 @@ export const ExportButton = ({ lanes, reports }: ExportButtonProps) => {
 
   return (
     <Dropdown menu={{ items }} trigger={["click"]}>
-      <Button icon={<DownloadOutlined />}>{t("overview.export.button")}</Button>
+      <Button icon={<Download />}>{t("overview.export.button")}</Button>
     </Dropdown>
   );
 };

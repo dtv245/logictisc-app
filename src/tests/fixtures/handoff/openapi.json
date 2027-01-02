@@ -54,6 +54,16 @@
   "/api/ai/loads/{loadId}/status": {
    "get": {}
   },
+  "/api/ai/provider": {
+   "get": {},
+   "put": {}
+  },
+  "/api/ai/provider/keys/{provider}": {
+   "delete": {}
+  },
+  "/api/ai/provider/test": {
+   "post": {}
+  },
   "/api/ai/runs": {
    "get": {}
   },
@@ -7380,6 +7390,50 @@
      }
     }
    },
+   "ApiResponseSettingsView": {
+    "type": "object",
+    "description": "Stable JSON envelope for successful operations. Paginated list items remain in data; pagination is in meta.pagination.",
+    "properties": {
+     "success": {
+      "type": "boolean",
+      "description": "True when the request completed successfully.",
+      "example": true
+     },
+     "code": {
+      "type": "string",
+      "description": "Stable application response code.",
+      "example": "OK"
+     },
+     "message": {
+      "type": "string",
+      "description": "Human-readable response message.",
+      "example": "Request completed successfully"
+     },
+     "data": {
+      "$ref": "#/components/schemas/SettingsView",
+      "description": "Resource, resource list, or command result returned by the operation."
+     },
+     "errors": {
+      "type": "array",
+      "description": "Empty for successful responses; field-level details are used for errors.",
+      "items": {
+       "$ref": "#/components/schemas/ApiError"
+      }
+     },
+     "meta": {
+      "$ref": "#/components/schemas/ResponseMeta",
+      "description": "Timestamp, request path, request ID and optional pagination metadata."
+     },
+     "params": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": {},
+      "description": "Optional extension parameters; omitted for successful responses."
+     }
+    }
+   },
    "ApiResponseShipmentCostView": {
     "type": "object",
     "description": "Stable JSON envelope for successful operations. Paginated list items remain in data; pagination is in meta.pagination.",
@@ -7577,6 +7631,50 @@
      },
      "data": {
       "$ref": "#/components/schemas/TerminalView",
+      "description": "Resource, resource list, or command result returned by the operation."
+     },
+     "errors": {
+      "type": "array",
+      "description": "Empty for successful responses; field-level details are used for errors.",
+      "items": {
+       "$ref": "#/components/schemas/ApiError"
+      }
+     },
+     "meta": {
+      "$ref": "#/components/schemas/ResponseMeta",
+      "description": "Timestamp, request path, request ID and optional pagination metadata."
+     },
+     "params": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": {},
+      "description": "Optional extension parameters; omitted for successful responses."
+     }
+    }
+   },
+   "ApiResponseTestResult": {
+    "type": "object",
+    "description": "Stable JSON envelope for successful operations. Paginated list items remain in data; pagination is in meta.pagination.",
+    "properties": {
+     "success": {
+      "type": "boolean",
+      "description": "True when the request completed successfully.",
+      "example": true
+     },
+     "code": {
+      "type": "string",
+      "description": "Stable application response code.",
+      "example": "OK"
+     },
+     "message": {
+      "type": "string",
+      "description": "Human-readable response message.",
+      "example": "Request completed successfully"
+     },
+     "data": {
+      "$ref": "#/components/schemas/TestResult",
       "description": "Resource, resource list, or command result returned by the operation."
      },
      "errors": {
@@ -17094,6 +17192,27 @@
      }
     }
    },
+   "ProviderView": {
+    "type": "object",
+    "properties": {
+     "provider": {
+      "type": "string"
+     },
+     "defaultModel": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "keyLast4": {
+      "type": "string"
+     },
+     "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
    "Publish": {
     "type": "object",
     "properties": {
@@ -18856,6 +18975,31 @@
      }
     }
    },
+   "SaveRequest": {
+    "type": "object",
+    "properties": {
+     "choice": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "Server|None|Groq|Gemini"
+     },
+     "model": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 0,
+      "pattern": "[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*"
+     },
+     "apiKey": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 20,
+      "pattern": "\\S+"
+     }
+    },
+    "required": [
+     "choice"
+    ]
+   },
    "SchedulePayrollPaymentRequest": {
     "type": "object",
     "properties": {
@@ -18925,6 +19069,17 @@
      },
      "finalScore": {
       "type": "number"
+     }
+    }
+   },
+   "ServerView": {
+    "type": "object",
+    "properties": {
+     "provider": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
      }
     }
    },
@@ -19003,6 +19158,26 @@
      "provenance",
      "requestedPickupBusinessDate"
     ]
+   },
+   "SettingsView": {
+    "type": "object",
+    "properties": {
+     "choice": {
+      "type": "string"
+     },
+     "canStoreKeys": {
+      "type": "boolean"
+     },
+     "server": {
+      "$ref": "#/components/schemas/ServerView"
+     },
+     "providers": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProviderView"
+      }
+     }
+    }
    },
    "SettlementAdjustmentRequest": {
     "type": "object",
@@ -19791,6 +19966,45 @@
      "lastModifiedAt": {
       "type": "string",
       "format": "date-time"
+     }
+    }
+   },
+   "TestRequest": {
+    "type": "object",
+    "properties": {
+     "provider": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "Groq|Gemini"
+     },
+     "model": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 0,
+      "pattern": "[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*"
+     },
+     "apiKey": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 20,
+      "pattern": "\\S+"
+     }
+    },
+    "required": [
+     "provider"
+    ]
+   },
+   "TestResult": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string"
+     },
+     "models": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
      }
     }
    },

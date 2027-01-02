@@ -1,66 +1,28 @@
-/**
- * Tests khẳng định bố cục popup trong các màn CRUD:
- * - Bố cục ngang (hình chữ nhật, width 860px).
- * - Các trường form được chia 2 cột (columns={2}).
- */
-
-import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
-import { ResourceEditModal } from "@/components/crud/ResourceEditModal";
-import { initializeAppI18n } from "@/locales";
+/** Khung hộp nhập dùng chung (C-02): 860px xếp hai cột, 520px cho hộp tối đa bốn ô, hộp nào cũng có tên. */
 import { render, screen } from "@testing-library/react";
-import { I18nextProvider } from "react-i18next";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@refinedev/antd", async () => {
-  const { Form: AntdForm } = await import("antd");
-  return {
-    CreateButton: () => <button type="button">create</button>,
-    useSelect: () => ({ selectProps: {} }),
-    useModalForm: () => {
-      const [form] = AntdForm.useForm();
-      return {
-        close: vi.fn(),
-        form,
-        formLoading: false,
-        formProps: { form },
-        modalProps: { open: true },
-        show: vi.fn(),
-      };
-    },
-  };
-});
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 
-vi.mock("@refinedev/core", () => ({
-  useDataProvider: () => () => ({ getOne: vi.fn() }),
-  useWarnAboutChange: () => ({
-    setWarnWhen: vi.fn(),
-    warnWhen: false,
-    warnWhenUnsavedChanges: true,
-  }),
+vi.mock("react-i18next", async (original) => ({
+  ...(await original<typeof import("react-i18next")>()),
+  useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-let i18n: Awaited<ReturnType<typeof initializeAppI18n>>;
+describe("Khung hộp nhập dùng chung", () => {
+  it.each([
+    { size: undefined, width: "860px" },
+    { size: "wide" as const, width: "860px" },
+    { size: "compact" as const, width: "520px" },
+  ])("cỡ $size rộng $width", ({ size, width }) => {
+    render(<ResourceModalFrame onCancel={vi.fn()} open size={size} title="Hộp nhập">Nội dung</ResourceModalFrame>);
+    expect(document.querySelector(".ant-modal")).toHaveStyle({ width });
+  });
 
-beforeAll(async () => {
-  i18n = await initializeAppI18n({ locale: "vi", fallbackLocale: "en" });
-});
-
-describe("CRUD Modals — Bố cục ngang hình chữ nhật và 2 cột", () => {
-  it("ResourceEditModal áp dụng width 860px và xếp 2 cột", () => {
-    render(
-      <I18nextProvider i18n={i18n}>
-        <AntdLocaleProvider>
-          <ResourceEditModal id="1" onClose={vi.fn()} resource="loads" visible />
-        </AntdLocaleProvider>
-      </I18nextProvider>,
-    );
-
-    const modal = document.querySelector(".ant-modal");
-    expect(modal).toHaveStyle({ width: "860px" });
-
-    // Kiểm tra các trường thông thường trong form được chia thành 2 cột (ant-col-lg-12)
-    const nameInput = screen.getByLabelText("Tên");
-    const nameCol = nameInput.closest(".ant-col:not(.ant-form-item-label):not(.ant-form-item-control)");
-    expect(nameCol?.className).toContain("ant-col-lg-12");
+  it("đọc được tên hộp bằng trình đọc màn hình, kể cả khi tiêu đề đổi", () => {
+    const { rerender } = render(<ResourceModalFrame onCancel={vi.fn()} open title="Hẹn chi trả">Nội dung</ResourceModalFrame>);
+    expect(screen.getByRole("dialog", { name: "Hẹn chi trả" })).toBeInTheDocument();
+    rerender(<ResourceModalFrame onCancel={vi.fn()} open title={<b>Hủy phiếu thu</b>}>Nội dung</ResourceModalFrame>);
+    expect(screen.getByRole("dialog", { name: "Hủy phiếu thu" })).toBeInTheDocument();
   });
 });

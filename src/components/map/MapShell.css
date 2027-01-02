@@ -58,11 +58,13 @@
 .map-buttons {
   position: absolute;
   z-index: 2;
-  top: 12px;
-  right: 12px;
+  top: 16px;
+  right: 16px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  background: var(--color-bg-container);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
 }
 
 .fleet-legend {
@@ -91,8 +93,8 @@
 }
 
 .fleet-legend__dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
 }
 
@@ -101,31 +103,33 @@
   border-top: 4px solid;
 }
 
-.fleet-legend__line--dotted {
-  border-top-style: dotted;
-}
-
+/* Dấu xe: vòng tròn tím than, chấm trạng thái ở góc phải trên. */
 .fleet-dot {
+  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   color: #fff;
-  font-size: 14px;
-  border: 2px solid var(--color-bg-container);
+  border: 2px solid #fff;
   border-radius: 50%;
-  box-shadow: var(--shadow-md);
 }
 
-/* Nền vàng, và mọi màu ở giao diện tối, sáng quá nên chữ trắng không đọc được. */
-.fleet-dot--dark-icon {
-  color: rgb(0 0 0 / 88%);
+.fleet-dot__state {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-bg-container);
+  border-radius: 50%;
 }
 
 .fleet-marker {
   z-index: 1;
+  font-family: var(--font-family-base);
 }
 
 .fleet-marker:has(.fleet-marker__button) {
@@ -154,34 +158,36 @@
 }
 
 .fleet-marker__button[aria-pressed="true"] .fleet-dot {
-  width: 36px;
-  height: 36px;
-  font-size: 16px;
-  outline: 2px solid var(--color-primary);
+  box-shadow: 0 0 0 7px rgb(79 70 229 / 20%);
+}
+
+.fleet-marker__button[aria-pressed="true"] .fleet-marker__label {
+  color: #fff;
+  background: #4f46e5;
 }
 
 .fleet-marker__label {
   position: absolute;
   top: 50%;
-  left: calc(100% + 6px);
-  padding: 0 8px;
+  left: calc(100% + 8px);
+  padding: 4px 8px;
   color: var(--color-text);
   font-size: 12px;
-  line-height: 20px;
+  line-height: 16px;
   white-space: nowrap;
   background: var(--color-bg-container);
-  border: 1px solid var(--color-border-secondary);
-  border-radius: 4px;
+  border-radius: 6px;
+  box-shadow: var(--shadow-md);
   transform: translateY(-50%);
 }
 
 .fleet-marker--flip .fleet-marker__label {
-  right: calc(100% + 6px);
+  right: calc(100% + 8px);
   left: auto;
 }
 
 .fleet-marker__label--plate {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .fleet-marker--quiet .fleet-marker__button:not(:hover, :focus-visible) .fleet-marker__label {
@@ -194,6 +200,7 @@
   justify-content: center;
   width: 22px;
   height: 22px;
+  color: var(--color-text);
   font-size: 11px;
   font-weight: 600;
   background: var(--color-bg-container);
@@ -202,22 +209,66 @@
 }
 
 .fleet-stop--done {
-  color: var(--color-bg-container);
+  color: #fff;
 }
 
-.map-shell .mapboxgl-popup-content {
+.mapboxgl-map .mapboxgl-popup-content {
+  padding: 12px 16px;
   color: var(--color-text);
+  font-family: var(--font-family-base);
+  font-size: 13px;
   background: var(--color-bg-container);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
 }
 
-.map-shell .mapboxgl-popup-tip {
-  border-top-color: var(--color-bg-container);
+.mapboxgl-map .mapboxgl-popup-close-button {
+  color: var(--color-text-secondary);
+}
+
+.mapboxgl-map [class*="mapboxgl-popup-anchor-top"] .mapboxgl-popup-tip {
   border-bottom-color: var(--color-bg-container);
 }
 
+.mapboxgl-map [class*="mapboxgl-popup-anchor-bottom"] .mapboxgl-popup-tip {
+  border-top-color: var(--color-bg-container);
+}
+
+.mapboxgl-map .mapboxgl-popup-anchor-left .mapboxgl-popup-tip {
+  border-right-color: var(--color-bg-container);
+}
+
+.mapboxgl-map .mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
+  border-left-color: var(--color-bg-container);
+}
+
 .map-popup {
+  min-width: 180px;
   max-width: 240px;
   line-height: 20px;
+}
+
+.map-popup__title {
+  padding-right: 16px;
+  font-weight: 600;
+}
+
+.map-popup__title--pickup {
+  color: var(--color-success-text);
+}
+
+.map-popup__title--delivery {
+  color: var(--color-error-text);
+}
+
+.map-popup__badge {
+  display: inline-block;
+  padding: 2px 8px;
+  color: var(--color-link);
+  font-size: 12px;
+  line-height: 16px;
+  background: var(--color-primary-light);
+  border-radius: var(--radius-full);
 }
 
 .map-popup__type {

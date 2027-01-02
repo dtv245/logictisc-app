@@ -134,7 +134,7 @@ describe("LoadRoutePricingPanel", () => {
     expect(screen.getByText(/đang tính lại cước/)).toBeInTheDocument();
   });
 
-  it("báo lỗi chưa có bảng giá và cho thử lại; không tự bịa giá", async () => {
+  it("báo lỗi chưa có bảng giá và cho thử lại; không tự bịa giá (L-07)", async () => {
     const retry = vi.fn();
     quoteState.current = state({
       status: "error",
@@ -142,11 +142,74 @@ describe("LoadRoutePricingPanel", () => {
       retry,
       error: { statusCode: 400, code: "RATE_RULE_NOT_FOUND", message: "No rule" } as UseLoadQuoteResult["error"],
     });
-    render(<Harness />);
+    const view = render(<Harness />);
     expect(await screen.findByText(/Chưa có bảng giá áp dụng/)).toBeInTheDocument();
+    expect(screen.getByTestId("load-quote-draft-hint")).toHaveTextContent(/cùng trình duyệt/i);
     fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
     expect(retry).toHaveBeenCalled();
     expect(formRef.current!.getFieldValue("deliveryCostAmount")).toBeUndefined();
+
+    quoteState.current = state({
+      status: "error",
+      quote: null,
+      retry,
+      error: { statusCode: 400, code: "RATE_RULE_AMBIGUOUS", message: "Ambiguous" } as UseLoadQuoteResult["error"],
+    });
+    view.rerender(<Harness />);
+    expect(await screen.findByText(/quy tắc giá cùng mức ưu tiên/)).toBeInTheDocument();
+
+    quoteState.current = state({
+      status: "error",
+      quote: null,
+      retry,
+      error: { statusCode: 503, code: "QUOTE_ROUTING_UNAVAILABLE", message: "No route" } as UseLoadQuoteResult["error"],
+    });
+    view.rerender(<Harness />);
+    expect(await screen.findByText(/Máy chủ chưa tính được đường đi/)).toBeInTheDocument();
+  });
+
+  it("L-08: khi sửa đơn đổi tuyến mà chưa báo giá được thì giữ giá cũ kèm nhãn 'Giá của tuyến cũ', nút Báo giá lại, chặn lưu cho người thường và cho người có RATE_OVERRIDE nhập tay", async () => {
+    const retry = vi.fn();
+    quoteState.current = state({ status: "incomplete", quote: null, retry });
+    const view = render(<Harness deliveryCostAmount={9_000_000} distanceKm={1650} isEdit />);
+    expect(formRef.current!.getFieldValue("deliveryCostAmount")).toBe(9_000_000);
+
+    // Đổi điểm giao nhưng báo giá lỗi: giữ nguyên 9.000.000 trên màn kèm nhãn "Giá của tuyến cũ" và nút Báo giá lại.
+    fireEvent.change(screen.getByLabelText("Địa chỉ giao"), { target: { value: "Hải Phòng" } });
+    quoteState.current = state({
+      status: "error",
+      quote: null,
+      retry,
+      error: { statusCode: 400, code: "RATE_RULE_NOT_FOUND", message: "No rule" } as UseLoadQuoteResult["error"],
+    });
+    view.rerender(<Harness deliveryCostAmount={9_000_000} distanceKm={1650} isEdit />);
+
+    expect(await screen.findByText("Giá của tuyến cũ")).toBeInTheDocument();
+    expect(formRef.current!.getFieldValue("deliveryCostAmount")).toBe(9_000_000);
+    fireEvent.click(screen.getByTestId("load-price-requote"));
+    expect(retry).toHaveBeenCalledTimes(1);
+    // Người không có quyền RATE_OVERRIDE không thể lưu bằng giá của tuyến cũ.
+    await expect(formRef.current!.validateFields(["deliveryCostAmount"])).rejects.toBeTruthy();
+
+    // Người có quyền RATE_OVERRIDE được nhập giá tay trên màn sửa, có thông báo lý do chưa được lưu.
+    canOverride.value = true;
+    function EditManualHarness() {
+      const [instance] = Form.useForm();
+      useEffect(() => { formRef.current = instance; }, [instance]);
+      const [manual, setManual] = [Form.useWatch("__manual", instance) === true, (next: boolean) => instance.setFieldValue("__manual", next)];
+      return (
+        <Form form={instance} initialValues={{ customerId: "c-1", deliveryCostAmount: 9_000_000, distanceKm: 1650 }}>
+          <Form.Item name="__manual" hidden><input /></Form.Item>
+          <LoadRoutePricingPanel form={instance} isEdit manualOverride={manual} onToggleManualOverride={setManual} />
+        </Form>
+      );
+    }
+    view.unmount();
+    render(<EditManualHarness />);
+    fireEvent.click(await screen.findByRole("button", { name: "Sửa giá tay" }));
+    expect(await screen.findByTestId("load-edit-override-note")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Lý do sửa giá")).not.toBeInTheDocument();
+    await expect(formRef.current!.validateFields(["deliveryCostAmount"])).resolves.toBeTruthy();
   });
 
   it("ẩn nút sửa giá tay khi không có quyền RATE_OVERRIDE", () => {

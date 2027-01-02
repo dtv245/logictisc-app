@@ -1,13 +1,12 @@
-/** Tổng quan: bây giờ phải làm gì trước, và tháng này kinh doanh ra sao. */
-import { PlusOutlined, ReloadOutlined } from "@ant-design/icons";
+/** Tổng quan: bây giờ phải làm gì trước. */
 import { useCan } from "@refinedev/core";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Tabs } from "antd";
-import dayjs from "dayjs";
+import { Alert } from "antd";
+import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 
-import { BusinessTab } from "@/components/dashboard/BusinessTab";
+import { RefreshButton } from "@/components/crud/RefreshButton";
 import { OperationsTab } from "@/components/dashboard/OperationsTab";
 import { PhoneTasks } from "@/components/dashboard/PhoneTasks";
 import { LinkButton } from "@/components/ui/LinkButton";
@@ -17,74 +16,57 @@ import { useOperationsToday } from "@/hooks/dashboard/useOperationsToday";
 import { useOverviewFormat } from "@/hooks/dashboard/useOverviewFormat";
 import { useLarkShell } from "@/hooks/lark/useLarkShell";
 import { useNarrowScreen } from "@/hooks/ui/useNarrowScreen";
+import { drawerLocationState } from "@/utils/router/backgroundLocation";
 
 import "./Overview.scss";
-
-const TITLE_ID = "overview-title";
 
 const Overview = () => {
   const { t } = useTranslation();
   const { dayOf, time } = useOverviewFormat();
   const queryClient = useQueryClient();
+  const location = useLocation();
   const isFetching = useIsFetching({ type: "active" }) > 0;
-  const [search, setSearch] = useSearchParams();
+  const [search] = useSearchParams();
   const canCreate = useCan({ action: "create", resource: "loads" }).data?.can === true;
-  const canSeeBusiness = useCan({ action: "FINANCIAL_VIEW", resource: "reports" }).data?.can === true;
+  const canSeeReports = useCan({ action: "FINANCIAL_VIEW", resource: "reports" }).data?.can === true;
   const data = useOperationsToday();
   const { isStale, loadedAt, now, urgentCount } = data;
 
-  const operations = <OperationsTab data={data} />;
-  const activeKey = canSeeBusiness && search.get("tab") === "business" ? "business" : "operations";
-  const openTab = (key: string) =>
-    setSearch((previous) => {
-      const next = new URLSearchParams(previous);
-      if (key === "business") next.set("tab", key);
-      else next.delete("tab");
-      return next;
-    }, { replace: true });
+  // Báo cáo từng là một tab của màn này.
+  if (canSeeReports && search.get("tab") === "business") return <Navigate replace to={routes.reports} />;
 
   return (
-    <main aria-labelledby={TITLE_ID} className="resource-list-page overview-page">
+    <div className="resource-list-page overview-page">
       <PageHeader
         extra={
           <>
-            <Button
-              icon={<ReloadOutlined />}
-              loading={isFetching && loadedAt > 0}
+            <RefreshButton
+              isFetching={isFetching && loadedAt > 0}
               onClick={() => void queryClient.refetchQueries({ type: "active" })}
-            >
-              {t("overview.reload")}
-            </Button>
+            />
             {canCreate ? (
-              <LinkButton icon={<PlusOutlined />} to={routes.resources.loads.create}>{t("overview.create")}</LinkButton>
+              <LinkButton
+                icon={<Plus aria-hidden size={16} />}
+                state={drawerLocationState(location)}
+                to={routes.resources.loads.create}
+              >
+                {t("overview.create")}
+              </LinkButton>
             ) : null}
-            <LinkButton to={routes.tmsFlow.dispatch} type="primary">
-              {urgentCount > 0 ? t("overview.dispatchUrgent", { count: urgentCount }) : t("overview.dispatch")}
-            </LinkButton>
           </>
         }
-        id={TITLE_ID}
-        showTitle
-        summary={loadedAt ? t("overview.loadedAt", { day: dayOf(now), time: time(loadedAt) }) : dayOf(now)}
+        primary={
+          <LinkButton to={routes.tmsFlow.dispatch} type="primary">
+            {urgentCount > 0 ? t("overview.dispatchUrgent", { count: urgentCount }) : t("overview.dispatch")}
+          </LinkButton>
+        }
+        summary={dayOf(now)}
         title={t("overview.title")}
+        updatedAt={loadedAt || undefined}
       />
       {isStale ? <Alert message={t("overview.stale", { time: time(loadedAt) })} showIcon type="warning" /> : null}
-      {canSeeBusiness ? (
-        <Tabs
-          activeKey={activeKey}
-          destroyOnHidden
-          items={[
-            { children: operations, key: "operations", label: t("overview.tabs.operations") },
-            {
-              children: <BusinessTab now={dayjs(now).startOf("day").valueOf()} />,
-              key: "business",
-              label: t("overview.tabs.business", { month: dayjs(now).month() + 1 }),
-            },
-          ]}
-          onChange={openTab}
-        />
-      ) : operations}
-    </main>
+      <OperationsTab data={data} />
+    </div>
   );
 };
 

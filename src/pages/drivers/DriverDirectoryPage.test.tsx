@@ -67,7 +67,7 @@ describe("Danh sách tài xế", () => {
     const { getList } = await open();
 
     const tab = await screen.findByRole("tab", { name: /Sẵn sàng/ });
-    await waitFor(() => expect(tab).toHaveTextContent("Sẵn sàng1"));
+    await waitFor(() => expect(tab).toHaveTextContent(/Sẵn sàng\s*1/));
     fireEvent.click(tab);
 
     await waitFor(() => expect(getList).toHaveBeenLastCalledWith(expect.objectContaining({

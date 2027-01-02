@@ -1,5 +1,5 @@
-import { CloseOutlined, FilterOutlined } from "@ant-design/icons";
 import { Button, Drawer, Select, Space, Tag } from "antd";
+import { ListFilter, X } from "lucide-react";
 import { useCallback, type Dispatch, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -119,7 +119,7 @@ export const ResourceFilterDrawer = ({
       extra={
         <Button
           aria-label={t("actions.close", { defaultValue: "Đóng" })}
-          icon={<CloseOutlined />}
+          icon={<X />}
           onClick={handleDrawerClose}
           type="text"
         />
@@ -151,7 +151,7 @@ export const ResourceFilterDrawer = ({
       }}
       title={
         <Space align="center" size={8}>
-          <FilterOutlined />
+          <ListFilter />
           <span>{t("filters.filterButton", { defaultValue: "Bộ lọc" })}</span>
           {activeOtherCount > 0 ? (
             <Tag color="blue">{activeOtherCount}</Tag>

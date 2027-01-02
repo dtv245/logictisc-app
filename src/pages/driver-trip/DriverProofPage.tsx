@@ -1,5 +1,6 @@
 /** Biên bản giao hàng: ảnh vừa chụp, người ký, số kiện nhận và kiện hỏng. */
-import { Button, Checkbox, Form, Input, InputNumber } from "antd";
+import { Button, Checkbox, Form, Input } from "antd";
+import { useTranslation } from "react-i18next";
 import { Navigate, useParams } from "react-router-dom";
 
 import { CallButton } from "@/components/driver-trip/CallButton";
@@ -9,10 +10,14 @@ import { OutboxNotice } from "@/components/driver-trip/OutboxNotice";
 import { PhotoPreview } from "@/components/driver-trip/PhotoPreview";
 import { PhotoTiles } from "@/components/driver-trip/PhotoTiles";
 import { ProofChecks } from "@/components/driver-trip/ProofChecks";
+import { NumberInput } from "@/components/forms/NumberInput";
 import { driverTripPaths } from "@/constants/driverTripPaths";
 import { useDriverTripView } from "@/hooks/driver-trip/useDriverTrip";
 import { useDriverTripText } from "@/hooks/driver-trip/useDriverTripText";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import { currentStop, nextStep } from "@/utils/driver-trip/driverTrip";
+import { numberRangeRule } from "@/utils/forms/fieldValidators";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 interface ProofForm {
   damaged: number;
@@ -24,9 +29,11 @@ interface ProofForm {
 }
 
 export const DriverProofPage = () => {
+  const { t } = useTranslation();
   const { stopId } = useParams();
   const { outbox, photo, record, takePhoto, token, trip } = useDriverTripView();
   const { join, packages, text } = useDriverTripText();
+  const guard = useSubmitGuard();
   const [form] = Form.useForm<ProofForm>();
   const isRefused = Form.useWatch("isRefused", form) === true;
   const damaged = Form.useWatch("damaged", form) ?? 0;
@@ -41,20 +48,21 @@ export const DriverProofPage = () => {
   const total = stop.packages;
   const isLastStop = trip.stops.at(-1)?.id === stop.id;
 
-  const send = ({ damaged: broken, damagedPhotos = [], received, refusalReason, signerName }: ProofForm) => {
-    if (!taken) return;
-    record({
-      at: new Date().toISOString(),
-      damaged: broken,
-      photos: [taken.file, ...(broken > 0 ? damagedPhotos : [])],
-      position: taken.position,
-      received,
-      refusalReason: isRefused ? (refusalReason?.trim() ?? null) : null,
-      signerName: isRefused ? null : (signerName?.trim() ?? null),
-      stopId: stop.id,
-      type: "proof",
+  const send = ({ damaged: broken, damagedPhotos = [], received, refusalReason, signerName }: ProofForm) =>
+    void guard(() => {
+      if (!taken) return;
+      return record({
+        at: new Date().toISOString(),
+        damaged: broken,
+        photos: [taken.file, ...(broken > 0 ? damagedPhotos : [])],
+        position: taken.position,
+        received,
+        refusalReason: isRefused ? (refusalReason?.trim() ?? null) : null,
+        signerName: isRefused ? null : (signerName?.trim() ?? null),
+        stopId: stop.id,
+        type: "proof",
+      });
     });
-  };
   const sendLabel = isRefused ? "proof.sendRefused" : isLastStop ? "proof.sendLast" : "proof.send";
 
   return (
@@ -85,8 +93,10 @@ export const DriverProofPage = () => {
             initialValues={{ damaged: 0, received: total ?? undefined }}
             layout="vertical"
             onFinish={send}
+            onKeyDown={preventEnterSubmit}
             scrollToFirstError
             size="large"
+            validateTrigger="onBlur"
           >
             {isRefused ? (
               <Form.Item label={text("proof.reason")} name="refusalReason" rules={[{ message: text("proof.reasonRequired"), required: true, whitespace: true }]}>
@@ -110,6 +120,7 @@ export const DriverProofPage = () => {
                 name="received"
                 rules={[
                   { message: text("proof.countRequired"), required: true },
+                  numberRangeRule({ message: t("forms.validation.nonNegative"), min: 0 }),
                   {
                     validator: async (_, received: number | undefined) => {
                       const sum = (received ?? 0) + ((form.getFieldValue("damaged") as number | undefined) ?? 0);
@@ -120,10 +131,15 @@ export const DriverProofPage = () => {
                   },
                 ]}
               >
-                <InputNumber inputMode="numeric" min={0} precision={0} />
+                <NumberInput inputMode="numeric" precision={0} />
               </Form.Item>
-              <Form.Item label={text("proof.damaged")} name="damaged" normalize={(value: number | null) => value ?? 0}>
-                <InputNumber inputMode="numeric" min={0} precision={0} />
+              <Form.Item
+                label={text("proof.damaged")}
+                name="damaged"
+                normalize={(value: number | null) => value ?? 0}
+                rules={[numberRangeRule({ message: t("forms.validation.nonNegative"), min: 0 })]}
+              >
+                <NumberInput inputMode="numeric" precision={0} />
               </Form.Item>
             </div>
             {damaged > 0 ? (

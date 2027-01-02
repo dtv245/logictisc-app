@@ -10,6 +10,7 @@ import axios from "axios";
 
 import { initializeAppI18n } from "../../src/locales";
 import { ThemeProvider } from "../../src/components/layout/ThemeProvider";
+import "@fontsource-variable/inter";
 import "@/styles/global.scss";
 import { AppLayout } from "../../src/components/layout/AppLayout";
 import { LoadShow } from "../../src/pages/loads/show";

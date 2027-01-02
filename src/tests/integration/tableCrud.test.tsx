@@ -1,7 +1,7 @@
 /**
  * Kiểm tra các tiêu chí chuẩn hoá Table CRUD với Modal và Thông báo (KAN-86).
  *
- * AC02: Edit mở modal và form nhận đúng record được chọn.
+ * AC02: Edit mở trang sửa của đúng record được chọn.
  * AC03: View mở modal và chỉ fetch detail khi được mở.
  * AC04: Delete luôn có popup xác nhận trước khi gọi API, nêu rõ tên record và cảnh báo không thể hoàn tác.
  * AC05: Create/Update/Delete đều có loading state và thông báo success/error.
@@ -13,16 +13,17 @@
 import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
 import { ActionButtons } from "@/components/crud/ActionButtons";
 import { ResourceActionContext } from "@/components/crud/ResourceActionContext";
-import { ResourceEditModal } from "@/components/crud/ResourceEditModal";
+import { ResourceListPage } from "@/components/crud/ResourceListPage";
 import { initializeAppI18n } from "@/locales";
 import { Refine, type BaseRecord, type DataProvider } from "@refinedev/core";
+import routerProvider from "@refinedev/react-router-v6";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { App as AntdApp } from "antd";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import type { i18n as I18nInstance } from "i18next";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const queryClient = new QueryClient({
@@ -56,6 +57,7 @@ const renderWithProviders = (node: ReactNode) => {
       <QueryClientProvider client={queryClient}>
         <Refine
           dataProvider={mockDataProvider}
+          routerProvider={routerProvider}
           resources={[
             {
               name: "loads",
@@ -177,24 +179,21 @@ describe("Table CRUD UX — ActionButtons & Delete Popconfirm (AC04, AC05, AC07,
   });
 });
 
-describe("Table CRUD UX — Edit Modal (AC02, AC05, AC06, AC07)", () => {
-  it("ResourceEditModal hiển thị modal sửa khi visible = true (AC02)", async () => {
-    const onClose = vi.fn();
+const Address = () => <output data-testid="address">{useLocation().pathname}</output>;
 
+describe("Table CRUD UX — sửa từ danh sách (AC02)", () => {
+  it("bấm Sửa ở ngăn xem nhanh thì mở trang sửa của đúng bản ghi", async () => {
+    vi.mocked(mockDataProvider.getList).mockResolvedValue({ data: [{ id: "cust-55", name: "Công ty ABC" }], total: 1 });
+    vi.mocked(mockDataProvider.getOne).mockResolvedValue({ data: { id: "cust-55", name: "Công ty ABC", status: "active" } });
     renderWithProviders(
-      <ResourceEditModal
-        id="load-1"
-        onClose={onClose}
-        resource="loads"
-        visible={true}
-      />,
+      <>
+        <ResourceListPage columns={[{ dataIndex: "name", key: "name", title: "Tên" }]} resource="customers" />
+        <Address />
+      </>,
     );
 
-    await waitFor(() => {
-      expect(screen.getByRole("dialog")).toBeInTheDocument();
-      expect(screen.getByText("Sửa Đơn hàng")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /Lưu/i })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /Hủy/i })).toBeInTheDocument();
-    });
+    fireEvent.click(await screen.findByText("Công ty ABC"));
+    fireEvent.click(await screen.findByRole("button", { name: "Sửa" }));
+    await waitFor(() => expect(screen.getByTestId("address")).toHaveTextContent("/customers/edit/cust-55"));
   });
 });

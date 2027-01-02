@@ -77,7 +77,7 @@ describe("PaymentList", () => {
     const drawer = await screen.findByRole("dialog");
     fireEvent.click(await within(drawer).findByRole("button", { name: "Hủy phiếu" }));
     const reason = await screen.findByLabelText("Lý do hủy");
-    const confirm = () => fireEvent.click(within(reason.closest("form")!).getByRole("button", { name: "Hủy phiếu" }));
+    const confirm = () => fireEvent.click(within(reason.closest<HTMLElement>(".ant-modal")!).getByRole("button", { name: "Hủy phiếu" }));
     confirm();
     expect(await screen.findByText("Nhập lý do hủy.")).toBeInTheDocument();
     fireEvent.change(reason, { target: { value: "Ghi nhầm hóa đơn" } });

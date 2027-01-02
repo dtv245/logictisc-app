@@ -12,8 +12,6 @@ export interface Product {
   active: boolean;
 }
 
-export type ProductFormValues = Omit<Product, "id">;
-
 export interface ProductSearchValues {
   name?: string;
 }

@@ -1,6 +1,6 @@
 /** Định nghĩa columns cho DVIR resource với chuẩn UX/a11y và Design Tokens. */
+import { Ban } from "lucide-react";
 import { Link } from "react-router-dom";
-import { StopOutlined } from "@ant-design/icons";
 import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crud/crudColumns";
 import { displayValue } from "@/utils/formatters/display";
@@ -12,14 +12,14 @@ import type { DvirReport } from "@/types/dvir/dvir.types";
  * Ánh xạ trạng thái kết quả kiểm tra xe sang StatusTone / StyleConfig:
  * - safe: Tone success (xanh lá, contrast >= 4.5:1)
  * - defect_found: Tone warning (cam, contrast >= 4.5:1)
- * - out_of_service: Tone error (đỏ) kèm icon StopOutlined & nhãn chữ đáp ứng WCAG 2.1 AA
+ * - out_of_service: Tone error (đỏ) kèm icon Ban & nhãn chữ đáp ứng WCAG 2.1 AA
  */
 export const dvirResultMap: Record<string, StatusTone | StatusStyleConfig> = {
   safe: "success",
   defect_found: "warning",
   out_of_service: {
     tone: "error",
-    icon: <StopOutlined style={{ fontSize: 12 }} aria-hidden="true" />,
+    icon: <Ban aria-hidden size={12} />,
   },
 };
 

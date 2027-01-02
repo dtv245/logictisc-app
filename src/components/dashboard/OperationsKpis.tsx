@@ -1,12 +1,5 @@
 /** Sáu ô số của tab vận hành. Người không được đọc chuyến hay tài xế thì không thấy ô tương ứng. */
-import {
-  AlertOutlined,
-  CarOutlined,
-  InboxOutlined,
-  NodeIndexOutlined,
-  SafetyCertificateOutlined,
-  WarningOutlined,
-} from "@ant-design/icons";
+import { ClockAlert, IdCard, Package, Route, TriangleAlert, Truck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { KpiCards, type Kpi } from "@/components/dashboard/KpiCards";
@@ -33,7 +26,7 @@ export const OperationsKpis = ({ data }: { data: OperationsToday }) => {
 
   const items: (Kpi | null)[] = [
     {
-      icon: <InboxOutlined />,
+      icon: <Package />,
       key: "open",
       label: text("open"),
       state: loads.state,
@@ -44,7 +37,7 @@ export const OperationsKpis = ({ data }: { data: OperationsToday }) => {
     },
     can.trips
       ? {
-          icon: <NodeIndexOutlined />,
+          icon: <Route />,
           key: "trips",
           label: text("trips"),
           state: trips.state,
@@ -56,7 +49,7 @@ export const OperationsKpis = ({ data }: { data: OperationsToday }) => {
       : null,
     can.trips
       ? {
-          icon: <AlertOutlined />,
+          icon: <ClockAlert />,
           isAlarming: late.length > 0,
           key: "late",
           label: text("late"),
@@ -71,7 +64,7 @@ export const OperationsKpis = ({ data }: { data: OperationsToday }) => {
       : null,
     can.trucks
       ? {
-          icon: <CarOutlined />,
+          icon: <Truck />,
           key: "ready",
           label: text("ready"),
           state: fleet.state,
@@ -83,7 +76,7 @@ export const OperationsKpis = ({ data }: { data: OperationsToday }) => {
         }
       : null,
     {
-      icon: <WarningOutlined />,
+      icon: <TriangleAlert />,
       isAlarming: incidents.items.length > 0,
       key: "incidents",
       label: text("incidents"),
@@ -95,7 +88,7 @@ export const OperationsKpis = ({ data }: { data: OperationsToday }) => {
     },
     can.drivers
       ? {
-          icon: <SafetyCertificateOutlined />,
+          icon: <IdCard />,
           key: "expiring",
           label: text("expiring"),
           state: expiring.state,

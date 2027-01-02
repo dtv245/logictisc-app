@@ -11,6 +11,9 @@ export const LOAD_SOURCE_CODES = ["MANUAL", "CUSTOMER_PORTAL", "EDI", "API", "LO
 /** Loại đơn cho chọn mới; giá từng loại do bảng giá ở backend quyết định. */
 export const LOAD_SERVICE_CODES = ["STANDARD", "EXPEDITED", "REEFER", "FLATBED"] as const;
 
+/** Mọi mã loại đơn hợp lệ mà backend chấp nhận (gồm cả đơn cũ FTL, LTL, DRY_VAN). */
+export const LOAD_KNOWN_TYPE_CODES = [...LOAD_SERVICE_CODES, "FTL", "LTL", "DRY_VAN"] as const;
+
 export const LOAD_FORM_DEFAULTS = {
   isInProximity: false,
   deliveryCostCurrency: LOAD_PRICING_CURRENCY,

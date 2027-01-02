@@ -8,9 +8,11 @@ import { useShow } from "@refinedev/core";
 import { Alert, Button, Descriptions, Empty } from "antd";
 
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 import { isLegacyDraftInvoice } from "@/utils/invoices/invoiceMutability";
 import { isPaymentEditable } from "@/utils/payments/paymentMutability";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import type { ApiError } from "@/types/api.types";
 
@@ -37,6 +39,7 @@ const formatValue = (value: unknown, emptyValue: string): string => {
 
 export const ResourceShowPage = ({ resource }: ResourceShowPageProps) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   // useShow giữ query key, loading và error lifecycle đồng nhất với Refine.
   const { queryResult } = useShow<BaseRecord, ApiError>({ resource });
   const entries = getRecordEntries(queryResult.data?.data);
@@ -64,18 +67,28 @@ export const ResourceShowPage = ({ resource }: ResourceShowPageProps) => {
   const isEmpty = !queryResult.isLoading && entries.length === 0;
 
   return (
-    <Show isLoading={queryResult.isLoading} canDelete={getResourceCapabilities(resource).delete} canEdit={getResourceCapabilities(resource).edit && (resource !== "invoices" || isLegacyDraftInvoice(queryResult.data?.data)) && (resource !== "payments" || isPaymentEditable(queryResult.data?.data))}>
-      {isEmpty ? (
-        <Empty />
-      ) : (
-        <Descriptions bordered column={{ xs: 1, sm: 2, md: 2, lg: 2 }}>
-          {entries.map(([field, value]) => (
-            <Descriptions.Item key={field} label={field}>
-              <TextField value={formatValue(value, emptyValue)} />
-            </Descriptions.Item>
-          ))}
-        </Descriptions>
-      )}
-    </Show>
+    <div className="resource-list-page">
+      <PageHeader onBack={() => navigate(-1)} title={t(`resources.${resource}`)} />
+      <Show
+        breadcrumb={false}
+        canDelete={getResourceCapabilities(resource).delete}
+        canEdit={getResourceCapabilities(resource).edit && (resource !== "invoices" || isLegacyDraftInvoice(queryResult.data?.data)) && (resource !== "payments" || isPaymentEditable(queryResult.data?.data))}
+        goBack={null}
+        isLoading={queryResult.isLoading}
+        title={null}
+      >
+        {isEmpty ? (
+          <Empty />
+        ) : (
+          <Descriptions bordered column={{ xs: 1, sm: 2, md: 2, lg: 2 }}>
+            {entries.map(([field, value]) => (
+              <Descriptions.Item key={field} label={field}>
+                <TextField value={formatValue(value, emptyValue)} />
+              </Descriptions.Item>
+            ))}
+          </Descriptions>
+        )}
+      </Show>
+    </div>
   );
 };

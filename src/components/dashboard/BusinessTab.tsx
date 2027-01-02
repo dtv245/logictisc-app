@@ -1,25 +1,25 @@
-/** Tab "Kinh doanh": tháng này lời lỗ ra sao. Chỉ dựng khi người dùng được xem báo cáo tài chính. */
+/** Các thẻ của trang Báo cáo: tháng này lời lỗ ra sao. Chỉ dựng khi người dùng được xem báo cáo tài chính. */
 import dayjs from "dayjs";
 
 import { BusinessKpis } from "@/components/dashboard/BusinessKpis";
-import { ExportButton } from "@/components/dashboard/ExportButton";
 import { CostCard, CustomerCard, ReceivablesCard } from "@/components/dashboard/MoneyCards";
 import { DriverRankingCard, LanesCard } from "@/components/dashboard/RankingCards";
 import { OnTimeCard, RevenueCard } from "@/components/dashboard/TrendCards";
-import { useBusinessReports } from "@/hooks/dashboard/useBusinessReports";
-import { profitableLanes } from "@/utils/dashboard/reports";
+import type { BusinessReports } from "@/hooks/dashboard/useBusinessReports";
+import type { LaneRow } from "@/utils/dashboard/reports";
 
-const SHOWN_LANES = 5;
+interface BusinessTabProps {
+  lanes: readonly LaneRow[];
+  now: number;
+  reports: BusinessReports;
+}
 
-export const BusinessTab = ({ now }: { now: number }) => {
-  const reports = useBusinessReports(now);
+export const BusinessTab = ({ lanes, now, reports }: BusinessTabProps) => {
   const { trend } = reports;
-  const lanes = profitableLanes(reports.lanes.data, SHOWN_LANES);
   const today = dayjs(now);
 
   return (
     <div className="overview-grid">
-      <div className="overview-toolbar"><ExportButton lanes={lanes} reports={reports} /></div>
       <BusinessKpis previousMonth={today.subtract(1, "month").month() + 1} reports={reports} />
       <RevenueCard now={now} points={trend.points} state={trend.financial} />
       <OnTimeCard points={trend.points} reports={reports} state={trend.onTime} />

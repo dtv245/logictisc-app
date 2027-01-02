@@ -59,4 +59,23 @@ describe("CustomerForm", () => {
     rerender(<CustomerHarness isModal />);
     expect(screen.queryByRole("button", { name: "Thêm khách hàng" })).not.toBeInTheDocument();
   });
+
+  it("L-14: chặn số điện thoại và mã số thuế Việt Nam sai định dạng", async () => {
+    const onFinish = vi.fn();
+    render(<CustomerHarness onFinish={onFinish} />);
+
+    fireEvent.change(screen.getByLabelText(/Tên khách hàng/), { target: { value: "Minh Long" } });
+    fireEvent.change(screen.getByLabelText("Điện thoại"), { target: { value: "abc phone" } });
+    fireEvent.change(screen.getByLabelText("Mã số thuế"), { target: { value: "abc" } });
+    fireEvent.submit(document.querySelector("form")!);
+
+    expect(await screen.findByText(/8 đến 15 chữ số/)).toBeInTheDocument();
+    expect(await screen.findByText(/10 số, 12 số/)).toBeInTheDocument();
+    expect(onFinish).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("Điện thoại"), { target: { value: "0901 234 567" } });
+    fireEvent.change(screen.getByLabelText("Mã số thuế"), { target: { value: "0312345678-001" } });
+    fireEvent.submit(document.querySelector("form")!);
+    await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
+  });
 });

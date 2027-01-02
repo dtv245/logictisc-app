@@ -16,6 +16,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { CustomerLandingPage } from "@/pages/customer/CustomerLandingPage";
 
 import { AppBootstrap, type AppBootstrapProps } from "@/components/layout/AppBootstrap";
+import { UnsavedChangesGuard } from "@/components/forms/UnsavedChangesGuard";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { resolveLarkLoginUrl } from "@/config/apiBaseUrl";
 import {
@@ -43,7 +44,7 @@ import { isClientError } from "@/utils/http/isClientError";
 import { setLogisticsApiClient } from "@/lib/apiClient";
 import { AuthSessionManager } from "@/providers/auth-provider/sessionManager";
 
-/** Thông báo nổi nằm dưới đầu trang cao 56, để không che chuông và menu tài khoản. */
+/** Thông báo nổi nằm dưới thanh đầu trang cao 56, để không che ô tìm và nút chính của trang. */
 const CORNER_NOTICES = { top: 64 };
 
 export interface AppProps
@@ -214,6 +215,7 @@ export function RuntimeApplication({
           syncWithLocation: true,
         }}
       >
+        <UnsavedChangesGuard />
         <AppRouter
           download={runtime.download}
           diagnosticsState={state}

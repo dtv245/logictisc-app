@@ -70,13 +70,14 @@ beforeEach(() => {
 });
 
 describe("bảng đơn hàng", () => {
-  it("hiện khách, tuyến, hàng, cước; đổi dặm, pound, ft³ sang km, kg, m³", async () => {
-    await renderTable([base]);
+  it("hiện khách, tuyến, hàng, cước, km và biển số xe trong đúng 8 cột; đổi dặm, pound, ft³ sang km, kg, m³", async () => {
+    expect(loadColumns).toHaveLength(8);
+    await renderTable([{ ...base, assignedTruckNumber: "51C-482.16" }]);
 
     const cells = within(row(1024));
     for (const text of [
       "Minh Phát", "Dĩ An, Bình Dương", "đến Cần Thơ", "4.000 kg", "12 m³",
-      "Ghép xe", "Nhập tay", "183", "6.800.000", "Chờ xe",
+      "Ghép xe", "Nhập tay", "183 km", "6.800.000", "Chờ xe", "51C-482.16",
     ]) expect(cells.getByText(text)).toBeInTheDocument();
   });
 
@@ -90,8 +91,7 @@ describe("bảng đơn hàng", () => {
     expect(cells.getByText("Thiếu kg")).toBeInTheDocument();
     expect(cells.getByText("Chưa có địa chỉ")).toBeInTheDocument();
     expect(cells.getByText("Chưa có giờ")).toBeInTheDocument();
-    expect(cells.getByText("Chưa có")).toBeInTheDocument();
-    expect(cells.getAllByText("—")).toHaveLength(2);
+    expect(cells.getByText("—")).toBeInTheDocument();
   });
 
   it("tiền không phải VND thì luôn kèm đơn vị; loại đơn lạ thì hiện nguyên văn", async () => {

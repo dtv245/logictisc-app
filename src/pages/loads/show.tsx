@@ -3,7 +3,7 @@ import { useCan, useShow } from "@refinedev/core";
 import { Card, Col, Flex, Row, Skeleton } from "antd";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Navigate, useParams, useSearchParams } from "react-router-dom";
 
 import { LoadFinancialPanel } from "@/components/loads/finance/LoadFinancialPanel";
 import { LoadDocumentsPanel } from "@/components/loads/show/LoadDocumentsPanel";
@@ -113,7 +113,8 @@ const LoadDetail = ({ load }: { load: Load }) => {
 
 export const LoadShow = () => {
   const { t } = useTranslation();
-  const { queryResult } = useShow<Load, ApiError>({ resource: "loads" });
+  const { id } = useParams();
+  const { queryResult } = useShow<Load, ApiError>({ ...(id ? { id } : {}), resource: "loads" });
   const { error } = queryResult;
   const load = queryResult.data?.data;
 

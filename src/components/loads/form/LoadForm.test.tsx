@@ -32,7 +32,7 @@ vi.mock("@refinedev/core", async (importOriginal) => ({
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const holder: { form?: FormInstance } = {};
 
-function Harness({ isEdit = false, onFinish }: { isEdit?: boolean; onFinish?: (values: Record<string, unknown>) => void }) {
+function Harness({ initialValues, isEdit = false, onFinish }: { initialValues?: Record<string, unknown>; isEdit?: boolean; onFinish?: (values: Record<string, unknown>) => void }) {
   const [form] = Form.useForm();
   useEffect(() => {
     holder.form = form;
@@ -40,6 +40,7 @@ function Harness({ isEdit = false, onFinish }: { isEdit?: boolean; onFinish?: (v
   return (
     <LoadForm
       form={form}
+      initialValues={initialValues}
       isEdit={isEdit}
       onFinish={onFinish}
       renderActions={(isReady) => (
@@ -107,8 +108,9 @@ describe("LoadForm", () => {
     expect(screen.getByText("Chọn điểm giao hàng hoặc nhập đủ địa chỉ.")).toBeInTheDocument();
     expect(screen.getByText("Chọn ngày giờ lấy.")).toBeInTheDocument();
     expect(screen.getByText(/Chưa có cước\. Chờ báo giá/)).toBeInTheDocument();
-    // Chưa nhập gì về địa chỉ thì không bung cả khối địa chỉ ra.
+    // Chưa nhập gì về địa chỉ thì không bung cả khối địa chỉ ra và không báo lỗi vĩ độ/kinh độ thô.
     expect(screen.getByTestId("load-stop-pickup-address")).not.toBeVisible();
+    expect(screen.queryByText(/Vui lòng nhập vĩ độ|Vui lòng nhập kinh độ/i)).not.toBeInTheDocument();
     expect(onFinish).not.toHaveBeenCalled();
   });
 
@@ -216,5 +218,36 @@ describe("LoadForm hàng hóa", () => {
     expect(screen.getByLabelText("Cước theo bảng giá")).toHaveAttribute("readonly");
     await fill({ distanceKm: 99.9 });
     await waitFor(() => expect(screen.getByLabelText("Quãng đường tính cước")).toHaveValue("99,9"));
+  });
+
+  it("L-09: đơn cũ có nguồn ngoài danh sách thì để ô trống, báo chọn lại và chặn lưu cho tới khi chọn nguồn hợp lệ", async () => {
+    const onFinish = vi.fn();
+    renderForm({ isEdit: true, initialValues: { ...complete, source: "LEGACY_IMPORT" }, onFinish });
+
+    expect(screen.queryByText("LEGACY_IMPORT")).not.toBeInTheDocument();
+    expect(screen.getByText(/Nguồn cũ không còn dùng, hãy chọn lại/i)).toBeInTheDocument();
+
+    save();
+    await waitFor(() => expect(onFinish).not.toHaveBeenCalled());
+    expect((await screen.findAllByText(/Nguồn cũ không còn dùng, hãy chọn lại/i)).length).toBeGreaterThanOrEqual(1);
+
+    await fill({ source: "MANUAL" });
+    await waitFor(() => expect(screen.queryByTestId("enum-legacy-notice")).not.toBeInTheDocument());
+  });
+
+  it("L-08: khi sửa tuyến mà tên đơn đang tự sinh thì tự đổi tên theo tuyến mới", async () => {
+    renderForm({
+      isEdit: true,
+      initialValues: {
+        ...complete,
+        name: "Hồ Chí Minh → Đà Nẵng",
+        destinationAddressCity: "Đà Nẵng",
+        destinationAddressState: "Đà Nẵng",
+      },
+    });
+    await waitFor(() => expect(holder.form?.getFieldValue("name")).toBe("Hồ Chí Minh → Đà Nẵng"));
+
+    await fill({ destinationAddressCity: "Hải Phòng", destinationAddressState: "Hải Phòng" });
+    await waitFor(() => expect(holder.form?.getFieldValue("name")).toBe("Hồ Chí Minh → Hải Phòng"));
   });
 });

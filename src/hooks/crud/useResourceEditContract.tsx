@@ -8,6 +8,7 @@ import type { ApiError } from "@/types/api.types";
 import { normalizeHttpError } from "@/lib/httpError";
 import { createApiErrorNotification } from "@/lib/apiErrorNotification";
 import { buildResourceMutation } from "@/lib/crud/resourceMutation";
+import { isVersionConflictError } from "@/utils/forms/crudNotifications";
 
 type Values = Record<string, unknown>;
 
@@ -19,9 +20,6 @@ interface EditContractOptions {
   /** Chạy sau khi người dùng bỏ bản nháp để lấy giá trị trên máy chủ, để nơi gọi đổi mốc so sánh của mình. */
   onServerAdopted?: (values: Values) => void;
 }
-
-/** Backend trả `VERSION_CONFLICT`; mã sau là tên cũ còn dùng ở vài API. */
-const VERSION_CONFLICT_CODES = ["VERSION_CONFLICT", "CONCURRENT_MODIFICATION_CONFLICT"];
 
 export function useResourceEditContract(
   resource: string,
@@ -88,9 +86,15 @@ export function useResourceEditContract(
     form.resetFields(); Object.entries(serverValues).forEach(([name, value]) => form.setFieldValue(name, value)); setError(null); setServer(null);
     onServerAdopted?.(serverValues);
   };
-  const code = error?.code ?? "";
+  /** C-13: Giữ các giá trị người dùng đã sửa, cập nhật sang version mới nhất của máy chủ để xem lại rồi lưu. */
+  const keepMine = () => {
+    if (!server) return;
+    snapshot.current = { ...server };
+    setError(null);
+    setServer(null);
+  };
   // Only a confirmed version conflict permits comparing and replacing a draft.
-  const isConflict = error?.statusCode === 409 && VERSION_CONFLICT_CODES.includes(code);
+  const isConflict = isVersionConflictError(error);
   // Chỉ so các ô có trên form: người dùng không quyết định được gì với cột chỉ đọc.
   const changed = server
     ? Object.keys(form.getFieldsValue()).filter((key) =>
@@ -102,7 +106,10 @@ export function useResourceEditContract(
       action={isConflict ? <Button loading={reading} onClick={() => void readServer()}>{t("contractAlignment.compareServer")}</Button> : undefined} />
     {server && <><Descriptions bordered size="small" column={1} items={changed.map((key) => ({ key, label: t(`forms.fields.${key}`, { defaultValue: key }),
       children: `${t("contractAlignment.draft")}: ${String(form.getFieldValue(key) ?? "—")} / ${t("contractAlignment.server")}: ${String(serverValues[key] ?? "—")}` }))} />
-      <Button onClick={useServer}>{t("contractAlignment.useServer")}</Button></>}
+      <Space wrap>
+        <Button onClick={useServer}>{t("contractAlignment.useServer")}</Button>
+        <Button onClick={keepMine} type="primary">{t("contractAlignment.keepMine")}</Button>
+      </Space></>}
   </Space>;
-  return { getRecord, prepare, onValuesChange, discardDraft, reportError: setError, feedback };
+  return { getRecord, prepare, onValuesChange, discardDraft, reportError: setError, feedback, isConflict };
 }

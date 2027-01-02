@@ -1,19 +1,23 @@
 /** Hẹn chi trả đúng số thực nhận của bảng lương đã khóa, qua ngân hàng hoặc cổng chi trả đã khai báo. */
-import { Button, Form, Input, Modal, Select, Typography } from "antd";
+import { Button, Form, Input, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { CommandError } from "@/components/ui/CommandError";
+import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
+import { useSubmitError } from "@/hooks/forms/useSubmitError";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
 import type { PayrollPaymentActionsResult } from "@/hooks/payroll/usePayrollPaymentActions";
 import { usePayrollText } from "@/hooks/payroll/usePayrollText";
-import { ApiHttpError } from "@/lib/httpError";
 import type { PayrollItem, SchedulePayrollPaymentPayload } from "@/types/payroll/payroll.dto";
-import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
 
 type PaymentForm = Omit<SchedulePayrollPaymentPayload, "idempotencyKey">;
 
-const isFormField = (name: unknown): name is keyof PaymentForm =>
-  typeof name === "string" && ["paymentMethod", "providerKey", "destinationReference"].includes(name);
+const FORM_ID = "payroll-schedule-form";
+const CODE_FIELDS = { PAYMENT_DESTINATION_NOT_CONFIGURED: "destinationReference" } as const;
 
 interface SchedulePayrollPaymentModalProps {
   actions: PayrollPaymentActionsResult;
@@ -24,9 +28,16 @@ interface SchedulePayrollPaymentModalProps {
 
 export const SchedulePayrollPaymentModal = ({ actions, item, retry }: SchedulePayrollPaymentModalProps) => {
   const { t } = useTranslation();
+  const guard = useSubmitGuard();
   const { money } = usePayrollText();
   const [form] = Form.useForm<PaymentForm>();
   const [isOpen, setIsOpen] = useState(false);
+  const problem = useSubmitError(form, { codeFields: CODE_FIELDS });
+  const discard = useFormDiscardConfirm(form, () => {
+    problem.clear();
+    form.resetFields();
+    setIsOpen(false);
+  });
   // Giữ nguyên khóa khi gửi lại sau lỗi, để backend không ghi hai lần trả.
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const method = Form.useWatch("paymentMethod", form);
@@ -34,49 +45,43 @@ export const SchedulePayrollPaymentModal = ({ actions, item, retry }: SchedulePa
   const text = (key: string) => t(`payrollRuns.pay.${key}`);
   const title = text(retry ? "retry" : "schedule");
 
-  const submit = async (values: PaymentForm) => {
-    const destination = values.destinationReference?.trim();
-    try {
-      const payment = await actions.execute({
-        action: "schedule",
-        itemId: item.id,
-        payload: {
-          idempotencyKey,
-          paymentMethod: values.paymentMethod,
-          providerKey: values.providerKey.trim(),
-          ...(destination ? { destinationReference: destination } : {}),
-        },
-      });
-      if (!payment) return;
-      setIsOpen(false);
-      form.resetFields();
-      setIdempotencyKey(crypto.randomUUID());
-    } catch (error) {
-      // Lỗi chung đã hiện trong hộp thoại, ở đây chỉ gắn lỗi vào từng ô.
-      if (!(error instanceof ApiHttpError) || !error.errors) return;
-      applyBackendFieldErrors({
-        scrollToField: (name, options) => {
-          if (isFormField(name)) form.scrollToField(name, options);
-        },
-        setFields: (fields) => form.setFields(fields.flatMap(({ errors, name }) => (isFormField(name) ? [{ errors, name }] : []))),
-      }, error.errors);
-    }
-  };
+  const submit = (values: PaymentForm) =>
+    guard(async () => {
+      problem.clear();
+      const destination = values.destinationReference?.trim();
+      try {
+        const payment = await actions.execute({
+          action: "schedule",
+          itemId: item.id,
+          payload: {
+            idempotencyKey,
+            paymentMethod: values.paymentMethod,
+            providerKey: values.providerKey.trim(),
+            ...(destination ? { destinationReference: destination } : {}),
+          },
+        });
+        if (!payment) return;
+        setIsOpen(false);
+        form.resetFields();
+        setIdempotencyKey(crypto.randomUUID());
+      } catch (error) {
+        problem.fail(error);
+      }
+    });
 
   return (
     <>
       <Button disabled={actions.pending} onClick={() => setIsOpen(true)}>{title}</Button>
-      <Modal
-        cancelButtonProps={{ disabled: actions.pending }}
-        cancelText={t("actions.cancel")}
-        closable={!actions.pending}
+      <ResourceModalFrame
         confirmLoading={actions.pending}
-        keyboard={!actions.pending}
-        maskClosable={!actions.pending}
+        errorAlert={problem.message}
+        formId={FORM_ID}
         okText={title}
-        onCancel={() => setIsOpen(false)}
-        onOk={form.submit}
+        onCancel={() => {
+          if (!actions.pending) discard.onCancel();
+        }}
         open={isOpen}
+        size="compact"
         title={title}
       >
         <Typography.Paragraph>
@@ -84,10 +89,24 @@ export const SchedulePayrollPaymentModal = ({ actions, item, retry }: SchedulePa
           <br />
           <Typography.Text type="secondary">{text("scheduleNote")}</Typography.Text>
         </Typography.Paragraph>
-        <CommandError error={actions.error} />
-        <Form form={form} layout="vertical" onFinish={(values) => void submit(values)}>
-          <Form.Item label={text("method")} name="paymentMethod" rules={[{ required: true }]}>
-            <Select options={(["BANK_TRANSFER", "STRIPE"] as const).map((value) => ({ label: text(`methods.${value}`), value }))} />
+        <Form
+          form={form}
+          id={FORM_ID}
+          layout="vertical"
+          onFinish={(values) => void submit(values)}
+          onKeyDown={preventEnterSubmit}
+          scrollToFirstError
+          validateTrigger="onBlur"
+        >
+          <Form.Item
+            label={text("method")}
+            name="paymentMethod"
+            rules={[
+              { required: true },
+              allowedEnumRule(["BANK_TRANSFER", "STRIPE"], t("forms.enum.legacyValue")),
+            ]}
+          >
+            <EnumSelect options={(["BANK_TRANSFER", "STRIPE"] as const).map((value) => ({ label: text(`methods.${value}`), value }))} />
           </Form.Item>
           <Form.Item label={text("provider")} name="providerKey" rules={[{ max: 100, required: true, whitespace: true }]}>
             <Input maxLength={100} />
@@ -96,7 +115,7 @@ export const SchedulePayrollPaymentModal = ({ actions, item, retry }: SchedulePa
             <Input.Password autoComplete="off" maxLength={200} />
           </Form.Item>
         </Form>
-      </Modal>
+      </ResourceModalFrame>
     </>
   );
 };

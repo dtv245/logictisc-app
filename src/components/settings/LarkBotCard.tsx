@@ -1,5 +1,5 @@
-import { SendOutlined } from "@ant-design/icons";
 import { Button, Card, Checkbox, Flex, Space, Switch, Table, Typography } from "antd";
+import { Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { StatusTag } from "@/components/ui/StatusTag";
@@ -87,7 +87,7 @@ export const LarkBotCard = ({ bot, isBusy, run }: LarkBotCardProps) => {
         <Typography.Text type="secondary">{text("privacy")}</Typography.Text>
         <Button
           disabled={isBusy || !bot.isEnabled}
-          icon={<SendOutlined aria-hidden />}
+          icon={<Send aria-hidden />}
           onClick={() => void run((source) => source.sendTest(), text("testDone"))}
         >
           {text("test")}

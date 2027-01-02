@@ -199,8 +199,8 @@ describe("dvirColumns — Chuẩn hóa UI Báo cáo kiểm tra an toàn xe (DVIR
     // Tag có text nhãn rõ ràng (không chỉ dùng icon/màu)
     expect(oosStatus).toHaveTextContent("Ngừng hoạt động");
 
-    // Tag có icon StopOutlined (anticon-stop) hỗ trợ trực quan
-    const stopIcon = container.querySelector(".anticon-stop");
+    // Tag có biểu tượng cấm hỗ trợ trực quan
+    const stopIcon = container.querySelector(".lucide-ban");
     expect(stopIcon).toBeInTheDocument();
 
     // Tương phản của tông đỏ được đo ở statusPalette.test.ts

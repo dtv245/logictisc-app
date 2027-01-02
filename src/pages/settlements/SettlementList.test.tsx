@@ -142,6 +142,107 @@ describe("SettlementList", () => {
     expect(screen.queryByRole("button", { name: /Tính quyết toán/ })).not.toBeInTheDocument();
   });
 
+  describe("mở kỳ lương (F-01)", () => {
+    const openPeriodForm = async () => {
+      const button = await screen.findByRole("button", { name: "Mở kỳ lương" });
+      await waitFor(() => expect(button).not.toHaveClass("ant-btn-loading"));
+      fireEvent.click(button);
+      return screen.findByRole("dialog");
+    };
+    const send = (dialog: HTMLElement) => fireEvent.click(within(dialog).getByRole("button", { name: "Mở kỳ lương" }));
+    const periodsApi = (create: (options: CustomParams) => unknown) => ({
+      ...customs, "/api/pay-periods": (options: CustomParams) => (options.method === "post" ? create(options) : PERIODS),
+    });
+
+    it("điền sẵn kỳ nối sau kỳ cuối rồi gửi đúng nội dung backend nhận", async () => {
+      const create = vi.fn(({ payload }: CustomParams) => ({ id: "pp-new", status: "OPEN", ...(payload as object) }));
+      await open("", { customs: periodsApi(create) });
+      const dialog = await openPeriodForm();
+      expect(within(dialog).getByLabelText("Ngày đầu kỳ")).toHaveValue("16/12/2026");
+      expect(within(dialog).getByLabelText("Ngày cuối kỳ")).toHaveValue("31/12/2026");
+      expect(within(dialog).getByLabelText("Mã kỳ")).toHaveValue("2026-12");
+      send(dialog);
+      await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+      expect(create.mock.calls[0][0].payload).toEqual({ endDate: "2026-12-31", paymentDate: null, periodCode: "2026-12", startDate: "2026-12-16" });
+      expect(await screen.findByText("Đã mở kỳ lương 16/12/2026 đến 31/12/2026")).toBeInTheDocument();
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    });
+
+    it("trùng ngày với kỳ đã có thì báo dưới ô ngày và chưa gửi", async () => {
+      const create = vi.fn();
+      await open("", { customs: periodsApi(create) });
+      const dialog = await openPeriodForm();
+      const start = within(dialog).getByLabelText("Ngày đầu kỳ");
+      fireEvent.mouseDown(start);
+      fireEvent.change(start, { target: { value: "10/12/2026" } });
+      fireEvent.keyDown(start, { code: "Enter", key: "Enter" });
+      send(dialog);
+      expect(await within(dialog).findByText("Trùng ngày với kỳ 01/12/2026 đến 15/12/2026.")).toBeInTheDocument();
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it("backend báo trùng mã thì lời báo nằm dưới ô mã, hộp vẫn mở", async () => {
+      await open("", {
+        customs: periodsApi(() => {
+          throw new ApiHttpError({ code: "PAY_PERIOD_EXISTS", message: "Pay period code already exists", requestId: "period-1", statusCode: 400 });
+        }),
+      });
+      const dialog = await openPeriodForm();
+      send(dialog);
+      await waitFor(() => expect(within(dialog).getByLabelText("Mã kỳ").closest(".ant-form-item")).toHaveClass("ant-form-item-has-error"));
+      expect(within(dialog).queryByTestId("modal-error-alert")).not.toBeInTheDocument();
+      expect(within(dialog).getByLabelText("Mã kỳ")).toHaveValue("2026-12");
+    });
+
+    it("chưa có kỳ nào đang mở thì mở được ngay trong hộp tính quyết toán", async () => {
+      const periods: Record<string, unknown>[] = [PERIODS[1]];
+      await open("", {
+        customs: {
+          ...customs,
+          "/api/pay-periods": ({ method, payload }: CustomParams) => {
+            if (method !== "post") return [...periods];
+            const created = { id: "pp-new", status: "OPEN", ...(payload as object) };
+            periods.push(created);
+            return created;
+          },
+        },
+      });
+      fireEvent.click(await screen.findByRole("button", { name: /Tính quyết toán/ }));
+      const dialog = await screen.findByRole("dialog");
+      expect(await within(dialog).findByText("Chưa có kỳ lương nào đang mở")).toBeInTheDocument();
+      fireEvent.click(within(dialog).getByRole("button", { name: "Mở kỳ lương" }));
+      const period = (await screen.findByLabelText("Mã kỳ")).closest<HTMLElement>(".ant-modal")!;
+      send(period);
+      expect(await within(dialog).findByText("16/11/2026 đến 30/11/2026")).toBeInTheDocument();
+      expect(within(dialog).queryByText("Chưa có kỳ lương nào đang mở")).not.toBeInTheDocument();
+    });
+
+    it("không có quyền tính quyết toán thì không thấy nút", async () => {
+      await open("", { denied: ["settlements:SETTLEMENT_CALCULATE"] });
+      await rowOf("Alex Driver");
+      expect(screen.queryByRole("button", { name: "Mở kỳ lương" })).not.toBeInTheDocument();
+    });
+  });
+
+  it("tài xế chưa có chính sách trả lương thì lời báo có nút sang màn chính sách", async () => {
+    await open("", {
+      customs: {
+        ...customs,
+        "/api/driver-settlements/calculate": () => {
+          throw new ApiHttpError({ code: "DRIVER_PAY_POLICY_UNAVAILABLE", message: "No effective driver pay policy", requestId: "calc-1", statusCode: 409 });
+        },
+      },
+    });
+    await calculate();
+    await pick("Kỳ lương", "01/12/2026 đến 15/12/2026");
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Tính công" }));
+    const alert = await within(dialog).findByTestId("modal-error-alert");
+    expect(alert).toHaveTextContent(/Tài xế chưa có chính sách trả lương/);
+    expect(alert).toHaveTextContent(/calc-1/);
+    expect(within(alert).getByRole("link", { name: "Mở Chính sách lương" })).toHaveAttribute("href", routes.resources.settlements.policies);
+  });
+
   it("đọc danh sách lỗi thì báo lý do và cho thử lại", async () => {
     const { getList } = await open("", {
       failures: { "settlements:list": new ApiHttpError({ code: "SERVER_ERROR", message: "Máy chủ đang bận", requestId: null, statusCode: 500 }) },

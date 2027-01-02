@@ -13,11 +13,11 @@ const REFRESH_MS = 10_000;
 /** Tải lỗi thì thử lại thưa hơn; ngừng hẳn sẽ bỏ sót sự cố nguy cấp tới khi tải lại trang. */
 const REFRESH_AFTER_ERROR_MS = 60_000;
 
-/** Dữ liệu cho chuông trên đầu trang: các tin mới nhất, tự làm mới. */
-export const useNotificationFeed = () => {
+/** Dữ liệu cho chuông: các tin mới nhất, tự làm mới. `enabled` tắt khi khung không có chuông. */
+export const useNotificationFeed = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const { tenant } = useCurrentTenant();
   const access = useCan({ resource: "notifications", action: "list" });
-  const canView = access.data?.can === true;
+  const canView = enabled && access.data?.can === true;
 
   const { data, isLoading, isError, error, refetch, isFetching } =
     useList<Notification>({
@@ -28,7 +28,7 @@ export const useNotificationFeed = () => {
       queryOptions: {
         refetchInterval: (_data, query) =>
           query?.state?.status === "error" ? REFRESH_AFTER_ERROR_MS : REFRESH_MS,
-        enabled: Boolean(tenant?.tenantKey && access.data?.can),
+        enabled: Boolean(tenant?.tenantKey && canView),
         queryKey: ["notification-header", tenant?.tenantKey],
       },
     });

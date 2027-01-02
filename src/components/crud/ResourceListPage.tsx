@@ -1,8 +1,8 @@
 import type { BaseRecord, CrudFilter } from "@refinedev/core";
-import { useCan } from "@refinedev/core";
+import { useCan, useNavigation } from "@refinedev/core";
 import { Col, Row, type TableProps } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { translateOptional } from "@/locales";
 
@@ -12,7 +12,6 @@ import { BaseTable } from "@/components/ui/BaseTable";
 import { RefreshButton } from "@/components/crud/RefreshButton";
 import { ResourceListToolbar } from "@/components/crud/ResourceListToolbar";
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
-import { ResourceEditModal } from "@/components/crud/ResourceEditModal";
 import { ResourceActionContext } from "@/components/crud/ResourceActionContext";
 import { ResourceQuickView } from "@/components/crud/ResourceQuickView";
 import { ResourceStatusTabs } from "@/components/crud/ResourceStatusTabs";
@@ -39,10 +38,13 @@ interface ResourceListPageProps<TData extends BaseRecord> {
     records?: readonly TData[];
     viewId?: string;
   }) => ReactNode;
-  /** Tên thẻ bảng; có tên thì các nút của màn nằm trên thẻ thay vì trên đầu trang. */
+  /** Tên thẻ bảng, khi cạnh bảng còn khối khác. */
   cardTitle?: string;
   columns: ColumnsType<TData>;
   resource: string;
+  /** Nút phụ trên thanh đầu trang; màn hẹp thì xuống đầu nội dung. */
+  extraButtons?: ReactNode;
+  /** Nút chính trên thanh đầu trang. */
   headerButtons?: ReactNode | ((props: { defaultButtons: ReactNode }) => ReactNode);
   /** Khối nằm dưới bảng; có khối này thì bảng cao theo số dòng thay vì lấp hết màn hình. */
   footer?: ReactNode;
@@ -50,8 +52,6 @@ interface ResourceListPageProps<TData extends BaseRecord> {
   filterOptions?: Readonly<Record<string, readonly { label: string; value: string }[]>>;
   /** Bộ lọc khởi tạo của bảng (ví dụ lọc chuyến theo xe từ `?truck=`). */
   initialFilters?: CrudFilter[];
-  /** Màn có form riêng thì mở trang sửa ở đây thay cho popup sửa dựng từ định nghĩa trường. */
-  onEdit?: (id: string | number) => void;
   /** Bấm vào dòng thì mở trang riêng của bản ghi thay cho ngăn xem nhanh. */
   onOpen?: (id: string | number) => void;
   /** Ngăn xem nhanh riêng của màn; bỏ trống thì dùng ngăn chung dựng từ định nghĩa trường. */
@@ -66,12 +66,12 @@ export const ResourceListPage = <TData extends BaseRecord>({
   aside,
   cardTitle,
   columns,
+  extraButtons,
   filterOptions,
   footer,
   resource,
   headerButtons,
   initialFilters,
-  onEdit,
   onOpen,
   quickView,
   summary,
@@ -130,8 +130,6 @@ export const ResourceListPage = <TData extends BaseRecord>({
     setFilters,
   });
 
-  const [editId, setEditId] = useState<string | number | null>(null);
-
   const { closeView, openView, viewId } = useQuickViewParam();
 
   const isEditable = isEditableResourceName(resource);
@@ -166,10 +164,8 @@ export const ResourceListPage = <TData extends BaseRecord>({
     />
   );
 
-  const showEdit = useCallback(
-    (id: string | number) => (onEdit ? onEdit(id) : setEditId(id)),
-    [onEdit],
-  );
+  const { edit } = useNavigation();
+  const showEdit = useCallback((id: string | number) => edit(resource, id), [edit, resource]);
   const openRecord = useCallback(
     ({ id }: BaseRecord) => {
       if (id !== undefined) (onOpen ?? openView)(id);
@@ -219,22 +215,34 @@ export const ResourceListPage = <TData extends BaseRecord>({
     };
   }, [tableProps]);
 
+  const statusTabs = statusControl?.options ? (
+    <ResourceStatusTabs
+      counts={tabCounts}
+      inHeader
+      labelOf={(value) =>
+        statusControl.optionLabels ? t(`${statusControl.optionLabels}.${value}`) : statusLabelOf(value)}
+      onChange={(status) => entityFilters.setFilter(statusControl.field, status)}
+      statuses={statusControl.options}
+      value={entityFilters.value[statusControl.field]}
+    />
+  ) : null;
+
   const tableCard = (
     <div className="resource-list-card">
-      {statusControl?.options ? (
-        <ResourceStatusTabs
+      {filterControls.length > 0 ? (
+        <ResourceListToolbar
+          controls={filterControls}
+          embedded
           extra={refreshButton}
-          counts={tabCounts}
-          labelOf={(value) =>
-            statusControl.optionLabels ? t(`${statusControl.optionLabels}.${value}`) : statusLabelOf(value)}
-          onChange={(status) => entityFilters.setFilter(statusControl.field, status)}
-          statuses={statusControl.options}
-          value={entityFilters.value[statusControl.field]}
+          filterValues={entityFilters.value}
+          onFilterChange={entityFilters.setFilter}
+          onFilterReset={entityFilters.reset}
+          onFiltersApply={entityFilters.setFilters}
+          resource={resource}
         />
       ) : (
         <div className="resource-list-card__bar">
           {cardTitle ? <h2 className="resource-list-card__title">{cardTitle}</h2> : null}
-          {cardTitle ? resolvedHeaderButtons : null}
           {refreshButton}
         </div>
       )}
@@ -245,6 +253,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
         <BaseTable<TData>
           fitToShell={!footer}
           columns={localizedColumns}
+          emptyAction={canCreate ? resolvedHeaderButtons : undefined}
           isFiltered={Object.values(entityFilters.value).some(Boolean)}
           onResetFilters={entityFilters.reset}
           onRowClick={openRecord}
@@ -263,24 +272,13 @@ export const ResourceListPage = <TData extends BaseRecord>({
     <ResourceActionContext.Provider value={actionContext}>
       <div className="resource-list-page">
         <PageHeader
-          breadcrumb={navTrail}
-          extra={cardTitle ? null : resolvedHeaderButtons}
-          showTitle
+          extra={extraButtons}
+          primary={resolvedHeaderButtons}
+          tabs={statusTabs}
           title={navTrail?.at(-1) ?? resourceLabel}
         />
 
         {summary}
-
-        {filterControls.length > 0 ? (
-          <ResourceListToolbar
-            controls={filterControls}
-            filterValues={entityFilters.value}
-            onFilterChange={entityFilters.setFilter}
-            onFilterReset={entityFilters.reset}
-            onFiltersApply={entityFilters.setFilters}
-            resource={resource}
-          />
-        ) : null}
 
         {aside && !tableQueryResult.error ? (
           <Row gutter={[16, 16]}>
@@ -294,15 +292,6 @@ export const ResourceListPage = <TData extends BaseRecord>({
         {footer}
       </div>
 
-      {isEditable && capabilities.edit && !onEdit && (
-        <ResourceEditModal
-          id={editId}
-          onClose={() => setEditId(null)}
-          resource={resource}
-          visible={Boolean(editId)}
-        />
-      )}
-
       {quickView?.({ id: viewId, onClose: closeView })}
       {quickView || onOpen ? null : (
         <ResourceQuickView
@@ -310,11 +299,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
           id={viewId}
           isEditable={canEditRecord}
           onClose={closeView}
-          onEdit={(id) => {
-            // Trang sửa riêng là một địa chỉ mới, nên Quay lại sẽ về đúng ngăn đang xem.
-            if (!onEdit) closeView();
-            showEdit(id);
-          }}
+          onEdit={showEdit}
           resource={resource}
           statusLabelOf={statusLabelOf}
         />

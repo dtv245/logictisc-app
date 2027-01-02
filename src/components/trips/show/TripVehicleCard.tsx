@@ -1,6 +1,6 @@
 /** Xe và tài xế đang chạy chuyến; phân công tài xế mở trong ngăn riêng. */
-import { PhoneOutlined, TeamOutlined } from "@ant-design/icons";
 import { Avatar, Button, Card, Descriptions, Drawer, Flex, Skeleton, Typography } from "antd";
+import { Phone, Users } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -86,11 +86,11 @@ export const TripVehicleCard = ({ canManageDrivers, detail, trip }: TripVehicleC
         />
         <Flex gap={8} wrap>
           {drivers.phone ? (
-            <Button href={telHref(drivers.phone)} icon={<PhoneOutlined />}>
+            <Button href={telHref(drivers.phone)} icon={<Phone />}>
               {text("call")}
             </Button>
           ) : null}
-          <Button icon={<TeamOutlined />} onClick={() => setIsManaging(true)}>
+          <Button icon={<Users />} onClick={() => setIsManaging(true)}>
             {text(canManageDrivers ? "manage" : "history")}
           </Button>
         </Flex>

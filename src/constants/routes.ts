@@ -27,6 +27,7 @@ export const routes = {
   larkSettings: "/settings/lark",
   profitability: "/finance/profitability",
   fleetMileageAttributions: "/fleet/mileage-attributions",
+  reports: "/reports",
   payroll: "/payroll",
   payrollShow: "/payroll/:id",
   payrollReconciliation: "/payroll/reconciliation",
@@ -35,6 +36,8 @@ export const routes = {
   tmsFlow: {
     root: "/tms",
     dispatch: "/tms/dispatch",
+    /** Tab Chờ duyệt của Điều phối. */
+    pending: "/tms/dispatch?view=pending",
     // Legacy: chỉ dùng cho route chuyển hướng
     approvals: "/tms/approvals",
     // Legacy: chỉ dùng cho route chuyển hướng

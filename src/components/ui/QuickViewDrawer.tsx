@@ -41,13 +41,14 @@ export const QuickViewDrawer = ({
       destroyOnHidden
       footer={
         footer ? (
-          <Flex gap={8} justify="flex-end" wrap>
+          <Flex align="center" className="quick-view-drawer__footer" gap={8} justify="space-between" wrap>
             {footer}
           </Flex>
         ) : null
       }
       onClose={onClose}
       open={open}
+      rootClassName="quick-view-drawer-root"
       title={
         <Flex align="center" gap={8}>
           <Typography.Text ellipsis={{ tooltip: title }} strong>

@@ -8,7 +8,6 @@ import { TwoLineCell } from "@/components/ui/TwoLineCell";
 
 const THEME_STORAGE_KEY = "logistics_theme";
 const LANGUAGE_STORAGE_KEY = "logistics_language";
-const TITLE_ID = "settings-title";
 const LANGUAGES = [
   { label: "Tiếng Việt", value: "vi" },
   { label: "English", value: "en" },
@@ -41,11 +40,8 @@ export function SettingsPage() {
   };
 
   return (
-    <main aria-labelledby={TITLE_ID} className="resource-list-page">
+    <div className="resource-list-page">
       <PageHeader
-        breadcrumb={[t("settings.title"), t("settings.general")]}
-        id={TITLE_ID}
-        showTitle
         summary={t("settings.description")}
         title={t("settings.general")}
       />
@@ -68,6 +64,6 @@ export function SettingsPage() {
           </List.Item>
         </List>
       </Card>
-    </main>
+    </div>
   );
 }

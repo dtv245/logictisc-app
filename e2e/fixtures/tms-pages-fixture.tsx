@@ -12,10 +12,12 @@ import { initializeAppI18n } from "../../src/locales";
 import { ThemeProvider } from "../../src/components/layout/ThemeProvider";
 import { AppLayout } from "../../src/components/layout/AppLayout";
 import { OperationsDashboardPage } from "../../src/pages/dashboard/OperationsDashboardPage";
+import { DispatchLayout } from "../../src/pages/tms-flow/DispatchLayout";
 import { DispatchPage } from "../../src/pages/tms-flow/DispatchPage";
 import { LiveTrackingPage } from "../../src/pages/tms-flow/LiveTrackingPage";
 import { TmsFlowRoot } from "../../src/router/TmsFlowRoot";
 import { canJwtRolesAccess } from "../../src/providers/access-control-provider/roleMatrix";
+import "@fontsource-variable/inter";
 import "../../src/styles/global.scss";
 import "../../src/styles/app.scss";
 import { setLogisticsApiClient } from "../../src/lib/apiClient";
@@ -93,8 +95,10 @@ root.render(
                 <Route element={<AppLayout />}>
                   <Route path="/tms" element={<TmsFlowRoot />}>
                     <Route index element={<OperationsDashboardPage />} />
-                    <Route path="dispatch" element={<DispatchPage />} />
-                    <Route path="live-tracking" element={<LiveTrackingPage />} />
+                    <Route element={<DispatchLayout />}>
+                      <Route path="dispatch" element={<DispatchPage />} />
+                      <Route path="live-tracking" element={<LiveTrackingPage />} />
+                    </Route>
                   </Route>
                 </Route>
               </Routes>

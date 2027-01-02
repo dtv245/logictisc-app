@@ -32,7 +32,8 @@ describe("DriverRecordDialog", () => {
 
   it("sửa bằng lái: gửi lại ảnh đang lưu và không ghi đè số bằng bằng chuỗi đã che", async () => {
     const onClose = await show({ kind: "edit", record: license, section: "licenses" });
-    fillField(/Hạng bằng/, "FC");
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: /Hạng bằng/ }));
+    fireEvent.click(await screen.findByTitle("FC, bằng cũ của xe đầu kéo"));
     save();
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
@@ -88,5 +89,32 @@ describe("DriverRecordDialog", () => {
 
     expect(await screen.findByText("790190004821")).toBeInTheDocument();
     expect(driverProfileApi.getSensitiveRecord).toHaveBeenCalledWith("driver-1", "licenses", "bang-1", expect.any(AbortSignal));
+  });
+
+  it("L-10: hạng bằng lái là Select có tìm kiếm (không tự đổi C thành C1) và vẫn hiện được hạng cũ ngoài danh sách", async () => {
+    await show({ kind: "edit", record: { ...license, licenseClass: "B2" }, section: "licenses" });
+    const combobox = screen.getByRole("combobox", { name: /Hạng bằng/ });
+    // Hạng cũ B2 ngoài danh sách vẫn hiện trong ô chọn (ant-select-selection-item của Select).
+    expect(screen.getByTitle("B2")).toBeInTheDocument();
+    fireEvent.mouseDown(combobox);
+    fireEvent.change(combobox, { target: { value: "C" } });
+    expect(document.querySelector(".ant-select-item-option-active")).toBeNull();
+  });
+
+  it("L-11: đóng ngay khi chưa nhập gì", async () => {
+    const cleanClose = await show({ kind: "create", section: "emergency-contacts" });
+    fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    expect(cleanClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("L-11: hỏi trước khi đóng khi đã nhập dở", async () => {
+    const dirtyClose = await show({ kind: "create", section: "emergency-contacts" });
+    fillField(/Họ tên/, "Nguyễn Văn An");
+    fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
+    expect(await screen.findByText("Thay đổi bạn vừa nhập chưa được lưu. Đóng lại thì sẽ mất.")).toBeInTheDocument();
+    expect(dirtyClose).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ thay đổi" }));
+    await waitFor(() => expect(dirtyClose).toHaveBeenCalledTimes(1));
   });
 });

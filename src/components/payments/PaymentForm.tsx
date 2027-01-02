@@ -1,5 +1,5 @@
 /** Form ghi phiếu thu: chọn hóa đơn, nhập tiền khách trả, bên phải là số còn phải thu. */
-import { useNotification } from "@refinedev/core";
+import { useNotification, useWarnAboutChange } from "@refinedev/core";
 import { Alert, Button, Card, Col, Descriptions, Flex, Form, Input, Row, Skeleton, Typography } from "antd";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,10 +13,14 @@ import { MoneyInput } from "@/components/forms/MoneyInput";
 import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { routes } from "@/constants/routes";
 import { useCustomerFormat } from "@/hooks/customers/useCustomerFormat";
+import { useSubmitError } from "@/hooks/forms/useSubmitError";
+import { useSubmitGuard } from "@/hooks/forms/useSubmitGuard";
+import { useDiscardConfirm } from "@/hooks/ui/useDiscardConfirm";
 import { usePayableInvoice, type PayableInvoice } from "@/hooks/payments/usePayableInvoice";
 import { usePaymentCommand } from "@/hooks/payments/usePaymentCommand";
 import { apiErrorText } from "@/utils/http/apiErrorText";
-import { applyBackendFieldErrors } from "@/utils/forms/backendFieldErrors";
+import { preventEnterSubmit } from "@/utils/forms/preventEnterSubmit";
+import { allowUnsavedNavigation } from "@/utils/forms/unsavedGuardBypass";
 import { invoiceStatusLabel, isInvoiceCollectible } from "@/utils/invoices/invoiceStatus";
 import { billingAddressText, customerBillingAddress, isBillingAddressComplete } from "@/utils/payments/billingAddress";
 
@@ -77,9 +81,13 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
   const { t } = useTranslation();
   const { money } = useCustomerFormat();
   const navigate = useNavigate();
+  const guard = useSubmitGuard();
+  const { setWarnWhen } = useWarnAboutChange();
+  const discard = useDiscardConfirm(() => navigate(routes.resources.payments.list));
   const { open: notify } = useNotification();
   const [form] = Form.useForm();
-  const { error, isFrozen, isSaving, run } = usePaymentCommand();
+  const problem = useSubmitError(form);
+  const { isFrozen, isSaving, run } = usePaymentCommand();
   const text = (key: string, values?: Record<string, string>) => t(`payments.form.${key}`, values);
 
   const values = (Form.useWatch([], { form, preserve: true }) ?? {}) as Partial<PaymentCreateValues>;
@@ -99,15 +107,24 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
   const isAddressKnown = Boolean(customer && isBillingAddressComplete(customerBillingAddress(customer)));
   const isAddressOpen = isAddressOpened || (isCustomerSettled && !isAddressKnown);
 
-  const save = async (formValues: PaymentCreateValues) => {
-    const saved = await run(
-      (commands) => (commands.hasCreateIntent() ? commands.retryCreate() : commands.create({ ...formValues, amountCurrency: currency })),
-      { onError: (failure) => applyBackendFieldErrors(form, failure.errors ?? {}) },
-    );
-    if (!saved) return;
-    notify?.({ message: text("saved"), type: "success" });
-    navigate(`${routes.resources.payments.list}?view=${encodeURIComponent(saved.id)}`);
-  };
+  const save = (formValues: PaymentCreateValues) =>
+    guard(async () => {
+      problem.clear();
+      const saved = await run(
+        (commands) => (commands.hasCreateIntent() ? commands.retryCreate() : commands.create({ ...formValues, amountCurrency: currency })),
+        {
+          onError: (failure) => {
+            if (Object.keys(failure.errors ?? {}).some((field) => field.startsWith("billingAddress"))) setIsAddressOpened(true);
+            problem.fail(failure);
+          },
+        },
+      );
+      if (!saved) return;
+      setWarnWhen(false);
+      allowUnsavedNavigation();
+      notify?.({ message: text("saved"), type: "success" });
+      navigate(`${routes.resources.payments.list}?view=${encodeURIComponent(saved.id)}`);
+    });
 
   const blocked = invoice && !isInvoiceCollectible(invoice);
   return (
@@ -117,10 +134,12 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
       initialValues={{ invoiceId: initialInvoiceId }}
       layout="vertical"
       onFinish={(formValues: PaymentCreateValues) => void save(formValues)}
+      onKeyDown={preventEnterSubmit}
       onFinishFailed={({ errorFields }) => {
         if (errorFields.some(({ name }) => String(name[0]).startsWith("billingAddress"))) setIsAddressOpened(true);
       }}
       onValuesChange={(changed: Partial<PaymentCreateValues>) => {
+        setWarnWhen(true);
         if ("invoiceId" in changed) form.resetFields([AMOUNT]);
       }}
       scrollToFirstError
@@ -202,10 +221,10 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
           <Card className="form-aside" title={invoice ? text("summary", { number: String(invoice.number) }) : text("summaryEmpty")}>
             <Flex gap={16} vertical>
               <PayableSummary amount={Number(values.amountAmount ?? 0)} payable={payable} />
-              {error ? (
+              {problem.message ? (
                 <Alert
                   description={isFrozen ? text("unknownResult") : undefined}
-                  message={apiErrorText(error, t, t("queryError.title"))}
+                  message={problem.message}
                   showIcon
                   type="error"
                 />
@@ -214,7 +233,7 @@ export const PaymentForm = ({ initialInvoiceId }: { initialInvoiceId?: string })
                 <Button block disabled={blocked || isSaving} htmlType="submit" loading={isSaving} type="primary">
                   {isFrozen && !isSaving ? t("actions.retry") : t("payments.record")}
                 </Button>
-                <Button block disabled={isSaving} onClick={() => navigate(routes.resources.payments.list)}>{t("actions.cancel")}</Button>
+                <Button block disabled={isSaving} onClick={discard.onCancel}>{t("actions.cancel")}</Button>
               </Flex>
               <Typography.Text type="secondary">{text("pendingNote")}</Typography.Text>
             </Flex>

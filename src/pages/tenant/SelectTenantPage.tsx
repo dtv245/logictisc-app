@@ -2,8 +2,8 @@
  * Cho phép người dùng chọn một tenant đã được backend cấp quyền.
  */
 
-import { BankOutlined } from "@ant-design/icons";
 import { Alert, Button, Card, Space, Typography } from "antd";
+import { Building2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { useApiError } from "@/hooks/ui/useApiError";
@@ -54,7 +54,7 @@ export const SelectTenantPage = () => {
                 <Card key={tenant.tenantKey} size="small" className="tenant-item-card">
                   <div className="tenant-item-content">
                     <div className="tenant-item-info">
-                      <BankOutlined className="tenant-item-icon" aria-hidden="true" />
+                      <Building2 className="tenant-item-icon" aria-hidden="true" />
                       <div className="tenant-item-meta">
                         <Typography.Text
                           strong

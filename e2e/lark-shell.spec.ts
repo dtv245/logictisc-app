@@ -14,7 +14,7 @@ test.describe("mở trong Lark", () => {
     await expect(page.getByRole("heading", { name: "Tổng quan" })).toBeVisible();
     await expect(page.getByRole("banner")).toHaveCount(0);
     const menu = page.locator(".app-sider");
-    await expect(menu).toHaveCSS("width", "56px");
+    await expect(menu).toHaveCSS("width", "64px");
     await page.getByRole("button", { name: "Mở rộng thanh điều hướng" }).click();
     await expect(menu).toHaveCSS("width", "220px");
   });
@@ -40,7 +40,9 @@ test.describe("mở trong Lark", () => {
   test("cờ tắt thì vẫn là khung thường", async ({ page }) => {
     await openApp(page, "/tms", { api: overviewApi() });
     await expect(page.getByRole("banner")).toBeVisible();
-    await expect(page.locator(".app-sider")).toHaveCSS("width", "220px");
+    await expect(page.locator(".app-sider")).toHaveCSS("width", "64px");
+    await expect(page.locator(".app-brand")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Tìm đơn, chuyến, biển số" })).toBeVisible();
   });
 });
 

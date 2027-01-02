@@ -53,7 +53,22 @@ export const LoadRouteCell = ({ load }: LoadCellProps) => {
   const { t } = useTranslation();
   const origin = placeName(load.originAddressCity, load.originAddressState) || t("loadList.noPlace");
   const destination = placeName(load.destinationAddressCity, load.destinationAddressState) || t("loadList.noPlace");
-  return <TwoLineCell main={origin} sub={t("loadList.toDestination", { place: destination })} />;
+  return (
+    <TwoLineCell
+      main={
+        <span className="route-point">
+          <span aria-hidden className="route-point__dot route-point__dot--origin" />
+          <span>{origin}</span>
+        </span>
+      }
+      sub={
+        <span className="route-point">
+          <span aria-hidden className="route-point__dot route-point__dot--destination" />
+          <span>{t("loadList.toDestination", { place: destination })}</span>
+        </span>
+      }
+    />
+  );
 };
 
 export const LoadScheduleCell = ({ load }: LoadCellProps) => {
@@ -84,24 +99,21 @@ export const LoadTypeCell = ({ load }: LoadCellProps) => {
   return <TwoLineCell main={type(load)} sub={source(load)} />;
 };
 
-export const LoadTruckCell = ({ load }: LoadCellProps) => {
-  const { t } = useTranslation();
-  return load.assignedTruckNumber ? (
-    <span className="tabular-nums">{load.assignedTruckNumber}</span>
-  ) : (
-    <span style={MUTED}>{t("loadList.noValue")}</span>
-  );
-};
-
 const EMPTY = <span className="table-cell-empty">—</span>;
 
-export const LoadDistanceCell = ({ load }: LoadCellProps) => <>{useLoadFormat().distance(load) ?? EMPTY}</>;
-
-export const LoadFeeCell = ({ load }: LoadCellProps) => <>{useLoadFormat().fee(load) ?? EMPTY}</>;
+export const LoadFeeCell = ({ load }: LoadCellProps) => {
+  const format = useLoadFormat();
+  const fee = format.fee(load);
+  const km = format.distance(load);
+  return <TwoLineCell main={fee ?? EMPTY} sub={km ? `${km} km` : null} />;
+};
 
 export const LoadStatusCell = ({ load }: LoadCellProps) => (
   <Flex align="flex-start" gap={4} vertical>
     <LoadStatusTags hasBlockingGaps={useRowNextStep(load).hasBlockingGaps} load={load} />
+    {load.assignedTruckNumber ? (
+      <span className="two-line-cell__sub tabular-nums">{load.assignedTruckNumber}</span>
+    ) : null}
   </Flex>
 );
 

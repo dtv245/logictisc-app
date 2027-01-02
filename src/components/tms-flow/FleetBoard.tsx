@@ -1,25 +1,33 @@
-/** Danh sách xe và bản đồ dùng chung một bộ lọc; xe đang chọn nằm trên địa chỉ trang. */
-import { Alert, Button, Grid } from "antd";
-import { useEffect, useRef, useState } from "react";
+/** Tab Theo dõi: danh sách xe và bản đồ dùng chung một bộ lọc; xe đang chọn nằm trên địa chỉ trang. */
+import { Alert, Button, Empty } from "antd";
+import { Truck } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
-import { FleetMap } from "@/components/map/FleetMap";
+import { FleetLayers } from "@/components/map/FleetLayers";
 import { FleetVehicleCard } from "@/components/map/FleetVehicleCard";
+import { WorkspaceMap } from "@/components/tms-flow/DispatchWorkspace";
 import { FleetList } from "@/components/tms-flow/FleetList";
-import type { useFleet } from "@/hooks/tms-flow/useFleet";
+import { SidePanel } from "@/components/tms-flow/SidePanel";
+import { StopReorderCard } from "@/components/tms-flow/StopReorderCard";
+import { TripLogCard } from "@/components/tms-flow/TripLogCard";
+import { TripProgress } from "@/components/tms-flow/TripProgress";
+import { useWorkspace, useWorkspaceUpdatedAt } from "@/components/tms-flow/WorkspaceContext";
+import { useFleet } from "@/hooks/tms-flow/useFleet";
 import { useFleetRoutes } from "@/hooks/tms-flow/useFleetRoutes";
+import { useStopReorder } from "@/hooks/tms-flow/useStopReorder";
 import type { FleetFilter } from "@/types/tms-flow/fleet.types";
 import { filterFleet, parseFleetFilter } from "@/utils/tms-flow/fleet";
+import { workspacePadding } from "@/utils/tms-flow/workspacePadding";
 
-import "./FleetBoard.scss";
-
-export const FleetBoard = ({ fleet }: { fleet: ReturnType<typeof useFleet> }) => {
+export const FleetBoard = ({ isAllowed }: { isAllowed: boolean }) => {
   const { t } = useTranslation();
+  const { panels } = useWorkspace();
+  const fleet = useFleet({ enabled: isAllowed });
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState("");
-  const isWide = Grid.useBreakpoint().xl === true;
-  const cardRef = useRef<HTMLDivElement>(null);
+  useWorkspaceUpdatedAt(fleet.loadedAt);
 
   const filter = parseFleetFilter(params.get("vehicleFilter"));
   const selectedId = params.get("truck") ?? undefined;
@@ -27,6 +35,15 @@ export const FleetBoard = ({ fleet }: { fleet: ReturnType<typeof useFleet> }) =>
   const isMissing = Boolean(selectedId) && !selected && !fleet.isLoading && !fleet.isError;
   const shown = filterFleet(fleet.vehicles, filter, query);
   const routes = useFleetRoutes(fleet.vehicles);
+
+  const reorder = useStopReorder({ refetch: fleet.refetch, vehicle: selected });
+  const offeredStops = reorder.appliedAt ? undefined : reorder.proposal?.stops;
+  /** Cùng xe đó nhưng đi theo thứ tự được đề xuất, để lấy tuyến tím. */
+  const offered = useMemo(
+    () => (selected && offeredStops ? [{ ...selected, stops: offeredStops }] : []),
+    [offeredStops, selected],
+  );
+  const offeredRoute = useFleetRoutes(offered).get(offered[0]?.truck.id ?? "");
 
   const show = (next: { filter?: FleetFilter; truckId?: string }) => {
     const nextFilter = next.filter ?? filter;
@@ -38,31 +55,69 @@ export const FleetBoard = ({ fleet }: { fleet: ReturnType<typeof useFleet> }) =>
       { replace: true },
     );
   };
-  const toggle = (truckId: string) => show({ truckId: truckId === selectedId ? undefined : truckId });
-  const close = () => show({});
+  const close = () => {
+    show({});
+    panels.open("list");
+  };
+  const toggle = (truckId: string) => {
+    if (truckId === selectedId && panels.isOpen("detail")) {
+      close();
+      return;
+    }
+    show({ truckId });
+    panels.open("detail");
+  };
 
-  // Màn hẹp xếp dọc, thẻ xe có thể nằm ngoài khung nhìn khi bấm một xe ở cuối danh sách.
-  useEffect(() => {
-    if (!isWide && selectedId) cardRef.current?.scrollIntoView?.({ block: "nearest" });
-  }, [isWide, selectedId]);
-
-  const card = selected ? (
-    <FleetVehicleCard key={selected.truck.id} onClose={close} route={routes.get(selected.truck.id)} vehicle={selected} />
-  ) : null;
+  const detail = () => {
+    if (isMissing) {
+      return (
+        <Alert
+          action={<Button onClick={close} size="small">{t("fleetMap.card.close")}</Button>}
+          message={t("fleetMap.card.missing")}
+          showIcon
+          type="warning"
+        />
+      );
+    }
+    if (!selected) {
+      return (
+        <Empty
+          className="side-panel__empty"
+          description={t("fleetMap.detail.empty")}
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+        />
+      );
+    }
+    return (
+      <>
+        <StopReorderCard
+          isReference={offeredRoute?.isReference === true}
+          key={`reorder-${selected.truck.id}`}
+          reorder={reorder}
+          vehicle={selected}
+        />
+        <div className="panel-card panel-card--flush">
+          <FleetVehicleCard
+            key={selected.truck.id}
+            onClose={close}
+            route={routes.get(selected.truck.id)}
+            vehicle={selected}
+          />
+        </div>
+        {selected.trip ? <TripLogCard stops={selected.stops} /> : null}
+      </>
+    );
+  };
 
   return (
-    <div className="fleet-board">
-      <div className="fleet-board__side">
-        {isMissing ? (
-          <Alert
-            action={<Button onClick={close} size="small">{t("fleetMap.card.close")}</Button>}
-            className="fleet-board__notice"
-            message={t("fleetMap.card.missing")}
-            showIcon
-            type="warning"
-          />
-        ) : null}
-        {card && !isWide ? <div ref={cardRef}>{card}</div> : null}
+    <>
+      <SidePanel
+        badge={fleet.vehicles.length}
+        count={fleet.loadedAt ? t("fleetMap.summary", { count: fleet.vehicles.length }) : undefined}
+        icon={<Truck />}
+        side="list"
+        title={t("fleetMap.list.title")}
+      >
         <FleetList
           filter={filter}
           fleet={fleet}
@@ -74,18 +129,27 @@ export const FleetBoard = ({ fleet }: { fleet: ReturnType<typeof useFleet> }) =>
           selectedId={selectedId}
           shown={shown}
         />
-      </div>
-      <div className="fleet-board__map">
-        <FleetMap
+      </SidePanel>
+      {/* Xếp dọc mà chưa chọn xe thì cột này chỉ đẩy danh sách xuống. */}
+      {panels.isStacked && !selectedId ? null : (
+        <SidePanel icon={<Truck />} side="detail" title={t("fleetMap.detail.title")}>
+          {detail()}
+        </SidePanel>
+      )}
+      {selected?.trip ? <TripProgress vehicle={selected} /> : null}
+      <WorkspaceMap>
+        <FleetLayers
           onSelect={toggle}
-          overlay={isWide ? card : null}
+          others="dots"
+          padding={workspacePadding(panels.isStacked, Boolean(selected?.trip))}
+          proposed={offeredRoute && { isDrawing: reorder.sending === "apply", line: offeredRoute.remaining }}
+          routeKey={reorder.appliedAt ? String(reorder.appliedAt) : undefined}
           routes={routes}
           selected={selected}
-          testId="live-tracking-map"
           vehicles={shown}
           viewKey={`${filter}|${query.trim()}`}
         />
-      </div>
-    </div>
+      </WorkspaceMap>
+    </>
   );
 };

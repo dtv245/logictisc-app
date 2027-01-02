@@ -8,12 +8,11 @@ import { MAP_ICONS, MAP_ICON_SIZE, MAP_ROUTE_COLOR, buildMapIconSvg, type MapIco
  * legend sits on the app surface, so the light-theme halo is used.
  */
 /**
- * The vehicle and puck frames leave room for rotation and the heading arrow, which a legend
- * never shows; crop the viewBox to the drawing so it reads as large as the pins.
+ * The vehicle frame leaves room for the heading arrow, which a legend never shows; crop the
+ * viewBox to the drawing so it reads as large as the pins.
  */
 const CROPPED_BODY: Partial<Record<(typeof MAP_ICONS)[MapIconId]["shape"], number>> = {
-  vehicle: 42,
-  puck: 28,
+  vehicle: 38,
 };
 
 function legendSvg(id: MapIconId, height: number): { svg: string; width: number } {
@@ -65,10 +64,9 @@ interface LegendTruckProps {
   size?: number;
 }
 
-/** "selected" is the GPS puck the map draws for the chosen vehicle; the others are fleet trucks. */
 export const LegendTruck: FC<LegendTruckProps> = ({ variant = "selected", size = 20 }) => (
   <LegendIcon
-    id={variant === "selected" ? "vehicle-location" : variant === "idle" ? "vehicle-available" : "vehicle-in_use"}
+    id={variant === "idle" ? "vehicle-available" : "vehicle-in_use"}
     height={size}
     className={`map-legend__truck map-legend__truck--${variant}`}
   />

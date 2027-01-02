@@ -1,110 +1,112 @@
-import React, { useCallback, useMemo, useState } from "react";
+/** Chính sách thù lao tài xế: mỗi mã một dòng, mở dòng để xem chi tiết và các phiên bản cũ. */
 import { CanAccess } from "@refinedev/core";
-import { Button, Card, Col, Input, Modal, Row, Select, Table, Typography } from "antd";
-import { PlusOutlined, SearchOutlined } from "@ant-design/icons";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Button, Modal } from "antd";
+import { Plus } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
-import { FilterBar } from "@/components/crud/FilterBar";
+import { RefreshButton } from "@/components/crud/RefreshButton";
+import { ResourceListToolbar } from "@/components/crud/ResourceListToolbar";
+import { DriverPayPolicyModal } from "@/components/settlements/DriverPayPolicyModal";
+import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
+import { usePayPolicyColumns } from "@/components/settlements/usePayPolicyColumns";
+import { BaseTable } from "@/components/ui/BaseTable";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
+import { ForbiddenState } from "@/components/ui/ErrorStates";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PAY_METHODS } from "@/constants/driverPayPolicy";
+import { DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
+import { routes } from "@/constants/routes";
 import {
   useDriverPayPolicies,
   useDriverPayPolicyMutations,
 } from "@/hooks/settlements/driverPayPolicy.query";
-import { DriverPayPolicyModal } from "@/components/settlements/DriverPayPolicyModal";
-import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
-import { type DriverPayPolicyRequest, type DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
-import { PAY_METHODS } from "@/constants/driverPayPolicy";
-import { useDebouncedSearch } from "@/hooks/ui/useDebouncedSearch";
-import { createListPaginationConfig, DEFAULT_LIST_PAGE_SIZE } from "@/constants/pagination";
+import type { ResourceFilterControl } from "@/lib/crud/resourceFilterControls";
+import type { DriverPayPolicyRequest, DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
 import { normalizePage, normalizePageSize } from "@/utils/http/querySerializer";
-import { usePayPolicyColumns } from "@/components/settlements/usePayPolicyColumns";
-import "./Settlements.scss";
 
-const { Title, Text } = Typography;
+const SCOPES = ["DEFAULT", "SPECIFIC"] as const;
+const FILTERS = ["policySearch", "policyMethod", "policyScope"] as const;
+const policyPath = (id: string) => `${routes.resources.settlements.policies}/${id}`;
 
-export const DriverPayPolicyList: React.FC = () => {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const { policies, isFetching, isError, error, refetch } = useDriverPayPolicies();
-  const { createPolicy, createNewVersion, isSubmitting } =
-    useDriverPayPolicyMutations();
-
-  // Search & Filters
-  const searchTerm = searchParams.get("policySearch") ?? "";
-  const debouncedSearchTerm = useDebouncedSearch(searchTerm, 350);
-  const methodFilter = searchParams.get("policyMethod") ?? "ALL";
-  const scopeFilter = searchParams.get("policyScope") ?? "ALL";
-  const current = normalizePage(Number(searchParams.get("policyPage")));
-  const pageSize = normalizePageSize(Number(searchParams.get("policyPageSize") ?? DEFAULT_LIST_PAGE_SIZE));
-
-  const updateUrl = useCallback((updates: Record<string, string | undefined>) => {
-    setSearchParams((previous) => {
+/** Bộ lọc và trang đang xem nằm trên thanh địa chỉ. */
+const usePolicyParams = () => {
+  const [params, setParams] = useSearchParams();
+  const setParam = useCallback((changes: Readonly<Record<string, string | undefined>>) => {
+    setParams((previous) => {
       const next = new URLSearchParams(previous);
-      for (const [key, value] of Object.entries(updates)) {
-        if (value && value !== "ALL") next.set(key, value);
+      Object.entries({ policyPage: undefined, ...changes }).forEach(([key, value]) => {
+        if (value) next.set(key, value);
         else next.delete(key);
-      }
+      });
       return next;
     }, { replace: true });
-  }, [setSearchParams]);
+  }, [setParams]);
+  return {
+    filters: Object.fromEntries(FILTERS.map((key) => [key, params.get(key) ?? undefined])),
+    page: normalizePage(Number(params.get("policyPage"))),
+    pageSize: normalizePageSize(Number(params.get("policyPageSize") ?? DEFAULT_LIST_PAGE_SIZE)),
+    setParam,
+  };
+};
+
+export const DriverPayPolicyList = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { error, isFetching, isLoading, policies, refetch } = useDriverPayPolicies();
+  const { createNewVersion, createPolicy, isSubmitting } = useDriverPayPolicyMutations();
+  const { filters, page, pageSize, setParam } = usePolicyParams();
+  const { policyMethod, policyScope, policySearch } = filters;
 
   // Đóng popup thì giữ nguyên `previousPolicy`, nếu không tiêu đề đổi ngay lúc popup đang mờ dần.
   const [policyForm, setPolicyForm] = useState<{
     open: boolean;
     previousPolicy?: DriverPayPolicyView;
   }>({ open: false });
-  const [historyTargetCode, setHistoryTargetCode] = useState<string | null>(
-    null
-  );
+  const [historyTargetCode, setHistoryTargetCode] = useState<string | null>(null);
   const openVersionForm = useCallback(
     (previousPolicy: DriverPayPolicyView) => setPolicyForm({ open: true, previousPolicy }),
     [],
   );
 
-  // Group policies by policyCode to identify the latest version for each code
   const { groupedPolicies, latestPolicies } = useMemo(() => {
     const groups = new Map<string, DriverPayPolicyView[]>();
-
-    for (const policy of policies) {
-      const list = groups.get(policy.policyCode) || [];
-      list.push(policy);
-      groups.set(policy.policyCode, list);
-    }
-
-    // Sort each group descending by version
-    const latestList: DriverPayPolicyView[] = [];
-    for (const [, list] of groups.entries()) {
-      list.sort((a, b) => b.policyVersion - a.policyVersion);
-      if (list.length > 0) {
-        latestList.push(list[0]);
-      }
-    }
-
-    return { groupedPolicies: groups, latestPolicies: latestList };
+    policies.forEach((policy) => groups.set(policy.policyCode, [...(groups.get(policy.policyCode) ?? []), policy]));
+    groups.forEach((versions) => versions.sort((left, right) => right.policyVersion - left.policyVersion));
+    return { groupedPolicies: groups, latestPolicies: [...groups.values()].flatMap((versions) => versions.slice(0, 1)) };
   }, [policies]);
 
-  // Filtered rows (showing latest versions on top-level table)
-  const filteredData = useMemo(() => {
-    return latestPolicies.filter((policy) => {
-      const matchSearch =
-        !debouncedSearchTerm ||
-        policy.policyCode.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
-        policy.name.toLowerCase().includes(debouncedSearchTerm.toLowerCase());
+  const rows = useMemo(() => {
+    const search = policySearch?.trim().toLowerCase() ?? "";
+    return latestPolicies.filter(({ driverId, name, payMethod, policyCode }) =>
+      (policyCode.toLowerCase().includes(search) || name.toLowerCase().includes(search))
+      && (!policyMethod || payMethod === policyMethod)
+      && (!policyScope || (policyScope === "DEFAULT") === (driverId === null)));
+  }, [latestPolicies, policyMethod, policyScope, policySearch]);
 
-      const matchMethod =
-        methodFilter === "ALL" || policy.payMethod === methodFilter;
-
-      const matchScope =
-        scopeFilter === "ALL" ||
-        (scopeFilter === "DEFAULT" && policy.driverId === null) ||
-        (scopeFilter === "SPECIFIC" && policy.driverId !== null);
-
-      return matchSearch && matchMethod && matchScope;
-    });
-  }, [latestPolicies, debouncedSearchTerm, methodFilter, scopeFilter]);
+  const controls: readonly ResourceFilterControl[] = [
+    {
+      field: "policySearch",
+      kind: "search",
+      labelKey: "settlements.searchPolicies",
+      placeholderKey: "settlements.searchPolicies",
+    },
+    {
+      field: "policyMethod",
+      kind: "select",
+      labelKey: "settlements.payMethod",
+      optionLabels: "settlements.payMethods",
+      options: PAY_METHODS,
+    },
+    {
+      field: "policyScope",
+      kind: "select",
+      labelKey: "settlements.scope",
+      optionNames: { DEFAULT: t("settlements.defaultOnly"), SPECIFIC: t("settlements.specificOnly") },
+      options: SCOPES,
+    },
+  ];
 
   const closePolicyForm = () => setPolicyForm((current) => ({ ...current, open: false }));
 
@@ -124,108 +126,63 @@ export const DriverPayPolicyList: React.FC = () => {
     onCreateVersion: openVersionForm,
     onOpenHistory: setHistoryTargetCode,
   });
+  const isFiltered = Object.values(filters).some(Boolean);
+  const resetFilters = () => setParam(Object.fromEntries(FILTERS.map((key) => [key, undefined])));
 
   return (
-    <div className="settlements-container">
-      <Card variant="borderless" className="settlement-card">
-        <Row justify="space-between" align="middle" gutter={[16, 16]} className="policy-list__header">
-          <Col xs={24} sm={16} className="policy-list__header-title">
-            <Title level={4} style={{ margin: 0 }}>
-              {t("settlements.driverPayPoliciesTitle", "Driver Pay Policies")}
-            </Title>
-            <Text type="secondary">
-              {t(
-                "settlements.policiesSubtitle",
-                "Manage driver compensation rules with immutable version history and audit compliance."
-              )}
-            </Text>
-          </Col>
-          <Col xs={24} sm={8} className="policy-list__header-actions">
-            <CanAccess resource="driver-pay-policies" action="POLICY_CREATE">
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => setPolicyForm({ open: true })}
-              className="policy-list__create-btn"
-            >
-              {t("settlements.createPolicyBtn", "Create Pay Policy")}
+    <div className="resource-list-page">
+      <PageHeader
+        breadcrumb={[
+          t("navigation.zones.payroll"),
+          <Link key="list" to={routes.resources.settlements.list}>{t("navigation.items.settlements")}</Link>,
+          t("settlements.driverPayPoliciesTitle"),
+        ]}
+        onBack={() => navigate(routes.resources.settlements.list)}
+        primary={
+          <CanAccess action="POLICY_CREATE" resource="driver-pay-policies">
+            <Button icon={<Plus />} onClick={() => setPolicyForm({ open: true })} type="primary">
+              {t("settlements.createPolicyBtn")}
             </Button>
-            </CanAccess>
-          </Col>
-        </Row>
+          </CanAccess>
+        }
+        summary={t("settlements.policiesSubtitle")}
+        title={t("settlements.driverPayPoliciesTitle")}
+      />
 
-        {/* Filters */}
-        <FilterBar
-          hasActiveFilter={Boolean(searchTerm || methodFilter !== "ALL" || scopeFilter !== "ALL")}
-          onReset={() => {
-            updateUrl({ policySearch: undefined, policyMethod: undefined, policyScope: undefined, policyPage: "1" });
-          }}
-        >
-          <Input
-            allowClear
-            onChange={(e) => updateUrl({ policySearch: e.target.value.trim() || undefined, policyPage: "1" })}
-            placeholder={t("settlements.searchPolicies", "Search by code or name")}
-            prefix={<SearchOutlined />}
-            style={{ width: "100%" }}
-            value={searchTerm}
+      {error?.statusCode === 403 ? <ForbiddenState /> : (
+        <div className="resource-list-card">
+          <ResourceListToolbar
+            controls={controls}
+            embedded
+            extra={<RefreshButton isFetching={isFetching} onClick={() => void refetch()} />}
+            filterValues={filters}
+            onFilterChange={(field, value) => setParam({ [field]: value })}
+            onFilterReset={resetFilters}
+            onFiltersApply={setParam}
+            resource="driver-pay-policies"
           />
-          <Select
-            onChange={(value) => updateUrl({ policyMethod: value, policyPage: "1" })}
-            options={[
-              { value: "ALL", label: t("settlements.allMethods", "All Pay Methods") },
-              ...PAY_METHODS.map((value) => ({ value, label: t(`settlements.payMethods.${value}`) })),
-            ]}
-            style={{ width: "100%" }}
-            value={methodFilter}
-          />
-          <Select
-            onChange={(value) => updateUrl({ policyScope: value, policyPage: "1" })}
-            options={[
-              { value: "ALL", label: t("settlements.allScopes", "All Scopes") },
-              { value: "DEFAULT", label: t("settlements.defaultOnly", "Default Only (All Drivers)") },
-              { value: "SPECIFIC", label: t("settlements.specificOnly", "Specific Driver Only") },
-            ]}
-            style={{ width: "100%" }}
-            value={scopeFilter}
-          />
-        </FilterBar>
-
-        <div className="settlement-table-wrapper">
-          {isError ? (
-            error?.statusCode === 403 ? (
-              <ForbiddenState />
-            ) : (
-              <QueryErrorState
-                description={error?.message}
-                onRetry={() => void refetch()}
-                retrying={isFetching}
-              />
-            )
-          ) : (
-            <Table<DriverPayPolicyView>
-              rowKey="id"
-              columns={columns}
-              dataSource={filteredData}
-              loading={isFetching}
-              pagination={{
-                current,
+          <BaseTable<DriverPayPolicyView>
+            columns={columns}
+            emptyText={isFiltered ? undefined : <EmptyState description={t("settlements.noPoliciesFound")} />}
+            fitToShell
+            isFiltered={isFiltered}
+            onResetFilters={resetFilters}
+            onRowClick={({ id }) => navigate(policyPath(id))}
+            queryResult={{ error, isFetching, refetch: () => void refetch() }}
+            tableProps={{
+              dataSource: rows,
+              loading: isLoading,
+              pagination: {
+                current: page,
+                onChange: (nextPage, nextSize) =>
+                  setParam({ policyPage: String(nextSize === pageSize ? nextPage : 1), policyPageSize: String(nextSize) }),
                 pageSize,
-                total: filteredData.length,
-                ...createListPaginationConfig(t),
-                onChange: (nextPage, nextPageSize) => {
-                  updateUrl({
-                    policyPage: String(nextPageSize === pageSize ? nextPage : 1),
-                    policyPageSize: String(nextPageSize),
-                  });
-                },
-              }}
-              scroll={{ x: 1240 }}
-              size="middle"
-              locale={{ emptyText: <EmptyState description={t("settlements.noPoliciesFound", "No pay policies found")} /> }}
-            />
-          )}
+                total: rows.length,
+              },
+            }}
+          />
         </div>
-      </Card>
+      )}
 
       <DriverPayPolicyModal
         isSubmitting={isSubmitting}
@@ -235,39 +192,25 @@ export const DriverPayPolicyList: React.FC = () => {
         previousPolicy={policyForm.previousPolicy}
       />
 
-      {/* Modal: Version History */}
       <Modal
-        title={
-          <span>
-            {t("settlements.versionHistoryTitle", "Version History")}:{" "}
-            <Text code>{historyTargetCode}</Text>
-          </span>
-        }
-        open={Boolean(historyTargetCode)}
+        destroyOnHidden
+        footer={<Button onClick={() => setHistoryTargetCode(null)}>{t("settlements.closeBtn")}</Button>}
         onCancel={() => setHistoryTargetCode(null)}
-        footer={[
-          <Button key="close" onClick={() => setHistoryTargetCode(null)}>
-            {t("settlements.closeBtn", "Close")}
-          </Button>,
-        ]}
-        width="min(950px, 95vw)"
-        style={{ maxWidth: "calc(100vw - 32px)", top: 20 }}
-        destroyOnClose
+        open={Boolean(historyTargetCode)}
+        title={`${t("settlements.versionHistoryTitle")}: ${historyTargetCode ?? ""}`}
+        width="min(960px, calc(100vw - 32px))"
       >
-        {historyTargetCode && (
+        {historyTargetCode ? (
           <DriverPayPolicyVersionHistory
-            policyCode={historyTargetCode}
-            versions={groupedPolicies.get(historyTargetCode) || []}
             onCreateNewVersion={(latest) => {
               setHistoryTargetCode(null);
               openVersionForm(latest);
             }}
-            onSelectVersion={(version) => {
-              setHistoryTargetCode(null);
-              navigate(`/settlements/policies/${version.id}`);
-            }}
+            onSelectVersion={({ id }) => navigate(policyPath(id))}
+            policyCode={historyTargetCode}
+            versions={groupedPolicies.get(historyTargetCode) ?? []}
           />
-        )}
+        ) : null}
       </Modal>
     </div>
   );

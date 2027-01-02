@@ -89,7 +89,8 @@ describe("DriverCreateForm", () => {
     await open({ denied: ["drivers:DRIVER_PAYROLL_PROFILE_VIEW"] });
     expect(screen.queryByLabelText("Số hợp đồng")).not.toBeInTheDocument();
     fillDriver();
-    fill("groups_licenses_licenseClass", "C");
+    fireEvent.mouseDown(document.getElementById("groups_licenses_licenseClass") as HTMLElement);
+    fireEvent.click(await screen.findByTitle("C, xe tải trên 7.500 kg"));
     fill("groups_licenses_licenseNumber", "790215004821");
     fillDate("groups_licenses_issuedDate", "14/08/2024");
     fillDate("groups_licenses_expiryDate", "14/08/2099");

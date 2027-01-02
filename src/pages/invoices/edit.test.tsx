@@ -30,7 +30,7 @@ describe("sửa hóa đơn", () => {
     const { update } = await open(draft);
     await screen.findByLabelText(/Tiền thuế/);
     fillField(/Tiền thuế/, "200000");
-    fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lưu hóa đơn" }));
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1));
     expect(update.mock.calls[0][0].variables).toMatchObject({
       dueDate: "2026-12-31T00:00:00Z", status: "DRAFT", taxTotalAmount: 200_000, totalAmount: 2_200_000, totalCurrency: "VND", type: "FREIGHT",
@@ -44,6 +44,6 @@ describe("sửa hóa đơn", () => {
     await open(record);
     expect(await screen.findByText("Hóa đơn này không sửa trực tiếp được")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Xem hóa đơn" })).toHaveAttribute("href", "/invoices/show/i1");
-    expect(screen.queryByRole("button", { name: "Lưu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Lưu hóa đơn" })).not.toBeInTheDocument();
   });
 });

@@ -43,18 +43,21 @@ describe("DriverForm khi sửa", () => {
     expect(screen.getByLabelText(/Thành phố/i)).toHaveValue("Hà Nội");
   });
 
-  it("lưu mà không đụng tới lương thì gửi lại đúng số backend đang giữ", async () => {
+  it("lưu mà không đụng tới lương thì tách họ tên theo quy tắc chung và gửi lại đúng số backend đang giữ", async () => {
     const onFinish = vi.fn();
     await renderWithRefine(<EditHarness onFinish={onFinish} />);
 
-    fillField(/^Tên$/, "Bình An");
+    expect(screen.getByLabelText(/Họ và tên/)).toHaveValue("Trần Bình");
+    fillField(/Họ và tên/, "Trần Bình An");
     save();
     await waitFor(() => expect(onFinish).toHaveBeenCalledTimes(1));
     expect(onFinish.mock.calls[0][0]).toMatchObject({
-      lastName: "Bình An",
+      firstName: "Trần Bình",
+      lastName: "An",
       status: "ON_LEAVE",
       salaryAmount: 4828.03,
     });
+    expect(onFinish.mock.calls[0][0]).not.toHaveProperty("fullName");
   });
 
   it("đổi đơn giá theo km thì gửi tiền trên một dặm", async () => {

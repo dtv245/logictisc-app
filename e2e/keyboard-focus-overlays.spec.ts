@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { openApp } from "./fixtures/appApi";
+import { invoicesApi } from "./fixtures/invoicesApi";
 import { openOrders } from "./fixtures/ordersApi";
 
 async function expectModalKeyboardFlow(page: Page, trigger: Locator, overlay: Locator, openKey: "Enter" | "Space" = "Enter") {
@@ -20,13 +22,19 @@ async function expectModalKeyboardFlow(page: Page, trigger: Locator, overlay: Lo
   await expect(trigger).toBeFocused();
 }
 
-test("Load list create button works from the keyboard and opens the create page", async ({ page }) => {
+test("Load list create button works from the keyboard and opens the 680px create drawer", async ({ page }) => {
   await openOrders(page, "/loads");
   const trigger = page.getByRole("link", { name: "Tạo đơn hàng" });
   await trigger.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/loads\/create$/u);
+  const drawer = page.getByRole("dialog");
+  await expect(drawer).toBeVisible();
   await expect(page.locator(".resource-form-modal")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(page).toHaveURL(/\/loads(\?|$)/u);
+  await expect(trigger).toBeFocused();
 });
 
 test("Load quick view opens from the load number or the row itself, and Escape gives focus back", async ({ page }) => {
@@ -61,16 +69,39 @@ test("Load detail opens its financial drawer from the keyboard, and Escape gives
   await expectModalKeyboardFlow(page, page.getByTestId("load-open-finance"), page.getByRole("dialog", { name: "Tiền của đơn" }));
 });
 
-test("finance menu group opens and closes with Enter and keeps focus on its title", async ({ page }) => {
+test("finance menu group opens and closes with keyboard and keeps focus on its title", async ({ page }) => {
   await page.goto("/e2e/fixtures/sider-role-fixture.html?role=ACCOUNTANT&route=%2Foperations");
   const trigger = page.getByRole("menuitem", { name: "Tài chính" });
+  // Mặc định thu gọn (64px): Enter mở bảng con, Escape đóng và giữ tiêu điểm trên nhóm.
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menuitem", { name: "Hóa đơn" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toBeFocused();
+
+  // Mở rộng menu (220px): Enter đóng/mở nhóm tại chỗ và giữ tiêu điểm trên tiêu đề nhóm.
+  await page.getByRole("button", { name: "Mở rộng thanh điều hướng" }).click();
+  const nav = page.getByRole("navigation", { name: "Thanh điều hướng" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(nav.getByRole("menuitem", { name: "Hóa đơn" })).toBeVisible();
   await expect(trigger).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toBeFocused();
+});
+
+test("collapsed menu group keeps focus when Escape follows Enter right away", async ({ page }) => {
+  await page.goto("/e2e/fixtures/sider-role-fixture.html?role=ACCOUNTANT&route=%2Foperations");
+  const trigger = page.getByRole("menuitem", { name: "Tài chính" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  // Thư viện đưa tiêu điểm vào bảng con trễ vài khung hình, nên phải xem lại sau khi bảng đã đóng hẳn.
+  await expect(page.getByRole("menuitem", { name: "Hóa đơn" })).toBeHidden();
+  await page.waitForTimeout(400);
   await expect(trigger).toBeFocused();
 });
 
@@ -93,4 +124,28 @@ test("quick search opens by click, Enter, Space and Ctrl K, takes the typing and
     await expect(input).toBeHidden();
     await expect(trigger).toBeFocused();
   }
+});
+
+test("the tab row keeps its full width until the quick search is at its smallest", async ({ page }) => {
+  await openApp(page, "/invoices", { api: invoicesApi() });
+  await page.getByRole("tab").first().waitFor();
+  // Mỗi máy một phông chữ, nên thử nhiều cỡ chữ để chắc chắn gặp lúc ô tìm mới thu một phần.
+  await page.addStyleTag({ content: ".app-header * { letter-spacing: var(--test-spacing, 0) !important }" });
+  let partlyShrunk = 0;
+  for (let step = -12; step <= 12; step += 1) {
+    await page.evaluate((spacing) => document.documentElement.style.setProperty("--test-spacing", `${spacing}px`), step / 20);
+    await page.waitForTimeout(150);
+    const { missing, search } = await page.evaluate(() => {
+      const width = (selector: string) => document.querySelector(selector)?.getBoundingClientRect().width ?? 0;
+      return {
+        missing: width(".app-header .ant-tabs-nav-list") - width(".app-header .ant-tabs-nav-wrap"),
+        search: width(".app-search"),
+      };
+    });
+    if (search <= 141) continue;
+    if (search < 179) partlyShrunk += 1;
+    // Thiếu dù chỉ 0,1px thì nút "thêm" của hàng tab hiện rồi ẩn mãi, tab rung và không bấm được.
+    expect(missing, `cỡ chữ ${step / 20}px, ô tìm rộng ${search}px`).toBeLessThan(0.05);
+  }
+  expect(partlyShrunk).toBeGreaterThan(0);
 });

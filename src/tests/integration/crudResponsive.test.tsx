@@ -8,15 +8,14 @@
  * 1. BaseTable: scroll x max-content, non-pinning column 0 on mobile, compact pagination.
  * 2. ResourceListToolbar: mobile filter drawer, drawer apply/reset, desktop inline filters.
  * 3. ResourceModalFrame: modal responsive container, header/body/footer separation.
- * 4. ResourceFormFields: single-column vs multi-column layout.
+ * 4. Form nhập liệu (form xe): một cột trên điện thoại, hai cột từ 576px.
  * 5. ResourceDetailView: Descriptions column adaptation (1 column mobile, 2 columns desktop).
  */
 
 import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
 import { ResourceDetailView } from "@/components/crud/ResourceDetailView";
-import { ResourceFormFields } from "@/components/crud/ResourceFormFields";
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
-import { resourceFormDefinitions } from "@/lib/crud/resourceForms";
+import { TruckForm } from "@/components/trucks/TruckForm";
 import { ResourceListToolbar } from "@/components/crud/ResourceListToolbar";
 import { resolveFilterControls } from "@/lib/crud/resourceFilterControls";
 import { initializeAppI18n } from "@/locales";
@@ -249,31 +248,30 @@ describe("Responsive CRUD Infrastructure", () => {
     });
 
     // ==========================================
-    // 4. RESOURCE FORM FIELDS RESPONSIVE LAYOUT
+    // 4. FORM RESPONSIVE LAYOUT
     // ==========================================
-    it("ResourceFormFields: layout form thích ứng số cột theo màn hình", () => {
-      const definition = resourceFormDefinitions.trucks;
-
-      const { container } = render(
+    it("TruckForm: xếp một cột trên màn hẹp và hai cột trên màn rộng", () => {
+      const TruckHarness = () => {
+        const [form] = Form.useForm();
+        return <TruckForm form={form} />;
+      };
+      render(
         <I18nextProvider i18n={i18n}>
           <AntdLocaleProvider>
-            <Form layout="vertical">
-              <ResourceFormFields columns={2} definition={definition} />
-            </Form>
+            <TruckHarness />
           </AntdLocaleProvider>
         </I18nextProvider>,
       );
 
       // Các trường form render đầy đủ
-      expect(screen.getByLabelText("Số")).toBeInTheDocument();
-      expect(screen.getByLabelText("Hãng")).toBeInTheDocument();
+      expect(screen.getByLabelText("Số hiệu xe")).toBeInTheDocument();
+      expect(screen.getByLabelText("Hãng xe")).toBeInTheDocument();
 
       // Kiểm tra Col grid của Ant Design (loại bỏ col bên trong Form.Item)
       const GRID_COL = ".ant-col:not(.ant-form-item-label):not(.ant-form-item-control)";
-      const licensePlateCol = container.querySelector("#licensePlate")?.closest(GRID_COL);
-      expect(licensePlateCol).not.toBeNull();
-      expect(licensePlateCol?.className).toContain("ant-col-xs-24");
-      expect(licensePlateCol?.className).toContain("ant-col-lg-12");
+      const plateCol = screen.getByLabelText("Biển số").closest(GRID_COL);
+      expect(plateCol?.className).toContain("ant-col-xs-24");
+      expect(plateCol?.className).toMatch(/ant-col-(sm|md)-12/);
     });
 
     // ==========================================

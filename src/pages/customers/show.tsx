@@ -1,9 +1,9 @@
 /** Trang một khách: việc đang chạy, còn nợ bao nhiêu, cách tính tiền; đủ để trả lời trong một cuộc gọi. */
-import { PlusOutlined } from "@ant-design/icons";
 import { useCan, useShow } from "@refinedev/core";
 import { Card, Col, Flex, Row, Skeleton } from "antd";
+import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { getResourceCapabilities } from "@/components/crud/resourceCapabilities";
 import { CustomerInvoicesCard, CustomerLoadsCard, CustomerPlacesCard } from "@/components/customers/CustomerActivityCards";
@@ -25,6 +25,7 @@ import type { ApiError } from "@/types/api.types";
 import type { Customer } from "@/types/customers/customer.types";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 import { customerStatusLabel } from "@/utils/customers/customerDisplay";
+import { drawerLocationState } from "@/utils/router/backgroundLocation";
 import { statusTone } from "@/utils/status/statusTone";
 
 const useCanCreate = (resource: "invoices" | "loads") =>
@@ -32,8 +33,10 @@ const useCanCreate = (resource: "invoices" | "loads") =>
 
 export const CustomerShow = () => {
   const { t } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
-  const { queryResult } = useShow<Customer, ApiError>({ resource: "customers" });
+  const { id } = useParams();
+  const { queryResult } = useShow<Customer, ApiError>({ ...(id ? { id } : {}), resource: "customers" });
   const { error } = queryResult;
   const customer = queryResult.data?.data;
   const activity = useCustomerActivity(customer);
@@ -62,23 +65,27 @@ export const CustomerShow = () => {
   const { customers, invoices, loads } = routes.resources;
   const forCustomer = `?${new URLSearchParams({ customerId: customer.id })}`;
   return (
-    <main className="resource-list-page" data-testid="customer-show-page">
+    <div className="resource-list-page" data-testid="customer-show-page">
       <PageHeader
         breadcrumb={[<Link key="customers" to={customers.list}>{t("navigation.items.customers")}</Link>, customer.name]}
         extra={
-          <Flex gap={8} wrap>
-            {canCreateInvoice ? (
-              <LinkButton to={`${invoices.create}${forCustomer}`}>{t("customers.createInvoice")}</LinkButton>
-            ) : null}
-            {canCreateLoad ? (
-              <LinkButton icon={<PlusOutlined />} to={`${loads.create}${forCustomer}`} type="primary">
-                {t("customers.createLoad")}
-              </LinkButton>
-            ) : null}
-          </Flex>
+          canCreateInvoice ? (
+            <LinkButton to={`${invoices.create}${forCustomer}`}>{t("customers.createInvoice")}</LinkButton>
+          ) : null
         }
         onBack={() => navigate(customers.list)}
-        showTitle
+        primary={
+          canCreateLoad ? (
+            <LinkButton
+              icon={<Plus aria-hidden size={16} />}
+              state={drawerLocationState(location)}
+              to={`${loads.create}${forCustomer}`}
+              type="primary"
+            >
+              {t("customers.createLoad")}
+            </LinkButton>
+          ) : null
+        }
         summary={customer.code ? t("customers.codeValue", { value: customer.code }) : undefined}
         tag={<StatusTag label={customerStatusLabel(customer.status, t)} tone={statusTone(customer.status)} />}
         title={customer.name}
@@ -110,6 +117,6 @@ export const CustomerShow = () => {
           </Flex>
         </Col>
       </Row>
-    </main>
+    </div>
   );
 };

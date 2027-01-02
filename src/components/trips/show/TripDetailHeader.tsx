@@ -1,6 +1,6 @@
 /** Đầu trang chi tiết chuyến: đường dẫn, số chuyến, trạng thái, tóm tắt tuyến và nút sửa. */
-import { EditOutlined, ReloadOutlined } from "@ant-design/icons";
 import { Button } from "antd";
+import { Pencil, RotateCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -45,31 +45,29 @@ export const TripDetailHeader = ({
   return (
     <PageHeader
       breadcrumb={[
-        t("navigation.zones.operations"),
         <Link key="trips" to={list}>
           {t("navigation.items.trips")}
         </Link>,
         String(trip.number),
       ]}
       extra={
-        <>
-          <Button icon={<ReloadOutlined spin={isRefreshing} />} onClick={onRefresh}>
-            {t("trips.detail.refresh", { defaultValue: "Làm mới" })}
-          </Button>
-          {canEdit ? (
-            <Button
-              icon={<EditOutlined />}
-              onClick={() =>
-                onNavigate(routes.resources.trips.edit.replace(":id", encodeURIComponent(String(trip.id))))
-              }
-            >
-              {t("actions.edit")}
-            </Button>
-          ) : null}
-        </>
+        <Button icon={<RotateCw className={isRefreshing ? "icon-spin" : undefined} />} onClick={onRefresh}>
+          {t("trips.detail.refresh", { defaultValue: "Làm mới" })}
+        </Button>
       }
       onBack={() => onNavigate(list)}
-      showTitle
+      primary={
+        canEdit ? (
+          <Button
+            icon={<Pencil />}
+            onClick={() =>
+              onNavigate(routes.resources.trips.edit.replace(":id", encodeURIComponent(String(trip.id))))
+            }
+          >
+            {t("actions.edit")}
+          </Button>
+        ) : null
+      }
       summary={summary}
       tag={<StatusTag label={getTripStatusLabel(trip.status, t)} tone={statusTone(trip.status, "trips")} />}
       title={t("tripList.quickView.title", { number: trip.number })}

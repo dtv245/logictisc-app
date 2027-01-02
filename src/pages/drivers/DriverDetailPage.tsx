@@ -1,7 +1,7 @@
 /** Hồ sơ tài xế: thông tin hay cần ở trên, bảy tab ở dưới. Tab đang mở nằm trong địa chỉ trang. */
-import { EditOutlined, PhoneOutlined } from "@ant-design/icons";
 import { useShow } from "@refinedev/core";
-import { Button, Card, Flex, Skeleton } from "antd";
+import { Button, Card, Skeleton } from "antd";
+import { Pencil, Phone } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -72,26 +72,24 @@ const DriverProfile = ({ driver }: { driver: DriverDirectoryItem }) => {
   const activeTab = (requested in views ? requested : "overview") as keyof typeof views;
 
   return (
-    <main className="resource-list-page" data-testid="driver-profile-page">
+    <div className="resource-list-page" data-testid="driver-profile-page">
       <PageHeader
         breadcrumb={[
-          t("navigation.zones.fleet"),
           <Link key="drivers" to={routes.resources.drivers.list}>{t("navigation.items.drivers")}</Link>,
           driverName(driver),
         ]}
         extra={
-          <Flex gap={8} wrap>
-            {phone ? <Button href={telHref(phone)} icon={<PhoneOutlined />}>{t("driverProfile.call")}</Button> : null}
+          <>
+            {phone ? <Button href={telHref(phone)} icon={<Phone />}>{t("driverProfile.call")}</Button> : null}
             {canEdit ? (
-              <LinkButton icon={<EditOutlined />} to={recordPath(routes.resources.drivers.edit, driver.id)}>
+              <LinkButton icon={<Pencil />} to={recordPath(routes.resources.drivers.edit, driver.id)}>
                 {t("driverProfile.editDriver")}
               </LinkButton>
             ) : null}
-            <DriverTripButton assigned={trips.assigned} readiness={readiness} />
-          </Flex>
+          </>
         }
         onBack={() => navigate(routes.resources.drivers.list)}
-        showTitle
+        primary={<DriverTripButton assigned={trips.assigned} readiness={readiness} />}
         summary={
           isStatus(driver.status, "ACTIVE")
             ? undefined
@@ -115,7 +113,7 @@ const DriverProfile = ({ driver }: { driver: DriverDirectoryItem }) => {
       />
       {views[activeTab]}
       <DriverRecordDialog action={action} driverId={driver.id} onClose={() => setAction(undefined)} />
-    </main>
+    </div>
   );
 };
 

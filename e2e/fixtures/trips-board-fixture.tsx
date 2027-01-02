@@ -12,6 +12,7 @@ import { initializeAppI18n } from "../../src/locales";
 import { ThemeProvider } from "../../src/components/layout/ThemeProvider";
 import { AppLayout } from "../../src/components/layout/AppLayout";
 import { TripList } from "../../src/pages/trips/list";
+import "@fontsource-variable/inter";
 import "../../src/styles/global.scss";
 import "../../src/styles/app.scss";
 

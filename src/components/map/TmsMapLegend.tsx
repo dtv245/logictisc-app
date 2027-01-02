@@ -27,7 +27,7 @@ export const TmsMapLegend = () => {
         </span>
         <span className="tms-map__legend-item">
           <LegendRouteLine />
-          <span>Tuyến đường</span>
+          <span>{t("fleetMap.map.route")}</span>
         </span>
       </div>
       <p className="tms-map__disclaimer">{t("tmsDispatch.map.disclaimer")}</p>

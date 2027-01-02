@@ -1,8 +1,8 @@
 /** Đầu trang chi tiết đơn: đường dẫn, số đơn, tình trạng và các lệnh người dùng được làm. */
-import { EditOutlined, PrinterOutlined, WarningOutlined } from "@ant-design/icons";
 import { Button } from "antd";
+import { AlertTriangle, Pencil, Printer } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { LoadStatusTags } from "@/components/loads/LoadStatusTags";
 import { useCanEditLoad } from "@/components/loads/useCanEditLoad";
@@ -13,6 +13,7 @@ import { loadShippingConfirmationPath, routes } from "@/constants/routes";
 import { useLoadNextStep } from "@/hooks/loads/useLoadNextStep";
 import type { Load } from "@/types/loads/load.types";
 import { isLoadFinalStatus } from "@/utils/loads/loadMutability";
+import { drawerLocationState } from "@/utils/router/backgroundLocation";
 
 interface LoadShowHeaderProps {
   load: Load;
@@ -21,44 +22,47 @@ interface LoadShowHeaderProps {
 
 export function LoadShowHeader({ load, onReportException }: LoadShowHeaderProps) {
   const { t } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
   const canEdit = useCanEditLoad();
   const { hasBlockingGaps, next } = useLoadNextStep(load);
   const list = routes.resources.loads.list;
   const isClosed = isLoadFinalStatus(load.status) || Boolean(load.cancelledAt);
 
+  const editButton = canEdit && !isClosed ? (
+    <LinkButton
+      icon={<Pencil aria-hidden size={16} />}
+      state={drawerLocationState(location)}
+      to={routes.resources.loads.edit.replace(":id", encodeURIComponent(load.id))}
+    >
+      {t("actions.edit")}
+    </LinkButton>
+  ) : null;
+  const invoiceButton = next?.step === "invoice" ? (
+    <LinkButton to={next.to} type="primary">{t("loadList.nextSteps.invoice")}</LinkButton>
+  ) : null;
+
   return (
     <PageHeader
       breadcrumb={[
-        t("navigation.zones.operations"),
         <Link key="loads" to={list}>{t("navigation.items.loads")}</Link>,
         String(load.number),
       ]}
       extra={
         <>
-          <LinkButton icon={<PrinterOutlined />} to={loadShippingConfirmationPath(load.id)}>
+          <LinkButton icon={<Printer aria-hidden size={16} />} to={loadShippingConfirmationPath(load.id)}>
             {t("loadDetail.actions.print")}
           </LinkButton>
           {canEdit ? (
-            <Button data-testid="load-exception-report" icon={<WarningOutlined />} onClick={onReportException}>
+            <Button data-testid="load-exception-report" icon={<AlertTriangle aria-hidden size={16} />} onClick={onReportException}>
               {t("loadDetail.exceptions.report")}
             </Button>
           ) : null}
-          {canEdit && !isClosed ? (
-            <LinkButton
-              icon={<EditOutlined />}
-              to={routes.resources.loads.edit.replace(":id", encodeURIComponent(load.id))}
-            >
-              {t("actions.edit")}
-            </LinkButton>
-          ) : null}
-          {next?.step === "invoice" ? (
-            <LinkButton to={next.to} type="primary">{t("loadList.nextSteps.invoice")}</LinkButton>
-          ) : null}
+          {invoiceButton ? editButton : null}
         </>
       }
       onBack={() => navigate(list)}
-      showTitle
+      primary={invoiceButton ?? editButton}
       summary={load.name}
       tag={
         <>

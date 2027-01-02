@@ -1,6 +1,6 @@
 /** Kết nối Lark: đăng nhập, bot thông báo, Lark Base và tài khoản của nhân viên ở một chỗ. */
-import { SyncOutlined } from "@ant-design/icons";
 import { Alert, App, Button, Card, Col, Flex, Row, Skeleton } from "antd";
+import { RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { LarkBaseCard } from "@/components/settings/LarkBaseCard";
@@ -17,8 +17,6 @@ import { ApiHttpError } from "@/lib/httpError";
 import { apiErrorText } from "@/utils/http/apiErrorText";
 
 import "./LarkSettings.scss";
-
-const TITLE_ID = "lark-settings-title";
 
 export const LarkSettingsPage = () => {
   const { t } = useTranslation();
@@ -73,26 +71,23 @@ export const LarkSettingsPage = () => {
   };
 
   return (
-    <main aria-labelledby={TITLE_ID} className="resource-list-page lark-settings">
+    <div className="resource-list-page lark-settings">
       <PageHeader
         extra={
           <Button
             disabled={!isConnected}
-            icon={<SyncOutlined aria-hidden />}
+            icon={<RefreshCw aria-hidden />}
             loading={check.isLoading}
             onClick={() => check.mutate(undefined, { onError: showApiError })}
           >
             {text("check.button")}
           </Button>
         }
-        breadcrumb={[t("settings.title"), text("title")]}
-        id={TITLE_ID}
-        showTitle
         summary={text("summary")}
         title={text("title")}
       />
       {check.data ? <LarkCheckAlert checks={check.data} /> : null}
       {renderBody()}
-    </main>
+    </div>
   );
 };

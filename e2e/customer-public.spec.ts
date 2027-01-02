@@ -14,8 +14,13 @@ for (const width of [320, 390, 768, 1440, 1920]) {
     await expect(page.getByRole("button", { name: /Container/i })).toBeVisible();
     expect(runtimeRequests).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    const broken = await page.locator("img").evaluateAll(images => images.filter(image => !(image as HTMLImageElement).complete || (image as HTMLImageElement).naturalWidth === 0).map(image => image.getAttribute("src")));
-    expect(broken).toEqual([]);
+    await expect.poll(async () =>
+      page.locator("img").evaluateAll(images =>
+        images
+          .filter(image => !(image as HTMLImageElement).complete || (image as HTMLImageElement).naturalWidth === 0)
+          .map(image => image.getAttribute("src")),
+      ),
+    ).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath(`customer-${width}.png`), fullPage: true });
   });
 }

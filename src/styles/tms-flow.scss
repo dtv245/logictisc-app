@@ -60,12 +60,11 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: #78350f;
-  background: #fffbeb;
-  border: 1px solid #f59e0b;
-  border-radius: var(--radius-lg);
-  font-size: 16px;
-  line-height: 1.5;
+  color: var(--color-warning-text);
+  background: var(--color-warning-bg);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  line-height: 18px;
   text-align: center;
 }
 
@@ -76,41 +75,53 @@
 
 .tms-map--compact .tms-map__status-banner {
   padding: 6px 10px;
-  font-size: 14px;
+}
+
+.tms-map__fallback-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: inherit;
+  padding: 16px;
+  overflow: auto;
+  background: var(--color-bg-subtle);
 }
 
 .tms-map__fallback-message {
-  width: min(100%, 720px);
-  padding: 12px 16px;
-
-  svg {
-    flex: 0 0 auto;
-  }
+  max-width: 100%;
+  padding: 8px 12px;
 
   p {
     margin: 0;
-    font-size: 16px;
   }
 }
 
 .tms-map__fallback-route {
-  width: min(100%, 900px);
-  color: #0f172a;
+  max-width: 100%;
+  color: var(--color-text);
   text-align: center;
   overflow-wrap: anywhere;
 
   strong {
-    display: block;
-    margin-bottom: 10px;
-    font-size: clamp(20px, 2.2vw, 28px);
-    line-height: 1.35;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
   }
 
   p {
-    margin: 6px 0 0;
-    color: #334155;
-    font-size: 16px;
-    line-height: 1.5;
+    margin: 4px 0 0;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    line-height: 18px;
   }
 }
 

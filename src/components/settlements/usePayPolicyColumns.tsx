@@ -1,17 +1,17 @@
-import { useMemo } from "react";
+/** Cột của bảng chính sách lương: mỗi dòng là bản mới nhất của một mã. */
 import { CanAccess } from "@refinedev/core";
-import { Button, Space, Tag, Typography } from "antd";
+import { Button, Space } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { HistoryOutlined, PlusOutlined, EyeOutlined } from "@ant-design/icons";
-import { useNavigate } from "react-router-dom";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 
-import type { DriverPayPolicyView, PayMethod } from "@/types/drivers/driverPayPolicy.dto";
+import { TwoLineCell } from "@/components/ui/TwoLineCell";
+import { routes } from "@/constants/routes";
+import type { DriverPayPolicyView } from "@/types/drivers/driverPayPolicy.dto";
 import { formatPayRate } from "@/utils/drivers/driverPayPolicy";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
-
-const { Text } = Typography;
 
 interface UsePayPolicyColumnsOptions {
   groupedPolicies: Map<string, DriverPayPolicyView[]>;
@@ -19,123 +19,79 @@ interface UsePayPolicyColumnsOptions {
   onOpenHistory: (policyCode: string) => void;
 }
 
-/** Cột của bảng chính sách lương. */
 export const usePayPolicyColumns = ({
   groupedPolicies,
   onCreateVersion,
   onOpenHistory,
 }: UsePayPolicyColumnsOptions) => {
   const { i18n, t } = useTranslation();
-  const navigate = useNavigate();
   const locale = toIntlLocale(i18n.language);
 
   return useMemo<ColumnsType<DriverPayPolicyView>>(() => [
     {
-      title: t("settlements.policyCode", "Policy Code"),
-      dataIndex: "policyCode",
-      key: "policyCode",
-      width: 140,
-      minWidth: 120,
-      render: (code: string) => <Text strong className="break-all">{code}</Text>,
-    },
-    {
-      title: t("settlements.policyName", "Policy Name"),
-      dataIndex: "name",
       key: "name",
-      width: 180,
-      minWidth: 150,
-      ellipsis: true,
+      render: (_, { id, name, policyCode }) => (
+        <TwoLineCell
+          main={<Link to={`${routes.resources.settlements.policies}/${id}`}>{name}</Link>}
+          sub={policyCode}
+        />
+      ),
+      title: t("settlements.policyName"),
+      width: 260,
     },
     {
-      title: t("settlements.scope", "Driver Scope"),
       key: "scope",
-      width: 160,
-      minWidth: 140,
-      render: (_, record) =>
-        record.driverId ? (
-          <Tag color="purple">{t("settlements.specificDriver", "Specific Driver")}</Tag>
-        ) : (
-          <Tag color="cyan">{t("settlements.defaultAllDrivers", "Default (All Drivers)")}</Tag>
-        ),
+      render: (_, { driverId }) =>
+        t(driverId ? "settlements.specificDriver" : "settlements.defaultAllDrivers"),
+      title: t("settlements.scope"),
     },
     {
-      title: t("settlements.payMethod", "Pay Method"),
-      dataIndex: "payMethod",
-      key: "payMethod",
-      width: 130,
-      minWidth: 110,
-      render: (method: PayMethod) => <Tag color="blue">{t(`settlements.payMethods.${method}`)}</Tag>,
-    },
-    {
-      title: t("settlements.rate", "Current Rate"),
       key: "rate",
-      width: 180,
-      minWidth: 150,
-      render: (_, record) => <Text className="break-word">{formatPayRate(record, t, locale)}</Text>,
+      render: (_, policy) => (
+        <TwoLineCell
+          main={formatPayRate(policy, t, locale)}
+          sub={t(`settlements.payMethods.${policy.payMethod}`)}
+        />
+      ),
+      title: t("settlements.rate"),
     },
     {
-      title: t("settlements.latestVersion", "Latest Version"),
-      dataIndex: "policyVersion",
       key: "policyVersion",
-      width: 130,
-      minWidth: 110,
-      render: (version: number, record) => {
-        const totalVersions = groupedPolicies.get(record.policyCode)?.length ?? 1;
+      render: (_, { policyCode, policyVersion }) => {
+        const total = groupedPolicies.get(policyCode)?.length ?? 1;
         return (
-          <Space size={4} wrap>
-            <Tag color="geekblue">v{version}</Tag>
-            {totalVersions > 1 && (
-              <Text type="secondary" style={{ fontSize: 12 }}>
-                ({totalVersions} {t("settlements.versionsCount", "versions")})
-              </Text>
-            )}
-          </Space>
+          <TwoLineCell
+            main={`v${policyVersion}`}
+            sub={total > 1 ? `${total} ${t("settlements.versionsCount")}` : null}
+          />
         );
       },
+      title: t("settlements.latestVersion"),
     },
     {
-      title: t("settlements.effectiveFrom", "Effective From"),
-      dataIndex: "effectiveFrom",
       key: "effectiveFrom",
-      width: 140,
-      minWidth: 120,
-      render: (day: string) => formatDateOnly(day, { locale }),
+      render: (_, { effectiveFrom }) => formatDateOnly(effectiveFrom, { locale }),
+      title: t("settlements.effectiveFrom"),
     },
     {
-      title: t("settlements.actions", "Actions"),
+      align: "left",
+      // Trên điện thoại cột này rộng, đứng yên thì che mất tên chính sách.
+      fixed: false,
       key: "actions",
-      width: 280,
-      minWidth: 260,
-      fixed: "right",
-      render: (_, record) => (
-        <Space size="small" wrap>
-          <Button
-            size="small"
-            icon={<EyeOutlined />}
-            onClick={() => navigate(`/settlements/policies/${record.id}`)}
-          >
-            {t("settlements.viewDetails", "View")}
+      render: (_, policy) => (
+        <Space size={4}>
+          <Button onClick={() => onOpenHistory(policy.policyCode)} size="small" type="link">
+            {t("settlements.historyAction")}
           </Button>
-          <Button
-            size="small"
-            icon={<HistoryOutlined />}
-            onClick={() => onOpenHistory(record.policyCode)}
-          >
-            {t("settlements.historyAction", "History")}
-          </Button>
-          <CanAccess resource="driver-pay-policies" action="POLICY_NEW_VERSION">
-          <Button
-            size="small"
-            type="primary"
-            ghost
-            icon={<PlusOutlined />}
-            onClick={() => onCreateVersion(record)}
-          >
-            {t("settlements.newVersionAction", "New Version")}
-          </Button>
+          <CanAccess action="POLICY_NEW_VERSION" resource="driver-pay-policies">
+            <Button onClick={() => onCreateVersion(policy)} size="small" type="link">
+              {t("settlements.newVersionAction")}
+            </Button>
           </CanAccess>
         </Space>
       ),
+      title: t("settlements.actions"),
+      width: 240,
     },
-  ], [groupedPolicies, locale, navigate, onCreateVersion, onOpenHistory, t]);
+  ], [groupedPolicies, locale, onCreateVersion, onOpenHistory, t]);
 };

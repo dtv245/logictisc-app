@@ -1,7 +1,7 @@
 /** Dải chip bộ lọc đang áp dụng; ẩn khi không có bộ lọc nào. */
-import { CloseOutlined } from "@ant-design/icons";
 import { useOne } from "@refinedev/core";
 import { Button, Tag, Tooltip } from "antd";
+import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { filterOptionLabel } from "@/lib/crud/filterOptionLabel";
@@ -22,7 +22,7 @@ const FilterChip = ({ label, onClear, text }: FilterChipProps) => {
       <Tag
         className="resource-list-toolbar__chip"
         closable
-        closeIcon={<CloseOutlined aria-label={t("actions.delete")} />}
+        closeIcon={<X aria-label={t("actions.delete")} />}
         onClose={(event) => {
           event.preventDefault();
           onClear();

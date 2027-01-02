@@ -2,18 +2,19 @@
  * Hiển thị danh sách product bằng Refine useTable.
  */
 
-import { CreateButton, List, useModalForm } from "@refinedev/antd";
+import { List } from "@refinedev/antd";
 import { useShow } from "@refinedev/core";
-import { Descriptions, Input, Modal, Tag } from "antd";
+import { Descriptions, Input, Modal } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ApiError } from "@/types/api.types";
-import type { Product, ProductFormValues, ProductSearchValues } from "@/types/products/products.types";
-import { ProductForm } from "@/components/products/form";
+import type { Product, ProductSearchValues } from "@/types/products/products.types";
 import { useProductColumns } from "@/components/products/columns";
 import { FilterBar } from "@/components/crud/FilterBar";
 import { BaseTable } from "@/components/ui/BaseTable";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { formatMoney } from "@/utils/formatters/money";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { usePaginatedTable } from "@/hooks/crud/usePaginatedTable";
@@ -73,28 +74,17 @@ export const ProductList = () => {
     setCurrent(1);
   }, [setCurrent, setFilters]);
 
-  const createModal = useModalForm<Product, ApiError, ProductFormValues>({
-    resource: "products",
-    action: "create",
-  });
-
-  const editModal = useModalForm<Product, ApiError, ProductFormValues>({
-    resource: "products",
-    action: "edit",
-  });
-  const { show: showEditModal } = editModal;
-
   const { queryResult: showQueryResult, showId, setShowId } = useShow<Product, ApiError>({
     resource: "products",
   });
 
-  const showProductEdit = useCallback((id: string | number) => showEditModal(id), [showEditModal]);
   const showProduct = useCallback((id: string | number) => setShowId(id), [setShowId]);
-  const columns = useProductColumns({ onEdit: showProductEdit, onShow: showProduct });
+  const columns = useProductColumns({ onShow: showProduct });
 
   return (
-    <>
-      <List headerButtons={<CreateButton onClick={(e) => { e.preventDefault(); createModal.show(); }} />}>
+    <div className="resource-list-page">
+      <PageHeader title={t("resources.products")} />
+      <List breadcrumb={false} canCreate={false} title={null}>
         <FilterBar>
           <ProductSearchInput
             key={appliedName}
@@ -114,34 +104,6 @@ export const ProductList = () => {
           tableProps={tableProps}
         />
       </List>
-
-      <Modal
-        {...createModal.modalProps}
-        destroyOnClose
-        width={860}
-        title={t("products.createTitle")}
-        okText={t("products.createOk")}
-        confirmLoading={createModal.formLoading}
-      >
-        <ProductForm
-          columns={2}
-          formProps={{
-            ...createModal.formProps,
-            initialValues: { active: true, price: 0, stockQuantity: 0 },
-          }}
-        />
-      </Modal>
-
-      <Modal
-        {...editModal.modalProps}
-        destroyOnClose
-        width={860}
-        title={t("products.editTitle")}
-        okText={t("actions.save")}
-        confirmLoading={editModal.formLoading}
-      >
-        <ProductForm columns={2} formProps={editModal.formProps} />
-      </Modal>
 
       <Modal
         destroyOnClose
@@ -182,11 +144,10 @@ export const ProductList = () => {
               {showQueryResult?.data?.data?.stockQuantity ?? "—"}
             </Descriptions.Item>
             <Descriptions.Item label={t("products.columns.active")}>
-              <Tag color={showQueryResult?.data?.data?.active ? "green" : "default"}>
-                {showQueryResult?.data?.data?.active
-                  ? t("products.status.active")
-                  : t("products.status.inactive")}
-              </Tag>
+              <StatusTag
+            label={showQueryResult?.data?.data?.active ? t("products.status.active") : t("products.status.inactive")}
+            tone={showQueryResult?.data?.data?.active ? "success" : "neutral"}
+          />
             </Descriptions.Item>
             <Descriptions.Item label={t("products.fields.description")} span={2}>
               {showQueryResult?.data?.data?.description ?? "—"}
@@ -194,6 +155,6 @@ export const ProductList = () => {
           </Descriptions>
         )}
       </Modal>
-    </>
+    </div>
   );
 };

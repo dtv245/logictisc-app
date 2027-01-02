@@ -22,12 +22,24 @@ import { initializeAppI18n } from "@/locales";
 const mocks = vi.hoisted(() => ({
   getList: vi.fn(),
   selected: undefined as { data: unknown } | undefined,
+  useOne: vi.fn(),
+  useSelect: vi.fn(),
+}));
+
+vi.mock("@refinedev/antd", () => ({
+  useSelect: (args: Record<string, unknown>) => {
+    mocks.useSelect(args);
+    return { selectProps: { options: [{ label: "Tài xế A", value: "d-1" }] } };
+  },
 }));
 
 vi.mock("@refinedev/core", () => ({
   queryKeys: (resource: string) => ({ resourceAll: ["default", resource] }),
   useDataProvider: () => () => ({ getList: mocks.getList }),
-  useOne: () => ({ data: mocks.selected }),
+  useOne: (args: Record<string, unknown>) => {
+    mocks.useOne(args);
+    return { data: mocks.selected };
+  },
 }));
 
 let i18n: I18nInstance;
@@ -38,6 +50,8 @@ beforeAll(async () => {
 
 beforeEach(() => {
   mocks.getList.mockReset();
+  mocks.useOne.mockReset();
+  mocks.useSelect.mockReset();
   mocks.selected = undefined;
 });
 
@@ -120,5 +134,78 @@ describe("EntityPicker — chọn bản ghi có cuộn vô hạn", () => {
     renderPicker({ value: "load-77" });
 
     expect(await screen.findByText("Load 77")).toBeInTheDocument();
+  });
+
+  it("L-05: coi null và chuỗi rỗng là chưa có giá trị ở cả chế độ phân trang và cuộn vô hạn", () => {
+    mocks.getList.mockResolvedValue({ data: [], total: 0 });
+
+    const { rerender } = renderPicker({
+      infiniteScroll: false,
+      placeholder: "Chọn tài xế",
+      resource: "drivers",
+      value: null as unknown as string,
+    });
+    expect(mocks.useSelect).toHaveBeenCalled();
+    expect(mocks.useSelect.mock.calls[0]?.[0]).not.toHaveProperty("defaultValue");
+    expect(screen.getByText("Chọn tài xế")).toBeInTheDocument();
+
+    mocks.useSelect.mockClear();
+    rerender(
+      <EntityPicker
+        infiniteScroll={false}
+        placeholder="Chọn tài xế"
+        resource="drivers"
+        value=""
+      />,
+    );
+    expect(mocks.useSelect.mock.calls[0]?.[0]).not.toHaveProperty("defaultValue");
+
+    mocks.useOne.mockClear();
+    rerender(
+      <EntityPicker
+        infiniteScroll
+        placeholder="Chọn vận đơn"
+        resource="loads"
+        value={null as unknown as string}
+      />,
+    );
+    expect(mocks.useOne).toHaveBeenCalledWith(
+      expect.objectContaining({ queryOptions: expect.objectContaining({ enabled: false }) }),
+    );
+    expect(screen.getByText("Chọn vận đơn")).toBeInTheDocument();
+
+    mocks.useOne.mockClear();
+    rerender(
+      <EntityPicker
+        infiniteScroll
+        placeholder="Chọn vận đơn"
+        resource="loads"
+        value=""
+      />,
+    );
+    expect(mocks.useOne).toHaveBeenCalledWith(
+      expect.objectContaining({ queryOptions: expect.objectContaining({ enabled: false }) }),
+    );
+  });
+
+  it("C-11: hiện dòng phụ phân biệt và làm mờ bản ghi không chọn được kèm lý do", async () => {
+    mocks.getList.mockResolvedValue({
+      data: [
+        { id: "load-1", number: 101, status: "OPEN", customerName: "Minh Phát" },
+        { id: "load-2", number: 102, status: "IN_TRANSIT", customerName: "An Bình" },
+      ],
+      total: 2,
+    });
+
+    renderPicker({
+      optionDisabled: (record) => (record.status === "IN_TRANSIT" ? "Đơn đang chạy" : false),
+      subLabelFormat: (record) => String(record.customerName ?? ""),
+    });
+    openDropdown();
+
+    expect(await screen.findByText("Minh Phát")).toBeInTheDocument();
+    expect(screen.getByText(/An Bình · Đơn đang chạy/)).toBeInTheDocument();
+    const disabledItem = screen.getByText(/An Bình · Đơn đang chạy/).closest(".ant-select-item-option");
+    expect(disabledItem).toHaveClass("ant-select-item-option-disabled");
   });
 });

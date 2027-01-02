@@ -45,12 +45,23 @@ export const useAddressFields = ({
   useEffect(() => {
     let active = true;
     void loadAddressCatalog().then((loaded) => {
-      if (active) setCatalog(loaded);
+      if (!active) return;
+      setCatalog(loaded);
+      // Thống nhất danh sách quốc gia: đọc được cả mã 2 chữ cũ ("VN") lẫn tên ("Việt Nam").
+      if (form && !form.isFieldTouched(countryName)) {
+        const current = form.getFieldValue(countryName);
+        if (typeof current === "string" && current.trim()) {
+          const resolved = loaded.resolveCountry(current);
+          if (resolved && resolved.value !== current) {
+            form.setFieldValue(countryName, resolved.value);
+          }
+        }
+      }
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [countryName, form]);
 
   const countryOptions = useMemo<SelectOption[]>(() => {
     if (!catalog) return [];

@@ -1,7 +1,7 @@
 /** Nút ở đầu trang quyết toán: in bảng công, một việc cần làm tiếp và các việc ít gặp. */
-import { DownOutlined, PrinterOutlined } from "@ant-design/icons";
 import { useCan } from "@refinedev/core";
-import { Button, Dropdown, Flex } from "antd";
+import { Button, Dropdown } from "antd";
+import { ChevronDown, Printer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
@@ -25,22 +25,18 @@ const NEXT_STEP: Partial<Record<SettlementStatus, "approve" | "lock" | "submitRe
 
 interface SettlementActionsProps {
   actions: UseSettlementActionsResult;
-  /** Số chuyến lệch km cần nhắc lại trước khi gửi duyệt hoặc duyệt. */
-  gapCount: number;
   onOpenDialog: (dialog: SettlementDialog) => void;
   settlement: DriverSettlementView;
 }
 
-export const SettlementActions = ({ actions, gapCount, onOpenDialog, settlement }: SettlementActionsProps) => {
+/** Nút phụ: hộp chọn các lệnh khác và nút in. */
+export const SettlementActions = ({ actions, onOpenDialog, settlement }: SettlementActionsProps) => {
   const { t } = useTranslation();
-  const { money } = useSettlementText();
-  const { currency, id, payPeriodId, settlementNet, status } = settlement;
-  const payroll = useCan({ action: "PAYROLL_CALCULATE", resource: "payroll" });
-  const next = NEXT_STEP[status];
+  const { id, status } = settlement;
   const dialogs = DIALOGS.filter((dialog) => actions.canExecute(dialog) && !(dialog === "requireValidation" && status === "VALIDATION_REQUIRED"));
 
   return (
-    <Flex gap={8} wrap>
+    <>
       {dialogs.length > 0 ? (
         <Dropdown
           disabled={actions.pending}
@@ -54,12 +50,33 @@ export const SettlementActions = ({ actions, gapCount, onOpenDialog, settlement 
           }}
           trigger={["click"]}
         >
-          <Button>{t("driverSettlements.actions.more")} <DownOutlined /></Button>
+          <Button>{t("driverSettlements.actions.more")} <ChevronDown /></Button>
         </Dropdown>
       ) : null}
-      <LinkButton icon={<PrinterOutlined />} to={recordPath(routes.resources.settlements.print, id)}>
+      <LinkButton icon={<Printer />} to={recordPath(routes.resources.settlements.print, id)}>
         {t("driverSettlements.actions.print")}
       </LinkButton>
+    </>
+  );
+};
+
+interface SettlementNextStepProps {
+  actions: UseSettlementActionsResult;
+  /** Số chuyến lệch km cần nhắc lại trước khi gửi duyệt hoặc duyệt. */
+  gapCount: number;
+  settlement: DriverSettlementView;
+}
+
+/** Nút chính: việc cần làm tiếp của bước đang ở. */
+export const SettlementNextStep = ({ actions, gapCount, settlement }: SettlementNextStepProps) => {
+  const { t } = useTranslation();
+  const { money } = useSettlementText();
+  const { currency, payPeriodId, settlementNet, status } = settlement;
+  const payroll = useCan({ action: "PAYROLL_CALCULATE", resource: "payroll" });
+  const next = NEXT_STEP[status];
+
+  return (
+    <>
       {status === "LOCKED" && payroll.data?.can === true ? (
         <LinkButton to={preparePayrollPath(payPeriodId)} type="primary">{t("payrollRuns.fromSettlement")}</LinkButton>
       ) : null}
@@ -75,13 +92,14 @@ export const SettlementActions = ({ actions, gapCount, onOpenDialog, settlement 
           }
           disabled={actions.pending || !actions.canExecute(next)}
           onConfirm={async () => {
-            await actions.execute({ action: next });
+            // Lỗi hiện trên trang (`CommandError`), nên hộp hỏi đóng lại để thấy được.
+            await actions.execute({ action: next }).catch(() => undefined);
           }}
           title={t(`driverSettlements.actions.${next}`)}
           triggerAriaLabel={t(`driverSettlements.actions.${next}`)}
           triggerLabel={t(`driverSettlements.actions.${next}`)}
         />
       ) : null}
-    </Flex>
+    </>
   );
 };

@@ -45,12 +45,12 @@ const PayrollDetail = ({ download, run }: { download?: PayslipDownloader; run: P
   useEffect(() => remember(run.id), [remember, run.id]);
 
   return (
-    <main className="resource-list-page" data-testid="payroll-show-page">
+    <div className="resource-list-page" data-testid="payroll-show-page">
       <PageHeader
         breadcrumb={[t("navigation.zones.payroll"), <Link key="entry" to={routes.payroll}>{t("payrollRuns.title.plain")}</Link>, title]}
         extra={<PayrollActions actions={actions} run={run} />}
         onBack={() => navigate(routes.payroll)}
-        showTitle
+        primary={<PayrollActions actions={actions} main run={run} />}
         summary={t("payrollRuns.summary", { date: date(run.effectiveDate) })}
         tag={<PayrollStatusTag status={run.status} />}
         title={title}
@@ -74,7 +74,7 @@ const PayrollDetail = ({ download, run }: { download?: PayslipDownloader; run: P
         onClose={() => setOpenItemId(undefined)}
         run={run}
       />
-    </main>
+    </div>
   );
 };
 

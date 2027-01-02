@@ -1,10 +1,12 @@
 /** Các ô nhập của một nhóm giấy tờ, sinh từ khai báo ở `constants/driverRecords`. */
-import { AutoComplete, Col, DatePicker, Form, Input, Radio, Row, Select, Switch, type FormInstance, type FormItemProps } from "antd";
+import { Col, DatePicker, Form, Input, Radio, Row, Select, Switch, type FormInstance, type FormItemProps } from "antd";
 import dayjs from "dayjs";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { FleetPicker } from "@/components/forms/FleetPicker";
+import { EnumSelect } from "@/components/forms/EnumSelect";
+import { allowedEnumRule } from "@/utils/forms/enumRule";
 import { MoneyInput } from "@/components/forms/MoneyInput";
 import { NumberInput } from "@/components/forms/NumberInput";
 import { CURRENCY_OPTIONS } from "@/constants/currency";
@@ -14,6 +16,7 @@ import { hasValue } from "@/utils/drivers/driverIntake";
 import { nowInVietnam } from "@/utils/drivers/driverRecordValues";
 import { LICENSE_CLASSES } from "@/utils/drivers/licenseClass";
 import { DATE_DISPLAY_FORMAT } from "@/utils/forms/dateField";
+import { numberRangeRule, phoneNumberRule } from "@/utils/forms/fieldValidators";
 
 const FULL_WIDTH = { width: "100%" };
 
@@ -35,7 +38,7 @@ interface DriverRecordFieldsProps {
 
 const FieldInput = ({ documents, field, ...input }: { documents: readonly Document[]; field: DriverRecordField }) => {
   const { t } = useTranslation();
-  const { kind, max, maxLength, min, options = [], pastOrPresent, precision } = field;
+  const { kind, maxLength, options = [], pastOrPresent, precision } = field;
   const today = pastOrPresent ? nowInVietnam() : undefined;
   const disabledDate = today ? (current: dayjs.Dayjs) => current.isAfter(today, "day") : undefined;
 
@@ -43,7 +46,7 @@ const FieldInput = ({ documents, field, ...input }: { documents: readonly Docume
     case "boolean":
       return <Switch {...input} />;
     case "currency":
-      return <Select {...input} options={CURRENCY_OPTIONS} />;
+      return <EnumSelect {...input} options={CURRENCY_OPTIONS} />;
     case "date":
     case "day":
       return <DatePicker {...input} disabledDate={disabledDate} format={DATE_DISPLAY_FORMAT} style={FULL_WIDTH} />;
@@ -57,14 +60,30 @@ const FieldInput = ({ documents, field, ...input }: { documents: readonly Docume
           style={FULL_WIDTH}
         />
       );
-    case "licenseClass":
+    case "licenseClass": {
+      const current = typeof (input as { value?: unknown }).value === "string"
+        ? String((input as { value?: string }).value).trim()
+        : "";
+      const licenseOptions = LICENSE_CLASSES.map((value) => ({
+        label: t(`driverProfile.licenseClasses.${value}`),
+        value: value as string,
+      }));
+      if (current && !LICENSE_CLASSES.some((code) => code === current)) {
+        licenseOptions.push({ label: current, value: current });
+      }
       return (
-        <AutoComplete
+        <Select
           {...input}
-          maxLength={maxLength}
-          options={LICENSE_CLASSES.map((value) => ({ label: t(`driverProfile.licenseClasses.${value}`), value }))}
+          defaultActiveFirstOption={false}
+          onInputKeyDown={(event) => {
+            if (event.key === "Tab") event.stopPropagation();
+          }}
+          optionFilterProp="label"
+          options={licenseOptions}
+          showSearch
         />
       );
+    }
     case "document":
       return (
         <Select
@@ -76,9 +95,9 @@ const FieldInput = ({ documents, field, ...input }: { documents: readonly Docume
     case "money":
       return <MoneyInput {...input} />;
     case "number":
-      return <NumberInput {...input} max={max} min={min} precision={precision} />;
+      return <NumberInput {...input} precision={precision} />;
     case "select":
-      return <Select {...input} options={options.map((value) => ({ label: t(`driverProfile.values.${value}`), value }))} />;
+      return <EnumSelect {...input} options={options.map((value) => ({ label: t(`driverProfile.values.${value}`), value }))} />;
     case "textarea":
       return <Input.TextArea {...input} autoSize={{ maxRows: 6, minRows: 2 }} maxLength={maxLength} />;
     case "trip":
@@ -112,6 +131,27 @@ const useRules = (field: DriverRecordField, label: string, group?: OptionalGroup
           },
         })]
       : []),
+    ...(field.kind === "select" && field.options?.length
+      ? [allowedEnumRule(field.options, t("forms.enum.legacyValue"))]
+      : []),
+    ...(field.kind === "currency"
+      ? [allowedEnumRule(CURRENCY_OPTIONS.map((opt) => opt.value), t("forms.enum.legacyValue"))]
+      : []),
+    ...(field.kind === "number" && (field.min !== undefined || field.max !== undefined)
+      ? [
+          numberRangeRule({
+            max: field.max,
+            message:
+              field.min !== undefined && field.max !== undefined
+                ? t("forms.validation.range", { max: field.max, min: field.min })
+                : field.min !== undefined
+                  ? t("forms.validation.minValue", { min: field.min })
+                  : invalid,
+            min: field.min,
+          }),
+        ]
+      : []),
+    ...(field.key === "phoneNumber" ? [phoneNumberRule(t("forms.validation.phoneInvalid"))] : []),
     ...(field.pattern ? [{ message: invalid, pattern: field.pattern }] : []),
     ...(field.pastOrPresent
       ? [{
@@ -167,7 +207,7 @@ export const DriverRecordCols = ({ documents = [], fields, form, path, span = 12
 );
 
 export const DriverRecordFields = (props: DriverRecordFieldsProps) => (
-  <Row gutter={16}>
+  <Row gutter={[16, 0]}>
     <DriverRecordCols {...props} />
   </Row>
 );

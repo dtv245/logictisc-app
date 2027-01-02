@@ -5,6 +5,8 @@ export const TRIP_PLANNING_ENDPOINTS = {
   attachLoad: (tripId: string) => `/api/trips/${id(tripId)}/loads`,
   detachLoad: (tripId: string, loadId: string) => `/api/trips/${id(tripId)}/loads/${id(loadId)}`,
   reorderStops: (tripId: string) => `/api/trips/${id(tripId)}/stops/order`,
+  /** Chỉ tính thử thứ tự khác, không ghi gì vào chuyến. */
+  routePreview: (tripId: string) => `/api/trips/${id(tripId)}/route-preview`,
   tripEta: (tripId: string) => `/api/trips/${id(tripId)}/eta`,
 } as const;
 

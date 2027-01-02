@@ -1,6 +1,6 @@
 /** Đơn đã sang Lark Base chưa, và nút đồng bộ. Nơi gọi chỉ hiện thẻ khi người dùng có quyền. */
-import { SyncOutlined } from "@ant-design/icons";
 import { Alert, Button, Card, Flex, Popconfirm, Skeleton, Typography } from "antd";
+import { RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { StatusTag } from "@/components/ui/StatusTag";
@@ -57,10 +57,10 @@ export function LoadLarkCard({ loadId }: { loadId: string }) {
         ) : null}
         {status?.state === "MISSING" ? (
           <Popconfirm onConfirm={() => push(true)} title={t("larkBase.recreateConfirm")}>
-            <Button icon={<SyncOutlined />} loading={mutation.isLoading}>{t("larkBase.recreate")}</Button>
+            <Button icon={<RefreshCw />} loading={mutation.isLoading}>{t("larkBase.recreate")}</Button>
           </Popconfirm>
         ) : (
-          <Button disabled={!status} icon={<SyncOutlined />} loading={mutation.isLoading} onClick={() => push(false)}>
+          <Button disabled={!status} icon={<RefreshCw />} loading={mutation.isLoading} onClick={() => push(false)}>
             {t("larkBase.push")}
           </Button>
         )}
