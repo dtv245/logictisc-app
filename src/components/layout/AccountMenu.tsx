@@ -1,4 +1,4 @@
-import { Avatar, Button, Dropdown } from "antd";
+import { Avatar, Button, Dropdown, Tooltip } from "antd";
 import { ArrowLeftRight, LogOut, Settings, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -8,8 +8,14 @@ import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import { useLogoutUser } from "@/hooks/auth/useLogoutUser";
 import { useSwitchTenant } from "@/hooks/auth/useSwitchTenant";
 
-/** Tài khoản ở góc phải đầu trang: cài đặt, đổi công ty, đăng xuất. */
-export const AccountMenu = ({ showName }: { showName: boolean }) => {
+interface AccountMenuProps {
+  /** Gọi khi người dùng sang trang khác, để đóng menu trên màn hẹp. */
+  onNavigate?: () => void;
+  showName: boolean;
+}
+
+/** Tài khoản ở đáy menu trái: cài đặt, đổi công ty, đăng xuất. */
+export const AccountMenu = ({ onNavigate, showName }: AccountMenuProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: currentUser } = useCurrentUser();
@@ -26,7 +32,10 @@ export const AccountMenu = ({ showName }: { showName: boolean }) => {
             key: "settings",
             icon: <Settings aria-hidden />,
             label: t("settings.title"),
-            onClick: () => navigate(routes.settings),
+            onClick: () => {
+              onNavigate?.();
+              navigate(routes.settings);
+            },
           },
           {
             key: "change-tenant",
@@ -46,21 +55,23 @@ export const AccountMenu = ({ showName }: { showName: boolean }) => {
           },
         ],
       }}
-      placement="bottomRight"
+      placement="topLeft"
       trigger={["click"]}
     >
-      <Button
-        aria-label={t("navigation.accountMenu")}
-        className="app-header__account"
-        type="text"
-      >
-        <Avatar icon={displayName ? undefined : <User />} size={24} src={currentUser?.avatar}>
-          {displayName.charAt(0).toUpperCase()}
-        </Avatar>
-        {showName && displayName ? (
-          <span className="app-header__account-name">{displayName}</span>
-        ) : null}
-      </Button>
+      <Tooltip placement="right" title={showName ? undefined : (displayName || t("navigation.accountMenu"))}>
+        <Button
+          aria-label={t("navigation.accountMenu")}
+          className="app-sider__action app-sider__account"
+          type="text"
+        >
+          <Avatar icon={displayName ? undefined : <User />} size={32} src={currentUser?.avatar}>
+            {displayName.charAt(0).toUpperCase()}
+          </Avatar>
+          {showName && displayName ? (
+            <span className="app-sider__account-name">{displayName}</span>
+          ) : null}
+        </Button>
+      </Tooltip>
     </Dropdown>
   );
 };

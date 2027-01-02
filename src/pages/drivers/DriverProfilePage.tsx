@@ -29,11 +29,10 @@ const HrProfile = ({ driverId }: { driverId: string }) => {
   const shared = { driverId, onAction: setAction };
 
   return (
-    <main className="resource-list-page" data-testid="driver-hr-page">
+    <div className="resource-list-page" data-testid="driver-hr-page">
       <PageHeader
         breadcrumb={[t("navigation.zones.payroll"), t("driverProfile.hrTitle"), ...(name ? [name] : [])]}
         onBack={() => navigate(-1)}
-        showTitle
         title={title}
       />
       <Row gutter={[16, 16]}>
@@ -52,7 +51,7 @@ const HrProfile = ({ driverId }: { driverId: string }) => {
         </Col>
       </Row>
       <DriverRecordDialog action={action} driverId={driverId} onClose={() => setAction(undefined)} />
-    </main>
+    </div>
   );
 };
 

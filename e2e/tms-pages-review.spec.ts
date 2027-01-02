@@ -442,13 +442,13 @@ test("keeps one active map canvas and valid loading markup across TMS navigation
   await page.goto("/tms");
   await expectPageMarker(page, "tms-dashboard");
   await expect(page.locator("canvas.mapboxgl-canvas")).toHaveCount(1);
-  for (const [label, url, canvases] of [
-    ["Điều phối", /\/tms\/dispatch(?:\?.*)?$/, 1],
-    ["Bản đồ xe", /\/tms\/live-tracking(?:\?.*)?$/, 1],
-    ["Điều phối", /\/tms\/dispatch(?:\?.*)?$/, 1],
-    ["Tổng quan", /\/tms(?:\?.*)?$/, 1],
+  for (const [role, label, url, canvases] of [
+    ["menuitem", "Điều phối", /\/tms\/dispatch(?:\?.*)?$/, 1],
+    ["tab", "Theo dõi", /\/tms\/live-tracking(?:\?.*)?$/, 1],
+    ["tab", "Hàng chờ", /\/tms\/dispatch(?:\?.*)?$/, 1],
+    ["menuitem", "Tổng quan", /\/tms(?:\?.*)?$/, 1],
   ] as const) {
-    await page.getByRole("menuitem", { name: new RegExp(`^${label}`) }).click();
+    await page.getByRole(role, { name: new RegExp(`^${label}`) }).click();
     await expect(page).toHaveURL(url);
     await expect(page.locator("canvas.mapboxgl-canvas")).toHaveCount(canvases);
   }
@@ -480,9 +480,14 @@ test("sidebar navigation preserves browser history and query-only updates do not
     return w.__tmsTransitionNode === document.querySelector(".app-route-transition");
   })).toBe(true);
 
-  await page.getByRole("menuitem", { name: /^Bản đồ xe/ }).click();
+  await page.getByRole("tab", { name: /^Theo dõi/ }).click();
   await expect(page).toHaveURL(/\/tms\/live-tracking/);
   await expectPageMarker(page, "live-tracking-list");
+  // Chuyển tab trong Điều phối dùng chung khóa trang nên không dựng lại khung.
+  await expect.poll(() => page.evaluate(() => {
+    const w = window as Window & { __tmsTransitionNode?: Element | null };
+    return w.__tmsTransitionNode === document.querySelector(".app-route-transition");
+  })).toBe(true);
 
   await page.goBack();
   await expect(page).toHaveURL(/\/tms\/dispatch\?tab=history/);

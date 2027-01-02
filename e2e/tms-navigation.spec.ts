@@ -19,8 +19,8 @@ test("shows the TMS destinations only when the role has the required permissions
     const tmsItems = [
       ["Tổng quan", canListLoads],
       ["Điều phối", canListLoads],
-      ["Bản đồ xe", canListLoads],
-      // Duyệt đề xuất nằm trong Điều phối, không có mục riêng.
+      // Bản đồ xe và Duyệt đề xuất nằm trong Điều phối, không có mục riêng ở menu trái.
+      ["Bản đồ xe", false],
       ["Duyệt AI", false],
     ] as const;
 
@@ -31,7 +31,7 @@ test("shows the TMS destinations only when the role has the required permissions
     }
 
     const signature = await page.locator(".app-sider__menu [role='menuitem']").evaluateAll((items) =>
-      items.map((item) => (item as HTMLElement).innerText.trim()).filter(Boolean).sort().join("|"),
+      items.map((item) => item.getAttribute("aria-label") ?? item.getAttribute("title") ?? item.textContent?.trim() ?? "").filter(Boolean).sort().join("|"),
     );
     if (!capturedMenus.has(signature)) {
       capturedMenus.add(signature);

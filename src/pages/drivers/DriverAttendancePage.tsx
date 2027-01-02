@@ -1,7 +1,7 @@
 /** Chấm công của cả đội: sửa ca thiếu giờ ra trước ngày tính lương, xem giờ làm theo tuần hoặc tháng. */
 import { DownloadOutlined, LeftOutlined, PlusOutlined, RightOutlined } from "@ant-design/icons";
 import { useCan } from "@refinedev/core";
-import { Alert, Button, Card, Flex, Grid, Segmented, Space, Typography } from "antd";
+import { Alert, Button, Card, Grid, Segmented, Space, Typography } from "antd";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -19,7 +19,6 @@ import { apiErrorText } from "@/utils/http/apiErrorText";
 import { ATTENDANCE_TIME_ZONE, formatDateInZone } from "@/utils/drivers/attendance";
 import { nextPeriod, periodAt, previousPeriod, type AttendancePeriod, type AttendanceUnit } from "@/utils/drivers/attendancePeriod";
 
-const TITLE_ID = "attendance-page-title";
 const UNITS = ["week", "month"] as const satisfies readonly AttendanceUnit[];
 const DATE_PATTERN = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
@@ -85,28 +84,25 @@ export const DriverAttendancePage = () => {
   const retry = <Button loading={team.isFetching} onClick={team.refetch} size="small">{t("actions.retry")}</Button>;
 
   return (
-    <main aria-labelledby={TITLE_ID} className="resource-list-page">
+    <div className="resource-list-page">
       <PageHeader
-        breadcrumb={[t("navigation.zones.fleet"), text("title")]}
         extra={
-          <Flex gap={8} wrap>
-            <Button
-              disabled={team.total === 0}
-              icon={<DownloadOutlined />}
-              loading={isExporting}
-              onClick={() => void exportRange(period)}
-            >
-              {text("export.button")}
-            </Button>
-            {canEdit ? (
-              <Button icon={<PlusOutlined />} onClick={() => setAction({ kind: "form" })} type="primary">
-                {t("driverAttendance.form.createTitle")}
-              </Button>
-            ) : null}
-          </Flex>
+          <Button
+            disabled={team.total === 0}
+            icon={<DownloadOutlined />}
+            loading={isExporting}
+            onClick={() => void exportRange(period)}
+          >
+            {text("export.button")}
+          </Button>
         }
-        id={TITLE_ID}
-        showTitle
+        primary={
+          canEdit ? (
+            <Button icon={<PlusOutlined />} onClick={() => setAction({ kind: "form" })} type="primary">
+              {t("driverAttendance.form.createTitle")}
+            </Button>
+          ) : null
+        }
         title={text("title")}
       />
 
@@ -173,6 +169,6 @@ export const DriverAttendancePage = () => {
         )}
       </Card>
       <ShiftActionDialog action={action} canEdit={canEdit} onChange={setAction} />
-    </main>
+    </div>
   );
 };

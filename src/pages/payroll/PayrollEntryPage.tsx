@@ -29,13 +29,11 @@ export const PayrollEntryPage = () => {
   const title = t("payrollRuns.title.plain");
 
   return (
-    <main className="resource-list-page" data-testid="payroll-entry-page">
+    <div className="resource-list-page" data-testid="payroll-entry-page">
       <PageHeader
-        breadcrumb={[t("navigation.zones.payroll"), title]}
         extra={PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED
           ? <LinkButton to={routes.payrollReconciliation}>{t("payrollRuns.actions.reconciliation")}</LinkButton>
           : null}
-        showTitle
         title={title}
       />
       <Row gutter={[16, 16]}>
@@ -48,6 +46,6 @@ export const PayrollEntryPage = () => {
           <RecentPayrolls ids={recent.ids} onForget={recent.forget} onOpen={open} />
         </Col>
       </Row>
-    </main>
+    </div>
   );
 };

@@ -17,7 +17,6 @@ import { apiErrorText } from "@/utils/http/apiErrorText";
 
 import "./AiSettings.scss";
 
-const TITLE_ID = "ai-settings-title";
 const TABS = ["general", "scoring", "checks", "log"] as const;
 
 export const AiSettingsPage = () => {
@@ -48,11 +47,8 @@ export const AiSettingsPage = () => {
   };
 
   return (
-    <main aria-labelledby={TITLE_ID} className="resource-list-page ai-settings">
+    <div className="resource-list-page ai-settings">
       <PageHeader
-        breadcrumb={[t("settings.title"), t("aiSettings.title")]}
-        id={TITLE_ID}
-        showTitle
         summary={t("aiSettings.adminOnly")}
         title={t("aiSettings.title")}
       />
@@ -63,6 +59,6 @@ export const AiSettingsPage = () => {
         items={TABS.map((key) => ({ children: content[key], key, label: t(`aiSettings.tabs.${key}`) }))}
         onChange={(key) => setSearch(key === "general" ? {} : { tab: key }, { replace: true })}
       />
-    </main>
+    </div>
   );
 };

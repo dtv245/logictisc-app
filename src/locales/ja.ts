@@ -162,8 +162,7 @@ const shared = {
     collapseSider: "メニューを折りたたむ",
     expandSider: "メニューを広げる",
     zones: {
-      operations: "運行管理",
-      fleet: "車両・乗務員",
+      fleet: "車両・ヤード",
       finance: "経理",
       payroll: "ドライバー給与",
     },
@@ -187,6 +186,7 @@ const shared = {
       payroll: "給与計算",
       "payroll-reconciliation": "給与照合",
       drivers: "ドライバー",
+      "driver-list": "ドライバー一覧",
       "driver-expiring": "期限が近い書類",
       "driver-attendance": "勤怠",
       documents: "書類",
@@ -798,6 +798,8 @@ export const jaMessages = {
     },
   },
   common: {
+    updatedAt: "更新 {{time}}",
+    updatedAtHint: "アプリが最後にデータを読み込んだ時刻です。車両が位置を送信した時刻ではありません。",
     condition: { ok: "達成", warn: "要確認", fail: "未達成" },
     back: "戻る",
     logout: "サインアウト",

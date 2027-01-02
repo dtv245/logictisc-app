@@ -38,10 +38,13 @@ interface ResourceListPageProps<TData extends BaseRecord> {
     records?: readonly TData[];
     viewId?: string;
   }) => ReactNode;
-  /** Tên thẻ bảng; có tên thì các nút của màn nằm trên thẻ thay vì trên đầu trang. */
+  /** Tên thẻ bảng, khi cạnh bảng còn khối khác. */
   cardTitle?: string;
   columns: ColumnsType<TData>;
   resource: string;
+  /** Nút phụ trên thanh đầu trang; màn hẹp thì xuống đầu nội dung. */
+  extraButtons?: ReactNode;
+  /** Nút chính trên thanh đầu trang. */
   headerButtons?: ReactNode | ((props: { defaultButtons: ReactNode }) => ReactNode);
   /** Khối nằm dưới bảng; có khối này thì bảng cao theo số dòng thay vì lấp hết màn hình. */
   footer?: ReactNode;
@@ -63,6 +66,7 @@ export const ResourceListPage = <TData extends BaseRecord>({
   aside,
   cardTitle,
   columns,
+  extraButtons,
   filterOptions,
   footer,
   resource,
@@ -226,7 +230,6 @@ export const ResourceListPage = <TData extends BaseRecord>({
       ) : (
         <div className="resource-list-card__bar">
           {cardTitle ? <h2 className="resource-list-card__title">{cardTitle}</h2> : null}
-          {cardTitle ? resolvedHeaderButtons : null}
           {refreshButton}
         </div>
       )}
@@ -255,9 +258,8 @@ export const ResourceListPage = <TData extends BaseRecord>({
     <ResourceActionContext.Provider value={actionContext}>
       <div className="resource-list-page">
         <PageHeader
-          breadcrumb={navTrail}
-          extra={cardTitle ? null : resolvedHeaderButtons}
-          showTitle
+          extra={extraButtons}
+          primary={resolvedHeaderButtons}
           title={navTrail?.at(-1) ?? resourceLabel}
         />
 

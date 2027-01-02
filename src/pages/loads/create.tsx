@@ -118,15 +118,13 @@ export const LoadCreate = () => {
   };
 
   return (
-    <main className="resource-list-page" data-testid="load-create-page">
+    <div className="resource-list-page" data-testid="load-create-page">
       <PageHeader
         breadcrumb={[
-          t("navigation.zones.operations"),
           <Link key="loads" to={routes.resources.loads.list}>{t("navigation.items.loads")}</Link>,
           t("loadForm.createTitle"),
         ]}
         onBack={() => navigate(routes.resources.loads.list)}
-        showTitle
         summary={draft.savedAt ? t("loadForm.draft.savedAt", { time: dayTime(draft.savedAt) }) : undefined}
         title={t("loadForm.createTitle")}
       />
@@ -178,6 +176,6 @@ export const LoadCreate = () => {
           />
         )}
       />
-    </main>
+    </div>
   );
 };

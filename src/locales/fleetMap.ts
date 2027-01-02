@@ -1,9 +1,7 @@
 /** Bản đồ xe: danh sách, thẻ xe, chú thích bản đồ. */
 export const fleetMap = {
   vi: {
-    title: "Bản đồ xe",
-    summary: "{{count}} xe, tải lúc {{time}}",
-    dispatch: "Điều phối",
+    summary: "{{count}} xe",
     search: "Biển số, tài xế, chuyến",
     filter: {
       label: "Lọc theo tình trạng",
@@ -92,9 +90,7 @@ export const fleetMap = {
     },
   },
   en: {
-    title: "Truck map",
-    summary: "{{count}} trucks, loaded at {{time}}",
-    dispatch: "Dispatch",
+    summary: "{{count}} trucks",
     search: "Plate, driver, trip",
     filter: {
       label: "Filter by state",
@@ -183,9 +179,7 @@ export const fleetMap = {
     },
   },
   ja: {
-    title: "車両マップ",
-    summary: "{{count}}台、{{time}}時点",
-    dispatch: "配車",
+    summary: "{{count}}台",
     search: "ナンバー、ドライバー、便",
     filter: {
       label: "状態で絞り込み",

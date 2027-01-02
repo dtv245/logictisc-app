@@ -18,8 +18,6 @@ import { apiErrorText } from "@/utils/http/apiErrorText";
 
 import "./LarkSettings.scss";
 
-const TITLE_ID = "lark-settings-title";
-
 export const LarkSettingsPage = () => {
   const { t } = useTranslation();
   const { message } = App.useApp();
@@ -73,7 +71,7 @@ export const LarkSettingsPage = () => {
   };
 
   return (
-    <main aria-labelledby={TITLE_ID} className="resource-list-page lark-settings">
+    <div className="resource-list-page lark-settings">
       <PageHeader
         extra={
           <Button
@@ -85,14 +83,11 @@ export const LarkSettingsPage = () => {
             {text("check.button")}
           </Button>
         }
-        breadcrumb={[t("settings.title"), text("title")]}
-        id={TITLE_ID}
-        showTitle
         summary={text("summary")}
         title={text("title")}
       />
       {check.data ? <LarkCheckAlert checks={check.data} /> : null}
       {renderBody()}
-    </main>
+    </div>
   );
 };

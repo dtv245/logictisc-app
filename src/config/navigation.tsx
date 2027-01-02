@@ -2,7 +2,9 @@
  * Menu trái: thứ tự nhóm, mục và quyền cần có để thấy mục đó.
  * `AppSider` vẽ menu, `CommandPalette` tìm trong cùng danh sách này, trang danh sách lấy đường dẫn.
  */
-import { Banknote, FolderOpen, LayoutDashboard, Route, Settings, Truck, Users, Wallet } from "lucide-react";
+import {
+  Banknote, FolderOpen, IdCard, LayoutDashboard, Milestone, Package, Route, Settings, Truck, Users, Wallet,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { PAYROLL_RECONCILIATION_CONTRACT_CONFIRMED } from "@/api/payroll/payroll.api";
@@ -17,6 +19,10 @@ export type NavItem = {
   key: string;
   labelKey: string;
   route: string;
+  /** Trang khác cũng thuộc mục này, mở trang đó thì mục này sáng lên. */
+  alsoAt?: readonly string[];
+  /** Tên trang, khi trong menu phải gọi khác để khỏi trùng tên nhóm. */
+  titleKey?: string;
   /** Chỉ mục nằm ngoài nhóm mới có biểu tượng. */
   icon?: ReactNode;
   /** Resource của Refine — kiểm tra quyền "list". */
@@ -31,6 +37,8 @@ export type NavGroup = {
   key: string;
   labelKey: string;
   icon: ReactNode;
+  /** Nằm dưới đáy menu, cạnh thông báo và tài khoản. */
+  atBottom?: boolean;
   items: readonly NavItem[];
 };
 
@@ -51,15 +59,26 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     permission: LOADS_LIST,
   },
   {
-    key: "zone:operations",
+    key: "app:tms-dispatch",
     icon: <Route aria-hidden />,
-    labelKey: "navigation.zones.operations",
-    items: [
-      { key: "res:loads", labelKey: "navigation.items.loads", route: routes.resources.loads.list, resource: "loads" },
-      { key: "app:tms-dispatch", labelKey: "navigation.items.tms-dispatch", route: routes.tmsFlow.dispatch, permission: LOADS_LIST },
-      { key: "res:trips", labelKey: "navigation.items.trips", route: routes.resources.trips.list, resource: "trips" },
-      { key: "app:live-map", labelKey: "navigation.items.live-map", route: routes.tmsFlow.liveTracking, permission: LOADS_LIST },
-    ],
+    labelKey: "navigation.items.tms-dispatch",
+    route: routes.tmsFlow.dispatch,
+    alsoAt: [routes.tmsFlow.liveTracking],
+    permission: LOADS_LIST,
+  },
+  {
+    key: "res:loads",
+    icon: <Package aria-hidden />,
+    labelKey: "navigation.items.loads",
+    route: routes.resources.loads.list,
+    resource: "loads",
+  },
+  {
+    key: "res:trips",
+    icon: <Milestone aria-hidden />,
+    labelKey: "navigation.items.trips",
+    route: routes.resources.trips.list,
+    resource: "trips",
   },
   {
     key: "zone:fleet",
@@ -67,8 +86,21 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     labelKey: "navigation.zones.fleet",
     items: [
       { key: "res:trucks", labelKey: "navigation.items.trucks", route: routes.resources.trucks.list, resource: "trucks" },
-      { key: "res:drivers", labelKey: "navigation.items.drivers", route: routes.resources.drivers.list, resource: "drivers" },
       { key: "res:terminals", labelKey: "navigation.items.terminals", route: routes.resources.terminals.list, resource: "terminals" },
+    ],
+  },
+  {
+    key: "zone:drivers",
+    icon: <IdCard aria-hidden />,
+    labelKey: "navigation.items.drivers",
+    items: [
+      {
+        key: "res:drivers",
+        labelKey: "navigation.items.driver-list",
+        titleKey: "navigation.items.drivers",
+        route: routes.resources.drivers.list,
+        resource: "drivers",
+      },
       {
         key: "app:driver-attendance",
         labelKey: "navigation.items.driver-attendance",
@@ -136,6 +168,7 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
     key: "zone:settings",
     icon: <Settings aria-hidden />,
     labelKey: "settings.title",
+    atBottom: true,
     items: [
       { key: "app:settings", labelKey: "settings.general", route: routes.settings },
       {
@@ -156,10 +189,11 @@ export const NAV_ENTRIES: readonly NavEntry[] = [
 ];
 
 /**
- * Trang con không có mục riêng trong menu: mở từ nút trong trang Quyết toán và Bảng lương,
+ * Trang không có mục riêng trong menu: mở từ tab của Điều phối, từ nút trong Quyết toán và Bảng lương,
  * hoặc gõ tên ở ô tìm nhanh.
  */
 export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
+  { key: "app:live-map", labelKey: "navigation.items.live-map", route: routes.tmsFlow.liveTracking, permission: LOADS_LIST },
   {
     key: "app:pay-policies",
     labelKey: "navigation.items.pay-policies",
@@ -183,14 +217,14 @@ const findTrail = (matches: (item: NavItem) => boolean): readonly string[] | und
     const items = isNavGroup(entry) ? entry.items : [entry];
     const item = items.find(matches);
     if (item) {
-      return isNavGroup(entry) ? [entry.labelKey, item.labelKey] : [item.labelKey];
+      return isNavGroup(entry) && !item.titleKey ? [entry.labelKey, item.labelKey] : [item.titleKey ?? item.labelKey];
     }
   }
   return undefined;
 };
 
 /**
- * Khoá tên của nhóm (nếu có) và của mục chứa resource; `undefined` khi resource không có trong menu.
+ * Khoá tên của nhóm (nếu có) và của trang chứa resource; `undefined` khi resource không có trong menu.
  * Mục mượn quyền của resource khác (Tổng quan mượn quyền xem đơn) chỉ xét sau cùng.
  */
 export const findNavTrail = (resource: string): readonly string[] | undefined =>

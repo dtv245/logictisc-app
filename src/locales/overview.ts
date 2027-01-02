@@ -2,8 +2,6 @@
 export const overview = {
   vi: {
     title: "Tổng quan",
-    loadedAt: "{{day}}, số liệu lúc {{time}}",
-    reload: "Tải lại",
     create: "Tạo đơn hàng",
     dispatch: "Điều phối",
     dispatchUrgent: "Điều phối {{count}} đơn gấp",
@@ -277,8 +275,6 @@ export const overview = {
   },
   en: {
     title: "Overview",
-    loadedAt: "{{day}}, data as of {{time}}",
-    reload: "Reload",
     create: "New order",
     dispatch: "Dispatch",
     dispatchUrgent: "Dispatch {{count}} urgent",
@@ -552,8 +548,6 @@ export const overview = {
   },
   ja: {
     title: "概要",
-    loadedAt: "{{day}}、{{time}} 時点",
-    reload: "再読み込み",
     create: "注文を作成",
     dispatch: "配車",
     dispatchUrgent: "緊急 {{count}} 件を配車",

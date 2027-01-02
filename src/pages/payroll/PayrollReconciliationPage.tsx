@@ -108,11 +108,10 @@ export const PayrollReconciliationPage = () => {
   ];
 
   return (
-    <main className="resource-list-page" data-testid="payroll-reconciliation-page">
+    <div className="resource-list-page" data-testid="payroll-reconciliation-page">
       <PageHeader
         breadcrumb={[t("navigation.zones.payroll"), <Link key="entry" to={routes.payroll}>{t("payrollRuns.title.plain")}</Link>, title]}
         onBack={() => navigate(routes.payroll)}
-        showTitle
         title={title}
       />
       {query.isError ? (
@@ -139,6 +138,6 @@ export const PayrollReconciliationPage = () => {
           />
         </Card>
       )}
-    </main>
+    </div>
   );
 };

@@ -742,6 +742,8 @@ export const enMessages = {
     },
   },
   common: {
+    updatedAt: "Updated {{time}}",
+    updatedAtHint: "When the app last loaded the data, not when trucks last sent their position.",
     condition: { ok: "Met", warn: "Needs attention", fail: "Not met" },
     back: "Back",
     navigate: "Navigate",
@@ -1120,7 +1122,6 @@ export const enMessages = {
     collapseSider: "Collapse navigation",
     expandSider: "Expand navigation",
     zones: {
-      operations: "Operations",
       fleet: "Fleet",
       finance: "Finance",
       payroll: "Driver pay",
@@ -1159,6 +1160,7 @@ export const enMessages = {
       payroll: "Payroll",
       "payroll-reconciliation": "Payroll reconciliation",
       drivers: "Drivers",
+      "driver-list": "Driver list",
       "driver-expiring": "Expiring documents",
       "driver-attendance": "Attendance",
       employees: "Employees",

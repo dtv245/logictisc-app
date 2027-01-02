@@ -13,6 +13,7 @@ import type { Product, ProductSearchValues } from "@/types/products/products.typ
 import { useProductColumns } from "@/components/products/columns";
 import { FilterBar } from "@/components/crud/FilterBar";
 import { BaseTable } from "@/components/ui/BaseTable";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { formatMoney } from "@/utils/formatters/money";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
@@ -81,8 +82,9 @@ export const ProductList = () => {
   const columns = useProductColumns({ onShow: showProduct });
 
   return (
-    <>
-      <List canCreate={false}>
+    <div className="resource-list-page">
+      <PageHeader title={t("resources.products")} />
+      <List breadcrumb={false} canCreate={false} title={null}>
         <FilterBar>
           <ProductSearchInput
             key={appliedName}
@@ -153,6 +155,6 @@ export const ProductList = () => {
           </Descriptions>
         )}
       </Modal>
-    </>
+    </div>
   );
 };

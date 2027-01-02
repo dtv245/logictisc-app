@@ -1,6 +1,5 @@
-/** Nút ở đầu trang bảng lương: việc cần làm tiếp của bước đang ở, và tính lại khi chưa gửi duyệt. */
+/** Nút ở đầu trang bảng lương: việc cần làm tiếp của bước đang ở (`main`), và các lệnh còn lại. */
 import { CheckOutlined } from "@ant-design/icons";
-import { Flex } from "antd";
 import { useTranslation } from "react-i18next";
 
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
@@ -11,20 +10,27 @@ import { payrollTotal } from "@/utils/payroll/payrollRows";
 
 const COMMANDS = ["recalculate", "submit-review", "approve", "lock"] as const;
 
-export const PayrollActions = ({ actions, run }: { actions: PayrollActionsResult; run: PayrollRun }) => {
+interface PayrollActionsProps {
+  actions: PayrollActionsResult;
+  main?: boolean;
+  run: PayrollRun;
+}
+
+export const PayrollActions = ({ actions, main = false, run }: PayrollActionsProps) => {
   const { t } = useTranslation();
   const { money } = usePayrollText();
-  const commands = COMMANDS.filter(actions.canExecute);
+  const allowed = COMMANDS.filter(actions.canExecute);
+  // Lệnh cuối là việc đi tới bước sau, nên là nút chính.
+  const commands = main ? allowed.slice(-1) : allowed.slice(0, -1);
   const values = { amount: money(payrollTotal(run.items, "net"), run.currency), count: run.items.length };
 
   return (
-    <Flex gap={8} wrap>
-      {commands.map((command, index) => {
+    <>
+      {commands.map((command) => {
         const label = t(`payrollRuns.actions.${command}`);
         return (
           <ConfirmActionModal
-            // Nút cuối là việc đi tới bước sau, nên là nút chính.
-            buttonType={index === commands.length - 1 ? "primary" : "default"}
+            buttonType={main ? "primary" : "default"}
             confirmLabel={label}
             description={t(`payrollRuns.confirm.${command}`, values)}
             disabled={actions.pending}
@@ -39,6 +45,6 @@ export const PayrollActions = ({ actions, run }: { actions: PayrollActionsResult
           />
         );
       })}
-    </Flex>
+    </>
   );
 };

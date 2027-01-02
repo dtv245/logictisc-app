@@ -21,7 +21,6 @@ import type { Load } from "@/types/loads/load.types";
 import { placeName } from "@/utils/loads/loadListRow";
 import { normalizePage, normalizePageSize } from "@/utils/http/querySerializer";
 
-const TITLE_ID = "profit-title";
 const TABS = ["trucks", "lanes"] as const;
 
 /** Tuyến của các đơn trong trang. Báo cáo chỉ có số đơn, còn danh sách đơn xếp cùng thứ tự nên đọc đúng trang đó. */
@@ -59,11 +58,8 @@ const ProfitabilityReport = () => {
   const countText = (count: number) => t("profit.loadCount", { count });
 
   return (
-    <main aria-labelledby={TITLE_ID} className="resource-list-page">
+    <div className="resource-list-page">
       <PageHeader
-        breadcrumb={[t("navigation.zones.finance"), t("profit.title")]}
-        id={TITLE_ID}
-        showTitle
         summary={t("profit.scope")}
         title={t("profit.title")}
       />
@@ -135,7 +131,7 @@ const ProfitabilityReport = () => {
         ) : null}
       </div>
       <ProfitDrawer id={viewId} onClose={closeView} rows={loads.rows ?? []} />
-    </main>
+    </div>
   );
 };
 

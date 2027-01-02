@@ -1,4 +1,4 @@
-/* Menu trái rộng 220, thu gọn còn 56. Kiểu của từng mục giữ theo Ant Design. */
+/* Menu trái: thu gọn rộng 64, mỗi mục là ô vuông 40; mở rộng 220 thì có thêm chữ. */
 .app-sider.ant-layout-sider {
   border-inline-end: 1px solid var(--color-border-secondary);
 
@@ -9,24 +9,124 @@
   }
 }
 
+.app-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 8px 12px;
+  color: var(--color-text) !important;
+  font-size: 16px;
+  font-weight: 600;
+
+  > svg {
+    flex: none;
+  }
+}
+
+.app-brand__name,
+.app-sider__account-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .app-sider__navigation {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.app-sider__main {
+  flex: 1;
+  padding-top: 4px;
   min-height: 0;
   overflow: hidden auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.app-sider__footer {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border-secondary);
 }
 
 .app-sider__menu.ant-menu {
-  padding-top: 8px;
+  background: transparent;
   border-inline-end: 0 !important;
+
+  .ant-menu-item,
+  .ant-menu-submenu-title {
+    width: calc(100% - 24px);
+    height: 40px;
+    margin: 0 12px 8px;
+    border-radius: 8px;
+    line-height: 40px;
+  }
+
+  > .ant-menu-item,
+  > .ant-menu-submenu > .ant-menu-submenu-title {
+    padding-inline-start: 10px !important;
+  }
+
+  .ant-menu-item-selected,
+  &.ant-menu-inline-collapsed > .ant-menu-submenu-selected > .ant-menu-submenu-title {
+    background: var(--color-primary);
+    color: #fff;
+  }
 
   &.ant-menu-inline-collapsed {
     width: 100%;
 
     > .ant-menu-item,
     > .ant-menu-submenu > .ant-menu-submenu-title {
-      padding-inline: calc(50% - 12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      padding: 0 !important;
+      overflow: visible;
     }
+
+    .ant-menu-submenu-arrow {
+      display: none;
+    }
+
+    // Chữ vẫn là tên của mục với trình đọc màn hình.
+    .ant-menu-title-content,
+    .app-sider__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}
+
+.app-sider__icon.ant-menu-item-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  line-height: 1;
+
+  .lucide {
+    width: 20px;
+    height: 20px;
+  }
+
+  .app-sider__count {
+    position: absolute;
+    top: -10px;
+    inset-inline-start: 10px;
   }
 }
 
@@ -42,8 +142,49 @@
   }
 }
 
-.app-sider__toggle.ant-btn {
+/* Nút dưới đáy có cùng khổ với một mục menu. */
+.app-sider__action {
+  margin: 0 12px 8px;
+
+  &.ant-btn,
+  > .ant-btn {
+    gap: 18px;
+    justify-content: flex-start;
+    width: 100%;
+    height: 40px;
+    padding-inline: 10px;
+    border-radius: 8px;
+  }
+
+  &.ant-btn,
+  &.ant-badge {
+    display: flex;
+    width: calc(100% - 24px);
+  }
+
+  .lucide {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.app-sider__account.ant-btn {
+  gap: 12px;
+  padding-inline: 4px;
+
+  .ant-avatar {
+    flex: none;
+    background: var(--color-primary);
+  }
+}
+
+.app-sider-drawer .ant-drawer-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-sider__search.ant-btn {
   flex: none;
-  align-self: flex-end;
-  margin: 8px 12px;
+  width: calc(100% - 24px);
+  margin: 12px 12px 4px;
 }

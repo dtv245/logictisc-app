@@ -123,7 +123,8 @@ describe("LiveTrackingPage", () => {
     await waitFor(() => expect(late).toHaveTextContent(/Còn 3\d km/));
     expect((await rows())[0]).toBe(late);
     expect(await row("51C-482.16")).toHaveTextContent("Chưa có chuyến. Chưa có vị trí");
-    expect(screen.getByText(/^3 xe, tải lúc \d\d:\d\d$/)).toBeInTheDocument();
+    expect(screen.getByText("3 xe")).toBeInTheDocument();
+    expect(screen.getByText(/^Cập nhật \d\d:\d\d$/)).toBeInTheDocument();
     // Trên bản đồ chỉ có xe đã biết vị trí.
     expect(within(screen.getByTestId("live-tracking-map")).queryByRole("group", { name: "51C-482.16" })).not.toBeInTheDocument();
   });
