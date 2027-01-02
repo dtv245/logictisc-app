@@ -1,9 +1,9 @@
 /** Khai báo Maintenance resource cho Refine. */
-import { ToolOutlined } from "@ant-design/icons";
+import { Wrench } from "lucide-react";
 import { routes } from "@/constants/routes";
 import { createResourceConfig } from "@/lib/resourceConfig";
 export const maintenanceResource = createResourceConfig({
-  icon: ToolOutlined,
+  icon: Wrench,
   label: "Bảo trì",
   name: "maintenance",
   routes: routes.resources.maintenance,

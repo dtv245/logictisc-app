@@ -16,6 +16,7 @@ import { DispatchPage } from "../../src/pages/tms-flow/DispatchPage";
 import { LiveTrackingPage } from "../../src/pages/tms-flow/LiveTrackingPage";
 import { TmsFlowRoot } from "../../src/router/TmsFlowRoot";
 import { canJwtRolesAccess } from "../../src/providers/access-control-provider/roleMatrix";
+import "@fontsource-variable/inter";
 import "../../src/styles/global.scss";
 import "../../src/styles/app.scss";
 import { setLogisticsApiClient } from "../../src/lib/apiClient";

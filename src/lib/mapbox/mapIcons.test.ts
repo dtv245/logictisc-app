@@ -7,11 +7,11 @@ import {
   buildVehicleHeadingSvg,
   MAP_ICON_PALETTE,
   MAP_ROUTE_COLOR,
+  MAP_VEHICLE_COLOR,
   type MapIconId,
   createMapIconElement,
   extractGlyph,
   vehicleIconId,
-  vehicleLocationIconId,
 } from "@/lib/mapbox/mapIcons";
 import {
   mapIconImageId,
@@ -22,8 +22,8 @@ import {
 
 describe("mapIcons", () => {
   it("mỗi icon có glyph hoặc hình tự vẽ, dựng được SVG cho cả light và dark", () => {
-    // Xe tải, chấm vị trí và ghim tự vẽ; các icon còn lại lấy glyph Maki/Temaki.
-    const selfDrawn = new Set(["pin", "vehicle", "puck"]);
+    // Dấu xe và ghim tự vẽ; các icon còn lại lấy glyph Maki/Temaki.
+    const selfDrawn = new Set(["pin", "vehicle"]);
     for (const id of MAP_ICON_IDS) {
       const def = MAP_ICONS[id] as { glyph?: string; shape: string };
       if (!selfDrawn.has(def.shape)) expect(extractGlyph(def.glyph ?? "")).toMatch(/<(path|circle|polygon|rect)/);
@@ -48,40 +48,30 @@ describe("mapIcons", () => {
     expect(vehicleIconId("signal_lost")).toBe("vehicle-signal_lost");
     expect(vehicleIconId("lạ")).toBe("vehicle-unknown");
     expect(vehicleIconId(undefined)).toBe("vehicle-unknown");
-    // "location" là chấm của xe đang chọn, không phải một trạng thái của xe trong đội.
-    expect(vehicleIconId("location")).toBe("vehicle-unknown");
   });
 
-  it("vẽ xe trong đội là xe tải nhìn từ trên xuống, màu theo trạng thái, giữa khung để xoay quanh tâm", () => {
+  it("vẽ xe là vòng tròn tím than có chấm mang màu trạng thái, đúng tâm khung", () => {
     const moving = buildMapIconSvg("vehicle-in_use", "light");
     const idle = buildMapIconSvg("vehicle-available", "light");
+    for (const { svg } of [moving, idle]) expect(svg).toContain(MAP_VEHICLE_COLOR);
     expect(moving.svg).toContain(MAP_ICON_PALETTE.moving.light);
     expect(idle.svg).toContain(MAP_ICON_PALETTE.available.light);
-    expect(moving.svg).toMatch(/<rect /);
     expect(moving.width).toBe(moving.height);
-    // Mất tín hiệu: thân xe rỗng, nét đứt.
-    expect(buildMapIconSvg("vehicle-signal_lost", "light").svg).toContain("stroke-dasharray");
-  });
-
-  it("tô xe cùng màu với nhãn trong bảng: đang chạy xanh dương, sẵn sàng xanh lá, trễ đỏ", () => {
-    const paint = (id: MapIconId) => MAP_ICON_PALETTE[MAP_ICONS[id].color].light;
-    expect(paint("vehicle-in_use")).toBe("#1677FF");
-    expect(paint("vehicle-available")).toBe("#389E0D");
-    expect(paint("vehicle-delayed")).toBe("#CF1322");
-    expect(paint("vehicle-maintenance")).toBe("#FAAD14");
-    expect(paint("vehicle-out_of_service")).toBe("#8C8C8C");
-    expect(MAP_ROUTE_COLOR).toBe(MAP_ICON_PALETTE.moving.light);
-  });
-
-  it("vẽ vị trí xe đang chọn là chấm GPS xanh dương có halo, xám khi mất GPS", () => {
-    expect(vehicleLocationIconId(false)).toBe("vehicle-location");
-    expect(vehicleLocationIconId(true)).toBe("vehicle-location-lost");
-    const puck = buildMapIconSvg("vehicle-location", "light").svg;
-    expect(puck).toContain(MAP_ICON_PALETTE.location.light);
-    expect(puck).toContain('fill-opacity="0.18"');
-    const lost = buildMapIconSvg("vehicle-location-lost", "light").svg;
+    // Mất tín hiệu: vòng tròn rỗng, nét đứt, chấm xám.
+    const lost = buildMapIconSvg("vehicle-signal_lost", "light").svg;
+    expect(lost).toContain("stroke-dasharray");
     expect(lost).toContain(MAP_ICON_PALETTE.inactive.light);
-    expect(lost).not.toContain(MAP_ICON_PALETTE.location.light);
+    expect(moving.svg).not.toContain("stroke-dasharray");
+  });
+
+  it("chấm của xe cùng màu với chấm của nhãn trong bảng", () => {
+    const paint = (id: MapIconId) => MAP_ICON_PALETTE[MAP_ICONS[id].color].light;
+    expect(paint("vehicle-in_use")).toBe("#3B82F6");
+    expect(paint("vehicle-available")).toBe("#10B981");
+    expect(paint("vehicle-delayed")).toBe("#F43F5E");
+    expect(paint("vehicle-maintenance")).toBe("#F59E0B");
+    expect(paint("vehicle-out_of_service")).toBe("#94A3B8");
+    expect(MAP_ROUTE_COLOR).toBe("#3B82F6");
   });
 
   it("ghim điểm đã hoàn thành in dấu check thay cho chữ cái", () => {
@@ -92,8 +82,8 @@ describe("mapIcons", () => {
     expect(buildMapIconSvg("stop-delivery", "light").svg).toContain(">B<");
   });
 
-  it("mũi tên hướng đi cùng khung với chấm vị trí của xe đang chọn", () => {
-    expect(buildVehicleHeadingSvg(2).width).toBe(buildMapIconSvg("vehicle-location", "light", 2).width);
+  it("mũi tên hướng đi cùng khung với dấu xe để xoay quanh cùng một tâm", () => {
+    expect(buildVehicleHeadingSvg(2).width).toBe(buildMapIconSvg("vehicle-in_use", "light", 2).width);
   });
 
   it("tạo phần tử DOM có aria-label", () => {
@@ -108,24 +98,20 @@ describe("mapIcons", () => {
     expect(placeIconLayer("p", "s", "dark").type).toBe("symbol");
   });
 
-  it("xe trong đội xoay theo heading, nằm phẳng trên bản đồ, đứng thẳng khi mất tín hiệu và không mang nhãn", () => {
+  it("dấu xe luôn đứng thẳng và không mang nhãn", () => {
     const layer = vehicleIconLayer("v", "s");
-    expect(layer.layout?.["icon-rotation-alignment"]).toBe("map");
-    expect(layer.layout?.["icon-rotate"]).toEqual([
-      "case",
-      ["==", ["get", "status"], "signal_lost"],
-      0,
-      ["coalesce", ["get", "heading"], 0],
-    ]);
+    expect(layer.layout?.["icon-rotate"]).toBeUndefined();
     expect(layer.layout?.["text-field"]).toBeUndefined();
-    // Xe đang chọn được vẽ bằng chấm vị trí, không vẽ trùng ở lớp này.
+    // Xe đang chọn là phần tử DOM, không vẽ trùng ở lớp này.
     expect(JSON.stringify(layer.filter)).toContain('["!",["boolean",["get","selected"],false]]');
   });
 
-  it("chỉ xe đang chọn và còn tín hiệu có mũi tên hướng đi", () => {
-    const heading = vehicleHeadingLayer("h", "s", "dark");
-    expect(JSON.stringify(heading.filter)).toContain('["boolean",["get","selected"],false]');
+  it("xe còn tín hiệu có mũi tên xoay theo heading, cùng cỡ với dấu xe", () => {
+    const heading = vehicleHeadingLayer("h", "s");
+    expect(heading.layout?.["icon-rotate"]).toEqual(["get", "heading"]);
+    expect(heading.layout?.["icon-rotation-alignment"]).toBe("map");
+    expect(heading.layout?.["icon-size"]).toEqual(vehicleIconLayer("v", "s").layout?.["icon-size"]);
     expect(JSON.stringify(heading.filter)).toContain("signal_lost");
-    expect(heading.paint?.["icon-color"]).toBe(MAP_ICON_PALETTE.location.dark);
+    expect(heading.paint?.["icon-color"]).toBe(MAP_VEHICLE_COLOR);
   });
 });

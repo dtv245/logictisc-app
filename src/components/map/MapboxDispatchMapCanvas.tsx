@@ -10,7 +10,7 @@ import type {
 } from "@/types/tms-flow/mapbox.types";
 import {
   buildVehiclesFeatureCollection,
-  statusColors,
+  statusTextColor,
   statusSymbol,
 } from "@/utils/tms-flow/dispatchMapFeatures";
 import { VEHICLE_CLUSTER_THRESHOLD } from "@/utils/tms-flow/mapbox";
@@ -33,6 +33,7 @@ import { useDispatchStopMarkers } from "@/components/map/useDispatchStopMarkers"
 import { useVehicleClusterEvents } from "@/components/map/useVehicleClusterEvents";
 import { MapZoomControls } from "@/components/map/MapZoomControls";
 import "mapbox-gl/dist/mapbox-gl.css";
+import "./MapShell.css";
 
 export interface MapboxDispatchMapCanvasProps {
   accessToken: string;
@@ -239,7 +240,6 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
     }
 
     for (const vehicle of domMarkerVehicles) {
-      const colors = statusColors(vehicle.displayStatus);
       const statusText = statusTextMap[vehicle.displayStatus];
       const symbol = statusSymbol(vehicle.displayStatus);
       const timeFormatted = formatVehicleUpdatedTimeLabel(vehicle.updatedAt);
@@ -248,7 +248,7 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
       const popupHtml = buildVehiclePopupHtml(
         vehicle,
         { licensePlateLabel, assignedVehicleBadgeLabel, driverLabel, noDriverLabel, statusLabel },
-        { statusText, symbol, textColor: colors.text, updatedLine },
+        { statusText, symbol, textColor: statusTextColor(vehicle.displayStatus), updatedLine },
       );
 
       const markerOptions = { licensePlateLabel, statusText, symbol, theme };
@@ -337,7 +337,6 @@ export const MapboxDispatchMapCanvas: React.FC<MapboxDispatchMapCanvasProps> = (
         style={{ width: "100%", height: "100%", minHeight: compact ? undefined : 300, borderRadius: 12, overflow: "hidden" }}
       />
 
-      {/* Bộ nút điều khiển tối giản, kích thước vùng bấm >= 40x40px */}
       {compact ? null : (
         <MapZoomControls
           handleRecenter={handleRecenter}

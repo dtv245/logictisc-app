@@ -1,5 +1,5 @@
-import { ReloadOutlined } from "@ant-design/icons";
 import { Button, Tooltip } from "antd";
+import { RotateCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface RefreshButtonProps {
@@ -14,7 +14,7 @@ export const RefreshButton = ({ isFetching, onClick }: RefreshButtonProps) => {
     <Tooltip title={t("actions.refresh")}>
       <Button
         aria-label={t("actions.refresh")}
-        icon={<ReloadOutlined aria-hidden spin={isFetching} />}
+        icon={<RotateCw aria-hidden className={isFetching ? "icon-spin" : undefined} />}
         onClick={onClick}
         type="text"
       />

@@ -1,5 +1,5 @@
-import { LogoutOutlined, SettingOutlined, SwapOutlined, UserOutlined } from "@ant-design/icons";
 import { Avatar, Button, Dropdown } from "antd";
+import { ArrowLeftRight, LogOut, Settings, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -24,13 +24,13 @@ export const AccountMenu = ({ showName }: { showName: boolean }) => {
         items: [
           {
             key: "settings",
-            icon: <SettingOutlined aria-hidden />,
+            icon: <Settings aria-hidden />,
             label: t("settings.title"),
             onClick: () => navigate(routes.settings),
           },
           {
             key: "change-tenant",
-            icon: <SwapOutlined aria-hidden />,
+            icon: <ArrowLeftRight aria-hidden />,
             label: t("common.changeTenant"),
             disabled: isSwitching,
             onClick: () => void switchTenant(),
@@ -38,7 +38,7 @@ export const AccountMenu = ({ showName }: { showName: boolean }) => {
           { type: "divider" },
           {
             key: "logout",
-            icon: <LogoutOutlined aria-hidden />,
+            icon: <LogOut aria-hidden />,
             danger: true,
             label: t("common.logout"),
             disabled: isLoggingOut,
@@ -54,7 +54,7 @@ export const AccountMenu = ({ showName }: { showName: boolean }) => {
         className="app-header__account"
         type="text"
       >
-        <Avatar icon={displayName ? undefined : <UserOutlined />} size={24} src={currentUser?.avatar}>
+        <Avatar icon={displayName ? undefined : <User />} size={24} src={currentUser?.avatar}>
           {displayName.charAt(0).toUpperCase()}
         </Avatar>
         {showName && displayName ? (

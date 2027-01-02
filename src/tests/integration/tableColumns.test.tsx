@@ -116,7 +116,7 @@ describe("ActionButtons — a11y, vùng chạm >= 32px, Tooltip, aria-label và 
     expect(container.querySelector(".refine-edit-button")).toBeInTheDocument();
 
     // Nút ellipsis dropdown
-    const moreBtn = container.querySelector(".ant-btn .anticon-ellipsis");
+    const moreBtn = container.querySelector(".ant-btn .lucide-ellipsis");
     expect(moreBtn).toBeInTheDocument();
   });
 });

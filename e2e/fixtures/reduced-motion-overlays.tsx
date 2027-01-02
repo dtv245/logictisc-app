@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Button, Dropdown, Drawer, Input, Modal, Popover, Select, Skeleton, Spin, Tooltip } from "antd";
+import "@fontsource-variable/inter";
 import "@/styles/global.scss";
 
 export function ReducedMotionOverlayFixture() {

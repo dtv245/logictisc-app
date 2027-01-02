@@ -4,7 +4,7 @@
 
 import { List } from "@refinedev/antd";
 import { useShow } from "@refinedev/core";
-import { Descriptions, Input, Modal, Tag } from "antd";
+import { Descriptions, Input, Modal } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -13,6 +13,7 @@ import type { Product, ProductSearchValues } from "@/types/products/products.typ
 import { useProductColumns } from "@/components/products/columns";
 import { FilterBar } from "@/components/crud/FilterBar";
 import { BaseTable } from "@/components/ui/BaseTable";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { formatMoney } from "@/utils/formatters/money";
 import { toIntlLocale } from "@/utils/formatters/intlLocale";
 import { usePaginatedTable } from "@/hooks/crud/usePaginatedTable";
@@ -141,11 +142,10 @@ export const ProductList = () => {
               {showQueryResult?.data?.data?.stockQuantity ?? "—"}
             </Descriptions.Item>
             <Descriptions.Item label={t("products.columns.active")}>
-              <Tag color={showQueryResult?.data?.data?.active ? "green" : "default"}>
-                {showQueryResult?.data?.data?.active
-                  ? t("products.status.active")
-                  : t("products.status.inactive")}
-              </Tag>
+              <StatusTag
+            label={showQueryResult?.data?.data?.active ? t("products.status.active") : t("products.status.inactive")}
+            tone={showQueryResult?.data?.data?.active ? "success" : "neutral"}
+          />
             </Descriptions.Item>
             <Descriptions.Item label={t("products.fields.description")} span={2}>
               {showQueryResult?.data?.data?.description ?? "—"}

@@ -1,6 +1,6 @@
 /** Đánh dấu đọc hết các thông báo của chính người đang đăng nhập, có hỏi lại vì không hoàn tác được. */
-import { CheckOutlined } from "@ant-design/icons";
 import type { ButtonProps } from "antd";
+import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
@@ -20,7 +20,7 @@ export function NotificationMarkAllRead({ buttonType }: { buttonType?: ButtonPro
       onConfirm={actions.markAllRead}
       title={label}
       triggerAriaLabel={label}
-      triggerLabel={<><CheckOutlined aria-hidden /> {label}</>}
+      triggerLabel={<><Check aria-hidden /> {label}</>}
     />
   );
 }

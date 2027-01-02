@@ -304,8 +304,8 @@ export function TmsFlowMap({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    background: "#f8fafc",
-                    borderRadius: 12,
+                    background: "var(--color-bg-subtle)",
+                    borderRadius: "var(--radius-lg)",
                   }}
                 >
                   <Skeleton active paragraph={{ rows: 4 }} style={{ padding: 24, width: "100%" }} />
@@ -354,7 +354,6 @@ export function TmsFlowMap({
           <p
             className="tms-map__notice"
             data-testid="dispatch-map-no-load"
-            style={{ fontSize: 14, color: "#334155", margin: "8px 0 0" }}
           >
             {t("tmsDispatch.map.selectLoadPrompt")}
           </p>

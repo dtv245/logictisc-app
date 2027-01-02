@@ -16,8 +16,8 @@
  * Trang đã theo khung mới đặt `showTitle`; trang chưa đổi thì tiêu đề vẫn chỉ dành cho
  * trình đọc màn hình như trước, và sẽ bật dần theo từng màn.
  */
-import { ArrowLeftOutlined } from "@ant-design/icons";
 import { Breadcrumb, Button, Flex, Typography } from "antd";
+import { ArrowLeft } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -66,7 +66,7 @@ export function PageHeader({
             {onBack ? (
               <Button
                 aria-label={t("common.back")}
-                icon={<ArrowLeftOutlined />}
+                icon={<ArrowLeft />}
                 onClick={onBack}
                 type="text"
               />

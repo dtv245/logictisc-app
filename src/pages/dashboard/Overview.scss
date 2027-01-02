@@ -62,8 +62,9 @@
 .overview-kpi__value {
   color: var(--color-text);
   font-weight: 600;
-  font-size: 24px;
-  line-height: 32px;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  line-height: 36px;
 
   small {
     font-weight: 400;
@@ -389,7 +390,7 @@
   }
 
   &:hover {
-    color: var(--color-primary);
+    color: var(--color-link);
   }
 }
 
@@ -485,8 +486,8 @@
   }
 
   .stat-card__value {
-    font-size: 24px;
-    line-height: 32px;
+    font-size: 28px;
+    line-height: 36px;
   }
 }
 

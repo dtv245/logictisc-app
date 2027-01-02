@@ -1,6 +1,6 @@
 /** Thẻ của xe đang chọn trên bản đồ: chuyến, giờ đến, hàng trên xe, từng điểm dừng và việc làm tiếp. */
-import { CloseOutlined, PhoneOutlined } from "@ant-design/icons";
 import { Button, Descriptions, Flex, Progress, theme, Timeline, Typography } from "antd";
+import { Phone, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -113,7 +113,7 @@ export const FleetVehicleCard = ({ isCompact = false, onClose, route, vehicle }:
         <Typography.Title level={3}>{plate}</Typography.Title>
         <Flex align="center" gap={4}>
           <StatusTag {...tag(vehicle)} />
-          <Button aria-label={text("close")} icon={<CloseOutlined />} onClick={onClose} size="small" title={text("close")} type="text" />
+          <Button aria-label={text("close")} icon={<X />} onClick={onClose} size="small" title={text("close")} type="text" />
         </Flex>
       </Flex>
       <Typography.Text type="secondary">{subtitle}</Typography.Text>
@@ -142,7 +142,7 @@ export const FleetVehicleCard = ({ isCompact = false, onClose, route, vehicle }:
       {timeline.length > 0 && !isCompact ? <Timeline items={timeline} /> : null}
       {route?.isReference ? <Typography.Text type="secondary">{text("reference")}</Typography.Text> : null}
       <Flex gap={8} wrap>
-        {detail.phone ? <Button href={telHref(detail.phone)} icon={<PhoneOutlined />}>{text("call")}</Button> : null}
+        {detail.phone ? <Button href={telHref(detail.phone)} icon={<Phone />}>{text("call")}</Button> : null}
         {action}
       </Flex>
     </section>

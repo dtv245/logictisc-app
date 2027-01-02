@@ -3,7 +3,7 @@
  * riêng; thẻ nào đã lưu thì khóa lại, thẻ nào lỗi thì giữ nguyên dữ liệu để sửa và lưu tiếp.
  */
 import { useNotification, useOne, useWarnAboutChange, type BaseRecord } from "@refinedev/core";
-import { Alert, Col, ConfigProvider, DatePicker, Form, Input, Row, Tag, type FormInstance } from "antd";
+import { Alert, Col, ConfigProvider, DatePicker, Form, Input, Row, type FormInstance } from "antd";
 import dayjs from "dayjs";
 import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,7 @@ import { DriverRecordCols } from "@/components/drivers/profile/DriverRecordField
 import { SalaryFields } from "@/components/drivers/SalaryFields";
 import { FleetPicker } from "@/components/forms/FleetPicker";
 import { FormSection } from "@/components/forms/FormSection";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { DEFAULT_CURRENCY } from "@/constants/currency";
 import { recordPath, routes } from "@/constants/routes";
 import { useDriverAccess } from "@/hooks/drivers/useDriverAccess";
@@ -106,7 +107,7 @@ export const DriverCreateForm = () => {
   /** Thẻ gồm nhiều lần gửi: chỉ ghi "Đã lưu" khi mọi phần có nhập đều đã lưu. */
   const savedTag = (...steps: ("driver" | IntakeSection)[]) => {
     const filled = steps.filter((step) => step === "driver" || isGroupFilled(values.groups?.[step]));
-    return filled.length > 0 && filled.every(isSaved) ? <Tag color="success">{text("saved")}</Tag> : null;
+    return filled.length > 0 && filled.every(isSaved) ? <StatusTag label={text("saved")} tone="success" /> : null;
   };
   const group = (section: IntakeSection, span?: number) => (
     <Lock when={isSaved(section)}>

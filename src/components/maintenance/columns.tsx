@@ -1,8 +1,9 @@
 /** Định nghĩa columns cho Maintenance resource với chuẩn UX/a11y và Design Tokens. */
 import { Link } from "react-router-dom";
-import { Space, Tag, Tooltip } from "antd";
+import { Space, Tooltip } from "antd";
 import { routes } from "@/constants/routes";
 import { createCrudColumns } from "@/components/crud/crudColumns";
+import { StatusTag } from "@/components/ui/StatusTag";
 import { displayValue } from "@/utils/formatters/display";
 import { formatDateOnly } from "@/utils/formatters/dateTime";
 import { formatMoney } from "@/utils/formatters/money";
@@ -149,26 +150,10 @@ export const maintenanceColumns = createCrudColumns<MaintenanceRecord>(
         if (overdue) {
           return (
             <Space size={6} align="center">
-              <span className="tabular-nums" style={{ color: "#b91c1c", fontWeight: 600 }}>
+              <span className="tabular-nums" style={{ color: "var(--color-error-text)", fontWeight: 600 }}>
                 {formattedDate}
               </span>
-              <Tag
-                role="status"
-                aria-label="Quá hạn"
-                style={{
-                  margin: 0,
-                  fontSize: 11,
-                  lineHeight: "16px",
-                  padding: "0 6px",
-                  color: "#b91c1c",
-                  backgroundColor: "#fef2f2",
-                  borderColor: "#fecaca",
-                  borderRadius: 4,
-                  fontWeight: 500,
-                }}
-              >
-                Quá hạn
-              </Tag>
+              <StatusTag label="Quá hạn" tone="error" />
             </Space>
           );
         }

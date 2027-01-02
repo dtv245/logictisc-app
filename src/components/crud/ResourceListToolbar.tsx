@@ -1,5 +1,4 @@
 /** Thẻ lọc của trang danh sách: ô tìm, các bộ lọc và nút đặt lại. Đổi giá trị là lọc ngay. */
-import { FilterOutlined, SearchOutlined } from "@ant-design/icons";
 import {
   Badge,
   Button,
@@ -9,6 +8,7 @@ import {
   Tooltip,
   type InputRef,
 } from "antd";
+import { ListFilter, Search } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -231,7 +231,7 @@ export const ResourceListToolbar = ({
               id={fieldId(searchControl.field)}
               onChange={(e) => setDraftSearch(e.target.value)}
               placeholder={t(searchControl.placeholderKey ?? "filters.searchPlaceholder")}
-              prefix={<SearchOutlined aria-hidden className="resource-list-toolbar__search-icon" />}
+              prefix={<Search aria-hidden className="resource-list-toolbar__search-icon" />}
               ref={searchInputRef}
               suffix={
                 !draftSearch && !isMobile ? (
@@ -278,7 +278,7 @@ export const ResourceListToolbar = ({
           >
             <Button
               className="resource-list-toolbar__filter-btn"
-              icon={<FilterOutlined aria-hidden />}
+              icon={<ListFilter aria-hidden />}
               onClick={handleOpenMobileFilter}
             >
               {t("filters.filterButton")}

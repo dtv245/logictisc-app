@@ -4,7 +4,7 @@ import { isPaymentEditable } from "@/utils/payments/paymentMutability";
 import { EditButton, ShowButton } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { Button, Dropdown, type MenuProps, Popconfirm, Space, Tooltip } from "antd";
-import { EllipsisOutlined } from "@ant-design/icons";
+import { Ellipsis } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -186,7 +186,7 @@ export const ActionButtons = ({ record, resource, extraActions = [] }: ActionBut
             <Button
               aria-label={recordName ? `${moreLabel} ${recordName}` : moreLabel}
               className="table-action-btn"
-              icon={<EllipsisOutlined />}
+              icon={<Ellipsis />}
               style={{ minWidth: 32, minHeight: 32 }}
             />
           </span>

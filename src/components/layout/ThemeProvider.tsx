@@ -1,4 +1,3 @@
-import { Grid } from "antd";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { AntdLocaleProvider } from "@/components/layout/AntdLocaleProvider";
@@ -12,8 +11,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     try { return window.localStorage.getItem(THEME_STORAGE_KEY) === "dark"; }
     catch { return false; }
   });
-  const phone = Grid.useBreakpoint().md === false;
-  const theme = useMemo(() => createAppTheme({ dark, phone }), [dark, phone]);
+  const theme = useMemo(() => createAppTheme({ dark }), [dark]);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     document.documentElement.style.colorScheme = dark ? "dark" : "light";

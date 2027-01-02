@@ -1,12 +1,6 @@
 /** Ô tìm nhanh (Ctrl K): gõ để mở một màn hình, đơn hàng, chuyến xe hoặc xe. */
-import {
-  CarOutlined,
-  FileTextOutlined,
-  InboxOutlined,
-  NodeIndexOutlined,
-  SearchOutlined,
-} from "@ant-design/icons";
 import { Alert, Badge, Button, Input, Modal, Spin, type InputRef } from "antd";
+import { FileText, Package, Route, Search, Truck } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -28,9 +22,9 @@ export interface CommandPaletteProps {
 type Option = Omit<FoundRecord, "status"> & { icon: ReactNode; extra?: ReactNode };
 
 const RECORD_ICONS = {
-  loads: <InboxOutlined aria-hidden />,
-  trips: <NodeIndexOutlined aria-hidden />,
-  trucks: <CarOutlined aria-hidden />,
+  loads: <Package aria-hidden />,
+  trips: <Route aria-hidden />,
+  trucks: <Truck aria-hidden />,
 };
 
 /** Nội dung nằm riêng để chỉ gọi API khi bảng đang mở, và luôn bắt đầu bằng ô trống. */
@@ -62,7 +56,7 @@ const PaletteContent = ({
     key: item.key,
     title: t(item.labelKey),
     route: item.route,
-    icon: item.icon ?? <FileTextOutlined aria-hidden />,
+    icon: item.icon ?? <FileText aria-hidden />,
     extra: <Badge count={liveBadges[item.key]?.count ?? 0} size="small" />,
   }));
   // Màn hình đứng trước vì có ngay; kết quả từ API về sau không đẩy dòng đang chọn đi chỗ khác.
@@ -119,7 +113,7 @@ const PaletteContent = ({
         }}
         onKeyDown={handleKeyDown}
         placeholder={t("navigation.commandPalette.placeholder")}
-        prefix={<SearchOutlined aria-hidden />}
+        prefix={<Search aria-hidden />}
         ref={inputRef}
         role="combobox"
         suffix={isSearching ? <Spin size="small" /> : <span />}

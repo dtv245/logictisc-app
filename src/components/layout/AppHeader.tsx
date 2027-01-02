@@ -1,5 +1,5 @@
-import { MenuOutlined, SearchOutlined } from "@ant-design/icons";
 import { Button, Layout } from "antd";
+import { Menu, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { AccountMenu } from "@/components/layout/AccountMenu";
@@ -33,7 +33,7 @@ export const AppHeader = ({
             aria-controls="app-menu-drawer"
             aria-expanded={menuOpen}
             aria-label={t("navigation.drawerTitle")}
-            icon={<MenuOutlined />}
+            icon={<Menu />}
             onClick={onOpenMenu}
             type="text"
           />
@@ -44,7 +44,7 @@ export const AppHeader = ({
         {narrow ? (
           <Button
             aria-label={searchLabel}
-            icon={<SearchOutlined aria-hidden />}
+            icon={<Search aria-hidden />}
             onClick={onOpenSearch}
             type="text"
           />
@@ -56,7 +56,7 @@ export const AppHeader = ({
             onClick={onOpenSearch}
             type="button"
           >
-            <SearchOutlined aria-hidden />
+            <Search aria-hidden />
             <span className="app-header__search-label">{searchLabel}</span>
             <kbd>Ctrl K</kbd>
           </button>

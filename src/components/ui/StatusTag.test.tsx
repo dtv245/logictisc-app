@@ -19,16 +19,28 @@ describe("StatusTag", () => {
 
   it("đổi màu theo chế độ sáng và tối", () => {
     const tag = (dark: boolean) => (
-      <ConfigProvider theme={createAppTheme({ dark, phone: false })}>
+      <ConfigProvider theme={createAppTheme({ dark })}>
         <StatusTag label="Sẵn sàng" tone="success" />
       </ConfigProvider>
     );
     const { rerender } = render(tag(false));
     const light = getComputedStyle(screen.getByRole("status")).backgroundColor;
-    expect(light).toBe("rgb(246, 255, 237)");
+    expect(light).toBe("rgba(16, 185, 129, 0.1)");
 
     rerender(tag(true));
     expect(getComputedStyle(screen.getByRole("status")).backgroundColor).not.toBe(light);
+  });
+
+  it("có chấm màu của tông đứng trước chữ, có biểu tượng thì không vẽ chấm", () => {
+    render(
+      <ConfigProvider theme={createAppTheme({ dark: false })}>
+        <StatusTag label="Trễ" tone="error" />
+        <StatusTag label="Cấm chạy" statusKey="stop" statusMap={{ stop: { icon: <i data-testid="stop" />, tone: "error" } }} />
+      </ConfigProvider>,
+    );
+    const dotOf = (name: string) => screen.getByRole("status", { name }).querySelector(".status-tag__dot");
+    expect(dotOf("Trễ")).toHaveStyle({ backgroundColor: "#f43f5e" });
+    expect(dotOf("Cấm chạy")).toBeNull();
   });
 
   it("bảng riêng thắng tông truyền vào, không phân biệt hoa thường, kèm được biểu tượng", () => {
@@ -52,13 +64,13 @@ describe("StatusTag", () => {
 
 it("thẻ màu thường của antd cũng dùng chữ đọc được", () => {
   render(
-    <ConfigProvider theme={createAppTheme({ dark: false, phone: false })}>
+    <ConfigProvider theme={createAppTheme({ dark: false })}>
       <Tag color="warning">Cảnh báo</Tag>
       <Tag color="orange">Cam</Tag>
     </ConfigProvider>,
   );
   // jsdom không xếp đúng độ ưu tiên của hai lớp CSS, nên đọc luật mà antd sinh ra.
   const css = [...document.querySelectorAll("style")].map((style) => style.textContent).join("");
-  expect(css).toContain(".ant-tag.ant-tag-warning{color:#874d00");
-  expect(css).toContain(".ant-tag.ant-tag-orange{color:#ad4e00");
+  expect(css).toContain(".ant-tag.ant-tag-warning{color:#92400e");
+  expect(css).toContain(".ant-tag.ant-tag-orange{color:#92400e");
 });

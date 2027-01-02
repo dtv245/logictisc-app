@@ -2,7 +2,6 @@ import React, { useMemo, useState } from "react";
 import { CanAccess, useOne } from "@refinedev/core";
 import {
   Alert,
-  Badge,
   Button,
   Card,
   Descriptions,
@@ -23,6 +22,7 @@ import {
 } from "@/hooks/settlements/driverPayPolicy.query";
 import { DriverPayPolicyModal } from "@/components/settlements/DriverPayPolicyModal";
 import { DriverPayPolicyVersionHistory } from "@/components/settlements/DriverPayPolicyVersionHistory";
+import { StatusTag } from "@/components/ui/StatusTag";
 import type { RelationRecord } from "@/types/crud/resourceForm.types";
 import { type DriverPayPolicyRequest } from "@/types/drivers/driverPayPolicy.dto";
 import { formatPayRate, formatRate } from "@/utils/drivers/driverPayPolicy";
@@ -39,7 +39,7 @@ const PolicyDriverTag = ({ driverId }: { driverId: string }) => {
   const { t } = useTranslation();
   const { data } = useOne({ resource: "drivers", id: driverId });
   return (
-    <Tag color="purple" style={{ whiteSpace: "normal" }}>
+    <Tag style={{ whiteSpace: "normal" }}>
       {data?.data ? driverLabel(data.data as RelationRecord) : t("settlements.specificDriver")}
     </Tag>
   );
@@ -207,11 +207,11 @@ export const DriverPayPolicyShow: React.FC = () => {
         title={
           <div className="policy-show__title-space">
             <span className="policy-show__title-text">{policy.name}</span>
-            <Tag color="geekblue">v{policy.policyVersion}</Tag>
+            <Tag>v{policy.policyVersion}</Tag>
             {isLatest ? (
-              <Badge status="success" text={t("settlements.latest", "Latest / Active")} />
+              <StatusTag label={t("settlements.latest", "Latest / Active")} tone="success" />
             ) : (
-              <Tag color="warning">{t("settlements.archived", "Archived (Read-Only)")}</Tag>
+              <StatusTag label={t("settlements.archived", "Archived (Read-Only)")} />
             )}
           </div>
         }
@@ -229,11 +229,11 @@ export const DriverPayPolicyShow: React.FC = () => {
             {policy.driverId ? (
               <PolicyDriverTag driverId={policy.driverId} />
             ) : (
-              <Tag color="cyan">{t("settlements.defaultAllDrivers", "Default (All Drivers)")}</Tag>
+              <Tag>{t("settlements.defaultAllDrivers", "Default (All Drivers)")}</Tag>
             )}
           </Descriptions.Item>
           <Descriptions.Item label={t("settlements.payMethod", "Pay Method")}>
-            <Tag color="blue">{t(`settlements.payMethods.${policy.payMethod}`)}</Tag>
+            <Tag>{t(`settlements.payMethods.${policy.payMethod}`)}</Tag>
           </Descriptions.Item>
 
           <Descriptions.Item label={t("settlements.primaryRate", "Compensation Rate")} span={2}>
@@ -253,9 +253,9 @@ export const DriverPayPolicyShow: React.FC = () => {
           </Descriptions.Item>
           <Descriptions.Item label={t("settlements.status", "Active Status")}>
             {policy.active ? (
-              <Tag color="success">{t("settlements.active", "Active")}</Tag>
+              <StatusTag label={t("settlements.active", "Active")} tone="success" />
             ) : (
-              <Tag color="error">{t("settlements.inactive", "Inactive")}</Tag>
+              <StatusTag label={t("settlements.inactive", "Inactive")} />
             )}
           </Descriptions.Item>
 

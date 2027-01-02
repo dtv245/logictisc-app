@@ -6,7 +6,7 @@
  * - Cột truckId: Link tới /trucks/show/:truckId.
  * - Cột odometerReading: căn phải, numeric, tabular-nums.
  * - Cột totalCost: căn phải, format tiền tệ VND, tabular-nums.
- * - Cột nextDueDate: cảnh báo quá hạn với Tag Quá hạn + màu error #b91c1c khi quá hạn; placeholder "—" khi rỗng.
+ * - Cột nextDueDate: cảnh báo quá hạn với Tag Quá hạn tông đỏ khi quá hạn; placeholder "—" khi rỗng.
  * - Cột actions: fixed right, width 130px.
  */
 
@@ -179,7 +179,7 @@ describe("maintenanceColumns — Chuẩn hóa UI & a11y", () => {
     const overdueTag = screen.getByRole("status", { name: "Quá hạn" });
     expect(overdueTag).toBeInTheDocument();
     expect(overdueTag).toHaveTextContent("Quá hạn");
-    expect(overdueTag).toHaveStyle({ color: "#b91c1c" });
+    expect(overdueTag).toHaveClass("status-tag--error");
   });
 
   it("hiển thị '—' với class table-cell-empty khi dữ liệu null hoặc rỗng", () => {

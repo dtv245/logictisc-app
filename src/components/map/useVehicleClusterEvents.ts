@@ -61,7 +61,7 @@ export const useVehicleClusterEvents = ({
       const driver = String(properties.driverName ?? "");
       const status = statusTextMap[String(properties.displayStatus) as DispatchMapVehicleStatus] ?? statusTextMap.unknown;
       const content = `
-        <div style="font-size:13px;line-height:1.5;color:#0f172a;min-width:180px;">
+        <div class="map-popup">
           <strong>${escapeHtml(licensePlateLabel)}:</strong> ${escapeHtml(plate)}
           ${driver ? `<div><strong>${escapeHtml(driverLabel)}:</strong> ${escapeHtml(driver)}</div>` : ""}
           <div><strong>${escapeHtml(statusLabel)}:</strong> ${escapeHtml(status)}</div>

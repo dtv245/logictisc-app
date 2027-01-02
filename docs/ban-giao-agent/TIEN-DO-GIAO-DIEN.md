@@ -1,0 +1,98 @@
+# Tiến độ đổi giao diện mới
+
+Nguồn yêu cầu: `CHUYEN-GIAO-DIEN-MOI.md` ở thư mục gốc. Cập nhật sau mỗi việc. Mất ngữ cảnh thì đọc lại tệp này rồi làm tiếp.
+
+Trạng thái: `chưa`, `đang làm`, `xong`, `kẹt` (kèm lý do).
+
+## Các PR
+
+Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây theo đúng số.
+
+| Số | Nhánh | Đặt trên | Link | Trạng thái |
+|---|---|---|---|---|
+| 1 | `feat/ui-nen-mau` | `feat/form-tai-chinh-luong` | | đang làm |
+| 2 | `feat/ui-khung-app` | `feat/ui-nen-mau` | | chưa |
+| 3 | `feat/ui-danh-sach-va-form` | `feat/ui-khung-app` | | chưa |
+| 4 | `feat/ui-dieu-phoi` | `feat/ui-danh-sach-va-form` | | chưa |
+| 5 | `feat/ui-tong-quan-bao-cao` | `feat/ui-dieu-phoi` | | chưa |
+
+## Việc
+
+### PR 1, mục 3
+
+| Mục | Việc | Trạng thái | Phần không làm và lý do |
+|---|---|---|---|
+| 3.1, 3.2 | Bảng màu tím, nền sáng và nền tối, theo bản vá | xong | |
+| 3.3 | Phông Inter nằm trong app | xong | |
+| 3.3 | Cỡ chữ tên trang, tiêu đề, bảng, số lớn; số thẳng cột | xong | |
+| 3.3 | Quầng tím quanh ô đang nhập, viền đỏ của ô lỗi | xong | |
+| 3.3 | Biểu tượng `lucide-react` ở phần chung | xong | Mũi tên của ô chọn, dấu sắp xếp của bảng và biểu tượng lịch vẫn của antd: antd không cho thay ở cấu hình chung |
+| 3.4 | Viết lại 7 bài kiểm thử màu | xong | |
+| 3.5 | Dấu xe, điểm A và B, tuyến đường, cụm xe | xong | |
+| 3.5 | Khung thông tin, nút phóng to, khung thay bản đồ theo nền tối | xong | |
+| 3.5 | Trang giới thiệu cho khách | xong | Ảnh nền `hero-containers.webp` trong repo là tệp rỗng 0 byte từ trước, cần ảnh thật |
+| 3.5 | Thanh sức chứa màu tím, quá tải màu đỏ | xong | |
+| 3.5 | Nhãn trạng thái bo tròn, có chấm, bỏ viền | xong | |
+
+### PR 2, mục 4
+
+| Mục | Việc | Trạng thái | Phần không làm và lý do |
+|---|---|---|---|
+| 4.1 | Cột biểu tượng rộng 64, mở rộng 220, nhớ lựa chọn | chưa | |
+| 4.1 | Thứ tự mục, bảng con khi bấm, mục đang mở màu tím | chưa | |
+| 4.1 | Thông báo, cài đặt, tài khoản ở dưới cùng | chưa | |
+| 4.2 | Thanh ngữ cảnh 56: tên trang, tab, ô tìm, nút chính | chưa | |
+| 4.2 | Nhãn "Cập nhật HH:mm" | chưa | |
+| 4.2 | Vị trí thông báo góc | chưa | |
+| 4.3 | Màn hẹp dưới 992 | chưa | |
+| 4.3 | Khung trong Lark | chưa | |
+| 4.3 | Khóa chuyển trang | chưa | |
+
+### PR 3, mục 6
+
+| Mục | Việc | Trạng thái | Phần không làm và lý do |
+|---|---|---|---|
+| 6.1 | Kiểu bảng chung, cột đứng yên | chưa | |
+| 6.1 | Tab trạng thái lên thanh, bộ lọc trong thẻ bảng | chưa | |
+| 6.1 | Khung xám khi tải, màn trống, màn lỗi | chưa | |
+| 6.1 | Đơn hàng còn 8 cột | chưa | |
+| 6.1 | Các danh sách khác tối đa 8 cột ở 1440 | chưa | |
+| 6.2 | Ngăn xem nhanh 480 | chưa | |
+| 6.3 | Ngăn tạo và sửa đơn hàng 680 | chưa | |
+| 6.3 | Ngăn tạo và sửa chuyến xe 680 | chưa | |
+| 6.3 | Sửa C-01, C-02 trong `CHUAN-FORM.md` | chưa | |
+
+### PR 4, mục 5
+
+| Mục | Việc | Trạng thái | Phần không làm và lý do |
+|---|---|---|---|
+| 5.1 | Ba tab dùng chung một bản đồ, giữ mọi link cũ | chưa | |
+| 5.1 | Tab Hàng chờ | chưa | |
+| 5.1 | Tab Theo dõi | chưa | |
+| 5.1 | Tab Chờ duyệt | chưa | |
+| 5.1 | Màn 1280 và màn hẹp | chưa | |
+| 5.2 | Nội dung thẻ đơn, thẻ xe, thẻ tiến trình | chưa | |
+| 5.3 | Đổi thứ tự điểm dừng, ba trạng thái | chưa | |
+
+### PR 5, mục 7 và 8
+
+| Mục | Việc | Trạng thái | Phần không làm và lý do |
+|---|---|---|---|
+| 7 | Sắp lại Tổng quan, giữ đủ thẻ | chưa | |
+| 7 | Báo cáo thành trang `/reports` | chưa | |
+| 7 | Biểu đồ | chưa | |
+| 8 | Hóa đơn, phiếu thu, lợi nhuận | chưa | |
+| 8 | Quyết toán, bảng lương | chưa | |
+| 8 | Khách hàng, kho bãi, chấm công, giấy tờ, tài liệu | chưa | |
+| 8 | Cài đặt, trang trong Lark | chưa | |
+| 8 | Trang tài xế trên điện thoại, trang khách hàng | chưa | |
+| 10 | Đổi nốt biểu tượng cũ, xóa code không dùng | chưa | |
+
+## Tự quyết
+
+- Phông Inter dùng bản 5.3.2 của gói, không lấy 6.0.1 vì bản đó mới ra một ngày.
+- Dấu xe giữ năm màu trạng thái của app (trễ, đang chạy, sẵn sàng, bảo dưỡng, ngừng). Bản vẽ chỉ có ba, dùng ba thì mất thông tin người dùng đang đọc được.
+- Dấu xe luôn đứng thẳng. Hướng đi là mũi tên nhỏ ngoài vòng tròn, trước đây là cả hình xe xoay.
+- Tuyến đường luôn xanh dương phần còn phải đi, xám phần đã đi. Xe trễ báo bằng chấm đỏ, không tô đỏ cả tuyến nữa.
+- Tiêu đề trong khung thông tin trên bản đồ dùng chữ xanh, đỏ đậm hơn màu ghim để đủ tương phản.
+- Trang giới thiệu cho khách luôn nền tối như trước, đổi vàng và đen sang tím và các màu nền tối của app. Sửa luôn nút bị khung hỏi giá che và chữ trong logo bị cắt.

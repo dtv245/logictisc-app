@@ -1,5 +1,5 @@
-import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
 import { Badge, Button, Drawer, Layout, Menu, type MenuProps } from "antd";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -134,7 +134,7 @@ export const AppSider = ({
         aria-expanded={!collapsed}
         aria-label={t(collapsed ? "navigation.expandSider" : "navigation.collapseSider")}
         className="app-sider__toggle"
-        icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+        icon={collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
         onClick={() => setCollapsed(!collapsed)}
         type="text"
       />

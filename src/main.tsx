@@ -8,6 +8,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "@/App";
 import { forgetBrowserAiKeys } from "@/lib/forgetBrowserAiKeys";
 import { initializeAppI18n, resolveSupportedLocale } from "@/locales";
+import "@fontsource-variable/inter";
 import "@refinedev/antd/dist/reset.css";
 import "./styles/global.scss";
 import "./styles/app.scss";

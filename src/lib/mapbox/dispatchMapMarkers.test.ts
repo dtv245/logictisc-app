@@ -11,7 +11,7 @@ import {
   stopPinColor,
   stopPopupOffset,
 } from "@/lib/mapbox/dispatchMapMarkers";
-import { MAP_ICON_HALO, MAP_ICON_PALETTE, MAP_ICON_SIZE } from "@/lib/mapbox/mapIcons";
+import { MAP_ICON_HALO, MAP_ICON_PALETTE, MAP_ICON_SIZE, MAP_VEHICLE_COLOR } from "@/lib/mapbox/mapIcons";
 import type { DispatchMapStopInfo, DispatchMapVehiclePoint } from "@/types/tms-flow/mapbox.types";
 
 const stop = {
@@ -99,65 +99,68 @@ describe("dispatch map vehicle markers", () => {
 
   const fleetVehicle = { ...vehicle, isAssignedToSelectedLoad: false };
 
-  it("draws the assigned vehicle as a blue GPS puck with its plate, the others as trucks without a label", () => {
+  it("draws every vehicle as a circle with a status dot; only the assigned one has a ring and its plate", () => {
     const assigned = createVehicleMarkerElement(vehicle, options);
     expect(assigned.dataset.testid).toBe("mapbox-vehicle-marker-v1");
     expect(assigned.className).toContain("--assigned");
     expect(assigned.querySelector("script")).toBeNull();
     expect(assigned.textContent).toContain("51C<script>");
-    expect(assigned.innerHTML).toContain(MAP_ICON_PALETTE.location.light);
-    expect(assigned.querySelector('[data-role="truck"]')).toBeNull();
+    expect(assigned.querySelector('[data-role="selected"]')).not.toBeNull();
     const other = createVehicleMarkerElement(fleetVehicle, options);
     expect(other.className).toContain("--secondary");
-    expect(other.querySelector('[data-role="truck"]')?.innerHTML).toContain(MAP_ICON_PALETTE.moving.light);
-    expect(other.querySelector('[data-role="heading"]')).toBeNull();
+    expect(other.querySelector('[data-role="selected"]')).toBeNull();
     expect(other.textContent).toBe("");
+    for (const el of [assigned, other]) {
+      const truck = el.querySelector('[data-role="truck"]')?.innerHTML;
+      expect(truck).toContain(MAP_VEHICLE_COLOR);
+      expect(truck).toContain(MAP_ICON_PALETTE.moving.light);
+    }
     expect(`${assigned.outerHTML}${other.outerHTML}`).not.toMatch(/box-shadow|drop-shadow/);
   });
 
-  it("rotates a child by heading, never the marker root", () => {
-    const truck = createVehicleMarkerElement(fleetVehicle, options);
-    expect(truck.style.transform).toBe("");
-    expect(truck.style.transition).toBe("");
-    expect(truck.querySelector<HTMLElement>('[data-role="truck"]')?.style.transform).toBe("rotate(90deg)");
-    const puck = createVehicleMarkerElement(vehicle, options);
-    const arrow = puck.querySelector<HTMLElement>('[data-role="heading"]');
-    expect(arrow?.style.transform).toBe("rotate(90deg)");
-    // The arrow takes the location colour instead of the SDF black.
-    expect(arrow?.innerHTML).toContain(MAP_ICON_PALETTE.location.light);
-    expect(arrow?.innerHTML).not.toContain("#000000");
+  it("rotates only the arrow by heading, never the truck or the marker root", () => {
+    for (const item of [fleetVehicle, vehicle]) {
+      const el = createVehicleMarkerElement(item, options);
+      expect(el.style.transform).toBe("");
+      expect(el.style.transition).toBe("");
+      expect(el.querySelector<HTMLElement>('[data-role="truck"]')?.style.transform).toBe("");
+      const arrow = el.querySelector<HTMLElement>('[data-role="heading"]');
+      expect(arrow?.style.transform).toBe("rotate(90deg)");
+      // The arrow takes the vehicle colour instead of the SDF black.
+      expect(arrow?.innerHTML).toContain(MAP_VEHICLE_COLOR);
+      expect(arrow?.innerHTML).not.toContain("#000000");
+    }
   });
 
-  it("keeps a truck upright and drops the arrow without a heading or when the GPS signal is lost", () => {
+  it("drops the arrow without a heading or when the GPS signal is lost", () => {
     expect(createVehicleMarkerElement({ ...vehicle, heading: null }, options).querySelector('[data-role="heading"]')).toBeNull();
-    const lost = createVehicleMarkerElement({ ...vehicle, displayStatus: "signal_lost" }, options);
-    expect(lost.querySelector('[data-role="heading"]')).toBeNull();
-    // The assigned vehicle with no signal turns into the grey, dashed puck.
-    expect(lost.innerHTML).toContain(MAP_ICON_PALETTE.inactive.light);
-    expect(lost.innerHTML).not.toContain(MAP_ICON_PALETTE.location.light);
-    const lostTruck = createVehicleMarkerElement({ ...fleetVehicle, displayStatus: "signal_lost" }, options);
-    expect(lostTruck.querySelector<HTMLElement>('[data-role="truck"]')?.style.transform).toBe("rotate(0deg)");
-    expect(lostTruck.innerHTML).toContain("stroke-dasharray");
+    for (const item of [fleetVehicle, vehicle]) {
+      const lost = createVehicleMarkerElement({ ...item, displayStatus: "signal_lost" }, options);
+      expect(lost.querySelector('[data-role="heading"]')).toBeNull();
+      expect(lost.innerHTML).toContain("stroke-dasharray");
+      expect(lost.innerHTML).toContain(MAP_ICON_PALETTE.inactive.light);
+      expect(lost.innerHTML).not.toContain(MAP_ICON_PALETTE.moving.light);
+    }
   });
 
   it("re-renders an existing element in place for a new heading, status and theme", () => {
     const el = createVehicleMarkerElement(fleetVehicle, options);
     renderVehicleMarkerElement(el, { ...fleetVehicle, heading: 180 }, { ...options, theme: "dark" });
-    expect(el.querySelector<HTMLElement>('[data-role="truck"]')?.style.transform).toBe("rotate(180deg)");
-    // Body keeps the status tone; the outline follows the dark map.
+    expect(el.querySelector<HTMLElement>('[data-role="heading"]')?.style.transform).toBe("rotate(180deg)");
+    // The dot keeps the status tone; its outline follows the dark map.
     expect(el.innerHTML).toContain(MAP_ICON_PALETTE.moving.light);
     expect(el.innerHTML).toContain(MAP_ICON_HALO.dark);
     renderVehicleMarkerElement(el, { ...fleetVehicle, displayStatus: "available", heading: 270 }, options);
-    expect(el.querySelector<HTMLElement>('[data-role="truck"]')?.style.transform).toBe("rotate(270deg)");
+    expect(el.querySelector<HTMLElement>('[data-role="heading"]')?.style.transform).toBe("rotate(270deg)");
     expect(el.innerHTML).toContain(MAP_ICON_PALETTE.available.light);
   });
 
-  it("hangs the plate below the puck so the puck stays centred on the GPS point", () => {
+  it("hangs the plate beside the circle so the circle stays centred on the GPS point", () => {
     const el = createVehicleMarkerElement(vehicle, options);
     const label = [...el.querySelectorAll<HTMLElement>("span")].find((span) => span.textContent === "51C<script>");
-    expect(Number.parseFloat(label?.style.top ?? "0")).toBeGreaterThanOrEqual(MAP_ICON_SIZE.puck.height / 2);
-    expect(el.style.width).toBe(`${MAP_ICON_SIZE.puck.width}px`);
-    expect(el.style.height).toBe(`${MAP_ICON_SIZE.puck.height}px`);
+    expect(Number.parseFloat(label?.style.left ?? "0")).toBeGreaterThanOrEqual(MAP_ICON_SIZE.vehicle.width);
+    expect(el.style.width).toBe(`${MAP_ICON_SIZE.vehicle.width}px`);
+    expect(el.style.height).toBe(`${MAP_ICON_SIZE.vehicle.height}px`);
   });
 });
 
