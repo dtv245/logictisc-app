@@ -1,5 +1,5 @@
 /** Khung một màn trên điện thoại tài xế: đầu trang, phần cuộn ở giữa, nút lớn ở đáy. */
-import { ArrowLeftOutlined } from "@ant-design/icons";
+import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -22,7 +22,7 @@ export const DriverScreen = ({ back, children, extra, foot, sub, title }: Driver
   return (
     <div className="driver-screen">
       <header className="driver-screen__head">
-        {back ? <LinkButton aria-label={t("driverTrip.back")} icon={<ArrowLeftOutlined />} size="large" to={back} type="text" /> : null}
+        {back ? <LinkButton aria-label={t("driverTrip.back")} icon={<ArrowLeft />} size="large" to={back} type="text" /> : null}
         <div className="driver-screen__title">
           <h1>{title}</h1>
           {sub ? <p>{sub}</p> : null}

@@ -1,6 +1,6 @@
 /** Chi tiết một lần AI chạy: kết quả, dịch vụ đã dùng và dữ liệu đã gửi đi. */
-import { EyeInvisibleOutlined } from "@ant-design/icons";
 import { Button, Descriptions, Flex, Typography } from "antd";
+import { EyeOff } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -70,7 +70,7 @@ export const AiRunDrawer = ({ loadNumber, onClose, run }: AiRunDrawerProps) => {
             {usesProvider ? SENT_TO_PROVIDER.map((key) => text(`sentItems.${key}`)).join(", ") : format.sent(current)}
           </Typography.Paragraph>
           {usesProvider ? (
-            <Typography.Text type="secondary"><EyeInvisibleOutlined aria-hidden /> {text("masked")}</Typography.Text>
+            <Typography.Text type="secondary"><EyeOff aria-hidden /> {text("masked")}</Typography.Text>
           ) : null}
         </div>
       </Flex>

@@ -1,4 +1,4 @@
-/** Tổng quan: vận hành hôm nay và kinh doanh trong tháng. */
+/** Tổng quan (vận hành hôm nay) và Báo cáo (kinh doanh trong tháng). */
 export const overview = {
   vi: {
     title: "Tổng quan",
@@ -7,10 +7,6 @@ export const overview = {
     dispatchUrgent: "Điều phối {{count}} đơn gấp",
     stale: "Chưa tải được số liệu mới. Dưới đây là số liệu lúc {{time}}.",
     loadError: "Chưa tải được phần này.",
-    tabs: {
-      operations: "Vận hành hôm nay",
-      business: "Kinh doanh tháng {{month}}",
-    },
     kpi: {
       open: "Đơn đang mở",
       openSub: "{{waiting}} chờ xe, {{assigned}} đã có xe",
@@ -196,13 +192,14 @@ export const overview = {
       overdueSub: "trên {{total}} triệu phải thu",
       million: "triệu",
       millionValue: "{{value}} triệu",
-      samePeriod: "so với cùng kỳ tháng {{month}}",
+      samePeriod: "so cùng kỳ tháng {{month}}",
       vsMonth: "so với tháng {{month}}",
       noCompare: "Tháng {{month}} không có số để so sánh",
       points: "{{value}} điểm",
       up: "Tăng",
       down: "Giảm",
       month: "Tháng {{month}}",
+      monthYear: "Tháng {{month}}/{{year}}",
       monthShort: "T{{month}}",
       trendTitle: "Doanh thu và chi phí, triệu đồng",
       trendNote: "Tháng {{month}} tính đến {{date}}. Chi phí chỉ gồm khoản đã duyệt.",
@@ -280,10 +277,6 @@ export const overview = {
     dispatchUrgent: "Dispatch {{count}} urgent",
     stale: "New data could not be loaded. The figures below are as of {{time}}.",
     loadError: "This part could not be loaded.",
-    tabs: {
-      operations: "Operations today",
-      business: "Business, month {{month}}",
-    },
     kpi: {
       open: "Open orders",
       openSub: "{{waiting}} waiting, {{assigned}} with a truck",
@@ -476,6 +469,7 @@ export const overview = {
       up: "Up",
       down: "Down",
       month: "Month {{month}}",
+      monthYear: "Month {{month}}/{{year}}",
       monthShort: "M{{month}}",
       trendTitle: "Revenue and cost, VND million",
       trendNote: "Month {{month}} is up to {{date}}. Cost covers approved items only.",
@@ -553,10 +547,6 @@ export const overview = {
     dispatchUrgent: "緊急 {{count}} 件を配車",
     stale: "最新データを取得できませんでした。以下は {{time}} 時点の数値です。",
     loadError: "この部分を読み込めませんでした。",
-    tabs: {
-      operations: "本日の運行",
-      business: "{{month}}月の業績",
-    },
     kpi: {
       open: "進行中の注文",
       openSub: "車両待ち {{waiting}}、割当済み {{assigned}}",
@@ -749,6 +739,7 @@ export const overview = {
       up: "増加",
       down: "減少",
       month: "{{month}}月",
+      monthYear: "{{year}}年{{month}}月",
       monthShort: "{{month}}月",
       trendTitle: "売上と費用（百万ドン）",
       trendNote: "{{month}}月は {{date}} まで。費用は承認済みのみ。",

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { openApp } from "./fixtures/appApi";
-import { createOrderApi, type CreatedOrder } from "./fixtures/ordersApi";
+import { createOrderApi, ordersApi, type CreatedOrder } from "./fixtures/ordersApi";
 
 const open = async (page: Page, options: { itemsFail?: boolean } = {}) => {
   const sent: CreatedOrder = {};
@@ -45,6 +45,28 @@ test("bấm lưu khi còn trống: báo ngay dưới từng ô và không gửi 
   await expect(page.getByText("Chọn ngày giờ lấy.")).toBeVisible();
   expect(calls.filter((call) => call.startsWith("POST /api/loads"))).toEqual([]);
 });
+
+for (const width of [1440, 390])
+  test(`ngăn tạo đơn rộng ${width}: dòng báo lỗi không đè lên nhãn và nút bên dưới`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 2200 });
+    await openApp(page, "/loads", { api: { ...ordersApi(), ...createOrderApi() } });
+    await page.locator(".app-header").getByText("Tạo đơn hàng").click();
+    const drawer = page.getByRole("dialog", { name: "Tạo đơn hàng" });
+    await drawer.getByRole("button", { name: "Tạo đơn" }).click();
+    await expect(drawer.getByText("Chọn điểm lấy hàng hoặc nhập đủ địa chỉ.")).toBeVisible();
+
+    const overlaps = () => drawer.evaluate((root) => {
+      const blocks = [...root.querySelectorAll<HTMLElement>(
+        ".ant-drawer-body :is(.ant-form-item-explain-error, .ant-form-item-label label, .ant-btn, .ant-collapse-header)",
+      )].filter((block) => block.offsetParent);
+      return blocks.flatMap((first, index) => blocks.slice(index + 1).filter((second) => {
+        const [a, b] = [first.getBoundingClientRect(), second.getBoundingClientRect()];
+        const isNested = first.contains(second) || second.contains(first);
+        return !isNested && a.left < b.right && b.left < a.right && a.top < b.bottom - 3 && b.top < a.bottom - 3;
+      }).map((second) => `${first.textContent} / ${second.textContent}`));
+    });
+    await expect.poll(overlaps).toEqual([]);
+  });
 
 test("đủ thông tin thì lưu và sang thẳng màn Điều phối với đúng đơn vừa tạo", async ({ page }) => {
   const { sent } = await open(page);

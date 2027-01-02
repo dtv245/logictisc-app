@@ -1,5 +1,5 @@
 /** Cài đặt AI: AI đang chạy ở đâu, chấm điểm thế nào, gửi gì ra ngoài. Chỉ xem, vì chỉ máy chủ đổi được. */
-import { Alert, Card, Skeleton, Tabs } from "antd";
+import { Alert, Card, Skeleton } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -10,6 +10,7 @@ import { AiRunLog } from "@/components/settings/AiRunLog";
 import { AiScoringTab } from "@/components/settings/AiScoringTab";
 import { ForbiddenState, QueryErrorState } from "@/components/ui/ErrorStates";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageTabs } from "@/components/ui/PageTabs";
 import { useAiSettings } from "@/hooks/ai/useAiSettings";
 import { ApiHttpError } from "@/lib/httpError";
 import type { AiSettings } from "@/types/ai/aiSettings.types";
@@ -50,15 +51,18 @@ export const AiSettingsPage = () => {
     <div className="resource-list-page ai-settings">
       <PageHeader
         summary={t("aiSettings.adminOnly")}
+        tabs={
+          <PageTabs
+            activeKey={active}
+            items={TABS.map((key) => ({ key, label: t(`aiSettings.tabs.${key}`) }))}
+            label={t("aiSettings.title")}
+            onChange={(key) => setSearch(key === "general" ? {} : { tab: key }, { replace: true })}
+          />
+        }
         title={t("aiSettings.title")}
       />
       <Alert message={t("aiSettings.readOnly")} showIcon type="info" />
-      <Tabs
-        activeKey={active}
-        destroyOnHidden
-        items={TABS.map((key) => ({ children: content[key], key, label: t(`aiSettings.tabs.${key}`) }))}
-        onChange={(key) => setSearch(key === "general" ? {} : { tab: key }, { replace: true })}
-      />
+      {content[active]}
     </div>
   );
 };

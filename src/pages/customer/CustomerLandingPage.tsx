@@ -1,12 +1,44 @@
 import { ArrowRight, ArrowUpRight, Box, ChevronDown, MapPin, Package, ShieldCheck, Truck } from "lucide-react";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import "./customer-landing.scss";
 
 const routes = ["Hồ Chí Minh → Hà Nội", "Hà Nội → Đà Nẵng", "Hồ Chí Minh → Cần Thơ"];
 const plans = ["Personal Flex", "Personal Plus", "Business Flex", "Business Enterprise"];
 
 function CustomerHeader() { return <header className="cx-header"><a href="/customer" className="cx-brand"><img src="/images/customer/logo-horizontal.svg" /></a><nav><a href="#services">Dịch vụ</a><a href="#plans">Gói vận chuyển</a><a href="#tracking">Theo dõi</a></nav><a className="cx-login" href="/login">Đăng nhập <ArrowUpRight size={16}/></a></header>; }
-function ShipmentQuoteForm() { const [mode, setMode] = useState("Hàng hóa"); return <div className="cx-quote"><div className="cx-modes">{["Hàng hóa", "Xe tải", "Container"].map((item, i) => <button className={mode===item?"active":""} onClick={()=>setMode(item)} key={item}>{i===0?<Package/>:i===1?<Truck/>:<Box/>}<span>{item}</span></button>)}</div><form onSubmit={e=>e.preventDefault()}><label><MapPin/> <input aria-label="Điểm lấy hàng" placeholder="Điểm lấy hàng"/></label><span className="cx-arrow">→</span><label><MapPin/><input aria-label="Điểm giao hàng" placeholder="Điểm giao hàng"/></label><button className="cx-submit">Tìm chuyến <ArrowRight/></button></form><small>Gửi yêu cầu để đội ngũ LogisticsX tư vấn phương án phù hợp.</small></div>; }
+const CONTACT = "mailto:hello@logisticsx.vn";
+const MODES = [{ icon: <Package />, name: "Hàng hóa" }, { icon: <Truck />, name: "Xe tải" }, { icon: <Box />, name: "Container" }];
+
+/** Trang công khai chưa có API nhận yêu cầu, nên nút gửi mở thư đã điền sẵn tuyến cho đội tư vấn. */
+function ShipmentQuoteForm() {
+  const [mode, setMode] = useState(MODES[0].name);
+  const [pickup, setPickup] = useState("");
+  const [delivery, setDelivery] = useState("");
+  const send = (event: FormEvent) => {
+    event.preventDefault();
+    const subject = encodeURIComponent(`Yêu cầu tư vấn vận chuyển: ${mode}`);
+    const body = encodeURIComponent(`Loại: ${mode}\nĐiểm lấy hàng: ${pickup}\nĐiểm giao hàng: ${delivery}`);
+    window.open(`${CONTACT}?subject=${subject}&body=${body}`, "_self");
+  };
+  return (
+    <div className="cx-quote">
+      <div className="cx-modes">
+        {MODES.map(({ icon, name }) => (
+          <button aria-pressed={mode === name} className={mode === name ? "active" : ""} key={name} onClick={() => setMode(name)} type="button">
+            {icon}<span>{name}</span>
+          </button>
+        ))}
+      </div>
+      <form onSubmit={send}>
+        <label><MapPin /><input aria-label="Điểm lấy hàng" onChange={({ target }) => setPickup(target.value)} placeholder="Điểm lấy hàng" required value={pickup} /></label>
+        <span className="cx-arrow">→</span>
+        <label><MapPin /><input aria-label="Điểm giao hàng" onChange={({ target }) => setDelivery(target.value)} placeholder="Điểm giao hàng" required value={delivery} /></label>
+        <button className="cx-submit" type="submit">Gửi yêu cầu <ArrowRight /></button>
+      </form>
+      <small>Gửi yêu cầu để đội ngũ LogisticsX tư vấn phương án phù hợp.</small>
+    </div>
+  );
+}
 function ServicePlanCard({name}:{name:string}) { return <article className="cx-plan"><span className="cx-plan-icon"><Truck/></span><h3>{name}</h3><p>Gói dịch vụ đề xuất. Phạm vi và cước phí được xác nhận theo hợp đồng.</p><a href="#contact">Yêu cầu tư vấn <ArrowUpRight size={16}/></a></article>; }
 export function CustomerLandingPage() { return <main className="cx-page"><section className="cx-hero"><CustomerHeader/><div className="cx-hero-copy"><span className="cx-kicker">VẬN TẢI HÀNG HÓA · LOGISTICSX</span><h1>Vận chuyển<br/>hàng hóa <em>thông minh.</em></h1><p>Kết nối hành trình. Đồng hành cùng doanh nghiệp trên mọi cung đường.</p><a className="cx-button" href="#quote">Khám phá giải pháp <ArrowRight/></a></div><div className="cx-hero-art" role="img" aria-label="Container vận tải xếp tầng"/><div id="quote"><ShipmentQuoteForm/></div><div className="cx-hero-count">01 <i/> 04</div></section>
 <section className="cx-section"><div className="cx-section-head"><div><span className="cx-kicker">KẾT NỐI HÀNH TRÌNH</span><h2>Tuyến đường nổi bật</h2></div><span className="cx-muted">Gửi yêu cầu để nhận tư vấn theo nhu cầu thực tế</span></div><div className="cx-routes">{routes.map((r,i)=><article key={r}><span className="cx-route-no">0{i+1} / TUYẾN ĐƯỜNG</span><h3>{r}</h3><p>Thông tin cước được xác nhận theo hợp đồng và chính sách áp dụng.</p><ArrowUpRight/></article>)}</div></section>

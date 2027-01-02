@@ -2,8 +2,8 @@
  * Ô nhập danh sách dòng hàng (Form.List, đơn vị kg/m³ cho cả dòng); dùng ở Load Show.
  * Dùng chung bố cục bảng có tên cột với `LoadGoodsFields` để nút xóa không rớt dòng.
  */
-import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { Alert, Button, Flex, Form, Input, Table, Typography, type TableProps } from "antd";
+import { Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { LOAD_ITEM_UNITS } from "@/api/loads/loadItems.api";
@@ -141,7 +141,7 @@ export function LoadItemsFields({ name = "items", loadWeightKg, loadVolumeM3 }: 
       width: 48,
       render: (_, { name: rowName }) => (
         <Button
-          icon={<DeleteOutlined />}
+          icon={<Trash2 />}
           danger
           type="text"
           aria-label={t("loadDetail.items.remove")}
@@ -160,7 +160,7 @@ export function LoadItemsFields({ name = "items", loadWeightKg, loadVolumeM3 }: 
             columns={columns(remove) ?? []}
             dataSource={fields.map(({ key, name: rowName }, index) => ({ index, key, name: rowName }))}
             footer={() => (
-              <Button block icon={<PlusOutlined />} onClick={() => add({ quantity: 1, unit: "PALLET" })} data-testid="load-item-add" type="dashed">
+              <Button block icon={<Plus />} onClick={() => add({ quantity: 1, unit: "PALLET" })} data-testid="load-item-add" type="dashed">
                 {t("loadDetail.items.add")}
               </Button>
             )}

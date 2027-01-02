@@ -1,6 +1,6 @@
 /** Điểm dừng đang làm: một nút lớn cho bước kế tiếp, mỗi lần bấm ghi một mốc giờ. */
-import { WarningOutlined } from "@ant-design/icons";
 import { Alert, App, Button } from "antd";
+import { TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 
@@ -90,7 +90,7 @@ export const DriverStopPage = () => {
   return (
     <DriverScreen
       back={paths.home}
-      extra={<LinkButton danger icon={<WarningOutlined />} size="large" to={paths.incident}>{text("incident.button")}</LinkButton>}
+      extra={<LinkButton danger icon={<TriangleAlert />} size="large" to={paths.incident}>{text("incident.button")}</LinkButton>}
       foot={foot()}
       sub={join(trip.number, stop.loadNumber && text("load", { number: stop.loadNumber }))}
       title={text(`stopNumber.${stop.kind}`, { number: badge, total: trip.stops.length })}

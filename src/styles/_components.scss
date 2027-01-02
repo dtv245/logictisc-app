@@ -2,57 +2,17 @@
  * Common Component Styles cho LogisticsX App.
  *
  * Chứa các lớp CSS dùng chung cho các thành phần giao diện phổ biến trong toàn dự án:
- * - Khung layout (Header, Sider, Content, Footer, Page Container)
- * - Thẻ chứa (App Card, Stat Card, KPI Metric Card)
- * - Bảng dữ liệu & Toolbar (Table Wrapper, Table Actions, Filter Controls)
- * - Biểu mẫu (Form Section, Form Actions Bar, Form Grid Helpers)
- * - Thẻ trạng thái (Status Badges, Status Dots)
- * - Trạng thái trống / lỗi (Empty State Wrapper, Error State Wrapper)
+ * - Màn đăng nhập, chọn công ty
+ * - Trang danh sách, bảng và ngăn xem nhanh
+ * - Nhãn trạng thái, popup và khung form
+ * - Trạng thái trống, lỗi, trang 403 và 404
  */
 
 @use "./variables" as v;
 @use "./mixins" as m;
 
 // =============================================================================
-// 1. LAYOUT & FRAMEWORK
-// =============================================================================
-
-.page-container {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: v.$spacing;
-}
-
-.page-header-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: v.$spacing;
-  margin-bottom: v.$spacing-xs;
-}
-
-.page-header-title {
-  margin: 0 !important;
-  color: var(--color-text) !important;
-}
-
-.page-header-subtitle {
-  color: var(--color-text-secondary);
-  margin-top: v.$spacing-xxs !important;
-  margin-bottom: 0 !important;
-}
-
-.page-header-extra {
-  display: flex;
-  align-items: center;
-  gap: v.$spacing-sm;
-  flex-wrap: wrap;
-}
-
-// =============================================================================
-// 2. AUTH & ONBOARDING
+// AUTH & ONBOARDING
 // =============================================================================
 
 .full-page-loader,
@@ -79,7 +39,6 @@
   }
 }
 
-.auth-card,
 .tenant-card {
   width: min(100%, 460px);
   max-width: 460px;
@@ -210,63 +169,6 @@
     width: 100%;
     min-height: 44px;
   }
-}
-
-// =============================================================================
-// 3. COMMON CARDS & SURFACE CONTAINERS
-// =============================================================================
-
-.app-card {
-  @include m.card-surface;
-  padding: v.$spacing;
-  transition: box-shadow v.$transition-base;
-
-  &--bordered {
-    border: 1px solid var(--color-border-secondary);
-  }
-
-  &--hoverable {
-    @include m.card-hoverable;
-  }
-
-  &--flat {
-    box-shadow: none;
-    background: var(--color-bg-subtle);
-  }
-
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: v.$spacing;
-    padding-bottom: v.$spacing-xs;
-    border-bottom: 1px solid var(--color-border-light);
-  }
-
-  &__title {
-    font-size: v.$font-size-md;
-    font-weight: v.$font-weight-semibold;
-    color: var(--color-text);
-    margin: 0;
-  }
-
-  &__body {
-    width: 100%;
-  }
-
-  &__footer {
-    margin-top: v.$spacing;
-    padding-top: v.$spacing-xs;
-    border-top: 1px solid var(--color-border-light);
-  }
-}
-
-// =============================================================================
-// 4. TABLE & LIST HELPERS
-// =============================================================================
-
-.resource-search {
-  margin-bottom: v.$spacing;
 }
 
 // Trang danh sách: đầu trang, thẻ lọc, thẻ bảng xếp dọc cách nhau 16.
@@ -404,7 +306,11 @@
       flex: 0 1 180px;
 
       &--search {
-        flex: 0 1 220px;
+        flex: 0 1 260px;
+
+        @include m.respond-to("mobile") {
+          flex: 1 1 100%;
+        }
       }
     }
   }
@@ -597,22 +503,6 @@
   }
 }
 
-.table-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: v.$spacing;
-  margin-bottom: v.$spacing;
-}
-
-.table-actions-cell {
-  display: inline-flex;
-  align-items: center;
-  gap: v.$spacing-xs;
-  white-space: nowrap;
-}
-
 .table-cell-ellipsis {
   @include m.text-truncate;
   max-width: 260px;
@@ -650,29 +540,6 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
-}
-
-.table-cell-due-overdue {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: v.$spacing-xxs;
-}
-
-.table-overdue-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: v.$font-size-xs;
-  font-weight: v.$font-weight-medium;
-  color: var(--color-error-text);
-  background: var(--color-error-bg);
-  border: 1px solid var(--color-error-border);
-  border-radius: v.$radius-sm;
-  padding: 1px 6px;
-  line-height: 1.4;
-  white-space: nowrap;
-  margin: 0 !important;
 }
 
 .table-action-btn {
@@ -752,54 +619,7 @@
 }
 
 // =============================================================================
-// 5. FORM HELPERS & SECTIONS
-// =============================================================================
-
-.app-form {
-  width: 100%;
-}
-
-.form-section {
-  margin-bottom: v.$spacing-lg;
-
-  &__title {
-    font-size: v.$font-size-md;
-    font-weight: v.$font-weight-semibold;
-    color: var(--color-text);
-    margin-bottom: v.$spacing-xxs;
-  }
-
-  &__description {
-    font-size: v.$font-size-xs;
-    color: var(--color-text-secondary);
-    margin-bottom: v.$spacing-sm;
-  }
-
-  &__divider {
-    margin: v.$spacing 0 !important;
-  }
-}
-
-.form-actions-bar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: v.$spacing-sm;
-  margin-top: v.$spacing-lg;
-  padding-top: v.$spacing;
-  border-top: 1px solid var(--color-border-light);
-
-  &--sticky {
-    position: sticky;
-    bottom: 0;
-    background: var(--color-bg-container);
-    padding-bottom: v.$spacing;
-    z-index: v.$z-sticky;
-  }
-}
-
-// =============================================================================
-// 6. STATUS TAG
+// STATUS TAG
 // =============================================================================
 
 .ant-tag.status-tag {
@@ -828,22 +648,7 @@
 }
 
 // =============================================================================
-// 7. RESPONSIVE ADJUSTMENTS
-// =============================================================================
-
-@media (max-width: 767.98px) {
-  .page-header-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .page-header-extra {
-    justify-content: flex-start;
-  }
-}
-
-// =============================================================================
-// 8. RESOURCE FORM MODAL (CREATE & EDIT)
+// RESOURCE FORM MODAL (CREATE & EDIT)
 // =============================================================================
 
 .resource-form-modal {
@@ -910,15 +715,6 @@
     overscroll-behavior: contain;
     padding: v.$spacing-lg v.$spacing-xl;
     max-height: calc(100vh - 200px);
-
-    // Section spacing: 32px between sections
-    .resource-form-section {
-      margin-bottom: 32px;
-
-      &:last-child {
-        margin-bottom: 0;
-      }
-    }
 
     // Field spacing: 20-24px
     .ant-form-item {
@@ -1079,13 +875,9 @@
   width: 100%;
 }
 
-// Chừa sẵn không gian cho dòng lỗi dưới ô bắt buộc để bấm Lưu form trong ngăn không bị nhảy.
+// Chừa sẵn chỗ cho dòng lỗi; antd tự bù đúng khoảng này khi báo lỗi nên form trong ngăn không nhảy.
 .form-drawer .ant-form-item {
   margin-bottom: 24px;
-}
-
-.form-drawer .ant-form-item-with-help {
-  margin-bottom: 2px;
 }
 
 /* Bản đồ nhỏ tràn hết bề ngang của ngăn, như trong bản vẽ. */
@@ -1174,7 +966,7 @@
 /* Khung bên phải của form dài đi theo khi cuộn. */
 .form-aside {
   position: sticky;
-  top: 80px;
+  top: 16px;
 }
 
 /* Tổng tiền: tên khoản bên trái, số tiền thẳng hàng bên phải. */
@@ -1299,7 +1091,7 @@
 }
 
 // =============================================================================
-// 12. DIAGNOSTICS & SYSTEM PAGES
+// DIAGNOSTICS & SYSTEM PAGES
 // =============================================================================
 
 .diagnostics-page {
@@ -1384,7 +1176,7 @@
 }
 
 // =============================================================================
-// 13. SYSTEM STATUS PAGES (403, 404)
+// SYSTEM STATUS PAGES (403, 404)
 // =============================================================================
 
 .system-status-page {
@@ -1469,136 +1261,6 @@
     .system-status-btn {
       width: 100%;
     }
-  }
-}
-// =============================================================================
-// 14. ROUTE OPTIMIZATION RESPONSIVE
-// =============================================================================
-
-.optimization-open-card {
-  width: 100%;
-
-  .ant-btn {
-    @media (max-width: 576px) {
-      width: 100%;
-      min-height: 40px;
-    }
-  }
-}
-
-.optimization-scale-counter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: 8px;
-  margin-bottom: 20px;
-
-  @media (max-width: 576px) {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 10px 12px;
-    gap: 8px;
-  }
-}
-
-.optimization-form-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 24px;
-  padding-top: 16px;
-  gap: 12px;
-  flex-wrap: wrap;
-
-  @media (max-width: 480px) {
-    flex-direction: column-reverse;
-    align-items: stretch;
-
-    .ant-btn {
-      width: 100%;
-      min-height: 40px;
-    }
-  }
-}
-
-.optimization-candidate-select-container {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-  width: 100%;
-
-  @media (max-width: 576px) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 8px;
-  }
-}
-
-.optimization-candidate-select {
-  width: 100%;
-  max-width: 520px;
-
-  @media (max-width: 576px) {
-    max-width: 100%;
-    min-width: 0 !important;
-  }
-}
-
-.optimization-table-container {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  margin-bottom: 16px;
-
-  .ant-table-wrapper {
-    width: 100%;
-  }
-}
-
-.optimization-run-id-text {
-  font-family: monospace;
-  font-size: 13px;
-  word-break: break-all;
-  overflow-wrap: anywhere;
-  display: inline-block;
-  max-width: 100%;
-}
-
-.optimization-map-container {
-  position: relative;
-  width: 100%;
-  min-height: 320px;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid var(--color-border-dark);
-}
-
-.optimization-map-legend {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  z-index: 10;
-  background: color-mix(in srgb, var(--color-bg-container) 95%, transparent);
-  padding: 8px 12px;
-  border-radius: 6px;
-  box-shadow: var(--shadow-md);
-  font-size: 12px;
-  color: var(--color-text);
-  max-width: min(320px, calc(100% - 24px));
-  backdrop-filter: blur(4px);
-
-  @media (max-width: 480px) {
-    padding: 6px 10px;
-    font-size: 11px;
-    bottom: 8px;
-    left: 8px;
-    max-width: min(280px, calc(100% - 16px));
   }
 }
 
@@ -1796,6 +1458,28 @@
   @media (max-width: 575.98px) {
     font-size: 20px;
     line-height: 28px;
+  }
+}
+
+/* Bản đồ kho bãi kéo cao theo thẻ bên cạnh. */
+.terminals-map-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  > .ant-card-body {
+    flex: 1;
+    padding: 0;
+  }
+}
+
+.terminals-map {
+  position: relative;
+  height: 100%;
+
+  > .map-shell {
+    position: absolute;
+    inset: 0;
   }
 }
 

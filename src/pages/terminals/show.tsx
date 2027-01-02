@@ -1,7 +1,7 @@
 /** Trang một kho bãi: thông tin, vị trí trên bản đồ và container đang nằm tại đó. */
-import { EditOutlined } from "@ant-design/icons";
 import { useCan, useShow } from "@refinedev/core";
 import { Alert, Card, Col, Row, Skeleton } from "antd";
+import { Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -58,7 +58,7 @@ export const TerminalShow = () => {
         onBack={() => navigate(list)}
         primary={
           canEdit ? (
-            <LinkButton icon={<EditOutlined />} to={recordPath(edit, terminal.id)} type="primary">{t("terminals.edit")}</LinkButton>
+            <LinkButton icon={<Pencil />} to={recordPath(edit, terminal.id)} type="primary">{t("terminals.edit")}</LinkButton>
           ) : null
         }
         tag={<StatusTag label={terminalTypeLabel(terminal.type, t)} tone="processing" />}
@@ -72,7 +72,7 @@ export const TerminalShow = () => {
           </Card>
         </Col>
         <Col lg={12} xs={24}>
-          <Card styles={{ body: { padding: 0 } }} title={t("terminals.map.title")}>
+          <Card className="terminals-map-card" title={t("terminals.map.title")}>
             <TerminalsMap height={MAP_HEIGHT} terminals={[terminal]} />
           </Card>
         </Col>

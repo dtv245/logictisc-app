@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { InboxOutlined, UploadOutlined } from "@ant-design/icons";
 import { Button, Form, Input, Select, Upload, message } from "antd";
 import type { UploadFile } from "antd/es/upload/interface";
+import { Inbox, Upload as UploadIcon } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ResourceModalFrame } from "@/components/crud/ResourceModalFrame";
 import { useFormDiscardConfirm } from "@/hooks/forms/useFormDiscardConfirm";
@@ -124,7 +124,7 @@ const ConfirmedDocumentUploadModal = ({
         trigger(handleOpen)
       ) : (
         <Button
-          icon={<UploadOutlined />}
+          icon={<UploadIcon />}
           onClick={handleOpen}
           type="primary"
         >
@@ -171,7 +171,7 @@ const ConfirmedDocumentUploadModal = ({
               }}
             >
               <p className="ant-upload-drag-icon">
-                <InboxOutlined />
+                <Inbox aria-hidden size={40} strokeWidth={1.25} />
               </p>
               <p className="ant-upload-text">
                 {t("documents.upload.draggerText")}

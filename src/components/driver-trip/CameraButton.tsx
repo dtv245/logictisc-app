@@ -1,5 +1,5 @@
-import { CameraOutlined } from "@ant-design/icons";
 import { Button, type ButtonProps } from "antd";
+import { Camera } from "lucide-react";
 import { useRef } from "react";
 
 import { CameraInput } from "@/components/driver-trip/CameraInput";
@@ -13,7 +13,7 @@ export const CameraButton = ({ onTake, ...props }: CameraButtonProps) => {
   return (
     <>
       <CameraInput onTake={onTake} ref={inputRef} />
-      <Button size="large" {...props} icon={<CameraOutlined />} onClick={() => inputRef.current?.click()} />
+      <Button size="large" {...props} icon={<Camera />} onClick={() => inputRef.current?.click()} />
     </>
   );
 };

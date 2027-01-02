@@ -1,12 +1,5 @@
-/** Sáu ô số của tab kinh doanh, so với cùng những ngày đó của tháng trước. */
-import {
-  ClockCircleOutlined,
-  DollarOutlined,
-  FileTextOutlined,
-  PercentageOutlined,
-  RiseOutlined,
-  WalletOutlined,
-} from "@ant-design/icons";
+/** Sáu ô số của trang Báo cáo, so với cùng những ngày đó của tháng trước. */
+import { Banknote, CircleCheck, FileClock, PackageCheck, TrendingUp, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { KpiCards, type Kpi } from "@/components/dashboard/KpiCards";
@@ -61,7 +54,7 @@ export const BusinessKpis = ({ previousMonth, reports }: { previousMonth: number
   const items: Kpi[] = [
     {
       change: change(revenueDelta, true, percent),
-      icon: <DollarOutlined />,
+      icon: <Banknote />,
       key: "revenue",
       label: text("revenue"),
       state: customers,
@@ -73,7 +66,7 @@ export const BusinessKpis = ({ previousMonth, reports }: { previousMonth: number
     },
     {
       change: change(costDelta, false, percent),
-      icon: <WalletOutlined />,
+      icon: <Wallet />,
       key: "cost",
       label: text("cost"),
       state: costs,
@@ -84,7 +77,7 @@ export const BusinessKpis = ({ previousMonth, reports }: { previousMonth: number
       value: cost === null ? null : millions(cost),
     },
     {
-      icon: <RiseOutlined />,
+      icon: <TrendingUp />,
       isAlarming: profit !== null && profit.amount < 0,
       key: "profit",
       label: text("profit"),
@@ -97,7 +90,7 @@ export const BusinessKpis = ({ previousMonth, reports }: { previousMonth: number
     },
     {
       change: change(onTimeDelta, true, points),
-      icon: <ClockCircleOutlined />,
+      icon: <CircleCheck />,
       key: "onTime",
       label: text("onTime"),
       state: onTime,
@@ -108,7 +101,7 @@ export const BusinessKpis = ({ previousMonth, reports }: { previousMonth: number
     },
     {
       change: change(loadedDelta, true, points),
-      icon: <PercentageOutlined />,
+      icon: <PackageCheck />,
       key: "loaded",
       label: text("loaded"),
       state: executive,
@@ -118,7 +111,7 @@ export const BusinessKpis = ({ previousMonth, reports }: { previousMonth: number
       value: loaded === null ? null : number(loaded, 1),
     },
     {
-      icon: <FileTextOutlined />,
+      icon: <FileClock />,
       isAlarming: Boolean(overdue),
       key: "overdue",
       label: text("overdue"),

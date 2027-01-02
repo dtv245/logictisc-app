@@ -1,7 +1,7 @@
 /** Hồ sơ xe: vì sao bị chặn, thông tin xe, vị trí, chuyến đang chạy và giấy tờ. */
-import { EditOutlined, EnvironmentOutlined } from "@ant-design/icons";
 import { useCan, useShow } from "@refinedev/core";
 import { Card, Col, Flex, Row, Skeleton } from "antd";
+import { MapPin, Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -62,7 +62,7 @@ export const TruckShow = () => {
         ]}
         extra={
           canOpenMap ? (
-            <LinkButton icon={<EnvironmentOutlined />} to={buildTmsUrl("liveTracking", { truckId: truck.id })}>
+            <LinkButton icon={<MapPin />} to={buildTmsUrl("liveTracking", { truckId: truck.id })}>
               {t("trucks.viewOnMap")}
             </LinkButton>
           ) : null
@@ -70,7 +70,7 @@ export const TruckShow = () => {
         onBack={() => navigate(list)}
         primary={
           canEdit ? (
-            <LinkButton icon={<EditOutlined />} to={recordPath(routes.resources.trucks.edit, truck.id)} type="primary">
+            <LinkButton icon={<Pencil />} to={recordPath(routes.resources.trucks.edit, truck.id)} type="primary">
               {t("trucks.edit")}
             </LinkButton>
           ) : null

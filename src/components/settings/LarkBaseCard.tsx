@@ -1,5 +1,5 @@
-import { SyncOutlined } from "@ant-design/icons";
 import { Button, Card, Flex, Table, Typography } from "antd";
+import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -68,7 +68,7 @@ export const LarkBaseCard = ({ base, isBusy, run }: LarkBaseCardProps) => {
         <Typography.Text type="secondary">{text("privacy")}</Typography.Text>
         <Button
           disabled={isBusy}
-          icon={<SyncOutlined aria-hidden />}
+          icon={<RefreshCw aria-hidden />}
           onClick={() => void run((source) => source.sync(), text("syncDone"))}
         >
           {text("sync")}

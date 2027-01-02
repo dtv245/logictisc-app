@@ -13,8 +13,8 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 | 1 | `feat/ui-nen-mau` | `feat/form-tai-chinh-luong` | https://github.com/dtv245/logictisc-app/pull/35 | xong |
 | 2 | `feat/ui-khung-app` | `feat/ui-nen-mau` | https://github.com/dtv245/logictisc-app/pull/36 | xong |
 | 3 | `feat/ui-danh-sach-va-form` | `feat/ui-khung-app` | https://github.com/dtv245/logictisc-app/pull/37 | xong |
-| 4 | `feat/ui-dieu-phoi` | `feat/ui-danh-sach-va-form` | | đang làm |
-| 5 | `feat/ui-tong-quan-bao-cao` | `feat/ui-dieu-phoi` | | chưa |
+| 4 | `feat/ui-dieu-phoi` | `feat/ui-danh-sach-va-form` | https://github.com/dtv245/logictisc-app/pull/38 | xong |
+| 5 | `feat/ui-tong-quan-bao-cao` | `feat/ui-dieu-phoi` | https://github.com/dtv245/logictisc-app/pull/39 | xong |
 
 ## Việc
 
@@ -78,15 +78,15 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 
 | Mục | Việc | Trạng thái | Phần không làm và lý do |
 |---|---|---|---|
-| 7 | Sắp lại Tổng quan, giữ đủ thẻ | chưa | |
-| 7 | Báo cáo thành trang `/reports` | chưa | |
-| 7 | Biểu đồ | chưa | |
-| 8 | Hóa đơn, phiếu thu, lợi nhuận | chưa | |
-| 8 | Quyết toán, bảng lương | chưa | |
-| 8 | Khách hàng, kho bãi, chấm công, giấy tờ, tài liệu | chưa | |
-| 8 | Cài đặt, trang trong Lark | chưa | |
-| 8 | Trang tài xế trên điện thoại, trang khách hàng | chưa | |
-| 10 | Đổi nốt biểu tượng cũ, xóa code không dùng | chưa | |
+| 7 | Sắp lại Tổng quan, giữ đủ thẻ | xong | "So với hôm qua", "so với tuần trước": API vận hành không có kỳ trước nên không ghi |
+| 7 | Báo cáo thành trang `/reports` | xong | Chỉ có kỳ tháng; báo cáo tuần và quý chưa có API (mục 9) |
+| 7 | Biểu đồ | xong | |
+| 8 | Hóa đơn, phiếu thu, lợi nhuận | xong | |
+| 8 | Quyết toán, bảng lương | xong | "Tải phiếu PDF" vẫn mờ: lệnh đang khóa, giữ nguyên |
+| 8 | Khách hàng, kho bãi, chấm công, giấy tờ, tài liệu | xong | |
+| 8 | Cài đặt, trang trong Lark | xong | |
+| 8 | Trang tài xế trên điện thoại, trang khách hàng | xong | Gửi yêu cầu từ trang khách hàng mở thư soạn sẵn: chưa có API nhận yêu cầu. Ảnh `public/images/customer/hero-containers.webp` là tệp rỗng, cần ảnh thật |
+| 10 | Đổi nốt biểu tượng cũ, xóa code không dùng | xong | |
 
 ## Tự quyết
 
@@ -101,3 +101,12 @@ Thứ tự gộp: 31, 32, 33, 34 (bốn PR form), rồi năm PR dưới đây th
 - PR 4, bố cục: từ 1281 đến 1439 chỉ mở một cột mỗi lúc; link có sẵn đơn hoặc xe thì mở cột phải; màn xếp dọc mà chưa chọn xe thì ẩn cột chi tiết; thẻ tiến trình chừa một dải dưới để logo và ghi công Mapbox luôn nhìn thấy.
 - PR 4, nội dung: số trên tab Chờ duyệt là số đơn, không phải số đề xuất; phím mũi tên đổi đơn nhưng không đổi cột, bấm hoặc Enter mới đổi; ô dặn AI và nút chạy nằm ở cột phải; bảng lý do loại xe gộp vào thẻ xe; nút "Tạo đơn hàng" có cả ở Theo dõi; duyệt hoặc từ chối xong thì chuyển sang đơn kế tiếp; `/tms/approvals` vẫn dẫn về `/tms/dispatch`.
 - PR 4, đổi thứ tự điểm dừng: nhãn là "Gợi ý" chứ không phải "AI gợi ý" vì đây là phép tính, không phải AI viết; nhãn trễ trên thẻ tính theo điểm cuối, giống thẻ tiến trình; viền đỏ khi điểm cuối đang trễ, tím khi không trễ, xanh lá khi đã áp dụng; bấm "Bỏ qua" hoặc "Hoàn tác" thì không đề xuất lại cho tới khi chuyến có thay đổi; thẻ giữ nguyên trong lúc gửi, tuyến mới vẽ xong mới báo đã đổi.
+- PR 5, Tổng quan: bản đồ thấp lại còn 460px để hàng "Chuyến hôm nay" lộ ra ngay ở màn 1440x900; "Việc cần làm" hiện 7 việc đầu, phần còn lại vẫn mở được như cũ; "Sự cố" và "Giấy tờ" xếp chồng cạnh "Lịch xe" để không thừa khoảng trống; nút "Điều phối" trong thẻ "Đơn chưa có xe" thành nút thường vì nút tím đã có trên thanh.
+- PR 5, Báo cáo: nút làm mới và "Xuất báo cáo" nằm trên thanh; "Chi phí theo loại" đổi từ xanh dương sang tím (một dãy một màu); link cũ `?tab=business` của người không có quyền vẫn ở lại Tổng quan.
+- PR 5, các màn khác: tab của "Giấy tờ sắp hết hạn" và "Cài đặt AI" lên thanh trên; tab của "Lợi nhuận" và "Thông báo" ở lại trong thẻ vì các ô số phía trên dùng chung cho mọi tab. Trên điện thoại ẩn đường dẫn phía trên tên trang và cho tên trang xuống tối đa hai dòng; khi thanh chật, ô tìm nhanh co lại trước, tab co sau.
+- PR 5, Chính sách lương: gộp còn sáu cột và dùng bảng chung; "Chỉ đọc" là chữ kèm lời giải thích, không còn là nút mờ; "Tạo phiên bản mới" trong bảng phiên bản chỉ hiện với người có quyền đó.
+- PR 5, trang 403 và 404: bỏ hình minh họa của thư viện, dùng biểu tượng cùng bộ với app.
+- PR 5, trang giới thiệu cho khách: nút của khung hỏi giá trước đây bấm không có gì xảy ra. Chưa có API nhận yêu cầu nên nút đổi thành "Gửi yêu cầu" và mở thư soạn sẵn tới địa chỉ liên hệ đã có trên trang.
+- PR 5, dọn code: xóa `TripCreateModal` vì không màn nào mở nữa từ PR 3; bốn bài kiểm tra của nó chuyển nguyên sang ngăn tạo chuyến đang dùng (`src/pages/trips/create.test.tsx`), không bỏ bài nào. Gói `@ant-design/icons` vẫn nằm trong `package.json` vì antd cần, nhưng `src` không còn gọi trực tiếp.
+- PR 5, sửa sau khi soát ảnh: thẻ tóm tắt ở form lập hóa đơn, ghi phiếu thu, tạo đơn và thêm tài xế thẳng hàng với thẻ bên trái; ô tìm của danh sách rộng 260px và trên điện thoại chiếm cả hàng; dòng mô tả của Chính sách lương viết ngắn lại để không bị cắt.
+- PR 5, sửa hai lỗi có từ PR trước, thấy khi soát lại: trong ngăn tạo đơn và chuyến, dòng báo lỗi đè lên nhãn bên dưới (PR 3); ở menu thu gọn, nhấn Enter rồi Escape thật nhanh thì mất tiêu điểm bàn phím (PR 2). Cả hai có bài e2e canh.

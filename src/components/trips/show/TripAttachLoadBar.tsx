@@ -2,9 +2,9 @@
  * Thanh gắn đơn hàng (Load) trực tiếp vào chuyến xe trên tab "Lộ trình & Điểm dừng".
  * Gọi GET /api/loads (lọc bỏ đơn đã đóng và đơn đã gắn vào chuyến) và POST /api/trips/{id}/loads.
  */
-import { PlusOutlined } from "@ant-design/icons";
 import { useCustom } from "@refinedev/core";
 import { Alert, Button, Select, Space, Typography } from "antd";
+import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -138,7 +138,7 @@ export const TripAttachLoadBar = ({
         <Space wrap>
           <Button
             type="primary"
-            icon={<PlusOutlined />}
+            icon={<Plus />}
             disabled={!selectedLoadId}
             loading={isSubmitting}
             onClick={() => void handleConfirm()}

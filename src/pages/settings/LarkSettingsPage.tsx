@@ -1,6 +1,6 @@
 /** Kết nối Lark: đăng nhập, bot thông báo, Lark Base và tài khoản của nhân viên ở một chỗ. */
-import { SyncOutlined } from "@ant-design/icons";
 import { Alert, App, Button, Card, Col, Flex, Row, Skeleton } from "antd";
+import { RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { LarkBaseCard } from "@/components/settings/LarkBaseCard";
@@ -76,7 +76,7 @@ export const LarkSettingsPage = () => {
         extra={
           <Button
             disabled={!isConnected}
-            icon={<SyncOutlined aria-hidden />}
+            icon={<RefreshCw aria-hidden />}
             loading={check.isLoading}
             onClick={() => check.mutate(undefined, { onError: showApiError })}
           >

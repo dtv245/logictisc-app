@@ -238,7 +238,7 @@
   align-items: baseline;
 }
 
-.driver-checks__item--good .anticon {
+.driver-checks__item--good .lucide {
   color: var(--color-success);
 }
 
@@ -286,7 +286,7 @@
   border-radius: 8px;
   cursor: pointer;
 
-  > .anticon {
+  > .lucide {
     font-size: 20px;
   }
 
@@ -345,7 +345,7 @@
     }
   }
 
-  .anticon {
+  .lucide {
     font-size: 20px;
   }
 

@@ -1,19 +1,16 @@
-/** Tổng quan: bây giờ phải làm gì trước, và tháng này kinh doanh ra sao. */
+/** Tổng quan: bây giờ phải làm gì trước. */
 import { useCan } from "@refinedev/core";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "antd";
-import dayjs from "dayjs";
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 
 import { RefreshButton } from "@/components/crud/RefreshButton";
-import { BusinessTab } from "@/components/dashboard/BusinessTab";
 import { OperationsTab } from "@/components/dashboard/OperationsTab";
 import { PhoneTasks } from "@/components/dashboard/PhoneTasks";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PageTabs } from "@/components/ui/PageTabs";
 import { routes } from "@/constants/routes";
 import { useOperationsToday } from "@/hooks/dashboard/useOperationsToday";
 import { useOverviewFormat } from "@/hooks/dashboard/useOverviewFormat";
@@ -29,20 +26,14 @@ const Overview = () => {
   const queryClient = useQueryClient();
   const location = useLocation();
   const isFetching = useIsFetching({ type: "active" }) > 0;
-  const [search, setSearch] = useSearchParams();
+  const [search] = useSearchParams();
   const canCreate = useCan({ action: "create", resource: "loads" }).data?.can === true;
-  const canSeeBusiness = useCan({ action: "FINANCIAL_VIEW", resource: "reports" }).data?.can === true;
+  const canSeeReports = useCan({ action: "FINANCIAL_VIEW", resource: "reports" }).data?.can === true;
   const data = useOperationsToday();
   const { isStale, loadedAt, now, urgentCount } = data;
 
-  const activeKey = canSeeBusiness && search.get("tab") === "business" ? "business" : "operations";
-  const openTab = (key: string) =>
-    setSearch((previous) => {
-      const next = new URLSearchParams(previous);
-      if (key === "business") next.set("tab", key);
-      else next.delete("tab");
-      return next;
-    }, { replace: true });
+  // Báo cáo từng là một tab của màn này.
+  if (canSeeReports && search.get("tab") === "business") return <Navigate replace to={routes.reports} />;
 
   return (
     <div className="resource-list-page overview-page">
@@ -70,24 +61,11 @@ const Overview = () => {
           </LinkButton>
         }
         summary={dayOf(now)}
-        tabs={
-          canSeeBusiness ? (
-            <PageTabs
-              activeKey={activeKey}
-              items={[
-                { key: "operations", label: t("overview.tabs.operations") },
-                { key: "business", label: t("overview.tabs.business", { month: dayjs(now).month() + 1 }) },
-              ]}
-              label={t("overview.title")}
-              onChange={openTab}
-            />
-          ) : null
-        }
         title={t("overview.title")}
         updatedAt={loadedAt || undefined}
       />
       {isStale ? <Alert message={t("overview.stale", { time: time(loadedAt) })} showIcon type="warning" /> : null}
-      {activeKey === "business" ? <BusinessTab now={dayjs(now).startOf("day").valueOf()} /> : <OperationsTab data={data} />}
+      <OperationsTab data={data} />
     </div>
   );
 };

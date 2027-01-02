@@ -1,6 +1,6 @@
 /** Bảng dòng hàng lúc tạo đơn: mỗi dòng một loại hàng, số đo tính cho một kiện. */
-import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button, Flex, Form, Input, Select, Table, Typography, type TableProps } from "antd";
+import { Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { LOAD_ITEM_UNITS } from "@/api/loads/loadItems.api";
@@ -89,7 +89,7 @@ export function LoadGoodsFields() {
       key: "remove",
       width: 48,
       render: (_, { name }) => (
-        <Button aria-label={t("loadDetail.items.remove")} disabled={!canRemove} icon={<DeleteOutlined />} onClick={() => remove(name)} type="text" />
+        <Button aria-label={t("loadDetail.items.remove")} disabled={!canRemove} icon={<Trash2 />} onClick={() => remove(name)} type="text" />
       ),
     },
   ];
@@ -103,7 +103,7 @@ export function LoadGoodsFields() {
             columns={columns(remove, fields.length > 1) ?? []}
             dataSource={fields.map(({ key, name }) => ({ key, name }))}
             footer={() => (
-              <Button block data-testid="load-goods-add" icon={<PlusOutlined />} onClick={() => add({ ...EMPTY_GOODS_ROW })} type="dashed">
+              <Button block data-testid="load-goods-add" icon={<Plus />} onClick={() => add({ ...EMPTY_GOODS_ROW })} type="dashed">
                 {t("loadDetail.items.add")}
               </Button>
             )}

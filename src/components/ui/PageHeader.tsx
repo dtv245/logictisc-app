@@ -15,7 +15,7 @@ import { StatusTag } from "@/components/ui/StatusTag";
 import { formatTimeOnly } from "@/utils/formatters/dateTime";
 
 export interface PageHeaderProps {
-  /** Đường dẫn của trang con, cấp cuối là trang đang xem. Chỉ hiện khi có nút quay lại. */
+  /** Đường dẫn của trang con, cấp cuối là trang đang xem. Chỉ hiện khi có nút quay lại và thanh đủ rộng. */
   breadcrumb?: readonly ReactNode[];
   /** Câu giải thích, nằm trong nội dung trang. */
   description?: ReactNode;
@@ -79,7 +79,7 @@ export function PageHeader({
         <Button aria-label={t("common.back")} icon={<ArrowLeft />} onClick={onBack} type="text" />
       ) : null}
       <div className="page-heading__name">
-        {onBack && breadcrumb.length > 1 ? (
+        {onBack && !bar?.narrow && breadcrumb.length > 1 ? (
           <Breadcrumb items={breadcrumb.map((level) => ({ title: level }))} />
         ) : null}
         <Typography.Title id={titleId} level={2}>{title}</Typography.Title>

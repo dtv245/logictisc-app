@@ -18,8 +18,7 @@ export const PayslipFigures = ({ amounts, currency }: { amounts: PayrollAmounts;
 
   return (
     <Descriptions
-      bordered
-      className="payslip-figures"
+      className="money-summary"
       column={1}
       items={[
         row("gross", money(amounts.gross, currency)),

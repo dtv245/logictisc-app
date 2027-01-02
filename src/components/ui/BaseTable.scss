@@ -136,8 +136,7 @@
 
           // Căn phải dùng tabular-nums
           &.ant-table-cell-align-right,
-          &[style*="text-align: right"],
-          &.table-cell-numeric {
+          &[style*="text-align: right"] {
             font-variant-numeric: tabular-nums;
           }
         }

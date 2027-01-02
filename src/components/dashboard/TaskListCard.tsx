@@ -1,6 +1,6 @@
 /** Việc cần làm trong ca: mỗi dòng đúng một nút dẫn tới chỗ xử lý, việc gấp nhất đứng đầu. */
-import { RobotOutlined } from "@ant-design/icons";
 import { Alert, Button, Empty, Typography } from "antd";
+import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
@@ -14,7 +14,7 @@ import type { CardState, OverviewTask } from "@/types/dashboard/overview.types";
 import { drawerLocationState } from "@/utils/router/backgroundLocation";
 
 /** Vừa bằng chiều cao của bản đồ bên cạnh. */
-const VISIBLE_TASKS = 9;
+const VISIBLE_TASKS = 7;
 
 interface TaskListCardProps {
   isIncomplete: boolean;
@@ -33,7 +33,7 @@ export const TaskListCard = ({ isIncomplete, state, tasks }: TaskListCardProps) 
   return (
     <OverviewCard
       extra={rows.some(({ text }) => text.isAi) ? (
-        <Typography.Text type="secondary"><RobotOutlined /> {t("overview.tasks.ai")}</Typography.Text>
+        <Typography.Text type="secondary"><Sparkles size={14} /> {t("overview.tasks.ai")}</Typography.Text>
       ) : null}
       state={state}
       title={t("overview.tasks.title")}
@@ -64,7 +64,7 @@ export const TaskListCard = ({ isIncomplete, state, tasks }: TaskListCardProps) 
               icon={text.icon}
               key={task.key}
               sub={text.isAi ? (
-                <><RobotOutlined aria-label={t("overview.tasks.aiLabel")} role="img" /> {text.sub}</>
+                <><Sparkles size={14} aria-label={t("overview.tasks.aiLabel")} role="img" /> {text.sub}</>
               ) : text.sub}
               title={<strong>{text.title}</strong>}
               tone={task.tone}

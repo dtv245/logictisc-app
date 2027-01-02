@@ -1,6 +1,6 @@
 /** Danh sách hóa đơn: ai còn nợ, quá hạn bao lâu, việc cần làm tiếp. */
-import { DownloadOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button } from "antd";
+import { Download, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ResourceListPage } from "@/components/crud/ResourceListPage";
@@ -16,7 +16,7 @@ const ExportButton = () => {
   const { t } = useTranslation();
   const { exportInvoices, isExporting } = useInvoiceExport();
   return (
-    <Button icon={<DownloadOutlined />} loading={isExporting} onClick={() => void exportInvoices()}>{t("invoices.export")}</Button>
+    <Button icon={<Download />} loading={isExporting} onClick={() => void exportInvoices()}>{t("invoices.export")}</Button>
   );
 };
 
@@ -27,7 +27,7 @@ export const InvoiceList = () => {
       columns={invoiceColumns}
       extraButtons={<ExportButton />}
       headerButtons={() => (
-        <LinkButton icon={<PlusOutlined />} to={routes.resources.invoices.create} type="primary">{t("invoices.create")}</LinkButton>
+        <LinkButton icon={<Plus />} to={routes.resources.invoices.create} type="primary">{t("invoices.create")}</LinkButton>
       )}
       quickView={(props) => <InvoiceQuickView {...props} />}
       resource="invoices"

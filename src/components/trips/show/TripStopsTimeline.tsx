@@ -1,5 +1,5 @@
-import { OrderedListOutlined, PlusOutlined } from "@ant-design/icons";
 import { Alert, App, Button, Card, Empty, Flex, Skeleton, Steps, Typography } from "antd";
+import { ListOrdered, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -232,7 +232,7 @@ export const TripStopsTimeline = ({
         {stops.length > 1 ? (
           <Button
             data-testid="trip-stop-reorder-btn"
-            icon={<OrderedListOutlined />}
+            icon={<ListOrdered />}
             onClick={() => {
               setIsAttachOpen(false);
               setPlanningError(null);
@@ -244,7 +244,7 @@ export const TripStopsTimeline = ({
         ) : null}
         <Button
           data-testid="trip-attach-load-toggle"
-          icon={<PlusOutlined />}
+          icon={<Plus />}
           onClick={() => {
             setPlanningError(null);
             setIsAttachOpen((prev) => !prev);

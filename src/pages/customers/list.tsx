@@ -1,6 +1,6 @@
 /** Danh sách khách hàng: bảng phân trang, tab theo trạng thái, ngăn xem nhanh. */
-import { PlusOutlined } from "@ant-design/icons";
 import { Button } from "antd";
+import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { ResourceListPage } from "@/components/crud/ResourceListPage";
@@ -17,7 +17,7 @@ export const CustomerList = () => {
       headerButtons={() => (
         <CustomerCreateModal
           trigger={(show) => (
-            <Button icon={<PlusOutlined />} onClick={show} type="primary">{t("customers.create")}</Button>
+            <Button icon={<Plus />} onClick={show} type="primary">{t("customers.create")}</Button>
           )}
         />
       )}

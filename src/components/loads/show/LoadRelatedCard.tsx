@@ -1,6 +1,6 @@
 /** Hồ sơ liên quan: khách hàng và các chuyến xe chở đơn; gắn đơn vào chuyến hoặc gỡ ra tại đây. */
-import { DisconnectOutlined, RobotOutlined } from "@ant-design/icons";
 import { Alert, App, Button, Card, Flex, List, Popconfirm, Skeleton, Tooltip, Typography } from "antd";
+import { Sparkles, Unlink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -121,7 +121,7 @@ export function LoadRelatedCard({ journey, load }: LoadRelatedCardProps) {
               <Button
                 data-testid="load-detach-trip"
                 disabled={isDetachLocked}
-                icon={<DisconnectOutlined />}
+                icon={<Unlink />}
                 loading={journey.isChanging}
                 style={{ alignSelf: "flex-start" }}
               >
@@ -133,7 +133,7 @@ export function LoadRelatedCard({ journey, load }: LoadRelatedCardProps) {
         {journey.canAttach ? <LoadAttachTrip loadId={load.id} onAttached={journey.refresh} /> : null}
         {journey.canAttach && canSuggest ? (
           <LinkButton
-            icon={<RobotOutlined />}
+            icon={<Sparkles />}
             style={{ alignSelf: "flex-start" }}
             to={buildTmsUrl("dispatch", { shipmentId: load.id })}
           >

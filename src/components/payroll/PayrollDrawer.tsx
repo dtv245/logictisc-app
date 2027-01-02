@@ -1,7 +1,7 @@
 /** Phiếu lương của một tài xế mở ngay trên bảng lương, kèm việc chi trả khi đã khóa sổ. */
-import { DownloadOutlined } from "@ant-design/icons";
 import { Button, Collapse, Flex, Typography } from "antd";
 import { useCan } from "@refinedev/core";
+import { Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -56,7 +56,7 @@ export const PayrollDrawer = ({ download, item, name, onClose, run }: PayrollDra
           ) : null}
           <Button
             disabled={!payslips.canDownload || payslips.pending === "open"}
-            icon={<DownloadOutlined />}
+            icon={<Download />}
             loading={payslips.pending === "download"}
             onClick={() => void payslips.downloadPdf(item)}
             type="primary"
